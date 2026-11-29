@@ -20,7 +20,7 @@
     "link-ai-context": "mkdir -p .claude && ln -sf ../../ai-context/.agents/skills .claude/skills && ln -sf ../ai-context/CLAUDE.md CLAUDE-global.md"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.2",
+    "@astrojs/mdx": "^8.1.6",
     "@astrojs/react": "^7.1.8",
     "@astrojs/vercel": "^11.0.21",
     "@hookform/resolvers": "^5.9.1",
