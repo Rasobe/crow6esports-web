@@ -66,6 +66,10 @@
     height: 100%;
     object-fit: cover;
     object-position: top center;
+    /* La foto no llega al borde inferior: así, con el zoom del hover y escalas de
+       pantalla fraccionarias (125 %/175 %), no asoma una fila de píxeles de color
+       bajo el degradado, que es opaco en esa zona. */
+    clip-path: inset(0 0 4% 0);
     transition:
       transform var(--duration-slower) var(--ease-smooth),
       filter var(--duration-slower) var(--ease-standard);
@@ -112,13 +116,14 @@
 
   .player-card__overlay {
     position: absolute;
-    inset: 0;
+    inset: 0 0 -1px;
     background: linear-gradient(
       to bottom,
       rgb(var(--bg-base-rgb) / 0) 0%,
       rgb(var(--bg-base-rgb) / 0.15) 25%,
-      rgb(var(--bg-base-rgb) / 0.75) 55%,
-      rgb(var(--bg-base-rgb) / 0.97) 100%
+      rgb(var(--bg-base-rgb) / 0.7) 55%,
+      rgb(var(--bg-base-rgb) / 0.95) 85%,
+      rgb(var(--bg-base-rgb) / 1) 100%
     );
   }
 
