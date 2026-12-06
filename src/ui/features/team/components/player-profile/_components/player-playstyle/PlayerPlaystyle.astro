@@ -1,0 +1,28 @@
+---
+import "./player-playstyle.scss";
+import type { PlayerPlaystyle } from "@/domain/team/player-gameplay";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  playstyle: PlayerPlaystyle;
+}
+
+const { playstyle } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "team.profile");
+const summary = playstyle.summary?.[locale] ?? null;
+---
+
+<section class="player-playstyle">
+  <h4 class="player-playstyle__label">{t("playstyle_label")}</h4>
+
+  {playstyle.tags.length > 0 && (
+    <ul class="player-playstyle__tags">
+      {playstyle.tags.map((tag) => (
+        <li class="player-playstyle__tag">{t(`tags.${tag}`)}</li>
+      ))}
+    </ul>
+  )}
+
+  {summary && <p class="player-playstyle__summary">{summary}</p>}
+</section>

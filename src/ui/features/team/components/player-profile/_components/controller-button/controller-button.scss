@@ -1,0 +1,33 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .controller-button {
+    flex: none;
+    color: var(--text-primary);
+  }
+
+  .controller-button--round {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .controller-button__letter {
+    font-family: var(--ff-display);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .controller-button--pill {
+    @include angular-cut(0.375rem);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 1.75rem;
+    padding: 0 var(--space-2);
+    font-family: var(--ff-display);
+    font-size: var(--fs-md);
+    line-height: 1;
+    background: rgb(var(--white-rgb) / 0.1);
+  }
+}

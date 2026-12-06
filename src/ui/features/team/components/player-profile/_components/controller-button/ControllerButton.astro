@@ -1,0 +1,54 @@
+---
+import "./controller-button.scss";
+import type { ControllerButton, ControllerPlatform } from "@/domain/team/player-gameplay";
+import { createTranslator } from "@/ui/i18n";
+import { getButtonGlyph } from "./controller-button";
+
+interface Props {
+  button: ControllerButton;
+  platform: ControllerPlatform;
+}
+
+const { button, platform } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "team.profile.settings.buttons");
+const glyph = getButtonGlyph(button, platform);
+const label = t(`${platform}.${button}`);
+---
+
+{glyph.kind === "text" ? (
+  <span class="controller-button controller-button--pill" role="img" aria-label={label}>
+    {glyph.text}
+  </span>
+) : (
+  <svg
+    class="controller-button controller-button--round"
+    viewBox="0 0 24 24"
+    role="img"
+    aria-label={label}
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.75"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  >
+    <circle cx="12" cy="12" r="10.5" stroke-width="1.25" />
+    {glyph.kind === "letter" && (
+      <text
+        x="12"
+        y="16.4"
+        text-anchor="middle"
+        class="controller-button__letter"
+        fill="currentColor"
+        stroke="none"
+      >
+        {glyph.letter}
+      </text>
+    )}
+    {glyph.kind === "shape" && glyph.shape === "cross" && <path d="M8.5 8.5l7 7M15.5 8.5l-7 7" />}
+    {glyph.kind === "shape" && glyph.shape === "circle" && <circle cx="12" cy="12" r="4.25" />}
+    {glyph.kind === "shape" && glyph.shape === "square" && (
+      <rect x="8" y="8" width="8" height="8" />
+    )}
+    {glyph.kind === "shape" && glyph.shape === "triangle" && <path d="M12 7.5l4.5 7.75h-9z" />}
+  </svg>
+)}

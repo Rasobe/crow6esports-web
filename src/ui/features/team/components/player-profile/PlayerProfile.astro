@@ -3,6 +3,8 @@ import "./player-profile.scss";
 import type { Player } from "@/domain/team/player";
 import { createTranslator } from "@/ui/i18n";
 import { Icon } from "@/ui/shared/components/icons";
+import { PlayerPlaystyle } from "./_components/player-playstyle";
+import { PlayerSettings } from "./_components/player-settings";
 import {
   ROLE_KEY,
   SOCIAL_ICONS,
@@ -90,6 +92,8 @@ const statItems = [
 
     {bio && <p class="player-profile__bio">{bio}</p>}
 
+    {player.playstyle && <PlayerPlaystyle playstyle={player.playstyle} />}
+
     <div class="player-profile__car">
       <div class="player-profile__car-info">
         <span class="player-profile__car-label">{t("car_label")}</span>
@@ -107,6 +111,10 @@ const statItems = [
         <span class="player-profile__car-soon">{t("car_soon")}</span>
       )}
     </div>
+
+    {player.controls && (
+      <PlayerSettings playerId={player.id} nickname={player.nickname} controls={player.controls} />
+    )}
 
     {socialLinks.length > 0 && (
       <ul class="player-profile__socials">
