@@ -175,7 +175,9 @@
 
   @include above(lg) {
     .player-profile__stats {
-      grid-template-columns: 1.6fr 1fr 1fr 0.8fr;
+      grid-template-columns: 1.6fr;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
     }
 
     .player-profile__stat--wide {
