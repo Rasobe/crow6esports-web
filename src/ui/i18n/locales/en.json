@@ -153,6 +153,17 @@
       "description": "The official roster of Crow 6 eSports."
     },
     "eyebrow": "Official roster",
+    "profile": {
+      "stat_rank": "Rank",
+      "stat_mmr": "Current MMR",
+      "stat_peak": "Peak MMR",
+      "stat_age": "Age",
+      "since": "With the club since {year}",
+      "car_label": "Car",
+      "car_soon": "Coming soon",
+      "car_alt": "{nickname}'s car",
+      "external_link": "{label} (opens in a new tab)"
+    },
     "sections": {
       "active": "Active players",
       "substitutes": "Substitutes",

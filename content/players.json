@@ -23,7 +23,11 @@
       "youtube": null,
       "rltracker": "https://rocketleague.tracker.network/rocket-league/profile/steam/76561198128479304/overview"
     },
-    "image": null
+    "image": null,
+    "car": {
+      "name": "Fennec",
+      "image": "/images/cars/fennec-side.webp"
+    }
   },
   {
     "id": "gato",
@@ -49,7 +53,11 @@
       "youtube": null,
       "rltracker": "https://rocketleague.tracker.network/rocket-league/profile/epic/94s%C7%83/overview"
     },
-    "image": "/images/players/gato.webp"
+    "image": "/images/players/gato.webp",
+    "car": {
+      "name": "Fennec",
+      "image": "/images/cars/fennec-side.webp"
+    }
   },
   {
     "id": "pychake",
@@ -75,7 +83,11 @@
       "youtube": null,
       "rltracker": "https://rocketleague.tracker.network/rocket-league/profile/epic/K%E3%83%8494./overview"
     },
-    "image": "/images/players/pychake.webp"
+    "image": "/images/players/pychake.webp",
+    "car": {
+      "name": "Fennec",
+      "image": "/images/cars/fennec-side.webp"
+    }
   },
   {
     "id": "blackito",
@@ -101,7 +113,11 @@
       "youtube": "https://www.youtube.com/@blackitov",
       "rltracker": "https://rocketleague.tracker.network/rocket-league/profile/steam/76561198326299506/overview"
     },
-    "image": null
+    "image": null,
+    "car": {
+      "name": "Fennec",
+      "image": "/images/cars/fennec-side.webp"
+    }
   },
   {
     "id": "extaahh",
@@ -127,7 +143,11 @@
       "youtube": null,
       "rltracker": "https://rocketleague.tracker.network/rocket-league/profile/epic/extaahh./overview"
     },
-    "image": "/images/players/extaahh.webp"
+    "image": "/images/players/extaahh.webp",
+    "car": {
+      "name": "Fennec",
+      "image": "/images/cars/fennec-side.webp"
+    }
   },
   {
     "id": "rasobe",
@@ -139,7 +159,7 @@
     "type": "coach",
     "status": "active",
     "game": "rocket-league",
-    "joinedYear": 2023,
+    "joinedYear": 2020,
     "stats": {
       "mmr": 1721,
       "peak": 1939,
@@ -153,6 +173,10 @@
       "youtube": null,
       "rltracker": "https://rocketleague.tracker.network/rocket-league/profile/steam/76561198329732390/overview"
     },
-    "image": null
+    "image": null,
+    "car": {
+      "name": "Octane",
+      "image": "/images/cars/octane-side.webp"
+    }
   }
 ]

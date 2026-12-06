@@ -1,0 +1,130 @@
+---
+import "./player-profile.scss";
+import type { Player } from "@/domain/team/player";
+import { createTranslator } from "@/ui/i18n";
+import { Icon } from "@/ui/shared/components/icons";
+import {
+  ROLE_KEY,
+  SOCIAL_ICONS,
+  STATUS_KEY,
+  formatStat,
+  getActiveSocialLinks,
+  getAge,
+  getInitial,
+} from "@/ui/shared/components/player-card/player-card.utils";
+
+interface Props {
+  player: Player;
+  reversed?: boolean;
+  priority?: boolean;
+}
+
+const { player, reversed = false, priority = false } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "team.profile");
+const tCard = createTranslator(locale, "home.playerCard");
+
+const { stats } = player;
+const age = getAge(player.birthYear);
+const isSubstitute = player.status === "substitute";
+const statusKey = STATUS_KEY[player.status];
+const roleLabel = tCard(ROLE_KEY[player.type]);
+const bio = player.bio?.[locale] ?? null;
+const socialLinks = getActiveSocialLinks(player.socials);
+
+const statItems = [
+  { key: "stat_rank", value: stats.rank, featured: false, wide: true },
+  { key: "stat_mmr", value: formatStat(stats.mmr, locale), featured: false, wide: false },
+  { key: "stat_peak", value: formatStat(stats.peak, locale), featured: true, wide: false },
+  ...(age ? [{ key: "stat_age", value: String(age), featured: false, wide: false }] : []),
+];
+---
+
+<article
+  class:list={["player-profile", { "player-profile--reversed": reversed }]}
+  id={player.id}
+  data-reveal
+>
+  <div class="player-profile__media">
+    {player.image ? (
+      <img
+        src={player.image}
+        alt={tCard("photo_alt", { nickname: player.nickname, role: roleLabel.toLowerCase() })}
+        loading={priority ? "eager" : "lazy"}
+        fetchpriority={priority ? "high" : "auto"}
+        decoding="async"
+        class="player-profile__img"
+      />
+    ) : (
+      <div class="player-profile__avatar" aria-hidden="true">
+        <span class="player-profile__initial">{getInitial(player.nickname)}</span>
+      </div>
+    )}
+    <div class="player-profile__overlay" aria-hidden="true"></div>
+    {statusKey && <span class="player-profile__badge">{tCard(statusKey)}</span>}
+  </div>
+
+  <div class="player-profile__body">
+    <header class="player-profile__header">
+      <p class="player-profile__role">{isSubstitute ? tCard("status_substitute") : roleLabel}</p>
+      <h3 class="player-profile__nickname">{player.nickname}</h3>
+      <p class="player-profile__meta">
+        <span>{player.country}</span>
+        <span>{t("since", { year: player.joinedYear })}</span>
+      </p>
+    </header>
+
+    <dl class="player-profile__stats">
+      {statItems.map(({ key, value, featured, wide }) => (
+        <div
+          class:list={[
+            "player-profile__stat",
+            { "player-profile__stat--featured": featured, "player-profile__stat--wide": wide },
+          ]}
+        >
+          <dt class="player-profile__stat-label">{t(key)}</dt>
+          <dd class="player-profile__stat-value">{value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    {bio && <p class="player-profile__bio">{bio}</p>}
+
+    <div class="player-profile__car">
+      <div class="player-profile__car-info">
+        <span class="player-profile__car-label">{t("car_label")}</span>
+        {player.car?.name && <span class="player-profile__car-name">{player.car.name}</span>}
+      </div>
+      {player.car?.image ? (
+        <img
+          src={player.car.image}
+          alt={t("car_alt", { nickname: player.nickname })}
+          loading="lazy"
+          decoding="async"
+          class="player-profile__car-img"
+        />
+      ) : (
+        <span class="player-profile__car-soon">{t("car_soon")}</span>
+      )}
+    </div>
+
+    {socialLinks.length > 0 && (
+      <ul class="player-profile__socials">
+        {socialLinks.map(({ platform, href, label }) => (
+          <li>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="player-profile__social-link"
+              aria-label={t("external_link", { label })}
+              title={label}
+            >
+              <Icon name={SOCIAL_ICONS[platform]} size={16} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</article>

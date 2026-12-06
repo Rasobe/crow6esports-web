@@ -13,8 +13,8 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 600px;
-      height: 300px;
+      width: min(100%, 37.5rem);
+      height: 18.75rem;
       background: radial-gradient(ellipse, var(--brand-wash) 0%, transparent 70%);
       pointer-events: none;
     }
@@ -37,10 +37,6 @@
     letter-spacing: var(--tracking-tight);
     text-transform: uppercase;
     color: var(--text-primary);
-
-    span {
-      color: var(--brand);
-    }
   }
 
   .team-cta__description {
