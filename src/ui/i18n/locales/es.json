@@ -161,7 +161,8 @@
       "since": "En el club desde {year}",
       "car_label": "Coche",
       "car_soon": "Próximamente",
-      "car_alt": "Coche de {nickname}"
+      "car_alt": "Coche de {nickname}",
+      "external_link": "{label} (se abre en una pestaña nueva)"
     },
     "sections": {
       "active": "Jugadores activos",

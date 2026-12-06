@@ -16,8 +16,21 @@ const { playerRepository } = container;
 
 <PageHeader eyebrow={t("eyebrow")} title={t("meta.title")} description={t("meta.description")} />
 
-<RosterSection title={t("sections.active")} players={getActivePlayers(playerRepository)} />
-<RosterSection title={t("sections.substitutes")} players={getSubstitutePlayers(playerRepository)} />
-<RosterSection title={t("sections.staff")} players={getStaffMembers(playerRepository)} />
+<RosterSection
+  id="roster-active"
+  title={t("sections.active")}
+  players={getActivePlayers(playerRepository)}
+  prioritizeFirst
+/>
+<RosterSection
+  id="roster-substitutes"
+  title={t("sections.substitutes")}
+  players={getSubstitutePlayers(playerRepository)}
+/>
+<RosterSection
+  id="roster-staff"
+  title={t("sections.staff")}
+  players={getStaffMembers(playerRepository)}
+/>
 
 <TeamCTA />
