@@ -89,7 +89,10 @@ const statItems = [
     {bio && <p class="player-profile__bio">{bio}</p>}
 
     <div class="player-profile__car">
-      <span class="player-profile__car-label">{t("car_label")}</span>
+      <div class="player-profile__car-info">
+        <span class="player-profile__car-label">{t("car_label")}</span>
+        {player.car?.name && <span class="player-profile__car-name">{player.car.name}</span>}
+      </div>
       {player.car?.image ? (
         <img
           src={player.car.image}
@@ -101,7 +104,6 @@ const statItems = [
       ) : (
         <span class="player-profile__car-soon">{t("car_soon")}</span>
       )}
-      {player.car?.name && <span class="player-profile__car-name">{player.car.name}</span>}
     </div>
 
     {socialLinks.length > 0 && (

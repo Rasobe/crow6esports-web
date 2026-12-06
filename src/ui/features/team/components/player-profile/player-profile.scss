@@ -195,17 +195,27 @@
   .player-profile__car {
     position: relative;
     display: grid;
-    place-items: center;
-    min-height: 9rem;
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 8rem;
     margin-top: auto;
-    background: var(--brand-wash);
-    border: 1px dashed var(--border);
+    padding: 0 var(--space-4);
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 45% 85% at 72% 60%, rgb(var(--brand-rgb) / 0.3), transparent 72%),
+      var(--brand-wash);
+    border: var(--line);
+    border-left: 3px solid var(--brand);
   }
 
-  .player-profile__car-label,
-  .player-profile__car-name {
-    position: absolute;
-    left: var(--space-3);
+  .player-profile__car-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .player-profile__car-label {
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     font-weight: 700;
@@ -214,12 +224,11 @@
     color: var(--text-muted);
   }
 
-  .player-profile__car-label {
-    top: var(--space-3);
-  }
-
   .player-profile__car-name {
-    bottom: var(--space-3);
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: 1;
+    text-transform: uppercase;
     color: var(--brand);
   }
 
@@ -232,9 +241,16 @@
   }
 
   .player-profile__car-img {
-    width: 100%;
+    position: relative;
+    z-index: 1;
+    justify-self: end;
+    width: 115%;
+    max-width: none;
     max-height: 12rem;
+    filter: drop-shadow(0 0 1px rgb(var(--white-rgb) / 0.55)) drop-shadow(0 6px 18px rgb(var(--brand-rgb) / 0.35));
+    margin-right: calc(var(--space-4) * -1);
     object-fit: contain;
+    object-position: right center;
   }
 
   .player-profile__socials {
@@ -285,6 +301,22 @@
 
     .player-profile__body {
       padding: var(--space-5);
+    }
+
+    .player-profile__car {
+      grid-template-columns: 1fr;
+      padding: var(--space-4);
+      text-align: center;
+    }
+
+    .player-profile__car-info {
+      align-items: center;
+    }
+
+    .player-profile__car-img {
+      justify-self: center;
+      width: 100%;
+      margin-right: 0;
     }
   }
 }
