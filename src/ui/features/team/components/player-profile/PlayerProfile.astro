@@ -16,9 +16,10 @@ import {
 interface Props {
   player: Player;
   reversed?: boolean;
+  priority?: boolean;
 }
 
-const { player, reversed = false } = Astro.props;
+const { player, reversed = false, priority = false } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "team.profile");
 const tCard = createTranslator(locale, "home.playerCard");
@@ -49,7 +50,8 @@ const statItems = [
       <img
         src={player.image}
         alt={tCard("photo_alt", { nickname: player.nickname, role: roleLabel.toLowerCase() })}
-        loading="lazy"
+        loading={priority ? "eager" : "lazy"}
+        fetchpriority={priority ? "high" : "auto"}
         decoding="async"
         class="player-profile__img"
       />
@@ -58,7 +60,7 @@ const statItems = [
         <span class="player-profile__initial">{getInitial(player.nickname)}</span>
       </div>
     )}
-    <div class="player-profile__overlay"></div>
+    <div class="player-profile__overlay" aria-hidden="true"></div>
     {statusKey && <span class="player-profile__badge">{tCard(statusKey)}</span>}
   </div>
 
@@ -89,7 +91,10 @@ const statItems = [
     {bio && <p class="player-profile__bio">{bio}</p>}
 
     <div class="player-profile__car">
-      <span class="player-profile__car-label">{t("car_label")}</span>
+      <div class="player-profile__car-info">
+        <span class="player-profile__car-label">{t("car_label")}</span>
+        {player.car?.name && <span class="player-profile__car-name">{player.car.name}</span>}
+      </div>
       {player.car?.image ? (
         <img
           src={player.car.image}
@@ -101,7 +106,6 @@ const statItems = [
       ) : (
         <span class="player-profile__car-soon">{t("car_soon")}</span>
       )}
-      {player.car?.name && <span class="player-profile__car-name">{player.car.name}</span>}
     </div>
 
     {socialLinks.length > 0 && (
@@ -113,7 +117,7 @@ const statItems = [
               target="_blank"
               rel="noopener noreferrer"
               class="player-profile__social-link"
-              aria-label={label}
+              aria-label={t("external_link", { label })}
               title={label}
             >
               <Icon name={SOCIAL_ICONS[platform]} size={16} />

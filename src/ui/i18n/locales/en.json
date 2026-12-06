@@ -161,7 +161,8 @@
       "since": "With the club since {year}",
       "car_label": "Car",
       "car_soon": "Coming soon",
-      "car_alt": "{nickname}'s car"
+      "car_alt": "{nickname}'s car",
+      "external_link": "{label} (opens in a new tab)"
     },
     "sections": {
       "active": "Active players",
