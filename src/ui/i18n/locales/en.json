@@ -156,7 +156,6 @@
     "eyebrow": "Official roster",
     "profile": {
       "stat_rank": "Rank",
-      "stat_mmr": "Current MMR",
       "stat_peak": "Peak MMR",
       "stat_age": "Age",
       "since": "With the club since {year}",

@@ -35,7 +35,6 @@ const socialLinks = getActiveSocialLinks(player.socials);
 
 const statItems = [
   { key: "stat_rank", value: stats.rank, featured: false, wide: true },
-  { key: "stat_mmr", value: formatStat(stats.mmr, locale), featured: false, wide: false },
   { key: "stat_peak", value: formatStat(stats.peak, locale), featured: true, wide: false },
   ...(age ? [{ key: "stat_age", value: String(age), featured: false, wide: false }] : []),
 ];
