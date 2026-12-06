@@ -1,0 +1,103 @@
+---
+import "./player-settings.scss";
+import type { PlayerControls } from "@/domain/team/player-gameplay";
+import { createTranslator } from "@/ui/i18n";
+import { Icon } from "@/ui/shared/components/icons";
+import { ControllerButton } from "../controller-button";
+import { buildSettingsGroups } from "./player-settings";
+
+interface Props {
+  playerId: string;
+  nickname: string;
+  controls: PlayerControls;
+}
+
+const PLATFORM_NAME = { playstation: "PlayStation", xbox: "Xbox" } as const;
+
+const { playerId, nickname, controls } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "team.profile.settings");
+const groups = buildSettingsGroups(controls, locale);
+const padName = controls.hardware?.controller ?? PLATFORM_NAME[controls.platform];
+const titleId = `${playerId}-settings-title`;
+---
+
+{groups.length > 0 && (
+  <player-settings class="player-settings">
+    <button type="button" class="player-settings__strip" data-settings-open aria-haspopup="dialog">
+      <span class="player-settings__pad">
+        <Icon name="gamepad" size={20} />
+        {padName}
+      </span>
+      <span class="player-settings__open">{t("open")}</span>
+    </button>
+
+    <dialog class="player-settings__dialog" aria-labelledby={titleId}>
+      <header class="player-settings__header">
+        <h4 class="player-settings__heading" id={titleId}>
+          {t("dialog_title", { nickname })}
+        </h4>
+        <button
+          type="button"
+          class="player-settings__close"
+          data-settings-close
+          aria-label={t("close")}
+        >
+          <Icon name="close" size={20} />
+        </button>
+      </header>
+
+      <div class="player-settings__grid">
+        {groups.map((group) => (
+          <section class="player-settings__group">
+            <h5 class="player-settings__title">{t(`groups.${group.id}`)}</h5>
+            <dl class="player-settings__rows">
+              {group.rows.map((row) => (
+                <div class="player-settings__row">
+                  <dt class="player-settings__key">{t(`rows.${row.labelKey}`)}</dt>
+                  <dd class="player-settings__value">
+                    {row.buttons ? (
+                      <span class="player-settings__buttons">
+                        {row.buttons.map((button) => (
+                          <ControllerButton button={button} platform={controls.platform} />
+                        ))}
+                      </span>
+                    ) : row.valueKey ? (
+                      t(`values.${row.valueKey}`)
+                    ) : (
+                      row.text
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+      </div>
+    </dialog>
+  </player-settings>
+)}
+
+<script>
+  class PlayerSettings extends HTMLElement {
+    connectedCallback() {
+      const dialog = this.querySelector("dialog");
+      if (!dialog) return;
+
+      this.querySelector("[data-settings-open]")?.addEventListener("click", () => {
+        dialog.showModal();
+      });
+      this.querySelector("[data-settings-close]")?.addEventListener("click", () => {
+        dialog.close();
+      });
+      // El fondo (::backdrop) cuenta como clic sobre el propio <dialog>
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+    }
+  }
+
+  if (!customElements.get("player-settings")) {
+    customElements.define("player-settings", PlayerSettings);
+  }
+</script>

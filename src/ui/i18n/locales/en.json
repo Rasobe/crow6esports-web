@@ -88,7 +88,8 @@
       "status_substitute": "Substitute",
       "status_retired": "Retired",
       "status_former": "Former",
-      "photo_alt": "{nickname}, {role} of Crow 6 eSports"
+      "photo_alt": "{nickname}, {role} of Crow 6 eSports",
+      "view_profile": "View {nickname}'s profile"
     },
     "productCard": {
       "category_jersey": "Jersey",
@@ -162,7 +163,100 @@
       "car_label": "Car",
       "car_soon": "Coming soon",
       "car_alt": "{nickname}'s car",
-      "external_link": "{label} (opens in a new tab)"
+      "external_link": "{label} (opens in a new tab)",
+      "playstyle_label": "Playstyle",
+      "tags": {
+        "mechanical": "Mechanical",
+        "aggressive": "Aggressive",
+        "pressure": "Pressure",
+        "defensive": "Defensive",
+        "playmaker": "Playmaker",
+        "support": "Support",
+        "rotational": "Rotational",
+        "flexible": "Flexible",
+        "aerial": "Aerial"
+      },
+      "settings": {
+        "groups": {
+          "camera": "Camera",
+          "bindings": "Controls",
+          "deadzone": "Deadzone",
+          "hardware": "Hardware"
+        },
+        "rows": {
+          "shake": "Camera shake",
+          "fov": "FOV",
+          "height": "Height",
+          "angle": "Angle",
+          "distance": "Distance",
+          "stiffness": "Stiffness",
+          "swivel_speed": "Swivel speed",
+          "transition_speed": "Transition speed",
+          "ball_camera": "Ball camera",
+          "powerslide": "Powerslide",
+          "boost": "Boost",
+          "jump": "Jump",
+          "ball_cam": "Ball cam",
+          "brake": "Brake",
+          "throttle": "Throttle",
+          "shape": "Shape",
+          "deadzone": "Deadzone",
+          "dodge_deadzone": "Dodge deadzone",
+          "aerial_sensitivity": "Aerial sensitivity",
+          "steering_sensitivity": "Steering sensitivity",
+          "controller": "Controller",
+          "keyboard": "Keyboard",
+          "mouse": "Mouse",
+          "monitor": "Monitor",
+          "headset": "Headset",
+          "air_roll_free": "Air roll (manual)",
+          "air_roll_left": "Air roll left",
+          "air_roll_right": "Air roll right"
+        },
+        "values": {
+          "yes": "Yes",
+          "no": "No",
+          "toggle": "Toggle",
+          "hold": "Hold",
+          "shapes": {
+            "cross": "Cross",
+            "circle": "Circle",
+            "square": "Square",
+            "diamond": "Diamond"
+          }
+        },
+        "open": "View settings",
+        "close": "Close",
+        "dialog_title": "{nickname}'s settings",
+        "buttons": {
+          "playstation": {
+            "face-bottom": "Cross",
+            "face-right": "Circle",
+            "face-left": "Square",
+            "face-top": "Triangle",
+            "l1": "L1",
+            "l2": "L2",
+            "l3": "L3",
+            "r1": "R1",
+            "r2": "R2",
+            "r3": "R3"
+          },
+          "xbox": {
+            "face-bottom": "A",
+            "face-right": "B",
+            "face-left": "X",
+            "face-top": "Y",
+            "l1": "LB",
+            "l2": "LT",
+            "l3": "LS",
+            "r1": "RB",
+            "r2": "RT",
+            "r3": "RS"
+          }
+        }
+      },
+      "socials_label": "Social",
+      "rltracker_link": "View RLTracker profile"
     },
     "sections": {
       "active": "Active players",

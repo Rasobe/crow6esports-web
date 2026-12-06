@@ -253,37 +253,6 @@
       drop-shadow(0 6px 18px rgb(var(--brand-rgb) / 0.35));
   }
 
-  .player-profile__socials {
-    display: flex;
-    gap: var(--space-1);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .player-profile__social-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    color: var(--text-secondary);
-    border: var(--line-subtle);
-    transition:
-      color var(--duration-base) var(--ease-standard),
-      border-color var(--duration-base) var(--ease-standard);
-
-    &:hover {
-      color: var(--brand);
-      border-color: var(--brand);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--brand);
-      outline-offset: 2px;
-    }
-  }
-
   @include below(md) {
     .player-profile,
     .player-profile--reversed {

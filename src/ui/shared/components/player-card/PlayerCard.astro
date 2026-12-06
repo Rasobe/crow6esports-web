@@ -1,7 +1,8 @@
 ---
 import "./player-card.scss";
 import type { Player } from "@/domain/team/player";
-import { createTranslator } from "@/ui/i18n";
+import { ROUTES } from "@config/routes";
+import { createTranslator, localizePath } from "@/ui/i18n";
 import { Icon } from "../icons";
 import {
   SOCIAL_ICONS,
@@ -29,6 +30,7 @@ const isSubstitute = player.status === "substitute";
 const statusKey = isSubstitute ? null : STATUS_KEY[player.status];
 const roleLabel = isSubstitute ? t("status_substitute") : t(ROLE_KEY[player.type]);
 const socialLinks = getActiveSocialLinks(player.socials);
+const profileHref = `${localizePath(locale, ROUTES.team)}#${player.id}`;
 ---
 
 <article class="player-card" id={player.id}>
@@ -55,7 +57,16 @@ const socialLinks = getActiveSocialLinks(player.socials);
 
   <div class="player-card__identity">
     <p class="player-card__role">{roleLabel}</p>
-    <h3 class="player-card__nickname">{player.nickname}</h3>
+    <h3 class="player-card__nickname">
+      <a
+        class="player-card__link"
+        href={profileHref}
+        aria-label={t("view_profile", { nickname: player.nickname })}
+      >
+        {player.nickname}
+        <Icon name="arrow-right" size={20} class="player-card__arrow" />
+      </a>
+    </h3>
   </div>
 
   <dl class="player-card__stats">

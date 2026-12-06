@@ -1,0 +1,101 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .player-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-5);
+    margin-top: var(--space-3);
+  }
+
+  .player-links__group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .player-links__label {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .player-links__list {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .player-links__social {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--text-secondary);
+    border: 1px solid rgb(var(--white-rgb) / 0.16);
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .player-links__arrow {
+    position: absolute;
+    top: 0.25rem;
+    right: 0.25rem;
+    opacity: 0.45;
+    transform: rotate(-45deg);
+    transition: opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .player-links__social:hover .player-links__arrow {
+    opacity: 1;
+  }
+
+  .player-links__tracker {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1-5);
+    min-height: 2.75rem;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--brand);
+    text-decoration: underline;
+    text-decoration-color: rgb(var(--brand-rgb) / 0.4);
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      text-decoration-color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .player-links__tracker-arrow {
+    transform: rotate(-45deg);
+  }
+}
