@@ -253,7 +253,9 @@
             "r3": "RS"
           }
         }
-      }
+      },
+      "socials_label": "Redes",
+      "rltracker_link": "Ver perfil en RLTracker"
     },
     "sections": {
       "active": "Jugadores activos",

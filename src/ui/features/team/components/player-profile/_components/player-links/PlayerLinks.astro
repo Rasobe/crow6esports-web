@@ -1,0 +1,58 @@
+---
+import "./player-links.scss";
+import { createTranslator } from "@/ui/i18n";
+import { Icon } from "@/ui/shared/components/icons";
+import {
+  SOCIAL_ICONS,
+  type ActiveSocialLink,
+} from "@/ui/shared/components/player-card/player-card.utils";
+
+interface Props {
+  links: ActiveSocialLink[];
+}
+
+const { links } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "team.profile");
+const socials = links.filter(({ platform }) => platform !== "rltracker");
+const tracker = links.find(({ platform }) => platform === "rltracker");
+---
+
+{links.length > 0 && (
+  <div class="player-links">
+    {socials.length > 0 && (
+      <div class="player-links__group">
+        <span class="player-links__label">{t("socials_label")}</span>
+        <ul class="player-links__list">
+          {socials.map(({ platform, href, label }) => (
+            <li>
+              <a
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="player-links__social"
+                aria-label={t("external_link", { label })}
+                title={label}
+              >
+                <Icon name={SOCIAL_ICONS[platform]} size={16} />
+                <Icon name="arrow-right" size={9} class="player-links__arrow" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {tracker && (
+      <a
+        href={tracker.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="player-links__tracker"
+        aria-label={t("external_link", { label: t("rltracker_link") })}
+      >
+        {t("rltracker_link")}
+        <Icon name="arrow-right" size={12} class="player-links__tracker-arrow" />
+      </a>
+    )}
+  </div>
+)}

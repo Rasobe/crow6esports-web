@@ -2,12 +2,11 @@
 import "./player-profile.scss";
 import type { Player } from "@/domain/team/player";
 import { createTranslator } from "@/ui/i18n";
-import { Icon } from "@/ui/shared/components/icons";
+import { PlayerLinks } from "./_components/player-links";
 import { PlayerPlaystyle } from "./_components/player-playstyle";
 import { PlayerSettings } from "./_components/player-settings";
 import {
   ROLE_KEY,
-  SOCIAL_ICONS,
   STATUS_KEY,
   formatStat,
   getActiveSocialLinks,
@@ -74,6 +73,7 @@ const statItems = [
         <span>{player.country}</span>
         <span>{t("since", { year: player.joinedYear })}</span>
       </p>
+      <PlayerLinks links={socialLinks} />
     </header>
 
     <dl class="player-profile__stats">
@@ -114,25 +114,6 @@ const statItems = [
 
     {player.controls && (
       <PlayerSettings playerId={player.id} nickname={player.nickname} controls={player.controls} />
-    )}
-
-    {socialLinks.length > 0 && (
-      <ul class="player-profile__socials">
-        {socialLinks.map(({ platform, href, label }) => (
-          <li>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="player-profile__social-link"
-              aria-label={t("external_link", { label })}
-              title={label}
-            >
-              <Icon name={SOCIAL_ICONS[platform]} size={16} />
-            </a>
-          </li>
-        ))}
-      </ul>
     )}
   </div>
 </article>

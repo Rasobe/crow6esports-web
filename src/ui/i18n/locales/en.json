@@ -253,7 +253,9 @@
             "r3": "RS"
           }
         }
-      }
+      },
+      "socials_label": "Social",
+      "rltracker_link": "View RLTracker profile"
     },
     "sections": {
       "active": "Active players",
