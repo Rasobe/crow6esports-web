@@ -22,6 +22,12 @@ const VERCEL_DEV_SCRIPT_HOSTS = "https://cdn.vercel-insights.com https://va.verc
  * script of the islands, the motion bootstrap and the `<ClientRouter />` transitions run
  * inline, and Astro's built-in hashed CSP does not support the ClientRouter. Everything
  * else is locked to the site itself plus the YouTube player.
+ *
+ * The public site also allows `data:` scripts: when a page navigated to with
+ * `<ClientRouter />` ends in an inline module script, Astro appends an empty
+ * `<script type="module" src="data:application/javascript,">` to know when it has run,
+ * and the browser logs a CSP error for it. `'unsafe-inline'` is already allowed, so this
+ * adds no meaningful exposure. The Keystatic panel does not use the router.
  */
 function contentSecurityPolicy(isDev: boolean, panel: boolean): string {
   const devHosts = isDev ? ` ${VERCEL_DEV_SCRIPT_HOSTS}` : "";
@@ -29,7 +35,7 @@ function contentSecurityPolicy(isDev: boolean, panel: boolean): string {
     "default-src 'self'",
     panel
       ? `script-src 'self' 'unsafe-inline'${devHosts}`
-      : `script-src 'self' 'unsafe-inline' ${ANALYTICS_HOSTS}${devHosts}`,
+      : `script-src 'self' 'unsafe-inline' data: ${ANALYTICS_HOSTS}${devHosts}`,
     panel
       ? `style-src 'self' 'unsafe-inline' ${KEYSTATIC_STYLE_HOSTS}`
       : "style-src 'self' 'unsafe-inline'",
