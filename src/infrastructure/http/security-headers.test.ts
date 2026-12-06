@@ -26,12 +26,18 @@ describe("Content-Security-Policy", () => {
     const policy = policyFor(false);
 
     expect(policy).toContain("default-src 'self'");
-    expect(policy).toContain("script-src 'self' 'unsafe-inline' https://analytics.ahrefs.com;");
+    expect(policy).toContain(
+      "script-src 'self' 'unsafe-inline' data: https://analytics.ahrefs.com;",
+    );
     expect(policy).toContain("connect-src 'self' https://analytics.ahrefs.com;");
     expect(policy).toContain("frame-src https://www.youtube-nocookie.com");
     expect(policy).toContain("object-src 'none'");
     expect(policy).toContain("frame-ancestors 'none'");
     expect(policy).not.toContain("vercel");
+  });
+
+  it("allows the empty data: script that the ClientRouter appends after navigations", () => {
+    expect(policyFor(false)).toMatch(/script-src [^;]*\bdata:/);
   });
 
   it("allows the Vercel debug scripts only in development", () => {
