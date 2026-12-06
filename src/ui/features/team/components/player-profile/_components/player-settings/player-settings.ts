@@ -17,6 +17,9 @@ export interface SettingsGroup {
 const decimal = (value: number, locale: string, digits: number): string =>
   value.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
+const toButtons = (button: ControllerButton | null): readonly ControllerButton[] =>
+  button ? [button] : [];
+
 const GROUP_BUILDERS: {
   [Id in SettingsGroupId]: (controls: PlayerControls, locale: string) => SettingsRow[] | null;
 } = {
@@ -32,16 +35,22 @@ const GROUP_BUILDERS: {
       { labelKey: "transition_speed", text: decimal(camera.transitionSpeed, locale, 2) },
       { labelKey: "ball_camera", valueKey: camera.ballCamera },
     ],
-  bindings: ({ bindings }) =>
-    bindings && [
+  bindings: ({ bindings }) => {
+    if (!bindings) return null;
+
+    const rows: SettingsRow[] = [
       { labelKey: "jump", buttons: [bindings.jump] },
       { labelKey: "boost", buttons: [bindings.boost] },
       { labelKey: "powerslide", buttons: [bindings.powerslide] },
-      { labelKey: "air_roll", buttons: bindings.airRoll },
+      { labelKey: "air_roll_free", buttons: toButtons(bindings.airRollFree) },
+      { labelKey: "air_roll_left", buttons: toButtons(bindings.airRollLeft) },
+      { labelKey: "air_roll_right", buttons: toButtons(bindings.airRollRight) },
       { labelKey: "ball_cam", buttons: [bindings.ballCam] },
       { labelKey: "throttle", buttons: [bindings.throttle] },
       { labelKey: "brake", buttons: [bindings.brake] },
-    ],
+    ];
+    return rows.filter((row) => row.buttons && row.buttons.length > 0);
+  },
   deadzone: ({ deadzone }, locale) =>
     deadzone && [
       { labelKey: "shape", valueKey: `shapes.${deadzone.shape}` },

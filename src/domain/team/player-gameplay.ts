@@ -43,7 +43,10 @@ export type ControllerButton =
 
 export interface ControlBindings {
   powerslide: ControllerButton;
-  airRoll: readonly ControllerButton[];
+  /** Air roll manual (libre) */
+  airRollFree: ControllerButton | null;
+  airRollLeft: ControllerButton | null;
+  airRollRight: ControllerButton | null;
   boost: ControllerButton;
   jump: ControllerButton;
   ballCam: ControllerButton;

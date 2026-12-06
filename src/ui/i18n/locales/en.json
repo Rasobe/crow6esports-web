@@ -193,7 +193,6 @@
           "transition_speed": "Transition speed",
           "ball_camera": "Ball camera",
           "powerslide": "Powerslide",
-          "air_roll": "Air roll",
           "boost": "Boost",
           "jump": "Jump",
           "ball_cam": "Ball cam",
@@ -208,7 +207,10 @@
           "keyboard": "Keyboard",
           "mouse": "Mouse",
           "monitor": "Monitor",
-          "headset": "Headset"
+          "headset": "Headset",
+          "air_roll_free": "Air roll (manual)",
+          "air_roll_left": "Air roll left",
+          "air_roll_right": "Air roll right"
         },
         "values": {
           "yes": "Yes",

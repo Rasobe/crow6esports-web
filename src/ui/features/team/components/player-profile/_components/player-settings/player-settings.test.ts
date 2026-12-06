@@ -80,3 +80,26 @@ describe("buildSettingsGroups", () => {
     expect(groups[0]?.rows).toEqual([{ labelKey: "controller", text: "DualSense" }]);
   });
 });
+
+describe("bindings group", () => {
+  const bindings = {
+    powerslide: "face-left",
+    airRollFree: null,
+    airRollLeft: "l1",
+    airRollRight: "r1",
+    boost: "face-right",
+    jump: "face-bottom",
+    ballCam: "face-top",
+    brake: "l2",
+    throttle: "r2",
+  } as const;
+
+  it("shows each air roll binding on its own row and hides the unbound ones", () => {
+    const group = buildSettingsGroups({ ...emptyControls, bindings }, "en")[0];
+    const rows = Object.fromEntries(group?.rows.map((row) => [row.labelKey, row.buttons]) ?? []);
+
+    expect(rows.air_roll_left).toEqual(["l1"]);
+    expect(rows.air_roll_right).toEqual(["r1"]);
+    expect(rows).not.toHaveProperty("air_roll_free");
+  });
+});

@@ -193,7 +193,6 @@
           "transition_speed": "Velocidad de transición",
           "ball_camera": "Cámara a balón",
           "powerslide": "Derrape",
-          "air_roll": "Giro aéreo",
           "boost": "Turbo",
           "jump": "Salto",
           "ball_cam": "Cámara a balón",
@@ -208,7 +207,10 @@
           "keyboard": "Teclado",
           "mouse": "Ratón",
           "monitor": "Monitor",
-          "headset": "Auriculares"
+          "headset": "Auriculares",
+          "air_roll_free": "Giro aéreo manual",
+          "air_roll_left": "Giro aéreo izquierda",
+          "air_roll_right": "Giro aéreo derecha"
         },
         "values": {
           "yes": "Sí",

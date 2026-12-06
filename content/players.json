@@ -43,12 +43,14 @@
       },
       "bindings": {
         "powerslide": "face-left",
-        "airRoll": ["face-left"],
         "boost": "face-right",
         "jump": "face-bottom",
         "ballCam": "face-top",
         "brake": "l2",
-        "throttle": "r2"
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
       },
       "deadzone": {
         "shape": "cross",
@@ -104,12 +106,14 @@
       },
       "bindings": {
         "powerslide": "face-left",
-        "airRoll": ["face-left"],
         "boost": "face-right",
         "jump": "face-bottom",
         "ballCam": "face-top",
         "brake": "l2",
-        "throttle": "r2"
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
       },
       "deadzone": {
         "shape": "cross",
@@ -165,12 +169,14 @@
       },
       "bindings": {
         "powerslide": "face-left",
-        "airRoll": ["face-left"],
         "boost": "face-right",
         "jump": "face-bottom",
         "ballCam": "face-top",
         "brake": "l2",
-        "throttle": "r2"
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
       },
       "deadzone": {
         "shape": "cross",
@@ -226,12 +232,14 @@
       },
       "bindings": {
         "powerslide": "face-left",
-        "airRoll": ["face-left"],
         "boost": "face-right",
         "jump": "face-bottom",
         "ballCam": "face-top",
         "brake": "l2",
-        "throttle": "r2"
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
       },
       "deadzone": {
         "shape": "cross",
@@ -287,12 +295,14 @@
       },
       "bindings": {
         "powerslide": "face-left",
-        "airRoll": ["l1", "r1"],
         "boost": "face-right",
         "jump": "face-bottom",
         "ballCam": "face-top",
         "brake": "l2",
-        "throttle": "r2"
+        "throttle": "r2",
+        "airRollFree": null,
+        "airRollLeft": "l1",
+        "airRollRight": "r1"
       },
       "deadzone": {
         "shape": "cross",
@@ -356,12 +366,14 @@
       },
       "bindings": {
         "powerslide": "face-left",
-        "airRoll": ["face-left"],
         "boost": "face-right",
         "jump": "face-bottom",
         "ballCam": "face-top",
         "brake": "l2",
-        "throttle": "r2"
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
       },
       "deadzone": {
         "shape": "cross",
