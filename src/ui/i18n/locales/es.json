@@ -88,7 +88,8 @@
       "status_substitute": "Suplente",
       "status_retired": "Retirado",
       "status_former": "Ex-miembro",
-      "photo_alt": "{nickname}, {role} de Crow 6 eSports"
+      "photo_alt": "{nickname}, {role} de Crow 6 eSports",
+      "view_profile": "Ver perfil de {nickname}"
     },
     "productCard": {
       "category_jersey": "Camiseta",
@@ -162,7 +163,100 @@
       "car_label": "Coche",
       "car_soon": "Próximamente",
       "car_alt": "Coche de {nickname}",
-      "external_link": "{label} (se abre en una pestaña nueva)"
+      "external_link": "{label} (se abre en una pestaña nueva)",
+      "playstyle_label": "Estilo de juego",
+      "tags": {
+        "mechanical": "Mecánico",
+        "aggressive": "Agresivo",
+        "pressure": "Presión",
+        "defensive": "Defensivo",
+        "playmaker": "Creador de juego",
+        "support": "Apoyo",
+        "rotational": "Rotación",
+        "flexible": "Versátil",
+        "aerial": "Aéreo"
+      },
+      "settings": {
+        "groups": {
+          "camera": "Cámara",
+          "bindings": "Controles",
+          "deadzone": "Zona muerta",
+          "hardware": "Equipo"
+        },
+        "rows": {
+          "shake": "Vibración de cámara",
+          "fov": "FOV",
+          "height": "Altura",
+          "angle": "Ángulo",
+          "distance": "Distancia",
+          "stiffness": "Rigidez",
+          "swivel_speed": "Velocidad de giro",
+          "transition_speed": "Velocidad de transición",
+          "ball_camera": "Cámara a balón",
+          "powerslide": "Derrape",
+          "boost": "Turbo",
+          "jump": "Salto",
+          "ball_cam": "Cámara a balón",
+          "brake": "Freno",
+          "throttle": "Acelerador",
+          "shape": "Forma",
+          "deadzone": "Zona muerta",
+          "dodge_deadzone": "Zona muerta de esquiva",
+          "aerial_sensitivity": "Sensibilidad aérea",
+          "steering_sensitivity": "Sensibilidad de giro",
+          "controller": "Mando",
+          "keyboard": "Teclado",
+          "mouse": "Ratón",
+          "monitor": "Monitor",
+          "headset": "Auriculares",
+          "air_roll_free": "Giro aéreo manual",
+          "air_roll_left": "Giro aéreo izquierda",
+          "air_roll_right": "Giro aéreo derecha"
+        },
+        "values": {
+          "yes": "Sí",
+          "no": "No",
+          "toggle": "Alternar",
+          "hold": "Mantener",
+          "shapes": {
+            "cross": "Cruz",
+            "circle": "Círculo",
+            "square": "Cuadrado",
+            "diamond": "Rombo"
+          }
+        },
+        "open": "Ver ajustes",
+        "close": "Cerrar",
+        "dialog_title": "Ajustes de {nickname}",
+        "buttons": {
+          "playstation": {
+            "face-bottom": "Cruz",
+            "face-right": "Círculo",
+            "face-left": "Cuadrado",
+            "face-top": "Triángulo",
+            "l1": "L1",
+            "l2": "L2",
+            "l3": "L3",
+            "r1": "R1",
+            "r2": "R2",
+            "r3": "R3"
+          },
+          "xbox": {
+            "face-bottom": "A",
+            "face-right": "B",
+            "face-left": "X",
+            "face-top": "Y",
+            "l1": "LB",
+            "l2": "LT",
+            "l3": "LS",
+            "r1": "RB",
+            "r2": "RT",
+            "r3": "RS"
+          }
+        }
+      },
+      "socials_label": "Redes",
+      "rltracker_link": "Ver perfil en RLTracker"
     },
     "sections": {
       "active": "Jugadores activos",

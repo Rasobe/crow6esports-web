@@ -1,3 +1,5 @@
+import type { PlayerControls, PlayerPlaystyle } from "./player-gameplay";
+
 export type PlayerType = "player" | "coach" | "analyst" | "manager";
 
 export type PlayerStatus = "active" | "substitute" | "retired" | "former";
@@ -24,8 +26,6 @@ export type LocalizedText = Record<"es" | "en", string>;
 export interface PlayerCar {
   name: string;
   image: string | null;
-  bio?: LocalizedText | null;
-  car?: PlayerCar | null;
 }
 
 export interface Player {
@@ -44,4 +44,6 @@ export interface Player {
   image: string | null;
   bio?: LocalizedText | null;
   car?: PlayerCar | null;
+  playstyle?: PlayerPlaystyle | null;
+  controls?: PlayerControls | null;
 }

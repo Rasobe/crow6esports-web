@@ -27,6 +27,39 @@
     "car": {
       "name": "Fennec",
       "image": "/images/cars/fennec-side.webp"
+    },
+    "controls": {
+      "platform": "playstation",
+      "camera": {
+        "shake": false,
+        "fov": 110,
+        "height": 100,
+        "angle": -3.0,
+        "distance": 270,
+        "stiffness": 0.5,
+        "swivelSpeed": 4.0,
+        "transitionSpeed": 1.2,
+        "ballCamera": "toggle"
+      },
+      "bindings": {
+        "powerslide": "face-left",
+        "boost": "face-right",
+        "jump": "face-bottom",
+        "ballCam": "face-top",
+        "brake": "l2",
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
+      },
+      "deadzone": {
+        "shape": "cross",
+        "deadzone": 0.1,
+        "dodgeDeadzone": 0.5,
+        "aerialSensitivity": 1.0,
+        "steeringSensitivity": 1.0
+      },
+      "hardware": null
     }
   },
   {
@@ -57,6 +90,39 @@
     "car": {
       "name": "Fennec",
       "image": "/images/cars/fennec-side.webp"
+    },
+    "controls": {
+      "platform": "playstation",
+      "camera": {
+        "shake": false,
+        "fov": 110,
+        "height": 100,
+        "angle": -3.0,
+        "distance": 270,
+        "stiffness": 0.5,
+        "swivelSpeed": 4.0,
+        "transitionSpeed": 1.2,
+        "ballCamera": "toggle"
+      },
+      "bindings": {
+        "powerslide": "face-left",
+        "boost": "face-right",
+        "jump": "face-bottom",
+        "ballCam": "face-top",
+        "brake": "l2",
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
+      },
+      "deadzone": {
+        "shape": "cross",
+        "deadzone": 0.1,
+        "dodgeDeadzone": 0.5,
+        "aerialSensitivity": 1.0,
+        "steeringSensitivity": 1.0
+      },
+      "hardware": null
     }
   },
   {
@@ -87,6 +153,39 @@
     "car": {
       "name": "Fennec",
       "image": "/images/cars/fennec-side.webp"
+    },
+    "controls": {
+      "platform": "xbox",
+      "camera": {
+        "shake": false,
+        "fov": 110,
+        "height": 100,
+        "angle": -3.0,
+        "distance": 270,
+        "stiffness": 0.5,
+        "swivelSpeed": 4.0,
+        "transitionSpeed": 1.2,
+        "ballCamera": "toggle"
+      },
+      "bindings": {
+        "powerslide": "face-left",
+        "boost": "face-right",
+        "jump": "face-bottom",
+        "ballCam": "face-top",
+        "brake": "l2",
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
+      },
+      "deadzone": {
+        "shape": "cross",
+        "deadzone": 0.1,
+        "dodgeDeadzone": 0.5,
+        "aerialSensitivity": 1.0,
+        "steeringSensitivity": 1.0
+      },
+      "hardware": null
     }
   },
   {
@@ -115,8 +214,41 @@
     },
     "image": null,
     "car": {
-      "name": "Fennec",
-      "image": "/images/cars/fennec-side.webp"
+      "name": "Octane",
+      "image": "/images/cars/octane-side.webp"
+    },
+    "controls": {
+      "platform": "playstation",
+      "camera": {
+        "shake": false,
+        "fov": 110,
+        "height": 100,
+        "angle": -3.0,
+        "distance": 270,
+        "stiffness": 0.5,
+        "swivelSpeed": 4.0,
+        "transitionSpeed": 1.2,
+        "ballCamera": "toggle"
+      },
+      "bindings": {
+        "powerslide": "face-left",
+        "boost": "face-right",
+        "jump": "face-bottom",
+        "ballCam": "face-top",
+        "brake": "l2",
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
+      },
+      "deadzone": {
+        "shape": "cross",
+        "deadzone": 0.1,
+        "dodgeDeadzone": 0.5,
+        "aerialSensitivity": 1.0,
+        "steeringSensitivity": 1.0
+      },
+      "hardware": null
     }
   },
   {
@@ -147,6 +279,47 @@
     "car": {
       "name": "Fennec",
       "image": "/images/cars/fennec-side.webp"
+    },
+    "controls": {
+      "platform": "playstation",
+      "camera": {
+        "shake": false,
+        "fov": 110,
+        "height": 100,
+        "angle": -4.0,
+        "distance": 270,
+        "stiffness": 0.35,
+        "swivelSpeed": 8.6,
+        "transitionSpeed": 1.7,
+        "ballCamera": "toggle"
+      },
+      "bindings": {
+        "powerslide": "face-left",
+        "boost": "face-right",
+        "jump": "face-bottom",
+        "ballCam": "face-top",
+        "brake": "l2",
+        "throttle": "r2",
+        "airRollFree": null,
+        "airRollLeft": "l1",
+        "airRollRight": "r1"
+      },
+      "deadzone": {
+        "shape": "cross",
+        "deadzone": 0.1,
+        "dodgeDeadzone": 0.8,
+        "aerialSensitivity": 2.3,
+        "steeringSensitivity": 2.3
+      },
+      "hardware": {
+        "controller": "Sony DualSense",
+        "monitor": "AOC 240Hz 0.5ms",
+        "headset": "HyperX Cloud II"
+      }
+    },
+    "playstyle": {
+      "tags": ["aggressive", "pressure", "flexible"],
+      "summary": null
     }
   },
   {
@@ -177,6 +350,39 @@
     "car": {
       "name": "Octane",
       "image": "/images/cars/octane-side.webp"
+    },
+    "controls": {
+      "platform": "playstation",
+      "camera": {
+        "shake": false,
+        "fov": 110,
+        "height": 100,
+        "angle": -3.0,
+        "distance": 270,
+        "stiffness": 0.5,
+        "swivelSpeed": 4.0,
+        "transitionSpeed": 1.2,
+        "ballCamera": "toggle"
+      },
+      "bindings": {
+        "powerslide": "face-left",
+        "boost": "face-right",
+        "jump": "face-bottom",
+        "ballCam": "face-top",
+        "brake": "l2",
+        "throttle": "r2",
+        "airRollFree": "face-left",
+        "airRollLeft": null,
+        "airRollRight": null
+      },
+      "deadzone": {
+        "shape": "cross",
+        "deadzone": 0.1,
+        "dodgeDeadzone": 0.5,
+        "aerialSensitivity": 1.0,
+        "steeringSensitivity": 1.0
+      },
+      "hardware": null
     }
   }
 ]

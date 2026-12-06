@@ -12,8 +12,8 @@
     width: 100%;
     min-width: 0;
     container-type: inline-size;
-    background: var(--bg-base);
-    border: var(--line-subtle);
+    background: var(--bg-surface);
+    border: 1px solid rgb(var(--white-rgb) / 0.1);
 
     &::after {
       content: "";
@@ -38,7 +38,7 @@
 
     &:hover .player-card__img {
       transform: scale(1.05);
-      filter: brightness(1.1);
+      filter: brightness(1.2) contrast(1.04);
     }
 
     &:hover .player-card__avatar::before,
@@ -66,6 +66,7 @@
     height: 100%;
     object-fit: cover;
     object-position: top center;
+    filter: brightness(1.12) contrast(1.04);
     /* La foto no llega al borde inferior: así, con el zoom del hover y escalas de
        pantalla fraccionarias (125 %/175 %), no asoma una fila de píxeles de color
        bajo el degradado, que es opaco en esa zona. */
@@ -93,7 +94,7 @@
     place-items: center;
     padding-bottom: 6%;
     background:
-      linear-gradient(135deg, rgb(var(--brand-rgb) / 0.12) 0%, transparent 45%),
+      linear-gradient(135deg, rgb(var(--brand-rgb) / 0.22) 0%, transparent 60%),
       repeating-linear-gradient(
         -45deg,
         transparent 0 1.25rem,
@@ -119,11 +120,11 @@
     inset: 0 0 -1px;
     background: linear-gradient(
       to bottom,
-      rgb(var(--bg-base-rgb) / 0) 0%,
-      rgb(var(--bg-base-rgb) / 0.15) 25%,
-      rgb(var(--bg-base-rgb) / 0.7) 55%,
-      rgb(var(--bg-base-rgb) / 0.95) 85%,
-      rgb(var(--bg-base-rgb) / 1) 100%
+      transparent 0%,
+      transparent 45%,
+      color-mix(in srgb, var(--bg-surface) 55%, transparent) 75%,
+      color-mix(in srgb, var(--bg-surface) 92%, transparent) 92%,
+      var(--bg-surface) 100%
     );
   }
 
@@ -158,6 +159,47 @@
     text-transform: uppercase;
     color: var(--text-primary);
     overflow-wrap: anywhere;
+  }
+
+  .player-card__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    color: inherit;
+    text-decoration: none;
+
+    /* Extiende el enlace a toda la card; las redes quedan por encima (z-index 6) */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::before {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+  }
+
+  .player-card__arrow {
+    flex: none;
+    color: var(--brand);
+    opacity: 0.85;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .player-card:hover .player-card__arrow,
+  .player-card:focus-within .player-card__arrow {
+    opacity: 1;
+    transform: translateX(var(--space-1));
   }
 
   .player-card__role {
@@ -254,14 +296,17 @@
     .player-card__initial,
     .player-card__avatar::before,
     .player-card,
-    .player-card::after {
+    .player-card::after,
+    .player-card__arrow {
       transition: none;
     }
 
     .player-card:hover,
     .player-card:focus-within,
     .player-card:hover .player-card__img,
-    .player-card:hover .player-card__initial {
+    .player-card:hover .player-card__initial,
+    .player-card:hover .player-card__arrow,
+    .player-card:focus-within .player-card__arrow {
       transform: none;
     }
   }
