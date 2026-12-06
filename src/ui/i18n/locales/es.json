@@ -88,7 +88,8 @@
       "status_substitute": "Suplente",
       "status_retired": "Retirado",
       "status_former": "Ex-miembro",
-      "photo_alt": "{nickname}, {role} de Crow 6 eSports"
+      "photo_alt": "{nickname}, {role} de Crow 6 eSports",
+      "view_profile": "Ver perfil de {nickname}"
     },
     "productCard": {
       "category_jersey": "Camiseta",

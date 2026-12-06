@@ -160,6 +160,47 @@
     overflow-wrap: anywhere;
   }
 
+  .player-card__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    color: inherit;
+    text-decoration: none;
+
+    /* Extiende el enlace a toda la card; las redes quedan por encima (z-index 6) */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+    }
+
+    &:focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::before {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+  }
+
+  .player-card__arrow {
+    flex: none;
+    color: var(--brand);
+    opacity: 0.5;
+    transition:
+      transform var(--duration-base) var(--ease-out),
+      opacity var(--duration-base) var(--ease-standard);
+  }
+
+  .player-card:hover .player-card__arrow,
+  .player-card:focus-within .player-card__arrow {
+    opacity: 1;
+    transform: translateX(var(--space-1));
+  }
+
   .player-card__role {
     margin: 0;
     font-family: var(--ff-ui);
@@ -254,14 +295,17 @@
     .player-card__initial,
     .player-card__avatar::before,
     .player-card,
-    .player-card::after {
+    .player-card::after,
+    .player-card__arrow {
       transition: none;
     }
 
     .player-card:hover,
     .player-card:focus-within,
     .player-card:hover .player-card__img,
-    .player-card:hover .player-card__initial {
+    .player-card:hover .player-card__initial,
+    .player-card:hover .player-card__arrow,
+    .player-card:focus-within .player-card__arrow {
       transform: none;
     }
   }
