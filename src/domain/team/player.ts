@@ -19,6 +19,15 @@ export interface PlayerStats {
   rank: string;
 }
 
+export type LocalizedText = Record<"es" | "en", string>;
+
+export interface PlayerCar {
+  name: string;
+  image: string | null;
+  bio?: LocalizedText | null;
+  car?: PlayerCar | null;
+}
+
 export interface Player {
   id: string;
   nickname: string;
@@ -33,4 +42,6 @@ export interface Player {
   stats: PlayerStats;
   socials: PlayerSocials;
   image: string | null;
+  bio?: LocalizedText | null;
+  car?: PlayerCar | null;
 }

@@ -1,7 +1,7 @@
 ---
 import "./roster-section.scss";
 import type { Player } from "@/domain/team/player";
-import { PlayerCard } from "@/ui/shared/components";
+import { PlayerProfile } from "../player-profile";
 
 interface Props {
   title: string;
@@ -19,7 +19,7 @@ const { title, players } = Astro.props;
       <ul class="roster-section__list">
         {players.map((player, index) => (
           <li class="roster-section__list-item">
-            <PlayerCard player={player} index={index} />
+            <PlayerProfile player={player} reversed={index % 2 === 1} />
           </li>
         ))}
       </ul>

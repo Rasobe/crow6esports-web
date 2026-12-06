@@ -1,0 +1,290 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .player-profile {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    scroll-margin-top: calc(var(--navbar-h) + var(--space-6));
+    background: var(--bg-base);
+    border: var(--line-subtle);
+    container-type: inline-size;
+  }
+
+  .player-profile--reversed {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .player-profile--reversed .player-profile__media {
+    order: 2;
+  }
+
+  .player-profile__media {
+    position: relative;
+    min-height: 22rem;
+    overflow: hidden;
+    background: var(--bg-surface);
+  }
+
+  .player-profile__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .player-profile__avatar {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background:
+      linear-gradient(135deg, rgb(var(--brand-rgb) / 0.12) 0%, transparent 45%),
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 1.25rem,
+        rgb(var(--white-rgb) / 0.03) 1.25rem 1.3125rem
+      ),
+      var(--bg-surface);
+  }
+
+  .player-profile__initial {
+    font-family: var(--ff-display);
+    font-size: clamp(7rem, 30cqw, 12rem);
+    font-weight: 700;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 2px rgb(var(--brand-rgb) / 0.75);
+  }
+
+  .player-profile__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(var(--bg-base-rgb) / 0.6) 0%, transparent 40%);
+    pointer-events: none;
+  }
+
+  .player-profile__badge {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding: 0.5rem;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    line-height: 1.5;
+    color: var(--bg-base);
+    background: var(--text-primary);
+  }
+
+  .player-profile__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    min-width: 0;
+    padding: var(--space-8);
+  }
+
+  .player-profile__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+  }
+
+  .player-profile__role {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  .player-profile__nickname {
+    font-family: var(--ff-display);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+  }
+
+  .player-profile__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .player-profile__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-block: var(--line-subtle);
+  }
+
+  .player-profile__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3-5) var(--space-4);
+
+    & + & {
+      border-left: var(--line-subtle);
+    }
+  }
+
+  .player-profile__stat-label {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .player-profile__stat-value {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: var(--tracking-tight);
+    color: var(--text-primary);
+  }
+
+  .player-profile__stat--wide {
+    grid-column: 1 / -1;
+    border-left: 0;
+  }
+
+  .player-profile__stat--featured .player-profile__stat-value {
+    color: var(--brand);
+  }
+
+  @include above(lg) {
+    .player-profile__stats {
+      grid-template-columns: 1.6fr 1fr 1fr 0.8fr;
+    }
+
+    .player-profile__stat--wide {
+      grid-column: auto;
+    }
+  }
+
+  .player-profile__bio {
+    margin: 0;
+    max-width: 60ch;
+    font-family: var(--ff-body);
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .player-profile__car {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 9rem;
+    margin-top: auto;
+    background: var(--brand-wash);
+    border: 1px dashed var(--border);
+  }
+
+  .player-profile__car-label,
+  .player-profile__car-name {
+    position: absolute;
+    left: var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .player-profile__car-label {
+    top: var(--space-3);
+  }
+
+  .player-profile__car-name {
+    bottom: var(--space-3);
+    color: var(--brand);
+  }
+
+  .player-profile__car-soon {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: rgb(var(--white-rgb) / 0.25);
+  }
+
+  .player-profile__car-img {
+    width: 100%;
+    max-height: 12rem;
+    object-fit: contain;
+  }
+
+  .player-profile__socials {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .player-profile__social-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--text-secondary);
+    border: var(--line-subtle);
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      border-color var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  @include below(md) {
+    .player-profile,
+    .player-profile--reversed {
+      grid-template-columns: 1fr;
+    }
+
+    .player-profile--reversed .player-profile__media {
+      order: 0;
+    }
+
+    .player-profile__media {
+      min-height: 0;
+      aspect-ratio: 4 / 3;
+    }
+
+    .player-profile__body {
+      padding: var(--space-5);
+    }
+  }
+}
