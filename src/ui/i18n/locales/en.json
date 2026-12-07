@@ -749,7 +749,7 @@
       "description": "Discover the story, values and contact details of Crow 6 eSports, a competitive Rocket League organization founded in {year} in {city}."
     },
     "meta": {
-      "description": "The story, values and contact details of Crow 6 eSports."
+      "description": "The story, values and people of Crow 6 eSports."
     },
     "eyebrow": "The club",
     "title": "About us",
@@ -792,26 +792,6 @@
         "liquipedia": "View on Liquipedia"
       }
     },
-    "pillars": {
-      "title": "What we do",
-      "items": {
-        "compete": {
-          "title": "We compete",
-          "description": "A competitive Rocket League roster with starters and substitutes.",
-          "cta": "Meet the roster"
-        },
-        "train": {
-          "title": "We train",
-          "description": "1on1 and team coaching with the Crow 6 Head Coach.",
-          "cta": "See coaching"
-        },
-        "join": {
-          "title": "We recruit",
-          "description": "We look for committed players eager to compete.",
-          "cta": "Go to tryouts"
-        }
-      }
-    },
     "values": {
       "title": "Our values",
       "items": {
@@ -834,11 +814,28 @@
     },
     "cta": {
       "title": "Want to be part of it?",
-      "lead": "Compete on the roster or level up with the club's Head Coach.",
-      "tryouts": "Try out with us",
-      "coaching": "See the coaching",
-      "collab": "Partnerships or sponsorship?",
-      "collab_link": "Message us on Discord"
+      "lead": "Three ways to join Crow 6.",
+      "items": {
+        "compete": {
+          "title": "Compete",
+          "description": "We are looking for committed players who want to compete. Send your application.",
+          "cta": "Go to tryouts"
+        },
+        "train": {
+          "title": "Improve",
+          "description": "1-on-1 and team coaching with Crow 6's Head Coach.",
+          "cta": "See coaching"
+        },
+        "collab": {
+          "title": "Partner",
+          "description": "Sponsorships, events or partnerships: let's talk.",
+          "cta": "Message us on Discord"
+        }
+      }
+    },
+    "people": {
+      "title": "The faces of the club",
+      "cta": "Meet the roster"
     }
   },
   "footer": {

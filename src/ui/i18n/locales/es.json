@@ -749,7 +749,7 @@
       "description": "Descubre la historia, los valores y el contacto de Crow 6 eSports, organización competitiva de Rocket League nacida en {year} en {city}."
     },
     "meta": {
-      "description": "La historia, los valores y el contacto de Crow 6 eSports."
+      "description": "La historia, los valores y la gente de Crow 6 eSports."
     },
     "eyebrow": "El club",
     "title": "Sobre nosotros",
@@ -792,26 +792,6 @@
         "liquipedia": "Ver en Liquipedia"
       }
     },
-    "pillars": {
-      "title": "Qué hacemos",
-      "items": {
-        "compete": {
-          "title": "Competimos",
-          "description": "Un roster competitivo de Rocket League con titulares y suplentes.",
-          "cta": "Conoce la plantilla"
-        },
-        "train": {
-          "title": "Formamos",
-          "description": "Coaching individual y para equipos con el Head Coach de Crow 6.",
-          "cta": "Ver coaching"
-        },
-        "join": {
-          "title": "Fichamos",
-          "description": "Buscamos jugadores comprometidos con ganas de competir.",
-          "cta": "Ir a tryouts"
-        }
-      }
-    },
     "values": {
       "title": "Nuestros valores",
       "items": {
@@ -834,11 +814,28 @@
     },
     "cta": {
       "title": "¿Quieres formar parte?",
-      "lead": "Compite en la plantilla o mejora tu nivel con el Head Coach del club.",
-      "tryouts": "Prueba con nosotros",
-      "coaching": "Ver el coaching",
-      "collab": "¿Colaboraciones o patrocinio?",
-      "collab_link": "Escríbenos por Discord"
+      "lead": "Tres formas de unirte a Crow 6.",
+      "items": {
+        "compete": {
+          "title": "Compite",
+          "description": "Buscamos jugadores comprometidos con ganas de competir. Envía tu solicitud.",
+          "cta": "Ir a tryouts"
+        },
+        "train": {
+          "title": "Mejora",
+          "description": "Coaching individual y para equipos con el Head Coach de Crow 6.",
+          "cta": "Ver coaching"
+        },
+        "collab": {
+          "title": "Colabora",
+          "description": "Patrocinios, eventos o colaboraciones: hablemos.",
+          "cta": "Escríbenos por Discord"
+        }
+      }
+    },
+    "people": {
+      "title": "Las caras del club",
+      "cta": "Conoce la plantilla"
     }
   },
   "footer": {

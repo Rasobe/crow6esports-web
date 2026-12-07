@@ -3,7 +3,7 @@
 @layer components {
   .about-intro,
   .about-timeline,
-  .about-pillars,
+  .about-people,
   .about-values,
   .about-contact {
     padding: var(--section-py) 0;
@@ -11,7 +11,7 @@
 
   .about-intro__inner,
   .about-timeline__inner,
-  .about-pillars__inner,
+  .about-people__inner,
   .about-values__inner,
   .about-contact__inner {
     @include container;
@@ -19,7 +19,7 @@
 
   .about-intro__title,
   .about-timeline__title,
-  .about-pillars__title,
+  .about-people__title,
   .about-values__title,
   .about-contact__title {
     font-size: var(--fs-h3);
@@ -484,8 +484,9 @@
     white-space: nowrap;
   }
 
-  .about-pillars__inner,
-  .about-values__inner {
+  .about-people__inner,
+  .about-values__inner,
+  .about-contact__inner {
     display: flex;
     flex-direction: column;
     gap: var(--space-10);
@@ -506,6 +507,113 @@
     &:focus-within {
       z-index: 1;
     }
+  }
+
+  .about-people__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .about-people__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--brand);
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  .about-people__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .person {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    text-decoration: none;
+    color: inherit;
+
+    &:hover .person__image {
+      transform: scale(1.05);
+    }
+
+    &:hover .person__name {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  .person__media {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    margin-bottom: var(--space-2);
+    overflow: hidden;
+    background:
+      linear-gradient(135deg, rgb(var(--brand-rgb) / 0.18) 0%, transparent 60%), var(--bg-surface);
+    border: var(--line-subtle);
+    border-bottom: 3px solid var(--brand);
+  }
+
+  .person__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    transition: transform var(--duration-slower) var(--ease-smooth);
+  }
+
+  .person__initial {
+    font-family: var(--ff-display);
+    font-size: clamp(4rem, 9vw, 6rem);
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 2px rgb(var(--brand-rgb) / 0.75);
+  }
+
+  .person__name {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    transition: color var(--duration-base) var(--ease-standard);
+  }
+
+  .person__role {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--brand);
   }
 
   .pillar {
@@ -605,7 +713,7 @@
 
     @include above(md) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-12);
+      gap: var(--space-8);
     }
   }
 
@@ -613,7 +721,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-2);
     padding-top: var(--space-6);
     border-top: 1px solid var(--border-strong);
 
@@ -629,12 +737,11 @@
   }
 
   .about-values__name {
-    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+    font-size: var(--fs-2xl);
     line-height: var(--leading-display);
     text-transform: uppercase;
-    color: transparent;
+    color: var(--text-primary);
     overflow-wrap: anywhere;
-    -webkit-text-stroke: clamp(1px, 0.02em, 2.5px) var(--brand);
   }
 
   .about-values__description {
@@ -646,46 +753,19 @@
     color: var(--text-secondary);
   }
 
-  .about-contact__inner {
+  .about-contact__header {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--space-6);
-    text-align: center;
+    gap: var(--space-3);
   }
 
   .about-contact__lead {
     max-width: 48ch;
     margin: 0;
     font-family: var(--ff-body);
-    font-size: var(--fs-body);
-    line-height: 1.7;
+    font-size: var(--fs-lg);
+    line-height: 1.6;
     color: var(--text-secondary);
-  }
-
-  .about-contact__actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--space-3);
-  }
-
-  .about-contact__note {
-    margin: 0;
-    font-family: var(--ff-body);
-    font-size: var(--fs-body);
-    color: var(--text-muted);
-  }
-
-  .about-contact__link {
-    font-weight: 700;
-    color: var(--brand);
-    text-underline-offset: 0.2em;
-
-    &:focus-visible {
-      outline: 2px solid var(--brand);
-      outline-offset: 3px;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -697,7 +777,9 @@
     .pillar,
     .pillar::before,
     .pillar__cta svg,
-    .timeline__card {
+    .timeline__card,
+    .person__image,
+    .person__name {
       transition: none;
     }
 
