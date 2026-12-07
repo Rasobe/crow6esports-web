@@ -1,0 +1,113 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .coaching-hero {
+    position: relative;
+    padding: var(--space-16) 0 var(--section-py);
+    background:
+      radial-gradient(ellipse 50% 60% at 80% 35%, rgb(var(--brand-rgb) / 0.14), transparent 70%),
+      linear-gradient(var(--border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
+      var(--bg-base);
+    border-bottom: var(--line-subtle);
+  }
+
+  .coaching-hero__inner {
+    @include container;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .coaching-hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  .coaching-hero__title {
+    font-size: var(--fs-h1);
+    line-height: var(--leading-display);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--text-primary);
+  }
+
+  .coaching-hero__title-accent {
+    color: transparent;
+    -webkit-text-stroke: clamp(1.5px, 0.02em, 3px) var(--brand);
+  }
+
+  .coaching-hero__description {
+    max-width: 48ch;
+    margin: 0;
+    font-family: var(--ff-body);
+    font-size: var(--fs-lg);
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .coaching-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+  }
+
+  .coaching-hero__cta {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--space-3)) 100%, 0 100%);
+    padding-right: var(--space-10);
+
+    /* clip-path recorta el outline: en foco se desactiva para que el anillo se vea */
+    &:focus-visible {
+      clip-path: none;
+    }
+  }
+
+  .coaching-hero__secondary {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--brand);
+    transition: color var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  @include below(lg) {
+    .coaching-hero__inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @include below(sm) {
+    .coaching-hero {
+      padding-top: var(--space-10);
+    }
+
+    .coaching-hero__actions {
+      align-items: stretch;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .coaching-hero__secondary {
+      align-self: center;
+    }
+  }
+}

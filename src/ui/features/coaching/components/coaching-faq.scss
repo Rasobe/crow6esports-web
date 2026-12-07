@@ -1,0 +1,170 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .coaching-faq {
+    padding: var(--section-py) 0;
+    border-top: var(--line-subtle);
+  }
+
+  .coaching-faq__inner {
+    @include container;
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-areas:
+      "header list"
+      "help list";
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: var(--space-6) var(--space-12);
+  }
+
+  .coaching-faq__header {
+    grid-area: header;
+    position: sticky;
+    top: calc(var(--navbar-h) + var(--space-6));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .coaching-faq__title {
+    font-size: var(--fs-h3);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--text-primary);
+  }
+
+  .coaching-faq__help {
+    grid-area: help;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--brand);
+  }
+
+  .coaching-faq__help-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .coaching-faq__help-title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .coaching-faq__list {
+    grid-area: list;
+    border-top: var(--line-subtle);
+  }
+
+  .coaching-faq__item {
+    border-bottom: var(--line-subtle);
+
+    &[open] .coaching-faq__question::after {
+      content: "−";
+      color: var(--brand-fg);
+      background: var(--brand);
+    }
+
+    &[open] .coaching-faq__question {
+      color: var(--brand);
+    }
+  }
+
+  .coaching-faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-height: 2.75rem;
+    padding: var(--space-5) 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: 1.15;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--duration-base) var(--ease-standard);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    /* "+" cerrado, "−" abierto */
+    &::after {
+      content: "+";
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xl);
+      line-height: 1;
+      color: var(--brand);
+      border: 1px solid var(--border-strong);
+      transition: background var(--duration-base) var(--ease-standard);
+    }
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  .coaching-faq__answer {
+    max-width: 62ch;
+    margin: 0;
+    padding: 0 0 var(--space-6);
+    font-size: var(--fs-base);
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  @include below(md) {
+    .coaching-faq__inner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "header"
+        "list"
+        "help";
+      grid-template-rows: auto;
+      gap: var(--space-8);
+    }
+
+    .coaching-faq__header {
+      position: static;
+    }
+
+    .coaching-faq__question {
+      font-size: var(--fs-lg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .coaching-faq__question,
+    .coaching-faq__question::after {
+      transition: none;
+    }
+  }
+}

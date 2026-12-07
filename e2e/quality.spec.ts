@@ -186,22 +186,50 @@ test("renders the coaching packs and single sessions from the config", async ({ 
     ).toHaveCount(included.length);
   }
 
-  await expect(page.getByText("Más elegido")).toHaveCount(2);
-  // El texto de lanzamiento solo existe mientras el precio de lanzamiento esté vigente
-  await expect(page.getByText("Precio de lanzamiento")).toHaveCount(
-    pricing.launchActive ? packs.length * 2 : 0,
+  await expect(page.getByText("Recomendado", { exact: true })).toHaveCount(2);
+  // La oferta de lanzamiento se anuncia una sola vez y solo mientras esté vigente
+  await expect(page.getByText(/^Precio de lanzamiento hasta/)).toHaveCount(
+    pricing.launchActive ? 1 : 0,
   );
   await expect(page.locator(".single-card")).toHaveCount(COACHING.singleSessions.length);
   await expect(page.locator(".single-card--free")).toContainText("Gratis");
 
   // Una sola acción por sección, no un botón por carta
-  for (const label of [
-    "Reservar pack individual",
-    "Reservar pack de equipo",
-    "Reservar sesión gratis",
-  ]) {
+  for (const label of ["Reservar pack individual", "Reservar sesión gratis"]) {
     await expect(page.getByRole("link", { name: label })).toHaveCount(1);
   }
+  await page.getByRole("tab", { name: "Equipos" }).click();
+  await expect(page.getByRole("link", { name: "Reservar pack de equipo" })).toHaveCount(1);
+});
+
+test("switches the coaching packs between individual and teams", async ({ page }) => {
+  await page.goto("/es/coaching");
+  const individual = page.getByRole("tab", { name: "Individual" });
+  const teams = page.getByRole("tab", { name: "Equipos" });
+
+  await expect(individual).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel", { name: "Individual" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Equipos" })).toBeHidden();
+
+  await individual.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(teams).toBeFocused();
+  await expect(teams).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel", { name: "Equipos" })).toBeVisible();
+  await expect(page.getByText(/por jugador con/).first()).toBeVisible();
+});
+
+test("answers the coaching FAQ and publishes it as structured data", async ({ page }) => {
+  await page.goto("/es/coaching");
+  const question = page.getByText("¿Hay permanencia?");
+
+  await question.click();
+  await expect(page.getByText(/cancelar cuando quieras/)).toBeVisible();
+
+  const types = await page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) => scripts.map((s) => JSON.parse(s.textContent ?? "")["@type"]));
+  expect(types).toContain("FAQPage");
 });
 
 test("keeps the content visible when reduced motion is requested", async ({ browser }) => {

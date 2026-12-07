@@ -1,0 +1,93 @@
+---
+import "./coaching-proof.scss";
+import { COACHING } from "@config/coaching";
+import { yearsSince } from "@/domain/site/years";
+import { createTranslator } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "coachingProof");
+const { coach, results } = COACHING;
+const formatMmr = (value: number) => value.toLocaleString(locale);
+const figures = [
+  { key: "years", value: yearsSince(coach.startYear), suffix: "" },
+  { key: "hours", value: coach.hoursPlayed, suffix: "+" },
+  { key: "mmr", value: results.maxMmrReached, suffix: "+" },
+];
+
+// Curva ilustrativa de subida: solo los extremos son datos reales (`recentCase`)
+const CHART_POINTS = [
+  [0, 132],
+  [48, 120],
+  [86, 126],
+  [134, 100],
+  [176, 106],
+  [222, 78],
+  [262, 84],
+  [308, 52],
+  [350, 40],
+  [400, 18],
+] as const;
+const chartLine = CHART_POINTS.map(([x, y], index) => `${index ? "L" : "M"}${x} ${y}`).join(" ");
+const chartArea = `${chartLine} L400 160 L0 160 Z`;
+---
+
+<div class="coaching-proof">
+  <div class="coaching-proof__case">
+    <div class="coaching-proof__case-head">
+      <span class="coaching-proof__case-label">{t("recent_case_label")}</span>
+      <p class="coaching-proof__case-value">
+        {t("recent_case_value", {
+          from: formatMmr(results.recentCase.from),
+          to: formatMmr(results.recentCase.to),
+        })}
+      </p>
+    </div>
+
+    <div class="coaching-proof__chart-wrap">
+      <svg
+        class="coaching-proof__chart"
+        viewBox="0 0 400 160"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="coaching-proof-area" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="currentColor" stop-opacity="0.35" />
+            <stop offset="100%" stop-color="currentColor" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path class="coaching-proof__chart-grid" d="M0 40 H400 M0 80 H400 M0 120 H400" />
+        <path class="coaching-proof__chart-area" d={chartArea} />
+        <path class="coaching-proof__chart-line" d={chartLine} />
+      </svg>
+      <span class="coaching-proof__chart-dot" aria-hidden="true"></span>
+    </div>
+
+    <div class="coaching-proof__coach">
+      <img
+        class="coaching-proof__mascot"
+        src={coach.photo ?? "/images/brand/crow6-mascot-full.svg"}
+        alt=""
+        aria-hidden="true"
+        loading="lazy"
+        decoding="async"
+      />
+      <span class="coaching-proof__identity">
+        <span class="coaching-proof__name">{coach.name}</span>
+        <span class="coaching-proof__role">{t("coach_role")}</span>
+      </span>
+    </div>
+  </div>
+
+  <dl class="coaching-proof__figures" aria-label={t("figures_label")}>
+    {figures.map(({ key, value, suffix }) => (
+      <div class="coaching-proof__figure">
+        <dt class="coaching-proof__figure-label">{t(`figure_${key}`)}</dt>
+        <dd class="coaching-proof__figure-value">
+          <span data-count-to={value}>{value.toLocaleString(locale)}</span>
+          {suffix}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</div>

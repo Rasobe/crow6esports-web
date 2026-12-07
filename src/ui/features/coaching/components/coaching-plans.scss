@@ -2,6 +2,7 @@
 @use "styles/mixins" as *;
 @layer components {
   .coaching-plans {
+    scroll-margin-top: var(--navbar-h);
     padding: var(--section-py) 0;
     background: var(--bg-surface);
     border-top: var(--line-subtle);
@@ -22,7 +23,7 @@
 
   .coaching-plans__title {
     font-size: var(--fs-h3);
-    line-height: 0.95;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     color: var(--text-primary);
   }
@@ -33,6 +34,103 @@
     font-size: var(--fs-body);
     line-height: 1.7;
     color: var(--text-secondary);
+  }
+
+  .coaching-plans__launch {
+    align-self: flex-start;
+    margin: var(--space-2) 0 0;
+    padding: var(--space-2) var(--space-4);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--brand-fg);
+    background: var(--brand);
+    @include angular-cut(0.5rem);
+  }
+
+  .coaching-plans__tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .coaching-plans__tablist {
+    display: inline-flex;
+    align-self: flex-start;
+    gap: var(--space-1);
+    padding: var(--space-1);
+    background: var(--bg-base);
+    border: var(--line-subtle);
+  }
+
+  .coaching-plans__tab {
+    min-width: 9rem;
+    min-height: 2.75rem;
+    padding: var(--space-2) var(--space-6);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition:
+      color var(--duration-base) var(--ease-standard),
+      background var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &[aria-selected="true"] {
+      color: var(--brand-fg);
+      background: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  /* Sin JS no hay pestañas: se ven las dos modalidades seguidas, cada una con su título */
+  coaching-plan-tabs:not(:defined) .coaching-plans__tablist {
+    display: none;
+  }
+
+  /* Con pestañas el título de cada modalidad sobra a la vista, pero se mantiene para el
+     orden de encabezados de los lectores de pantalla */
+  coaching-plan-tabs:defined [role="tabpanel"] > .coaching-plans__mode {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .coaching-plans__group[hidden] {
+    display: none;
+  }
+
+  .plan-card__regular {
+    flex-basis: 100%;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--text-muted);
+
+    del {
+      color: var(--text-secondary);
+      text-decoration-thickness: 2px;
+    }
   }
 
   .coaching-plans__group {
@@ -88,6 +186,35 @@
 
     @include below(md) {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* En móvil los packs de cada modalidad forman un carril horizontal; asoma el siguiente */
+  @include below(md) {
+    [role="tabpanel"] > .coaching-plans__grid {
+      display: flex;
+      gap: var(--space-3);
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--gutter);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 4px;
+      }
+
+      > .plan-card {
+        flex: 0 0 85%;
+        scroll-snap-align: start;
+      }
     }
   }
 

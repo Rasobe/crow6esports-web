@@ -1,24 +1,20 @@
 ---
 import { DISCORD_URL } from "@config/site";
 import { createTranslator } from "@/ui/i18n";
-import { Button, PageHeader, Testimonials } from "@/ui/shared/components";
-import CoachingAvailability from "./CoachingAvailability.astro";
+import { Button, Testimonials } from "@/ui/shared/components";
 import CoachingCTA from "./CoachingCTA.astro";
+import CoachingFaq from "./CoachingFaq.astro";
+import CoachingHero from "./CoachingHero.astro";
 import CoachingPlans from "./CoachingPlans.astro";
-import CoachingServices from "./CoachingServices.astro";
-import CoachingTeams from "./CoachingTeams.astro";
+import CoachingSteps from "./CoachingSteps.astro";
 import CoachProfile from "./CoachProfile.astro";
 
-const t = createTranslator(Astro.locals.locale, "coaching");
 const tt = createTranslator(Astro.locals.locale, "testimonials");
 ---
 
-<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
-<CoachProfile />
-<CoachingServices />
+<CoachingHero />
+<CoachingSteps />
 <CoachingPlans />
-<CoachingTeams />
-<CoachingAvailability />
 <Testimonials>
   <Fragment slot="actions">
     <p class="testimonials__cta-text">
@@ -30,4 +26,6 @@ const tt = createTranslator(Astro.locals.locale, "testimonials");
     </Button>
   </Fragment>
 </Testimonials>
+<CoachProfile />
+<CoachingFaq />
 <CoachingCTA />

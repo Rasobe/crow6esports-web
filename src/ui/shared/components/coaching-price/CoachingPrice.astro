@@ -1,0 +1,35 @@
+---
+import "./coaching-price.scss";
+import { COACHING, LAUNCH_PRICE_ENDS } from "@config/coaching";
+import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
+import { createTranslator, formatCurrency, formatShortDate } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "coachingPrice");
+const { currency } = COACHING;
+const { plans, startingPrice, launchActive, launchEndsAt } = getCoachingPricing(
+  COACHING.plans,
+  LAUNCH_PRICE_ENDS,
+);
+const fromPrice = formatCurrency(locale, startingPrice.individual, currency);
+const startingPlan = plans.individual.find((plan) => plan.current === startingPrice.individual);
+const showLaunch = launchActive && !!startingPlan && startingPlan.regular > startingPlan.current;
+const regularPrice = startingPlan ? formatCurrency(locale, startingPlan.regular, currency) : "";
+---
+
+<div class="coaching-price">
+  <p class="coaching-price__from">
+    <span class="coaching-price__from-label">{t("price_from")}</span>
+    <span class="coaching-price__from-row">
+      <strong class="coaching-price__from-amount">{fromPrice}</strong>
+      <span class="coaching-price__from-unit">{t("price_unit")}</span>
+    </span>
+  </p>
+  {showLaunch && (
+    <p class="coaching-price__launch">
+      {t("launch_before")} <del class="coaching-price__regular">{regularPrice}</del>
+      <span aria-hidden="true">·</span>
+      {t("launch_until", { date: formatShortDate(locale, launchEndsAt) })}
+    </p>
+  )}
+</div>

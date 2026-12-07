@@ -1,0 +1,45 @@
+---
+import "./coaching-hero.scss";
+import { COACHING } from "@config/coaching";
+import { DISCORD_URL } from "@config/site";
+import { yearsSince } from "@/domain/site/years";
+import { createTranslator } from "@/ui/i18n";
+import { Button, CoachingPrice, CoachingProof, Icon } from "@/ui/shared/components";
+
+const t = createTranslator(Astro.locals.locale, "coaching.hero");
+const years = yearsSince(COACHING.coach.startYear);
+---
+
+<header class="coaching-hero">
+  <div class="coaching-hero__inner">
+    <div class="coaching-hero__content">
+      <p class="section-label" data-hero style="--hero-step: 0">
+        {t("eyebrow")}
+      </p>
+      <h1 class="coaching-hero__title" data-hero style="--hero-step: 1">
+        {t("title_lead")} <span class="coaching-hero__title-accent">{t("title_accent")}</span>
+      </h1>
+      <p class="coaching-hero__description" data-hero style="--hero-step: 2">
+        {t("description", { years })}
+      </p>
+
+      <div class="coaching-hero__actions" data-hero style="--hero-step: 3">
+        <Button href={DISCORD_URL} size="lg" class="coaching-hero__cta">
+          {t("cta_free")}
+          <Icon name="arrow-right" size={18} />
+        </Button>
+        <a class="coaching-hero__secondary" href="#packs">
+          {t("cta_plans")}
+        </a>
+      </div>
+
+      <div data-hero style="--hero-step: 4">
+        <CoachingPrice />
+      </div>
+    </div>
+
+    <div class="coaching-hero__proof" data-hero style="--hero-step: 2">
+      <CoachingProof />
+    </div>
+  </div>
+</header>

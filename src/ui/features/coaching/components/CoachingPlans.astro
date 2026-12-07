@@ -9,7 +9,7 @@ import {
   includesFeature,
   type CoachingMode,
 } from "@/domain/coaching/coaching-plan";
-import { createTranslator, formatCurrency, formatDate } from "@/ui/i18n";
+import { createTranslator, formatCurrency, formatShortDate } from "@/ui/i18n";
 import { Button, Icon } from "@/ui/shared/components";
 
 const MODES: readonly CoachingMode[] = ["individual", "teams"];
@@ -28,97 +28,121 @@ const price = (amount: number) => formatCurrency(locale, amount, currency);
 const { launchActive, launchEndsAt, plans } = getCoachingPricing(COACHING.plans, LAUNCH_PRICE_ENDS);
 ---
 
-<section class="coaching-plans" aria-labelledby="coaching-plans-title">
+<section class="coaching-plans" id="packs" aria-labelledby="coaching-plans-title">
   <div class="coaching-plans__inner">
     <header class="coaching-plans__header" data-reveal>
       <h2 id="coaching-plans-title" class="coaching-plans__title">
         {t("title")}
       </h2>
       <p class="coaching-plans__lead">{t("lead")}</p>
+      {launchActive && (
+        <p class="coaching-plans__launch">
+          {t("launch_strip", { date: formatShortDate(locale, launchEndsAt) })}
+        </p>
+      )}
     </header>
 
-    {MODES.map((mode) => (
-      <div class="coaching-plans__group">
-        <h3 class="coaching-plans__mode">{t(`mode.${mode}`)}</h3>
-        {mode === "teams" && (
-          <p class="coaching-plans__note">{t("team_note", { players: teamMinPlayers })}</p>
-        )}
-        <ul class="coaching-plans__grid">
-          {plans[mode].map((plan) => (
-            <li class:list={["plan-card", { "plan-card--featured": plan.featured }]} data-reveal>
-              {/* El hueco se reserva aunque no haya etiqueta, para alinear los títulos */}
-              <div class="plan-card__badges">
-                {plan.featured && (
-                  <span class="plan-card__badge plan-card__badge--featured">
-                    {t("featured_badge")}
-                  </span>
-                )}
-                {launchActive && <span class="plan-card__badge">{t("launch_badge")}</span>}
-              </div>
-              <h4 class="plan-card__tier">{t(`tier.${plan.tier}`)}</h4>
-              <p class="plan-card__price">
-                <span class="plan-card__amount">{price(plan.current)}</span>
-                <span class="plan-card__period">{t("period")}</span>
-              </p>
-              {launchActive && (
-                <p class="plan-card__launch-note">
-                  {t("launch_note", {
-                    date: formatDate(locale, launchEndsAt),
-                    price: price(plan.regular),
-                  })}
-                </p>
-              )}
-              {mode === "teams" && (
-                <p class="plan-card__per-player">
-                  {t("per_player", {
-                    price: price(getPricePerPlayer(plan.current, teamMinPlayers)),
-                    players: teamMinPlayers,
-                  })}
-                </p>
-              )}
-              <p class="plan-card__sessions">
-                {t(plan.weeklySessions === 1 ? "sessions_one" : "sessions_other", {
-                  count: plan.weeklySessions,
-                  hours: sessionDurationHours,
-                  monthly: getMonthlyHours(plan, sessionDurationHours),
-                })}
-              </p>
-              {/* Todas las ventajas en el mismo orden en cada pack, para compararlos fila a fila */}
-              <ul class="plan-card__features" aria-label={t("features_label")}>
-                {features[mode].map((feature) => {
-                  const included = includesFeature(plan, feature);
-                  return (
-                    <li
-                      class:list={[
-                        "plan-card__feature",
-                        { "plan-card__feature--excluded": !included },
-                      ]}
-                    >
-                      <Icon
-                        name={included ? "check" : "minus"}
-                        size={16}
-                        class="plan-card__feature-icon"
-                      />
-                      <span class="plan-card__sr-only">
-                        {t(included ? "included" : "not_included")}:
-                      </span>
-                      {t(`features.${mode}.${feature.key}`)}
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
-        </ul>
-        {/* Un solo botón por modalidad: todos los packs se reservan en el mismo sitio */}
-        <div class="coaching-plans__actions">
-          <Button href={DISCORD_URL}>{t(`cta.${mode}`)}</Button>
-          <p class="coaching-plans__actions-hint">{t(`cta_hint.${mode}`)}</p>
-        </div>
+    <coaching-plan-tabs class="coaching-plans__tabs">
+      <div class="coaching-plans__tablist" role="tablist" aria-label={t("tabs_label")}>
+        {MODES.map((mode, index) => (
+          <button
+            type="button"
+            role="tab"
+            class="coaching-plans__tab"
+            id={`plans-tab-${mode}`}
+            aria-controls={`plans-panel-${mode}`}
+            aria-selected={index === 0 ? "true" : "false"}
+            tabindex={index === 0 ? 0 : -1}
+          >
+            {t(`mode_short.${mode}`)}
+          </button>
+        ))}
       </div>
-    ))}
 
-    <div class="coaching-plans__group">
+      {MODES.map((mode) => (
+        <div
+          class="coaching-plans__group"
+          role="tabpanel"
+          id={`plans-panel-${mode}`}
+          aria-labelledby={`plans-tab-${mode}`}
+        >
+          <h3 class="coaching-plans__mode">{t(`mode.${mode}`)}</h3>
+          {mode === "teams" && (
+            <p class="coaching-plans__note">{t("team_note", { players: teamMinPlayers })}</p>
+          )}
+          <ul class="coaching-plans__grid" tabindex="0" aria-label={t(`mode.${mode}`)}>
+            {plans[mode].map((plan) => (
+              <li class:list={["plan-card", { "plan-card--featured": plan.featured }]} data-reveal>
+                {/* El hueco se reserva aunque no haya etiqueta, para alinear los títulos */}
+                <div class="plan-card__badges">
+                  {plan.featured && (
+                    <span class="plan-card__badge plan-card__badge--featured">
+                      {t("featured_badge")}
+                    </span>
+                  )}
+                </div>
+                <h4 class="plan-card__tier">{t(`tier.${plan.tier}`)}</h4>
+                <p class="plan-card__price">
+                  <span class="plan-card__amount">{price(plan.current)}</span>
+                  <span class="plan-card__period">{t("period")}</span>
+                  {launchActive && plan.regular > plan.current && (
+                    <span class="plan-card__regular">
+                      {t("regular_label")} <del>{price(plan.regular)}</del>
+                    </span>
+                  )}
+                </p>
+                {mode === "teams" && (
+                  <p class="plan-card__per-player">
+                    {t("per_player", {
+                      price: price(getPricePerPlayer(plan.current, teamMinPlayers)),
+                      players: teamMinPlayers,
+                    })}
+                  </p>
+                )}
+                <p class="plan-card__sessions">
+                  {t(plan.weeklySessions === 1 ? "sessions_one" : "sessions_other", {
+                    count: plan.weeklySessions,
+                    hours: sessionDurationHours,
+                    monthly: getMonthlyHours(plan, sessionDurationHours),
+                  })}
+                </p>
+                {/* Todas las ventajas en el mismo orden en cada pack, para compararlos fila a fila */}
+                <ul class="plan-card__features" aria-label={t("features_label")}>
+                  {features[mode].map((feature) => {
+                    const included = includesFeature(plan, feature);
+                    return (
+                      <li
+                        class:list={[
+                          "plan-card__feature",
+                          { "plan-card__feature--excluded": !included },
+                        ]}
+                      >
+                        <Icon
+                          name={included ? "check" : "minus"}
+                          size={16}
+                          class="plan-card__feature-icon"
+                        />
+                        <span class="plan-card__sr-only">
+                          {t(included ? "included" : "not_included")}:
+                        </span>
+                        {t(`features.${mode}.${feature.key}`)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            ))}
+          </ul>
+          {/* Un solo botón por modalidad: todos los packs se reservan en el mismo sitio */}
+          <div class="coaching-plans__actions">
+            <Button href={DISCORD_URL}>{t(`cta.${mode}`)}</Button>
+            <p class="coaching-plans__actions-hint">{t(`cta_hint.${mode}`)}</p>
+          </div>
+        </div>
+      ))}
+    </coaching-plan-tabs>
+
+    <div class="coaching-plans__group coaching-plans__group--single">
       <h3 class="coaching-plans__mode">{t("single.title")}</h3>
       <p class="coaching-plans__note">{t("single.lead", { days: singleSessionCreditDays })}</p>
       <ul class="coaching-plans__grid coaching-plans__grid--single">
@@ -165,3 +189,60 @@ const { launchActive, launchEndsAt, plans } = getCoachingPricing(COACHING.plans,
     </div>
   </div>
 </section>
+
+<script>
+  class CoachingPlanTabs extends HTMLElement {
+    private tabs: HTMLButtonElement[] = [];
+
+    connectedCallback() {
+      this.tabs = Array.from(this.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+      this.tabs.forEach((tab, index) => {
+        tab.addEventListener("click", () => this.select(index));
+        tab.addEventListener("keydown", (event) => this.onKeydown(event, index));
+      });
+      this.select(
+        Math.max(
+          0,
+          this.tabs.findIndex((tab) => tab.ariaSelected === "true"),
+        ),
+        false,
+      );
+    }
+
+    private onKeydown(event: KeyboardEvent, index: number) {
+      const last = this.tabs.length - 1;
+      const target =
+        event.key === "ArrowRight"
+          ? index === last
+            ? 0
+            : index + 1
+          : event.key === "ArrowLeft"
+            ? index === 0
+              ? last
+              : index - 1
+            : event.key === "Home"
+              ? 0
+              : event.key === "End"
+                ? last
+                : null;
+      if (target === null) return;
+      event.preventDefault();
+      this.select(target);
+    }
+
+    private select(selected: number, focus = true) {
+      this.tabs.forEach((tab, index) => {
+        const active = index === selected;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = this.querySelector<HTMLElement>(`#${tab.getAttribute("aria-controls")}`);
+        if (panel) panel.hidden = !active;
+      });
+      if (focus) this.tabs[selected]?.focus();
+    }
+  }
+
+  if (!customElements.get("coaching-plan-tabs")) {
+    customElements.define("coaching-plan-tabs", CoachingPlanTabs);
+  }
+</script>
