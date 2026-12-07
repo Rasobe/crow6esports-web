@@ -170,33 +170,44 @@
       "camera": {
         "shake": false,
         "fov": 110,
-        "height": 100,
-        "angle": -3.0,
-        "distance": 270,
-        "stiffness": 0.5,
-        "swivelSpeed": 4.0,
-        "transitionSpeed": 1.2,
+        "height": 90,
+        "angle": -4.0,
+        "distance": 260,
+        "stiffness": 0.35,
+        "swivelSpeed": 5.5,
+        "transitionSpeed": 1.3,
         "ballCamera": "toggle"
       },
       "bindings": {
-        "powerslide": "face-left",
-        "boost": "face-right",
-        "jump": "face-bottom",
-        "ballCam": "face-top",
+        "powerslide": "l1",
+        "boost": "face-top",
+        "jump": "face-left",
+        "ballCam": "face-right",
         "brake": "l2",
         "throttle": "r2",
-        "airRollFree": "face-left",
+        "airRollFree": null,
         "airRollLeft": null,
-        "airRollRight": null
+        "airRollRight": "r1"
       },
       "deadzone": {
-        "shape": "cross",
+        "shape": "circle",
         "deadzone": 0.1,
         "dodgeDeadzone": 0.5,
         "aerialSensitivity": 1.0,
         "steeringSensitivity": 1.0
       },
-      "hardware": null
+      "hardware": {
+        "controller": "GameSir G7 Pro 8K Aim Lab Edition",
+        "monitor": "AOC 25G3ZM 240Hz",
+        "headset": "Logitech G321 Lightspeed"
+      }
+    },
+    "playstyle": {
+      "tags": ["mechanical", "aggressive", "aerial"],
+      "summary": {
+        "es": "Loco y disfrutón.",
+        "en": "Wild, and loves every game."
+      }
     }
   },
   {
