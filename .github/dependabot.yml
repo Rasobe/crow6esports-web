@@ -2,5 +2,10 @@ version: 2
 updates:
   - package-ecosystem: "npm"
     directory: "/"
+    # Las actualizaciones pasan por dev, como el resto de cambios, para no desincronizar main
+    target-branch: "dev"
     schedule:
       interval: "weekly"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
