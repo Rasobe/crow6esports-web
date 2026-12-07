@@ -3,7 +3,7 @@ import "./next-edition.scss";
 import { DISCORD_URL, INSTAGRAM_URL } from "@config/site";
 import type { Product } from "@/domain/store/product";
 import { createTranslator } from "@/ui/i18n";
-import { Button, ContactEmail } from "@/ui/shared/components";
+import { Button } from "@/ui/shared/components";
 import { storeImageSrcset } from "@/ui/shared/lib/responsive-image";
 import JerseyStage from "./JerseyStage.astro";
 import type { JerseyView } from "./jersey-view";
@@ -88,7 +88,6 @@ const views: JerseyView[] = products.flatMap(({ name, images }) =>
                   sizes="(min-width: 48rem) 7rem, 22vw"
                   alt=""
                   aria-hidden="true"
-                  aria-hidden="true"
                   width="640"
                   height="800"
                   loading="lazy"
@@ -111,13 +110,16 @@ const views: JerseyView[] = products.flatMap(({ name, images }) =>
           <Button href={DISCORD_URL} size="lg">
             {tNext("cta_discord")}
           </Button>
-          <Button href={INSTAGRAM_URL} variant="outline" size="lg">
+          <a
+            class="next-edition__link"
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {tNext("cta_instagram")}
-          </Button>
+          </a>
         </div>
       </aside>
-
-      <ContactEmail label={tNext("cta_email")} />
     </div>
   </jersey-gallery>
 </section>

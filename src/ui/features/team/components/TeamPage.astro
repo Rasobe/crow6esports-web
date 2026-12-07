@@ -4,6 +4,7 @@ import {
   getStaffMembers,
   getSubstitutePlayers,
 } from "@/application/team/get-players";
+import { getRosterStats } from "@/application/team/get-roster-stats";
 import { container } from "@/infrastructure/container";
 import { createTranslator } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
@@ -12,21 +13,20 @@ import { TeamCTA } from "./team-cta";
 
 const t = createTranslator(Astro.locals.locale, "team");
 const { playerRepository } = container;
+const active = getActivePlayers(playerRepository);
+const substitutes = getSubstitutePlayers(playerRepository);
+const { peakMmr } = getRosterStats(playerRepository);
+const description = t("header_description", {
+  active: active.length,
+  substitutes: substitutes.length,
+  peak: peakMmr.toLocaleString(Astro.locals.locale),
+});
 ---
 
-<PageHeader eyebrow={t("eyebrow")} title={t("meta.title")} description={t("meta.description")} />
+<PageHeader eyebrow={t("eyebrow")} title={t("meta.title")} description={description} />
 
-<RosterSection
-  id="roster-active"
-  title={t("sections.active")}
-  players={getActivePlayers(playerRepository)}
-  prioritizeFirst
-/>
-<RosterSection
-  id="roster-substitutes"
-  title={t("sections.substitutes")}
-  players={getSubstitutePlayers(playerRepository)}
-/>
+<RosterSection id="roster-active" title={t("sections.active")} players={active} prioritizeFirst />
+<RosterSection id="roster-substitutes" title={t("sections.substitutes")} players={substitutes} />
 <RosterSection
   id="roster-staff"
   title={t("sections.staff")}

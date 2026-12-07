@@ -4,11 +4,11 @@ import { ABOUT_VALUES } from "@config/about";
 import { CLUB } from "@config/club";
 import { ACHIEVEMENTS, type Achievement, type ClubDate } from "@config/history";
 import { ROUTES } from "@config/routes";
-import { DISCORD_URL, socialLinks } from "@config/site";
+import { DISCORD_URL } from "@config/site";
 import { getRosterStats } from "@/application/team/get-roster-stats";
 import { container } from "@/infrastructure/container";
 import { createTranslator, localizePath } from "@/ui/i18n";
-import { Button, ContactEmail, Icon, PageHeader } from "@/ui/shared/components";
+import { Button, Icon, PageHeader } from "@/ui/shared/components";
 import { getClubYears } from "@/ui/shared/lib/club-info";
 
 const PILLARS = [
@@ -257,29 +257,23 @@ const achievements = [...ACHIEVEMENTS].sort(
 <section class="about-contact" aria-labelledby="about-contact-title">
   <div class="about-contact__inner" data-reveal>
     <h2 id="about-contact-title" class="about-contact__title">
-      {t("contact.title")}
+      {t("cta.title")}
     </h2>
-    <p class="about-contact__lead">{t("contact.lead")}</p>
+    <p class="about-contact__lead">{t("cta.lead")}</p>
     <div class="about-contact__actions">
-      <Button href={DISCORD_URL} size="lg">
-        {t("contact.discord")}
+      <Button href={ROUTES.tryouts} size="lg">
+        {t("cta.tryouts")}
       </Button>
-      <ContactEmail />
+      <Button href={ROUTES.coaching} variant="outline" size="lg">
+        {t("cta.coaching")}
+      </Button>
     </div>
-    <ul class="about-contact__socials" aria-label={t("contact.socials_label")}>
-      {socialLinks.map(({ platform, href, label }) => (
-        <li>
-          <a
-            class="about-contact__social"
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${label} (${t("contact.new_tab")})`}
-          >
-            <Icon name={platform} size={20} />
-          </a>
-        </li>
-      ))}
-    </ul>
+    <p class="about-contact__note">
+      {t("cta.collab")}{" "}
+      <a class="about-contact__link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+        {t("cta.collab_link")}
+        <span class="timeline__sr-only"> ({t("contact.new_tab")})</span>
+      </a>
+    </p>
   </div>
 </section>

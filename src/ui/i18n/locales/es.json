@@ -260,7 +260,8 @@
       "title": "¿LISTO PARA COMPETIR?",
       "description": "Buscamos jugadores comprometidos con ganas de llevar su juego al siguiente nivel.",
       "join": "Aplicar ahora"
-    }
+    },
+    "header_description": "El roster oficial de Crow 6 · Titulares: {active} · Suplentes: {substitutes} · Peak: {peak} MMR"
   },
   "news": {
     "seo": {
@@ -306,7 +307,6 @@
       "description": "La camiseta oficial está agotada por ahora. Únete a nuestro Discord para enterarte antes que nadie de cuándo vuelve.",
       "teaser": "La camiseta oficial está agotada. Entra en el Discord para saber cuándo vuelve.",
       "cta_discord": "Avisarme por Discord",
-      "cta_email": "Escribir al club",
       "notice_label": "Aviso de stock",
       "notice_tag": "Próximamente",
       "notice_title": "Sin stock por ahora",
@@ -829,11 +829,15 @@
       }
     },
     "contact": {
-      "title": "Contacto",
-      "lead": "¿Quieres competir con nosotros, entrenar o hablar de colaboraciones? Escríbenos.",
-      "socials_label": "Redes sociales",
-      "new_tab": "se abre en una pestaña nueva",
-      "discord": "Únete al Discord"
+      "new_tab": "se abre en una pestaña nueva"
+    },
+    "cta": {
+      "title": "¿Quieres formar parte?",
+      "lead": "Compite en la plantilla o mejora tu nivel con el Head Coach del club.",
+      "tryouts": "Prueba con nosotros",
+      "coaching": "Ver el coaching",
+      "collab": "¿Colaboraciones o patrocinio?",
+      "collab_link": "Escríbenos por Discord"
     }
   },
   "footer": {

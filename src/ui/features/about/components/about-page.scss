@@ -663,33 +663,24 @@
     color: var(--text-secondary);
   }
 
-  .about-contact__actions,
-  .about-contact__socials {
+  .about-contact__actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
     justify-content: center;
     gap: var(--space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
 
-  .about-contact__social {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--text-primary);
-    border: 1px solid var(--border-soft);
-    transition:
-      color var(--duration-fast) var(--ease-standard),
-      border-color var(--duration-fast) var(--ease-standard);
+  .about-contact__note {
+    margin: 0;
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    color: var(--text-muted);
+  }
 
-    &:hover {
-      color: var(--brand);
-      border-color: var(--brand);
-    }
+  .about-contact__link {
+    font-weight: 700;
+    color: var(--brand);
+    text-underline-offset: 0.2em;
 
     &:focus-visible {
       outline: 2px solid var(--brand);
