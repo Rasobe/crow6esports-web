@@ -35,8 +35,69 @@
     @include above(md) {
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: var(--space-12) var(--space-16);
-      align-items: center;
+      align-items: start;
     }
+  }
+
+  .about-intro__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  /* En móvil se lee primero la historia y después el origen del nombre */
+  @include below(md) {
+    .about-intro__text {
+      order: -1;
+    }
+  }
+
+  .about-origin {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .about-origin__label {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .about-origin__list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .about-origin__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+    padding: var(--space-4) var(--space-5);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--brand);
+  }
+
+  .about-origin__title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .about-origin__text {
+    margin: 0;
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: 1.6;
+    color: var(--text-secondary);
   }
 
   .about-intro__since {

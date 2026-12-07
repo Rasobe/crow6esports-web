@@ -85,18 +85,32 @@ const achievements = [...ACHIEVEMENTS].sort(
 
 <section class="about-intro" aria-labelledby="about-intro-title">
   <div class="about-intro__inner">
-    <p class="about-intro__since" aria-hidden="true" data-reveal>
-      <span class="about-intro__since-label">{t("story.since")}</span>
-      <span class="about-intro__since-year">{CLUB.foundedYear}</span>
-    </p>
+    <div class="about-intro__aside" data-reveal>
+      <p class="about-intro__since" aria-hidden="true">
+        <span class="about-intro__since-label">{t("story.since")}</span>
+        <span class="about-intro__since-year">{CLUB.foundedYear}</span>
+      </p>
+
+      <div class="about-origin">
+        <p class="about-origin__label">{t("story.origin_label")}</p>
+        <dl class="about-origin__list">
+          {(["crow", "six"] as const).map((key) => (
+            <div class="about-origin__item">
+              <dt class="about-origin__title">{t(`story.origin.${key}.title`)}</dt>
+              <dd class="about-origin__text">{t(`story.origin.${key}.text`)}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
 
     <div class="about-intro__text" data-reveal>
       <h2 id="about-intro-title" class="about-intro__title">
         {t("story.title")}
       </h2>
-      <p class="about-intro__lead">
-        {t("story.founded", { year: CLUB.foundedYear, game: CLUB.game })}
-      </p>
+      <p class="about-intro__lead">{t("story.founded", { year: CLUB.foundedYear })}</p>
+      <p>{t("story.crow", { game: CLUB.game })}</p>
+      <p>{t("story.rebuild")}</p>
       <p>{t("story.today", { players: playerCount })}</p>
     </div>
 

@@ -755,9 +755,22 @@
     "title": "Sobre nosotros",
     "story": {
       "title": "Nuestra historia",
-      "founded": "Crow 6 eSports nace en {year} como organización competitiva de {game}.",
+      "since": "Desde",
+      "founded": "Crow 6 eSports nace en {year} a partir de Eagle Wolfs, un club anterior cuyo nombre unía los animales favoritos de sus dos fundadores.",
+      "crow": "Aquel proyecto no acabó bien, y de juntar esos dos animales salió uno nuevo con todo lo que pide {game}: el cuervo.",
+      "rebuild": "A los tres meses, uno de los fundadores dejó el proyecto. Rasobe siguió al frente, redujo el club a tres equipos (Crow 6 Black, Crow 6 B y Crow 6 Academy) y, con el tiempo, lo centró en una única plantilla: la de Crow 6 eSports que compite hoy.",
       "today": "Hoy el roster oficial de Crow 6 reúne a {players} jugadores entre titulares y suplentes.",
-      "since": "Desde"
+      "origin_label": "Por qué Crow 6",
+      "origin": {
+        "crow": {
+          "title": "El cuervo",
+          "text": "Vuelo perfecto, inteligencia, velocidad, cálculo y perfeccionismo: todo lo que pide Rocket League."
+        },
+        "six": {
+          "title": "El 6",
+          "text": "Empezamos con 6 plantillas, y cada una debía tener 6 personas: 3 titulares, 2 suplentes y 1 coach."
+        }
+      }
     },
     "stats": {
       "label": "Cifras del club",
