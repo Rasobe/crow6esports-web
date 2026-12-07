@@ -904,7 +904,11 @@
     "cta_description": "Empieza con una sesión de presentación de 30 minutos y sin compromiso.",
     "cta": "Pedir mi sesión por Discord",
     "home_link": "Ver el coaching",
-    "show_more": "Ver más",
-    "show_less": "Ver menos"
+    "carousel_label": "Opiniones de jugadores",
+    "previous": "Opinión anterior",
+    "next": "Siguiente opinión",
+    "go_to": "Ir a la opinión {index}",
+    "slide_label": "{index} de {total}",
+    "rating_label": "Valoración: {rating} de 5"
   }
 }

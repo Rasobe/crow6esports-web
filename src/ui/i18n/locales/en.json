@@ -904,7 +904,11 @@
     "cta_description": "Start with a 30-minute intro session, no commitment.",
     "cta": "Book my session on Discord",
     "home_link": "See the coaching",
-    "show_more": "Show more",
-    "show_less": "Show less"
+    "carousel_label": "Player testimonials",
+    "previous": "Previous testimonial",
+    "next": "Next testimonial",
+    "go_to": "Go to testimonial {index}",
+    "slide_label": "{index} of {total}",
+    "rating_label": "Rating: {rating} out of 5"
   }
 }
