@@ -60,6 +60,8 @@
 
   --fs-h1: clamp(2.5rem, 7vw, 5rem);
   --fs-h2: clamp(2rem, 6vw, 4rem);
+  /* Interlineado de títulos en mayúsculas: deja sitio a las tildes de la línea siguiente */
+  --leading-display: 1.05;
   --fs-h3: clamp(2rem, 5vw, 3.5rem);
 
   --tracking-tight: 0.02em;

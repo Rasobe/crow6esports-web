@@ -1,95 +1,55 @@
 ---
 import "./coaching-banner.scss";
-import { COACHING, LAUNCH_PRICE_ENDS } from "@config/coaching";
+import { COACHING } from "@config/coaching";
 import { ROUTES } from "@config/routes";
-import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
 import { yearsSince } from "@/domain/site/years";
-import { createTranslator, formatCurrency, localizePath } from "@/ui/i18n";
-import { Button, Icon } from "@/ui/shared/components";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { Button, CoachingPrice, CoachingProof, Icon } from "@/ui/shared/components";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "home.coachingBanner");
-
-const { coach, results, currency } = COACHING;
-const { startingPrice } = getCoachingPricing(COACHING.plans, LAUNCH_PRICE_ENDS);
-const fromPrice = formatCurrency(locale, startingPrice.individual, currency);
-const years = yearsSince(coach.startYear);
-
-const figures = [
-  { key: "years", value: years, suffix: "" },
-  { key: "hours", value: coach.hoursPlayed, suffix: "+" },
-  { key: "mmr", value: results.maxMmrReached, suffix: "+" },
-];
+const years = yearsSince(COACHING.coach.startYear);
+const pillars = ["replays", "goals", "plan"] as const;
 ---
 
 <section class="coaching-banner" aria-labelledby="coaching-banner-title">
   <div class="coaching-banner__inner">
-    <figure class="coaching-banner__coach">
-      <div class="coaching-banner__photo">
-        {coach.photo ? (
-          <img
-            class="coaching-banner__image"
-            src={coach.photo}
-            alt={t("photo_alt", { name: coach.name })}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <img
-            class="coaching-banner__placeholder"
-            src="/images/brand/crow6-mascot-full.svg"
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            decoding="async"
-            width="2163"
-            height="1525"
-          />
-        )}
+    <div class="coaching-banner__panel">
+      <div class="coaching-banner__content">
+        <p class="section-label">{t("eyebrow")}</p>
 
-        <figcaption class="coaching-banner__caption">
-          <div class="coaching-banner__identity">
-            <span class="coaching-banner__role">{t("coach_role")}</span>
-            <span class="coaching-banner__name">{coach.name}</span>
-          </div>
-        </figcaption>
-      </div>
-    </figure>
+        <h2 id="coaching-banner-title" class="coaching-banner__title">
+          {t("title_lead")} <span class="coaching-banner__title-accent">{t("title_accent")}</span>{" "}
+          {t("title_tail")}
+        </h2>
 
-    <div class="coaching-banner__content">
-      <h2 id="coaching-banner-title" class="coaching-banner__title">
-        {t("title_lead")} <span class="coaching-banner__title-accent">{t("title_accent")}</span>{" "}
-        {t("title_tail")}
-      </h2>
+        <p class="coaching-banner__description">{t("description", { years })}</p>
 
-      <p class="coaching-banner__description">{t("description", { years })}</p>
+        <ul class="coaching-banner__pillars" aria-label={t("pillars_label")}>
+          {pillars.map((pillar) => (
+            <li class="coaching-banner__pillar">
+              <span class="coaching-banner__pillar-icon" aria-hidden="true">
+                <Icon name="check" size={14} />
+              </span>
+              {t(`pillar_${pillar}`)}
+            </li>
+          ))}
+        </ul>
 
-      <dl class="coaching-banner__figures" aria-label={t("figures_label")}>
-        {figures.map(({ key, value, suffix }) => (
-          <div class="coaching-banner__figure">
-            <dt class="coaching-banner__figure-label">{t(`figure_${key}`)}</dt>
-            <dd class="coaching-banner__figure-value">
-              <span data-count-to={value}>{value.toLocaleString(locale)}</span>
-              {suffix}
-            </dd>
-          </div>
-        ))}
-      </dl>
+        <div class="coaching-banner__actions">
+          <Button href={ROUTES.coaching} size="lg" class="coaching-banner__cta">
+            {t("cta_reserve")}
+            <Icon name="arrow-right" size={18} />
+          </Button>
+          <CoachingPrice />
+        </div>
 
-      <div class="coaching-banner__actions">
-        <Button href={ROUTES.coaching} size="lg" class="coaching-banner__cta">
-          {t("cta_reserve")}
-          <Icon name="arrow-right" size={18} />
-        </Button>
-        <p class="coaching-banner__from">
-          {t("price_from")}
-          <strong class="coaching-banner__from-amount">{fromPrice}</strong>
-          {t("price_unit")}
-        </p>
         <a class="coaching-banner__more" href={localizePath(locale, ROUTES.coaching)}>
           {t("cta_more")}
         </a>
       </div>
+
+      <CoachingProof />
     </div>
   </div>
 </section>

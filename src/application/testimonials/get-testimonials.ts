@@ -2,6 +2,7 @@ import type {
   Testimonial,
   TestimonialHighlight,
   TestimonialLocale,
+  TestimonialRating,
 } from "@/domain/testimonials/testimonial";
 
 export interface TestimonialView {
@@ -10,6 +11,7 @@ export interface TestimonialView {
   affiliation?: string;
   quote: string;
   highlight?: TestimonialHighlight;
+  rating?: TestimonialRating;
 }
 
 export function getTestimonials(

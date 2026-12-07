@@ -1,6 +1,6 @@
 ---
 import "./button.scss";
-import { localizePath } from "@/ui/i18n";
+import { createTranslator, localizePath } from "@/ui/i18n";
 
 type ButtonVariant = "primary" | "outline" | "ghost" | "brand-outline";
 type ButtonSize = "sm" | "md" | "lg";
@@ -29,9 +29,9 @@ const classes = ["btn", `btn--${variant}`, `btn--${size}`, className];
 const isExternal = href !== undefined && /^(https?:|mailto:)/.test(href);
 const localizedHref =
   href === undefined || isExternal ? href : localizePath(Astro.locals.locale, href);
-const externalAttrs = href?.startsWith("http")
-  ? { target: "_blank", rel: "noopener noreferrer" }
-  : {};
+const opensNewTab = href?.startsWith("http") ?? false;
+const externalAttrs = opensNewTab ? { target: "_blank", rel: "noopener noreferrer" } : {};
+const newTabLabel = opensNewTab ? createTranslator(Astro.locals.locale, "site")("new_tab") : "";
 ---
 
 {localizedHref !== undefined ? (
@@ -42,6 +42,7 @@ const externalAttrs = href?.startsWith("http")
       </span>
     )}
     <slot />
+    {opensNewTab && <span class="btn__sr-only"> ({newTabLabel})</span>}
   </a>
 ) : (
   <button type={type} disabled={disabled} class:list={classes} {...attrs}>

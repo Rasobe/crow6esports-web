@@ -3,6 +3,7 @@ import {
   aboutPageData,
   articleData,
   breadcrumbData,
+  faqPageData,
   clubGraphData,
   clubNodeIds,
   coachingServiceData,
@@ -254,5 +255,28 @@ describe("aboutPageData", () => {
     expect(data["@type"]).toBe("AboutPage");
     expect(data.mainEntity).toEqual({ "@id": ids.organization });
     expect(data.isPartOf).toEqual({ "@id": ids.website });
+  });
+});
+
+describe("faqPageData", () => {
+  it("lists every question with its accepted answer", () => {
+    const data = faqPageData([
+      { question: "¿Cómo se paga?", answer: "Por Bizum." },
+      { question: "¿Hay permanencia?", answer: "No." },
+    ]);
+
+    expect(data["@type"]).toBe("FAQPage");
+    expect(data.mainEntity).toEqual([
+      {
+        "@type": "Question",
+        name: "¿Cómo se paga?",
+        acceptedAnswer: { "@type": "Answer", text: "Por Bizum." },
+      },
+      {
+        "@type": "Question",
+        name: "¿Hay permanencia?",
+        acceptedAnswer: { "@type": "Answer", text: "No." },
+      },
+    ]);
   });
 });

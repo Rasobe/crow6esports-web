@@ -10,4 +10,6 @@ const { targetId } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "nav");
 ---
 
-<a class="skip-link" href={`#${targetId}`}>{t("skip_to_content")}</a>
+<a class="skip-link" href={`#${targetId}`}>
+  {t("skip_to_content")}
+</a>

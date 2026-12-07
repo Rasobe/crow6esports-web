@@ -4,8 +4,8 @@
   .page-header {
     display: flex;
     align-items: flex-end;
-    min-height: clamp(18rem, 46svh, 28rem);
-    padding: var(--space-20) 0 var(--space-12);
+    min-height: clamp(14rem, 32svh, 19rem);
+    padding: var(--space-12) 0 var(--space-10);
     position: relative;
     overflow: hidden;
     background:
@@ -81,7 +81,7 @@
     max-width: 14ch;
     font-family: var(--ff-display);
     font-size: clamp(3rem, 10vw, 7rem);
-    line-height: 0.92;
+    line-height: var(--leading-display);
     letter-spacing: var(--tracking-tight);
     text-transform: uppercase;
     color: var(--text-primary);
@@ -101,8 +101,8 @@
 
   @include below(sm) {
     .page-header {
-      min-height: 15rem;
-      padding: var(--space-16) 0 var(--space-10);
+      min-height: 12rem;
+      padding: var(--space-10) 0 var(--space-8);
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.25rem), calc(100% - 4rem) 100%, 0 100%);
     }
 

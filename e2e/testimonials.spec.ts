@@ -41,7 +41,6 @@ for (const locale of ["es", "en"] as const) {
     const section = page.locator(".testimonials");
 
     await expect(section.locator("blockquote")).toHaveCount(5);
-    await expect(section.locator("blockquote:visible")).toHaveCount(3);
     await expect(section.locator("figcaption cite").first()).toHaveText("Jerry");
     await expect(section.locator(".btn")).toHaveAttribute("href", /discord/);
 
@@ -79,33 +78,36 @@ test("does not publish Review or AggregateRating structured data", async ({ requ
   }
 });
 
-test.describe("show more", () => {
-  test("shows three by default and reveals the rest with an accessible toggle", async ({
-    page,
-  }) => {
+test.describe("carousel", () => {
+  test("moves between testimonials with the arrows and the dots", async ({ page }) => {
     await page.goto("/es/coaching");
     const section = page.locator(".testimonials");
-    const toggle = section.getByRole("button", { name: "Ver más" });
+    const previous = section.getByRole("button", { name: "Opinión anterior" });
+    const next = section.getByRole("button", { name: "Siguiente opinión" });
+    const counter = section.locator("[data-current]");
 
-    await expect(section.locator("blockquote:visible")).toHaveCount(3);
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(section.getByRole("group")).toHaveCount(5);
+    await expect(counter).toHaveText("01");
+    await expect(previous).toBeDisabled();
 
-    await toggle.click();
-    await expect(section.locator("blockquote:visible")).toHaveCount(5);
-    await expect(section.getByRole("button", { name: "Ver menos" })).toHaveAttribute(
-      "aria-expanded",
+    await next.click();
+    await expect(counter).toHaveText("02");
+    await expect(previous).toBeEnabled();
+    await expect(section.getByRole("button", { name: "Ir a la opinión 2" })).toHaveAttribute(
+      "aria-current",
       "true",
     );
 
-    await section.getByRole("button", { name: "Ver menos" }).click();
-    await expect(section.locator("blockquote:visible")).toHaveCount(3);
+    await section.getByRole("button", { name: "Ir a la opinión 5" }).click();
+    await expect(counter).toHaveText("05");
+    await expect(next).toBeDisabled();
   });
 
-  test("renders no empty affiliation and the English label", async ({ page }) => {
+  test("labels the controls in English and renders no empty affiliation", async ({ page }) => {
     await page.goto("/en/coaching");
     const section = page.locator(".testimonials");
 
-    await expect(section.getByRole("button", { name: "Show more" })).toBeVisible();
+    await expect(section.getByRole("button", { name: "Next testimonial" })).toBeVisible();
     await expect(section.locator(".testimonials__affiliation:empty")).toHaveCount(0);
   });
 });

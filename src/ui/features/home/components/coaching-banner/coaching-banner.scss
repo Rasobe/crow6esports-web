@@ -4,113 +4,41 @@
   .coaching-banner {
     position: relative;
     padding: var(--section-py) 0;
-    overflow: hidden;
     background: var(--bg-base);
     border-top: var(--line-subtle);
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 0% 60%, var(--brand-wash), transparent 60%),
-        linear-gradient(var(--border-subtle) 1px, transparent 1px) 0 0 / 64px 64px,
-        linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px) 0 0 / 64px 64px;
-      opacity: 0.6;
-    }
   }
 
   .coaching-banner__inner {
     @include container;
+  }
+
+  .coaching-banner__panel {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: var(--space-20);
-  }
-
-  .coaching-banner__coach {
-    position: relative;
-    display: flex;
-    margin: 0;
-    border: var(--line-subtle);
-  }
-
-  .coaching-banner__photo {
-    position: relative;
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 28rem;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--space-12);
+    padding: var(--space-12);
     overflow: hidden;
-    background: var(--bg-base);
-    border: var(--line-subtle);
-  }
-
-  .coaching-banner__image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  .coaching-banner__placeholder {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 70%;
-    height: auto;
-    transform: translate(-50%, -50%);
-    opacity: 0.5;
-  }
-
-  .coaching-banner__caption {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin-top: auto;
-    padding: var(--space-6);
-    background: linear-gradient(to top, var(--bg-base), transparent);
-  }
-
-  .coaching-banner__identity {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .coaching-banner__role {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
-    color: var(--brand);
-  }
-
-  .coaching-banner__name {
-    font-family: var(--ff-display);
-    font-size: clamp(3rem, 6vw, 4.5rem);
-    line-height: 0.9;
-    text-transform: uppercase;
-    color: var(--text-primary);
+    background:
+      radial-gradient(ellipse 60% 70% at 85% 30%, rgb(var(--brand-rgb) / 0.16), transparent 70%),
+      linear-gradient(var(--border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
+      var(--bg-surface);
+    border: var(--line);
   }
 
   .coaching-banner__content {
+    position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    align-items: flex-start;
+    gap: var(--space-6);
     min-width: 0;
   }
 
   .coaching-banner__title {
-    font-size: clamp(2.75rem, 5vw, 5rem);
-    line-height: 0.95;
+    font-size: clamp(2.5rem, 4.6vw, 4.5rem);
+    line-height: var(--leading-display);
     letter-spacing: 0;
     text-transform: uppercase;
     text-wrap: balance;
@@ -123,47 +51,44 @@
   }
 
   .coaching-banner__description {
-    max-width: 44ch;
-    font-size: var(--fs-lg);
-    line-height: 1.7;
-    color: var(--text-secondary);
-  }
-
-  .coaching-banner__figures {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-width: 46ch;
     margin: 0;
-    border-block: var(--line-subtle);
-  }
-
-  .coaching-banner__figure {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: var(--space-1);
-    padding: var(--space-5) var(--space-5) var(--space-5) 0;
-
-    & + & {
-      padding-left: var(--space-5);
-      border-left: var(--line-subtle);
-    }
-  }
-
-  .coaching-banner__figure-value {
-    font-family: var(--ff-display);
-    font-size: clamp(2.25rem, 4vw, 3.5rem);
-    line-height: 1;
-    color: var(--brand);
-  }
-
-  .coaching-banner__figure-label {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
+    font-size: var(--fs-lg);
+    line-height: 1.65;
     color: var(--text-secondary);
-    // Reserva dos líneas para que las tres cifras queden alineadas aunque una etiqueta se parta
-    min-height: 2lh;
+  }
+
+  .coaching-banner__pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .coaching-banner__pillar {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-normal);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    background: rgb(var(--white-rgb) / 0.04);
+    border: var(--line-subtle);
+  }
+
+  .coaching-banner__pillar-icon {
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--brand-fg);
+    background: var(--brand);
   }
 
   .coaching-banner__actions {
@@ -171,43 +96,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-4) var(--space-6);
-  }
-
-  .coaching-banner__from {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  .coaching-banner__from-amount {
-    font-family: var(--ff-display);
-    font-size: var(--fs-2xl);
-    font-weight: 400;
-    line-height: 1;
-    letter-spacing: 0;
-    color: var(--text-primary);
-  }
-
-  .coaching-banner__more {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-md);
-    font-weight: 700;
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--text-primary);
-    border-bottom: 2px solid var(--brand);
-    transition: color var(--duration-base) var(--ease-standard);
-
-    &:hover {
-      color: var(--brand);
-    }
+    margin-top: var(--space-2);
   }
 
   .coaching-banner__cta {
@@ -220,68 +109,54 @@
     }
   }
 
-  /* En móvil la foto, el placeholder y el marco desaparecen: queda el coach como una tira compacta */
-  @include below(md) {
-    .coaching-banner__inner {
+  .coaching-banner__more {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-secondary);
+    border-bottom: 2px solid var(--brand);
+    transition: color var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  @include below(lg) {
+    .coaching-banner__panel {
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-8);
-    }
-
-    .coaching-banner__photo {
-      min-height: 0;
-      border-width: 1px 0;
-    }
-
-    // La imagen del coach pasa a ser una marca pequeña a la derecha, sin tapar el nombre
-    .coaching-banner__image,
-    .coaching-banner__placeholder {
-      inset: auto;
-      top: 50%;
-      right: var(--space-5);
-      left: auto;
-      width: 5.5rem;
-      height: 4rem;
-      object-fit: contain;
-      opacity: 0.55;
-      transform: translateY(-50%);
-    }
-
-    .coaching-banner__caption {
-      align-items: center;
-      padding: var(--space-5) var(--space-5);
-      background: none;
-    }
-
-    .coaching-banner__name {
-      font-size: var(--fs-2xl);
+      padding: var(--space-8);
     }
   }
 
   @include below(sm) {
-    .coaching-banner__figure {
-      padding-block: var(--space-4);
+    .coaching-banner__inner {
+      padding-inline: 0;
     }
 
-    .coaching-banner__figure + .coaching-banner__figure {
-      padding-left: var(--space-3);
+    .coaching-banner__panel {
+      gap: var(--space-8);
+      padding: var(--space-8) var(--gutter);
+      border-inline: 0;
     }
 
-    .coaching-banner__figure-label {
-      font-size: 0.6875rem;
-      letter-spacing: var(--tracking-wider);
+    .coaching-banner__pillars {
+      flex-direction: column;
+      align-items: flex-start;
     }
 
     .coaching-banner__actions {
       align-items: stretch;
       flex-direction: column;
-    }
-
-    .coaching-banner__from {
-      justify-content: center;
-    }
-
-    .coaching-banner__more {
-      align-self: center;
+      width: 100%;
     }
   }
 }

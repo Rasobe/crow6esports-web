@@ -7,10 +7,14 @@ export interface TestimonialHighlight {
   params: Readonly<Record<string, number>>;
 }
 
+export type TestimonialRating = 1 | 2 | 3 | 4 | 5;
+
 export interface Testimonial {
   id: string;
   author: string;
   affiliation?: string;
   quote: LocalizedText;
   highlight?: TestimonialHighlight;
+  /** Valoración que dio el propio jugador; sin ella no se muestran estrellas. */
+  rating?: TestimonialRating;
 }

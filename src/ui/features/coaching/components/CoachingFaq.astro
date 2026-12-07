@@ -1,0 +1,41 @@
+---
+import "./coaching-faq.scss";
+import { COACHING } from "@config/coaching";
+import { DISCORD_URL } from "@config/site";
+import { createTranslator } from "@/ui/i18n";
+import { Button } from "@/ui/shared/components";
+import { buildCoachingFaq } from "../lib/coaching-faq";
+
+const t = createTranslator(Astro.locals.locale, "coaching.faq");
+const faq = buildCoachingFaq(t, COACHING);
+---
+
+<section class="coaching-faq" aria-labelledby="coaching-faq-title">
+  <div class="coaching-faq__inner">
+    <header class="coaching-faq__header" data-reveal>
+      <p class="section-label">{t("eyebrow")}</p>
+      <h2 id="coaching-faq-title" class="coaching-faq__title">
+        {t("title")}
+      </h2>
+    </header>
+
+    <div class="coaching-faq__list">
+      {faq.map(({ key, question, answer }) => (
+        <details class="coaching-faq__item" id={`faq-${key}`}>
+          <summary class="coaching-faq__question">{question}</summary>
+          <p class="coaching-faq__answer">{answer}</p>
+        </details>
+      ))}
+    </div>
+
+    <div class="coaching-faq__help" data-reveal>
+      <p class="coaching-faq__help-text">
+        <strong class="coaching-faq__help-title">{t("help_title")}</strong>
+        {t("help_text")}
+      </p>
+      <Button href={DISCORD_URL} variant="outline">
+        {t("help_cta")}
+      </Button>
+    </div>
+  </div>
+</section>

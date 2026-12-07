@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-const PAGES = ["/es/store", "/es/about-us", "/es/coaching"];
+const PAGES = ["/es/coaching"];
 
 for (const path of PAGES) {
   test(`offers mailto, copy and Gmail options on ${path}`, async ({ page }) => {

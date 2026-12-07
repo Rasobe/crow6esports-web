@@ -4,29 +4,29 @@
   .coach-profile {
     padding: var(--section-py) 0;
     background: var(--bg-surface);
+    border-top: var(--line-subtle);
   }
 
   .coach-profile__inner {
     @include container;
     display: grid;
-    gap: var(--space-12);
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
     align-items: center;
-
-    @include above(md) {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    }
+    gap: var(--space-12);
   }
 
   .coach-profile__figure {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: 22rem;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
     margin: 0;
     overflow: hidden;
-    background: var(--bg-base);
-    border: var(--line-subtle);
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 45%, rgb(var(--brand-rgb) / 0.18), transparent 70%),
+      var(--bg-base);
+    border: var(--line);
+    border-left: 3px solid var(--brand);
   }
 
   .coach-profile__image {
@@ -39,90 +39,98 @@
   }
 
   .coach-profile__placeholder {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 70%;
+    width: 75%;
     height: auto;
-    transform: translate(-50%, -60%);
-    opacity: 0.5;
-  }
-
-  .coach-profile__caption {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-6);
-    background: linear-gradient(to top, var(--bg-base), transparent);
-  }
-
-  .coach-profile__role {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-eyebrow);
-    text-transform: uppercase;
-    color: var(--brand);
-  }
-
-  .coach-profile__name {
-    font-family: var(--ff-display);
-    font-size: var(--fs-2xl);
-    text-transform: uppercase;
-    color: var(--text-primary);
   }
 
   .coach-profile__content {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: var(--space-5);
+    min-width: 0;
   }
 
-  .coach-profile__title {
-    font-size: var(--fs-h3);
-    line-height: 0.95;
+  .coach-profile__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .coach-profile__name {
+    font-size: var(--fs-h2);
+    line-height: var(--leading-display);
     text-transform: uppercase;
     color: var(--text-primary);
   }
 
-  .coach-profile__stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
+  .coach-profile__role {
     margin: 0;
-  }
-
-  .coach-profile__stat {
-    display: flex;
-    flex-direction: column-reverse;
-    gap: var(--space-2);
-    padding: var(--space-5);
-    background: var(--bg-base);
-    border: var(--line-subtle);
-    border-left: 2px solid var(--brand);
-  }
-
-  .coach-profile__stat-label {
+    text-transform: uppercase;
     font-family: var(--ff-ui);
     font-size: var(--fs-sm);
     font-weight: 700;
-    letter-spacing: var(--tracking-normal);
+    letter-spacing: var(--tracking-widest);
+    color: var(--brand);
+  }
+
+  .coach-profile__bio {
+    max-width: 58ch;
+    margin: 0;
+    font-size: var(--fs-lg);
+    line-height: 1.7;
+    color: var(--text-secondary);
+  }
+
+  .coach-profile__teams {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-5);
+    border-top: var(--line-subtle);
+  }
+
+  .coach-profile__teams-title {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
     text-transform: uppercase;
     color: var(--text-muted);
   }
 
-  .coach-profile__stat-value {
+  .coach-profile__teams-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
     margin: 0;
-    font-family: var(--ff-display);
-    font-size: clamp(1.75rem, 4vw, 2.5rem);
-    line-height: 1;
-    color: var(--text-primary);
+    padding: 0;
+    list-style: none;
   }
 
-  @include below(xs) {
-    .coach-profile__stats {
-      grid-template-columns: 1fr;
+  .coach-profile__team {
+    @include angular-cut(0.5rem);
+    padding: var(--space-2) var(--space-5);
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    background: rgb(var(--white-rgb) / 0.06);
+  }
+
+  @include below(md) {
+    .coach-profile__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-8);
+    }
+
+    .coach-profile__figure {
+      aspect-ratio: 16 / 9;
+    }
+
+    .coach-profile__placeholder {
+      width: 45%;
     }
   }
 }

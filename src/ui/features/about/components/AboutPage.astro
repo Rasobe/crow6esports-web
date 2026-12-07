@@ -2,24 +2,38 @@
 import "./about-page.scss";
 import { ABOUT_VALUES } from "@config/about";
 import { CLUB } from "@config/club";
-import { ACHIEVEMENTS, type Achievement, type ClubDate } from "@config/history";
+import { ACHIEVEMENTS, COMEBACK, type Achievement, type ClubDate } from "@config/history";
 import { ROUTES } from "@config/routes";
-import { DISCORD_URL, socialLinks } from "@config/site";
+import { DISCORD_URL } from "@config/site";
+import {
+  getActivePlayers,
+  getStaffMembers,
+  getSubstitutePlayers,
+} from "@/application/team/get-players";
 import { getRosterStats } from "@/application/team/get-roster-stats";
 import { container } from "@/infrastructure/container";
 import { createTranslator, localizePath } from "@/ui/i18n";
-import { Button, ContactEmail, Icon, PageHeader } from "@/ui/shared/components";
+import { Icon, PageHeader } from "@/ui/shared/components";
+import { ROLE_KEY, getInitial } from "@/ui/shared/components/player-card/player-card.utils";
 import { getClubYears } from "@/ui/shared/lib/club-info";
 
-const PILLARS = [
-  { key: "compete", route: ROUTES.team },
+const PATHS = [
+  { key: "compete", route: ROUTES.tryouts },
   { key: "train", route: ROUTES.coaching },
-  { key: "join", route: ROUTES.tryouts },
+  { key: "collab", route: null },
 ] as const;
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "about");
-const { playerCount, peakMmr } = getRosterStats(container.playerRepository);
+const tCard = createTranslator(locale, "home.playerCard");
+const { playerRepository } = container;
+const { playerCount, peakMmr } = getRosterStats(playerRepository);
+const people = [
+  ...getActivePlayers(playerRepository),
+  ...getSubstitutePlayers(playerRepository),
+  ...getStaffMembers(playerRepository),
+];
+const teamHref = localizePath(locale, ROUTES.team);
 
 const stats = [
   { key: "years", value: getClubYears() },
@@ -71,19 +85,51 @@ const achievements = [...ACHIEVEMENTS].sort(
 
 <section class="about-intro" aria-labelledby="about-intro-title">
   <div class="about-intro__inner">
-    <p class="about-intro__since" aria-hidden="true" data-reveal>
-      <span class="about-intro__since-label">{t("story.since")}</span>
-      <span class="about-intro__since-year">{CLUB.foundedYear}</span>
-    </p>
-
-    <div class="about-intro__text" data-reveal>
+    <header class="about-intro__header" data-reveal>
+      <p class="section-label">{t("story.since_label", { year: CLUB.foundedYear })}</p>
       <h2 id="about-intro-title" class="about-intro__title">
         {t("story.title")}
       </h2>
-      <p class="about-intro__lead">
-        {t("story.founded", { year: CLUB.foundedYear, game: CLUB.game })}
-      </p>
-      <p>{t("story.today", { players: playerCount })}</p>
+      <p class="about-intro__lead">{t("story.founded", { year: CLUB.foundedYear })}</p>
+    </header>
+
+    <div class="about-intro__body">
+      <div class="about-intro__text" data-reveal>
+        <p>{t("story.crow", { game: CLUB.game })}</p>
+        <p>{t("story.rebuild")}</p>
+        <p>{t("story.today", { players: playerCount })}</p>
+      </div>
+
+      <aside class="about-origin" aria-labelledby="about-origin-title" data-reveal>
+        <h3 id="about-origin-title" class="about-origin__label">
+          {t("story.origin_label")}
+        </h3>
+        <div class="about-origin__item">
+          <img
+            class="about-origin__mark about-origin__mark--crow"
+            src="/images/brand/crow6-mascot-full.svg"
+            alt=""
+            aria-hidden="true"
+            width="2163"
+            height="1525"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="about-origin__copy">
+            <h4 class="about-origin__title">{t("story.origin.crow.title")}</h4>
+            <p class="about-origin__text">{t("story.origin.crow.text")}</p>
+          </div>
+        </div>
+        <div class="about-origin__item">
+          <span class="about-origin__mark about-origin__mark--six" aria-hidden="true">
+            6
+          </span>
+          <div class="about-origin__copy">
+            <h4 class="about-origin__title">{t("story.origin.six.title")}</h4>
+            <p class="about-origin__text">{t("story.origin.six.text")}</p>
+          </div>
+        </div>
+      </aside>
     </div>
 
     <dl class="about-intro__stats" aria-label={t("stats.label")} data-reveal>
@@ -201,6 +247,27 @@ const achievements = [...ACHIEVEMENTS].sort(
 
       <li class="timeline__item" data-reveal>
         <p class="timeline__when">
+          <time datetime={toIsoDate(COMEBACK.date)}>
+            <span class="timeline__year">{COMEBACK.date.year}</span>
+            <span class="timeline__day">{formatDay(COMEBACK.date)}</span>
+          </time>
+        </p>
+        <span class="timeline__node" aria-hidden="true"></span>
+        <article class="timeline__card timeline__card--comeback">
+          <h3 class="timeline__name">{t("timeline.comeback_title")}</h3>
+          <p class="timeline__text">{t("timeline.comeback_text")}</p>
+          <a
+            class="timeline__link"
+            href={localizePath(locale, `${ROUTES.news}/${COMEBACK.articleSlug[locale]}`)}
+          >
+            {t("timeline.comeback_link")}
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </article>
+      </li>
+
+      <li class="timeline__item" data-reveal>
+        <p class="timeline__when">
           <span class="timeline__year">{t("timeline.today_label")}</span>
         </p>
         <span class="timeline__node timeline__node--now" aria-hidden="true"></span>
@@ -213,23 +280,43 @@ const achievements = [...ACHIEVEMENTS].sort(
   </div>
 </section>
 
-<section class="about-pillars" aria-labelledby="about-pillars-title">
-  <div class="about-pillars__inner">
-    <h2 id="about-pillars-title" class="about-pillars__title" data-reveal>
-      {t("pillars.title")}
-    </h2>
-    <ul class="about-pillars__list">
-      {PILLARS.map(({ key, route }, index) => (
+<section class="about-people" aria-labelledby="about-people-title">
+  <div class="about-people__inner">
+    <header class="about-people__header" data-reveal>
+      <h2 id="about-people-title" class="about-people__title">
+        {t("people.title")}
+      </h2>
+      <a class="about-people__link" href={teamHref}>
+        {t("people.cta")}
+        <Icon name="arrow-right" size={16} />
+      </a>
+    </header>
+    <ul class="about-people__list">
+      {people.map((person) => (
         <li data-reveal>
-          <a class="pillar" href={localizePath(locale, route)}>
-            <span class="pillar__index" aria-hidden="true">
-              {String(index + 1).padStart(2, "0")}
+          <a class="person" href={`${teamHref}#${person.id}`}>
+            <span class="person__media">
+              {person.image ? (
+                <img
+                  class="person__image"
+                  src={person.image}
+                  alt=""
+                  width="320"
+                  height="400"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                <span class="person__initial" aria-hidden="true">
+                  {getInitial(person.nickname)}
+                </span>
+              )}
             </span>
-            <h3 class="pillar__name">{t(`pillars.items.${key}.title`)}</h3>
-            <p class="pillar__description">{t(`pillars.items.${key}.description`)}</p>
-            <span class="pillar__cta">
-              {t(`pillars.items.${key}.cta`)}
-              <Icon name="arrow-right" size={16} />
+            <span class="person__name">{person.nickname}</span>
+            <span class="person__role">
+              {person.status === "substitute"
+                ? tCard("status_substitute")
+                : tCard(ROLE_KEY[person.type])}
             </span>
           </a>
         </li>
@@ -255,28 +342,31 @@ const achievements = [...ACHIEVEMENTS].sort(
 </section>
 
 <section class="about-contact" aria-labelledby="about-contact-title">
-  <div class="about-contact__inner" data-reveal>
-    <h2 id="about-contact-title" class="about-contact__title">
-      {t("contact.title")}
-    </h2>
-    <p class="about-contact__lead">{t("contact.lead")}</p>
-    <div class="about-contact__actions">
-      <Button href={DISCORD_URL} size="lg">
-        {t("contact.discord")}
-      </Button>
-      <ContactEmail />
-    </div>
-    <ul class="about-contact__socials" aria-label={t("contact.socials_label")}>
-      {socialLinks.map(({ platform, href, label }) => (
-        <li>
+  <div class="about-contact__inner">
+    <header class="about-contact__header" data-reveal>
+      <h2 id="about-contact-title" class="about-contact__title">
+        {t("cta.title")}
+      </h2>
+      <p class="about-contact__lead">{t("cta.lead")}</p>
+    </header>
+    <ul class="about-pillars__list">
+      {PATHS.map(({ key, route }, index) => (
+        <li data-reveal>
           <a
-            class="about-contact__social"
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`${label} (${t("contact.new_tab")})`}
+            class="pillar"
+            href={route ? localizePath(locale, route) : DISCORD_URL}
+            {...(route ? {} : { target: "_blank", rel: "noopener noreferrer" })}
           >
-            <Icon name={platform} size={20} />
+            <span class="pillar__index" aria-hidden="true">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <h3 class="pillar__name">{t(`cta.items.${key}.title`)}</h3>
+            <p class="pillar__description">{t(`cta.items.${key}.description`)}</p>
+            <span class="pillar__cta">
+              {t(`cta.items.${key}.cta`)}
+              {!route && <span class="timeline__sr-only"> ({t("contact.new_tab")})</span>}
+              <Icon name="arrow-right" size={16} />
+            </span>
           </a>
         </li>
       ))}

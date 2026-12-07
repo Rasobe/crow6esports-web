@@ -2,7 +2,8 @@
   "site": {
     "image_alt": "Yellow and black Crow 6 eSports cars with the crow emblem in a Rocket League stadium, beneath the ball",
     "description": "Competitive Rocket League organization.",
-    "logo_alt": "Crow 6 eSports logo"
+    "logo_alt": "Crow 6 eSports logo",
+    "new_tab": "opens in a new tab"
   },
   "nav": {
     "team": "Team",
@@ -33,11 +34,6 @@
       "latest": "Latest news",
       "subtitle": "Competitive Rocket League organization",
       "cta_join": "Try out with us",
-      "lineup": {
-        "title": "Starting lineup",
-        "peak": "Peak MMR",
-        "cta": "Meet the team"
-      },
       "title_separator": ",",
       "image_alt": "Three yellow and black Crow 6 eSports cars seen from behind at the entrance of a Rocket League stadium at night, with a crow made of smoke above them"
     },
@@ -54,29 +50,27 @@
       "eyebrow": "Official roster",
       "title_lead": "The",
       "title_accent": "roster",
-      "intro": "Crow 6 eSports (also known as Crow6 or C6 eSports) is a Rocket League organization founded in {year} in {city}, Spain. A Rocket League team with its own roster, coaching and a selection process open to new players.",
+      "intro": "Founded in {city} in {year}, Crow 6 competes in Rocket League with its own roster that keeps growing.",
       "cta_view_more": "Full roster"
     },
     "coachingBanner": {
       "title_lead": "Rank up with the",
       "title_accent": "Head Coach",
       "title_tail": "of Crow 6.",
-      "description": "{years} years training players and teams. Rocket League coaching with replay reviews, clear goals every session and a weekly plan that fits your schedule.",
-      "coach_role": "Head Coach",
-      "price_unit": "/ month",
+      "description": "{years} years training Rocket League players and teams. Sessions with you or your team and a plan built around you.",
       "cta_reserve": "Book your spot",
-      "figures_label": "Coach track record",
-      "figure_years": "Years coaching",
-      "figure_hours": "Hours played",
-      "figure_mmr": "Students' MMR",
-      "price_from": "Individual from",
       "cta_more": "See services and prices",
-      "photo_alt": "{name}, Head Coach of Crow 6 eSports"
+      "eyebrow": "1-on-1 and team coaching",
+      "pillars_label": "What's included",
+      "pillar_replays": "Review of your replays",
+      "pillar_goals": "Clear goals every session",
+      "pillar_plan": "Weekly plan around your schedule"
     },
     "storeHighlight": {
       "eyebrow": "Official store",
       "title": "Wear the colors",
-      "cta_view_more": "Go to the store"
+      "cta_view_more": "Go to the store",
+      "image_alt": "Official Crow 6 eSports jersey, black and yellow"
     },
     "playerCard": {
       "stat_peak": "PEAK MMR",
@@ -267,7 +261,8 @@
       "title": "READY TO COMPETE?",
       "description": "We are looking for committed players who want to take their game to the next level.",
       "join": "Apply now"
-    }
+    },
+    "header_description": "The official Crow 6 roster · Starters: {active} · Substitutes: {substitutes} · Peak: {peak} MMR"
   },
   "news": {
     "seo": {
@@ -313,7 +308,6 @@
       "description": "The official jersey is sold out for now. Join our Discord to be the first to know when it is back.",
       "teaser": "The official jersey is sold out. Join the Discord to find out when it is back.",
       "cta_discord": "Notify me on Discord",
-      "cta_email": "Email the club",
       "notice_label": "Stock notice",
       "notice_tag": "Coming soon",
       "notice_title": "Out of stock for now",
@@ -573,41 +567,39 @@
       "title": "TRYOUTS CLOSED",
       "desc": "There is no open process right now. Follow us on Discord and we will let you know when the next one opens.",
       "cta": "Go to Discord"
+    },
+    "process": {
+      "eyebrow": "After you apply",
+      "title": "How the process works",
+      "steps": {
+        "review": {
+          "title": "We review your application",
+          "text": "We read every form and usually reply within 24–48 hours, on Discord or by email."
+        },
+        "talk": {
+          "title": "We talk to you",
+          "text": "If your application fits, we let you know and set a day to talk with the Head Coach."
+        },
+        "trial_week": {
+          "title": "Trial week",
+          "text": "A first week training and playing with the roster."
+        },
+        "trial_period": {
+          "title": "Trial period",
+          "text": "One to two months, with no fixed end date, to see how you fit with the team, the reviews and day-to-day club life."
+        },
+        "join": {
+          "title": "You join the club",
+          "text": "You become a full member of Crow 6, following the team rules."
+        }
+      },
+      "note": "If your profile is far from the minimum requirements, you may not hear back from us."
     }
   },
   "coaching": {
     "seo": {
       "title": "Rocket League Coaching: 1on1 and Teams",
       "description": "Rocket League coaching with {years} years of experience: 1on1 and team sessions with the Crow 6 Head Coach. Individual from {price}/month."
-    },
-    "eyebrow": "Professional training",
-    "title": "Rocket League Coaching",
-    "description": "Rank up with replay reviews, clear goals every session and a weekly plan that fits your schedule.",
-    "profile": {
-      "role": "Head Coach",
-      "title": "Who trains you",
-      "stats": {
-        "hours": "Hours in Rocket League",
-        "years": "Years as a coach",
-        "max_mmr": "MMR reached by his students",
-        "recent_case": "Recent case (MMR)"
-      },
-      "photo_alt": "{name}, Head Coach of Crow 6 eSports"
-    },
-    "services": {
-      "title": "Services",
-      "one_to_one": {
-        "title": "1on1 coaching",
-        "description": "Replay and mechanics analysis"
-      },
-      "teams": {
-        "title": "Full teams",
-        "description": "Synergy, rotations and strategy"
-      },
-      "weekly_plan": {
-        "title": "Weekly plan",
-        "description": "Clear goals and daily follow-up"
-      }
     },
     "plans": {
       "title": "Coaching packs",
@@ -621,10 +613,8 @@
         "pro": "Pro",
         "elite": "Elite"
       },
-      "featured_badge": "Most popular",
+      "featured_badge": "Recommended",
       "period": "/ month",
-      "launch_badge": "Launch price",
-      "launch_note": "Launch price until {date} · then {price}",
       "sessions_one": "{count} weekly session of {hours} h · {monthly} h a month",
       "sessions_other": "{count} weekly sessions of {hours} h · {monthly} h a month",
       "cta": {
@@ -686,39 +676,98 @@
       "cta_hint": {
         "individual": "Tell us which pack you want and we'll set a schedule on Discord.",
         "teams": "Tell us how many you are and which pack you want, and we'll set a schedule."
+      },
+      "launch_strip": "Launch price until {date}",
+      "tabs_label": "Coaching type",
+      "mode_short": {
+        "individual": "Individual",
+        "teams": "Teams"
+      },
+      "regular_label": "Was"
+    },
+    "hero": {
+      "eyebrow": "1-on-1 and team coaching",
+      "title_lead": "Rocket League",
+      "title_accent": "coaching",
+      "description": "Rank up with Crow 6's Head Coach: {years} years training players and teams, with replay reviews, clear goals and a plan that fits your schedule.",
+      "cta_free": "Start with a free session",
+      "cta_plans": "See packs and prices"
+    },
+    "steps": {
+      "eyebrow": "How it works",
+      "title": "From your first session to your next rank",
+      "items": {
+        "intro": {
+          "title": "Free intro session",
+          "text": "30 minutes on Discord to get to know each other, your level and your goals. No commitment."
+        },
+        "plan": {
+          "title": "A plan built for you",
+          "text": "We pick the pack together, set goals for the month and find a schedule that works for you."
+        },
+        "train": {
+          "title": "Train and track your progress",
+          "text": "Live sessions, reviews of your replays and follow-up on your goals week by week."
+        }
       }
     },
-    "teams": {
-      "title": "Teams he has worked with"
+    "profile": {
+      "eyebrow": "Who trains you",
+      "role": "Head Coach",
+      "bio": "{name} has spent {years} years training Rocket League players and teams, with over {hours} hours of play. Students coached by {name} have gone past {mmr} MMR.",
+      "teams_title": "Teams worked with",
+      "photo_alt": "{name}, Head Coach of Crow 6 eSports"
     },
-    "availability": {
-      "title": "Availability",
-      "schedule": "Monday to Saturday · {from} to {to} {timezone}",
-      "note": "Confirm availability with the coach before booking.",
-      "days_label": "Available days",
-      "closed": "unavailable"
-    },
-    "policy": {
-      "title": "Session policy",
-      "recover_value": "Always",
-      "postpone_days": {
-        "unit": "days to postpone",
-        "label": "Within the same week."
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Everything you need to know",
+      "items": {
+        "payment": {
+          "question": "How do I pay?",
+          "answer": "By Bizum or bank transfer, in advance: the pack before the first session of the month and single sessions before they take place. When you pay, we'll ask you to confirm in writing that you want to start right away. If you prefer another payment method, we can talk it over on Discord. The intro session is free."
+        },
+        "commitment": {
+          "question": "Is there a minimum commitment?",
+          "answer": "No. Packs are monthly and you can cancel whenever you want with at least {days} days' notice before renewal."
+        },
+        "refunds": {
+          "question": "Can I get a refund?",
+          "answer": "If you cancel within 14 days of paying, we refund the sessions you haven't had; sessions already held are not refunded. After that period, the current month is not refunded, because its schedule is already booked for you. If the coach can't hold a session, it is made up or refunded."
+        },
+        "deliverables": {
+          "question": "What do I get besides the sessions?",
+          "answer": "It depends on the pack. From Pro you get a personalised training routine and replay reviews between sessions; Elite adds questions on Discord and a monthly progress report."
+        },
+        "requirements": {
+          "question": "Do I need a minimum rank?",
+          "answer": "No, we train any level. You just need to communicate fluently on Discord, ideally by voice with a microphone."
+        },
+        "language": {
+          "question": "What language are the sessions in?",
+          "answer": "Spanish. They can also be held in English."
+        },
+        "platform": {
+          "question": "Does it work on any platform?",
+          "answer": "Yes: PC, PlayStation, Xbox or Switch. PC is preferred, as it makes screen sharing and replay reviews easier."
+        },
+        "schedule": {
+          "question": "What are the coach's hours?",
+          "answer": "Monday to Saturday, from {from} to {to} ({timezone}). Confirm the slot on Discord before booking."
+        },
+        "reschedule": {
+          "question": "Can I move a session?",
+          "answer": "Yes: you can postpone it up to {days} days, within the same week, and at most {times} times a month."
+        }
       },
-      "postpone_times": {
-        "unit": "times per month",
-        "label": "Maximum postponements allowed."
-      },
-      "recover": {
-        "unit": "made up",
-        "label": "If the coach cannot make it for a justified reason."
-      }
+      "help_title": "Got another question?",
+      "help_text": "Message us on Discord and we'll get back to you soon.",
+      "help_cta": "Ask on Discord"
     },
     "cta": {
-      "title": "Book your spot",
-      "description": "Message us on Discord or by email and we will confirm schedule and pack.",
-      "discord": "Talk on Discord",
-      "email": "Send an email"
+      "title": "Start with your free session",
+      "description": "30 minutes to get to know each other, see your level and recommend the pack that suits you best. No commitment.",
+      "discord": "Book on Discord",
+      "email": "Write an email"
     }
   },
   "about": {
@@ -727,15 +776,28 @@
       "description": "Discover the story, values and contact details of Crow 6 eSports, a competitive Rocket League organization founded in {year} in {city}."
     },
     "meta": {
-      "description": "The story, values and contact details of Crow 6 eSports."
+      "description": "The story, values and people of Crow 6 eSports."
     },
     "eyebrow": "The club",
     "title": "About us",
     "story": {
       "title": "Our story",
-      "founded": "Crow 6 eSports was founded in {year} as a competitive {game} organization.",
+      "founded": "Crow 6 eSports was founded in {year} out of Eagle Wolves, an earlier club whose name joined the favourite animals of its two founders.",
+      "crow": "That project didn't end well, and bringing those two animals together led to a new one with everything {game} demands: the crow.",
+      "rebuild": "Three months in, one of the founders left the project. Rasobe stayed at the helm, cut the club down to three teams (Crow 6 Black, Crow 6 B and Crow 6 Academy) and, over time, focused it on a single roster: the Crow 6 eSports team that competes today.",
       "today": "Today the official Crow 6 roster brings together {players} players between starters and substitutes.",
-      "since": "Since"
+      "origin_label": "Why Crow 6",
+      "origin": {
+        "crow": {
+          "title": "The crow",
+          "text": "Perfect flight, intelligence, speed, calculation and perfectionism: everything Rocket League demands."
+        },
+        "six": {
+          "title": "The 6",
+          "text": "We started with 6 rosters, and each one was meant to have 6 people: 3 starters, 2 substitutes and 1 coach."
+        }
+      },
+      "since_label": "Since {year}"
     },
     "stats": {
       "label": "Club figures",
@@ -750,7 +812,10 @@
       "founding_text": "We start out as a competitive {game} organization.",
       "today_label": "Today",
       "today_title": "A roster on the move",
-      "today_text": "A roster of {players} players between starters and substitutes, with coaching for players and teams."
+      "today_text": "A roster of {players} players between starters and substitutes, with coaching for players and teams.",
+      "comeback_title": "Back in competition",
+      "comeback_text": "Crow 6 starts a new chapter on the Rocket League circuit with a new roster and new goals.",
+      "comeback_link": "Read the news"
     },
     "achievements": {
       "winner": "Champions",
@@ -768,26 +833,6 @@
       "links": {
         "video": "Watch the video",
         "liquipedia": "View on Liquipedia"
-      }
-    },
-    "pillars": {
-      "title": "What we do",
-      "items": {
-        "compete": {
-          "title": "We compete",
-          "description": "A competitive Rocket League roster with starters and substitutes.",
-          "cta": "Meet the roster"
-        },
-        "train": {
-          "title": "We train",
-          "description": "1on1 and team coaching with the Crow 6 Head Coach.",
-          "cta": "See coaching"
-        },
-        "join": {
-          "title": "We recruit",
-          "description": "We look for committed players eager to compete.",
-          "cta": "Go to tryouts"
-        }
       }
     },
     "values": {
@@ -808,11 +853,32 @@
       }
     },
     "contact": {
-      "title": "Contact",
-      "lead": "Want to compete with us, train or talk about collaborations? Get in touch.",
-      "socials_label": "Social media",
-      "new_tab": "opens in a new tab",
-      "discord": "Join the Discord"
+      "new_tab": "opens in a new tab"
+    },
+    "cta": {
+      "title": "Want to be part of it?",
+      "lead": "Three ways to join Crow 6.",
+      "items": {
+        "compete": {
+          "title": "Compete",
+          "description": "We are looking for committed players who want to compete. Send your application.",
+          "cta": "Go to tryouts"
+        },
+        "train": {
+          "title": "Improve",
+          "description": "1-on-1 and team coaching with Crow 6's Head Coach.",
+          "cta": "See coaching"
+        },
+        "collab": {
+          "title": "Partner",
+          "description": "Sponsorships, events or partnerships: let's talk.",
+          "cta": "Message us on Discord"
+        }
+      }
+    },
+    "people": {
+      "title": "The faces of the club",
+      "cta": "Meet the roster"
     }
   },
   "footer": {
@@ -904,7 +970,26 @@
     "cta_description": "Start with a 30-minute intro session, no commitment.",
     "cta": "Book my session on Discord",
     "home_link": "See the coaching",
-    "show_more": "Show more",
-    "show_less": "Show less"
+    "carousel_label": "Player testimonials",
+    "previous": "Previous testimonial",
+    "next": "Next testimonial",
+    "go_to": "Go to testimonial {index}",
+    "slide_label": "{index} of {total}",
+    "rating_label": "Rating: {rating} out of 5"
+  },
+  "coachingPrice": {
+    "price_from": "Individual from",
+    "price_unit": "/ month",
+    "launch_before": "Was",
+    "launch_until": "Offer until {date}"
+  },
+  "coachingProof": {
+    "recent_case_label": "Recent case",
+    "recent_case_value": "{from} → {to} MMR",
+    "coach_role": "Head Coach",
+    "figures_label": "Coach track record",
+    "figure_years": "Years coaching",
+    "figure_hours": "Hours played",
+    "figure_mmr": "Students' MMR"
   }
 }

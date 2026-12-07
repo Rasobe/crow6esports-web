@@ -3,17 +3,24 @@ import "./testimonials.scss";
 import { TESTIMONIALS } from "@config/testimonials";
 import { getTestimonials } from "@/application/testimonials/get-testimonials";
 import { createTranslator } from "@/ui/i18n";
+import { Icon } from "../icons";
 
-const VISIBLE_BY_DEFAULT = 3;
+const RATING_MAX = 5;
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "testimonials");
 const testimonials = getTestimonials(TESTIMONIALS, locale);
-const hasExtra = testimonials.length > VISIBLE_BY_DEFAULT;
+const total = testimonials.length;
 const hasActions = Astro.slots.has("actions");
+const pad = (value: number) => String(value).padStart(2, "0");
 ---
 
-<testimonials-list class="testimonials" aria-labelledby="testimonials-title" role="region">
+<testimonials-carousel
+  class="testimonials"
+  role="region"
+  aria-roledescription="carousel"
+  aria-labelledby="testimonials-title"
+>
   <div class="testimonials__inner">
     <header class="testimonials__header" data-reveal>
       <div class="testimonials__heading">
@@ -22,35 +29,98 @@ const hasActions = Astro.slots.has("actions");
           {t("title_lead")} <span class="testimonials__title-accent">{t("title_accent")}</span>
         </h2>
       </div>
+
+      {total > 1 && (
+        <div class="testimonials__controls">
+          <p class="testimonials__counter" aria-live="polite">
+            <span data-current>{pad(1)}</span>
+            <span class="testimonials__counter-total">/ {pad(total)}</span>
+          </p>
+          <button
+            type="button"
+            class="testimonials__arrow"
+            data-prev
+            aria-label={t("previous")}
+            disabled
+          >
+            <Icon name="arrow-left" size={18} />
+          </button>
+          <button type="button" class="testimonials__arrow" data-next aria-label={t("next")}>
+            <Icon name="arrow-right" size={18} />
+          </button>
+        </div>
+      )}
     </header>
 
-    <ul class="testimonials__list" id="testimonials-list" aria-label={t("list_label")} data-reveal>
-      {testimonials.map(({ id, author, affiliation, quote, highlight }, index) => (
-        <li
-          class="testimonials__entry"
-          hidden={index >= VISIBLE_BY_DEFAULT}
-          data-extra={index >= VISIBLE_BY_DEFAULT || undefined}
-        >
-          <figure class="testimonials__item">
-            {highlight && (
-              <p class="testimonials__highlight">
-                <span class="testimonials__highlight-label">{t("highlight_label")}</span>
-                <strong class="testimonials__highlight-value">
-                  {t(`highlight.${highlight.key}`, highlight.params)
-                    .split(" · ")
-                    .map((line) => (
-                      <span class="testimonials__highlight-line">{line}</span>
-                    ))}
-                </strong>
-              </p>
-            )}
+    <ul
+      class="testimonials__track"
+      id="testimonials-track"
+      aria-label={t("list_label")}
+      tabindex="0"
+      data-track
+      data-reveal
+    >
+      {testimonials.map(({ id, author, affiliation, quote, highlight, rating }, index) => (
+        <li class="testimonials__slide">
+          <figure
+            class="testimonials__item"
+            role="group"
+            aria-roledescription="slide"
+            aria-label={t("slide_label", { index: index + 1, total })}
+          >
+            <div class="testimonials__result">
+              {highlight ? (
+                <p class="testimonials__highlight">
+                  <span class="testimonials__highlight-label">{t("highlight_label")}</span>
+                  <strong class="testimonials__highlight-value">
+                    {t(`highlight.${highlight.key}`, highlight.params)
+                      .split(" · ")
+                      .map((line) => (
+                        <span class="testimonials__highlight-line">{line}</span>
+                      ))}
+                  </strong>
+                </p>
+              ) : (
+                <span class="testimonials__mark" aria-hidden="true">
+                  “
+                </span>
+              )}
+            </div>
+
             <div class="testimonials__body">
+              {rating && (
+                <p
+                  class="testimonials__rating"
+                  role="img"
+                  aria-label={t("rating_label", { rating })}
+                >
+                  {Array.from({ length: RATING_MAX }, (_, star) => (
+                    <svg
+                      viewBox="0 0 24 24"
+                      class:list={[
+                        "testimonials__star",
+                        { "testimonials__star--empty": star >= rating },
+                      ]}
+                      aria-hidden="true"
+                    >
+                      <path d="M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z" />
+                    </svg>
+                  ))}
+                </p>
+              )}
+
               <blockquote class="testimonials__quote" id={`testimonial-${id}`}>
                 <p>{quote}</p>
               </blockquote>
+
               <figcaption class="testimonials__author">
-                <cite class="testimonials__name">{author}</cite>
-                {affiliation && <span class="testimonials__affiliation">{affiliation}</span>}
+                <span class="testimonials__avatar" aria-hidden="true">
+                  {Array.from(author)[0]?.toUpperCase()}
+                </span>
+                <span class="testimonials__who">
+                  <cite class="testimonials__name">{author}</cite>
+                  {affiliation && <span class="testimonials__affiliation">{affiliation}</span>}
+                </span>
               </figcaption>
             </div>
           </figure>
@@ -58,29 +128,19 @@ const hasActions = Astro.slots.has("actions");
       ))}
     </ul>
 
-    {hasExtra && (
-      <button
-        type="button"
-        class="testimonials__more"
-        aria-expanded="false"
-        aria-controls="testimonials-list"
-        data-more-label={t("show_more")}
-        data-less-label={t("show_less")}
-      >
-        {t("show_more")}
-      </button>
-    )}
-    {hasExtra && (
-      <noscript>
-        <style>
-          .testimonials__entry[hidden] {
-            display: flex;
-          }
-          .testimonials__more {
-            display: none;
-          }
-        </style>
-      </noscript>
+    {total > 1 && (
+      <div class="testimonials__dots">
+        {testimonials.map((_, index) => (
+          <button
+            type="button"
+            class="testimonials__dot"
+            data-dot
+            aria-controls="testimonials-track"
+            aria-label={t("go_to", { index: index + 1 })}
+            aria-current={index === 0 ? "true" : undefined}
+          ></button>
+        ))}
+      </div>
     )}
 
     {hasActions && (
@@ -89,26 +149,80 @@ const hasActions = Astro.slots.has("actions");
       </div>
     )}
   </div>
-</testimonials-list>
+</testimonials-carousel>
 
 <script>
-  class TestimonialsList extends HTMLElement {
-    connectedCallback() {
-      const button = this.querySelector<HTMLButtonElement>(".testimonials__more");
-      if (!button) return;
+  class TestimonialsCarousel extends HTMLElement {
+    private track: HTMLElement | null = null;
+    private slides: HTMLElement[] = [];
+    private dots: HTMLButtonElement[] = [];
+    private frame = 0;
 
-      button.addEventListener("click", () => {
-        const expanded = button.getAttribute("aria-expanded") !== "true";
-        button.setAttribute("aria-expanded", String(expanded));
-        button.textContent = expanded ? button.dataset.lessLabel! : button.dataset.moreLabel!;
-        for (const entry of this.querySelectorAll<HTMLElement>("[data-extra]")) {
-          entry.hidden = !expanded;
+    connectedCallback() {
+      this.track = this.querySelector<HTMLElement>("[data-track]");
+      if (!this.track) return;
+
+      this.slides = Array.from(this.track.children) as HTMLElement[];
+      this.dots = Array.from(this.querySelectorAll<HTMLButtonElement>("[data-dot]"));
+
+      this.querySelector("[data-prev]")?.addEventListener("click", () =>
+        this.goTo(this.current() - 1),
+      );
+      this.querySelector("[data-next]")?.addEventListener("click", () =>
+        this.goTo(this.current() + 1),
+      );
+      this.dots.forEach((dot, index) => dot.addEventListener("click", () => this.goTo(index)));
+      this.track.addEventListener("scroll", () => this.scheduleSync(), { passive: true });
+      this.sync();
+    }
+
+    private current(): number {
+      const scrollLeft = this.track?.scrollLeft ?? 0;
+      let nearest = 0;
+      this.slides.forEach((slide, index) => {
+        const best = this.slides[nearest]!;
+        if (Math.abs(slide.offsetLeft - scrollLeft) < Math.abs(best.offsetLeft - scrollLeft)) {
+          nearest = index;
         }
+      });
+      return nearest;
+    }
+
+    private goTo(index: number) {
+      const target = this.slides[Math.max(0, Math.min(index, this.slides.length - 1))];
+      if (!target || !this.track) return;
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      this.track.scrollTo({ left: target.offsetLeft, behavior: reduced ? "auto" : "smooth" });
+    }
+
+    private scheduleSync() {
+      cancelAnimationFrame(this.frame);
+      this.frame = requestAnimationFrame(() => this.sync());
+    }
+
+    private sync() {
+      const index = this.current();
+      const last = this.slides.length - 1;
+      const counter = this.querySelector("[data-current]");
+      if (counter) counter.textContent = String(index + 1).padStart(2, "0");
+
+      this.querySelector<HTMLButtonElement>("[data-prev]")?.toggleAttribute(
+        "disabled",
+        index === 0,
+      );
+      this.querySelector<HTMLButtonElement>("[data-next]")?.toggleAttribute(
+        "disabled",
+        index === last,
+      );
+      this.dots.forEach((dot, dotIndex) => {
+        if (dotIndex === index) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
       });
     }
   }
 
-  if (!customElements.get("testimonials-list")) {
-    customElements.define("testimonials-list", TestimonialsList);
+  if (!customElements.get("testimonials-carousel")) {
+    customElements.define("testimonials-carousel", TestimonialsCarousel);
   }
 </script>

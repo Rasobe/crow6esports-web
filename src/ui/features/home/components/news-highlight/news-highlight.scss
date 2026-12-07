@@ -29,4 +29,29 @@
   .news-highlight__item {
     display: flex;
   }
+
+  /* En móvil las noticias forman un carril horizontal; asoma la siguiente para que se
+     note que se puede deslizar */
+  @include below(md) {
+    .news-highlight__grid {
+      display: flex;
+      gap: var(--space-3);
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-padding-inline: var(--gutter);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .news-highlight__item {
+      flex: 0 0 85%;
+      scroll-snap-align: start;
+    }
+  }
 }

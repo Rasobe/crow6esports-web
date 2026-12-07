@@ -9,7 +9,8 @@ import { LocaleLayout } from "@/ui/layouts";
 import { createTranslator, formatCurrency, localizePath } from "@/ui/i18n";
 import { JsonLd } from "@/ui/shared/components";
 import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
-import { coachingServiceData } from "@/ui/shared/lib/structured-data";
+import { buildCoachingFaq } from "@/ui/features/coaching/lib/coaching-faq";
+import { coachingServiceData, faqPageData } from "@/ui/shared/lib/structured-data";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "coaching.seo");
@@ -27,6 +28,7 @@ const service = coachingServiceData({
   currency: COACHING.currency,
   prices: currentPrices,
 });
+const faq = faqPageData(buildCoachingFaq(createTranslator(locale, "coaching.faq"), COACHING));
 const breadcrumbs = pageBreadcrumbs(locale, [
   { name: createTranslator(locale, "nav")("coaching"), path: ROUTES.coaching },
 ]);
@@ -34,6 +36,7 @@ const breadcrumbs = pageBreadcrumbs(locale, [
 
 <LocaleLayout title={t("title")} description={description} path={ROUTES.coaching}>
   <JsonLd slot="head" data={service} />
+  <JsonLd slot="head" data={faq} />
   <JsonLd slot="head" data={breadcrumbs} />
   <CoachingPage />
 </LocaleLayout>
