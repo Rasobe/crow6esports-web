@@ -567,6 +567,33 @@
       "title": "TRYOUTS CLOSED",
       "desc": "There is no open process right now. Follow us on Discord and we will let you know when the next one opens.",
       "cta": "Go to Discord"
+    },
+    "process": {
+      "eyebrow": "After you apply",
+      "title": "How the process works",
+      "steps": {
+        "review": {
+          "title": "We review your application",
+          "text": "We read every form and usually reply within 24–48 hours, on Discord or by email."
+        },
+        "talk": {
+          "title": "We talk to you",
+          "text": "If your application fits, we let you know and set a day to talk with the Head Coach."
+        },
+        "trial_week": {
+          "title": "Trial week",
+          "text": "A first week training and playing with the roster."
+        },
+        "trial_period": {
+          "title": "Trial period",
+          "text": "One to two months, with no fixed end date, to see how you fit with the team, the reviews and day-to-day club life."
+        },
+        "join": {
+          "title": "You join the club",
+          "text": "You become a full member of Crow 6, following the team rules."
+        }
+      },
+      "note": "If your profile is far from the minimum requirements, you may not hear back from us."
     }
   },
   "coaching": {
@@ -755,7 +782,6 @@
     "title": "About us",
     "story": {
       "title": "Our story",
-      "since": "Since",
       "founded": "Crow 6 eSports was founded in {year} out of Eagle Wolves, an earlier club whose name joined the favourite animals of its two founders.",
       "crow": "That project didn't end well, and bringing those two animals together led to a new one with everything {game} demands: the crow.",
       "rebuild": "Three months in, one of the founders left the project. Rasobe stayed at the helm, cut the club down to three teams (Crow 6 Black, Crow 6 B and Crow 6 Academy) and, over time, focused it on a single roster: the Crow 6 eSports team that competes today.",
@@ -770,7 +796,8 @@
           "title": "The 6",
           "text": "We started with 6 rosters, and each one was meant to have 6 people: 3 starters, 2 substitutes and 1 coach."
         }
-      }
+      },
+      "since_label": "Since {year}"
     },
     "stats": {
       "label": "Club figures",

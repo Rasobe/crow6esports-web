@@ -29,26 +29,52 @@
   }
 
   .about-intro__inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+
+  .about-intro__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    max-width: 52rem;
+  }
+
+  .about-intro__lead {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .about-intro__body {
     display: grid;
-    gap: var(--space-8);
+    gap: var(--space-10);
 
     @include above(md) {
-      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-      gap: var(--space-12) var(--space-16);
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-16);
       align-items: start;
     }
   }
 
-  .about-intro__aside {
+  .about-intro__text {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
-  }
+    gap: var(--space-5);
+    max-width: 62ch;
+    padding-left: var(--space-6);
+    font-family: var(--ff-body);
+    font-size: var(--fs-lg);
+    line-height: 1.75;
+    color: var(--text-secondary);
+    border-left: 3px solid var(--brand);
 
-  /* En móvil se lee primero la historia y después el origen del nombre */
-  @include below(md) {
-    .about-intro__text {
-      order: -1;
+    p {
+      margin: 0;
     }
   }
 
@@ -59,7 +85,7 @@
   }
 
   .about-origin__label {
-    margin: 0;
+    margin: 0 0 var(--space-1);
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     font-weight: 700;
@@ -68,20 +94,42 @@
     color: var(--text-muted);
   }
 
-  .about-origin__list {
-    display: grid;
-    gap: var(--space-3);
-    margin: 0;
-  }
-
   .about-origin__item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1-5);
-    padding: var(--space-4) var(--space-5);
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-4);
     background: var(--bg-surface);
     border: var(--line-subtle);
-    border-left: 3px solid var(--brand);
+  }
+
+  .about-origin__mark {
+    display: grid;
+    place-items: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    background: var(--bg-base);
+    border: var(--line);
+  }
+
+  .about-origin__mark--crow {
+    padding: var(--space-2);
+    object-fit: contain;
+  }
+
+  .about-origin__mark--six {
+    font-family: var(--ff-display);
+    font-size: 3.25rem;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--brand);
+  }
+
+  .about-origin__copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
   }
 
   .about-origin__title {
@@ -96,108 +144,58 @@
     margin: 0;
     font-family: var(--ff-body);
     font-size: var(--fs-body);
-    line-height: 1.6;
+    line-height: 1.55;
     color: var(--text-secondary);
-  }
-
-  .about-intro__since {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    margin: 0;
-  }
-
-  .about-intro__since-label {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
-    color: var(--brand);
-  }
-
-  .about-intro__since-year {
-    font-family: var(--ff-display);
-    font-size: clamp(6rem, 22vw, 13rem);
-    line-height: 0.85;
-    color: transparent;
-    -webkit-text-stroke: clamp(2px, 0.02em, 4px) var(--brand);
-  }
-
-  .about-intro__text {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    font-family: var(--ff-body);
-    font-size: var(--fs-body);
-    line-height: 1.7;
-    color: var(--text-secondary);
-
-    p {
-      margin: 0;
-    }
-  }
-
-  .about-intro__lead {
-    padding-left: var(--space-5);
-    font-size: var(--fs-xl);
-    line-height: 1.45;
-    color: var(--text-primary);
-    border-left: 3px solid var(--brand);
   }
 
   .about-intro__stats {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin: var(--space-4) 0 0;
+    margin: 0;
     border-block: var(--line);
-
-    @include above(md) {
-      grid-column: 1 / -1;
-    }
   }
 
   .about-intro__stat {
     display: flex;
     flex-direction: column-reverse;
-    gap: var(--space-2);
-    padding: var(--space-6) var(--space-3);
+    gap: var(--space-1);
+    padding: var(--space-5) var(--space-6);
 
     & + & {
-      border-left: var(--line-subtle);
-    }
-
-    @include above(md) {
-      padding: var(--space-8) var(--space-8);
+      border-left: var(--line);
     }
   }
 
   .about-intro__stat-label {
-    // Reserva tres líneas en móvil para que los números queden alineados aunque una etiqueta se parta
-    min-height: 3lh;
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     font-weight: 700;
     letter-spacing: var(--tracking-widest);
     text-transform: uppercase;
     color: var(--text-muted);
-
-    @include above(md) {
-      min-height: 0;
-      font-size: var(--fs-sm);
-    }
   }
 
   .about-intro__stat-value {
     margin: 0;
     font-family: var(--ff-display);
-    font-size: clamp(1.75rem, 7vw, 4rem);
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
     line-height: 1;
     color: var(--text-primary);
   }
 
   .about-intro__stat:first-child .about-intro__stat-value {
     color: var(--brand);
+  }
+
+  @include below(sm) {
+    .about-intro__stat {
+      padding: var(--space-4) var(--space-3);
+    }
+
+    .about-intro__text {
+      padding-left: var(--space-4);
+      font-size: var(--fs-base);
+    }
   }
 
   .about-timeline {

@@ -1,0 +1,34 @@
+---
+import "./tryouts-process.scss";
+import { createTranslator } from "@/ui/i18n";
+
+const STEPS = ["review", "talk", "trial_week", "trial_period", "join"] as const;
+const t = createTranslator(Astro.locals.locale, "tryouts.process");
+---
+
+<section class="tryouts-process" aria-labelledby="tryouts-process-title">
+  <div class="tryouts-process__inner">
+    <header class="tryouts-process__header" data-reveal>
+      <p class="section-label">{t("eyebrow")}</p>
+      <h2 id="tryouts-process-title" class="tryouts-process__title">
+        {t("title")}
+      </h2>
+    </header>
+
+    <ol class="tryouts-process__list">
+      {STEPS.map((step, index) => (
+        <li class="tryouts-process__step" data-reveal>
+          <span class="tryouts-process__number" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <h3 class="tryouts-process__step-title">{t(`steps.${step}.title`)}</h3>
+          <p class="tryouts-process__text">{t(`steps.${step}.text`)}</p>
+        </li>
+      ))}
+    </ol>
+
+    <p class="tryouts-process__note" data-reveal>
+      {t("note")}
+    </p>
+  </div>
+</section>

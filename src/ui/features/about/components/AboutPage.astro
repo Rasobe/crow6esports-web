@@ -85,33 +85,51 @@ const achievements = [...ACHIEVEMENTS].sort(
 
 <section class="about-intro" aria-labelledby="about-intro-title">
   <div class="about-intro__inner">
-    <div class="about-intro__aside" data-reveal>
-      <p class="about-intro__since" aria-hidden="true">
-        <span class="about-intro__since-label">{t("story.since")}</span>
-        <span class="about-intro__since-year">{CLUB.foundedYear}</span>
-      </p>
-
-      <div class="about-origin">
-        <p class="about-origin__label">{t("story.origin_label")}</p>
-        <dl class="about-origin__list">
-          {(["crow", "six"] as const).map((key) => (
-            <div class="about-origin__item">
-              <dt class="about-origin__title">{t(`story.origin.${key}.title`)}</dt>
-              <dd class="about-origin__text">{t(`story.origin.${key}.text`)}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </div>
-
-    <div class="about-intro__text" data-reveal>
+    <header class="about-intro__header" data-reveal>
+      <p class="section-label">{t("story.since_label", { year: CLUB.foundedYear })}</p>
       <h2 id="about-intro-title" class="about-intro__title">
         {t("story.title")}
       </h2>
       <p class="about-intro__lead">{t("story.founded", { year: CLUB.foundedYear })}</p>
-      <p>{t("story.crow", { game: CLUB.game })}</p>
-      <p>{t("story.rebuild")}</p>
-      <p>{t("story.today", { players: playerCount })}</p>
+    </header>
+
+    <div class="about-intro__body">
+      <div class="about-intro__text" data-reveal>
+        <p>{t("story.crow", { game: CLUB.game })}</p>
+        <p>{t("story.rebuild")}</p>
+        <p>{t("story.today", { players: playerCount })}</p>
+      </div>
+
+      <aside class="about-origin" aria-labelledby="about-origin-title" data-reveal>
+        <h3 id="about-origin-title" class="about-origin__label">
+          {t("story.origin_label")}
+        </h3>
+        <div class="about-origin__item">
+          <img
+            class="about-origin__mark about-origin__mark--crow"
+            src="/images/brand/crow6-mascot-full.svg"
+            alt=""
+            aria-hidden="true"
+            width="2163"
+            height="1525"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="about-origin__copy">
+            <h4 class="about-origin__title">{t("story.origin.crow.title")}</h4>
+            <p class="about-origin__text">{t("story.origin.crow.text")}</p>
+          </div>
+        </div>
+        <div class="about-origin__item">
+          <span class="about-origin__mark about-origin__mark--six" aria-hidden="true">
+            6
+          </span>
+          <div class="about-origin__copy">
+            <h4 class="about-origin__title">{t("story.origin.six.title")}</h4>
+            <p class="about-origin__text">{t("story.origin.six.text")}</p>
+          </div>
+        </div>
+      </aside>
     </div>
 
     <dl class="about-intro__stats" aria-label={t("stats.label")} data-reveal>

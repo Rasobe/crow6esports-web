@@ -567,6 +567,33 @@
       "title": "TRYOUTS CERRADOS",
       "desc": "Ahora mismo no hay ningún proceso abierto. Síguenos en Discord y te avisaremos cuando abramos el siguiente.",
       "cta": "Ir al Discord"
+    },
+    "process": {
+      "eyebrow": "Después de enviarla",
+      "title": "Cómo es el proceso",
+      "steps": {
+        "review": {
+          "title": "Revisamos tu solicitud",
+          "text": "Leemos cada formulario y solemos responder en 24–48 horas, por Discord o por correo."
+        },
+        "talk": {
+          "title": "Hablamos contigo",
+          "text": "Si tu candidatura encaja, te avisamos y cuadramos un día para hablar con el Head Coach."
+        },
+        "trial_week": {
+          "title": "Semana de pruebas",
+          "text": "Una primera semana entrenando y jugando con la plantilla."
+        },
+        "trial_period": {
+          "title": "Periodo de prueba",
+          "text": "Entre uno y dos meses, sin fecha fija, para ver cómo encajas con el equipo, los análisis y el día a día del club."
+        },
+        "join": {
+          "title": "Entras en el club",
+          "text": "Pasas a formar parte de Crow 6 al cien por cien, con las normas del equipo."
+        }
+      },
+      "note": "Si tu perfil queda muy lejos de los requisitos mínimos, es posible que no recibas respuesta."
     }
   },
   "coaching": {
@@ -755,7 +782,6 @@
     "title": "Sobre nosotros",
     "story": {
       "title": "Nuestra historia",
-      "since": "Desde",
       "founded": "Crow 6 eSports nace en {year} a partir de Eagle Wolves, un club anterior cuyo nombre unía los animales favoritos de sus dos fundadores.",
       "crow": "Aquel proyecto no acabó bien, y de juntar esos dos animales salió uno nuevo con todo lo que pide {game}: el cuervo.",
       "rebuild": "A los tres meses, uno de los fundadores dejó el proyecto. Rasobe siguió al frente, redujo el club a tres equipos (Crow 6 Black, Crow 6 B y Crow 6 Academy) y, con el tiempo, lo centró en una única plantilla: la de Crow 6 eSports que compite hoy.",
@@ -770,7 +796,8 @@
           "title": "El 6",
           "text": "Empezamos con 6 plantillas, y cada una debía tener 6 personas: 3 titulares, 2 suplentes y 1 coach."
         }
-      }
+      },
+      "since_label": "Desde {year}"
     },
     "stats": {
       "label": "Cifras del club",
