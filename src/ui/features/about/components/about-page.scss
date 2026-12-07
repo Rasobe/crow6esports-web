@@ -23,7 +23,7 @@
   .about-values__title,
   .about-contact__title {
     font-size: var(--fs-h3);
-    line-height: 0.95;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     color: var(--text-primary);
   }
@@ -630,7 +630,7 @@
 
   .about-values__name {
     font-size: clamp(2.25rem, 4.2vw, 3.5rem);
-    line-height: 0.95;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     color: transparent;
     overflow-wrap: anywhere;

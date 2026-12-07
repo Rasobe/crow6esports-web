@@ -81,7 +81,7 @@
     max-width: 14ch;
     font-family: var(--ff-display);
     font-size: clamp(3rem, 10vw, 7rem);
-    line-height: 0.92;
+    line-height: var(--leading-display);
     letter-spacing: var(--tracking-tight);
     text-transform: uppercase;
     color: var(--text-primary);

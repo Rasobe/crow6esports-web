@@ -60,7 +60,7 @@
 
   .tryouts-closed__title {
     font-size: var(--fs-h2);
-    line-height: 0.95;
+    line-height: var(--leading-display);
     text-transform: uppercase;
     color: var(--text-primary);
   }
