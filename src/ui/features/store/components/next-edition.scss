@@ -55,7 +55,7 @@
 
   .next-edition__title {
     font-size: clamp(3rem, 6vw, 5.5rem);
-    line-height: 0.92;
+    line-height: var(--leading-display);
     letter-spacing: 0;
     text-transform: uppercase;
     color: var(--text-primary);

@@ -126,7 +126,7 @@
 
   .not-found__title {
     font-size: clamp(2.5rem, 7vw, 4.5rem);
-    line-height: 0.95;
+    line-height: var(--leading-display);
     letter-spacing: 0;
     text-transform: uppercase;
     color: var(--text-primary);
