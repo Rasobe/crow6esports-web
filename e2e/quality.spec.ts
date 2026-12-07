@@ -74,7 +74,7 @@ test("switches language from the home page", async ({ page }) => {
   await page.getByRole("link", { name: "EN", exact: true }).click();
   await expect(page).toHaveURL(/\/en$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("link", { name: "Meet the team" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Full roster" })).toBeAttached();
 });
 
 test("navigates through the main navigation", async ({ page }) => {

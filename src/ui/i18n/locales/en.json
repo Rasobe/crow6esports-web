@@ -33,11 +33,6 @@
       "latest": "Latest news",
       "subtitle": "Competitive Rocket League organization",
       "cta_join": "Try out with us",
-      "lineup": {
-        "title": "Starting lineup",
-        "peak": "Peak MMR",
-        "cta": "Meet the team"
-      },
       "title_separator": ",",
       "image_alt": "Three yellow and black Crow 6 eSports cars seen from behind at the entrance of a Rocket League stadium at night, with a crow made of smoke above them"
     },
@@ -54,7 +49,7 @@
       "eyebrow": "Official roster",
       "title_lead": "The",
       "title_accent": "roster",
-      "intro": "Crow 6 eSports (also known as Crow6 or C6 eSports) is a Rocket League organization founded in {year} in {city}, Spain. A Rocket League team with its own roster, coaching and a selection process open to new players.",
+      "intro": "Founded in {city} in {year}, Crow 6 competes in Rocket League with its own roster that keeps growing.",
       "cta_view_more": "Full roster"
     },
     "coachingBanner": {
@@ -73,7 +68,8 @@
     "storeHighlight": {
       "eyebrow": "Official store",
       "title": "Wear the colors",
-      "cta_view_more": "Go to the store"
+      "cta_view_more": "Go to the store",
+      "image_alt": "Official Crow 6 eSports jersey, black and yellow"
     },
     "playerCard": {
       "stat_peak": "PEAK MMR",

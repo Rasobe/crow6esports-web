@@ -9,6 +9,7 @@ import NewsEmpty from "./NewsEmpty.astro";
 
 const t = createTranslator(Astro.locals.locale, "news");
 const articles = await getArticles(container.articleRepository, Astro.locals.locale);
+const [latest, ...rest] = articles;
 ---
 
 <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("meta.description")} />
@@ -18,9 +19,14 @@ const articles = await getArticles(container.articleRepository, Astro.locals.loc
 ) : (
   <section class="news-list" aria-label={t("list_label")}>
     <ul class="news-list__grid">
-      {articles.map((article) => (
+      {latest && (
+        <li class="news-list__item news-list__item--featured" data-reveal>
+          <ArticleCard article={latest} headingLevel={2} featured />
+        </li>
+      )}
+      {rest.map((article) => (
         <li class="news-list__item" data-reveal>
-          <ArticleCard article={article} />
+          <ArticleCard article={article} headingLevel={2} />
         </li>
       ))}
     </ul>
