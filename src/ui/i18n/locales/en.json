@@ -61,7 +61,7 @@
       "title_lead": "Rank up with the",
       "title_accent": "Head Coach",
       "title_tail": "of Crow 6.",
-      "description": "{years} years training players and teams. Rocket League coaching with replay reviews, clear goals every session and a weekly plan that fits your schedule.",
+      "description": "{years} years training Rocket League players and teams. Sessions with you or your team and a plan built around you.",
       "coach_role": "Head Coach",
       "price_unit": "/ month",
       "cta_reserve": "Book your spot",
@@ -71,7 +71,16 @@
       "figure_mmr": "Students' MMR",
       "price_from": "Individual from",
       "cta_more": "See services and prices",
-      "photo_alt": "{name}, Head Coach of Crow 6 eSports"
+      "photo_alt": "{name}, Head Coach of Crow 6 eSports",
+      "eyebrow": "1-on-1 and team coaching",
+      "pillars_label": "What's included",
+      "pillar_replays": "Review of your replays",
+      "pillar_goals": "Clear goals every session",
+      "pillar_plan": "Weekly plan around your schedule",
+      "recent_case_label": "Recent case",
+      "recent_case_value": "{from} → {to} MMR",
+      "launch_before": "Was",
+      "launch_until": "Offer until {date}"
     },
     "storeHighlight": {
       "eyebrow": "Official store",
