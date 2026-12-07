@@ -61,7 +61,7 @@
       "title_lead": "Sube de rango con el",
       "title_accent": "Head Coach",
       "title_tail": "de Crow 6.",
-      "description": "{years} años formando jugadores y equipos. Coaching de Rocket League con revisión de tus replays, objetivos claros en cada sesión y un plan semanal que encaja con tu horario.",
+      "description": "{years} años formando jugadores y equipos de Rocket League. Sesiones contigo o con tu equipo y un plan hecho a tu medida.",
       "coach_role": "Head Coach",
       "price_unit": "/ mes",
       "cta_reserve": "Reserva tu plaza",
@@ -71,7 +71,16 @@
       "figure_mmr": "MMR de sus alumnos",
       "price_from": "Individual desde",
       "cta_more": "Ver servicios y precios",
-      "photo_alt": "{name}, Head Coach de Crow 6 eSports"
+      "photo_alt": "{name}, Head Coach de Crow 6 eSports",
+      "eyebrow": "Coaching 1 a 1 y para equipos",
+      "pillars_label": "Qué incluye",
+      "pillar_replays": "Revisión de tus replays",
+      "pillar_goals": "Objetivos claros en cada sesión",
+      "pillar_plan": "Plan semanal a tu horario",
+      "recent_case_label": "Caso reciente",
+      "recent_case_value": "{from} → {to} MMR",
+      "launch_before": "Antes",
+      "launch_until": "Oferta hasta el {date}"
     },
     "storeHighlight": {
       "eyebrow": "Tienda oficial",
