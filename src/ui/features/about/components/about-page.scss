@@ -362,6 +362,11 @@
 
   // Logros: insignia + resultado | alineación | enlace. Las columnas son las mismas en todas las
   // tarjetas para que la alineación y los botones queden en vertical.
+  .timeline__card--comeback .timeline__link {
+    align-self: flex-start;
+    margin-top: var(--space-2);
+  }
+
   .timeline__card--achievement {
     gap: var(--space-6);
 

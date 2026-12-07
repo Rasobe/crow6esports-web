@@ -2,7 +2,7 @@
 import "./about-page.scss";
 import { ABOUT_VALUES } from "@config/about";
 import { CLUB } from "@config/club";
-import { ACHIEVEMENTS, type Achievement, type ClubDate } from "@config/history";
+import { ACHIEVEMENTS, COMEBACK, type Achievement, type ClubDate } from "@config/history";
 import { ROUTES } from "@config/routes";
 import { DISCORD_URL } from "@config/site";
 import {
@@ -226,6 +226,27 @@ const achievements = [...ACHIEVEMENTS].sort(
           </article>
         </li>
       ))}
+
+      <li class="timeline__item" data-reveal>
+        <p class="timeline__when">
+          <time datetime={toIsoDate(COMEBACK.date)}>
+            <span class="timeline__year">{COMEBACK.date.year}</span>
+            <span class="timeline__day">{formatDay(COMEBACK.date)}</span>
+          </time>
+        </p>
+        <span class="timeline__node" aria-hidden="true"></span>
+        <article class="timeline__card timeline__card--comeback">
+          <h3 class="timeline__name">{t("timeline.comeback_title")}</h3>
+          <p class="timeline__text">{t("timeline.comeback_text")}</p>
+          <a
+            class="timeline__link"
+            href={localizePath(locale, `${ROUTES.news}/${COMEBACK.articleSlug[locale]}`)}
+          >
+            {t("timeline.comeback_link")}
+            <Icon name="arrow-right" size={14} />
+          </a>
+        </article>
+      </li>
 
       <li class="timeline__item" data-reveal>
         <p class="timeline__when">

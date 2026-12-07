@@ -785,7 +785,10 @@
       "founding_text": "We start out as a competitive {game} organization.",
       "today_label": "Today",
       "today_title": "A roster on the move",
-      "today_text": "A roster of {players} players between starters and substitutes, with coaching for players and teams."
+      "today_text": "A roster of {players} players between starters and substitutes, with coaching for players and teams.",
+      "comeback_title": "Back in competition",
+      "comeback_text": "After three years away, Crow 6 returns to the Rocket League circuit with a new roster and new goals.",
+      "comeback_link": "Read the news"
     },
     "achievements": {
       "winner": "Champions",
