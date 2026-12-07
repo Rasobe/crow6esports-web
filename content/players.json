@@ -234,11 +234,11 @@
         "shake": false,
         "fov": 110,
         "height": 100,
-        "angle": -3.0,
-        "distance": 270,
-        "stiffness": 0.5,
+        "angle": -5.0,
+        "distance": 290,
+        "stiffness": 0.35,
         "swivelSpeed": 4.0,
-        "transitionSpeed": 1.2,
+        "transitionSpeed": 1.4,
         "ballCamera": "toggle"
       },
       "bindings": {
@@ -248,18 +248,29 @@
         "ballCam": "face-top",
         "brake": "l2",
         "throttle": "r2",
-        "airRollFree": "face-left",
+        "airRollFree": "l1",
         "airRollLeft": null,
         "airRollRight": null
       },
       "deadzone": {
         "shape": "cross",
         "deadzone": 0.1,
-        "dodgeDeadzone": 0.5,
-        "aerialSensitivity": 1.0,
-        "steeringSensitivity": 1.0
+        "dodgeDeadzone": 0.2,
+        "aerialSensitivity": 1.55,
+        "steeringSensitivity": 1.45
       },
-      "hardware": null
+      "hardware": {
+        "controller": "Sony DualShock 4 v2 (White)",
+        "monitor": "KOORUI 24E3",
+        "headset": "Corsair HS65 Surround (White)"
+      }
+    },
+    "playstyle": {
+      "tags": ["mechanical", "aerial", "flexible"],
+      "summary": {
+        "es": "La creatividad lo tiene en las venas.",
+        "en": "A player with creativity in the blood."
+      }
     }
   },
   {
