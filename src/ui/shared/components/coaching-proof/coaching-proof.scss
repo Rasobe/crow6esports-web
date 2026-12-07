@@ -1,0 +1,177 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .coaching-proof {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  .coaching-proof__case {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    color: var(--brand);
+    background: rgb(var(--bg-base-rgb) / 0.85);
+    border: var(--line);
+    border-top: 3px solid var(--brand);
+    box-shadow: 0 1.5rem 3rem -1.5rem rgb(var(--brand-rgb) / 0.35);
+  }
+
+  .coaching-proof__case-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5);
+  }
+
+  .coaching-proof__case-label {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .coaching-proof__case-value {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: clamp(2rem, 3.2vw, 2.75rem);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .coaching-proof__chart {
+    display: block;
+    width: 100%;
+    height: 9rem;
+    overflow: visible;
+  }
+
+  .coaching-proof__chart-grid {
+    fill: none;
+    stroke: rgb(var(--white-rgb) / 0.08);
+    stroke-dasharray: 4 6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .coaching-proof__chart-area {
+    fill: url(#coaching-proof-area);
+  }
+
+  .coaching-proof__chart-line {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 6px rgb(var(--brand-rgb) / 0.6));
+  }
+
+  .coaching-proof__chart-wrap {
+    position: relative;
+  }
+
+  /* El punto final va fuera del SVG para no deformarse con preserveAspectRatio="none";
+     su altura sale del último punto de la curva (y = 18 de 160) */
+  .coaching-proof__chart-dot {
+    position: absolute;
+    top: calc(18 / 160 * 100%);
+    right: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    background: var(--brand);
+    border: 3px solid var(--bg-base);
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px rgb(var(--brand-rgb) / 0.3);
+    transform: translate(50%, -50%);
+  }
+
+  .coaching-proof__coach {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: var(--line-subtle);
+  }
+
+  .coaching-proof__mascot {
+    flex: none;
+    width: 3.5rem;
+    height: 2.5rem;
+    object-fit: contain;
+  }
+
+  .coaching-proof__identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .coaching-proof__name {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .coaching-proof__role {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  .coaching-proof__figures {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    background: rgb(var(--bg-base-rgb) / 0.85);
+    border: var(--line-subtle);
+  }
+
+  .coaching-proof__figure {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-1);
+    padding: var(--space-4);
+
+    & + & {
+      border-left: var(--line-subtle);
+    }
+  }
+
+  .coaching-proof__figure-value {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    line-height: 1;
+    color: var(--brand);
+  }
+
+  .coaching-proof__figure-label {
+    min-height: 2lh;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  @include below(sm) {
+    .coaching-proof__figure {
+      padding: var(--space-3);
+    }
+  }
+}

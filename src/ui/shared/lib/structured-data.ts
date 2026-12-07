@@ -253,3 +253,21 @@ export function breadcrumbData(crumbs: readonly Breadcrumb[]): StructuredData {
     })),
   };
 }
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+/** Preguntas frecuentes visibles en la página, con la misma redacción que se muestra. */
+export function faqPageData(items: readonly FaqItem[]): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
+  };
+}

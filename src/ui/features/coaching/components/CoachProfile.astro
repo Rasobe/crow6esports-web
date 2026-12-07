@@ -6,18 +6,8 @@ import { createTranslator } from "@/ui/i18n";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "coaching.profile");
-const { coach, results } = COACHING;
+const { coach, results, teamsWorkedWith } = COACHING;
 const format = (value: number) => value.toLocaleString(locale);
-
-const stats = [
-  { key: "hours", value: `${format(coach.hoursPlayed)}+` },
-  { key: "years", value: String(yearsSince(coach.startYear)) },
-  { key: "max_mmr", value: `${format(results.maxMmrReached)}+` },
-  {
-    key: "recent_case",
-    value: `${format(results.recentCase.from)} → ${format(results.recentCase.to)}`,
-  },
-];
 ---
 
 <section class="coach-profile" aria-labelledby="coach-profile-title">
@@ -45,24 +35,33 @@ const stats = [
           decoding="async"
         />
       )}
-      <figcaption class="coach-profile__caption">
-        <span class="coach-profile__role">{t("role")}</span>
-        <span class="coach-profile__name">{coach.name}</span>
-      </figcaption>
     </figure>
 
-    <div class="coach-profile__content">
-      <h2 id="coach-profile-title" class="coach-profile__title" data-reveal>
-        {t("title")}
-      </h2>
-      <dl class="coach-profile__stats">
-        {stats.map(({ key, value }) => (
-          <div class="coach-profile__stat" data-reveal>
-            <dt class="coach-profile__stat-label">{t(`stats.${key}`)}</dt>
-            <dd class="coach-profile__stat-value">{value}</dd>
-          </div>
-        ))}
-      </dl>
+    <div class="coach-profile__content" data-reveal>
+      <p class="section-label">{t("eyebrow")}</p>
+      <div class="coach-profile__heading">
+        <h2 id="coach-profile-title" class="coach-profile__name">
+          {coach.name}
+        </h2>
+        <p class="coach-profile__role">{t("role")}</p>
+      </div>
+      <p class="coach-profile__bio">
+        {t("bio", {
+          name: coach.name,
+          years: yearsSince(coach.startYear),
+          hours: format(coach.hoursPlayed),
+          mmr: format(results.maxMmrReached),
+        })}
+      </p>
+
+      <div class="coach-profile__teams">
+        <h3 class="coach-profile__teams-title">{t("teams_title")}</h3>
+        <ul class="coach-profile__teams-list">
+          {teamsWorkedWith.map((name) => (
+            <li class="coach-profile__team">{name}</li>
+          ))}
+        </ul>
+      </div>
     </div>
   </div>
 </section>

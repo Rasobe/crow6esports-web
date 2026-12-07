@@ -24,7 +24,12 @@ export interface CoachingConfig {
     hours: { from: string; to: string };
     timezone: string;
   };
-  policy: { postponeMaxDays: number; postponeMaxPerMonth: number };
+  policy: {
+    postponeMaxDays: number;
+    postponeMaxPerMonth: number;
+    /** Días de aviso para cancelar un pack antes de su renovación mensual. */
+    cancelNoticeDays: number;
+  };
   plans: Record<CoachingMode, readonly CoachingPlan[]>;
   /** Lo que incluye cada pack, en el orden en que se muestra. Textos en `coaching.plans.features`. */
   features: Record<CoachingMode, readonly CoachingFeature[]>;
@@ -50,7 +55,7 @@ export const COACHING: CoachingConfig = {
     hours: { from: "16:00", to: "22:00" },
     timezone: "CEST",
   },
-  policy: { postponeMaxDays: 2, postponeMaxPerMonth: 2 },
+  policy: { postponeMaxDays: 2, postponeMaxPerMonth: 2, cancelNoticeDays: 3 },
   plans: {
     individual: [
       { tier: "basic", launchPrice: 25, regularPrice: 29, weeklySessions: 1 },

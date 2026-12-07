@@ -1,0 +1,107 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .coaching-steps {
+    padding: var(--section-py) 0;
+    background: var(--bg-surface);
+    border-bottom: var(--line-subtle);
+  }
+
+  .coaching-steps__inner {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .coaching-steps__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .coaching-steps__title {
+    max-width: 24ch;
+    font-size: var(--fs-h3);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--text-primary);
+  }
+
+  .coaching-steps__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+  }
+
+  .coaching-steps__item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-6) var(--space-6);
+    border-top: var(--line-subtle);
+
+    /* Acento corto e igual en cada paso */
+    &::before {
+      content: "";
+      position: absolute;
+      top: -2px;
+      left: var(--space-6);
+      width: var(--space-12);
+      height: 3px;
+      background: var(--brand);
+    }
+
+    & + & {
+      border-left: var(--line-subtle);
+    }
+  }
+
+  .coaching-steps__number {
+    font-family: var(--ff-display);
+    font-size: clamp(3rem, 5vw, 4.5rem);
+    line-height: 0.85;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--brand);
+  }
+
+  .coaching-steps__item-title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .coaching-steps__text {
+    max-width: 36ch;
+    margin: 0;
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  @include below(md) {
+    .coaching-steps__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-4);
+    }
+
+    .coaching-steps__item {
+      padding: var(--space-6) 0 0;
+
+      &::before {
+        left: 0;
+      }
+
+      & + & {
+        border-left: 0;
+      }
+    }
+  }
+}

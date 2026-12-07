@@ -150,7 +150,7 @@ test("the coaching JSON-LD and home banner use the current prices from the confi
   expect(service.offers.highPrice).toBe(Math.max(...pricing.currentPrices));
 
   await page.goto("/es");
-  await expect(page.locator(".coaching-banner__from")).toContainText(
+  await expect(page.locator(".coaching-banner .coaching-price__from")).toContainText(
     new RegExp(`Individual desde\\s*${pricing.startingPrice.individual}\\s€`),
   );
 });
@@ -188,7 +188,9 @@ test("keeps the real figures in the page until their counters scroll into view",
   await page.goto("/es");
   await page.waitForLoadState("networkidle");
 
-  const figure = page.locator(".coaching-banner__figure-value [data-count-to]").first();
+  const figure = page
+    .locator(".coaching-banner .coaching-proof__figure-value [data-count-to]")
+    .first();
   await expect(figure).not.toBeInViewport();
   await expect(figure).not.toHaveText("0");
 });
@@ -214,8 +216,9 @@ test.describe("rss", () => {
   test("links the feed from the page head", async ({ page }) => {
     await page.goto("/es/news");
 
-    await expect(
-      page.locator('link[rel="alternate"][type="application/rss+xml"]'),
-    ).toHaveAttribute("href", "https://crow6esports.com/rss.xml");
+    await expect(page.locator('link[rel="alternate"][type="application/rss+xml"]')).toHaveAttribute(
+      "href",
+      "https://crow6esports.com/rss.xml",
+    );
   });
 });

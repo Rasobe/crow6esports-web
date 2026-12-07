@@ -62,25 +62,13 @@
       "title_accent": "Head Coach",
       "title_tail": "de Crow 6.",
       "description": "{years} años formando jugadores y equipos de Rocket League. Sesiones contigo o con tu equipo y un plan hecho a tu medida.",
-      "coach_role": "Head Coach",
-      "price_unit": "/ mes",
       "cta_reserve": "Reserva tu plaza",
-      "figures_label": "Trayectoria del coach",
-      "figure_years": "Años como coach",
-      "figure_hours": "Horas de juego",
-      "figure_mmr": "MMR de sus alumnos",
-      "price_from": "Individual desde",
       "cta_more": "Ver servicios y precios",
-      "photo_alt": "{name}, Head Coach de Crow 6 eSports",
       "eyebrow": "Coaching 1 a 1 y para equipos",
       "pillars_label": "Qué incluye",
       "pillar_replays": "Revisión de tus replays",
       "pillar_goals": "Objetivos claros en cada sesión",
-      "pillar_plan": "Plan semanal a tu horario",
-      "recent_case_label": "Caso reciente",
-      "recent_case_value": "{from} → {to} MMR",
-      "launch_before": "Antes",
-      "launch_until": "Oferta hasta el {date}"
+      "pillar_plan": "Plan semanal a tu horario"
     },
     "storeHighlight": {
       "eyebrow": "Tienda oficial",
@@ -589,35 +577,6 @@
       "title": "Coaching de Rocket League 1a1 y equipos",
       "description": "Coaching de Rocket League con {years} años de experiencia: sesiones 1a1 y para equipos con el Head Coach de Crow 6. Individual desde {price}/mes."
     },
-    "eyebrow": "Entrenamiento profesional",
-    "title": "Coaching de Rocket League",
-    "description": "Sube de rango con revisión de replays, objetivos claros en cada sesión y un plan semanal que encaja con tu horario.",
-    "profile": {
-      "role": "Head Coach",
-      "title": "Quién te entrena",
-      "stats": {
-        "hours": "Horas en Rocket League",
-        "years": "Años como coach",
-        "max_mmr": "MMR alcanzado por sus alumnos",
-        "recent_case": "Caso reciente (MMR)"
-      },
-      "photo_alt": "{name}, Head Coach de Crow 6 eSports"
-    },
-    "services": {
-      "title": "Servicios",
-      "one_to_one": {
-        "title": "Coaching 1a1",
-        "description": "Análisis de replays y mecánicas"
-      },
-      "teams": {
-        "title": "Equipos completos",
-        "description": "Sinergia, rotaciones y estrategia"
-      },
-      "weekly_plan": {
-        "title": "Plan semanal",
-        "description": "Objetivos claros y seguimiento diario"
-      }
-    },
     "plans": {
       "title": "Packs de coaching",
       "lead": "Todos los packs son mensuales y cada nivel incluye todo lo del anterior.",
@@ -630,10 +589,8 @@
         "pro": "Pro",
         "elite": "Elite"
       },
-      "featured_badge": "Más elegido",
+      "featured_badge": "Recomendado",
       "period": "/ mes",
-      "launch_badge": "Precio de lanzamiento",
-      "launch_note": "Precio de lanzamiento hasta {date} · después {price}",
       "sessions_one": "{count} sesión semanal de {hours} h · {monthly} h al mes",
       "sessions_other": "{count} sesiones semanales de {hours} h · {monthly} h al mes",
       "cta": {
@@ -695,38 +652,97 @@
       "cta_hint": {
         "individual": "Dinos qué pack te interesa y cuadramos horario por Discord.",
         "teams": "Dinos cuántos sois y qué pack os interesa, y cuadramos horario."
+      },
+      "launch_strip": "Precio de lanzamiento hasta el {date}",
+      "tabs_label": "Tipo de coaching",
+      "mode_short": {
+        "individual": "Individual",
+        "teams": "Equipos"
+      },
+      "regular_label": "Antes"
+    },
+    "hero": {
+      "eyebrow": "Coaching 1 a 1 y para equipos",
+      "title_lead": "Coaching de",
+      "title_accent": "Rocket League",
+      "description": "Sube de rango con el Head Coach de Crow 6: {years} años formando jugadores y equipos, con revisión de replays, objetivos claros y un plan que encaja con tu horario.",
+      "cta_free": "Empieza con una sesión gratis",
+      "cta_plans": "Ver packs y precios"
+    },
+    "steps": {
+      "eyebrow": "Cómo funciona",
+      "title": "De tu primera sesión a tu próximo rango",
+      "items": {
+        "intro": {
+          "title": "Sesión de presentación gratis",
+          "text": "30 minutos por Discord para conocernos, ver tu nivel y tus objetivos. Sin compromiso."
+        },
+        "plan": {
+          "title": "Un plan a tu medida",
+          "text": "Elegimos juntos el pack, fijamos objetivos para el mes y cuadramos un horario que te encaje."
+        },
+        "train": {
+          "title": "Entrena y mide tu progreso",
+          "text": "Sesiones en directo, revisión de tus replays y seguimiento de tus objetivos semana a semana."
+        }
       }
     },
-    "teams": {
-      "title": "Equipos con los que ha trabajado"
+    "profile": {
+      "eyebrow": "Quién te entrena",
+      "role": "Head Coach",
+      "bio": "{name} lleva {years} años entrenando a jugadores y equipos de Rocket League y suma más de {hours} horas de juego. Sus alumnos han llegado a superar los {mmr} MMR.",
+      "teams_title": "Equipos con los que ha trabajado",
+      "photo_alt": "{name}, Head Coach de Crow 6 eSports"
     },
-    "availability": {
-      "title": "Disponibilidad",
-      "schedule": "Lunes a sábado · {from} a {to} {timezone}",
-      "note": "Confirma la disponibilidad con el coach antes de reservar.",
-      "days_label": "Días disponibles",
-      "closed": "no disponible"
-    },
-    "policy": {
-      "title": "Política de sesiones",
-      "recover_value": "Siempre",
-      "postpone_days": {
-        "unit": "días para posponer",
-        "label": "Dentro de la misma semana."
+    "faq": {
+      "eyebrow": "Preguntas frecuentes",
+      "title": "Todo lo que necesitas saber",
+      "items": {
+        "payment": {
+          "question": "¿Cómo se paga?",
+          "answer": "Por Bizum o transferencia y por adelantado: el pack, antes de la primera sesión del mes, y las sesiones sueltas, antes de hacerlas. Si prefieres otro método, lo hablamos por Discord. La sesión de presentación es gratis."
+        },
+        "commitment": {
+          "question": "¿Hay permanencia?",
+          "answer": "No. Los packs son mensuales y puedes cancelar cuando quieras avisando al menos {days} días antes de la renovación. El mes en curso no se devuelve, porque su horario ya está reservado para ti."
+        },
+        "refunds": {
+          "question": "¿Puedo pedir un reembolso?",
+          "answer": "Al pagar aceptas que las sesiones empiecen antes de que termine el plazo de desistimiento de 14 días, así que las sesiones ya realizadas no se reembolsan. Si el coach no puede dar una sesión, se recupera siempre."
+        },
+        "deliverables": {
+          "question": "¿Qué recibo además de las sesiones?",
+          "answer": "Depende del pack. Desde Pro tienes una rutina de entrenamiento personalizada y revisión de replays entre sesiones; en Elite, además, dudas por Discord y un informe mensual de tu progreso."
+        },
+        "requirements": {
+          "question": "¿Necesito un rango mínimo?",
+          "answer": "No, entrenamos a cualquier nivel. Solo necesitas poder comunicarte con fluidez por Discord, mejor por voz y con micrófono."
+        },
+        "language": {
+          "question": "¿En qué idioma son las sesiones?",
+          "answer": "En español. También pueden hacerse en inglés."
+        },
+        "platform": {
+          "question": "¿Sirve para cualquier plataforma?",
+          "answer": "Sí: PC, PlayStation, Xbox o Switch. Es preferible PC, porque facilita compartir pantalla y revisar replays."
+        },
+        "schedule": {
+          "question": "¿Qué horario tiene el coach?",
+          "answer": "De lunes a sábado, de {from} a {to} ({timezone}). Confirma el hueco por Discord antes de reservar."
+        },
+        "reschedule": {
+          "question": "¿Puedo cambiar una sesión de día?",
+          "answer": "Sí: puedes posponerla hasta {days} días, dentro de la misma semana, y como máximo {times} veces al mes."
+        }
       },
-      "postpone_times": {
-        "unit": "veces al mes",
-        "label": "Máximo de aplazamientos permitidos."
-      },
-      "recover": {
-        "unit": "se recupera",
-        "label": "Si el coach no puede por un motivo justificado."
-      }
+      "help_title": "¿Tienes otra duda?",
+      "help_text": "Escríbenos por Discord y te respondemos lo antes posible.",
+      "help_cta": "Preguntar por Discord"
     },
     "cta": {
-      "title": "Reserva tu plaza",
-      "description": "Escríbenos por Discord o por email y te confirmamos horario y pack.",
-      "discord": "Hablar por Discord",
+      "title": "Empieza con tu sesión gratis",
+      "description": "30 minutos para conocernos, ver tu nivel y recomendarte el pack que mejor te encaja. Sin compromiso.",
+      "discord": "Reservar por Discord",
       "email": "Escribir por email"
     }
   },
@@ -919,5 +935,20 @@
     "go_to": "Ir a la opinión {index}",
     "slide_label": "{index} de {total}",
     "rating_label": "Valoración: {rating} de 5"
+  },
+  "coachingPrice": {
+    "price_from": "Individual desde",
+    "price_unit": "/ mes",
+    "launch_before": "Antes",
+    "launch_until": "Oferta hasta el {date}"
+  },
+  "coachingProof": {
+    "recent_case_label": "Caso reciente",
+    "recent_case_value": "{from} → {to} MMR",
+    "coach_role": "Head Coach",
+    "figures_label": "Trayectoria del coach",
+    "figure_years": "Años como coach",
+    "figure_hours": "Horas de juego",
+    "figure_mmr": "MMR de sus alumnos"
   }
 }

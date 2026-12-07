@@ -1,0 +1,30 @@
+---
+import "./coaching-steps.scss";
+import { createTranslator } from "@/ui/i18n";
+
+const STEPS = ["intro", "plan", "train"] as const;
+const t = createTranslator(Astro.locals.locale, "coaching.steps");
+---
+
+<section class="coaching-steps" aria-labelledby="coaching-steps-title">
+  <div class="coaching-steps__inner">
+    <header class="coaching-steps__header" data-reveal>
+      <p class="section-label">{t("eyebrow")}</p>
+      <h2 id="coaching-steps-title" class="coaching-steps__title">
+        {t("title")}
+      </h2>
+    </header>
+
+    <ol class="coaching-steps__list">
+      {STEPS.map((step, index) => (
+        <li class="coaching-steps__item" data-reveal>
+          <span class="coaching-steps__number" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <h3 class="coaching-steps__item-title">{t(`items.${step}.title`)}</h3>
+          <p class="coaching-steps__text">{t(`items.${step}.text`)}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
