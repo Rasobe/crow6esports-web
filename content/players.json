@@ -97,32 +97,43 @@
         "shake": false,
         "fov": 110,
         "height": 100,
-        "angle": -3.0,
+        "angle": -4.0,
         "distance": 270,
-        "stiffness": 0.5,
-        "swivelSpeed": 4.0,
-        "transitionSpeed": 1.2,
+        "stiffness": 0.35,
+        "swivelSpeed": 5.5,
+        "transitionSpeed": 1.7,
         "ballCamera": "toggle"
       },
       "bindings": {
-        "powerslide": "face-left",
+        "powerslide": "l1",
         "boost": "face-right",
         "jump": "face-bottom",
         "ballCam": "face-top",
         "brake": "l2",
         "throttle": "r2",
-        "airRollFree": "face-left",
+        "airRollFree": null,
         "airRollLeft": null,
         "airRollRight": null
       },
       "deadzone": {
-        "shape": "cross",
-        "deadzone": 0.1,
-        "dodgeDeadzone": 0.5,
-        "aerialSensitivity": 1.0,
-        "steeringSensitivity": 1.0
+        "shape": "circle",
+        "deadzone": 0.07,
+        "dodgeDeadzone": 0.8,
+        "aerialSensitivity": 1.9,
+        "steeringSensitivity": 1.9
       },
-      "hardware": null
+      "hardware": {
+        "controller": "Sony DualSense",
+        "monitor": "Samsung 240Hz",
+        "headset": "Logitech inalámbricos"
+      }
+    },
+    "playstyle": {
+      "tags": ["passive", "mechanical", "support"],
+      "summary": {
+        "es": "No es el más visual, pero tampoco pasa desapercibido.",
+        "en": "Not the flashiest player, but never one to go unnoticed."
+      }
     }
   },
   {
