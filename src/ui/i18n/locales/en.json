@@ -697,15 +697,15 @@
       "items": {
         "payment": {
           "question": "How do I pay?",
-          "answer": "By Bizum or bank transfer, in advance: the pack before the first session of the month and single sessions before they take place. If you prefer another method, we can talk it over on Discord. The intro session is free."
+          "answer": "By Bizum or bank transfer, in advance: the pack before the first session of the month and single sessions before they take place. When you pay, we'll ask you to confirm in writing that you want to start right away. If you prefer another payment method, we can talk it over on Discord. The intro session is free."
         },
         "commitment": {
           "question": "Is there a minimum commitment?",
-          "answer": "No. Packs are monthly and you can cancel whenever you want with at least {days} days' notice before renewal. The current month is not refunded, because its schedule is already booked for you."
+          "answer": "No. Packs are monthly and you can cancel whenever you want with at least {days} days' notice before renewal."
         },
         "refunds": {
           "question": "Can I get a refund?",
-          "answer": "By paying you agree that the sessions start before the 14-day withdrawal period ends, so sessions already held are not refunded. If the coach can't hold a session, it is always made up."
+          "answer": "If you cancel within 14 days of paying, we refund the sessions you haven't had; sessions already held are not refunded. After that period, the current month is not refunded, because its schedule is already booked for you. If the coach can't hold a session, it is made up or refunded."
         },
         "deliverables": {
           "question": "What do I get besides the sessions?",

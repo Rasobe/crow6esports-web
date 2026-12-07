@@ -697,15 +697,15 @@
       "items": {
         "payment": {
           "question": "¿Cómo se paga?",
-          "answer": "Por Bizum o transferencia y por adelantado: el pack, antes de la primera sesión del mes, y las sesiones sueltas, antes de hacerlas. Si prefieres otro método, lo hablamos por Discord. La sesión de presentación es gratis."
+          "answer": "Por Bizum o transferencia y por adelantado: el pack, antes de la primera sesión del mes, y las sesiones sueltas, antes de hacerlas. Al pagar te pediremos que confirmes por escrito que quieres empezar ya. Si prefieres otro método de pago, lo hablamos por Discord. La sesión de presentación es gratis."
         },
         "commitment": {
           "question": "¿Hay permanencia?",
-          "answer": "No. Los packs son mensuales y puedes cancelar cuando quieras avisando al menos {days} días antes de la renovación. El mes en curso no se devuelve, porque su horario ya está reservado para ti."
+          "answer": "No. Los packs son mensuales y puedes cancelar cuando quieras avisando al menos {days} días antes de la renovación."
         },
         "refunds": {
           "question": "¿Puedo pedir un reembolso?",
-          "answer": "Al pagar aceptas que las sesiones empiecen antes de que termine el plazo de desistimiento de 14 días, así que las sesiones ya realizadas no se reembolsan. Si el coach no puede dar una sesión, se recupera siempre."
+          "answer": "Si cancelas en los 14 días siguientes al pago, te devolvemos las sesiones que no hayas hecho; las ya realizadas no se reembolsan. Pasado ese plazo, el mes en curso no se devuelve, porque su horario ya está reservado para ti. Si es el coach quien no puede dar una sesión, se recupera o se te devuelve."
         },
         "deliverables": {
           "question": "¿Qué recibo además de las sesiones?",
