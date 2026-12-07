@@ -58,3 +58,12 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
     substitutes: ["Ethan_Letal"],
   },
 ];
+
+/** Vuelta al circuito tras la pausa; enlaza a la noticia que lo anunció en cada idioma. */
+export const COMEBACK = {
+  date: { year: 2026, month: 11, day: 7 },
+  articleSlug: {
+    es: "crow-6-e-sports-vuelve-al-circuito-competitivo",
+    en: "crow-6-e-sports-returns-to-the-competitive-circuit",
+  },
+} as const satisfies { date: ClubDate; articleSlug: Record<"es" | "en", string> };
