@@ -260,7 +260,8 @@
       "title": "READY TO COMPETE?",
       "description": "We are looking for committed players who want to take their game to the next level.",
       "join": "Apply now"
-    }
+    },
+    "header_description": "The official Crow 6 roster · Starters: {active} · Substitutes: {substitutes} · Peak: {peak} MMR"
   },
   "news": {
     "seo": {
@@ -306,7 +307,6 @@
       "description": "The official jersey is sold out for now. Join our Discord to be the first to know when it is back.",
       "teaser": "The official jersey is sold out. Join the Discord to find out when it is back.",
       "cta_discord": "Notify me on Discord",
-      "cta_email": "Email the club",
       "notice_label": "Stock notice",
       "notice_tag": "Coming soon",
       "notice_title": "Out of stock for now",
@@ -829,11 +829,15 @@
       }
     },
     "contact": {
-      "title": "Contact",
-      "lead": "Want to compete with us, train or talk about collaborations? Get in touch.",
-      "socials_label": "Social media",
-      "new_tab": "opens in a new tab",
-      "discord": "Join the Discord"
+      "new_tab": "opens in a new tab"
+    },
+    "cta": {
+      "title": "Want to be part of it?",
+      "lead": "Compete on the roster or level up with the club's Head Coach.",
+      "tryouts": "Try out with us",
+      "coaching": "See the coaching",
+      "collab": "Partnerships or sponsorship?",
+      "collab_link": "Message us on Discord"
     }
   },
   "footer": {

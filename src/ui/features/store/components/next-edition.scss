@@ -196,8 +196,37 @@
     margin-top: var(--space-2);
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-start;
-    gap: var(--space-3);
+    align-items: center;
+    gap: var(--space-3) var(--space-6);
+  }
+
+  .next-edition__link {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--brand);
+    transition: color var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  /* El escaparate acompaña al panel al bajar, sin dejar la columna vacía */
+  @include above(md) {
+    .next-edition__inner > .jersey-stage {
+      position: sticky;
+      top: calc(var(--navbar-h) + var(--space-6));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
