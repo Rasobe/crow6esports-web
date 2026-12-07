@@ -9,6 +9,10 @@
   .news-list__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+
+    @include above(lg) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
     gap: var(--space-4);
     margin: 0;
     padding: 0;
@@ -17,5 +21,9 @@
 
   .news-list__item {
     display: flex;
+  }
+
+  .news-list__item--featured {
+    grid-column: 1 / -1;
   }
 }

@@ -1,7 +1,7 @@
 ---
 import "./store-highlight.scss";
 import { ROUTES } from "@config/routes";
-import { DISCORD_URL } from "@config/site";
+import { DISCORD_URL, INSTAGRAM_URL } from "@config/site";
 import { STORE_ENABLED } from "@config/store";
 import { getProducts } from "@/application/store/get-products";
 import { container } from "@/infrastructure/container";
@@ -27,12 +27,7 @@ const products = getProducts(container.productRepository).slice(0, HIGHLIGHTED_P
       linkLabel={t("cta_view_more")}
     />
 
-    <div
-      class:list={[
-        "store-highlight__layout",
-        { "store-highlight__layout--teaser": !STORE_ENABLED },
-      ]}
-    >
+    {STORE_ENABLED ? (
       <div class="store-highlight__grid">
         {products.map((product) => (
           <div class="store-highlight__item" data-reveal>
@@ -40,16 +35,38 @@ const products = getProducts(container.productRepository).slice(0, HIGHLIGHTED_P
           </div>
         ))}
       </div>
-
-      {!STORE_ENABLED && (
-        <div class="store-highlight__teaser" data-reveal>
-          <span class="section-label">{tNext("eyebrow")}</span>
-          <p class="store-highlight__teaser-text">{tNext("teaser")}</p>
-          <Button href={DISCORD_URL} variant="brand-outline">
-            {tNext("cta_discord")}
-          </Button>
+    ) : (
+      <div class="store-highlight__teaser" data-reveal>
+        <div class="store-highlight__media">
+          <img
+            class="store-highlight__image"
+            src="/images/jersey-video-poster.webp"
+            alt={t("image_alt")}
+            width="1280"
+            height="722"
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="store-highlight__tag">{tNext("notice_tag")}</span>
         </div>
-      )}
-    </div>
+
+        <div class="store-highlight__content">
+          <span class="section-label">{tNext("eyebrow")}</span>
+          <h3 class="store-highlight__teaser-title">{tNext("notice_title")}</h3>
+          <p class="store-highlight__teaser-text">{tNext("teaser")}</p>
+          <div class="store-highlight__actions">
+            <Button href={DISCORD_URL}>{tNext("cta_discord")}</Button>
+            <a
+              class="store-highlight__link"
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {tNext("cta_instagram")}
+            </a>
+          </div>
+        </div>
+      </div>
+    )}
   </div>
 </section>

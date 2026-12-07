@@ -1,4 +1,5 @@
 @use "styles/layers";
+@use "styles/mixins" as *;
 @layer components {
   .article-card {
     display: flex;
@@ -95,6 +96,41 @@
     letter-spacing: var(--tracking-widest);
     text-transform: uppercase;
     color: var(--brand);
+  }
+
+  .article-card--featured {
+    .article-card__title {
+      font-size: clamp(1.75rem, 3vw, 2.75rem);
+      line-height: var(--leading-display);
+    }
+
+    .article-card__excerpt {
+      font-size: var(--fs-lg);
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+    }
+
+    @include above(md) {
+      .article-card__link {
+        display: grid;
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      }
+
+      .article-card__media {
+        aspect-ratio: auto;
+        min-height: 22rem;
+      }
+
+      .article-card__body {
+        justify-content: center;
+        gap: var(--space-4);
+        padding: var(--space-10);
+      }
+
+      .article-card__excerpt {
+        flex: none;
+      }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

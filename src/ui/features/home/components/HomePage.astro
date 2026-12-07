@@ -24,13 +24,13 @@ const tickerItems = getAnnouncementKeys(ANNOUNCEMENTS, { tryoutsOpen: TRYOUTS_OP
 <HeroSection />
 <NewsTicker items={tickerItems} label={t("label")} pauseLabel={t("pause")} />
 <TeamHighlight />
-<VideoHighlight />
+<NewsHighlight />
 <CoachingBanner />
 <Testimonials>
   <a slot="actions" class="testimonials__link" href={localizePath(locale, ROUTES.coaching)}>
     {tt("home_link")}
   </a>
 </Testimonials>
+<VideoHighlight />
 <StoreHighlight />
-<NewsHighlight />
 <TryoutsBanner />

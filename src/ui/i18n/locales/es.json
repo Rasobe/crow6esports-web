@@ -33,11 +33,6 @@
       "latest": "Última noticia",
       "subtitle": "Organización competitiva de Rocket League",
       "cta_join": "Prueba con nosotros",
-      "lineup": {
-        "title": "Alineación",
-        "peak": "Peak MMR",
-        "cta": "Ver plantilla"
-      },
       "title_separator": ",",
       "image_alt": "Tres coches amarillos y negros de Crow 6 eSports vistos desde atrás a la entrada de un estadio nocturno de Rocket League, con un cuervo de humo sobre ellos"
     },
@@ -54,7 +49,7 @@
       "eyebrow": "Roster oficial",
       "title_lead": "La",
       "title_accent": "plantilla",
-      "intro": "Crow 6 eSports (también Crow6 o C6 eSports) es una organización de Rocket League fundada en {year} en {city}. Un equipo de Rocket League en Huesca con plantilla propia, coaching y un proceso de selección abierto a nuevos jugadores.",
+      "intro": "Fundado en {city} en {year}, Crow 6 compite en Rocket League con una plantilla propia que no deja de crecer.",
       "cta_view_more": "Plantilla completa"
     },
     "coachingBanner": {
@@ -73,7 +68,8 @@
     "storeHighlight": {
       "eyebrow": "Tienda oficial",
       "title": "Viste los colores",
-      "cta_view_more": "Ir a la tienda"
+      "cta_view_more": "Ir a la tienda",
+      "image_alt": "Camiseta oficial de Crow 6 eSports, negra y amarilla"
     },
     "playerCard": {
       "stat_peak": "PEAK MMR",
