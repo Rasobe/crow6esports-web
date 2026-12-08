@@ -1,5 +1,6 @@
 ---
 import "./pickem-admin.scss";
+import "./pickem-series-board.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { PickemTeam } from "@/domain/pickem/pickem-event";
 import { BEST_OF, BRACKET_SIDES, type PickemSeries } from "@/domain/pickem/pickem-series";
@@ -15,136 +16,157 @@ interface Props {
 
 const { eventSlug, series, teams, localStarts } = Astro.props;
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
-const nameOf = (id: string | null) => (id ? (teamName.get(id) ?? "?") : "Por decidir");
+
+const isReady = (item: PickemSeries) =>
+  item.status === "pending" && Boolean(item.teamAId && item.teamBId);
 
 const groups = BRACKET_SIDES.map((side) => {
   const ofSide = series.filter((item) => item.side === side);
   const rounds = [...new Set(ofSide.map((item) => item.round))].sort((a, b) => a - b);
   return {
     side,
-    rounds: rounds.map((round) => ({
-      round,
-      series: ofSide.filter((item) => item.round === round),
-    })),
+    rounds: rounds.map((round) => {
+      const items = ofSide.filter((item) => item.round === round);
+      return {
+        round,
+        items,
+        played: items.filter((item) => item.status === "finished").length,
+        // Abiertas solo las rondas con series listas para meter resultado
+        open: items.some(isReady),
+      };
+    }),
   };
 }).filter((group) => group.rounds.length > 0);
+
+type TeamState = "winner" | "loser" | "tbd" | "neutral";
+function teamState(item: PickemSeries, teamId: string | null): TeamState {
+  if (!teamId) return "tbd";
+  if (!item.winnerId) return "neutral";
+  return item.winnerId === teamId ? "winner" : "loser";
+}
 ---
 
 <section class="pickem-admin__section" aria-labelledby="pickem-series-title">
-  <h2 id="pickem-series-title" class="pickem-admin__section-title">
-    Cuadro <span class="pickem-admin__count">{series.length} series</span>
-  </h2>
+  <div class="series-board__head">
+    <h2 id="pickem-series-title" class="pickem-admin__section-title">
+      Cuadro <span class="pickem-admin__count">{series.length} series</span>
+    </h2>
+    <nav class="series-board__jump" aria-label="Partes del cuadro">
+      {groups.map((group) => (
+        <a class="series-board__jump-link" href={`#cuadro-${group.side}`}>
+          {SIDE_LABELS[group.side]}
+        </a>
+      ))}
+    </nav>
+  </div>
   <p class="pickem-admin__help">
-    Las horas van en hora peninsular española. Las predicciones se cierran a la hora de inicio. Al
-    guardar un resultado, el ganador y el perdedor pasan solos a su siguiente serie y se puntúan las
+    Hora peninsular española: las predicciones se cierran a esa hora. Con el marcador relleno,
+    "Guardar" cierra la serie, pasa a ganador y perdedor a su siguiente serie y puntúa las
     predicciones.
   </p>
 
   {groups.map((group) => (
-    <div class="pickem-admin__side">
+    <div class="series-board__side" id={`cuadro-${group.side}`}>
       <h3 class="pickem-admin__side-title">{SIDE_LABELS[group.side]}</h3>
       {group.rounds.map((round) => (
-        <div class="pickem-admin__round">
-          {group.side !== "final" && <h4 class="pickem-admin__round-title">Ronda {round.round}</h4>}
-          <div class="pickem-admin__series-list">
-            {round.series.map((item) => {
-              const action = `/api/admin/pickem/series/${item.id}`;
-              const ready = Boolean(item.teamAId && item.teamBId);
-              return (
-                <article
-                  class:list={["pickem-admin__series", `pickem-admin__series--${item.status}`]}
-                  id={`serie-${item.id}`}
-                >
-                  <header class="pickem-admin__series-head">
-                    <span class="pickem-admin__series-status">
-                      {SERIES_STATUS_LABELS[item.status]} · Bo{item.bestOf}
-                    </span>
-                  </header>
-                  <p class="pickem-admin__matchup">
-                    <span
-                      class:list={[
-                        item.winnerId && item.winnerId === item.teamAId && "pickem-admin__winner",
-                      ]}
-                    >
-                      {nameOf(item.teamAId)}
-                    </span>
-                    <span class="pickem-admin__score">
-                      {item.status === "finished" ? `${item.scoreA} - ${item.scoreB}` : "vs"}
-                    </span>
-                    <span
-                      class:list={[
-                        item.winnerId && item.winnerId === item.teamBId && "pickem-admin__winner",
-                      ]}
-                    >
-                      {nameOf(item.teamBId)}
-                    </span>
-                  </p>
+        <details class="series-board__round" open={round.open}>
+          <summary class="series-board__summary">
+            <span class="series-board__round-name">
+              {group.side === "final" ? SIDE_LABELS.final : `Ronda ${round.round}`}
+            </span>
+            <span class="series-board__progress">
+              {round.played}/{round.items.length} jugadas
+            </span>
+          </summary>
 
-                  <form class="pickem-admin__inline" method="post" action={action}>
-                    <input type="hidden" name="intent" value="schedule" />
+          <ol class="series-board__list">
+            {round.items.map((item) => {
+              const ready = Boolean(item.teamAId && item.teamBId);
+              const nameA = item.teamAId ? (teamName.get(item.teamAId) ?? "?") : "Por decidir";
+              const nameB = item.teamBId ? (teamName.get(item.teamBId) ?? "?") : "Por decidir";
+              return (
+                <li class="series-board__row" id={`serie-${item.id}`}>
+                  <form
+                    class="series-board__form"
+                    method="post"
+                    action={`/api/admin/pickem/series/${item.id}`}
+                  >
                     <input type="hidden" name="event" value={eventSlug} />
-                    <label class="pickem-admin__field">
-                      <span class="pickem-admin__label">Inicio</span>
+                    <span
+                      class:list={["series-board__status", `series-board__status--${item.status}`]}
+                      title={SERIES_STATUS_LABELS[item.status]}
+                    >
+                      <span class="pickem-admin__sr">{SERIES_STATUS_LABELS[item.status]}</span>
+                    </span>
+                    <span
+                      class:list={[
+                        "series-board__team",
+                        "series-board__team--a",
+                        `series-board__team--${teamState(item, item.teamAId)}`,
+                      ]}
+                    >
+                      {nameA}
+                    </span>
+                    <span class="series-board__score">
                       <input
-                        class="pickem-admin__control"
-                        type="datetime-local"
-                        name="startsAt"
-                        value={localStarts[item.id] ?? ""}
+                        class="series-board__score-input"
+                        type="number"
+                        name="scoreA"
+                        min="0"
+                        max="4"
+                        inputmode="numeric"
+                        value={item.scoreA ?? ""}
+                        disabled={!ready}
+                        aria-label={`Mapas de ${nameA}`}
                       />
-                    </label>
-                    <label class="pickem-admin__field">
-                      <span class="pickem-admin__label">Formato</span>
-                      <select class="pickem-admin__control" name="bestOf">
-                        {BEST_OF.map((bestOf) => (
-                          <option value={bestOf} selected={bestOf === item.bestOf}>
-                            Bo{bestOf}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <button type="submit" class="btn btn--ghost btn--sm">
+                      <span aria-hidden="true">-</span>
+                      <input
+                        class="series-board__score-input"
+                        type="number"
+                        name="scoreB"
+                        min="0"
+                        max="4"
+                        inputmode="numeric"
+                        value={item.scoreB ?? ""}
+                        disabled={!ready}
+                        aria-label={`Mapas de ${nameB}`}
+                      />
+                    </span>
+                    <span
+                      class:list={[
+                        "series-board__team",
+                        `series-board__team--${teamState(item, item.teamBId)}`,
+                      ]}
+                    >
+                      {nameB}
+                    </span>
+                    <input
+                      class="pickem-admin__control series-board__time"
+                      type="datetime-local"
+                      name="startsAt"
+                      value={localStarts[item.id] ?? ""}
+                      aria-label="Hora de inicio"
+                    />
+                    <select
+                      class="pickem-admin__control series-board__bo"
+                      name="bestOf"
+                      aria-label="Formato"
+                    >
+                      {BEST_OF.map((bestOf) => (
+                        <option value={bestOf} selected={bestOf === item.bestOf}>
+                          Bo{bestOf}
+                        </option>
+                      ))}
+                    </select>
+                    <button type="submit" class="btn btn--ghost btn--sm series-board__save">
                       Guardar
                     </button>
                   </form>
-
-                  {ready && (
-                    <form class="pickem-admin__inline" method="post" action={action}>
-                      <input type="hidden" name="intent" value="result" />
-                      <input type="hidden" name="event" value={eventSlug} />
-                      <label class="pickem-admin__field">
-                        <span class="pickem-admin__label">{nameOf(item.teamAId)}</span>
-                        <input
-                          class="pickem-admin__control pickem-admin__control--score"
-                          type="number"
-                          name="scoreA"
-                          min="0"
-                          max="4"
-                          required
-                          value={item.scoreA ?? ""}
-                        />
-                      </label>
-                      <label class="pickem-admin__field">
-                        <span class="pickem-admin__label">{nameOf(item.teamBId)}</span>
-                        <input
-                          class="pickem-admin__control pickem-admin__control--score"
-                          type="number"
-                          name="scoreB"
-                          min="0"
-                          max="4"
-                          required
-                          value={item.scoreB ?? ""}
-                        />
-                      </label>
-                      <button type="submit" class="btn btn--primary btn--sm">
-                        {item.status === "finished" ? "Corregir resultado" : "Guardar resultado"}
-                      </button>
-                    </form>
-                  )}
-                </article>
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ol>
+        </details>
       ))}
     </div>
   ))}

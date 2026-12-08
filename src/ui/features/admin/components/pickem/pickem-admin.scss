@@ -94,10 +94,6 @@
     }
   }
 
-  .pickem-admin__control--score {
-    width: 5rem;
-  }
-
   .pickem-admin__table-wrap {
     overflow-x: auto;
     background: var(--bg-surface);
@@ -142,12 +138,6 @@
     gap: var(--space-3);
   }
 
-  .pickem-admin__side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
   .pickem-admin__side-title {
     margin: 0;
     font-family: var(--ff-ui);
@@ -155,78 +145,6 @@
     font-weight: 700;
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
-    color: var(--brand);
-  }
-
-  .pickem-admin__round-title {
-    margin: 0 0 var(--space-3);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  .pickem-admin__series-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-    gap: var(--space-3);
-  }
-
-  .pickem-admin__series {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding: var(--space-4);
-    background: var(--bg-surface);
-    border: var(--line-subtle);
-    border-left: 3px solid var(--border-soft);
-    scroll-margin-top: var(--space-6);
-  }
-
-  .pickem-admin__series--live {
-    border-left-color: var(--brand);
-  }
-
-  .pickem-admin__series--finished {
-    border-left-color: var(--text-muted);
-  }
-
-  .pickem-admin__series:target {
-    outline: 2px solid var(--brand);
-  }
-
-  .pickem-admin__series-status {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--text-muted);
-  }
-
-  .pickem-admin__matchup {
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: var(--space-3);
-    margin: 0;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-lg);
-    font-weight: 700;
-    text-transform: uppercase;
-
-    > :last-child {
-      text-align: right;
-    }
-  }
-
-  .pickem-admin__score {
-    font-family: var(--ff-display);
-    color: var(--text-muted);
-  }
-
-  .pickem-admin__winner {
     color: var(--brand);
   }
 

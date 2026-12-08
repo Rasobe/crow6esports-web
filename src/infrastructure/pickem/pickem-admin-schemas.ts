@@ -71,12 +71,17 @@ export const scheduleSchema = z.object({
   bestOf: bestOfSchema,
 });
 
-export const resultSchema = z.object({
-  scoreA: z.coerce.number().int().min(0).max(4),
-  scoreB: z.coerce.number().int().min(0).max(4),
-});
+const scoreSchema = z
+  .string()
+  .trim()
+  .regex(/^[0-4]?$/);
 
-export const seriesFormSchema = z.object({
-  intent: z.enum(["schedule", "result"]),
-  event: slugSchema,
-});
+/** Marcador opcional: los dos vacíos no tocan el resultado; uno solo relleno no es válido. */
+export const resultSchema = z
+  .object({ scoreA: scoreSchema.default(""), scoreB: scoreSchema.default("") })
+  .refine(({ scoreA, scoreB }) => (scoreA === "") === (scoreB === ""))
+  .transform(({ scoreA, scoreB }) =>
+    scoreA === "" ? null : { scoreA: Number(scoreA), scoreB: Number(scoreB) },
+  );
+
+export const seriesFormSchema = z.object({ event: slugSchema });

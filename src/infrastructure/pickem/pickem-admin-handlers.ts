@@ -130,19 +130,16 @@ export function createPickemSeriesHandler({ getRepository }: PickemAdminDeps) {
 
     const back = eventPage(form.data.event);
     const anchor = `#serie-${id.data}`;
+    const schedule = scheduleSchema.safeParse(fields);
+    const result = resultSchema.safeParse(fields);
+    if (!schedule.success || !result.success) return done(back, INVALID, anchor);
+
+    // Un solo "Guardar" por serie: la hora y el formato siempre, el resultado si hay marcador
     try {
-      if (form.data.intent === "schedule") {
-        const parsed = scheduleSchema.safeParse(fields);
-        if (!parsed.success) return done(back, INVALID, anchor);
-        return done(
-          back,
-          await schedulePickemSeries(getRepository(), id.data, parsed.data),
-          anchor,
-        );
-      }
-      const parsed = resultSchema.safeParse(fields);
-      if (!parsed.success) return done(back, INVALID, anchor);
-      return done(back, await recordSeriesResult(getRepository(), id.data, parsed.data), anchor);
+      const repository = getRepository();
+      const scheduled = await schedulePickemSeries(repository, id.data, schedule.data);
+      if (!scheduled.ok || !result.data) return done(back, scheduled, anchor);
+      return done(back, await recordSeriesResult(repository, id.data, result.data), anchor);
     } catch (error) {
       console.error("Pickem series could not be saved", error);
       return done(back, { ok: false, error: "failed" }, anchor);

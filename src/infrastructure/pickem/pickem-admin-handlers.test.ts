@@ -36,6 +36,11 @@ function setup(overrides: Partial<PickemRepository> = {}) {
     addTeam: vi.fn().mockResolvedValue(undefined),
     getSeries: vi.fn().mockResolvedValue(null),
     updateSchedule: vi.fn().mockResolvedValue(undefined),
+    saveSeries: vi.fn().mockResolvedValue(undefined),
+    listUserPicks: vi.fn().mockResolvedValue([]),
+    listAiPicks: vi.fn().mockResolvedValue([]),
+    saveUserPoints: vi.fn().mockResolvedValue(undefined),
+    saveAiPoints: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   } as unknown as PickemRepository;
   const deps = { getRepository: () => repository, createId: () => "id" };
@@ -121,29 +126,62 @@ describe("pickem event actions", () => {
 });
 
 describe("pickem series handler", () => {
-  it("stores the start time in Spanish time and goes back to the series", async () => {
-    const { series, repository } = setup({
-      getSeries: vi.fn().mockResolvedValue({ id: SERIES_ID, status: "pending", bestOf: 5 }),
-    });
+  const pending = {
+    id: SERIES_ID,
+    eventId: "event",
+    status: "pending",
+    bestOf: 5,
+    teamAId: "alpha",
+    teamBId: "beta",
+    winnerTo: null,
+    loserTo: null,
+  };
+  const form = (fields: Record<string, string>) =>
+    post({ event: "kickoff", startsAt: "", bestOf: "5", scoreA: "", scoreB: "", ...fields });
 
-    const response = await series(
-      post({ intent: "schedule", event: "kickoff", startsAt: "2027-03-04T18:00", bestOf: "5" }),
-      SERIES_ID,
-    );
+  it("stores the start time in Spanish time and leaves the result alone", async () => {
+    const { series, repository } = setup({ getSeries: vi.fn().mockResolvedValue(pending) });
+
+    const response = await series(form({ startsAt: "2027-03-04T18:00" }), SERIES_ID);
 
     expect(location(response)).toBe(`/admin/pickem/kickoff?saved=1#serie-${SERIES_ID}`);
     expect(repository.updateSchedule).toHaveBeenCalledWith(SERIES_ID, {
       startsAt: "2027-03-04T17:00:00.000Z",
       bestOf: 5,
     });
+    expect(repository.saveSeries).not.toHaveBeenCalled();
   });
 
-  it("rejects a format that does not exist", async () => {
+  it("saves the time and the result with the same button", async () => {
+    const { series, repository } = setup({
+      getSeries: vi.fn().mockResolvedValue(pending),
+      listSeries: vi.fn().mockResolvedValue([pending]),
+    });
+
+    const response = await series(form({ scoreA: "3", scoreB: "1" }), SERIES_ID);
+
+    expect(location(response)).toBe(`/admin/pickem/kickoff?saved=1#serie-${SERIES_ID}`);
+    expect(repository.saveSeries).toHaveBeenCalledWith([
+      expect.objectContaining({ winnerId: "alpha", scoreA: 3, scoreB: 1, status: "finished" }),
+    ]);
+  });
+
+  it("rejects a format that does not exist or a half-filled score", async () => {
     const { series } = setup();
-    const response = await series(
-      post({ intent: "schedule", event: "kickoff", startsAt: "", bestOf: "4" }),
-      SERIES_ID,
+    const invalid = `/admin/pickem/kickoff?error=invalid#serie-${SERIES_ID}`;
+
+    expect(location(await series(form({ bestOf: "4" }), SERIES_ID))).toBe(invalid);
+    expect(location(await series(form({ scoreA: "3" }), SERIES_ID))).toBe(invalid);
+  });
+
+  it("explains a score that does not fit the format", async () => {
+    const { series } = setup({
+      getSeries: vi.fn().mockResolvedValue(pending),
+      listSeries: vi.fn().mockResolvedValue([pending]),
+    });
+
+    expect(location(await series(form({ scoreA: "4", scoreB: "1" }), SERIES_ID))).toBe(
+      `/admin/pickem/kickoff?error=invalid_score#serie-${SERIES_ID}`,
     );
-    expect(location(response)).toBe(`/admin/pickem/kickoff?error=invalid#serie-${SERIES_ID}`);
   });
 });
