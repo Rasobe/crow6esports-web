@@ -1,0 +1,71 @@
+---
+import "./pickem-page.scss";
+import { ROUTES } from "@config/routes";
+import type { EventStatus } from "@/domain/pickem/pickem-event";
+import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
+
+export type PickemTab = "live" | "pickem" | "free";
+
+interface Props {
+  active: PickemTab;
+  event?: { name: string; status?: EventStatus; startsOn?: string; endsOn?: string } | null;
+  /** Texto bajo el título cuando no hay estado ni fechas que enseñar. */
+  lead?: string;
+}
+
+const { active, event, lead } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem");
+const dates =
+  event?.startsOn && event.endsOn
+    ? t("hero.dates", {
+        from: formatDate(locale, new Date(`${event.startsOn}T12:00:00Z`)),
+        to: formatDate(locale, new Date(`${event.endsOn}T12:00:00Z`)),
+      })
+    : null;
+
+const tabs: readonly { key: PickemTab; path: string }[] = [
+  { key: "live", path: ROUTES.pickem },
+  { key: "pickem", path: `${ROUTES.pickem}/play` },
+  { key: "free", path: `${ROUTES.pickem}/free` },
+];
+---
+
+<header class="pickem-hero">
+  <div class="pickem-hero__inner">
+    <p class="section-label">{t("hero.eyebrow")}</p>
+    <h1 class="pickem-hero__title">{event?.name ?? t("page.title")}</h1>
+    {event?.status ? (
+      <p class="pickem-hero__meta">
+        <span class:list={["pickem-hero__status", `pickem-hero__status--${event.status}`]}>
+          {t(`status.${event.status}`)}
+        </span>
+        {dates && <span>{dates}</span>}
+      </p>
+    ) : (
+      <p class="pickem-hero__lead">{lead ?? t("page.lead")}</p>
+    )}
+
+    <nav class="pickem-tabs" aria-label={t("tabs.label")}>
+      <ul class="pickem-tabs__list">
+        {tabs.map((tab) => (
+          <li>
+            <a
+              class:list={["pickem-tabs__tab", tab.key === active && "pickem-tabs__tab--active"]}
+              href={localizePath(locale, tab.path)}
+              aria-current={tab.key === active ? "page" : undefined}
+            >
+              {t(`tabs.${tab.key}`)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<section class="pickem-body">
+  <div class="pickem-body__inner">
+    <slot />
+  </div>
+</section>

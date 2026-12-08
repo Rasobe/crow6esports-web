@@ -33,6 +33,8 @@ const PAGES = [
   { namespace: "tryouts", absolute: false },
   { namespace: "coaching", absolute: false },
   { namespace: "about", absolute: false },
+  { namespace: "pickem", absolute: false },
+  { namespace: "privacy", absolute: false },
 ] as const;
 
 const PARAMS = { year: CLUB.foundedYear, city: CLUB.location.city, years: 6, price: "40 €" };

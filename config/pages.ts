@@ -16,6 +16,8 @@ const PAGE_STATUS: Record<PageKey, PageStatus> = {
   store: "live",
   aboutUs: "live",
   tryouts: "live",
+  pickem: "soon",
+  privacy: "live",
 };
 
 export const PAGES: readonly PageDefinition<PageKey>[] = (Object.keys(ROUTES) as PageKey[]).map(

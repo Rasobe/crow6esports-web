@@ -1,0 +1,66 @@
+---
+import "./privacy-page.scss";
+import { CLUB } from "@config/club";
+import { createTranslator, formatDate } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+
+// Fecha de la versión vigente: se cambia a mano cada vez que cambia el texto
+const POLICY_UPDATED = new Date("2026-12-08T12:00:00Z");
+const SECTIONS = [
+  "controller",
+  "tryouts",
+  "pickem",
+  "contact",
+  "analytics",
+  "cookies",
+  "processors",
+  "rights",
+  "minors",
+  "security",
+  "changes",
+] as const;
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "privacy");
+const AEPD_URL = "https://www.aepd.es";
+const paragraphs = (key: string) =>
+  t(`sections.${key}.body`, { email: CLUB.email, aepd: t("aepd") }).split("\n\n");
+---
+
+<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+
+<section class="privacy-page">
+  <div class="privacy-page__inner">
+    <p class="privacy-page__updated">
+      {t("updated", { date: formatDate(locale, POLICY_UPDATED) })}
+    </p>
+    <nav class="privacy-page__toc" aria-label={t("title")}>
+      <ol>
+        {SECTIONS.map((key) => (
+          <li>
+            <a href={`#${key}`}>{t(`sections.${key}.title`)}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="privacy-page__sections">
+      {SECTIONS.map((key) => (
+        <section class="privacy-page__section" id={key} aria-labelledby={`${key}-title`}>
+          <h2 id={`${key}-title`} class="privacy-page__heading">
+            {t(`sections.${key}.title`)}
+          </h2>
+          {paragraphs(key).map((text) => (
+            <p class="privacy-page__text">{text}</p>
+          ))}
+          {key === "rights" && (
+            <p class="privacy-page__text">
+              <a href={AEPD_URL} target="_blank" rel="noopener noreferrer">
+                aepd.es
+              </a>
+            </p>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+</section>

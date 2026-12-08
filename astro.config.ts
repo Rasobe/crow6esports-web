@@ -42,7 +42,12 @@ export default defineConfig({
       // un despliegue de preview promovido a producción también lo recoge
       ANALYTICS_ENABLED: envField.boolean({ context: "server", access: "secret", default: false }),
       RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      // Predicción de la IA del Pick'em: sin ella, el botón del panel avisa de que falta
+      ANTHROPIC_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
+      // Clave pública de Supabase: el servidor actúa como el jugador que entra con Discord,
+      // así las reglas RLS se aplican a sus predicciones. Nunca llega al navegador
+      SUPABASE_ANON_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_SERVICE_ROLE_KEY: envField.string({
         context: "server",
         access: "secret",
@@ -105,6 +110,8 @@ export default defineConfig({
   ],
   vite: {
     plugins: [stubBuildOnlyRolldown],
+    // @vercel/og carga sus binarios (wasm, fuentes) con require de Node: no se puede empaquetar
+    ssr: { external: ["@vercel/og"] },
     css: {
       preprocessorOptions: {
         scss: { loadPaths: ["src"], silenceDeprecations: ["import"] },

@@ -1,0 +1,159 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .pickem-admin__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin-top: var(--space-12);
+  }
+
+  .pickem-admin__section-title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    text-transform: uppercase;
+  }
+
+  .pickem-admin__count {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    letter-spacing: var(--tracking-wide);
+    color: var(--text-muted);
+  }
+
+  .pickem-admin__help {
+    max-width: 70ch;
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .pickem-admin__panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+  }
+
+  .pickem-admin__panel-title {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  .pickem-admin__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-4);
+    width: 100%;
+  }
+
+  .pickem-admin__field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .pickem-admin__field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .pickem-admin__label {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .pickem-admin__control {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--ff-body);
+    font-size: var(--fs-base);
+    color: var(--text-primary);
+    background: var(--bg-base);
+    border: 1px solid var(--border-soft);
+    color-scheme: dark;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .pickem-admin__table-wrap {
+    overflow-x: auto;
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+  }
+
+  .pickem-admin__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      border-bottom: var(--line-subtle);
+    }
+
+    thead th {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+  }
+
+  .pickem-admin__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4);
+  }
+
+  .pickem-admin__inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+
+  .pickem-admin__side-title {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  .pickem-admin__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

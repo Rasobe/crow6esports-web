@@ -1,0 +1,146 @@
+import { z } from "zod";
+import {
+  acceptPickemTerms,
+  deletePlayerAccount,
+  submitPrediction,
+} from "@/application/pickem/play";
+import type { PickemRepository } from "@/domain/pickem/pickem.repository";
+import type {
+  PlayerAccountRemover,
+  PlayerAuth,
+  PlayerRepository,
+} from "@/domain/pickem/player.repository";
+import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
+
+/** Lo que el endpoint monta por petición: la sesión del jugador (null sin SUPABASE_ANON_KEY). */
+export interface PlayerContext {
+  auth: PlayerAuth;
+  repositoryFor: (userId: string) => PlayerRepository;
+}
+
+export interface PlayDeps {
+  getPickemRepository: () => PickemRepository;
+  getAccountRemover: () => PlayerAccountRemover;
+  now?: () => Date;
+}
+
+const DEFAULT_NEXT = "/es/pickem/play";
+const MAX_JSON_BYTES = 2 * 1024;
+
+/** Solo se vuelve a páginas del Pick'em: un `next` ajeno no puede sacar al usuario de la web. */
+export function safeNext(raw: string | null | undefined): string {
+  return raw && /^\/(es|en)\/pickem(\/[a-z-]+)?$/.test(raw) ? raw : DEFAULT_NEXT;
+}
+
+const redirect = (location: string) =>
+  new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
+
+const withParam = (path: string, key: string, value: string) => `${path}?${key}=${value}`;
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+
+export function createDiscordLoginHandler() {
+  return async (url: URL, context: PlayerContext | null): Promise<Response> => {
+    const next = safeNext(url.searchParams.get("next"));
+    if (!context) return redirect(withParam(next, "error", "login_unavailable"));
+
+    const callback = new URL("/api/pickem/auth/callback", url.origin);
+    callback.searchParams.set("next", next);
+    const target = await context.auth.discordSignInUrl(callback.toString());
+    return target ? redirect(target) : redirect(withParam(next, "error", "login_failed"));
+  };
+}
+
+export function createDiscordCallbackHandler() {
+  return async (url: URL, context: PlayerContext | null): Promise<Response> => {
+    const next = safeNext(url.searchParams.get("next"));
+    const code = url.searchParams.get("code");
+    if (!context || !code) return redirect(withParam(next, "error", "login_failed"));
+    return (await context.auth.completeSignIn(code))
+      ? redirect(next)
+      : redirect(withParam(next, "error", "login_failed"));
+  };
+}
+
+export function createLogoutHandler() {
+  return async (request: Request, context: PlayerContext | null): Promise<Response> => {
+    if (!isSameOriginStrict(request)) return json({ error: "forbidden" }, 403);
+    const fields = await readFormFields(request);
+    await context?.auth.signOut();
+    return redirect(safeNext(fields?.next));
+  };
+}
+
+export function createTermsHandler() {
+  return async (request: Request, context: PlayerContext | null): Promise<Response> => {
+    if (!isSameOriginStrict(request)) return json({ error: "forbidden" }, 403);
+    const fields = await readFormFields(request);
+    const next = safeNext(fields?.next);
+    const player = await context?.auth.getPlayer();
+    if (!context || !player) return redirect(withParam(next, "error", "login_required"));
+
+    const result = await acceptPickemTerms(context.repositoryFor(player.userId), player, {
+      terms: fields?.terms === "on",
+      age: fields?.age === "on",
+    });
+    return result.ok ? redirect(next) : redirect(withParam(next, "error", result.error));
+  };
+}
+
+const predictionSchema = z.object({
+  seriesId: z.uuid(),
+  winnerId: z.uuid(),
+  scoreA: z.number().int().min(0).max(4),
+  scoreB: z.number().int().min(0).max(4),
+});
+
+export function createPredictionHandler({ getPickemRepository, now = () => new Date() }: PlayDeps) {
+  return async (request: Request, context: PlayerContext | null): Promise<Response> => {
+    if (!isSameOriginStrict(request)) return json({ error: "forbidden" }, 403);
+    if (Number(request.headers.get("content-length")) > MAX_JSON_BYTES) {
+      return json({ error: "invalid" }, 413);
+    }
+    const player = await context?.auth.getPlayer();
+    if (!context || !player) return json({ error: "login_required" }, 401);
+
+    const parsed = predictionSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return json({ error: "invalid" }, 400);
+
+    try {
+      const result = await submitPrediction(
+        getPickemRepository(),
+        context.repositoryFor(player.userId),
+        parsed.data,
+        now(),
+      );
+      return result.ok ? json({ ok: true }) : json({ error: result.error }, 409);
+    } catch (error) {
+      console.error("Prediction could not be saved", error);
+      return json({ error: "failed" }, 503);
+    }
+  };
+}
+
+export function createDeleteAccountHandler({ getAccountRemover }: PlayDeps) {
+  return async (request: Request, context: PlayerContext | null): Promise<Response> => {
+    if (!isSameOriginStrict(request)) return json({ error: "forbidden" }, 403);
+    const fields = await readFormFields(request);
+    const next = safeNext(fields?.next);
+    const player = await context?.auth.getPlayer();
+    if (!context || !player || fields?.confirm !== "on") {
+      return redirect(withParam(next, "error", "delete_not_confirmed"));
+    }
+    try {
+      await deletePlayerAccount(getAccountRemover(), player.userId);
+      await context.auth.signOut();
+      return redirect(withParam(next, "deleted", "1"));
+    } catch (error) {
+      console.error("Player account could not be deleted", error);
+      return redirect(withParam(next, "error", "failed"));
+    }
+  };
+}

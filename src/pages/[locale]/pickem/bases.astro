@@ -1,0 +1,12 @@
+---
+import { ROUTES } from "@config/routes";
+import { PickemTermsPage } from "@/ui/features/pickem/components";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+
+const t = createTranslator(Astro.locals.locale, "pickem.play.terms.seo");
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path={`${ROUTES.pickem}/bases`}>
+  <PickemTermsPage />
+</LocaleLayout>

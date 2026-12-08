@@ -1,0 +1,41 @@
+import type { EventFormat, PickemTeam } from "./pickem-event";
+import type { BestOf, BracketSide, SeriesSlot } from "./pickem-series";
+
+/** De dónde sale el equipo de un hueco todavía vacío: el ganador o el perdedor de otra serie. */
+export interface SlotSource {
+  seriesId: string;
+  outcome: "winner" | "loser";
+}
+
+export interface PredictionSeries {
+  id: string;
+  side: BracketSide;
+  round: number;
+  bestOf: BestOf;
+  /** Equipo ya clasificado o la serie de la que saldrá. */
+  slots: Record<SeriesSlot, { teamId: string } | SlotSource>;
+}
+
+export interface PredictionRequest {
+  eventName: string;
+  format: EventFormat;
+  teams: readonly Pick<PickemTeam, "id" | "name" | "region" | "seed" | "players">[];
+  /** En orden de juego: cada serie solo depende de las anteriores. */
+  series: readonly PredictionSeries[];
+}
+
+/** Lo que devuelve el modelo por serie, antes de validarlo contra el cuadro. */
+export interface RawAiPick {
+  seriesId: string;
+  winnerId: string;
+  winnerMaps: number;
+  loserMaps: number;
+  confidence: number;
+  reasonEs: string;
+  reasonEn: string;
+}
+
+/** Puerto: quien predice el cuadro entero. La implementación real llama a Claude. */
+export interface AiPredictor {
+  predict(request: PredictionRequest): Promise<RawAiPick[]>;
+}
