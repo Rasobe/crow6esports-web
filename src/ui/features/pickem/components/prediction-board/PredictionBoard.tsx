@@ -154,11 +154,13 @@ function SeriesCard({
               </p>
               {series.status === "finished" && series.scoreA !== null && series.scoreB !== null && (
                 <p>
-                  {t("result", { score: `${series.scoreA}-${series.scoreB}` })}
+                  {t("result", {
+                    score: `${teams[series.winnerId ?? ""]?.name ?? ""} ${scoreText({ scoreA: series.scoreA, scoreB: series.scoreB })}`,
+                  })}
                   {saved?.points !== null && saved?.points !== undefined && (
                     <strong className="prediction__points">
                       {" "}
-                      · {t("points", { n: saved.points })}
+                      · {t(saved.points === 1 ? "point" : "points", { n: saved.points })}
                     </strong>
                   )}
                 </p>

@@ -1182,7 +1182,8 @@
           "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
           "no_profile": "Acepta las bases para poder jugar.",
           "failed": "No se pudo guardar. Inténtalo de nuevo."
-        }
+        },
+        "point": "1 punto"
       },
       "leaderboard": {
         "title": "Ranking",

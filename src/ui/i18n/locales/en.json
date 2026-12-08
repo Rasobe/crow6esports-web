@@ -1182,7 +1182,8 @@
           "login_required": "Your session expired. Sign in with Discord again.",
           "no_profile": "Accept the rules to play.",
           "failed": "It could not be saved. Try again."
-        }
+        },
+        "point": "1 point"
       },
       "leaderboard": {
         "title": "Leaderboard",
