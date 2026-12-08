@@ -538,7 +538,9 @@
             "sun": "Sunday"
           }
         },
-        "saving": "Saving your application. Please do not close this page."
+        "saving": "Saving your application. Please do not close this page.",
+        "privacy_before": "By sending your application you agree that we handle your data to assess it, as explained in the",
+        "privacy_link": "privacy policy"
       },
       "success": {
         "title": "APPLICATION SENT",
@@ -907,7 +909,8 @@
     "brand_description": "Crow 6 eSports: competitive Rocket League organization from Huesca, Spain.",
     "rights": "All rights reserved",
     "founded": "Founded in {year}",
-    "social_aria": "Crow 6 on {network}"
+    "social_aria": "Crow 6 on {network}",
+    "privacy": "Privacy policy"
   },
   "notFound": {
     "eyebrow": "Page not found",
@@ -954,6 +957,10 @@
       "news": {
         "title": "News",
         "description": "We will soon publish the latest from Crow 6 eSports."
+      },
+      "pickem": {
+        "title": "RLCS Pick'em",
+        "description": "Soon you will be able to predict the RLCS bracket, follow it live and take on the AI. Free."
       }
     }
   },
@@ -1002,5 +1009,304 @@
     "figure_years": "Years coaching",
     "figure_hours": "Hours played",
     "figure_mmr": "Students' MMR"
+  },
+  "pickem": {
+    "seo": {
+      "title": "RLCS Pick'em: predict the bracket",
+      "description": "Predict the winner and score of every RLCS series, follow the bracket live and climb the leaderboard against the Crow 6 AI. Free to play."
+    },
+    "page": {
+      "title": "RLCS Pick'em",
+      "lead": "Predict every series, follow the bracket live and take on the AI."
+    },
+    "hero": {
+      "eyebrow": "RLCS Pick'em",
+      "dates": "{from} to {to}"
+    },
+    "status": {
+      "open": "Open for predictions",
+      "live": "Live",
+      "finished": "Finished"
+    },
+    "tabs": {
+      "label": "Pick'em sections",
+      "live": "Live",
+      "pickem": "Pick'em",
+      "free": "Free mode"
+    },
+    "live": {
+      "sides": {
+        "upper": "Upper bracket",
+        "lower": "Lower bracket",
+        "final": "Grand final"
+      },
+      "round": "Round {n}",
+      "upper_final": "Upper final",
+      "lower_final": "Lower final",
+      "tbd": "To be decided",
+      "series_live": "Live",
+      "series_finished": "Final",
+      "series_pending": "Upcoming",
+      "ghost": "AI prediction",
+      "ai_tag": "AI",
+      "ai_pick": "The AI backs {team} ({score})",
+      "ai_confidence": "{n}% confidence",
+      "ai_hit": "AI got it right",
+      "ai_miss": "AI got it wrong",
+      "ai_counter": "AI: {hits}/{decided} right",
+      "ai_waiting": "AI: no series played yet",
+      "ai_summary": "The AI called {hits} of {decided} series ({percent}) and nailed {exact} exact scores.",
+      "legend": "In italics with the AI tag: the team the AI predicts will go through.",
+      "updates": "Updates on its own every 30 seconds.",
+      "scroll": "{side} bracket. Swipe to see every round."
+    },
+    "empty": {
+      "title": "No event right now",
+      "text": "When the next RLCS event starts, you will be able to follow the bracket live here and see what the AI predicts."
+    },
+    "free": {
+      "seo": {
+        "title": "Free mode: build your own RLCS bracket",
+        "description": "Build your own RLCS bracket with the teams of the event, call every matchup up to the champion and share it on X or Instagram. Free, no account.",
+        "shared_title": "{champion} win it all: my {event} bracket",
+        "image_alt": "Crow 6 Pick'em free mode bracket with {champion} as champion"
+      },
+      "intro": "Build your own bracket with the teams of {event}: set the matchups, call every series up to the champion and share it. No account, no points.",
+      "setup": {
+        "title": "Set up your bracket",
+        "size": "Teams",
+        "size_option": "Top {n} seeds",
+        "mode": "Matchups",
+        "modes": {
+          "seeded": "By seed",
+          "random": "Random",
+          "manual": "I pick them"
+        },
+        "mode_help": {
+          "seeded": "Seed 1 against the last one, like an official bracket.",
+          "random": "A fresh draw every time you start.",
+          "manual": "Place every team in its matchup yourself."
+        },
+        "match": "Matchup {n}",
+        "slot": "Team {slot} of matchup {n}",
+        "choose": "Choose a team",
+        "start": "Start",
+        "missing": "Some matchups still need a team."
+      },
+      "bracket": {
+        "rounds": {
+          "1": "Final",
+          "2": "Semifinals",
+          "4": "Quarterfinals",
+          "8": "Round of 16"
+        },
+        "champion": "Champion",
+        "champion_waiting": "Call the final",
+        "hint": "Tap the team that wins each matchup. Changing a result clears whatever depended on it.",
+        "tbd": "To be decided",
+        "bracket_label": "Your bracket"
+      },
+      "share": {
+        "title": "Share your bracket",
+        "hint": "The link keeps your bracket as it is: anyone who opens it sees your results.",
+        "native": "Share",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "x": "Post on X",
+        "download": "Download image",
+        "x_text": "My {event} bracket: {champion} win it all. Think you can do better?",
+        "restart": "Start over"
+      },
+      "image": {
+        "eyebrow": "RLCS Pick'em · Free mode",
+        "champion": "Champion",
+        "tbd": "?",
+        "site": "crow6esports.com"
+      }
+    },
+    "play": {
+      "seo": {
+        "title": "Pick'em: predict the RLCS and beat the AI",
+        "description": "Predict the winner and score of every RLCS series, sign in with Discord and climb the leaderboard against the Crow 6 AI. Free, no betting."
+      },
+      "intro": "Predict every series, score points and test your eye against the Crow 6 AI. Free, no betting and no money involved.",
+      "scoring": {
+        "title": "Scoring",
+        "winner": "1 point for calling who wins the series.",
+        "exact": "2 more points if you nail the exact score.",
+        "final": "The grand final counts double.",
+        "lock": "You can change each prediction until its series starts."
+      },
+      "guest": {
+        "title": "Sign in to play",
+        "text": "We use your Discord account to identify you. Only your Discord name appears in the leaderboard; Discord also sends us your email, which we never publish or use to contact you.",
+        "cta": "Sign in with Discord"
+      },
+      "consent": {
+        "title": "Before you start",
+        "text": "To play you need to accept the Pick'em rules, where we explain how it works and which data we use.",
+        "terms_before": "I have read and accept the",
+        "terms_link": "Pick'em rules",
+        "age": "I am 14 or older.",
+        "submit": "Start playing"
+      },
+      "player": {
+        "playing_as": "Playing as {name}",
+        "logout": "Sign out",
+        "delete_title": "Delete my data",
+        "delete_text": "Deletes your Pick'em account, your predictions and your place in the leaderboard. This cannot be undone.",
+        "delete_confirm": "I understand everything is deleted for good.",
+        "delete_submit": "Delete my data"
+      },
+      "board": {
+        "title": "Your predictions",
+        "empty": "No series has both teams decided yet. As soon as the matchups are known, you can predict them here.",
+        "open": "Open",
+        "closes": "Closes {time}",
+        "locked": "Closed",
+        "live": "Live",
+        "finished": "Final",
+        "players": "Roster",
+        "pick_winner": "Who wins?",
+        "pick_score": "Score",
+        "save": "Save prediction",
+        "update": "Change prediction",
+        "saving": "Saving…",
+        "saved": "Prediction saved",
+        "your_pick": "Your pick: {team} {score}",
+        "no_pick": "You did not predict this one",
+        "result": "Result: {score}",
+        "points": "{n} points",
+        "errors": {
+          "locked": "The series has started: predictions are closed.",
+          "invalid_score": "That score does not fit the winner.",
+          "invalid_winner": "That team does not play this series.",
+          "teams_missing": "Both teams are not known yet.",
+          "login_required": "Your session expired. Sign in with Discord again.",
+          "no_profile": "Accept the rules to play.",
+          "failed": "It could not be saved. Try again."
+        },
+        "point": "1 point"
+      },
+      "leaderboard": {
+        "title": "Leaderboard",
+        "subtitle": "Can you beat the AI?",
+        "rank": "Rank",
+        "player": "Player",
+        "points": "Points",
+        "hits": "Right",
+        "picks": "Predictions",
+        "ai": "Crow 6 AI",
+        "empty": "The leaderboard starts with the first series played."
+      },
+      "notices": {
+        "login_unavailable": "Sign in is not available yet.",
+        "login_failed": "Signing in with Discord failed. Try again.",
+        "login_required": "Sign in with Discord to continue.",
+        "consent_required": "Tick both boxes to start.",
+        "delete_not_confirmed": "Tick the confirmation box to delete your data.",
+        "failed": "Something went wrong. Try again.",
+        "deleted": "Your account and predictions have been deleted."
+      },
+      "terms": {
+        "seo": {
+          "title": "Crow 6 RLCS Pick'em rules",
+          "description": "Crow 6 eSports Pick'em rules: who can play, how scoring works and which data we use."
+        },
+        "title": "Pick'em rules",
+        "updated": "Last updated: {date}",
+        "sections": {
+          "organizer": {
+            "title": "Organiser",
+            "body": "The Pick'em is run by Crow 6 eSports. For any question about the game or your data, write to {email}."
+          },
+          "what": {
+            "title": "What it is",
+            "body": "A free prediction game about RLCS events. It is not betting: entry is free and there is no money involved. If there are ever prizes, they will come with their own rules."
+          },
+          "who": {
+            "title": "Who can play",
+            "body": "Anyone aged 14 or older with a Discord account. One account per person."
+          },
+          "how": {
+            "title": "How to play and score",
+            "body": "You predict the winner and score of every series whose two teams are decided. You get 1 point for the right winner and 2 more for the exact score; points in the grand final count double. Each prediction closes when its series starts. Crow 6 enters the official results and points are calculated automatically. The Crow 6 AI appears in the leaderboard as one more player, just for fun."
+          },
+          "ranking": {
+            "title": "Public leaderboard",
+            "body": "The leaderboard shows your Discord name, points, right calls and how many predictions you made. Your individual predictions are not published."
+          },
+          "data": {
+            "title": "Your data",
+            "body": "When you sign in with Discord we receive your id, name, avatar and email, and we store your predictions and the date you accept these rules. We use them only for the game and the leaderboard (the email only identifies your account: we never publish it or write to you), with your consent as legal basis. We keep them while you have the account, hosted on Supabase (servers in the European Union) and Vercel. You can delete them at any time with the «Delete my data» button, and ask for access, correction or deletion by writing to us. If you think we handle your data badly, you can complain to the Spanish Data Protection Agency (AEPD)."
+          },
+          "conduct": {
+            "title": "Fair play",
+            "body": "We may remove from the leaderboard accounts with offensive names or that try to game the system."
+          },
+          "changes": {
+            "title": "Changes",
+            "body": "If we change these rules, we will update the date above. Playing afterwards means accepting the new version."
+          }
+        }
+      }
+    }
+  },
+  "privacy": {
+    "seo": {
+      "title": "Privacy policy: how we handle your data",
+      "description": "Which personal data Crow 6 eSports handles on its website (tryouts, Pick'em, contact and analytics), why, for how long and how to use your rights."
+    },
+    "eyebrow": "Legal",
+    "title": "Privacy policy",
+    "description": "Which data we handle, why, and how you stay in control. No small print.",
+    "updated": "Last updated: {date}",
+    "aepd": "Spanish Data Protection Agency (AEPD)",
+    "sections": {
+      "controller": {
+        "title": "Who is responsible",
+        "body": "The data collected on this website is handled by Crow 6 eSports, a Rocket League club based in Huesca (Spain). For any question about your data, write to {email}."
+      },
+      "tryouts": {
+        "title": "Tryouts",
+        "body": "When you apply to the tryouts we store what you fill in on the form: your Discord username, date of birth, country and time zone, availability, RL Tracker profile, rank, hours played, playstyle, competitive experience and your answers about how you play. We also store the page you applied from and, if you came through a link, where it came from, to know how you found us.\n\nWe use them only to assess your application and contact you on Discord. The legal basis is the consent you give when you send the form. We keep them for up to 12 months after the tryouts close, in case you fit a later intake, and then delete them.\n\nYou must be 14 or older to apply."
+      },
+      "pickem": {
+        "title": "RLCS Pick'em",
+        "body": "If you play the Pick'em you sign in with Discord, which sends us your id, name, avatar and email. We also store your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your Discord name and points; the email only identifies your account and we never publish it or use it to contact you.\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account, and you can delete them yourself with the «Delete my data» button in the Pick'em. You must be 14 or older to play."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "If you write to us by email or Discord, we use what you tell us only to reply, as we have a legitimate interest in answering your message. We keep it while the conversation lasts and for a reasonable time to follow it up."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "body": "To know which pages people visit we use Vercel Web Analytics and Ahrefs Web Analytics. Neither uses cookies or identifies people: they only collect aggregated data such as the page viewed, country, device type and where you came from. The legal basis is our legitimate interest in improving the website."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "We only use technical cookies, needed for specific parts of the website to work: the Pick'em session when you sign in with Discord and the session of the club's internal panel. We use no advertising or tracking cookies, which is why we do not ask for consent with a cookie banner.\n\nThe video on the home page does not load until you click it. When you play it, YouTube serves it in its privacy-enhanced mode and may use its own cookies under its policy."
+      },
+      "processors": {
+        "title": "Who we share your data with",
+        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database, with servers in the European Union), Resend (sending the club a notice of each tryout application) and Discord (Pick'em sign in).\n\nVercel and Resend are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": "You can ask us to access, correct, delete, restrict or port your data, object to its use, and withdraw your consent at any time by writing to {email}. We will reply within one month.\n\nIf you think we handle your data badly, you can complain to the {aepd} (aepd.es)."
+      },
+      "minors": {
+        "title": "Minors",
+        "body": "The tryouts and the Pick'em are for people aged 14 or older. If we find out that someone younger has sent us data, we delete it."
+      },
+      "security": {
+        "title": "Security",
+        "body": "The website always runs over an encrypted connection (HTTPS), access to the data is limited to whoever needs it in the club, and the database enforces rules that stop anyone from seeing or changing data that is not theirs."
+      },
+      "changes": {
+        "title": "Changes",
+        "body": "If we change this policy, we will update the date above. If the change is significant, we will announce it on the website."
+      }
+    }
   }
 }

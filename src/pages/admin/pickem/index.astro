@@ -1,0 +1,54 @@
+---
+import { listPickemEvents } from "@/application/pickem/pickem-admin";
+import { container } from "@/infrastructure/container";
+import { AdminNotice, PickemEventCreate } from "@/ui/features/admin/components";
+import {
+  EVENT_STATUS_LABELS,
+  FORMAT_LABELS,
+  pickemErrorMessage,
+} from "@/ui/features/admin/lib/pickem-labels";
+import { AdminLayout } from "@/ui/layouts";
+
+const events = await listPickemEvents(container.pickemRepository);
+const errorMessage = pickemErrorMessage(Astro.url.searchParams.get("error"));
+---
+
+<AdminLayout title="Pick'em" current="pickem">
+  <h1 class="admin__title">Pick'em</h1>
+  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+
+  {events.length > 0 ? (
+    <div class="pickem-admin__table-wrap">
+      <table class="pickem-admin__table">
+        <thead>
+          <tr>
+            <th scope="col">Evento</th>
+            <th scope="col">Fechas</th>
+            <th scope="col">Formato</th>
+            <th scope="col">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {events.map((event) => (
+            <tr>
+              <th scope="row">
+                <a href={`/admin/pickem/${event.slug}`}>{event.name}</a>
+              </th>
+              <td>
+                {event.startsOn} a {event.endsOn}
+              </td>
+              <td>{FORMAT_LABELS[event.format]}</td>
+              <td>{EVENT_STATUS_LABELS[event.status]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <p>Todavía no hay eventos. Crea el primero o carga el seed de prueba.</p>
+  )}
+
+  <div class="pickem-admin__section">
+    <PickemEventCreate />
+  </div>
+</AdminLayout>

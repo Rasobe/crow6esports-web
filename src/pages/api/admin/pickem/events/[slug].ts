@@ -1,0 +1,14 @@
+import type { APIRoute } from "astro";
+import { container } from "@/infrastructure/container";
+import { createPickemEventActionHandler } from "@/infrastructure/pickem/pickem-admin-handlers";
+
+const handleAction = createPickemEventActionHandler({
+  getRepository: () => container.pickemRepository,
+  createId: () => crypto.randomUUID(),
+  getPredictor: () => container.aiPredictor,
+});
+
+export const POST: APIRoute = ({ request, params }) => handleAction(request, params.slug);
+
+export const ALL: APIRoute = () =>
+  new Response(null, { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } });

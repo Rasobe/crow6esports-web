@@ -1,0 +1,86 @@
+import { isSeriesLocked, isValidScore, type PickemSeries } from "./pickem-series";
+import type { SeriesPick } from "./scoring";
+
+/** Quien juega, tal como lo devuelve Discord al entrar. */
+export interface PlayerIdentity {
+  userId: string;
+  displayName: string;
+  avatarUrl: string | null;
+}
+
+export interface PlayerProfile extends PlayerIdentity {
+  /** Aceptación de las bases y de tener 14 años o más. */
+  acceptedTermsAt: string;
+}
+
+export type PlayerPick = SeriesPick & { points: number | null };
+
+export type PredictionError = "locked" | "teams_missing" | "invalid_winner" | "invalid_score";
+
+type PredictableSeries = Pick<
+  PickemSeries,
+  "teamAId" | "teamBId" | "bestOf" | "status" | "startsAt"
+>;
+
+/**
+ * Las mismas reglas que comprueba la base de datos, antes de llamarla: la serie sigue abierta,
+ * el ganador juega esa serie y el marcador es uno final de su formato que le da la victoria.
+ */
+export function validatePrediction(
+  series: PredictableSeries,
+  pick: Omit<SeriesPick, "seriesId">,
+  now: Date,
+): PredictionError | null {
+  if (isSeriesLocked(series, now)) return "locked";
+  if (!series.teamAId || !series.teamBId) return "teams_missing";
+  if (pick.winnerId !== series.teamAId && pick.winnerId !== series.teamBId) {
+    return "invalid_winner";
+  }
+  const aWins = pick.winnerId === series.teamAId;
+  const fitsWinner = aWins ? pick.scoreA > pick.scoreB : pick.scoreB > pick.scoreA;
+  if (!isValidScore(series.bestOf, pick) || !fitsWinner) return "invalid_score";
+  return null;
+}
+
+export interface LeaderboardEntry {
+  displayName: string;
+  isAi: boolean;
+  points: number;
+  hits: number;
+  picks: number;
+}
+
+export type RankedEntry = LeaderboardEntry & { rank: number };
+
+/** Puesto deportivo: los empatados a puntos y aciertos comparten puesto (1, 2, 2, 4). */
+export function rankLeaderboard(entries: readonly LeaderboardEntry[]): RankedEntry[] {
+  const sorted = [...entries].sort(
+    (a, b) => b.points - a.points || b.hits - a.hits || a.displayName.localeCompare(b.displayName),
+  );
+  return sorted
+    .map((entry, index) => {
+      const previous = sorted[index - 1];
+      const tied = previous && previous.points === entry.points && previous.hits === entry.hits;
+      return { ...entry, rank: tied ? 0 : index + 1 };
+    })
+    .map((entry, index, ranked) => {
+      if (entry.rank !== 0) return entry;
+      let back = index - 1;
+      while (ranked[back]!.rank === 0) back--;
+      return { ...entry, rank: ranked[back]!.rank };
+    });
+}
+
+/** Nombre a mostrar: el global de Discord si lo hay; si no, el de usuario. */
+export function displayNameFrom(metadata: Record<string, unknown>): string | null {
+  const candidates = [
+    (metadata.custom_claims as Record<string, unknown> | undefined)?.global_name,
+    metadata.full_name,
+    metadata.name,
+    metadata.user_name,
+  ];
+  const name = candidates.find(
+    (value): value is string => typeof value === "string" && value.trim() !== "",
+  );
+  return name ? name.trim().slice(0, 64) : null;
+}

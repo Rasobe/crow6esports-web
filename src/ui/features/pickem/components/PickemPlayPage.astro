@@ -1,0 +1,151 @@
+---
+import "./pickem-play.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ROUTES } from "@config/routes";
+import type { PlayerState, PlayView } from "@/application/pickem/play";
+import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
+import { Leaderboard } from "./leaderboard";
+import PickemShell from "./PickemShell.astro";
+import { PredictionBoard } from "./prediction-board";
+
+interface Props {
+  view: PlayView | null;
+  state: PlayerState;
+  /** Aviso tras volver de un formulario: código de error o "deleted". */
+  notice: string | null;
+}
+
+const { view, state, notice } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem");
+const next = localizePath(locale, `${ROUTES.pickem}/play`);
+const noticeText = notice ? t(`play.notices.${notice}`) : null;
+const noticeOk = notice === "deleted";
+---
+
+<PickemShell active="pickem" event={view ? { name: view.event.name } : null} lead={t("play.intro")}>
+  <div class="pickem-play">
+    {noticeText && (
+      <p
+        class:list={["pickem-play__notice", noticeOk && "pickem-play__notice--ok"]}
+        role={noticeOk ? "status" : "alert"}
+      >
+        {noticeText}
+      </p>
+    )}
+
+    {state.kind === "guest" && (
+      <section class="pickem-play__panel" aria-labelledby="pickem-guest-title">
+        <h2 id="pickem-guest-title" class="pickem-play__panel-title">
+          {t("play.guest.title")}
+        </h2>
+        <p class="pickem-play__text">{t("play.guest.text")}</p>
+        <a
+          class="btn btn--primary btn--md"
+          href={`/api/pickem/auth/discord?next=${encodeURIComponent(next)}`}
+        >
+          {t("play.guest.cta")}
+        </a>
+      </section>
+    )}
+
+    {state.kind === "needs_terms" && (
+      <form
+        class="pickem-play__panel"
+        method="post"
+        action="/api/pickem/terms"
+        aria-labelledby="pickem-consent-title"
+      >
+        <input type="hidden" name="next" value={next} />
+        <h2 id="pickem-consent-title" class="pickem-play__panel-title">
+          {t("play.consent.title")}
+        </h2>
+        <p class="pickem-play__text">{t("play.consent.text")}</p>
+        <label class="pickem-play__check">
+          <input type="checkbox" name="terms" required />
+          <span>
+            {t("play.consent.terms_before")}{" "}
+            <a href={localizePath(locale, `${ROUTES.pickem}/bases`)} target="_blank">
+              {t("play.consent.terms_link")}
+            </a>
+            .
+          </span>
+        </label>
+        <label class="pickem-play__check">
+          <input type="checkbox" name="age" required />
+          <span>{t("play.consent.age")}</span>
+        </label>
+        <button type="submit" class="btn btn--primary btn--md">
+          {t("play.consent.submit")}
+        </button>
+      </form>
+    )}
+
+    {state.kind === "ready" && (
+      <div class="pickem-play__player">
+        <p class="pickem-play__playing">
+          {t("play.player.playing_as", { name: state.profile.displayName })}
+        </p>
+        <form method="post" action="/api/pickem/auth/logout">
+          <input type="hidden" name="next" value={next} />
+          <button type="submit" class="btn btn--ghost btn--sm">
+            {t("play.player.logout")}
+          </button>
+        </form>
+      </div>
+    )}
+
+    {state.kind === "ready" && view && (
+      <PredictionBoard
+        client:load
+        series={view.series}
+        teams={view.teams}
+        picks={view.picks}
+        locale={locale}
+        messages={getMessages(locale, "pickem")}
+      />
+    )}
+
+    {!view && (
+      <div class="pickem-empty">
+        <h2 class="pickem-empty__title">{t("empty.title")}</h2>
+        <p class="pickem-empty__text">{t("empty.text")}</p>
+      </div>
+    )}
+
+    <div class="pickem-play__columns">
+      {view && <Leaderboard entries={view.leaderboard} />}
+      <aside class="pickem-play__scoring" aria-labelledby="pickem-scoring-title">
+        <h2 id="pickem-scoring-title" class="pickem-play__aside-title">
+          {t("play.scoring.title")}
+        </h2>
+        <ul class="pickem-play__rules">
+          <li>{t("play.scoring.winner")}</li>
+          <li>{t("play.scoring.exact")}</li>
+          <li>{t("play.scoring.final")}</li>
+          <li>{t("play.scoring.lock")}</li>
+        </ul>
+        <a class="pickem-play__terms-link" href={localizePath(locale, `${ROUTES.pickem}/bases`)}>
+          {t("play.consent.terms_link")}
+        </a>
+      </aside>
+    </div>
+
+    {state.kind === "ready" && (
+      <details class="pickem-play__danger">
+        <summary class="pickem-play__danger-summary">{t("play.player.delete_title")}</summary>
+        <form method="post" action="/api/pickem/account/delete" class="pickem-play__danger-form">
+          <input type="hidden" name="next" value={next} />
+          <p class="pickem-play__text">{t("play.player.delete_text")}</p>
+          <label class="pickem-play__check">
+            <input type="checkbox" name="confirm" required />
+            <span>{t("play.player.delete_confirm")}</span>
+          </label>
+          <button type="submit" class="btn btn--outline btn--sm">
+            {t("play.player.delete_submit")}
+          </button>
+        </form>
+      </details>
+    )}
+  </div>
+</PickemShell>

@@ -1,0 +1,116 @@
+---
+import "./pickem-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import { PLAYERS_MAX, PLAYERS_MIN, type PickemTeam } from "@/domain/pickem/pickem-event";
+
+interface Props {
+  eventSlug: string;
+  teams: readonly PickemTeam[];
+  /** Con el cuadro generado los equipos quedan fijos. */
+  locked: boolean;
+}
+
+const { eventSlug, teams, locked } = Astro.props;
+const action = `/api/admin/pickem/events/${eventSlug}`;
+const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
+---
+
+<section class="pickem-admin__section" aria-labelledby="pickem-teams-title">
+  <h2 id="pickem-teams-title" class="pickem-admin__section-title">
+    Equipos <span class="pickem-admin__count">{teams.length}</span>
+  </h2>
+
+  {teams.length > 0 && (
+    <div class="pickem-admin__table-wrap">
+      <table class="pickem-admin__table">
+        <thead>
+          <tr>
+            <th scope="col">Seed</th>
+            <th scope="col">Equipo</th>
+            <th scope="col">Región</th>
+            <th scope="col">Jugadores</th>
+            {!locked && (
+              <th scope="col">
+                <span class="pickem-admin__sr">Acciones</span>
+              </th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {teams.map((team) => (
+            <tr>
+              <td>{team.seed}</td>
+              <th scope="row">{team.name}</th>
+              <td>{team.region}</td>
+              <td>{team.players.join(", ")}</td>
+              {!locked && (
+                <td>
+                  <form method="post" action={action}>
+                    <input type="hidden" name="intent" value="delete_team" />
+                    <input type="hidden" name="teamId" value={team.id} />
+                    <button type="submit" class="btn btn--ghost btn--sm">
+                      Quitar <span class="pickem-admin__sr">{team.name}</span>
+                    </button>
+                  </form>
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+
+  {!locked && (
+    <form class="pickem-admin__panel" method="post" action={action}>
+      <input type="hidden" name="intent" value="add_team" />
+      <h3 class="pickem-admin__panel-title">Añadir equipo</h3>
+      <div class="pickem-admin__fields">
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Nombre</span>
+          <input class="pickem-admin__control" name="name" required maxlength="60" />
+        </label>
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Región</span>
+          <input
+            class="pickem-admin__control"
+            name="region"
+            required
+            maxlength="20"
+            placeholder="EU"
+          />
+        </label>
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Seed</span>
+          <input
+            class="pickem-admin__control"
+            type="number"
+            name="seed"
+            required
+            min="1"
+            max="64"
+            value={nextSeed}
+          />
+        </label>
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Logo (URL, opcional)</span>
+          <input
+            class="pickem-admin__control"
+            name="logoUrl"
+            maxlength="500"
+            placeholder="https://"
+          />
+        </label>
+        <label class="pickem-admin__field pickem-admin__field--wide">
+          <span class="pickem-admin__label">
+            Jugadores ({PLAYERS_MIN} o {PLAYERS_MAX}, uno por línea)
+          </span>
+          <textarea class="pickem-admin__control" name="players" rows="4" required />
+        </label>
+      </div>
+      <button type="submit" class="btn btn--primary btn--md">
+        Añadir equipo
+      </button>
+    </form>
+  )}
+</section>

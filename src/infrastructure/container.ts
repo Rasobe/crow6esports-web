@@ -1,9 +1,11 @@
 import {
   ADMIN_EMAILS,
+  ANTHROPIC_API_KEY,
   KEYSTATIC_GITHUB_CLIENT_ID,
   KEYSTATIC_GITHUB_CLIENT_SECRET,
   KEYSTATIC_SECRET,
   RESEND_API_KEY,
+  SUPABASE_ANON_KEY,
   SUPABASE_SERVICE_ROLE_KEY,
   SUPABASE_URL,
   TRYOUT_EMAIL_FROM,
@@ -13,6 +15,9 @@ import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseAllowedEmails } from "@/domain/admin/admin-access";
 import type { AdminAuth } from "@/domain/admin/admin-auth";
+import type { AiPredictor } from "@/domain/pickem/ai-predictor";
+import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/player.repository";
+import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
 import type { TryoutNotifier } from "@/domain/tryouts/tryout-notifier";
 import type { TryoutRepository } from "@/domain/tryouts/tryout-repository";
@@ -20,6 +25,15 @@ import { createContentArticleRepository } from "./news/article.content-repositor
 import { createJsonProductRepository } from "./store/product.json-repository";
 import { createJsonPlayerRepository } from "./team/player.json-repository";
 import { createSupabaseAdminAuth } from "./admin/supabase-admin-auth";
+import { createClaudeAiPredictor } from "./pickem/claude-ai-predictor";
+import type { PlayerContext } from "./pickem/play-handlers";
+import {
+  createSupabaseAccountRemover,
+  createSupabaseLeaderboardReader,
+  createSupabasePlayerRepository,
+} from "./pickem/player.supabase-repository";
+import { createSupabasePlayerSession } from "./pickem/supabase-player-auth";
+import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
@@ -29,6 +43,8 @@ let tryoutNotifier: TryoutNotifier | undefined;
 let supabaseClient: SupabaseClient | undefined;
 let tryoutRepository: TryoutRepository | undefined;
 let tryoutRequestRepository: TryoutRequestRepository | undefined;
+let pickemRepository: PickemRepository | undefined;
+let aiPredictor: AiPredictor | undefined;
 
 function resolveTryoutNotifier(): TryoutNotifier {
   if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
@@ -65,6 +81,34 @@ function resolveTryoutRequestRepository(): TryoutRequestRepository {
   return tryoutRequestRepository;
 }
 
+function resolvePickemRepository(): PickemRepository {
+  pickemRepository ??= createSupabasePickemRepository(resolveSupabaseClient());
+  return pickemRepository;
+}
+
+/** Null sin ANTHROPIC_API_KEY: el panel avisa en lugar de fallar. */
+function resolveAiPredictor(): AiPredictor | null {
+  if (!ANTHROPIC_API_KEY) return null;
+  aiPredictor ??= createClaudeAiPredictor({ apiKey: ANTHROPIC_API_KEY });
+  return aiPredictor;
+}
+
+/**
+ * La sesión del jugador del Pick'em en esta petición. Null sin SUPABASE_ANON_KEY: las páginas
+ * siguen funcionando, solo sin poder entrar con Discord.
+ */
+function createPlayerContext(request: Request, cookies: AstroCookies): PlayerContext | null {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
+  const { auth, client } = createSupabasePlayerSession({
+    url: SUPABASE_URL,
+    anonKey: SUPABASE_ANON_KEY,
+    request,
+    cookies,
+    secure: !import.meta.env.DEV,
+  });
+  return { auth, repositoryFor: (userId) => createSupabasePlayerRepository(client, userId) };
+}
+
 function createAdminAuth(request: Request, cookies: AstroCookies): AdminAuth {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not configured");
@@ -88,6 +132,19 @@ export const container = {
   },
   get tryoutRequestRepository(): TryoutRequestRepository {
     return resolveTryoutRequestRepository();
+  },
+  get pickemRepository(): PickemRepository {
+    return resolvePickemRepository();
+  },
+  get leaderboardReader(): LeaderboardReader {
+    return createSupabaseLeaderboardReader(resolveSupabaseClient());
+  },
+  get accountRemover(): PlayerAccountRemover {
+    return createSupabaseAccountRemover(resolveSupabaseClient());
+  },
+  createPlayerContext,
+  get aiPredictor(): AiPredictor | null {
+    return resolveAiPredictor();
   },
   adminAllowedEmails: parseAllowedEmails(ADMIN_EMAILS),
   keystaticConfigured: Boolean(

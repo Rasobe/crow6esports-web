@@ -1,11 +1,18 @@
 ---
+import { ROUTES } from "@config/routes";
 import { siteConfig } from "@config/site";
-import { createTranslator } from "@/ui/i18n";
+import { createTranslator, localizePath } from "@/ui/i18n";
 
-const t = createTranslator(Astro.locals.locale, "footer");
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "footer");
 const year = new Date().getFullYear();
 ---
 
 <div class="footer__bottom">
-  © {year} {siteConfig.name}. {t("rights")}
+  <span>
+    © {year} {siteConfig.name}. {t("rights")}
+  </span>
+  <a class="footer__legal" href={localizePath(locale, ROUTES.privacy)}>
+    {t("privacy")}
+  </a>
 </div>

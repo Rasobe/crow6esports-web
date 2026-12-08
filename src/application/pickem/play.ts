@@ -1,0 +1,146 @@
+import type { PickemTeam } from "@/domain/pickem/pickem-event";
+import type { PickemSeries } from "@/domain/pickem/pickem-series";
+import type { PickemRepository } from "@/domain/pickem/pickem.repository";
+import {
+  rankLeaderboard,
+  validatePrediction,
+  type PlayerIdentity,
+  type PlayerPick,
+  type PlayerProfile,
+  type PredictionError,
+  type RankedEntry,
+} from "@/domain/pickem/player";
+import type {
+  LeaderboardReader,
+  PlayerAccountRemover,
+  PlayerRepository,
+} from "@/domain/pickem/player.repository";
+import type { SeriesPick } from "@/domain/pickem/scoring";
+import { pickFeaturedEvent } from "./live-bracket";
+
+export type PlayerState =
+  | { kind: "guest" }
+  | { kind: "needs_terms"; player: PlayerIdentity }
+  | { kind: "ready"; profile: PlayerProfile };
+
+export type PlayTeam = Pick<PickemTeam, "id" | "name" | "region" | "seed" | "players">;
+
+export type PlaySeries = Pick<
+  PickemSeries,
+  "id" | "side" | "round" | "bestOf" | "startsAt" | "status" | "scoreA" | "scoreB" | "winnerId"
+> & { teamAId: string; teamBId: string };
+
+export interface PlayView {
+  event: { id: string; slug: string; name: string; status: string };
+  teams: Record<string, PlayTeam>;
+  /** Solo las series con los dos equipos ya decididos: las únicas que se pueden predecir. */
+  series: PlaySeries[];
+  picks: PlayerPick[];
+  leaderboard: RankedEntry[];
+}
+
+/** Quién está mirando: sin sesión, con sesión pero sin aceptar las bases, o listo para jugar. */
+export async function getPlayerState(
+  player: PlayerIdentity | null,
+  repository: PlayerRepository | null,
+): Promise<PlayerState> {
+  if (!player || !repository) return { kind: "guest" };
+  const profile = await repository.getProfile();
+  return profile ? { kind: "ready", profile } : { kind: "needs_terms", player };
+}
+
+export async function getPlayView(
+  pickem: PickemRepository,
+  leaderboard: LeaderboardReader,
+  player: PlayerRepository | null,
+): Promise<PlayView | null> {
+  const event = pickFeaturedEvent(await pickem.listEvents());
+  if (!event) return null;
+
+  const [teams, series, entries, picks] = await Promise.all([
+    pickem.listTeams(event.id),
+    pickem.listSeries(event.id),
+    leaderboard.leaderboard(event.id),
+    player ? player.listPicks(event.id) : Promise.resolve([]),
+  ]);
+
+  const playable = series.filter(
+    (item): item is PickemSeries & { teamAId: string; teamBId: string } =>
+      item.teamAId !== null && item.teamBId !== null,
+  );
+  return {
+    event: { id: event.id, slug: event.slug, name: event.name, status: event.status },
+    teams: Object.fromEntries(
+      teams.map(({ id, name, region, seed, players }) => [id, { id, name, region, seed, players }]),
+    ),
+    series: playable.map(
+      ({
+        id,
+        side,
+        round,
+        bestOf,
+        startsAt,
+        status,
+        scoreA,
+        scoreB,
+        winnerId,
+        teamAId,
+        teamBId,
+      }) => ({
+        id,
+        side,
+        round,
+        bestOf,
+        startsAt,
+        status,
+        scoreA,
+        scoreB,
+        winnerId,
+        teamAId,
+        teamBId,
+      }),
+    ),
+    picks,
+    leaderboard: rankLeaderboard(entries),
+  };
+}
+
+export async function acceptPickemTerms(
+  repository: PlayerRepository,
+  player: PlayerIdentity,
+  consent: { terms: boolean; age: boolean },
+): Promise<{ ok: true } | { ok: false; error: "consent_required" }> {
+  if (!consent.terms || !consent.age) return { ok: false, error: "consent_required" };
+  await repository.acceptTerms(player);
+  return { ok: true };
+}
+
+export type PredictionResult =
+  { ok: true } | { ok: false; error: PredictionError | "not_found" | "no_profile" };
+
+/**
+ * Guarda la predicción de una serie. Se valida aquí para dar un error claro, y la base de datos
+ * vuelve a comprobarlo con RLS: el navegador nunca tiene la última palabra.
+ */
+export async function submitPrediction(
+  pickem: PickemRepository,
+  player: PlayerRepository,
+  pick: SeriesPick,
+  now: Date,
+): Promise<PredictionResult> {
+  const [series, profile] = await Promise.all([
+    pickem.getSeries(pick.seriesId),
+    player.getProfile(),
+  ]);
+  if (!series) return { ok: false, error: "not_found" };
+  if (!profile) return { ok: false, error: "no_profile" };
+
+  const error = validatePrediction(series, pick, now);
+  if (error) return { ok: false, error };
+
+  const saved = await player.savePick(pick);
+  return saved === "saved" ? { ok: true } : { ok: false, error: "locked" };
+}
+
+export const deletePlayerAccount = (remover: PlayerAccountRemover, userId: string) =>
+  remover.deleteAccount(userId);

@@ -1,0 +1,40 @@
+---
+import type { FreeModeField } from "@/application/pickem/free-mode";
+import type { FreeBracket as FreeBracketData } from "@/domain/pickem/free-bracket";
+import { createTranslator, getMessages } from "@/ui/i18n";
+import { FreeBracket } from "./free-bracket";
+import PickemShell from "./PickemShell.astro";
+
+interface Props {
+  field: FreeModeField | null;
+  /** Cuadro de un enlace compartido, ya validado contra los equipos del evento. */
+  shared: FreeBracketData | null;
+}
+
+const { field, shared } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem");
+---
+
+<PickemShell
+  active="free"
+  event={field ? { name: field.event.name } : null}
+  lead={field ? t("free.intro", { event: field.event.name }) : undefined}
+>
+  {field ? (
+    <FreeBracket
+      client:load
+      eventSlug={field.event.slug}
+      eventName={field.event.name}
+      teams={field.teams}
+      initial={shared}
+      locale={locale}
+      messages={getMessages(locale, "pickem")}
+    />
+  ) : (
+    <div class="pickem-empty">
+      <h2 class="pickem-empty__title">{t("empty.title")}</h2>
+      <p class="pickem-empty__text">{t("empty.text")}</p>
+    </div>
+  )}
+</PickemShell>

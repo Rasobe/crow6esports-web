@@ -422,4 +422,17 @@
       }
     }
   }
+
+  .tryouts-form__privacy {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--text-muted);
+
+    a {
+      color: var(--brand);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
 }

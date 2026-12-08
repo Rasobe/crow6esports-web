@@ -1,7 +1,8 @@
 import "./tryouts-form.scss";
 import { useEffect, useRef } from "react";
 import { FormProvider } from "react-hook-form";
-import { createMessageTranslator, type Locale, type Messages } from "@/ui/i18n";
+import { ROUTES } from "@config/routes";
+import { createMessageTranslator, localizePath, type Locale, type Messages } from "@/ui/i18n";
 import { HONEYPOT_FIELD } from "@/ui/features/tryouts/api/submit-tryout-application";
 import { FormButton } from "@/ui/shared/components/button/FormButton";
 import { classNames } from "@/ui/shared/lib/class-names";
@@ -111,6 +112,16 @@ export function TryoutsForm({ messages, locale }: TryoutsFormProps) {
           {status === "error" && (
             <p className="tryouts-form__error" role="alert">
               {tForm(`error.${failure}`)}
+            </p>
+          )}
+
+          {isLastStep && (
+            <p className="tryouts-form__privacy">
+              {tForm("privacy_before")}{" "}
+              <a href={localizePath(locale, ROUTES.privacy)} target="_blank" rel="noopener">
+                {tForm("privacy_link")}
+              </a>
+              .
             </p>
           )}
 

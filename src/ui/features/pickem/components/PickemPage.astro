@@ -1,0 +1,30 @@
+---
+import type { LiveBracket as LiveBracketData } from "@/application/pickem/live-bracket";
+import { createTranslator, getMessages } from "@/ui/i18n";
+import { LiveBracket } from "./live-bracket";
+import PickemShell from "./PickemShell.astro";
+
+interface Props {
+  bracket: LiveBracketData | null;
+}
+
+const { bracket } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem");
+---
+
+<PickemShell active="live" event={bracket?.event}>
+  {bracket ? (
+    <LiveBracket
+      client:load
+      initial={bracket}
+      locale={locale}
+      messages={getMessages(locale, "pickem")}
+    />
+  ) : (
+    <div class="pickem-empty">
+      <h2 class="pickem-empty__title">{t("empty.title")}</h2>
+      <p class="pickem-empty__text">{t("empty.text")}</p>
+    </div>
+  )}
+</PickemShell>

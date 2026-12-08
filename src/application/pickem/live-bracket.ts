@@ -1,0 +1,183 @@
+import type { AiPrediction } from "@/domain/pickem/ai-prediction";
+import { projectBracket, type ProjectedSlots } from "@/domain/pickem/bracket-projection";
+import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
+import { BRACKET_SIDES, type BracketSide, type PickemSeries } from "@/domain/pickem/pickem-series";
+import type { PickemRepository } from "@/domain/pickem/pickem.repository";
+import { tallyHits } from "@/domain/pickem/scoring";
+
+export type LiveTeam = Omit<PickemTeam, "eventId">;
+
+export interface LiveSeries extends Pick<
+  PickemSeries,
+  "id" | "side" | "round" | "bestOf" | "startsAt" | "status" | "scoreA" | "scoreB" | "winnerId"
+> {
+  slots: ProjectedSlots;
+  ai: Omit<AiPrediction, "seriesId"> | null;
+  /** Si la IA acertó el ganador; null mientras no se ha jugado o sin predicción. */
+  aiHit: boolean | null;
+}
+
+export interface LiveRound {
+  round: number;
+  /** Última ronda de su lado: "final del upper", "final del lower" o la gran final. */
+  isLast: boolean;
+  series: LiveSeries[];
+}
+
+export interface LiveSide {
+  side: BracketSide;
+  rounds: LiveRound[];
+}
+
+export interface AiScore {
+  hits: number;
+  decided: number;
+  /** Marcadores exactos entre los aciertos. */
+  exact: number;
+  /** Series con predicción, jugadas o no. */
+  predicted: number;
+}
+
+export interface LiveBracket {
+  event: Pick<PickemEvent, "slug" | "name" | "status" | "startsOn" | "endsOn" | "format">;
+  teams: Record<string, LiveTeam>;
+  sides: LiveSide[];
+  ai: AiScore | null;
+}
+
+const STATUS_PRIORITY: Record<PickemEvent["status"], number> = {
+  live: 0,
+  open: 1,
+  finished: 2,
+  draft: 3,
+};
+
+/** El evento que enseña la página: el que está en juego, si no el abierto, si no el último. */
+export function pickFeaturedEvent(events: readonly PickemEvent[]): PickemEvent | null {
+  const visible = events.filter((event) => event.status !== "draft");
+  return (
+    [...visible].sort(
+      (a, b) =>
+        STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status] ||
+        b.startsOn.localeCompare(a.startsOn),
+    )[0] ?? null
+  );
+}
+
+function aiScore(series: readonly PickemSeries[], picks: readonly AiPrediction[]): AiScore | null {
+  if (picks.length === 0) return null;
+  const byId = new Map(series.map((item) => [item.id, item]));
+  const exact = picks.filter((pick) => {
+    const played = byId.get(pick.seriesId);
+    return (
+      played?.status === "finished" &&
+      played.winnerId === pick.winnerId &&
+      played.scoreA === pick.scoreA &&
+      played.scoreB === pick.scoreB
+    );
+  }).length;
+  return { ...tallyHits(picks, series), exact, predicted: picks.length };
+}
+
+function toLiveSeries(
+  item: PickemSeries,
+  slots: ProjectedSlots,
+  pick: AiPrediction | undefined,
+): LiveSeries {
+  const ai = pick
+    ? {
+        winnerId: pick.winnerId,
+        scoreA: pick.scoreA,
+        scoreB: pick.scoreB,
+        confidence: pick.confidence,
+        reason: pick.reason,
+      }
+    : null;
+  return {
+    id: item.id,
+    side: item.side,
+    round: item.round,
+    bestOf: item.bestOf,
+    startsAt: item.startsAt,
+    status: item.status,
+    scoreA: item.scoreA,
+    scoreB: item.scoreB,
+    winnerId: item.winnerId,
+    slots,
+    ai,
+    aiHit: ai && item.status === "finished" ? ai.winnerId === item.winnerId : null,
+  };
+}
+
+export function buildLiveBracket(
+  event: PickemEvent,
+  teams: readonly PickemTeam[],
+  series: readonly PickemSeries[],
+  picks: readonly AiPrediction[],
+): LiveBracket {
+  const projected = projectBracket(series, picks);
+  const pickBySeries = new Map(picks.map((pick) => [pick.seriesId, pick]));
+
+  const sides = BRACKET_SIDES.map((side) => {
+    const ofSide = series.filter((item) => item.side === side);
+    const rounds = [...new Set(ofSide.map((item) => item.round))].sort((a, b) => a - b);
+    return {
+      side,
+      rounds: rounds.map((round) => ({
+        round,
+        isLast: round === rounds.at(-1),
+        series: ofSide
+          .filter((item) => item.round === round)
+          .sort((a, b) => a.position - b.position)
+          .map((item) => toLiveSeries(item, projected.get(item.id)!, pickBySeries.get(item.id))),
+      })),
+    };
+  }).filter((side) => side.rounds.length > 0);
+
+  return {
+    event: {
+      slug: event.slug,
+      name: event.name,
+      status: event.status,
+      startsOn: event.startsOn,
+      endsOn: event.endsOn,
+      format: event.format,
+    },
+    teams: Object.fromEntries(
+      teams.map((team) => [
+        team.id,
+        {
+          id: team.id,
+          name: team.name,
+          logoUrl: team.logoUrl,
+          region: team.region,
+          seed: team.seed,
+          players: team.players,
+        },
+      ]),
+    ),
+    sides,
+    ai: aiScore(series, picks),
+  };
+}
+
+/**
+ * El cuadro público de un evento (o del destacado si no se indica ninguno). Los eventos en
+ * borrador no existen para el público.
+ */
+export async function getLiveBracket(
+  repository: PickemRepository,
+  slug?: string,
+): Promise<LiveBracket | null> {
+  const event = slug
+    ? await repository.getEventBySlug(slug)
+    : pickFeaturedEvent(await repository.listEvents());
+  if (!event || event.status === "draft") return null;
+
+  const [teams, series, picks] = await Promise.all([
+    repository.listTeams(event.id),
+    repository.listSeries(event.id),
+    repository.listAiPredictions(event.id),
+  ]);
+  return buildLiveBracket(event, teams, series, picks);
+}
