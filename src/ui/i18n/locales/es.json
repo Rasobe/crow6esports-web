@@ -538,7 +538,9 @@
             "sun": "Domingo"
           }
         },
-        "saving": "Guardando tu solicitud. No cierres esta página."
+        "saving": "Guardando tu solicitud. No cierres esta página.",
+        "privacy_before": "Al enviar la solicitud aceptas que tratemos tus datos para valorarla, como explicamos en la",
+        "privacy_link": "política de privacidad"
       },
       "success": {
         "title": "SOLICITUD ENVIADA",
@@ -907,7 +909,8 @@
     "brand_description": "Crow 6 eSports: organización competitiva de Rocket League en Huesca.",
     "rights": "Todos los derechos reservados",
     "founded": "Fundado en {year}",
-    "social_aria": "Crow 6 en {network}"
+    "social_aria": "Crow 6 en {network}",
+    "privacy": "Política de privacidad"
   },
   "notFound": {
     "eyebrow": "Página no encontrada",
@@ -1246,6 +1249,63 @@
             "body": "Si cambiamos estas bases, actualizaremos la fecha de arriba. Seguir jugando después supone aceptar la nueva versión."
           }
         }
+      }
+    }
+  },
+  "privacy": {
+    "seo": {
+      "title": "Política de privacidad: tus datos en la web",
+      "description": "Qué datos personales trata Crow 6 eSports en su web (tryouts, Pick'em, contacto y analítica), para qué, cuánto tiempo y cómo ejercer tus derechos."
+    },
+    "eyebrow": "Legal",
+    "title": "Política de privacidad",
+    "description": "Qué datos tratamos, para qué y cómo puedes controlarlos. Sin letra pequeña.",
+    "updated": "Última actualización: {date}",
+    "aepd": "Agencia Española de Protección de Datos",
+    "sections": {
+      "controller": {
+        "title": "Quién es el responsable",
+        "body": "El responsable de los datos que se recogen en esta web es Crow 6 eSports, club de Rocket League con sede en Huesca (España). Para cualquier cuestión sobre tus datos, escríbenos a {email}."
+      },
+      "tryouts": {
+        "title": "Tryouts",
+        "body": "Cuando te presentas a las pruebas guardamos lo que rellenas en el formulario: tu usuario de Discord, fecha de nacimiento, país y zona horaria, disponibilidad, perfil de RL Tracker, rango, horas de juego, estilo, experiencia competitiva y tus respuestas sobre cómo juegas. También guardamos desde qué página enviaste la solicitud y, si llegaste por un enlace, su origen, para saber cómo nos conoces.\n\nLos usamos solo para valorar tu solicitud y contactarte por Discord. La base legal es tu consentimiento al enviar el formulario. Los conservamos hasta 12 meses después de cerrar el proceso de pruebas, por si encajas en una convocatoria posterior, y después los borramos.\n\nPara presentarte tienes que tener 14 años o más."
+      },
+      "pickem": {
+        "title": "Pick'em RLCS",
+        "body": "Si juegas al Pick'em entras con Discord, que nos envía tu identificador, tu nombre, tu avatar y tu email. Guardamos además tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de Discord con tus puntos; el email solo identifica tu cuenta y no lo publicamos ni lo usamos para escribirte.\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta y puedes borrarlos tú mismo con el botón «Borrar mis datos» del Pick'em. Para jugar tienes que tener 14 años o más."
+      },
+      "contact": {
+        "title": "Contacto",
+        "body": "Si nos escribes por email o Discord, usamos lo que nos cuentes solo para responderte, porque tenemos un interés legítimo en atender tu mensaje. Lo conservamos mientras dure la conversación y el tiempo razonable para hacerle seguimiento."
+      },
+      "analytics": {
+        "title": "Analítica",
+        "body": "Para saber qué páginas se visitan usamos Vercel Web Analytics y Ahrefs Web Analytics. Ninguna de las dos usa cookies ni identifica a personas: solo recogen datos agregados como la página vista, el país, el tipo de dispositivo y desde dónde llegaste. La base legal es nuestro interés legítimo en mejorar la web."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "Solo usamos cookies técnicas, necesarias para que funcionen partes concretas de la web: la sesión del Pick'em cuando entras con Discord y la del panel interno del club. No usamos cookies publicitarias ni de seguimiento, por eso no te pedimos consentimiento con un aviso de cookies.\n\nEl vídeo de la portada no se carga hasta que pulsas en él. Al reproducirlo, YouTube lo sirve en su modo de privacidad mejorada y puede usar sus propias cookies según su política."
+      },
+      "processors": {
+        "title": "Con quién compartimos tus datos",
+        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts) y Discord (inicio de sesión del Pick'em).\n\nVercel y Resend son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
+      },
+      "rights": {
+        "title": "Tus derechos",
+        "body": "Puedes pedirnos acceder a tus datos, corregirlos, borrarlos, limitar su uso, oponerte a él o llevártelos a otro sitio, y retirar tu consentimiento cuando quieras, escribiendo a {email}. Te responderemos en un mes como máximo.\n\nSi crees que no tratamos bien tus datos, puedes reclamar ante la {aepd} (aepd.es)."
+      },
+      "minors": {
+        "title": "Menores",
+        "body": "Los tryouts y el Pick'em son para personas de 14 años o más. Si descubrimos que alguien menor de esa edad nos ha enviado datos, los borramos."
+      },
+      "security": {
+        "title": "Seguridad",
+        "body": "La web funciona siempre con conexión cifrada (HTTPS), el acceso a los datos está limitado a quien lo necesita en el club y la base de datos aplica reglas que impiden que nadie vea o cambie datos que no le corresponden."
+      },
+      "changes": {
+        "title": "Cambios",
+        "body": "Si cambiamos esta política, actualizaremos la fecha de arriba. Si el cambio es importante, lo avisaremos en la web."
       }
     }
   }

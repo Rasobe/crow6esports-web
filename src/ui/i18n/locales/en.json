@@ -538,7 +538,9 @@
             "sun": "Sunday"
           }
         },
-        "saving": "Saving your application. Please do not close this page."
+        "saving": "Saving your application. Please do not close this page.",
+        "privacy_before": "By sending your application you agree that we handle your data to assess it, as explained in the",
+        "privacy_link": "privacy policy"
       },
       "success": {
         "title": "APPLICATION SENT",
@@ -907,7 +909,8 @@
     "brand_description": "Crow 6 eSports: competitive Rocket League organization from Huesca, Spain.",
     "rights": "All rights reserved",
     "founded": "Founded in {year}",
-    "social_aria": "Crow 6 on {network}"
+    "social_aria": "Crow 6 on {network}",
+    "privacy": "Privacy policy"
   },
   "notFound": {
     "eyebrow": "Page not found",
@@ -1246,6 +1249,63 @@
             "body": "If we change these rules, we will update the date above. Playing afterwards means accepting the new version."
           }
         }
+      }
+    }
+  },
+  "privacy": {
+    "seo": {
+      "title": "Privacy policy: how we handle your data",
+      "description": "Which personal data Crow 6 eSports handles on its website (tryouts, Pick'em, contact and analytics), why, for how long and how to use your rights."
+    },
+    "eyebrow": "Legal",
+    "title": "Privacy policy",
+    "description": "Which data we handle, why, and how you stay in control. No small print.",
+    "updated": "Last updated: {date}",
+    "aepd": "Spanish Data Protection Agency (AEPD)",
+    "sections": {
+      "controller": {
+        "title": "Who is responsible",
+        "body": "The data collected on this website is handled by Crow 6 eSports, a Rocket League club based in Huesca (Spain). For any question about your data, write to {email}."
+      },
+      "tryouts": {
+        "title": "Tryouts",
+        "body": "When you apply to the tryouts we store what you fill in on the form: your Discord username, date of birth, country and time zone, availability, RL Tracker profile, rank, hours played, playstyle, competitive experience and your answers about how you play. We also store the page you applied from and, if you came through a link, where it came from, to know how you found us.\n\nWe use them only to assess your application and contact you on Discord. The legal basis is the consent you give when you send the form. We keep them for up to 12 months after the tryouts close, in case you fit a later intake, and then delete them.\n\nYou must be 14 or older to apply."
+      },
+      "pickem": {
+        "title": "RLCS Pick'em",
+        "body": "If you play the Pick'em you sign in with Discord, which sends us your id, name, avatar and email. We also store your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your Discord name and points; the email only identifies your account and we never publish it or use it to contact you.\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account, and you can delete them yourself with the «Delete my data» button in the Pick'em. You must be 14 or older to play."
+      },
+      "contact": {
+        "title": "Contact",
+        "body": "If you write to us by email or Discord, we use what you tell us only to reply, as we have a legitimate interest in answering your message. We keep it while the conversation lasts and for a reasonable time to follow it up."
+      },
+      "analytics": {
+        "title": "Analytics",
+        "body": "To know which pages people visit we use Vercel Web Analytics and Ahrefs Web Analytics. Neither uses cookies or identifies people: they only collect aggregated data such as the page viewed, country, device type and where you came from. The legal basis is our legitimate interest in improving the website."
+      },
+      "cookies": {
+        "title": "Cookies",
+        "body": "We only use technical cookies, needed for specific parts of the website to work: the Pick'em session when you sign in with Discord and the session of the club's internal panel. We use no advertising or tracking cookies, which is why we do not ask for consent with a cookie banner.\n\nThe video on the home page does not load until you click it. When you play it, YouTube serves it in its privacy-enhanced mode and may use its own cookies under its policy."
+      },
+      "processors": {
+        "title": "Who we share your data with",
+        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database, with servers in the European Union), Resend (sending the club a notice of each tryout application) and Discord (Pick'em sign in).\n\nVercel and Resend are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
+      },
+      "rights": {
+        "title": "Your rights",
+        "body": "You can ask us to access, correct, delete, restrict or port your data, object to its use, and withdraw your consent at any time by writing to {email}. We will reply within one month.\n\nIf you think we handle your data badly, you can complain to the {aepd} (aepd.es)."
+      },
+      "minors": {
+        "title": "Minors",
+        "body": "The tryouts and the Pick'em are for people aged 14 or older. If we find out that someone younger has sent us data, we delete it."
+      },
+      "security": {
+        "title": "Security",
+        "body": "The website always runs over an encrypted connection (HTTPS), access to the data is limited to whoever needs it in the club, and the database enforces rules that stop anyone from seeing or changing data that is not theirs."
+      },
+      "changes": {
+        "title": "Changes",
+        "body": "If we change this policy, we will update the date above. If the change is significant, we will announce it on the website."
       }
     }
   }

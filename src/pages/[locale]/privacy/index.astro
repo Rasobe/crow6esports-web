@@ -1,0 +1,12 @@
+---
+import { ROUTES } from "@config/routes";
+import { PrivacyPage } from "@/ui/features/legal/components";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+
+const t = createTranslator(Astro.locals.locale, "privacy.seo");
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path={ROUTES.privacy}>
+  <PrivacyPage />
+</LocaleLayout>
