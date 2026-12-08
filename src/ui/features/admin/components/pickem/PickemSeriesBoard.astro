@@ -12,9 +12,11 @@ interface Props {
   teams: readonly PickemTeam[];
   /** Hora de inicio de cada serie en hora peninsular, lista para el `datetime-local`. */
   localStarts: Readonly<Record<string, string>>;
+  /** Predicción de la IA por serie, ya con nombres y marcador para enseñar. */
+  aiPicks?: Readonly<Record<string, { team: string; score: string; confidence: number }>>;
 }
 
-const { eventSlug, series, teams, localStarts } = Astro.props;
+const { eventSlug, series, teams, localStarts, aiPicks = {} } = Astro.props;
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
 
 const isReady = (item: PickemSeries) =>
@@ -161,6 +163,12 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                     <button type="submit" class="btn btn--ghost btn--sm series-board__save">
                       Guardar
                     </button>
+                    {aiPicks[item.id] && (
+                      <p class="series-board__ai">
+                        IA: {aiPicks[item.id]!.team} {aiPicks[item.id]!.score} ·{" "}
+                        {aiPicks[item.id]!.confidence} %
+                      </p>
+                    )}
                   </form>
                 </li>
               );

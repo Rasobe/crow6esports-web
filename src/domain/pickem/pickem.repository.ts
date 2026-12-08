@@ -43,6 +43,8 @@ export interface PickemRepository {
   listAiPicks(seriesId: string): Promise<StoredPick[]>;
   /** Todas las predicciones de la IA de un evento, para el cuadro en directo. */
   listAiPredictions(eventId: string): Promise<AiPrediction[]>;
+  /** Sustituye todas las predicciones de la IA del evento por las nuevas. */
+  replaceAiPredictions(eventId: string, predictions: readonly AiPrediction[]): Promise<void>;
   saveUserPoints(updates: readonly PointsUpdate[]): Promise<void>;
   saveAiPoints(updates: readonly PointsUpdate[]): Promise<void>;
 }

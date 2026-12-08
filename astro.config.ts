@@ -42,6 +42,8 @@ export default defineConfig({
       // un despliegue de preview promovido a producción también lo recoge
       ANALYTICS_ENABLED: envField.boolean({ context: "server", access: "secret", default: false }),
       RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      // Predicción de la IA del Pick'em: sin ella, el botón del panel avisa de que falta
+      ANTHROPIC_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_SERVICE_ROLE_KEY: envField.string({
         context: "server",

@@ -213,6 +213,16 @@
     font-size: var(--fs-sm);
   }
 
+  .series-board__ai {
+    grid-column: 2 / -1;
+    margin: calc(var(--space-2) * -1) 0 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
   @include below(lg) {
     .series-board__form {
       // El cruce arriba; debajo, la hora a lo ancho y luego formato y guardar

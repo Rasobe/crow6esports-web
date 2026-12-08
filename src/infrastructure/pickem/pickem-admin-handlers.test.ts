@@ -118,6 +118,12 @@ describe("pickem event actions", () => {
     expect(location(response)).toBe("/admin/pickem/kickoff?error=invalid");
   });
 
+  it("asks for the API key before calling the AI", async () => {
+    const { eventAction } = setup();
+    const response = await eventAction(post({ intent: "generate_ai" }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=ai_not_configured");
+  });
+
   it("explains why a bracket cannot be generated", async () => {
     const { eventAction } = setup();
     const response = await eventAction(post({ intent: "generate_bracket" }), "kickoff");

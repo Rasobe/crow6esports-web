@@ -5,6 +5,7 @@ import { createPickemEventActionHandler } from "@/infrastructure/pickem/pickem-a
 const handleAction = createPickemEventActionHandler({
   getRepository: () => container.pickemRepository,
   createId: () => crypto.randomUUID(),
+  getPredictor: () => container.aiPredictor,
 });
 
 export const POST: APIRoute = ({ request, params }) => handleAction(request, params.slug);

@@ -1,5 +1,6 @@
 import {
   ADMIN_EMAILS,
+  ANTHROPIC_API_KEY,
   KEYSTATIC_GITHUB_CLIENT_ID,
   KEYSTATIC_GITHUB_CLIENT_SECRET,
   KEYSTATIC_SECRET,
@@ -13,6 +14,7 @@ import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseAllowedEmails } from "@/domain/admin/admin-access";
 import type { AdminAuth } from "@/domain/admin/admin-auth";
+import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
 import type { TryoutNotifier } from "@/domain/tryouts/tryout-notifier";
@@ -21,6 +23,7 @@ import { createContentArticleRepository } from "./news/article.content-repositor
 import { createJsonProductRepository } from "./store/product.json-repository";
 import { createJsonPlayerRepository } from "./team/player.json-repository";
 import { createSupabaseAdminAuth } from "./admin/supabase-admin-auth";
+import { createClaudeAiPredictor } from "./pickem/claude-ai-predictor";
 import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
@@ -32,6 +35,7 @@ let supabaseClient: SupabaseClient | undefined;
 let tryoutRepository: TryoutRepository | undefined;
 let tryoutRequestRepository: TryoutRequestRepository | undefined;
 let pickemRepository: PickemRepository | undefined;
+let aiPredictor: AiPredictor | undefined;
 
 function resolveTryoutNotifier(): TryoutNotifier {
   if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
@@ -73,6 +77,13 @@ function resolvePickemRepository(): PickemRepository {
   return pickemRepository;
 }
 
+/** Null sin ANTHROPIC_API_KEY: el panel avisa en lugar de fallar. */
+function resolveAiPredictor(): AiPredictor | null {
+  if (!ANTHROPIC_API_KEY) return null;
+  aiPredictor ??= createClaudeAiPredictor({ apiKey: ANTHROPIC_API_KEY });
+  return aiPredictor;
+}
+
 function createAdminAuth(request: Request, cookies: AstroCookies): AdminAuth {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not configured");
@@ -99,6 +110,9 @@ export const container = {
   },
   get pickemRepository(): PickemRepository {
     return resolvePickemRepository();
+  },
+  get aiPredictor(): AiPredictor | null {
+    return resolveAiPredictor();
   },
   adminAllowedEmails: parseAllowedEmails(ADMIN_EMAILS),
   keystaticConfigured: Boolean(

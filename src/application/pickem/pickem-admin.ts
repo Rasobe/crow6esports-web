@@ -1,3 +1,4 @@
+import type { AiPrediction } from "@/domain/pickem/ai-prediction";
 import { buildBracket } from "@/domain/pickem/bracket-builder";
 import { applySeriesResult, type ResultError } from "@/domain/pickem/bracket-advance";
 import {
@@ -20,6 +21,7 @@ export interface PickemEventDetail {
   event: PickemEvent;
   teams: PickemTeam[];
   series: PickemSeries[];
+  aiPredictions: AiPrediction[];
 }
 
 /** Formato por defecto de las series: se puede cambiar una a una desde el panel. */
@@ -36,11 +38,12 @@ export async function getPickemEventDetail(
 ): Promise<PickemEventDetail | null> {
   const event = await repository.getEventBySlug(slug);
   if (!event) return null;
-  const [teams, series] = await Promise.all([
+  const [teams, series, aiPredictions] = await Promise.all([
     repository.listTeams(event.id),
     repository.listSeries(event.id),
+    repository.listAiPredictions(event.id),
   ]);
-  return { event, teams, series };
+  return { event, teams, series, aiPredictions };
 }
 
 export const setPickemEventStatus = (

@@ -328,6 +328,29 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       return (data as unknown as AiPredictionRow[]).map(toAiPrediction);
     },
 
+    async replaceAiPredictions(eventId, predictions) {
+      const { data, error } = await client.from(SERIES).select("id").eq("event_id", eventId);
+      fail("list the series of the event", error);
+      const seriesIds = (data as { id: string }[]).map((row) => row.id);
+      if (seriesIds.length > 0) {
+        const removed = await client.from(AI_PREDICTIONS).delete().in("series_id", seriesIds);
+        fail("clear the AI predictions", removed.error);
+      }
+      if (predictions.length === 0) return;
+      const inserted = await client.from(AI_PREDICTIONS).insert(
+        predictions.map((prediction) => ({
+          series_id: prediction.seriesId,
+          winner_id: prediction.winnerId,
+          score_a: prediction.scoreA,
+          score_b: prediction.scoreB,
+          confidence: prediction.confidence,
+          reason_es: prediction.reason.es,
+          reason_en: prediction.reason.en,
+        })),
+      );
+      fail("save the AI predictions", inserted.error);
+    },
+
     saveUserPoints: (updates) => savePoints(client, PREDICTIONS, updates),
     saveAiPoints: (updates) => savePoints(client, AI_PREDICTIONS, updates),
   };

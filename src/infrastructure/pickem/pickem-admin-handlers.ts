@@ -7,6 +7,8 @@ import {
   schedulePickemSeries,
   setPickemEventStatus,
 } from "@/application/pickem/pickem-admin";
+import { generateAiPredictions } from "@/application/pickem/generate-ai-predictions";
+import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { PickemEvent } from "@/domain/pickem/pickem-event";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import {
@@ -30,6 +32,8 @@ import {
 export interface PickemAdminDeps {
   getRepository: () => PickemRepository;
   createId: () => string;
+  /** Null si falta la clave de la API de Claude. */
+  getPredictor?: () => AiPredictor | null;
 }
 
 export const PICKEM_ADMIN_PAGE = "/admin/pickem";
@@ -73,7 +77,7 @@ async function runEventAction(
   intent: string | undefined,
   fields: Fields,
   event: PickemEvent,
-  { getRepository, createId }: PickemAdminDeps,
+  { getRepository, createId, getPredictor }: PickemAdminDeps,
 ): Promise<Outcome> {
   const repository = getRepository();
   switch (intent) {
@@ -95,6 +99,11 @@ async function runEventAction(
     }
     case "generate_bracket":
       return generatePickemBracket(repository, event, createId);
+    case "generate_ai": {
+      const predictor = getPredictor?.();
+      if (!predictor) return { ok: false, error: "ai_not_configured" };
+      return generateAiPredictions(repository, predictor, event);
+    }
     default:
       return INVALID;
   }

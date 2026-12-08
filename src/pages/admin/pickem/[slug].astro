@@ -1,6 +1,7 @@
 ---
 import "@/ui/shared/components/button/button.scss";
 import { getPickemEventDetail } from "@/application/pickem/pickem-admin";
+import { canGenerateAiPredictions } from "@/domain/pickem/ai-prediction-rules";
 import { EVENT_STATUSES } from "@/domain/pickem/pickem-event";
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
@@ -19,7 +20,20 @@ const detail = slug.success
   : null;
 if (!detail) return Astro.redirect("/admin/pickem");
 
-const { event, teams, series } = detail;
+const { event, teams, series, aiPredictions } = detail;
+const canPredict = canGenerateAiPredictions(event.status, series);
+const hasAi = aiPredictions.length > 0;
+const teamName = new Map(teams.map((team) => [team.id, team.name]));
+const aiPicks = Object.fromEntries(
+  aiPredictions.map((pick) => [
+    pick.seriesId,
+    {
+      team: teamName.get(pick.winnerId) ?? "?",
+      score: `${Math.max(pick.scoreA, pick.scoreB)}-${Math.min(pick.scoreA, pick.scoreB)}`,
+      confidence: pick.confidence,
+    },
+  ]),
+);
 const action = `/api/admin/pickem/events/${event.slug}`;
 const hasBracket = series.length > 0;
 const localStarts = Object.fromEntries(
@@ -70,7 +84,26 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
           </button>
         </form>
       )}
+
+      {canPredict && (
+        <form method="post" action={action} data-busy="Generando: tarda unos minutos…">
+          <input type="hidden" name="intent" value="generate_ai" />
+          <button type="submit" class="btn btn--brand-outline btn--sm">
+            {hasAi ? "Regenerar predicción IA" : "Generar predicción IA"}
+          </button>
+        </form>
+      )}
     </div>
+    {hasBracket && (
+      <p class="pickem-admin__help">
+        {hasAi
+          ? `La IA tiene predichas ${aiPredictions.length} de ${series.length} series.`
+          : "La IA aún no ha predicho el cuadro."}{" "}
+        {canPredict
+          ? "Puedes regenerarla hasta que empiece la primera serie; Claude busca en la web resultados y plantillas recientes y tarda unos minutos."
+          : "Ya hay series en juego: la predicción queda fija."}
+      </p>
+    )}
     <p class="pickem-admin__help">
       En borrador nadie ve el evento. Genera el cuadro cuando estén todos los equipos: los seeds más
       altos reciben bye si no son potencia de 2 (con 24 equipos, del 1 al 8).
@@ -85,6 +118,19 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
       series={series}
       teams={teams}
       localStarts={localStarts}
+      aiPicks={aiPicks}
     />
   )}
 </AdminLayout>
+
+<script>
+  // La predicción tarda minutos: el botón lo dice y no deja enviarla dos veces
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-busy]")) {
+    form.addEventListener("submit", () => {
+      const button = form.querySelector<HTMLButtonElement>("button[type=submit]");
+      if (!button) return;
+      button.disabled = true;
+      button.textContent = form.dataset.busy ?? button.textContent;
+    });
+  }
+</script>
