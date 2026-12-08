@@ -1,13 +1,16 @@
 ---
 import "./coaching-faq.scss";
-import { COACHING } from "@config/coaching";
+import { COACHING, LAUNCH_PRICE_ENDS } from "@config/coaching";
 import { DISCORD_URL } from "@config/site";
+import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
 import { createTranslator } from "@/ui/i18n";
 import { Button } from "@/ui/shared/components";
-import { buildCoachingFaq } from "../lib/coaching-faq";
+import { buildCoachingFaq, faqPricingFor } from "../lib/coaching-faq";
 
-const t = createTranslator(Astro.locals.locale, "coaching.faq");
-const faq = buildCoachingFaq(t, COACHING);
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "coaching.faq");
+const { startingPrice } = getCoachingPricing(COACHING.plans, LAUNCH_PRICE_ENDS);
+const faq = buildCoachingFaq(t, COACHING, faqPricingFor(locale, startingPrice, COACHING.currency));
 ---
 
 <section class="coaching-faq" aria-labelledby="coaching-faq-title">

@@ -598,8 +598,8 @@
   },
   "coaching": {
     "seo": {
-      "title": "Coaching de Rocket League 1a1 y equipos",
-      "description": "Coaching de Rocket League con {years} años de experiencia: sesiones 1a1 y para equipos con el Head Coach de Crow 6. Individual desde {price}/mes."
+      "title": "Coaching de Rocket League en España",
+      "description": "Coaching de Rocket League en España, online por Discord y en español. Sesión gratis de 30 min. Individual desde {price}/mes y equipos desde {teamPrice}/mes."
     },
     "plans": {
       "title": "Packs de coaching",
@@ -689,9 +689,10 @@
       "eyebrow": "Coaching 1 a 1 y para equipos",
       "title_lead": "Coaching de",
       "title_accent": "Rocket League",
-      "description": "Sube de rango con el Head Coach de Crow 6: {years} años formando jugadores y equipos, con revisión de replays, objetivos claros y un plan que encaja con tu horario.",
+      "description": "Entrena online por Discord y en español con el Head Coach de Crow 6: {years} años formando jugadores y equipos de cualquier rango, en PC o consola. Revisión de replays, objetivos claros y un plan que encaja con tu horario.",
       "cta_free": "Empieza con una sesión gratis",
-      "cta_plans": "Ver packs y precios"
+      "cta_plans": "Ver packs y precios",
+      "title_trail": "en España"
     },
     "steps": {
       "eyebrow": "Cómo funciona",
@@ -716,15 +717,25 @@
       "role": "Head Coach",
       "bio": "{name} lleva {years} años entrenando a jugadores y equipos de Rocket League y suma más de {hours} horas de juego. Sus alumnos han llegado a superar los {mmr} MMR.",
       "teams_title": "Equipos con los que ha trabajado",
-      "photo_alt": "{name}, Head Coach de Crow 6 eSports"
+      "photo_alt": "{name}, Head Coach de Crow 6 eSports",
+      "links_label": "Más del club",
+      "links": {
+        "team": "La plantilla que entrena",
+        "news": "Noticias del club",
+        "tryouts": "Tryouts de Crow 6"
+      }
     },
     "faq": {
       "eyebrow": "Preguntas frecuentes",
       "title": "Todo lo que necesitas saber",
       "items": {
+        "price": {
+          "question": "¿Cuánto cuesta el coaching de Rocket League?",
+          "answer": "Los packs individuales empiezan en {individual}/mes, con una sesión a la semana, y los de equipo en {teams}/mes. También hay sesiones sueltas desde {live} y revisiones de replay por {replay}. La primera sesión, de presentación y de 30 minutos, es gratis."
+        },
         "payment": {
           "question": "¿Cómo se paga?",
-          "answer": "Por Bizum o transferencia y por adelantado: el pack, antes de la primera sesión del mes, y las sesiones sueltas, antes de hacerlas. Al pagar te pediremos que confirmes por escrito que quieres empezar ya. Si prefieres otro método de pago, lo hablamos por Discord. La sesión de presentación es gratis."
+          "answer": "Por Bizum o transferencia y por adelantado: el pack, antes de la primera sesión del mes, y las sesiones sueltas, antes de hacerlas. Al pagar te pediremos que confirmes por escrito que quieres empezar ya. Si prefieres otro método de pago, lo hablamos por Discord."
         },
         "commitment": {
           "question": "¿Hay permanencia?",
@@ -739,8 +750,8 @@
           "answer": "Depende del pack. Desde Pro tienes una rutina de entrenamiento personalizada y revisión de replays entre sesiones; en Elite, además, dudas por Discord y un informe mensual de tu progreso."
         },
         "requirements": {
-          "question": "¿Necesito un rango mínimo?",
-          "answer": "No, entrenamos a cualquier nivel. Solo necesitas poder comunicarte con fluidez por Discord, mejor por voz y con micrófono."
+          "question": "¿Para quién es? ¿Necesito un rango mínimo?",
+          "answer": "Para cualquier nivel y rango, sin mínimo. Trabajamos mecánicas, rotaciones, posicionamiento y toma de decisiones, con objetivos y seguimiento semana a semana. Solo necesitas poder comunicarte con fluidez por Discord, mejor por voz y con micrófono."
         },
         "language": {
           "question": "¿En qué idioma son las sesiones?",
@@ -752,7 +763,7 @@
         },
         "schedule": {
           "question": "¿Qué horario tiene el coach?",
-          "answer": "De lunes a sábado, de {from} a {to} ({timezone}). Confirma el hueco por Discord antes de reservar."
+          "answer": "De lunes a sábado, de {from} a {to} (hora peninsular española). Confirma el hueco por Discord antes de reservar."
         },
         "reschedule": {
           "question": "¿Puedo cambiar una sesión de día?",

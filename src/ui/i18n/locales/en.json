@@ -598,8 +598,8 @@
   },
   "coaching": {
     "seo": {
-      "title": "Rocket League Coaching: 1on1 and Teams",
-      "description": "Rocket League coaching with {years} years of experience: 1on1 and team sessions with the Crow 6 Head Coach. Individual from {price}/month."
+      "title": "Online Rocket League Coaching: 1on1 & Teams",
+      "description": "Online Rocket League coaching on Discord with the Crow 6 Head Coach. Free 30 min intro session. Individual from {price}/month, teams from {teamPrice}/month."
     },
     "plans": {
       "title": "Coaching packs",
@@ -689,9 +689,10 @@
       "eyebrow": "1-on-1 and team coaching",
       "title_lead": "Rocket League",
       "title_accent": "coaching",
-      "description": "Rank up with Crow 6's Head Coach: {years} years training players and teams, with replay reviews, clear goals and a plan that fits your schedule.",
+      "description": "Train online on Discord with Crow 6's Head Coach: {years} years training players and teams of any rank, on PC or console. Replay reviews, clear goals and a plan that fits your schedule.",
       "cta_free": "Start with a free session",
-      "cta_plans": "See packs and prices"
+      "cta_plans": "See packs and prices",
+      "title_trail": "online"
     },
     "steps": {
       "eyebrow": "How it works",
@@ -716,15 +717,25 @@
       "role": "Head Coach",
       "bio": "{name} has spent {years} years training Rocket League players and teams, with over {hours} hours of play. Students coached by {name} have gone past {mmr} MMR.",
       "teams_title": "Teams worked with",
-      "photo_alt": "{name}, Head Coach of Crow 6 eSports"
+      "photo_alt": "{name}, Head Coach of Crow 6 eSports",
+      "links_label": "More from the club",
+      "links": {
+        "team": "Meet the roster",
+        "news": "Club news",
+        "tryouts": "Crow 6 tryouts"
+      }
     },
     "faq": {
       "eyebrow": "FAQ",
       "title": "Everything you need to know",
       "items": {
+        "price": {
+          "question": "How much does Rocket League coaching cost?",
+          "answer": "Individual packs start at {individual}/month, with one session a week, and team packs at {teams}/month. There are also single sessions from {live} and replay reviews for {replay}. The first session, a 30 minute intro, is free."
+        },
         "payment": {
           "question": "How do I pay?",
-          "answer": "By Bizum or bank transfer, in advance: the pack before the first session of the month and single sessions before they take place. When you pay, we'll ask you to confirm in writing that you want to start right away. If you prefer another payment method, we can talk it over on Discord. The intro session is free."
+          "answer": "By Bizum or bank transfer, in advance: the pack before the first session of the month and single sessions before they take place. When you pay, we'll ask you to confirm in writing that you want to start right away. If you prefer another payment method, we can talk it over on Discord."
         },
         "commitment": {
           "question": "Is there a minimum commitment?",
@@ -739,8 +750,8 @@
           "answer": "It depends on the pack. From Pro you get a personalised training routine and replay reviews between sessions; Elite adds questions on Discord and a monthly progress report."
         },
         "requirements": {
-          "question": "Do I need a minimum rank?",
-          "answer": "No, we train any level. You just need to communicate fluently on Discord, ideally by voice with a microphone."
+          "question": "Who is it for? Do I need a minimum rank?",
+          "answer": "Any level and rank, no minimum. We work on mechanics, rotations, positioning and decision making, with goals and week by week follow-up. You just need to communicate fluently on Discord, ideally by voice with a microphone."
         },
         "language": {
           "question": "What language are the sessions in?",
@@ -752,7 +763,7 @@
         },
         "schedule": {
           "question": "What are the coach's hours?",
-          "answer": "Monday to Saturday, from {from} to {to} ({timezone}). Confirm the slot on Discord before booking."
+          "answer": "Monday to Saturday, from {from} to {to} (Spanish mainland time). Confirm the slot on Discord before booking."
         },
         "reschedule": {
           "question": "Can I move a session?",
