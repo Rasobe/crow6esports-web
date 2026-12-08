@@ -1,17 +1,21 @@
 ---
 import { ROUTES } from "@config/routes";
+import { getLiveBracket } from "@/application/pickem/live-bracket";
+import { container } from "@/infrastructure/container";
+import { PickemPage } from "@/ui/features/pickem/components";
 import { LocaleLayout } from "@/ui/layouts";
 import { createTranslator } from "@/ui/i18n";
 
-// Esqueleto de la Fase 1: la página sigue en "soon" (config/pages.ts) y el middleware muestra
-// el aviso de "en construcción". El cuadro en directo llega en la Fase 2.
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
+
+// Sin base de datos la página sigue en pie: muestra el aviso de que no hay evento
+const bracket = await getLiveBracket(container.pickemRepository).catch((error: unknown) => {
+  console.error("Live bracket could not be read", error);
+  return null;
+});
 ---
 
 <LocaleLayout title={t("seo.title")} description={t("seo.description")} path={ROUTES.pickem}>
-  <section>
-    <h1>{t("page.title")}</h1>
-    <p>{t("page.lead")}</p>
-  </section>
+  <PickemPage bracket={bracket} />
 </LocaleLayout>

@@ -124,7 +124,7 @@
 
   .series-board__form {
     display: grid;
-    grid-template-columns: 0.5rem minmax(0, 12rem) auto minmax(0, 1fr) 13.5rem 5rem auto;
+    grid-template-columns: 0.5rem minmax(0, 9rem) auto minmax(0, 1fr) 13.5rem 5rem auto;
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);

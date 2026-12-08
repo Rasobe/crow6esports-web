@@ -1015,6 +1015,56 @@
     "page": {
       "title": "RLCS Pick'em",
       "lead": "Predict every series, follow the bracket live and take on the AI."
+    },
+    "hero": {
+      "eyebrow": "RLCS Pick'em",
+      "dates": "{from} to {to}"
+    },
+    "status": {
+      "open": "Open for predictions",
+      "live": "Live",
+      "finished": "Finished"
+    },
+    "tabs": {
+      "label": "Pick'em sections",
+      "live": "Live",
+      "pickem": "Pick'em",
+      "free": "Free mode",
+      "soon": "Soon"
+    },
+    "live": {
+      "sides": {
+        "upper": "Upper bracket",
+        "lower": "Lower bracket",
+        "final": "Grand final"
+      },
+      "round": "Round {n}",
+      "upper_final": "Upper final",
+      "lower_final": "Lower final",
+      "tbd": "To be decided",
+      "series_live": "Live",
+      "series_finished": "Final",
+      "series_pending": "Upcoming",
+      "ghost": "AI prediction",
+      "ai_tag": "AI",
+      "ai_pick": "The AI backs {team} ({score})",
+      "ai_confidence": "{n}% confidence",
+      "ai_hit": "AI got it right",
+      "ai_miss": "AI got it wrong",
+      "ai_counter": "AI: {hits}/{decided} right",
+      "ai_waiting": "AI: no series played yet",
+      "ai_summary": "The AI called {hits} of {decided} series ({percent}) and nailed {exact} exact scores.",
+      "legend": "In italics with the AI tag: the team the AI predicts will go through.",
+      "updates": "Updates on its own every 30 seconds.",
+      "scroll": "{side} bracket. Swipe to see every round."
+    },
+    "empty": {
+      "title": "No event right now",
+      "text": "When the next RLCS event starts, you will be able to follow the bracket live here and see what the AI predicts."
+    },
+    "soon": {
+      "pickem": "Soon you will be able to predict every series, sign in with Discord and climb the leaderboard against the AI.",
+      "free": "Soon you will be able to build your own bracket, decide every matchup and share it."
     }
   }
 }

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AiPrediction } from "@/domain/pickem/ai-prediction";
 import type {
   EventFormat,
   EventStatus,
@@ -137,6 +138,24 @@ export const toSeriesRow = (series: PickemSeries): SeriesRow => ({
   next_winner_slot: series.winnerTo?.slot ?? null,
   next_loser_series_id: series.loserTo?.seriesId ?? null,
   next_loser_slot: series.loserTo?.slot ?? null,
+});
+
+interface AiPredictionRow extends Omit<PickRow, "id"> {
+  confidence: number;
+  reason_es: string;
+  reason_en: string;
+}
+
+const AI_PREDICTION_COLUMNS =
+  "series_id, winner_id, score_a, score_b, confidence, reason_es, reason_en, pickem_series!inner(event_id)";
+
+export const toAiPrediction = (row: AiPredictionRow): AiPrediction => ({
+  seriesId: row.series_id,
+  winnerId: row.winner_id,
+  scoreA: row.score_a,
+  scoreB: row.score_b,
+  confidence: row.confidence,
+  reason: { es: row.reason_es, en: row.reason_en },
 });
 
 const toPick = (row: PickRow): StoredPick => ({
@@ -298,6 +317,15 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
         .eq("series_id", seriesId);
       fail("list the AI predictions", error);
       return (data as PickRow[]).map(toPick);
+    },
+
+    async listAiPredictions(eventId) {
+      const { data, error } = await client
+        .from(AI_PREDICTIONS)
+        .select(AI_PREDICTION_COLUMNS)
+        .eq("pickem_series.event_id", eventId);
+      fail("list the AI predictions of the event", error);
+      return (data as unknown as AiPredictionRow[]).map(toAiPrediction);
     },
 
     saveUserPoints: (updates) => savePoints(client, PREDICTIONS, updates),

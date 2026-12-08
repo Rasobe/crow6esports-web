@@ -1,0 +1,135 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .pickem-hero {
+    padding: var(--space-16) 0 0;
+    background:
+      radial-gradient(ellipse 50% 70% at 85% 20%, rgb(var(--brand-rgb) / 0.12), transparent 70%),
+      linear-gradient(var(--border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
+      var(--bg-base);
+    border-bottom: var(--line-subtle);
+  }
+
+  .pickem-hero__inner {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+
+  .pickem-hero__title {
+    font-size: var(--fs-h1);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
+  .pickem-hero__lead {
+    max-width: 52ch;
+    margin: 0;
+    font-size: var(--fs-lg);
+    color: var(--text-secondary);
+  }
+
+  .pickem-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .pickem-hero__status {
+    padding: var(--space-1) var(--space-2-5);
+    font-weight: 700;
+    color: var(--text-primary);
+    border: var(--line);
+  }
+
+  .pickem-hero__status--live {
+    color: var(--brand-fg);
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+
+  .pickem-tabs {
+    width: 100%;
+    margin-top: var(--space-6);
+  }
+
+  .pickem-tabs__list {
+    display: flex;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+  }
+
+  .pickem-tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+  }
+
+  .pickem-tabs__tab--active {
+    color: var(--text-primary);
+    border-bottom-color: var(--brand);
+  }
+
+  .pickem-tabs__tab--soon {
+    color: var(--text-muted);
+  }
+
+  .pickem-tabs__soon {
+    padding: 0 var(--space-1-5);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    border: var(--line-subtle);
+  }
+
+  .pickem-body {
+    padding: var(--space-10) 0 var(--section-py);
+  }
+
+  .pickem-body__inner {
+    @include container;
+  }
+
+  .pickem-empty {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 52ch;
+    padding: var(--space-8);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--brand);
+  }
+
+  .pickem-empty__title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    text-transform: uppercase;
+  }
+
+  .pickem-empty__text {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+}

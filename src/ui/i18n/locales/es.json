@@ -1015,6 +1015,56 @@
     "page": {
       "title": "Pick'em RLCS",
       "lead": "Predice cada serie, sigue el cuadro en directo y compite contra la IA."
+    },
+    "hero": {
+      "eyebrow": "Pick'em RLCS",
+      "dates": "Del {from} al {to}"
+    },
+    "status": {
+      "open": "Abierto a predicciones",
+      "live": "En directo",
+      "finished": "Terminado"
+    },
+    "tabs": {
+      "label": "Secciones del Pick'em",
+      "live": "En directo",
+      "pickem": "Pick'em",
+      "free": "Modo libre",
+      "soon": "Pronto"
+    },
+    "live": {
+      "sides": {
+        "upper": "Upper bracket",
+        "lower": "Lower bracket",
+        "final": "Gran final"
+      },
+      "round": "Ronda {n}",
+      "upper_final": "Final del upper",
+      "lower_final": "Final del lower",
+      "tbd": "Por decidir",
+      "series_live": "En directo",
+      "series_finished": "Final",
+      "series_pending": "Por jugar",
+      "ghost": "Predicción de la IA",
+      "ai_tag": "IA",
+      "ai_pick": "La IA va con {team} ({score})",
+      "ai_confidence": "{n} % de confianza",
+      "ai_hit": "Acierto de la IA",
+      "ai_miss": "Fallo de la IA",
+      "ai_counter": "IA: {hits}/{decided} aciertos",
+      "ai_waiting": "IA: aún no se ha jugado ninguna serie",
+      "ai_summary": "La IA acertó {hits} de {decided} series ({percent}) y clavó {exact} marcadores exactos.",
+      "legend": "En cursiva y con la etiqueta IA, el equipo que la IA predice que pasa.",
+      "updates": "Se actualiza solo cada 30 segundos.",
+      "scroll": "Cuadro de {side}. Desliza para ver todas las rondas."
+    },
+    "empty": {
+      "title": "No hay ningún evento ahora mismo",
+      "text": "Cuando empiece el próximo evento de la RLCS, aquí podrás seguir el cuadro en directo y ver qué predice la IA."
+    },
+    "soon": {
+      "pickem": "Muy pronto podrás predecir cada serie, entrar con Discord y competir en el ranking contra la IA.",
+      "free": "Muy pronto podrás montar tu propio cuadro, decidir cada cruce y compartirlo."
     }
   }
 }

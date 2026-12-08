@@ -1,3 +1,4 @@
+import type { AiPrediction } from "./ai-prediction";
 import type { EventStatus, PickemEvent, PickemTeam } from "./pickem-event";
 import type { BestOf, PickemSeries } from "./pickem-series";
 import type { SeriesPick } from "./scoring";
@@ -40,6 +41,8 @@ export interface PickemRepository {
 
   listUserPicks(seriesId: string): Promise<StoredPick[]>;
   listAiPicks(seriesId: string): Promise<StoredPick[]>;
+  /** Todas las predicciones de la IA de un evento, para el cuadro en directo. */
+  listAiPredictions(eventId: string): Promise<AiPrediction[]>;
   saveUserPoints(updates: readonly PointsUpdate[]): Promise<void>;
   saveAiPoints(updates: readonly PointsUpdate[]): Promise<void>;
 }
