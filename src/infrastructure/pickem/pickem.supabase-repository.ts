@@ -1,0 +1,306 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type {
+  EventFormat,
+  EventStatus,
+  PickemEvent,
+  PickemTeam,
+} from "@/domain/pickem/pickem-event";
+import type {
+  BestOf,
+  BracketSide,
+  PickemSeries,
+  SeriesSlot,
+  SeriesStatus,
+  SlotRef,
+} from "@/domain/pickem/pickem-series";
+import type { PickemRepository, PointsUpdate, StoredPick } from "@/domain/pickem/pickem.repository";
+
+const EVENTS = "pickem_events";
+const TEAMS = "pickem_teams";
+const SERIES = "pickem_series";
+const PREDICTIONS = "pickem_predictions";
+const AI_PREDICTIONS = "pickem_ai_predictions";
+const UNIQUE_VIOLATION = "23505";
+
+export interface EventRow {
+  id: string;
+  slug: string;
+  name: string;
+  starts_on: string;
+  ends_on: string;
+  format: EventFormat;
+  status: EventStatus;
+}
+
+export interface TeamRow {
+  id: string;
+  event_id: string;
+  name: string;
+  logo_url: string | null;
+  region: string;
+  seed: number;
+  players: string[];
+}
+
+export interface SeriesRow {
+  id: string;
+  event_id: string;
+  side: BracketSide;
+  round: number;
+  position: number;
+  best_of: BestOf;
+  team_a_id: string | null;
+  team_b_id: string | null;
+  starts_at: string | null;
+  score_a: number | null;
+  score_b: number | null;
+  winner_id: string | null;
+  status: SeriesStatus;
+  next_winner_series_id: string | null;
+  next_winner_slot: SeriesSlot | null;
+  next_loser_series_id: string | null;
+  next_loser_slot: SeriesSlot | null;
+}
+
+interface PickRow {
+  id: string;
+  series_id: string;
+  winner_id: string;
+  score_a: number;
+  score_b: number;
+}
+
+const EVENT_COLUMNS = "id, slug, name, starts_on, ends_on, format, status";
+const TEAM_COLUMNS = "id, event_id, name, logo_url, region, seed, players";
+const SERIES_COLUMNS =
+  "id, event_id, side, round, position, best_of, team_a_id, team_b_id, starts_at, score_a, " +
+  "score_b, winner_id, status, next_winner_series_id, next_winner_slot, next_loser_series_id, " +
+  "next_loser_slot";
+const PICK_COLUMNS = "id, series_id, winner_id, score_a, score_b";
+
+export const toEvent = (row: EventRow): PickemEvent => ({
+  id: row.id,
+  slug: row.slug,
+  name: row.name,
+  startsOn: row.starts_on,
+  endsOn: row.ends_on,
+  format: row.format,
+  status: row.status,
+});
+
+export const toTeam = (row: TeamRow): PickemTeam => ({
+  id: row.id,
+  eventId: row.event_id,
+  name: row.name,
+  logoUrl: row.logo_url,
+  region: row.region,
+  seed: row.seed,
+  players: row.players,
+});
+
+const toRef = (seriesId: string | null, slot: SeriesSlot | null): SlotRef | null =>
+  seriesId && slot ? { seriesId, slot } : null;
+
+export const toSeries = (row: SeriesRow): PickemSeries => ({
+  id: row.id,
+  eventId: row.event_id,
+  side: row.side,
+  round: row.round,
+  position: row.position,
+  bestOf: row.best_of,
+  teamAId: row.team_a_id,
+  teamBId: row.team_b_id,
+  startsAt: row.starts_at,
+  scoreA: row.score_a,
+  scoreB: row.score_b,
+  winnerId: row.winner_id,
+  status: row.status,
+  winnerTo: toRef(row.next_winner_series_id, row.next_winner_slot),
+  loserTo: toRef(row.next_loser_series_id, row.next_loser_slot),
+});
+
+export const toSeriesRow = (series: PickemSeries): SeriesRow => ({
+  id: series.id,
+  event_id: series.eventId,
+  side: series.side,
+  round: series.round,
+  position: series.position,
+  best_of: series.bestOf,
+  team_a_id: series.teamAId,
+  team_b_id: series.teamBId,
+  starts_at: series.startsAt,
+  score_a: series.scoreA,
+  score_b: series.scoreB,
+  winner_id: series.winnerId,
+  status: series.status,
+  next_winner_series_id: series.winnerTo?.seriesId ?? null,
+  next_winner_slot: series.winnerTo?.slot ?? null,
+  next_loser_series_id: series.loserTo?.seriesId ?? null,
+  next_loser_slot: series.loserTo?.slot ?? null,
+});
+
+const toPick = (row: PickRow): StoredPick => ({
+  id: row.id,
+  seriesId: row.series_id,
+  winnerId: row.winner_id,
+  scoreA: row.score_a,
+  scoreB: row.score_b,
+});
+
+function fail(action: string, error: { message: string } | null): void {
+  if (error) throw new Error(`Could not ${action}: ${error.message}`);
+}
+
+/** Una consulta por valor de puntos (hay muy pocos distintos), no una por predicción. */
+async function savePoints(
+  client: SupabaseClient,
+  table: string,
+  updates: readonly PointsUpdate[],
+): Promise<void> {
+  const byPoints = new Map<number, string[]>();
+  for (const { id, points } of updates) byPoints.set(points, [...(byPoints.get(points) ?? []), id]);
+
+  await Promise.all(
+    [...byPoints].map(async ([points, ids]) => {
+      const { error } = await client.from(table).update({ points }).in("id", ids);
+      fail("save the points", error);
+    }),
+  );
+}
+
+export function createSupabasePickemRepository(client: SupabaseClient): PickemRepository {
+  return {
+    async listEvents() {
+      const { data, error } = await client
+        .from(EVENTS)
+        .select(EVENT_COLUMNS)
+        .order("starts_on", { ascending: false });
+      fail("list the pickem events", error);
+      return (data as EventRow[]).map(toEvent);
+    },
+
+    async getEventBySlug(slug) {
+      const { data, error } = await client
+        .from(EVENTS)
+        .select(EVENT_COLUMNS)
+        .eq("slug", slug)
+        .maybeSingle();
+      fail("read the pickem event", error);
+      return data ? toEvent(data as EventRow) : null;
+    },
+
+    async createEvent(event) {
+      const { data, error } = await client
+        .from(EVENTS)
+        .insert({
+          slug: event.slug,
+          name: event.name,
+          starts_on: event.startsOn,
+          ends_on: event.endsOn,
+          format: event.format,
+        })
+        .select(EVENT_COLUMNS)
+        .single();
+      if (error?.code === UNIQUE_VIOLATION) return null;
+      fail("create the pickem event", error);
+      return toEvent(data as EventRow);
+    },
+
+    async updateEventStatus(eventId, status) {
+      const { error } = await client.from(EVENTS).update({ status }).eq("id", eventId);
+      fail("update the pickem event", error);
+    },
+
+    async listTeams(eventId) {
+      const { data, error } = await client
+        .from(TEAMS)
+        .select(TEAM_COLUMNS)
+        .eq("event_id", eventId)
+        .order("seed");
+      fail("list the pickem teams", error);
+      return (data as TeamRow[]).map(toTeam);
+    },
+
+    async addTeam(team) {
+      const { error } = await client.from(TEAMS).insert({
+        event_id: team.eventId,
+        name: team.name,
+        logo_url: team.logoUrl,
+        region: team.region,
+        seed: team.seed,
+        players: team.players,
+      });
+      fail("add the pickem team", error);
+    },
+
+    async deleteTeam(eventId, teamId) {
+      const { error } = await client.from(TEAMS).delete().eq("event_id", eventId).eq("id", teamId);
+      fail("delete the pickem team", error);
+    },
+
+    async listSeries(eventId) {
+      const { data, error } = await client
+        .from(SERIES)
+        .select(SERIES_COLUMNS)
+        .eq("event_id", eventId)
+        .order("side")
+        .order("round")
+        .order("position");
+      fail("list the pickem series", error);
+      return (data as unknown as SeriesRow[]).map(toSeries);
+    },
+
+    async getSeries(seriesId) {
+      const { data, error } = await client
+        .from(SERIES)
+        .select(SERIES_COLUMNS)
+        .eq("id", seriesId)
+        .maybeSingle();
+      fail("read the pickem series", error);
+      return data ? toSeries(data as unknown as SeriesRow) : null;
+    },
+
+    async replaceSeries(eventId, series) {
+      const removed = await client.from(SERIES).delete().eq("event_id", eventId);
+      fail("clear the pickem bracket", removed.error);
+      if (series.length === 0) return;
+      const { error } = await client.from(SERIES).insert(series.map(toSeriesRow));
+      fail("save the pickem bracket", error);
+    },
+
+    async saveSeries(series) {
+      if (series.length === 0) return;
+      const { error } = await client.from(SERIES).upsert(series.map(toSeriesRow));
+      fail("save the pickem series", error);
+    },
+
+    async updateSchedule(seriesId, { startsAt, bestOf }) {
+      const { error } = await client
+        .from(SERIES)
+        .update({ starts_at: startsAt, best_of: bestOf })
+        .eq("id", seriesId);
+      fail("schedule the pickem series", error);
+    },
+
+    async listUserPicks(seriesId) {
+      const { data, error } = await client
+        .from(PREDICTIONS)
+        .select(PICK_COLUMNS)
+        .eq("series_id", seriesId);
+      fail("list the predictions", error);
+      return (data as PickRow[]).map(toPick);
+    },
+
+    async listAiPicks(seriesId) {
+      const { data, error } = await client
+        .from(AI_PREDICTIONS)
+        .select(PICK_COLUMNS)
+        .eq("series_id", seriesId);
+      fail("list the AI predictions", error);
+      return (data as PickRow[]).map(toPick);
+    },
+
+    saveUserPoints: (updates) => savePoints(client, PREDICTIONS, updates),
+    saveAiPoints: (updates) => savePoints(client, AI_PREDICTIONS, updates),
+  };
+}

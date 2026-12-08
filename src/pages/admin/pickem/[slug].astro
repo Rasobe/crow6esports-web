@@ -1,0 +1,90 @@
+---
+import "@/ui/shared/components/button/button.scss";
+import { getPickemEventDetail } from "@/application/pickem/pickem-admin";
+import { EVENT_STATUSES } from "@/domain/pickem/pickem-event";
+import { container } from "@/infrastructure/container";
+import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { AdminNotice, PickemSeriesBoard, PickemTeams } from "@/ui/features/admin/components";
+import {
+  EVENT_STATUS_LABELS,
+  FORMAT_LABELS,
+  pickemErrorMessage,
+} from "@/ui/features/admin/lib/pickem-labels";
+import { AdminLayout } from "@/ui/layouts";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+const detail = slug.success
+  ? await getPickemEventDetail(container.pickemRepository, slug.data)
+  : null;
+if (!detail) return Astro.redirect("/admin/pickem");
+
+const { event, teams, series } = detail;
+const action = `/api/admin/pickem/events/${event.slug}`;
+const hasBracket = series.length > 0;
+const localStarts = Object.fromEntries(
+  series.flatMap((item) => (item.startsAt ? [[item.id, isoToMadridLocal(item.startsAt)]] : [])),
+);
+
+const { searchParams } = Astro.url;
+const saved = searchParams.get("saved") === "1";
+const errorMessage = pickemErrorMessage(searchParams.get("error"));
+---
+
+<AdminLayout title={event.name} current="pickem">
+  <a class="admin__back" href="/admin/pickem">
+    Volver a los eventos
+  </a>
+  <h1 class="admin__title">{event.name}</h1>
+  <p class="pickem-admin__help">
+    {FORMAT_LABELS[event.format]} · {event.startsOn} a {event.endsOn} · {teams.length} equipos
+  </p>
+
+  {saved && <AdminNotice tone="success" message="Cambios guardados." />}
+  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+
+  <div class="pickem-admin__section">
+    <div class="pickem-admin__toolbar">
+      <form class="pickem-admin__inline" method="post" action={action}>
+        <input type="hidden" name="intent" value="status" />
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Estado del evento</span>
+          <select class="pickem-admin__control" name="status">
+            {EVENT_STATUSES.map((status) => (
+              <option value={status} selected={status === event.status}>
+                {EVENT_STATUS_LABELS[status]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit" class="btn btn--ghost btn--sm">
+          Cambiar estado
+        </button>
+      </form>
+
+      {event.status === "draft" && (
+        <form method="post" action={action}>
+          <input type="hidden" name="intent" value="generate_bracket" />
+          <button type="submit" class="btn btn--primary btn--sm">
+            {hasBracket ? "Rehacer cuadro" : "Generar cuadro"}
+          </button>
+        </form>
+      )}
+    </div>
+    <p class="pickem-admin__help">
+      En borrador nadie ve el evento. Genera el cuadro cuando estén todos los equipos: los seeds más
+      altos reciben bye si no son potencia de 2 (con 24 equipos, del 1 al 8).
+    </p>
+  </div>
+
+  <PickemTeams eventSlug={event.slug} teams={teams} locked={hasBracket} />
+
+  {hasBracket && (
+    <PickemSeriesBoard
+      eventSlug={event.slug}
+      series={series}
+      teams={teams}
+      localStarts={localStarts}
+    />
+  )}
+</AdminLayout>

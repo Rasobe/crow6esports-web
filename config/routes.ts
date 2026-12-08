@@ -6,6 +6,7 @@ export const ROUTES = {
   store: "/store",
   aboutUs: "/about-us",
   tryouts: "/tryouts",
+  pickem: "/pickem",
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];

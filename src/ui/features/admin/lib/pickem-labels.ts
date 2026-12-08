@@ -1,0 +1,47 @@
+import type { EventFormat, EventStatus } from "@/domain/pickem/pickem-event";
+import type { BracketSide, SeriesStatus } from "@/domain/pickem/pickem-series";
+
+export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
+  draft: "Borrador",
+  open: "Abierto a predicciones",
+  live: "En directo",
+  finished: "Terminado",
+};
+
+export const FORMAT_LABELS: Record<EventFormat, string> = {
+  single_elim: "Eliminación simple",
+  double_elim: "Doble eliminación",
+};
+
+export const SIDE_LABELS: Record<BracketSide, string> = {
+  upper: "Upper bracket",
+  lower: "Lower bracket",
+  final: "Gran final",
+};
+
+export const SERIES_STATUS_LABELS: Record<SeriesStatus, string> = {
+  pending: "Pendiente",
+  live: "En juego",
+  finished: "Terminada",
+};
+
+const ERROR_MESSAGES: Record<string, string> = {
+  invalid: "Los datos no son válidos. Revisa el formulario.",
+  slug_taken: "Ya existe un evento con ese slug.",
+  duplicate: "Ya hay un equipo con ese seed o ese nombre.",
+  bracket_exists: "El cuadro ya está generado: los equipos no se pueden cambiar.",
+  event_not_draft: "El cuadro solo se genera con el evento en borrador.",
+  not_enough_teams: "Faltan equipos: hacen falta al menos 4 en doble eliminación y 2 en simple.",
+  invalid_seeds: "Los seeds deben ir de 1 al número de equipos, sin huecos.",
+  results_exist: "Ya hay series jugadas: el cuadro no se puede rehacer.",
+  teams_missing: "La serie aún no tiene los dos equipos.",
+  invalid_score: "El marcador no encaja con el formato de la serie.",
+  downstream_started: "La siguiente serie ya ha empezado: no se puede cambiar quién pasa.",
+  already_played: "La serie ya se jugó: no se puede cambiar su formato.",
+  not_found: "No se encontró la serie.",
+};
+
+export const pickemErrorMessage = (code: string | null): string | undefined =>
+  code
+    ? (ERROR_MESSAGES[code] ?? "No se pudieron guardar los cambios. Inténtalo de nuevo.")
+    : undefined;

@@ -954,6 +954,10 @@
       "news": {
         "title": "News",
         "description": "We will soon publish the latest from Crow 6 eSports."
+      },
+      "pickem": {
+        "title": "RLCS Pick'em",
+        "description": "Soon you will be able to predict the RLCS bracket, follow it live and take on the AI. Free."
       }
     }
   },
@@ -1002,5 +1006,15 @@
     "figure_years": "Years coaching",
     "figure_hours": "Hours played",
     "figure_mmr": "Students' MMR"
+  },
+  "pickem": {
+    "seo": {
+      "title": "RLCS Pick'em: predict the bracket",
+      "description": "Predict the winner and score of every RLCS series, follow the bracket live and climb the leaderboard against the Crow 6 AI. Free to play."
+    },
+    "page": {
+      "title": "RLCS Pick'em",
+      "lead": "Predict every series, follow the bracket live and take on the AI."
+    }
   }
 }

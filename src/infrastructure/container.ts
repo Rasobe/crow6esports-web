@@ -13,6 +13,7 @@ import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseAllowedEmails } from "@/domain/admin/admin-access";
 import type { AdminAuth } from "@/domain/admin/admin-auth";
+import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
 import type { TryoutNotifier } from "@/domain/tryouts/tryout-notifier";
 import type { TryoutRepository } from "@/domain/tryouts/tryout-repository";
@@ -20,6 +21,7 @@ import { createContentArticleRepository } from "./news/article.content-repositor
 import { createJsonProductRepository } from "./store/product.json-repository";
 import { createJsonPlayerRepository } from "./team/player.json-repository";
 import { createSupabaseAdminAuth } from "./admin/supabase-admin-auth";
+import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
@@ -29,6 +31,7 @@ let tryoutNotifier: TryoutNotifier | undefined;
 let supabaseClient: SupabaseClient | undefined;
 let tryoutRepository: TryoutRepository | undefined;
 let tryoutRequestRepository: TryoutRequestRepository | undefined;
+let pickemRepository: PickemRepository | undefined;
 
 function resolveTryoutNotifier(): TryoutNotifier {
   if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
@@ -65,6 +68,11 @@ function resolveTryoutRequestRepository(): TryoutRequestRepository {
   return tryoutRequestRepository;
 }
 
+function resolvePickemRepository(): PickemRepository {
+  pickemRepository ??= createSupabasePickemRepository(resolveSupabaseClient());
+  return pickemRepository;
+}
+
 function createAdminAuth(request: Request, cookies: AstroCookies): AdminAuth {
   if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error("SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not configured");
@@ -88,6 +96,9 @@ export const container = {
   },
   get tryoutRequestRepository(): TryoutRequestRepository {
     return resolveTryoutRequestRepository();
+  },
+  get pickemRepository(): PickemRepository {
+    return resolvePickemRepository();
   },
   adminAllowedEmails: parseAllowedEmails(ADMIN_EMAILS),
   keystaticConfigured: Boolean(

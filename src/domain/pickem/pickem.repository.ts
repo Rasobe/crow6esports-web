@@ -1,0 +1,45 @@
+import type { EventStatus, PickemEvent, PickemTeam } from "./pickem-event";
+import type { BestOf, PickemSeries } from "./pickem-series";
+import type { SeriesPick } from "./scoring";
+
+export type NewPickemEvent = Omit<PickemEvent, "id" | "status">;
+export type NewPickemTeam = Omit<PickemTeam, "id">;
+
+/** Una predicción guardada: de un usuario o de la IA, que puntúa igual. */
+export interface StoredPick extends SeriesPick {
+  id: string;
+}
+
+export interface PointsUpdate {
+  id: string;
+  points: number;
+}
+
+export interface SeriesSchedule {
+  startsAt: string | null;
+  bestOf: BestOf;
+}
+
+export interface PickemRepository {
+  listEvents(): Promise<PickemEvent[]>;
+  getEventBySlug(slug: string): Promise<PickemEvent | null>;
+  /** Null si el slug ya existe. */
+  createEvent(event: NewPickemEvent): Promise<PickemEvent | null>;
+  updateEventStatus(eventId: string, status: EventStatus): Promise<void>;
+
+  listTeams(eventId: string): Promise<PickemTeam[]>;
+  addTeam(team: NewPickemTeam): Promise<void>;
+  deleteTeam(eventId: string, teamId: string): Promise<void>;
+
+  listSeries(eventId: string): Promise<PickemSeries[]>;
+  getSeries(seriesId: string): Promise<PickemSeries | null>;
+  /** Sustituye el cuadro entero del evento. */
+  replaceSeries(eventId: string, series: readonly PickemSeries[]): Promise<void>;
+  saveSeries(series: readonly PickemSeries[]): Promise<void>;
+  updateSchedule(seriesId: string, schedule: SeriesSchedule): Promise<void>;
+
+  listUserPicks(seriesId: string): Promise<StoredPick[]>;
+  listAiPicks(seriesId: string): Promise<StoredPick[]>;
+  saveUserPoints(updates: readonly PointsUpdate[]): Promise<void>;
+  saveAiPoints(updates: readonly PointsUpdate[]): Promise<void>;
+}

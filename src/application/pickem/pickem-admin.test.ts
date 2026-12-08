@@ -1,0 +1,194 @@
+import { describe, expect, it } from "vitest";
+import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
+import type { PickemSeries } from "@/domain/pickem/pickem-series";
+import type { PickemRepository, PointsUpdate, StoredPick } from "@/domain/pickem/pickem.repository";
+import {
+  addPickemTeam,
+  generatePickemBracket,
+  recordSeriesResult,
+  schedulePickemSeries,
+} from "./pickem-admin";
+
+const event: PickemEvent = {
+  id: "event",
+  slug: "kickoff",
+  name: "Kick-Off",
+  startsOn: "2027-03-04",
+  endsOn: "2027-03-07",
+  format: "double_elim",
+  status: "draft",
+};
+
+const teamsOf = (count: number): PickemTeam[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `t${index + 1}`,
+    eventId: event.id,
+    name: `Team ${index + 1}`,
+    logoUrl: null,
+    region: "EU",
+    seed: index + 1,
+    players: ["a", "b", "c"],
+  }));
+
+function createMemoryRepository(teams: PickemTeam[]) {
+  const state = {
+    series: [] as PickemSeries[],
+    userPicks: [] as StoredPick[],
+    aiPicks: [] as StoredPick[],
+    userPoints: [] as PointsUpdate[],
+    aiPoints: [] as PointsUpdate[],
+    addedTeams: 0,
+  };
+  const repository: PickemRepository = {
+    listEvents: async () => [event],
+    getEventBySlug: async () => event,
+    createEvent: async () => event,
+    updateEventStatus: async () => {},
+    listTeams: async () => teams,
+    addTeam: async () => {
+      state.addedTeams++;
+    },
+    deleteTeam: async () => {},
+    listSeries: async () => state.series,
+    getSeries: async (id) => state.series.find((series) => series.id === id) ?? null,
+    replaceSeries: async (_, series) => {
+      state.series = [...series];
+    },
+    saveSeries: async (changed) => {
+      const byId = new Map(changed.map((series) => [series.id, series]));
+      state.series = state.series.map((series) => byId.get(series.id) ?? series);
+    },
+    updateSchedule: async (id, schedule) => {
+      state.series = state.series.map((series) =>
+        series.id === id ? { ...series, ...schedule } : series,
+      );
+    },
+    listUserPicks: async (id) => state.userPicks.filter((pick) => pick.seriesId === id),
+    listAiPicks: async (id) => state.aiPicks.filter((pick) => pick.seriesId === id),
+    saveUserPoints: async (updates) => {
+      state.userPoints.push(...updates);
+    },
+    saveAiPoints: async (updates) => {
+      state.aiPoints.push(...updates);
+    },
+  };
+  return { repository, state };
+}
+
+const sequentialIds = () => {
+  let next = 0;
+  return () => `s${++next}`;
+};
+
+describe("generatePickemBracket", () => {
+  it("builds the bracket of a draft event", async () => {
+    const { repository, state } = createMemoryRepository(teamsOf(24));
+
+    expect(await generatePickemBracket(repository, event, sequentialIds())).toEqual({
+      ok: true,
+      seriesCount: 46,
+    });
+    expect(state.series).toHaveLength(46);
+  });
+
+  it("refuses an open event, missing teams and broken seeds", async () => {
+    const { repository } = createMemoryRepository(teamsOf(24));
+    const gapped = createMemoryRepository(teamsOf(5).filter((team) => team.seed !== 3));
+
+    expect(
+      await generatePickemBracket(repository, { ...event, status: "open" }, sequentialIds()),
+    ).toEqual({ ok: false, error: "event_not_draft" });
+    expect(
+      await generatePickemBracket(
+        createMemoryRepository(teamsOf(3)).repository,
+        event,
+        sequentialIds(),
+      ),
+    ).toEqual({ ok: false, error: "not_enough_teams" });
+    expect(await generatePickemBracket(gapped.repository, event, sequentialIds())).toEqual({
+      ok: false,
+      error: "invalid_seeds",
+    });
+  });
+});
+
+describe("addPickemTeam", () => {
+  it("only adds teams before the bracket exists", async () => {
+    const { repository, state } = createMemoryRepository(teamsOf(8));
+    const team = {
+      eventId: event.id,
+      name: "Team 9",
+      logoUrl: null,
+      region: "EU",
+      seed: 9,
+      players: ["a", "b", "c"],
+    };
+
+    expect(await addPickemTeam(repository, team)).toEqual({ ok: true });
+    expect(await addPickemTeam(repository, { ...team, seed: 1 })).toEqual({
+      ok: false,
+      error: "duplicate",
+    });
+    await generatePickemBracket(repository, event, sequentialIds());
+    expect(await addPickemTeam(repository, team)).toEqual({ ok: false, error: "bracket_exists" });
+    expect(state.addedTeams).toBe(1);
+  });
+});
+
+describe("recordSeriesResult", () => {
+  async function bracketWithPicks() {
+    const memory = createMemoryRepository(teamsOf(8));
+    await generatePickemBracket(memory.repository, event, sequentialIds());
+    const opener = memory.state.series.find((series) => series.side === "upper")!;
+    memory.state.userPicks = [
+      { id: "u1", seriesId: opener.id, winnerId: opener.teamAId!, scoreA: 3, scoreB: 1 },
+      { id: "u2", seriesId: opener.id, winnerId: opener.teamAId!, scoreA: 3, scoreB: 2 },
+      { id: "u3", seriesId: opener.id, winnerId: opener.teamBId!, scoreA: 1, scoreB: 3 },
+    ];
+    memory.state.aiPicks = [
+      { id: "ai", seriesId: opener.id, winnerId: opener.teamAId!, scoreA: 3, scoreB: 1 },
+    ];
+    return { ...memory, opener };
+  }
+
+  it("advances the bracket and scores users and AI on the server", async () => {
+    const { repository, state, opener } = await bracketWithPicks();
+
+    const result = await recordSeriesResult(repository, opener.id, { scoreA: 3, scoreB: 1 });
+
+    expect(result).toMatchObject({ ok: true, series: { winnerId: opener.teamAId } });
+    expect(state.series.find((series) => series.id === opener.winnerTo?.seriesId)).toBeDefined();
+    expect(state.userPoints).toEqual([
+      { id: "u1", points: 3 },
+      { id: "u2", points: 1 },
+      { id: "u3", points: 0 },
+    ]);
+    expect(state.aiPoints).toEqual([{ id: "ai", points: 3 }]);
+  });
+
+  it("saves nothing for an impossible score", async () => {
+    const { repository, state, opener } = await bracketWithPicks();
+
+    expect(await recordSeriesResult(repository, opener.id, { scoreA: 4, scoreB: 1 })).toEqual({
+      ok: false,
+      error: "invalid_score",
+    });
+    expect(state.userPoints).toEqual([]);
+  });
+});
+
+describe("schedulePickemSeries", () => {
+  it("does not change the format of a series already played", async () => {
+    const { repository, state } = createMemoryRepository(teamsOf(8));
+    await generatePickemBracket(repository, event, sequentialIds());
+    const opener = state.series[0]!;
+    await recordSeriesResult(repository, opener.id, { scoreA: 3, scoreB: 0 });
+
+    expect(
+      await schedulePickemSeries(repository, opener.id, { startsAt: null, bestOf: 7 }),
+    ).toEqual({ ok: false, error: "already_played" });
+    expect(
+      await schedulePickemSeries(repository, opener.id, { startsAt: null, bestOf: 5 }),
+    ).toEqual({ ok: true });
+  });
+});

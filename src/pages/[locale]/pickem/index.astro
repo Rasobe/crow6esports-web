@@ -1,0 +1,17 @@
+---
+import { ROUTES } from "@config/routes";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+
+// Esqueleto de la Fase 1: la página sigue en "soon" (config/pages.ts) y el middleware muestra
+// el aviso de "en construcción". El cuadro en directo llega en la Fase 2.
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem");
+---
+
+<LocaleLayout title={t("seo.title")} description={t("seo.description")} path={ROUTES.pickem}>
+  <section>
+    <h1>{t("page.title")}</h1>
+    <p>{t("page.lead")}</p>
+  </section>
+</LocaleLayout>
