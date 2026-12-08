@@ -1136,7 +1136,7 @@
       },
       "guest": {
         "title": "Sign in to play",
-        "text": "We use your Discord account to identify you. We only see your Discord name and avatar.",
+        "text": "We use your Discord account to identify you. Only your Discord name appears in the leaderboard; Discord also sends us your email, which we never publish or use to contact you.",
         "cta": "Sign in with Discord"
       },
       "consent": {
@@ -1234,7 +1234,7 @@
           },
           "data": {
             "title": "Your data",
-            "body": "When you sign in with Discord we receive your id, name and avatar, and we store your predictions and the date you accept these rules. We use them only for the game and the leaderboard, with your consent as legal basis. We keep them while you have the account, hosted on Supabase (servers in the European Union) and Vercel. You can delete them at any time with the «Delete my data» button, and ask for access, correction or deletion by writing to us. If you think we handle your data badly, you can complain to the Spanish Data Protection Agency (AEPD)."
+            "body": "When you sign in with Discord we receive your id, name, avatar and email, and we store your predictions and the date you accept these rules. We use them only for the game and the leaderboard (the email only identifies your account: we never publish it or write to you), with your consent as legal basis. We keep them while you have the account, hosted on Supabase (servers in the European Union) and Vercel. You can delete them at any time with the «Delete my data» button, and ask for access, correction or deletion by writing to us. If you think we handle your data badly, you can complain to the Spanish Data Protection Agency (AEPD)."
           },
           "conduct": {
             "title": "Fair play",

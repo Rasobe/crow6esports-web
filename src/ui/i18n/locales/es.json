@@ -1136,7 +1136,7 @@
       },
       "guest": {
         "title": "Entra para jugar",
-        "text": "Usamos tu cuenta de Discord para identificarte. Solo vemos tu nombre de Discord y tu avatar.",
+        "text": "Usamos tu cuenta de Discord para identificarte. En el ranking solo aparece tu nombre de Discord; Discord también nos envía tu email, que no publicamos ni usamos para escribirte.",
         "cta": "Entrar con Discord"
       },
       "consent": {
@@ -1234,7 +1234,7 @@
           },
           "data": {
             "title": "Tus datos",
-            "body": "Al entrar con Discord recibimos tu identificador, tu nombre y tu avatar, y guardamos tus predicciones y la fecha en que aceptas estas bases. Los usamos solo para el juego y el ranking, con tu consentimiento como base legal. Los guardamos mientras tengas la cuenta y se alojan en Supabase (servidores en la Unión Europea) y Vercel. Puedes borrarlos cuando quieras con el botón «Borrar mis datos», y también pedir acceso, rectificación o supresión escribiéndonos. Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos."
+            "body": "Al entrar con Discord recibimos tu identificador, tu nombre, tu avatar y tu email, y guardamos tus predicciones y la fecha en que aceptas estas bases. Los usamos solo para el juego y el ranking (el email solo identifica tu cuenta: no lo publicamos ni te escribimos), con tu consentimiento como base legal. Los guardamos mientras tengas la cuenta y se alojan en Supabase (servidores en la Unión Europea) y Vercel. Puedes borrarlos cuando quieras con el botón «Borrar mis datos», y también pedir acceso, rectificación o supresión escribiéndonos. Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos."
           },
           "conduct": {
             "title": "Juego limpio",
