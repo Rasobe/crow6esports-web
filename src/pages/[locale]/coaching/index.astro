@@ -9,7 +9,7 @@ import { LocaleLayout } from "@/ui/layouts";
 import { createTranslator, formatCurrency, localizePath } from "@/ui/i18n";
 import { JsonLd } from "@/ui/shared/components";
 import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
-import { buildCoachingFaq } from "@/ui/features/coaching/lib/coaching-faq";
+import { buildCoachingFaq, faqPricingFor } from "@/ui/features/coaching/lib/coaching-faq";
 import { coachingServiceData, faqPageData } from "@/ui/shared/lib/structured-data";
 
 const { locale } = Astro.locals;
@@ -19,6 +19,7 @@ const { currentPrices, startingPrice } = getCoachingPricing(COACHING.plans, LAUN
 const description = t("description", {
   years: yearsSince(COACHING.coach.startYear),
   price: formatCurrency(locale, startingPrice.individual, COACHING.currency),
+  teamPrice: formatCurrency(locale, startingPrice.teams, COACHING.currency),
 });
 const service = coachingServiceData({
   name: t("title"),
@@ -28,7 +29,13 @@ const service = coachingServiceData({
   currency: COACHING.currency,
   prices: currentPrices,
 });
-const faq = faqPageData(buildCoachingFaq(createTranslator(locale, "coaching.faq"), COACHING));
+const faq = faqPageData(
+  buildCoachingFaq(
+    createTranslator(locale, "coaching.faq"),
+    COACHING,
+    faqPricingFor(locale, startingPrice, COACHING.currency),
+  ),
+);
 const breadcrumbs = pageBreadcrumbs(locale, [
   { name: createTranslator(locale, "nav")("coaching"), path: ROUTES.coaching },
 ]);

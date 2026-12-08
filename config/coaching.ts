@@ -21,8 +21,8 @@ export interface CoachingConfig {
   sessionDurationHours: number;
   availability: {
     days: { from: "mon"; to: "sat" };
+    /** Hora peninsular española: el texto la nombra así para no cambiar CET/CEST cada estación. */
     hours: { from: string; to: string };
-    timezone: string;
   };
   policy: {
     postponeMaxDays: number;
@@ -53,7 +53,6 @@ export const COACHING: CoachingConfig = {
   availability: {
     days: { from: "mon", to: "sat" },
     hours: { from: "16:00", to: "22:00" },
-    timezone: "CEST",
   },
   policy: { postponeMaxDays: 2, postponeMaxPerMonth: 2, cancelNoticeDays: 3 },
   plans: {

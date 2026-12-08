@@ -17,7 +17,8 @@ const years = yearsSince(COACHING.coach.startYear);
         {t("eyebrow")}
       </p>
       <h1 class="coaching-hero__title" data-hero style="--hero-step: 1">
-        {t("title_lead")} <span class="coaching-hero__title-accent">{t("title_accent")}</span>
+        {t("title_lead")} <span class="coaching-hero__title-accent">{t("title_accent")}</span>{" "}
+        {t("title_trail")}
       </h1>
       <p class="coaching-hero__description" data-hero style="--hero-step: 2">
         {t("description", { years })}

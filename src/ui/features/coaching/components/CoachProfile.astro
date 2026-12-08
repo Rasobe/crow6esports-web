@@ -1,13 +1,19 @@
 ---
 import "./coach-profile.scss";
 import { COACHING } from "@config/coaching";
+import { ROUTES } from "@config/routes";
 import { yearsSince } from "@/domain/site/years";
-import { createTranslator } from "@/ui/i18n";
+import { createTranslator, localizePath } from "@/ui/i18n";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "coaching.profile");
 const { coach, results, teamsWorkedWith } = COACHING;
 const format = (value: number) => value.toLocaleString(locale);
+const clubLinks = [
+  { key: "team", route: ROUTES.team },
+  { key: "news", route: ROUTES.news },
+  { key: "tryouts", route: ROUTES.tryouts },
+] as const;
 ---
 
 <section class="coach-profile" aria-labelledby="coach-profile-title">
@@ -62,6 +68,14 @@ const format = (value: number) => value.toLocaleString(locale);
           ))}
         </ul>
       </div>
+
+      <nav class="coach-profile__links" aria-label={t("links_label")}>
+        {clubLinks.map(({ key, route }) => (
+          <a class="coach-profile__link" href={localizePath(locale, route)}>
+            {t(`links.${key}`)}
+          </a>
+        ))}
+      </nav>
     </div>
   </div>
 </section>
