@@ -1029,8 +1029,7 @@
       "label": "Secciones del Pick'em",
       "live": "En directo",
       "pickem": "Pick'em",
-      "free": "Modo libre",
-      "soon": "Pronto"
+      "free": "Modo libre"
     },
     "live": {
       "sides": {
@@ -1061,10 +1060,6 @@
     "empty": {
       "title": "No hay ningún evento ahora mismo",
       "text": "Cuando empiece el próximo evento de la RLCS, aquí podrás seguir el cuadro en directo y ver qué predice la IA."
-    },
-    "soon": {
-      "pickem": "Muy pronto podrás predecir cada serie, entrar con Discord y competir en el ranking contra la IA.",
-      "free": "Muy pronto podrás montar tu propio cuadro, decidir cada cruce y compartirlo."
     },
     "free": {
       "seo": {
@@ -1124,6 +1119,132 @@
         "champion": "Campeón",
         "tbd": "?",
         "site": "crow6esports.com"
+      }
+    },
+    "play": {
+      "seo": {
+        "title": "Pick'em: predice la RLCS y gana a la IA",
+        "description": "Predice el ganador y el marcador de cada serie de la RLCS, entra con Discord y compite en el ranking contra la IA de Crow 6. Gratis y sin apuestas."
+      },
+      "intro": "Predice cada serie, suma puntos y mide tu ojo contra la IA de Crow 6. Gratis, sin apuestas y sin dinero de por medio.",
+      "scoring": {
+        "title": "Cómo se puntúa",
+        "winner": "1 punto por acertar quién gana la serie.",
+        "exact": "2 puntos más si clavas el marcador exacto.",
+        "final": "La gran final vale el doble.",
+        "lock": "Puedes cambiar cada predicción hasta la hora de inicio de la serie."
+      },
+      "guest": {
+        "title": "Entra para jugar",
+        "text": "Usamos tu cuenta de Discord para identificarte. Solo vemos tu nombre de Discord y tu avatar.",
+        "cta": "Entrar con Discord"
+      },
+      "consent": {
+        "title": "Antes de empezar",
+        "text": "Para jugar tienes que aceptar las bases del Pick'em, donde explicamos cómo se juega y qué datos usamos.",
+        "terms_before": "He leído y acepto las",
+        "terms_link": "bases del Pick'em",
+        "age": "Tengo 14 años o más.",
+        "submit": "Empezar a jugar"
+      },
+      "player": {
+        "playing_as": "Juegas como {name}",
+        "logout": "Salir",
+        "delete_title": "Borrar mis datos",
+        "delete_text": "Borra tu cuenta del Pick'em, tus predicciones y tu puesto en el ranking. No se puede deshacer.",
+        "delete_confirm": "Entiendo que se borra todo y no se puede recuperar.",
+        "delete_submit": "Borrar mis datos"
+      },
+      "board": {
+        "title": "Tus predicciones",
+        "empty": "Todavía no hay series con los dos equipos decididos. En cuanto se conozcan los cruces, podrás predecirlos aquí.",
+        "open": "Abierta",
+        "closes": "Cierra {time}",
+        "locked": "Cerrada",
+        "live": "En directo",
+        "finished": "Final",
+        "players": "Plantilla",
+        "pick_winner": "¿Quién gana?",
+        "pick_score": "Marcador",
+        "save": "Guardar predicción",
+        "update": "Cambiar predicción",
+        "saving": "Guardando…",
+        "saved": "Predicción guardada",
+        "your_pick": "Tu predicción: {team} {score}",
+        "no_pick": "No hiciste predicción",
+        "result": "Resultado: {score}",
+        "points": "{n} puntos",
+        "errors": {
+          "locked": "La serie ya ha empezado: la predicción está cerrada.",
+          "invalid_score": "Ese marcador no encaja con el ganador.",
+          "invalid_winner": "Ese equipo no juega esta serie.",
+          "teams_missing": "Aún no se conocen los dos equipos.",
+          "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
+          "no_profile": "Acepta las bases para poder jugar.",
+          "failed": "No se pudo guardar. Inténtalo de nuevo."
+        }
+      },
+      "leaderboard": {
+        "title": "Ranking",
+        "subtitle": "¿Le ganas a la IA?",
+        "rank": "Puesto",
+        "player": "Jugador",
+        "points": "Puntos",
+        "hits": "Aciertos",
+        "picks": "Predicciones",
+        "ai": "IA de Crow 6",
+        "empty": "El ranking arranca con la primera serie jugada."
+      },
+      "notices": {
+        "login_unavailable": "El inicio de sesión aún no está disponible.",
+        "login_failed": "No se pudo entrar con Discord. Inténtalo de nuevo.",
+        "login_required": "Entra con Discord para seguir.",
+        "consent_required": "Marca las dos casillas para empezar.",
+        "delete_not_confirmed": "Marca la casilla de confirmación para borrar tus datos.",
+        "failed": "Algo ha fallado. Inténtalo de nuevo.",
+        "deleted": "Hemos borrado tu cuenta y tus predicciones."
+      },
+      "terms": {
+        "seo": {
+          "title": "Bases del Pick'em RLCS de Crow 6",
+          "description": "Bases del Pick'em de Crow 6 eSports: quién puede jugar, cómo se puntúa y qué datos usamos."
+        },
+        "title": "Bases del Pick'em",
+        "updated": "Última actualización: {date}",
+        "sections": {
+          "organizer": {
+            "title": "Quién organiza",
+            "body": "El Pick'em lo organiza Crow 6 eSports. Para cualquier duda sobre el juego o tus datos, escríbenos a {email}."
+          },
+          "what": {
+            "title": "Qué es",
+            "body": "Un juego gratuito de predicciones sobre eventos de la RLCS. No es una apuesta: no se paga por participar y no hay dinero en juego. Si algún día hay premios, se anunciarán con sus propias bases."
+          },
+          "who": {
+            "title": "Quién puede jugar",
+            "body": "Cualquier persona de 14 años o más con una cuenta de Discord. Cada persona juega con una sola cuenta."
+          },
+          "how": {
+            "title": "Cómo se juega y se puntúa",
+            "body": "Predices el ganador y el marcador de cada serie con los dos equipos decididos. Ganas 1 punto si aciertas el ganador y 2 más si clavas el marcador; en la gran final los puntos valen el doble. Cada predicción se cierra a la hora de inicio de su serie. Los resultados oficiales los introduce Crow 6 y los puntos se calculan automáticamente. La IA de Crow 6 aparece en el ranking como un participante más, solo como entretenimiento."
+          },
+          "ranking": {
+            "title": "Ranking público",
+            "body": "El ranking muestra tu nombre de Discord, tus puntos, tus aciertos y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
+          },
+          "data": {
+            "title": "Tus datos",
+            "body": "Al entrar con Discord recibimos tu identificador, tu nombre y tu avatar, y guardamos tus predicciones y la fecha en que aceptas estas bases. Los usamos solo para el juego y el ranking, con tu consentimiento como base legal. Los guardamos mientras tengas la cuenta y se alojan en Supabase (servidores en la Unión Europea) y Vercel. Puedes borrarlos cuando quieras con el botón «Borrar mis datos», y también pedir acceso, rectificación o supresión escribiéndonos. Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos."
+          },
+          "conduct": {
+            "title": "Juego limpio",
+            "body": "Podemos excluir del ranking cuentas con nombres ofensivos o que intenten manipular el juego."
+          },
+          "changes": {
+            "title": "Cambios",
+            "body": "Si cambiamos estas bases, actualizaremos la fecha de arriba. Seguir jugando después supone aceptar la nueva versión."
+          }
+        }
       }
     }
   }

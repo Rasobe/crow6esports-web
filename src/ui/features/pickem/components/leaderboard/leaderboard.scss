@@ -1,0 +1,124 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .leaderboard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .leaderboard__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .leaderboard__title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    text-transform: uppercase;
+  }
+
+  .leaderboard__subtitle {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  .leaderboard__empty {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .leaderboard__wrap {
+    overflow-x: auto;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+  }
+
+  .leaderboard__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--space-3) var(--space-4);
+      text-align: left;
+      border-bottom: var(--line-subtle);
+      white-space: nowrap;
+    }
+
+    thead th {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+  }
+
+  .leaderboard__rank {
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    color: var(--text-muted);
+  }
+
+  .leaderboard__player {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .leaderboard__avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    font-size: var(--fs-xs);
+    color: var(--text-primary);
+    background: var(--bg-raised);
+    border: var(--line-subtle);
+  }
+
+  .leaderboard__points {
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+  }
+
+  // La IA, destacada: es el rival a batir
+  .leaderboard__row--ai {
+    background: var(--brand-wash);
+
+    .leaderboard__avatar {
+      color: var(--brand-fg);
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    .leaderboard__player,
+    .leaderboard__points {
+      color: var(--brand);
+    }
+  }
+}

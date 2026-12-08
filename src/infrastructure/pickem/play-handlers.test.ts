@@ -1,0 +1,194 @@
+import { describe, expect, it, vi } from "vitest";
+import type { PickemSeries } from "@/domain/pickem/pickem-series";
+import type { PickemRepository } from "@/domain/pickem/pickem.repository";
+import type { PlayerAuth, PlayerRepository } from "@/domain/pickem/player.repository";
+import {
+  createDeleteAccountHandler,
+  createDiscordCallbackHandler,
+  createDiscordLoginHandler,
+  createPredictionHandler,
+  createTermsHandler,
+  safeNext,
+  type PlayerContext,
+} from "./play-handlers";
+
+const ORIGIN = "https://crow6esports.com";
+const SERIES_ID = "0b6d5f0e-8f3b-4c43-9a55-6f2a3d8d5c11";
+const ALPHA = "1b6d5f0e-8f3b-4c43-9a55-6f2a3d8d5c11";
+const BETA = "2b6d5f0e-8f3b-4c43-9a55-6f2a3d8d5c11";
+const player = { userId: "user", displayName: "Rasobe", avatarUrl: null };
+
+function context(overrides: Partial<PlayerAuth> = {}, repository: Partial<PlayerRepository> = {}) {
+  const repo = {
+    getProfile: vi.fn().mockResolvedValue({ ...player, acceptedTermsAt: "2027-03-01T00:00:00Z" }),
+    acceptTerms: vi.fn().mockResolvedValue(undefined),
+    listPicks: vi.fn().mockResolvedValue([]),
+    savePick: vi.fn().mockResolvedValue("saved"),
+    ...repository,
+  } as PlayerRepository;
+  const auth: PlayerAuth = {
+    getPlayer: vi.fn().mockResolvedValue(player),
+    discordSignInUrl: vi.fn().mockResolvedValue("https://discord.com/oauth2/authorize?x=1"),
+    completeSignIn: vi.fn().mockResolvedValue(true),
+    signOut: vi.fn().mockResolvedValue(undefined),
+    ...overrides,
+  };
+  const ctx: PlayerContext = { auth, repositoryFor: () => repo };
+  return { ctx, auth, repo };
+}
+
+const form = (fields: Record<string, string>, origin = ORIGIN) =>
+  new Request(`${ORIGIN}/api/pickem/x`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Origin: origin },
+    body: new URLSearchParams(fields),
+  });
+
+const jsonRequest = (body: unknown) =>
+  new Request(`${ORIGIN}/api/pickem/predictions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Origin: ORIGIN },
+    body: JSON.stringify(body),
+  });
+
+const location = (response: Response) => response.headers.get("Location");
+
+describe("safeNext", () => {
+  it("only returns to Pick'em pages of the site", () => {
+    expect(safeNext("/en/pickem/play")).toBe("/en/pickem/play");
+    expect(safeNext("https://evil.example")).toBe("/es/pickem/play");
+    expect(safeNext("//evil.example/es/pickem")).toBe("/es/pickem/play");
+    expect(safeNext("/es/admin")).toBe("/es/pickem/play");
+  });
+});
+
+describe("Discord login", () => {
+  it("sends the player to Discord with a callback back to the site", async () => {
+    const { ctx, auth } = context();
+    const response = await createDiscordLoginHandler()(
+      new URL(`${ORIGIN}/api/pickem/auth/discord?next=/en/pickem/play`),
+      ctx,
+    );
+
+    expect(location(response)).toBe("https://discord.com/oauth2/authorize?x=1");
+    expect(auth.discordSignInUrl).toHaveBeenCalledWith(
+      `${ORIGIN}/api/pickem/auth/callback?next=%2Fen%2Fpickem%2Fplay`,
+    );
+  });
+
+  it("explains when login is not configured", async () => {
+    const response = await createDiscordLoginHandler()(
+      new URL(`${ORIGIN}/api/pickem/auth/discord`),
+      null,
+    );
+    expect(location(response)).toBe("/es/pickem/play?error=login_unavailable");
+  });
+
+  it("completes the login with the code Discord returns", async () => {
+    const { ctx } = context();
+    const ok = await createDiscordCallbackHandler()(
+      new URL(`${ORIGIN}/api/pickem/auth/callback?code=abc&next=/es/pickem/play`),
+      ctx,
+    );
+    const missing = await createDiscordCallbackHandler()(
+      new URL(`${ORIGIN}/api/pickem/auth/callback`),
+      ctx,
+    );
+
+    expect(location(ok)).toBe("/es/pickem/play");
+    expect(location(missing)).toBe("/es/pickem/play?error=login_failed");
+  });
+});
+
+describe("terms", () => {
+  it("needs both checkboxes", async () => {
+    const { ctx, repo } = context();
+    const handle = createTermsHandler();
+
+    expect(location(await handle(form({ terms: "on" }), ctx))).toBe(
+      "/es/pickem/play?error=consent_required",
+    );
+    expect(location(await handle(form({ terms: "on", age: "on" }), ctx))).toBe("/es/pickem/play");
+    expect(repo.acceptTerms).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects posts from another site", async () => {
+    const { ctx } = context();
+    expect((await createTermsHandler()(form({}, "https://evil.example"), ctx)).status).toBe(403);
+  });
+});
+
+describe("predictions", () => {
+  const series: PickemSeries = {
+    id: SERIES_ID,
+    eventId: "event",
+    side: "upper",
+    round: 1,
+    position: 0,
+    bestOf: 5,
+    teamAId: ALPHA,
+    teamBId: BETA,
+    startsAt: "2027-03-04T17:00:00Z",
+    scoreA: null,
+    scoreB: null,
+    winnerId: null,
+    status: "pending",
+    winnerTo: null,
+    loserTo: null,
+  };
+  const deps = {
+    getPickemRepository: () =>
+      ({ getSeries: vi.fn().mockResolvedValue(series) }) as unknown as PickemRepository,
+    getAccountRemover: vi.fn(),
+    now: () => new Date("2027-03-04T15:00:00Z"),
+  };
+
+  it("saves the pick of a signed-in player", async () => {
+    const { ctx, repo } = context();
+    const response = await createPredictionHandler(deps)(
+      jsonRequest({ seriesId: SERIES_ID, winnerId: ALPHA, scoreA: 3, scoreB: 2 }),
+      ctx,
+    );
+
+    expect(response.status).toBe(200);
+    expect(repo.savePick).toHaveBeenCalledWith({
+      seriesId: SERIES_ID,
+      winnerId: ALPHA,
+      scoreA: 3,
+      scoreB: 2,
+    });
+  });
+
+  it("asks guests to log in and rejects malformed or impossible picks", async () => {
+    const { ctx } = context();
+    const guest = context({ getPlayer: vi.fn().mockResolvedValue(null) });
+    const handle = createPredictionHandler(deps);
+
+    expect((await handle(jsonRequest({}), guest.ctx)).status).toBe(401);
+    expect((await handle(jsonRequest({ seriesId: "x" }), ctx)).status).toBe(400);
+    const impossible = await handle(
+      jsonRequest({ seriesId: SERIES_ID, winnerId: ALPHA, scoreA: 1, scoreB: 3 }),
+      ctx,
+    );
+    expect(impossible.status).toBe(409);
+    expect(await impossible.json()).toEqual({ error: "invalid_score" });
+  });
+});
+
+describe("account deletion", () => {
+  it("deletes the account only when confirmed and signs the player out", async () => {
+    const { ctx, auth } = context();
+    const remover = { deleteAccount: vi.fn().mockResolvedValue(undefined) };
+    const handle = createDeleteAccountHandler({
+      getPickemRepository: vi.fn(),
+      getAccountRemover: () => remover,
+    });
+
+    expect(location(await handle(form({}), ctx))).toBe(
+      "/es/pickem/play?error=delete_not_confirmed",
+    );
+    expect(location(await handle(form({ confirm: "on" }), ctx))).toBe("/es/pickem/play?deleted=1");
+    expect(remover.deleteAccount).toHaveBeenCalledWith("user");
+    expect(auth.signOut).toHaveBeenCalled();
+  });
+});

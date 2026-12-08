@@ -84,23 +84,24 @@
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
     white-space: nowrap;
+    text-decoration: none;
+    color: var(--text-secondary);
     border-bottom: 3px solid transparent;
+    transition: color var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
   }
 
   .pickem-tabs__tab--active {
     color: var(--text-primary);
     border-bottom-color: var(--brand);
-  }
-
-  .pickem-tabs__tab--soon {
-    color: var(--text-muted);
-  }
-
-  .pickem-tabs__soon {
-    padding: 0 var(--space-1-5);
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
-    border: var(--line-subtle);
   }
 
   .pickem-body {

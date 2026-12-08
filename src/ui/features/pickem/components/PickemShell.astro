@@ -24,10 +24,9 @@ const dates =
       })
     : null;
 
-// Pick'em (predicciones con cuenta) llega en la fase 4: se anuncia, pero aún no se abre
-const tabs: readonly { key: PickemTab; path: string | null }[] = [
+const tabs: readonly { key: PickemTab; path: string }[] = [
   { key: "live", path: ROUTES.pickem },
-  { key: "pickem", path: null },
+  { key: "pickem", path: `${ROUTES.pickem}/play` },
   { key: "free", path: `${ROUTES.pickem}/free` },
 ];
 ---
@@ -51,20 +50,13 @@ const tabs: readonly { key: PickemTab; path: string | null }[] = [
       <ul class="pickem-tabs__list">
         {tabs.map((tab) => (
           <li>
-            {tab.path === null ? (
-              <span class="pickem-tabs__tab pickem-tabs__tab--soon" title={t(`soon.${tab.key}`)}>
-                {t(`tabs.${tab.key}`)}
-                <span class="pickem-tabs__soon">{t("tabs.soon")}</span>
-              </span>
-            ) : (
-              <a
-                class:list={["pickem-tabs__tab", tab.key === active && "pickem-tabs__tab--active"]}
-                href={localizePath(locale, tab.path)}
-                aria-current={tab.key === active ? "page" : undefined}
-              >
-                {t(`tabs.${tab.key}`)}
-              </a>
-            )}
+            <a
+              class:list={["pickem-tabs__tab", tab.key === active && "pickem-tabs__tab--active"]}
+              href={localizePath(locale, tab.path)}
+              aria-current={tab.key === active ? "page" : undefined}
+            >
+              {t(`tabs.${tab.key}`)}
+            </a>
           </li>
         ))}
       </ul>

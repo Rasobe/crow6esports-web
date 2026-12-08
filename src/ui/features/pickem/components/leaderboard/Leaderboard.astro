@@ -1,0 +1,58 @@
+---
+import "./leaderboard.scss";
+import type { RankedEntry } from "@/domain/pickem/player";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  entries: readonly RankedEntry[];
+}
+
+const { entries } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "pickem.play.leaderboard");
+const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
+---
+
+<section class="leaderboard">
+  <header class="leaderboard__head">
+    <h2 id="leaderboard-title" class="leaderboard__title">
+      {t("title")}
+    </h2>
+    <p class="leaderboard__subtitle">{t("subtitle")}</p>
+  </header>
+
+  {entries.length === 0 ? (
+    <p class="leaderboard__empty">{t("empty")}</p>
+  ) : (
+    <div class="leaderboard__wrap" tabindex="0" role="region" aria-labelledby="leaderboard-title">
+      <table class="leaderboard__table">
+        <thead>
+          <tr>
+            <th scope="col">{t("rank")}</th>
+            <th scope="col">{t("player")}</th>
+            <th scope="col">{t("points")}</th>
+            <th scope="col">{t("hits")}</th>
+            <th scope="col">{t("picks")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {entries.map((entry) => (
+            <tr class:list={["leaderboard__row", entry.isAi && "leaderboard__row--ai"]}>
+              <td class="leaderboard__rank">{entry.rank}</td>
+              <th scope="row">
+                <span class="leaderboard__player">
+                  <span class="leaderboard__avatar" aria-hidden="true">
+                    {entry.isAi ? "IA" : initial(entry.displayName)}
+                  </span>
+                  {entry.isAi ? t("ai") : entry.displayName}
+                </span>
+              </th>
+              <td class="leaderboard__points">{entry.points}</td>
+              <td>{entry.hits}</td>
+              <td>{entry.picks}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</section>

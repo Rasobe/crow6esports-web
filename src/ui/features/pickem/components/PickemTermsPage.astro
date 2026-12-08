@@ -1,0 +1,49 @@
+---
+import "./pickem-play.scss";
+import { CLUB } from "@config/club";
+import { createTranslator, formatDate } from "@/ui/i18n";
+import PickemShell from "./PickemShell.astro";
+
+// Fecha de la versión vigente de las bases: se cambia a mano cuando cambia el texto
+const TERMS_UPDATED = new Date("2026-12-08T12:00:00Z");
+const SECTIONS = [
+  "organizer",
+  "what",
+  "who",
+  "how",
+  "ranking",
+  "data",
+  "conduct",
+  "changes",
+] as const;
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem.play.terms");
+---
+
+<PickemShell active="pickem" lead={t("updated", { date: formatDate(locale, TERMS_UPDATED) })}>
+  <article class="pickem-terms">
+    <h2 class="pickem-play__panel-title">{t("title")}</h2>
+    {SECTIONS.map((key) => (
+      <section class="pickem-terms__section">
+        <h3 class="pickem-play__aside-title">{t(`sections.${key}.title`)}</h3>
+        <p class="pickem-play__text">{t(`sections.${key}.body`, { email: CLUB.email })}</p>
+      </section>
+    ))}
+  </article>
+</PickemShell>
+
+<style>
+  .pickem-terms {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 44rem;
+  }
+
+  .pickem-terms__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+</style>
