@@ -1065,6 +1065,66 @@
     "soon": {
       "pickem": "Soon you will be able to predict every series, sign in with Discord and climb the leaderboard against the AI.",
       "free": "Soon you will be able to build your own bracket, decide every matchup and share it."
+    },
+    "free": {
+      "seo": {
+        "title": "Free mode: build your own RLCS bracket",
+        "description": "Build your own RLCS bracket with the teams of the event, call every matchup up to the champion and share it on X or Instagram. Free, no account.",
+        "shared_title": "{champion} win it all: my {event} bracket",
+        "image_alt": "Crow 6 Pick'em free mode bracket with {champion} as champion"
+      },
+      "intro": "Build your own bracket with the teams of {event}: set the matchups, call every series up to the champion and share it. No account, no points.",
+      "setup": {
+        "title": "Set up your bracket",
+        "size": "Teams",
+        "size_option": "Top {n} seeds",
+        "mode": "Matchups",
+        "modes": {
+          "seeded": "By seed",
+          "random": "Random",
+          "manual": "I pick them"
+        },
+        "mode_help": {
+          "seeded": "Seed 1 against the last one, like an official bracket.",
+          "random": "A fresh draw every time you start.",
+          "manual": "Place every team in its matchup yourself."
+        },
+        "match": "Matchup {n}",
+        "slot": "Team {slot} of matchup {n}",
+        "choose": "Choose a team",
+        "start": "Start",
+        "missing": "Some matchups still need a team."
+      },
+      "bracket": {
+        "rounds": {
+          "1": "Final",
+          "2": "Semifinals",
+          "4": "Quarterfinals",
+          "8": "Round of 16"
+        },
+        "champion": "Champion",
+        "champion_waiting": "Call the final",
+        "hint": "Tap the team that wins each matchup. Changing a result clears whatever depended on it.",
+        "tbd": "To be decided",
+        "bracket_label": "Your bracket"
+      },
+      "share": {
+        "title": "Share your bracket",
+        "hint": "The link keeps your bracket as it is: anyone who opens it sees your results.",
+        "native": "Share",
+        "copy": "Copy link",
+        "copied": "Link copied",
+        "x": "Post on X",
+        "download": "Download image",
+        "x_text": "My {event} bracket: {champion} win it all. Think you can do better?",
+        "restart": "Start over"
+      },
+      "image": {
+        "eyebrow": "RLCS Pick'em · Free mode",
+        "champion": "Champion",
+        "tbd": "?",
+        "site": "crow6esports.com"
+      }
     }
   }
 }

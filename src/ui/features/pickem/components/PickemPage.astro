@@ -1,8 +1,8 @@
 ---
-import "./pickem-page.scss";
 import type { LiveBracket as LiveBracketData } from "@/application/pickem/live-bracket";
-import { createTranslator, formatDate, getMessages } from "@/ui/i18n";
+import { createTranslator, getMessages } from "@/ui/i18n";
 import { LiveBracket } from "./live-bracket";
+import PickemShell from "./PickemShell.astro";
 
 interface Props {
   bracket: LiveBracketData | null;
@@ -11,72 +11,20 @@ interface Props {
 const { bracket } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
-const event = bracket?.event;
-const dates = event
-  ? t("hero.dates", {
-      from: formatDate(locale, new Date(`${event.startsOn}T12:00:00Z`)),
-      to: formatDate(locale, new Date(`${event.endsOn}T12:00:00Z`)),
-    })
-  : null;
-
-// Pick'em y modo libre llegan en las siguientes fases: se anuncian, pero aún no se abren
-const tabs = [
-  { key: "live", ready: true },
-  { key: "pickem", ready: false },
-  { key: "free", ready: false },
-] as const;
 ---
 
-<header class="pickem-hero">
-  <div class="pickem-hero__inner">
-    <p class="section-label">{t("hero.eyebrow")}</p>
-    <h1 class="pickem-hero__title">{event?.name ?? t("page.title")}</h1>
-    {event ? (
-      <p class="pickem-hero__meta">
-        <span class:list={["pickem-hero__status", `pickem-hero__status--${event.status}`]}>
-          {t(`status.${event.status}`)}
-        </span>
-        <span>{dates}</span>
-      </p>
-    ) : (
-      <p class="pickem-hero__lead">{t("page.lead")}</p>
-    )}
-
-    <nav class="pickem-tabs" aria-label={t("tabs.label")}>
-      <ul class="pickem-tabs__list">
-        {tabs.map((tab) => (
-          <li>
-            {tab.ready ? (
-              <span class="pickem-tabs__tab pickem-tabs__tab--active" aria-current="page">
-                {t(`tabs.${tab.key}`)}
-              </span>
-            ) : (
-              <span class="pickem-tabs__tab pickem-tabs__tab--soon" title={t(`soon.${tab.key}`)}>
-                {t(`tabs.${tab.key}`)}
-                <span class="pickem-tabs__soon">{t("tabs.soon")}</span>
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </div>
-</header>
-
-<section class="pickem-body">
-  <div class="pickem-body__inner">
-    {bracket ? (
-      <LiveBracket
-        client:load
-        initial={bracket}
-        locale={locale}
-        messages={getMessages(locale, "pickem")}
-      />
-    ) : (
-      <div class="pickem-empty">
-        <h2 class="pickem-empty__title">{t("empty.title")}</h2>
-        <p class="pickem-empty__text">{t("empty.text")}</p>
-      </div>
-    )}
-  </div>
-</section>
+<PickemShell active="live" event={bracket?.event}>
+  {bracket ? (
+    <LiveBracket
+      client:load
+      initial={bracket}
+      locale={locale}
+      messages={getMessages(locale, "pickem")}
+    />
+  ) : (
+    <div class="pickem-empty">
+      <h2 class="pickem-empty__title">{t("empty.title")}</h2>
+      <p class="pickem-empty__text">{t("empty.text")}</p>
+    </div>
+  )}
+</PickemShell>

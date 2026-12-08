@@ -107,6 +107,8 @@ export default defineConfig({
   ],
   vite: {
     plugins: [stubBuildOnlyRolldown],
+    // @vercel/og carga sus binarios (wasm, fuentes) con require de Node: no se puede empaquetar
+    ssr: { external: ["@vercel/og"] },
     css: {
       preprocessorOptions: {
         scss: { loadPaths: ["src"], silenceDeprecations: ["import"] },

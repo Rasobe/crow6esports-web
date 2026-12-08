@@ -1065,6 +1065,66 @@
     "soon": {
       "pickem": "Muy pronto podrás predecir cada serie, entrar con Discord y competir en el ranking contra la IA.",
       "free": "Muy pronto podrás montar tu propio cuadro, decidir cada cruce y compartirlo."
+    },
+    "free": {
+      "seo": {
+        "title": "Modo libre: monta tu cuadro de la RLCS",
+        "description": "Monta tu propio cuadro de la RLCS con los equipos del evento, decide cada cruce hasta el campeón y compártelo en X o Instagram. Gratis y sin cuenta.",
+        "shared_title": "{champion} campeón: mi cuadro de la {event}",
+        "image_alt": "Cuadro del modo libre del Pick'em de Crow 6 con {champion} como campeón"
+      },
+      "intro": "Monta tu propio cuadro con los equipos de {event}: elige los cruces, decide quién gana cada uno hasta el campeón y compártelo. Sin cuenta y sin puntos.",
+      "setup": {
+        "title": "Prepara tu cuadro",
+        "size": "Equipos",
+        "size_option": "Los {n} mejores seeds",
+        "mode": "Cruces",
+        "modes": {
+          "seeded": "Por seeds",
+          "random": "Al azar",
+          "manual": "Los elijo yo"
+        },
+        "mode_help": {
+          "seeded": "El 1 contra el último, como en un cuadro oficial.",
+          "random": "Un sorteo nuevo cada vez que empiezas.",
+          "manual": "Coloca tú a cada equipo en su cruce."
+        },
+        "match": "Cruce {n}",
+        "slot": "Equipo {slot} del cruce {n}",
+        "choose": "Elige equipo",
+        "start": "Empezar",
+        "missing": "Faltan equipos por colocar en los cruces."
+      },
+      "bracket": {
+        "rounds": {
+          "1": "Final",
+          "2": "Semifinales",
+          "4": "Cuartos",
+          "8": "Octavos"
+        },
+        "champion": "Campeón",
+        "champion_waiting": "Decide la final",
+        "hint": "Pulsa en el equipo que gana cada cruce. Si cambias un resultado, se borra lo que dependía de él.",
+        "tbd": "Por decidir",
+        "bracket_label": "Tu cuadro"
+      },
+      "share": {
+        "title": "Comparte tu cuadro",
+        "hint": "El enlace guarda tu cuadro tal cual: quien lo abra verá tus resultados.",
+        "native": "Compartir",
+        "copy": "Copiar enlace",
+        "copied": "Enlace copiado",
+        "x": "Publicar en X",
+        "download": "Descargar imagen",
+        "x_text": "Mi cuadro de la {event}: {champion} campeón. ¿Te atreves a mejorarlo?",
+        "restart": "Empezar de nuevo"
+      },
+      "image": {
+        "eyebrow": "Pick'em RLCS · Modo libre",
+        "champion": "Campeón",
+        "tbd": "?",
+        "site": "crow6esports.com"
+      }
     }
   }
 }

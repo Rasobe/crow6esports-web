@@ -1,0 +1,53 @@
+---
+import { ROUTES } from "@config/routes";
+import { getFreeModeField } from "@/application/pickem/free-mode";
+import { decodeFreeBracket, freeChampion } from "@/domain/pickem/free-bracket";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { PickemFreePage } from "@/ui/features/pickem/components";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem.free.seo");
+const params = Astro.url.searchParams;
+const slug = slugSchema.safeParse(params.get("e"));
+
+const field = await getFreeModeField(
+  container.pickemRepository,
+  slug.success ? slug.data : undefined,
+).catch((error: unknown) => {
+  console.error("Free mode teams could not be read", error);
+  return null;
+});
+
+// Un enlace compartido trae el cuadro en la URL: se valida y su imagen va en la tarjeta social
+const shared = field
+  ? decodeFreeBracket(
+      params.get("o"),
+      params.get("w"),
+      new Set(field.teams.map((team) => team.seed)),
+    )
+  : null;
+const championSeed = shared ? freeChampion(shared) : null;
+const champion = field?.teams.find((team) => team.seed === championSeed)?.name;
+const query = shared ? `${params.toString()}&l=${locale}` : "";
+const social =
+  field && shared && champion
+    ? {
+        title: t("shared_title", { champion, event: field.event.name }),
+        image: `/api/pickem/free-image?${query}`,
+        imageAlt: t("image_alt", { champion }),
+      }
+    : { title: t("title") };
+---
+
+<LocaleLayout
+  title={social.title}
+  description={t("description")}
+  path={`${ROUTES.pickem}/free`}
+  image={"image" in social ? social.image : undefined}
+  imageAlt={"imageAlt" in social ? social.imageAlt : undefined}
+>
+  <PickemFreePage field={field} shared={shared} />
+</LocaleLayout>
