@@ -69,6 +69,9 @@
   }
 
   .live-bracket__scroller {
+    // Sin posición, los textos ocultos de lector de pantalla (.match__sr) escapan del recorte
+    // y ensanchan toda la página
+    position: relative;
     overflow-x: auto;
     padding-bottom: var(--space-3);
     scroll-snap-type: x proximity;
