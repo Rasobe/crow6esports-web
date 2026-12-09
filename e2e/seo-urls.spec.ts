@@ -27,6 +27,6 @@ test("shows a helpful not found page that search engines skip", async ({ page })
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
   const links = page.getByRole("navigation", { name: "Páginas principales" });
-  await expect(links.getByRole("link")).toHaveCount(5);
+  await expect(links.getByRole("link")).toHaveCount(6);
   await expect(page.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/es");
 });

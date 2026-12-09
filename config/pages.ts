@@ -16,7 +16,7 @@ const PAGE_STATUS: Record<PageKey, PageStatus> = {
   store: "live",
   aboutUs: "live",
   tryouts: "live",
-  pickem: "soon",
+  pickem: "live",
   privacy: "live",
 };
 

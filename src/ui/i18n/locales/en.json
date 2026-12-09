@@ -18,7 +18,8 @@
     "menu_aria": "Navigation menu",
     "menu_open_aria": "Open menu",
     "skip_to_content": "Skip to content",
-    "menu_close_aria": "Close menu"
+    "menu_close_aria": "Close menu",
+    "pickem": "Pick'em"
   },
   "home": {
     "seo": {
@@ -901,7 +902,8 @@
       "news": "News",
       "store": "Store",
       "coaching": "Coaching",
-      "about_us": "About us"
+      "about_us": "About us",
+      "pickem": "Pick'em"
     },
     "contact": {
       "title": "Contact"
