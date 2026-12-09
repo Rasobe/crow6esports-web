@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { displayNameFrom, rankLeaderboard, validatePrediction } from "./player";
+import {
+  displayNameFrom,
+  isPickemOnlyAccount,
+  rankLeaderboard,
+  validatePrediction,
+} from "./player";
 
 const now = new Date("2027-03-04T15:00:00Z");
 const series = {
@@ -75,5 +80,13 @@ describe("displayNameFrom", () => {
     ).toBe("Rasobe");
     expect(displayNameFrom({ full_name: "  rasobe_ " })).toBe("rasobe_");
     expect(displayNameFrom({})).toBeNull();
+  });
+});
+
+describe("isPickemOnlyAccount", () => {
+  it("only deletes accounts that sign in with Discord alone", () => {
+    expect(isPickemOnlyAccount(["discord"])).toBe(true);
+    expect(isPickemOnlyAccount(["email", "discord"])).toBe(false);
+    expect(isPickemOnlyAccount([])).toBe(false);
   });
 });
