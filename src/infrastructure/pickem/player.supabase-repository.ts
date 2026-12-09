@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { LeaderboardEntry, PlayerPick } from "@/domain/pickem/player";
+import {
+  isPickemOnlyAccount,
+  type LeaderboardEntry,
+  type PlayerPick,
+} from "@/domain/pickem/player";
 import type {
   LeaderboardReader,
   PlayerAccountRemover,
@@ -139,12 +143,25 @@ export function createSupabaseLeaderboardReader(client: SupabaseClient): Leaderb
   };
 }
 
-/** Necesita el cliente con la clave de servicio: solo el servidor puede borrar usuarios. */
+/**
+ * Borra los datos del Pick'em del jugador (predicciones y perfil) y, si la cuenta solo existe
+ * por el Pick'em, también la cuenta. Necesita el cliente con la clave de servicio.
+ */
 export function createSupabaseAccountRemover(adminClient: SupabaseClient): PlayerAccountRemover {
   return {
     async deleteAccount(userId) {
-      const { error } = await adminClient.auth.admin.deleteUser(userId);
-      fail("delete the player account", error);
+      const predictions = await adminClient.from(PREDICTIONS).delete().eq("user_id", userId);
+      fail("delete the player predictions", predictions.error);
+      const profile = await adminClient.from(PROFILES).delete().eq("user_id", userId);
+      fail("delete the player profile", profile.error);
+
+      const { data, error } = await adminClient.auth.admin.getUserById(userId);
+      fail("read the player account", error);
+      const providers = (data.user?.app_metadata?.providers as string[] | undefined) ?? [];
+      if (!isPickemOnlyAccount(providers)) return;
+
+      const removed = await adminClient.auth.admin.deleteUser(userId);
+      fail("delete the player account", removed.error);
     },
   };
 }

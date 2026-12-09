@@ -84,3 +84,12 @@ export function displayNameFrom(metadata: Record<string, unknown>): string | nul
   );
   return name ? name.trim().slice(0, 64) : null;
 }
+
+/**
+ * La cuenta solo se borra entera si es exclusiva del Pick'em. Supabase enlaza Discord a una
+ * cuenta existente con el mismo email (la del panel, por ejemplo): en ese caso se borran los
+ * datos del Pick'em y la cuenta sigue viva para lo demás.
+ */
+export function isPickemOnlyAccount(providers: readonly string[]): boolean {
+  return providers.length > 0 && providers.every((provider) => provider === "discord");
+}
