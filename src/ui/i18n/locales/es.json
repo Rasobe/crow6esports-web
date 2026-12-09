@@ -18,7 +18,8 @@
     "menu_aria": "Menú de navegación",
     "menu_open_aria": "Abrir menú",
     "skip_to_content": "Saltar al contenido",
-    "menu_close_aria": "Cerrar menú"
+    "menu_close_aria": "Cerrar menú",
+    "pickem": "Reta a la IA"
   },
   "home": {
     "seo": {
@@ -901,7 +902,8 @@
       "news": "Noticias",
       "store": "Tienda",
       "coaching": "Coaching",
-      "about_us": "Sobre nosotros"
+      "about_us": "Sobre nosotros",
+      "pickem": "Reta a la IA"
     },
     "contact": {
       "title": "Contacto"
@@ -1012,7 +1014,7 @@
   },
   "pickem": {
     "seo": {
-      "title": "Pick'em de la RLCS: predice el cuadro",
+      "title": "Reta a la IA: predice el cuadro de la RLCS",
       "description": "Predice el ganador y el marcador de cada serie de la RLCS, sigue el cuadro en directo y compite en el ranking contra la IA de Crow 6. Gratis."
     },
     "page": {
@@ -1020,7 +1022,7 @@
       "lead": "Predice cada serie, sigue el cuadro en directo y compite contra la IA."
     },
     "hero": {
-      "eyebrow": "Pick'em RLCS",
+      "eyebrow": "Reta a la IA · RLCS",
       "dates": "Del {from} al {to}"
     },
     "status": {
@@ -1031,7 +1033,7 @@
     "tabs": {
       "label": "Secciones del Pick'em",
       "live": "En directo",
-      "pickem": "Pick'em",
+      "pickem": "Predicciones",
       "free": "Modo libre"
     },
     "live": {
@@ -1118,7 +1120,7 @@
         "restart": "Empezar de nuevo"
       },
       "image": {
-        "eyebrow": "Pick'em RLCS · Modo libre",
+        "eyebrow": "Reta a la IA · Modo libre",
         "champion": "Campeón",
         "tbd": "?",
         "site": "crow6esports.com"
@@ -1126,7 +1128,7 @@
     },
     "play": {
       "seo": {
-        "title": "Pick'em: predice la RLCS y gana a la IA",
+        "title": "Reta a la IA: predice cada serie de la RLCS",
         "description": "Predice el ganador y el marcador de cada serie de la RLCS, entra con Discord y compite en el ranking contra la IA de Crow 6. Gratis y sin apuestas."
       },
       "intro": "Predice cada serie, suma puntos y mide tu ojo contra la IA de Crow 6. Gratis, sin apuestas y sin dinero de por medio.",

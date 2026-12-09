@@ -9,11 +9,14 @@ import { createTranslator } from "@/ui/i18n";
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 
-// Sin base de datos la página sigue en pie: muestra el aviso de que no hay evento
-const bracket = await getLiveBracket(container.pickemRepository).catch((error: unknown) => {
+// Sin base de datos (o sin configurarla) la página sigue en pie: muestra el aviso de que no hay
+// evento. El try también cubre el error que lanza el contenedor al pedir el repositorio
+let bracket: Awaited<ReturnType<typeof getLiveBracket>> = null;
+try {
+  bracket = await getLiveBracket(container.pickemRepository);
+} catch (error) {
   console.error("Live bracket could not be read", error);
-  return null;
-});
+}
 ---
 
 <LocaleLayout title={t("seo.title")} description={t("seo.description")} path={ROUTES.pickem}>

@@ -33,8 +33,10 @@ test("internal links point straight to localized pages, never to / or http://", 
       if (!href.startsWith("/") || href.startsWith("//")) continue;
 
       const target = href.split("#")[0].split("?")[0];
+      // Los endpoints (como el inicio de sesión con Discord) no son páginas: no llevan idioma
+      if (SKIP.test(target)) continue;
       if (!/^\/(es|en)(\/|$)/.test(target)) problems.push(`link without locale ${href} on ${path}`);
-      if (target && !SKIP.test(target) && !visited.has(target)) queue.push(target);
+      if (target && !visited.has(target)) queue.push(target);
     }
   }
 
