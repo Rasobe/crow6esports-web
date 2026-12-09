@@ -13,13 +13,12 @@ const t = createTranslator(locale, "pickem.free.seo");
 const params = Astro.url.searchParams;
 const slug = slugSchema.safeParse(params.get("e"));
 
-const field = await getFreeModeField(
-  container.pickemRepository,
-  slug.success ? slug.data : undefined,
-).catch((error: unknown) => {
+let field: Awaited<ReturnType<typeof getFreeModeField>> = null;
+try {
+  field = await getFreeModeField(container.pickemRepository, slug.success ? slug.data : undefined);
+} catch (error) {
   console.error("Free mode teams could not be read", error);
-  return null;
-});
+}
 
 // Un enlace compartido trae el cuadro en la URL: se valida y su imagen va en la tarjeta social
 const shared = field
