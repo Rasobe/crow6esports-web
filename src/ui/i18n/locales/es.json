@@ -1052,6 +1052,7 @@
       "ghost": "Predicción de la IA",
       "ai_tag": "IA",
       "ai_pick": "La IA va con {team} ({score})",
+      "ai_absent": "La IA esperaba a {team} aquí (no juega esta serie)",
       "ai_confidence": "{n} % de confianza",
       "ai_hit": "Acierto de la IA",
       "ai_miss": "Fallo de la IA",

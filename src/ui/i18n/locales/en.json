@@ -1052,6 +1052,7 @@
       "ghost": "AI prediction",
       "ai_tag": "AI",
       "ai_pick": "The AI backs {team} ({score})",
+      "ai_absent": "The AI expected {team} here (not playing in this series)",
       "ai_confidence": "{n}% confidence",
       "ai_hit": "AI got it right",
       "ai_miss": "AI got it wrong",
