@@ -1134,7 +1134,7 @@
         "copied": "Link copied",
         "x": "Post on X",
         "download": "Download image",
-        "x_text": "My {event} bracket: {champion} win it all. Think you can do better?",
+        "x_text": "My {event} bracket: {champion} lift it, no debate 🏆 Make yours and let's argue",
         "restart": "Start over"
       },
       "image": {
@@ -1312,7 +1312,13 @@
       },
       "share": {
         "title": "Share your score",
-        "text": "I have {points} pts against the AI's {ai} in the {event} Pick'em. Can you beat it?",
+        "text": {
+          "leader": "#1 in the {event} Pick'em with the Crow 6 AI behind me 🫡 {points}-{ai}. Someone stop me",
+          "ahead": "{points}-{ai}. The Crow 6 AI can't keep up with me at the {event} 💀",
+          "tie": "{points}-{ai} with the Crow 6 AI at the {event}. Next series decides it 👀",
+          "behind": "The Crow 6 AI is {diff} up on me in the {event} Pick'em. Comeback loading 😤",
+          "starting": "{event} Pick'em locked in. Crow 6 AI, you're cooked 🔥"
+        },
         "native": "Share",
         "x": "Post on X",
         "download": "Download image",
@@ -1326,7 +1332,8 @@
           "rank": "Rank {rank} of {total}"
         },
         "seo_title": "{name} against the Crow 6 AI in the Pick'em",
-        "image_alt": "{name}'s points against the AI in the Crow 6 Pick'em"
+        "image_alt": "{name}'s points against the AI in the Crow 6 Pick'em",
+        "hashtags": "#RLCS"
       },
       "day_winner": {
         "label": "Player of the day",

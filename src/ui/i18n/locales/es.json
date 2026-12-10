@@ -1134,7 +1134,7 @@
         "copied": "Enlace copiado",
         "x": "Publicar en X",
         "download": "Descargar imagen",
-        "x_text": "Mi cuadro de la {event}: {champion} campeón. ¿Te atreves a mejorarlo?",
+        "x_text": "Mi bracket de la {event}: {champion} campeón y no hay debate 🏆 Haced el vuestro y lo discutimos",
         "restart": "Empezar de nuevo"
       },
       "image": {
@@ -1312,7 +1312,13 @@
       },
       "share": {
         "title": "Comparte tu resultado",
-        "text": "Llevo {points} pts contra los {ai} de la IA en el Pick'em de {event}. ¿Le ganas tú?",
+        "text": {
+          "leader": "Número 1 del Pick'em de la {event} y la IA de Crow 6 por detrás 🫡 {points}-{ai}. Que alguien me pare",
+          "ahead": "{points}-{ai}. La IA de Crow 6 no me aguanta el ritmo en la {event} 💀",
+          "tie": "{points}-{ai} con la IA de Crow 6 en la {event}. Se decide en la próxima serie 👀",
+          "behind": "La IA de Crow 6 me saca {diff} en el Pick'em de la {event}. Remontada loading 😤",
+          "starting": "Pick'em de la {event} hecho. Que tiemble la IA de Crow 6 🔥"
+        },
         "native": "Compartir",
         "x": "Publicar en X",
         "download": "Descargar imagen",
@@ -1326,7 +1332,8 @@
           "rank": "Puesto {rank} de {total}"
         },
         "seo_title": "{name} contra la IA de Crow 6 en el Pick'em",
-        "image_alt": "Puntos de {name} contra la IA en el Pick'em de Crow 6"
+        "image_alt": "Puntos de {name} contra la IA en el Pick'em de Crow 6",
+        "hashtags": "#RLCS"
       },
       "day_winner": {
         "label": "Jugador de la jornada",

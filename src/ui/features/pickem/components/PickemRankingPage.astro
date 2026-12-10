@@ -46,6 +46,8 @@ const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
         playerName={me.displayName}
         points={me.points}
         aiPoints={aiPoints}
+        rank={me.rank}
+        players={view.leaderboard.filter((entry) => !entry.isAi).length}
         eventName={view.event.name}
         locale={locale}
         messages={getMessages(locale, "pickem")}
