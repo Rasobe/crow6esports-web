@@ -7,7 +7,14 @@ import {
   type PickemEvent,
   type PickemTeam,
 } from "@/domain/pickem/pickem-event";
-import type { BestOf, BracketSide, PickemSeries, SeriesScore } from "@/domain/pickem/pickem-series";
+import { moveLoserDrop } from "@/domain/pickem/bracket-order";
+import type {
+  BestOf,
+  BracketSide,
+  PickemSeries,
+  SeriesScore,
+  SlotRef,
+} from "@/domain/pickem/pickem-series";
 import type {
   NewPickemEvent,
   NewPickemTeam,
@@ -134,6 +141,32 @@ export async function schedulePickemSeries(
     return { ok: false, error: "already_played" };
   }
   await repository.updateSchedule(seriesId, schedule);
+  return { ok: true };
+}
+
+/** Cambia qué equipo sale arriba en una serie que aún no se ha jugado. */
+export async function swapPickemSeriesSides(
+  repository: PickemRepository,
+  eventId: string,
+  seriesId: string,
+): Promise<ScheduleChange> {
+  const series = await repository.getSeries(seriesId);
+  if (series?.eventId !== eventId) return { ok: false, error: "not_found" };
+  if (series.status !== "pending") return { ok: false, error: "already_played" };
+  await repository.swapSeriesSides(seriesId);
+  return { ok: true };
+}
+
+/** Cambia de qué serie del upper cae el perdedor a un hueco del lower. */
+export async function changePickemLoserDrop(
+  repository: PickemRepository,
+  eventId: string,
+  target: SlotRef,
+  sourceId: string,
+): Promise<ScheduleChange> {
+  const change = moveLoserDrop(await repository.listSeries(eventId), target, sourceId);
+  if (!change.ok) return change;
+  await repository.saveSeries(change.changed);
   return { ok: true };
 }
 

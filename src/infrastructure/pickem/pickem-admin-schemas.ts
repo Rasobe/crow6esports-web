@@ -88,6 +88,20 @@ export const resultSchema = z
 export const seriesField = (name: "startsAt" | "bestOf" | "scoreA" | "scoreB", id: string) =>
   `${name}:${id}`;
 
+/** El desplegable "perdedor de…" de un hueco del lower: `drop:<id>:<a|b>`. */
+export const dropField = (seriesId: string, slot: "a" | "b") => `drop:${seriesId}:${slot}`;
+
+/** Lee el hueco del botón "Cambiar" (`<id>:<a|b>`) y la serie elegida en su desplegable. */
+export function parseDropChange(fields: Record<string, string>) {
+  const [id = "", slot = ""] = (fields.move ?? "").split(":");
+  const parsed = z
+    .object({ seriesId: seriesIdSchema, slot: z.enum(["a", "b"]), sourceId: seriesIdSchema })
+    .safeParse({ seriesId: id, slot, sourceId: fields[`drop:${id}:${slot}`] });
+  if (!parsed.success) return null;
+  const { sourceId, ...target } = parsed.data;
+  return { target, sourceId };
+}
+
 const SERIES_KEY = /^bestOf:(.+)$/;
 
 /**
