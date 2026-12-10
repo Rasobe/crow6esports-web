@@ -31,6 +31,7 @@ export interface PickemRepository {
   listTeams(eventId: string): Promise<PickemTeam[]>;
   addTeam(team: NewPickemTeam): Promise<void>;
   deleteTeam(eventId: string, teamId: string): Promise<void>;
+  updateTeamLogo(teamId: string, logoUrl: string): Promise<void>;
 
   listSeries(eventId: string): Promise<PickemSeries[]>;
   getSeries(seriesId: string): Promise<PickemSeries | null>;
