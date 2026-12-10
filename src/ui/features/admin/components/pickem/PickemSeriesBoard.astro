@@ -2,9 +2,10 @@
 import "./pickem-admin.scss";
 import "./pickem-series-board.scss";
 import "@/ui/shared/components/button/button.scss";
+import { dropSource } from "@/domain/pickem/bracket-order";
 import type { PickemTeam } from "@/domain/pickem/pickem-event";
 import { BEST_OF, BRACKET_SIDES, type PickemSeries } from "@/domain/pickem/pickem-series";
-import { seriesField } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { dropField, seriesField } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { SERIES_STATUS_LABELS, SIDE_LABELS } from "../../lib/pickem-labels";
 
 interface Props {
@@ -41,6 +42,26 @@ const groups = BRACKET_SIDES.map((side) => {
   };
 }).filter((group) => group.rounds.length > 0);
 
+/** Los huecos de una serie del lower a los que aún se puede cambiar de qué partido cae. */
+function dropSlots(item: PickemSeries) {
+  if (item.side !== "lower" || item.status !== "pending") return [];
+  return (["a", "b"] as const).flatMap((slot) => {
+    const current = dropSource(series, { seriesId: item.id, slot });
+    if (!current || current.status === "finished") return [];
+    const options = series.filter(
+      (other) =>
+        other.side === "upper" && other.round === current.round && other.status !== "finished",
+    );
+    return options.length > 1 ? [{ slot, current, options }] : [];
+  });
+}
+
+const upperLabel = (item: PickemSeries) => {
+  const names = [item.teamAId, item.teamBId].map((id) => (id ? teamName.get(id) : undefined));
+  const detail = names.every(Boolean) ? ` (${names.join(" - ")})` : "";
+  return `Upper ronda ${item.round}, partido ${item.position + 1}${detail}`;
+};
+
 type TeamState = "winner" | "loser" | "tbd" | "neutral";
 function teamState(item: PickemSeries, teamId: string | null): TeamState {
   if (!teamId) return "tbd";
@@ -68,7 +89,9 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
       Hora peninsular española: las predicciones se cierran a esa hora. Con el marcador relleno,
       guardar cierra la serie, pasa a ganador y perdedor a su siguiente serie y puntúa las
       predicciones. "Guardar" guarda solo su fila; "Guardar todo" guarda de una vez todas las series
-      que hayas cambiado.
+      que hayas cambiado. "Invertir" cambia qué equipo sale arriba y, en el lower, puedes elegir de
+      qué partido del upper cae cada perdedor. Guarda antes tus otros cambios: estos dos botones no
+      los guardan.
     </p>
     <div class="series-board__bulk">
       <button type="submit" class="btn btn--primary btn--sm">
@@ -182,6 +205,41 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                         </p>
                       )}
                     </div>
+                    {item.status === "pending" && (
+                      <div class="series-board__order">
+                        <button
+                          type="submit"
+                          class="btn btn--ghost btn--sm"
+                          name="swap"
+                          value={item.id}
+                          aria-label={`Invertir ${nameA} y ${nameB}`}
+                        >
+                          Invertir
+                        </button>
+                        {dropSlots(item).map(({ slot, current, options }) => (
+                          <span class="series-board__drop">
+                            <label class="series-board__drop-label">
+                              {slot === "a" ? "Arriba" : "Abajo"} cae el perdedor de
+                              <select class="pickem-admin__control" name={dropField(item.id, slot)}>
+                                {options.map((option) => (
+                                  <option value={option.id} selected={option.id === current.id}>
+                                    {upperLabel(option)}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                            <button
+                              type="submit"
+                              class="btn btn--ghost btn--sm"
+                              name="move"
+                              value={`${item.id}:${slot}`}
+                            >
+                              Cambiar
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </li>
                 );
               })}

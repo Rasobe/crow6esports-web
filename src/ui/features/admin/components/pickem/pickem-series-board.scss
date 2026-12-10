@@ -239,6 +239,30 @@
     color: var(--text-muted);
   }
 
+  .series-board__order {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    padding: 0 var(--space-4) var(--space-3);
+  }
+
+  .series-board__drop,
+  .series-board__drop-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .series-board__drop-label {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
   @include below(lg) {
     .series-board__form {
       // El cruce arriba; debajo, la hora a lo ancho y luego formato y guardar
