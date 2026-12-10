@@ -39,10 +39,30 @@ const error = params.get("error");
 const notice =
   params.get("deleted") === "1" ? "deleted" : error && NOTICES.has(error) ? error : null;
 
+// Un enlace compartido (?p=nombre) lleva la tarjeta del jugador como imagen social
+const sharedName = params.get("p")?.trim().slice(0, 64);
+const sharedEntry = sharedName
+  ? view?.leaderboard.find((entry) => !entry.isAi && entry.displayName === sharedName)
+  : undefined;
+const tShare = createTranslator(locale, "pickem.play.share");
+const social = sharedEntry
+  ? {
+      title: tShare("seo_title", { name: sharedEntry.displayName }),
+      image: `/api/pickem/score-image?${new URLSearchParams({ p: sharedEntry.displayName, l: locale })}`,
+      imageAlt: tShare("image_alt", { name: sharedEntry.displayName }),
+    }
+  : null;
+
 // La página depende de la sesión: nunca se guarda en caché compartida
 Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
-<LocaleLayout title={t("title")} description={t("description")} path={`${ROUTES.pickem}/play`}>
+<LocaleLayout
+  title={social?.title ?? t("title")}
+  description={t("description")}
+  path={`${ROUTES.pickem}/play`}
+  image={social?.image}
+  imageAlt={social?.imageAlt}
+>
   <PickemPlayPage view={view} state={state} notice={notice} />
 </LocaleLayout>

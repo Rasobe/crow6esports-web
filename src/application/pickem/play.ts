@@ -16,6 +16,8 @@ import type {
   PlayerRepository,
 } from "@/domain/pickem/player.repository";
 import type { SeriesPick } from "@/domain/pickem/scoring";
+import { playerOfTheDay, type DayWinner } from "@/domain/pickem/announcements";
+import { aggregateCommunity, type CommunitySeries } from "@/domain/pickem/community";
 import { pickFeaturedEvent } from "./live-bracket";
 
 export type PlayerState =
@@ -36,7 +38,13 @@ export interface PlayView {
   /** Solo las series con los dos equipos ya decididos: las únicas que se pueden predecir. */
   series: PlaySeries[];
   picks: PlayerPick[];
+  /** Votos agregados de las series ya cerradas. */
+  community: Record<string, CommunitySeries>;
+  /** Predicción de la IA por serie. */
+  aiPicks: Record<string, SeriesPick>;
   leaderboard: RankedEntry[];
+  /** Quien más sumó en las series jugadas hoy. */
+  dayWinner: DayWinner | null;
 }
 
 /** Quién está mirando: sin sesión, con sesión pero sin aceptar las bases, o listo para jugar. */
@@ -53,15 +61,19 @@ export async function getPlayView(
   pickem: PickemRepository,
   leaderboard: LeaderboardReader,
   player: PlayerRepository | null,
+  now: Date = new Date(),
 ): Promise<PlayView | null> {
   const event = pickFeaturedEvent(await pickem.listEvents());
   if (!event) return null;
 
-  const [teams, series, entries, picks] = await Promise.all([
+  const [teams, series, entries, picks, communityPicks, aiPredictions, scored] = await Promise.all([
     pickem.listTeams(event.id),
     pickem.listSeries(event.id),
     leaderboard.leaderboard(event.id),
     player ? player.listPicks(event.id) : Promise.resolve([]),
+    pickem.listEventUserPicks(event.id),
+    pickem.listAiPredictions(event.id),
+    pickem.listEventScoredPicks(event.id),
   ]);
 
   const playable = series.filter(
@@ -104,7 +116,15 @@ export async function getPlayView(
       }),
     ),
     picks,
+    community: aggregateCommunity(series, communityPicks, now),
+    aiPicks: Object.fromEntries(
+      aiPredictions.map(({ seriesId, winnerId, scoreA, scoreB }) => [
+        seriesId,
+        { seriesId, winnerId, scoreA, scoreB },
+      ]),
+    ),
     leaderboard: rankLeaderboard(entries),
+    dayWinner: playerOfTheDay(series, scored, now),
   };
 }
 

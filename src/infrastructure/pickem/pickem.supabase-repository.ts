@@ -320,6 +320,50 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       return (data as PickRow[]).map(toPick);
     },
 
+    async listEventUserPicks(eventId) {
+      const { data, error } = await client
+        .from(PREDICTIONS)
+        .select("series_id, winner_id, score_a, score_b, pickem_series!inner(event_id)")
+        .eq("pickem_series.event_id", eventId);
+      fail("list the predictions of the event", error);
+      return (data as unknown as Omit<PickRow, "id">[]).map((row) => ({
+        seriesId: row.series_id,
+        winnerId: row.winner_id,
+        scoreA: row.score_a,
+        scoreB: row.score_b,
+      }));
+    },
+
+    async listEventScoredPicks(eventId) {
+      const picks = await client
+        .from(PREDICTIONS)
+        .select("user_id, series_id, points, pickem_series!inner(event_id)")
+        .eq("pickem_series.event_id", eventId);
+      fail("list the scored predictions", picks.error);
+      const rows = picks.data as unknown as {
+        user_id: string;
+        series_id: string;
+        points: number | null;
+      }[];
+      const userIds = [...new Set(rows.map((row) => row.user_id))];
+      if (userIds.length === 0) return [];
+      const profiles = await client
+        .from("pickem_profiles")
+        .select("user_id, discord_name")
+        .in("user_id", userIds);
+      fail("list the player names", profiles.error);
+      const names = new Map(
+        (profiles.data as { user_id: string; discord_name: string }[]).map((row) => [
+          row.user_id,
+          row.discord_name,
+        ]),
+      );
+      return rows.flatMap((row) => {
+        const displayName = names.get(row.user_id);
+        return displayName ? [{ displayName, seriesId: row.series_id, points: row.points }] : [];
+      });
+    },
+
     async listAiPicks(seriesId) {
       const { data, error } = await client
         .from(AI_PREDICTIONS)

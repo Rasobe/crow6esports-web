@@ -1,0 +1,80 @@
+---
+import "./pickem-play.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ROUTES } from "@config/routes";
+import type { PlayerState, PlayView } from "@/application/pickem/play";
+import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
+import { Leaderboard } from "./leaderboard";
+import PickemShell from "./PickemShell.astro";
+import { ScoreShare } from "./score-share";
+
+interface Props {
+  view: PlayView | null;
+  state: PlayerState;
+}
+
+const { view, state } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem");
+const myName = state.kind === "ready" ? state.profile.displayName : undefined;
+const me = view?.leaderboard.find((entry) => !entry.isAi && entry.displayName === myName);
+const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
+---
+
+<PickemShell
+  active="ranking"
+  event={view ? { name: view.event.name } : null}
+  lead={t("play.intro")}
+>
+  <div class="pickem-play">
+    {view?.dayWinner && (
+      <p class="pickem-play__day-winner">
+        <span class="pickem-play__day-winner-tag">{t("play.day_winner.label")}</span>
+        {t("play.day_winner.text", {
+          names: view.dayWinner.names.join(", "),
+          points: view.dayWinner.points,
+        })}
+      </p>
+    )}
+
+    {me && view && (
+      <ScoreShare
+        client:visible
+        playerName={me.displayName}
+        points={me.points}
+        aiPoints={aiPoints}
+        eventName={view.event.name}
+        locale={locale}
+        messages={getMessages(locale, "pickem")}
+      />
+    )}
+
+    {!view ? (
+      <div class="pickem-empty">
+        <h2 class="pickem-empty__title">{t("empty.title")}</h2>
+        <p class="pickem-empty__text">{t("empty.text")}</p>
+      </div>
+    ) : (
+      <div class="pickem-play__columns">
+        <Leaderboard entries={view.leaderboard} you={myName ?? null} />
+        <aside class="pickem-play__scoring" aria-labelledby="pickem-scoring-title">
+          <h2 id="pickem-scoring-title" class="pickem-play__aside-title">
+            {t("play.scoring.title")}
+          </h2>
+          <ul class="pickem-play__rules">
+            <li>{t("play.scoring.winner")}</li>
+            <li>{t("play.scoring.exact")}</li>
+            <li>{t("play.scoring.final")}</li>
+            <li>{t("play.scoring.lock")}</li>
+          </ul>
+          <a class="pickem-play__terms-link" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
+            {t("play.standing.play_link")}
+          </a>
+          <a class="pickem-play__terms-link" href={localizePath(locale, `${ROUTES.pickem}/bases`)}>
+            {t("play.consent.terms_link")}
+          </a>
+        </aside>
+      </div>
+    )}
+  </div>
+</PickemShell>

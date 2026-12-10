@@ -16,6 +16,7 @@ function series(overrides: Partial<LiveSeries>): LiveSeries {
     slots: { a: { teamId: "t1", ghost: false }, b: { teamId: "t2", ghost: false } },
     ai: null,
     aiHit: null,
+    community: null,
     ...overrides,
   };
 }

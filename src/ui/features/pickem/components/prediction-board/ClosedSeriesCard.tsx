@@ -1,5 +1,7 @@
 import type { PlaySeries, PlayTeam } from "@/application/pickem/play";
+import { communityShare, isAgainstTheGrain, type CommunitySeries } from "@/domain/pickem/community";
 import type { PlayerPick } from "@/domain/pickem/player";
+import type { SeriesPick } from "@/domain/pickem/scoring";
 import type { Translate } from "@/ui/i18n";
 import { classNames } from "@/ui/shared/lib/class-names";
 import { TeamLogo } from "../live-bracket/TeamLogo";
@@ -12,14 +14,72 @@ interface ClosedSeriesCardProps {
   teams: Readonly<Record<string, PlayTeam>>;
   saved: PlayerPick | undefined;
   state: PickState;
+  community?: CommunitySeries;
+  aiPick?: SeriesPick;
   t: Translate;
   tLive: Translate;
+}
+
+/** Lo que votó la comunidad y lo que dijo la IA, debajo del resultado. */
+function Comparison({
+  series,
+  teams,
+  saved,
+  community,
+  aiPick,
+  t,
+}: Pick<ClosedSeriesCardProps, "series" | "teams" | "saved" | "community" | "aiPick" | "t">) {
+  const name = (id: string) => teams[id]?.name ?? "?";
+  const favourite = community
+    ? [series.teamAId, series.teamBId].sort(
+        (a, b) => communityShare(community, b) - communityShare(community, a),
+      )[0]!
+    : undefined;
+  const verdict = (winnerId: string | undefined) =>
+    series.status === "finished" && winnerId
+      ? winnerId === series.winnerId
+        ? ` · ${t("compare.hit")}`
+        : ` · ${t("compare.miss")}`
+      : "";
+
+  return (
+    <div className="prediction__compare">
+      <p className="prediction__compare-row">
+        <span className="prediction__compare-label">{t("compare.community")}</span>
+        {community && favourite
+          ? `${t("compare.community_value", {
+              share: communityShare(community, favourite),
+              team: name(favourite),
+              n: community.total,
+            })}${verdict(favourite)}`
+          : t("compare.no_votes")}
+      </p>
+      <p className="prediction__compare-row prediction__compare-row--ai">
+        <span className="prediction__compare-label">{t("compare.ai")}</span>
+        {aiPick
+          ? `${name(aiPick.winnerId)} ${scoreText(aiPick)}${verdict(aiPick.winnerId)}`
+          : t("compare.none")}
+      </p>
+      {saved && isAgainstTheGrain(community, saved.winnerId, series.winnerId) && (
+        <p className="prediction__badge">{t("compare.against_the_grain")}</p>
+      )}
+    </div>
+  );
 }
 
 const TONES: Partial<Record<PickState, BadgeTone>> = { hit: "done", miss: "bad" };
 
 /** Una serie que ya no admite cambios: el marcador, lo que dijiste y los puntos que te dio. */
-export function ClosedSeriesCard({ series, teams, saved, state, t, tLive }: ClosedSeriesCardProps) {
+export function ClosedSeriesCard({
+  series,
+  teams,
+  saved,
+  state,
+  community,
+  aiPick,
+  t,
+  tLive,
+}: ClosedSeriesCardProps) {
   const rows = [
     { team: teams[series.teamAId], score: series.scoreA },
     { team: teams[series.teamBId], score: series.scoreB },
@@ -60,6 +120,14 @@ export function ClosedSeriesCard({ series, teams, saved, state, t, tLive }: Clos
           ) : null,
         )}
       </ul>
+      <Comparison
+        series={series}
+        teams={teams}
+        saved={saved}
+        community={community}
+        aiPick={aiPick}
+        t={t}
+      />
     </li>
   );
 }

@@ -114,6 +114,46 @@ describe("pickem event actions", () => {
     expect(location(response)).toBe("/admin/pickem/kickoff?error=invalid");
   });
 
+  it("records a quick result from the mobile view and returns to it", async () => {
+    const pending: PickemSeries = {
+      id: SERIES_ID,
+      eventId: "event",
+      side: "upper",
+      round: 1,
+      position: 0,
+      bestOf: 5,
+      teamAId: "alpha",
+      teamBId: "beta",
+      startsAt: null,
+      scoreA: null,
+      scoreB: null,
+      winnerId: null,
+      status: "pending",
+      winnerTo: null,
+      loserTo: null,
+    };
+    const { eventAction, repository } = setup({
+      getSeries: vi.fn().mockResolvedValue(pending),
+      listSeries: vi.fn().mockResolvedValue([pending]),
+    });
+
+    const response = await eventAction(
+      post({ intent: "quick_result", seriesId: SERIES_ID, score: "1-3" }),
+      "kickoff",
+    );
+
+    expect(location(response)).toBe(`/admin/pickem/kickoff/live?saved=1#serie-${SERIES_ID}`);
+    expect(repository.saveSeries).toHaveBeenCalledWith([
+      expect.objectContaining({ scoreA: 1, scoreB: 3, status: "finished" }),
+    ]);
+  });
+
+  it("asks for the Discord webhook before announcing", async () => {
+    const { eventAction } = setup();
+    const response = await eventAction(post({ intent: "announce_day" }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=discord_not_configured");
+  });
+
   it("asks for the API key before calling the AI", async () => {
     const { eventAction } = setup();
     const response = await eventAction(post({ intent: "generate_ai" }), "kickoff");

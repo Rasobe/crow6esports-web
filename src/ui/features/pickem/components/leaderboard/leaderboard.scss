@@ -177,6 +177,14 @@
     }
   }
 
+  .leaderboard__row--me {
+    box-shadow: inset 3px 0 0 var(--text-primary);
+
+    .leaderboard__player {
+      color: var(--text-primary);
+    }
+  }
+
   // La IA, destacada: es el rival a batir
   .leaderboard__row--ai {
     background: var(--brand-wash);

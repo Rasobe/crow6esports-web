@@ -4,7 +4,6 @@ import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerState, PlayView } from "@/application/pickem/play";
 import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
-import { Leaderboard } from "./leaderboard";
 import PickemShell from "./PickemShell.astro";
 import { PredictionBoard } from "./prediction-board";
 
@@ -21,6 +20,14 @@ const t = createTranslator(locale, "pickem");
 const next = localizePath(locale, `${ROUTES.pickem}/play`);
 const noticeText = notice ? t(`play.notices.${notice}`) : null;
 const noticeOk = notice === "deleted";
+const me =
+  state.kind === "ready"
+    ? view?.leaderboard.find(
+        (entry) => !entry.isAi && entry.displayName === state.profile.displayName,
+      )
+    : undefined;
+const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
+const playerCount = view?.leaderboard.filter((entry) => !entry.isAi).length ?? 0;
 ---
 
 <PickemShell active="pickem" event={view ? { name: view.event.name } : null} lead={t("play.intro")}>
@@ -95,12 +102,30 @@ const noticeOk = notice === "deleted";
       </div>
     )}
 
+    {view && (
+      <a class="pickem-play__standing" href={localizePath(locale, `${ROUTES.pickem}/ranking`)}>
+        <span>
+          {me
+            ? t("play.standing.me", {
+                rank: me.rank,
+                total: playerCount,
+                points: me.points,
+                ai: aiPoints,
+              })
+            : t("play.standing.ai", { ai: aiPoints, total: playerCount })}
+        </span>
+        <span class="pickem-play__standing-link">{t("play.standing.link")}</span>
+      </a>
+    )}
+
     {state.kind === "ready" && view && (
       <PredictionBoard
         client:load
         series={view.series}
         teams={view.teams}
         picks={view.picks}
+        community={view.community}
+        aiPicks={view.aiPicks}
         locale={locale}
         messages={getMessages(locale, "pickem")}
       />
@@ -112,29 +137,6 @@ const noticeOk = notice === "deleted";
         <p class="pickem-empty__text">{t("empty.text")}</p>
       </div>
     )}
-
-    <div class="pickem-play__columns">
-      {view && (
-        <Leaderboard
-          entries={view.leaderboard}
-          you={state.kind === "ready" ? state.profile.displayName : null}
-        />
-      )}
-      <aside class="pickem-play__scoring" aria-labelledby="pickem-scoring-title">
-        <h2 id="pickem-scoring-title" class="pickem-play__aside-title">
-          {t("play.scoring.title")}
-        </h2>
-        <ul class="pickem-play__rules">
-          <li>{t("play.scoring.winner")}</li>
-          <li>{t("play.scoring.exact")}</li>
-          <li>{t("play.scoring.final")}</li>
-          <li>{t("play.scoring.lock")}</li>
-        </ul>
-        <a class="pickem-play__terms-link" href={localizePath(locale, `${ROUTES.pickem}/bases`)}>
-          {t("play.consent.terms_link")}
-        </a>
-      </aside>
-    </div>
 
     {state.kind === "ready" && (
       <details class="pickem-play__danger">

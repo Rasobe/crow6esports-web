@@ -1,5 +1,6 @@
 import {
   addPickemTeam,
+  recordSeriesResult,
   changePickemLoserDrop,
   createPickemEvent,
   generatePickemBracket,
@@ -8,7 +9,10 @@ import {
   setPickemEventStatus,
   swapPickemSeriesSides,
 } from "@/application/pickem/pickem-admin";
+import { announceMatchday, postDaySummary } from "@/application/pickem/announce";
 import { generateAiPredictions } from "@/application/pickem/generate-ai-predictions";
+import type { PickemAnnouncer } from "@/domain/pickem/announcements";
+import type { LeaderboardReader } from "@/domain/pickem/player.repository";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { PickemEvent } from "@/domain/pickem/pickem-event";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
@@ -23,6 +27,7 @@ import {
   eventStatusSchema,
   parseDropChange,
   parseSeriesBatch,
+  resultSchema,
   seriesIdSchema,
   slugSchema,
   teamIdSchema,
@@ -34,6 +39,11 @@ export interface PickemAdminDeps {
   createId: () => string;
   /** Null si falta la clave de la API de Claude. */
   getPredictor?: () => AiPredictor | null;
+  /** Null si falta el webhook de Discord. */
+  getAnnouncer?: () => PickemAnnouncer | null;
+  getLeaderboard?: () => LeaderboardReader;
+  /** Dirección pública de la página de predicciones que se enlaza en los avisos. */
+  playUrl?: string;
 }
 
 export const PICKEM_ADMIN_PAGE = "/admin/pickem";
@@ -77,7 +87,14 @@ async function runEventAction(
   intent: string | undefined,
   fields: Fields,
   event: PickemEvent,
-  { getRepository, createId, getPredictor }: PickemAdminDeps,
+  {
+    getRepository,
+    createId,
+    getPredictor,
+    getAnnouncer,
+    getLeaderboard,
+    playUrl = "",
+  }: PickemAdminDeps,
 ): Promise<Outcome> {
   const repository = getRepository();
   switch (intent) {
@@ -103,6 +120,14 @@ async function runEventAction(
       const predictor = getPredictor?.();
       if (!predictor) return { ok: false, error: "ai_not_configured" };
       return generateAiPredictions(repository, predictor, event);
+    }
+    case "announce_day":
+    case "post_summary": {
+      const announcer = getAnnouncer?.();
+      if (!announcer || !getLeaderboard) return { ok: false, error: "discord_not_configured" };
+      return intent === "announce_day"
+        ? announceMatchday(repository, announcer, event, playUrl)
+        : postDaySummary(repository, getLeaderboard(), announcer, event, playUrl);
     }
     default:
       return INVALID;
@@ -147,6 +172,24 @@ async function reorderBoard(
   return done(back, result, `#serie-${drop.target.seriesId}`);
 }
 
+/** La vista rápida del móvil: solo el resultado de una serie, como "3-1", y vuelve a sí misma. */
+async function saveQuickResult(
+  fields: Fields,
+  event: PickemEvent,
+  { getRepository }: PickemAdminDeps,
+): Promise<Response> {
+  const back = `${eventPage(event.slug)}/live`;
+  const id = seriesIdSchema.safeParse(fields.seriesId);
+  const [scoreA = "", scoreB = ""] = (fields.score ?? "").split("-");
+  const result = resultSchema.safeParse({ scoreA, scoreB });
+  if (!id.success || !result.success || !result.data) return done(back, INVALID);
+  const anchor = `#serie-${id.data}`;
+  const repository = getRepository();
+  const series = await repository.getSeries(id.data);
+  if (series?.eventId !== event.id) return done(back, INVALID, anchor);
+  return done(back, await recordSeriesResult(repository, id.data, result.data), anchor);
+}
+
 export function createPickemEventActionHandler(deps: PickemAdminDeps) {
   return async (request: Request, rawSlug: string | undefined): Promise<Response> => {
     const fields = await readPanelForm(request);
@@ -158,6 +201,7 @@ export function createPickemEventActionHandler(deps: PickemAdminDeps) {
     try {
       const event = await deps.getRepository().getEventBySlug(slug.data);
       if (!event) return redirectTo(PICKEM_ADMIN_PAGE);
+      if (fields.intent === "quick_result") return await saveQuickResult(fields, event, deps);
       if (fields.intent === "save_series") {
         const reorder = fields.swap || fields.move;
         return await (reorder ? reorderBoard : saveBoard)(fields, event, deps);
