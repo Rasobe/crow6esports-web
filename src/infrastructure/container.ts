@@ -1,6 +1,7 @@
 import {
   ADMIN_EMAILS,
   ANTHROPIC_API_KEY,
+  DISCORD_PICKEM_WEBHOOK_URL,
   KEYSTATIC_GITHUB_CLIENT_ID,
   KEYSTATIC_GITHUB_CLIENT_SECRET,
   KEYSTATIC_SECRET,
@@ -25,6 +26,8 @@ import { createContentArticleRepository } from "./news/article.content-repositor
 import { createJsonProductRepository } from "./store/product.json-repository";
 import { createJsonPlayerRepository } from "./team/player.json-repository";
 import { createSupabaseAdminAuth } from "./admin/supabase-admin-auth";
+import type { PickemAnnouncer } from "@/domain/pickem/announcements";
+import { createDiscordWebhookAnnouncer } from "./pickem/discord-webhook-announcer";
 import { createClaudeAiPredictor } from "./pickem/claude-ai-predictor";
 import type { PlayerContext } from "./pickem/play-handlers";
 import {
@@ -143,6 +146,12 @@ export const container = {
     return createSupabaseAccountRemover(resolveSupabaseClient());
   },
   createPlayerContext,
+  /** Null sin DISCORD_PICKEM_WEBHOOK_URL: el panel avisa de que falta. */
+  get pickemAnnouncer(): PickemAnnouncer | null {
+    return DISCORD_PICKEM_WEBHOOK_URL
+      ? createDiscordWebhookAnnouncer(DISCORD_PICKEM_WEBHOOK_URL)
+      : null;
+  },
   get aiPredictor(): AiPredictor | null {
     return resolveAiPredictor();
   },

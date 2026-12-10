@@ -85,6 +85,23 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
         </form>
       )}
 
+      {event.status !== "draft" && hasBracket && (
+        <>
+          <form method="post" action={action}>
+            <input type="hidden" name="intent" value="announce_day" />
+            <button type="submit" class="btn btn--ghost btn--sm">
+              Anunciar jornada en Discord
+            </button>
+          </form>
+          <form method="post" action={action}>
+            <input type="hidden" name="intent" value="post_summary" />
+            <button type="submit" class="btn btn--ghost btn--sm">
+              Publicar resumen en Discord
+            </button>
+          </form>
+        </>
+      )}
+
       {canPredict && (
         <form method="post" action={action} data-busy="Generando: tarda unos minutos…">
           <input type="hidden" name="intent" value="generate_ai" />

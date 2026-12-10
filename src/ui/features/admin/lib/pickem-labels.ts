@@ -39,6 +39,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   downstream_started: "La siguiente serie ya ha empezado: no se puede cambiar quién pasa.",
   already_played: "La serie ya se jugó: no se puede cambiar su formato.",
   not_found: "No se encontró la serie.",
+  discord_not_configured: "Falta DISCORD_PICKEM_WEBHOOK_URL en las variables de entorno.",
+  nothing_to_announce:
+    "Hoy no quedan series abiertas con hora: pon la hora de inicio para poder anunciarlas.",
   ai_not_configured: "Falta ANTHROPIC_API_KEY en las variables de entorno.",
   ai_locked: "La predicción de la IA queda fija en cuanto empieza la primera serie.",
   ai_failed: "La IA no ha respondido a tiempo o ha dado un error. Inténtalo otra vez.",

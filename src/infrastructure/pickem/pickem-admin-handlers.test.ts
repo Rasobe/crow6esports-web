@@ -118,6 +118,12 @@ describe("pickem event actions", () => {
     expect(location(response)).toBe("/admin/pickem/kickoff?error=invalid");
   });
 
+  it("asks for the Discord webhook before announcing", async () => {
+    const { eventAction } = setup();
+    const response = await eventAction(post({ intent: "announce_day" }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=discord_not_configured");
+  });
+
   it("asks for the API key before calling the AI", async () => {
     const { eventAction } = setup();
     const response = await eventAction(post({ intent: "generate_ai" }), "kickoff");

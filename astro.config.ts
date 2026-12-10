@@ -44,6 +44,12 @@ export default defineConfig({
       RESEND_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
       // Predicción de la IA del Pick'em: sin ella, el botón del panel avisa de que falta
       ANTHROPIC_API_KEY: envField.string({ context: "server", access: "secret", optional: true }),
+      // Webhook del canal de Discord donde el panel anuncia jornadas y resúmenes del Pick'em
+      DISCORD_PICKEM_WEBHOOK_URL: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
       // Clave pública de Supabase: el servidor actúa como el jugador que entra con Discord,
       // así las reglas RLS se aplican a sus predicciones. Nunca llega al navegador

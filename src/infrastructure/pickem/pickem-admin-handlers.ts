@@ -7,7 +7,10 @@ import {
   schedulePickemSeries,
   setPickemEventStatus,
 } from "@/application/pickem/pickem-admin";
+import { announceMatchday, postDaySummary } from "@/application/pickem/announce";
 import { generateAiPredictions } from "@/application/pickem/generate-ai-predictions";
+import type { PickemAnnouncer } from "@/domain/pickem/announcements";
+import type { LeaderboardReader } from "@/domain/pickem/player.repository";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { PickemEvent } from "@/domain/pickem/pickem-event";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
@@ -34,6 +37,11 @@ export interface PickemAdminDeps {
   createId: () => string;
   /** Null si falta la clave de la API de Claude. */
   getPredictor?: () => AiPredictor | null;
+  /** Null si falta el webhook de Discord. */
+  getAnnouncer?: () => PickemAnnouncer | null;
+  getLeaderboard?: () => LeaderboardReader;
+  /** Dirección pública de la página de predicciones que se enlaza en los avisos. */
+  playUrl?: string;
 }
 
 export const PICKEM_ADMIN_PAGE = "/admin/pickem";
@@ -77,7 +85,14 @@ async function runEventAction(
   intent: string | undefined,
   fields: Fields,
   event: PickemEvent,
-  { getRepository, createId, getPredictor }: PickemAdminDeps,
+  {
+    getRepository,
+    createId,
+    getPredictor,
+    getAnnouncer,
+    getLeaderboard,
+    playUrl = "",
+  }: PickemAdminDeps,
 ): Promise<Outcome> {
   const repository = getRepository();
   switch (intent) {
@@ -103,6 +118,14 @@ async function runEventAction(
       const predictor = getPredictor?.();
       if (!predictor) return { ok: false, error: "ai_not_configured" };
       return generateAiPredictions(repository, predictor, event);
+    }
+    case "announce_day":
+    case "post_summary": {
+      const announcer = getAnnouncer?.();
+      if (!announcer || !getLeaderboard) return { ok: false, error: "discord_not_configured" };
+      return intent === "announce_day"
+        ? announceMatchday(repository, announcer, event, playUrl)
+        : postDaySummary(repository, getLeaderboard(), announcer, event, playUrl);
     }
     default:
       return INVALID;

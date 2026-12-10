@@ -1,3 +1,4 @@
+import { siteConfig } from "@config/site";
 import type { APIRoute } from "astro";
 import { container } from "@/infrastructure/container";
 import { createPickemEventActionHandler } from "@/infrastructure/pickem/pickem-admin-handlers";
@@ -6,6 +7,9 @@ const handleAction = createPickemEventActionHandler({
   getRepository: () => container.pickemRepository,
   createId: () => crypto.randomUUID(),
   getPredictor: () => container.aiPredictor,
+  getAnnouncer: () => container.pickemAnnouncer,
+  getLeaderboard: () => container.leaderboardReader,
+  playUrl: `${siteConfig.url}/es/pickem/play`,
 });
 
 export const POST: APIRoute = ({ request, params }) => handleAction(request, params.slug);
