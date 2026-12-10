@@ -114,7 +114,12 @@ const noticeOk = notice === "deleted";
     )}
 
     <div class="pickem-play__columns">
-      {view && <Leaderboard entries={view.leaderboard} />}
+      {view && (
+        <Leaderboard
+          entries={view.leaderboard}
+          you={state.kind === "ready" ? state.profile.displayName : null}
+        />
+      )}
       <aside class="pickem-play__scoring" aria-labelledby="pickem-scoring-title">
         <h2 id="pickem-scoring-title" class="pickem-play__aside-title">
           {t("play.scoring.title")}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  pointsAgainstAi,
   displayNameFrom,
   isPickemOnlyAccount,
   rankLeaderboard,
@@ -88,5 +89,22 @@ describe("isPickemOnlyAccount", () => {
     expect(isPickemOnlyAccount(["discord"])).toBe(true);
     expect(isPickemOnlyAccount(["email", "discord"])).toBe(false);
     expect(isPickemOnlyAccount([])).toBe(false);
+  });
+});
+
+describe("pointsAgainstAi", () => {
+  const entry = (displayName: string, points: number, isAi = false) => ({
+    displayName,
+    isAi,
+    points,
+    hits: 0,
+    picks: 0,
+  });
+
+  it("compares a player with the AI", () => {
+    const entries = [entry("IA", 8, true), entry("Rasobe", 3)];
+
+    expect(pointsAgainstAi(entries, "Rasobe")).toBe(-5);
+    expect(pointsAgainstAi(entries, "Nadie")).toBeNull();
   });
 });

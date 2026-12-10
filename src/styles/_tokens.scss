@@ -35,6 +35,11 @@
   --text-secondary: rgb(var(--white-rgb) / 0.75);
   --text-muted: rgb(var(--white-rgb) / 0.58);
 
+  /* Podio del ranking */
+  --medal-gold: var(--brand);
+  --medal-silver: #cbd5e1;
+  --medal-bronze: #d08b5b;
+
   --success: #6ee7b7;
   --success-bg: rgb(52 211 153 / 0.15);
   --warning: #fcd34d;
