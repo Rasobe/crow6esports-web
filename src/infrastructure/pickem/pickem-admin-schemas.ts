@@ -84,4 +84,36 @@ export const resultSchema = z
     scoreA === "" ? null : { scoreA: Number(scoreA), scoreB: Number(scoreB) },
   );
 
-export const seriesFormSchema = z.object({ event: slugSchema });
+/** Campos de una serie dentro del formulario del cuadro entero: `bestOf:<id>`, `scoreA:<id>`… */
+export const seriesField = (name: "startsAt" | "bestOf" | "scoreA" | "scoreB", id: string) =>
+  `${name}:${id}`;
+
+const SERIES_KEY = /^bestOf:(.+)$/;
+
+/**
+ * Lee del formulario del cuadro las series que trae, en su orden. Con `only`, solo esa (el botón
+ * "Guardar" de una fila). Null si alguna serie no es válida.
+ */
+export function parseSeriesBatch(fields: Record<string, string>) {
+  const ids = Object.keys(fields)
+    .map((key) => SERIES_KEY.exec(key)?.[1])
+    .filter((id): id is string => id !== undefined)
+    .filter((id) => !fields.only || id === fields.only);
+  if (ids.length === 0) return null;
+
+  const edits = [];
+  for (const id of ids) {
+    const seriesId = seriesIdSchema.safeParse(id);
+    const schedule = scheduleSchema.safeParse({
+      startsAt: fields[seriesField("startsAt", id)] ?? "",
+      bestOf: fields[seriesField("bestOf", id)],
+    });
+    const score = resultSchema.safeParse({
+      scoreA: fields[seriesField("scoreA", id)],
+      scoreB: fields[seriesField("scoreB", id)],
+    });
+    if (!seriesId.success || !schedule.success || !score.success) return null;
+    edits.push({ seriesId: seriesId.data, schedule: schedule.data, score: score.data });
+  }
+  return edits;
+}

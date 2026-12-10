@@ -1,4 +1,5 @@
-const MAX_FORM_BYTES = 16 * 1024;
+// El cuadro entero del Pick'em (46 series con hora, formato y marcador) va en un solo formulario
+const MAX_FORM_BYTES = 64 * 1024;
 
 /** Writes from the panel must come from the panel itself: Origin is required and must match. */
 export function isSameOriginStrict(request: Request): boolean {
