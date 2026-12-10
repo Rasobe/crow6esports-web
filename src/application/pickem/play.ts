@@ -23,7 +23,7 @@ export type PlayerState =
   | { kind: "needs_terms"; player: PlayerIdentity }
   | { kind: "ready"; profile: PlayerProfile };
 
-export type PlayTeam = Pick<PickemTeam, "id" | "name" | "region" | "seed" | "players">;
+export type PlayTeam = Pick<PickemTeam, "id" | "name" | "region" | "seed" | "players" | "logoUrl">;
 
 export type PlaySeries = Pick<
   PickemSeries,
@@ -71,7 +71,10 @@ export async function getPlayView(
   return {
     event: { id: event.id, slug: event.slug, name: event.name, status: event.status },
     teams: Object.fromEntries(
-      teams.map(({ id, name, region, seed, players }) => [id, { id, name, region, seed, players }]),
+      teams.map(({ id, name, region, seed, players, logoUrl }) => [
+        id,
+        { id, name, region, seed, players, logoUrl },
+      ]),
     ),
     series: playable.map(
       ({

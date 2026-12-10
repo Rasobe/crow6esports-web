@@ -1177,22 +1177,36 @@
       "board": {
         "title": "Tus predicciones",
         "empty": "Todavía no hay series con los dos equipos decididos. En cuanto se conozcan los cruces, podrás predecirlos aquí.",
-        "open": "Abierta",
+        "progress": {
+          "many": "Te faltan {n} series por predecir",
+          "one": "Te falta 1 serie por predecir",
+          "done": "¡Todo listo! No te falta ninguna",
+          "count": "{done} de {total} hechas"
+        },
+        "closed_title": "En juego y terminadas",
+        "badge": {
+          "missing": "Te falta",
+          "picked": "✓ Hecha",
+          "unsaved": "Sin guardar",
+          "hit": "✓ Acertaste",
+          "miss": "✕ Fallaste",
+          "skipped": "Sin predicción",
+          "waiting": "Esperando resultado"
+        },
         "closes": "Cierra {time}",
-        "locked": "Cerrada",
         "live": "En directo",
-        "finished": "Final",
-        "players": "Plantilla",
         "pick_winner": "¿Quién gana?",
-        "pick_score": "Marcador",
+        "winner_tag": "Gana",
+        "hint": "Toca el equipo que crees que gana",
+        "pick_score": "¿Con qué marcador?",
         "save": "Guardar predicción",
-        "update": "Cambiar predicción",
+        "update": "Guardar cambio",
         "saving": "Guardando…",
-        "saved": "Predicción guardada",
-        "your_pick": "Tu predicción: {team} {score}",
-        "no_pick": "No hiciste predicción",
-        "result": "Resultado: {score}",
-        "points": "{n} puntos",
+        "saved_summary": "Gana {team} {score}. Puedes cambiarlo hasta que empiece.",
+        "rosters": "Ver plantillas",
+        "your_pick": "Tu elección {score}",
+        "points": "+{n} puntos",
+        "point": "+1 punto",
         "errors": {
           "locked": "La serie ya ha empezado: la predicción está cerrada.",
           "invalid_score": "Ese marcador no encaja con el ganador.",
@@ -1201,19 +1215,21 @@
           "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
           "no_profile": "Acepta las bases para poder jugar.",
           "failed": "No se pudo guardar. Inténtalo de nuevo."
-        },
-        "point": "1 punto"
+        }
       },
       "leaderboard": {
         "title": "Ranking",
         "subtitle": "¿Le ganas a la IA?",
-        "rank": "Puesto",
-        "player": "Jugador",
-        "points": "Puntos",
-        "hits": "Aciertos",
-        "picks": "Predicciones",
         "ai": "IA de Crow 6",
-        "empty": "El ranking arranca con la primera serie jugada."
+        "empty": "El ranking arranca con la primera serie jugada.",
+        "you": "Tú",
+        "detail": "Aciertos: {hits} · Predicciones: {picks}",
+        "unit": "puntos",
+        "behind": "La IA te saca {n} puntos. ¡A por ella!",
+        "behind_one": "La IA te saca 1 punto. ¡A por ella!",
+        "ahead": "Le sacas {n} puntos a la IA",
+        "ahead_one": "Le sacas 1 punto a la IA",
+        "tie": "Hay empate a puntos entre tú y la IA"
       },
       "notices": {
         "login_unavailable": "El inicio de sesión aún no está disponible.",
