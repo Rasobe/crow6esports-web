@@ -1,13 +1,14 @@
 import type { APIRoute } from "astro";
 import { container } from "@/infrastructure/container";
-import { createPickemSeriesHandler } from "@/infrastructure/pickem/pickem-admin-handlers";
+import { createTeamLogoUploadHandler } from "@/infrastructure/pickem/team-logo-handlers";
 
-const handleSeries = createPickemSeriesHandler({
+const handleUpload = createTeamLogoUploadHandler({
   getRepository: () => container.pickemRepository,
-  createId: () => crypto.randomUUID(),
+  getStore: () => container.teamLogoStore,
+  now: () => Date.now(),
 });
 
-export const POST: APIRoute = ({ request, params }) => handleSeries(request, params.id);
+export const POST: APIRoute = ({ request }) => handleUpload(request);
 
 export const ALL: APIRoute = () =>
   new Response(null, { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } });

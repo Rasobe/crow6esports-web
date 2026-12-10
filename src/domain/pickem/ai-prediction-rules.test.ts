@@ -112,12 +112,22 @@ describe("resolveAiPicks", () => {
 });
 
 describe("canGenerateAiPredictions", () => {
+  const now = new Date("2026-12-09T21:51:00Z");
+
   it("allows regenerating until the first series starts", () => {
-    const pending = [{ status: "pending" as const }];
-    expect(canGenerateAiPredictions("open", pending)).toBe(true);
-    expect(canGenerateAiPredictions("draft", pending)).toBe(true);
-    expect(canGenerateAiPredictions("open", [{ status: "live" as const }])).toBe(false);
-    expect(canGenerateAiPredictions("live", pending)).toBe(false);
-    expect(canGenerateAiPredictions("open", [])).toBe(false);
+    const pending = [{ status: "pending" as const, startsAt: null }];
+    const live = [{ status: "live" as const, startsAt: null }];
+    expect(canGenerateAiPredictions("open", pending, now)).toBe(true);
+    expect(canGenerateAiPredictions("draft", pending, now)).toBe(true);
+    expect(canGenerateAiPredictions("open", live, now)).toBe(false);
+    expect(canGenerateAiPredictions("live", pending, now)).toBe(false);
+    expect(canGenerateAiPredictions("open", [], now)).toBe(false);
+  });
+
+  it("locks when a start time has passed even if the result is not entered yet", () => {
+    const startingAt = (startsAt: string) => [{ status: "pending" as const, startsAt }];
+    expect(canGenerateAiPredictions("open", startingAt("2026-12-09T15:00:00Z"), now)).toBe(false);
+    expect(canGenerateAiPredictions("open", startingAt(now.toISOString()), now)).toBe(false);
+    expect(canGenerateAiPredictions("open", startingAt("2026-12-10T15:00:00Z"), now)).toBe(true);
   });
 });

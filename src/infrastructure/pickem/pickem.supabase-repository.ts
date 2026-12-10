@@ -257,6 +257,11 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       fail("delete the pickem team", error);
     },
 
+    async updateTeamLogo(teamId, logoUrl) {
+      const { error } = await client.from(TEAMS).update({ logo_url: logoUrl }).eq("id", teamId);
+      fail("update the team logo", error);
+    },
+
     async listSeries(eventId) {
       const { data, error } = await client
         .from(SERIES)
@@ -299,6 +304,11 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
         .update({ starts_at: startsAt, best_of: bestOf })
         .eq("id", seriesId);
       fail("schedule the pickem series", error);
+    },
+
+    async swapSeriesSides(seriesId) {
+      const { error } = await client.rpc("pickem_swap_series_sides", { p_series_id: seriesId });
+      fail("swap the sides of the series", error);
     },
 
     async listUserPicks(seriesId) {

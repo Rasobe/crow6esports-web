@@ -6,6 +6,7 @@ import {
   addPickemTeam,
   generatePickemBracket,
   recordSeriesResult,
+  saveSeriesBatch,
   schedulePickemSeries,
 } from "./pickem-admin";
 
@@ -63,6 +64,8 @@ function createMemoryRepository(teams: PickemTeam[]) {
         series.id === id ? { ...series, ...schedule } : series,
       );
     },
+    swapSeriesSides: async () => {},
+    updateTeamLogo: async () => {},
     listUserPicks: async (id) => state.userPicks.filter((pick) => pick.seriesId === id),
     listAiPicks: async (id) => state.aiPicks.filter((pick) => pick.seriesId === id),
     listAiPredictions: async () => [],
@@ -194,5 +197,62 @@ describe("schedulePickemSeries", () => {
     expect(
       await schedulePickemSeries(repository, opener.id, { startsAt: null, bestOf: 5 }),
     ).toEqual({ ok: true });
+  });
+});
+
+describe("saveSeriesBatch", () => {
+  async function openingRound() {
+    const memory = createMemoryRepository(teamsOf(8));
+    await generatePickemBracket(memory.repository, event, sequentialIds());
+    const ready = memory.state.series.filter((series) => series.teamAId && series.teamBId);
+    return { ...memory, ready };
+  }
+
+  it("records several results at once and skips what did not change", async () => {
+    const { repository, state, ready } = await openingRound();
+    const [first, second, third] = ready;
+    const keep = { startsAt: null, bestOf: 5 as const };
+
+    const result = await saveSeriesBatch(repository, event.id, [
+      { seriesId: first!.id, schedule: keep, score: { scoreA: 3, scoreB: 1 } },
+      { seriesId: second!.id, schedule: keep, score: { scoreA: 0, scoreB: 3 } },
+      { seriesId: third!.id, schedule: keep, score: null },
+    ]);
+
+    expect(result).toEqual({ ok: true, saved: 2 });
+    const byId = new Map(state.series.map((series) => [series.id, series]));
+    expect(byId.get(first!.id)).toMatchObject({ status: "finished", winnerId: first!.teamAId });
+    expect(byId.get(second!.id)).toMatchObject({ status: "finished", winnerId: second!.teamBId });
+    expect(byId.get(third!.id)?.status).toBe("pending");
+
+    expect(
+      await saveSeriesBatch(repository, event.id, [
+        { seriesId: first!.id, schedule: keep, score: { scoreA: 3, scoreB: 1 } },
+      ]),
+    ).toEqual({ ok: true, saved: 0 });
+  });
+
+  it("stops at the first invalid series and keeps the ones before", async () => {
+    const { repository, state, ready } = await openingRound();
+    const [first, second] = ready;
+    const keep = { startsAt: null, bestOf: 5 as const };
+
+    expect(
+      await saveSeriesBatch(repository, event.id, [
+        { seriesId: first!.id, schedule: keep, score: { scoreA: 3, scoreB: 2 } },
+        { seriesId: second!.id, schedule: keep, score: { scoreA: 4, scoreB: 1 } },
+        { seriesId: "other-event", schedule: keep, score: null },
+      ]),
+    ).toEqual({ ok: false, error: "invalid_score", seriesId: second!.id, saved: 1 });
+    expect(state.series.find((series) => series.id === first!.id)?.status).toBe("finished");
+  });
+
+  it("refuses series of another event", async () => {
+    const { repository } = await openingRound();
+    expect(
+      await saveSeriesBatch(repository, event.id, [
+        { seriesId: "nope", schedule: { startsAt: null, bestOf: 5 }, score: null },
+      ]),
+    ).toEqual({ ok: false, error: "not_found", seriesId: "nope", saved: 0 });
   });
 });

@@ -2,41 +2,25 @@ import type { LiveSeries, LiveTeam } from "@/application/pickem/live-bracket";
 import type { SeriesSlot } from "@/domain/pickem/pickem-series";
 import type { Locale, Translate } from "@/ui/i18n";
 import { classNames } from "@/ui/shared/lib/class-names";
+import { aiPickInSeries, statusLabel } from "./match-view";
+import { TeamLogo } from "./TeamLogo";
 
 interface MatchCardProps {
   series: LiveSeries;
   teams: Readonly<Record<string, LiveTeam>>;
   locale: Locale;
   t: Translate;
+  onOpen: (seriesId: string) => void;
 }
 
-const ZONE = "Europe/Madrid";
-
-function formatStart(locale: Locale, iso: string): string {
-  // Siempre en hora peninsular: así coincide el HTML del servidor con el del navegador
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: ZONE,
-    weekday: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZoneName: "short",
-  }).format(new Date(iso));
-}
-
-function metaLabel(series: LiveSeries, locale: Locale, t: Translate): string {
-  if (series.status === "live") return t("series_live");
-  if (series.status === "finished") return t("series_finished");
-  return series.startsAt ? formatStart(locale, series.startsAt) : t("series_pending");
-}
-
-export function MatchCard({ series, teams, locale, t }: MatchCardProps) {
+export function MatchCard({ series, teams, locale, t, onOpen }: MatchCardProps) {
   const showScore = series.status !== "pending";
-  const bothReal =
-    !series.slots.a.ghost &&
-    !series.slots.b.ghost &&
-    Boolean(series.slots.a.teamId && series.slots.b.teamId);
-  const aiTeam = series.ai ? teams[series.ai.winnerId] : undefined;
+  const { a, b } = series.slots;
+  // El chip de la IA solo cuando la serie ya tiene rivales reales y aún no se ha jugado
+  const aiPick =
+    series.status === "pending" && !a.ghost && !b.ghost && a.teamId && b.teamId
+      ? aiPickInSeries(series)
+      : null;
 
   const row = (slot: SeriesSlot) => {
     const view = series.slots[slot];
@@ -46,7 +30,7 @@ export function MatchCard({ series, teams, locale, t }: MatchCardProps) {
     const isLoser = Boolean(series.winnerId) && !isWinner && Boolean(view.teamId);
 
     return (
-      <div
+      <span
         className={classNames(
           "match__team",
           view.ghost && "match__team--ghost",
@@ -55,66 +39,67 @@ export function MatchCard({ series, teams, locale, t }: MatchCardProps) {
           isLoser && "match__team--loser",
         )}
       >
-        <span className="match__seed" aria-hidden="true">
-          {team?.seed ?? ""}
-        </span>
-        <span className="match__name">
-          {team?.name ?? t("tbd")}
-          {view.ghost && (
-            <>
-              <span className="match__ghost-tag" aria-hidden="true">
-                {t("ai_tag")}
-              </span>
-              <span className="match__sr">{t("ghost")}</span>
-            </>
-          )}
-        </span>
+        <TeamLogo team={team} />
+        <span className="match__name">{team?.name ?? t("tbd")}</span>
+        {view.ghost && <span className="match__sr">{t("ghost")}</span>}
+        {(view.ghost || (aiPick && aiPick === view.teamId)) && (
+          <span
+            className={classNames("match__chip", view.ghost && "match__chip--ghost")}
+            title={view.ghost ? t("ghost") : t("ai_favourite")}
+          >
+            {t("ai_tag")}
+            {!view.ghost && <span className="match__sr">{t("ai_favourite")}</span>}
+          </span>
+        )}
         <span className="match__score">{showScore ? (score ?? "-") : ""}</span>
-      </div>
+      </span>
     );
   };
 
-  return (
-    <li
-      className={classNames("match", `match--${series.status}`)}
-      aria-label={series.status === "live" ? t("series_live") : undefined}
-    >
-      <p className="match__meta">
+  const content = (
+    <>
+      <span className="match__meta">
         <span className={classNames(series.status === "live" && "match__live")}>
-          {metaLabel(series, locale, t)}
+          {statusLabel(series, locale, t)}
         </span>
-        <span>Bo{series.bestOf}</span>
-      </p>
+        {series.aiHit === null ? (
+          <span>Bo{series.bestOf}</span>
+        ) : (
+          <span
+            className={classNames(
+              "match__verdict",
+              series.aiHit ? "match__verdict--hit" : "match__verdict--miss",
+            )}
+            title={t(series.aiHit ? "ai_hit" : "ai_miss")}
+          >
+            <span aria-hidden="true">
+              {t("ai_tag")} {series.aiHit ? "✓" : "✕"}
+            </span>
+            <span className="match__sr">{t(series.aiHit ? "ai_hit" : "ai_miss")}</span>
+          </span>
+        )}
+      </span>
       {row("a")}
       {row("b")}
-      {series.ai && series.status === "pending" && bothReal && aiTeam && (
-        <p className="match__ai" title={series.ai.reason[locale]}>
-          {t("ai_pick", {
-            team: aiTeam.name,
-            score: `${Math.max(series.ai.scoreA, series.ai.scoreB)}-${Math.min(series.ai.scoreA, series.ai.scoreB)}`,
-          })}
-          <span className="match__ai-confidence">
-            {t("ai_confidence", { n: series.ai.confidence })}
-          </span>
-        </p>
-      )}
-      {series.community && series.status !== "pending" && (
-        <p className="match__community">
-          {t("community_pick", {
-            share: series.community.share,
-            team: teams[series.community.teamId]?.name ?? "?",
-          })}
-        </p>
-      )}
-      {series.aiHit !== null && (
-        <p
-          className={classNames(
-            "match__verdict",
-            series.aiHit ? "match__verdict--hit" : "match__verdict--miss",
-          )}
+    </>
+  );
+
+  const className = classNames("match", `match--${series.status}`);
+
+  return (
+    <li className="live-bracket__slot">
+      {a.teamId || b.teamId ? (
+        <button
+          type="button"
+          className={classNames(className, "match--clickable")}
+          aria-haspopup="dialog"
+          onClick={() => onOpen(series.id)}
         >
-          {t(series.aiHit ? "ai_hit" : "ai_miss")}
-        </p>
+          {content}
+          <span className="match__sr">{t("details")}</span>
+        </button>
+      ) : (
+        <div className={className}>{content}</div>
       )}
     </li>
   );

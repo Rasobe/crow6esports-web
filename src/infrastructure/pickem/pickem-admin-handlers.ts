@@ -1,11 +1,13 @@
 import {
   addPickemTeam,
+  recordSeriesResult,
+  changePickemLoserDrop,
   createPickemEvent,
   generatePickemBracket,
-  recordSeriesResult,
   removePickemTeam,
-  schedulePickemSeries,
+  saveSeriesBatch,
   setPickemEventStatus,
+  swapPickemSeriesSides,
 } from "@/application/pickem/pickem-admin";
 import { announceMatchday, postDaySummary } from "@/application/pickem/announce";
 import { generateAiPredictions } from "@/application/pickem/generate-ai-predictions";
@@ -23,9 +25,9 @@ import {
 import {
   createEventSchema,
   eventStatusSchema,
+  parseDropChange,
+  parseSeriesBatch,
   resultSchema,
-  scheduleSchema,
-  seriesFormSchema,
   seriesIdSchema,
   slugSchema,
   teamIdSchema,
@@ -132,6 +134,62 @@ async function runEventAction(
   }
 }
 
+/**
+ * El cuadro es un solo formulario: "Guardar todo" guarda cada serie que cambió y el "Guardar" de
+ * una fila (`only`) solo esa. Vuelve a la serie que falló o a la de la fila.
+ */
+async function saveBoard(
+  fields: Fields,
+  event: PickemEvent,
+  { getRepository }: PickemAdminDeps,
+): Promise<Response> {
+  const back = eventPage(event.slug);
+  const edits = parseSeriesBatch(fields);
+  const rowAnchor = fields.only ? `#serie-${fields.only}` : "";
+  if (!edits) return done(back, INVALID, rowAnchor);
+
+  const result = await saveSeriesBatch(getRepository(), event.id, edits);
+  if (!result.ok) return done(back, result, `#serie-${result.seriesId}`);
+  return redirectTo(`${back}?saved=${result.saved}${rowAnchor || "#pickem-series-title"}`);
+}
+
+/** Los botones de orden del cuadro: "Invertir" (`swap`) y "Cambiar" de un desplegable (`move`). */
+async function reorderBoard(
+  fields: Fields,
+  event: PickemEvent,
+  { getRepository }: PickemAdminDeps,
+): Promise<Response> {
+  const back = eventPage(event.slug);
+  if (fields.swap) {
+    const id = seriesIdSchema.safeParse(fields.swap);
+    if (!id.success) return done(back, INVALID);
+    const result = await swapPickemSeriesSides(getRepository(), event.id, id.data);
+    return done(back, result, `#serie-${id.data}`);
+  }
+  const drop = parseDropChange(fields);
+  if (!drop) return done(back, INVALID);
+  const result = await changePickemLoserDrop(getRepository(), event.id, drop.target, drop.sourceId);
+  return done(back, result, `#serie-${drop.target.seriesId}`);
+}
+
+/** La vista rápida del móvil: solo el resultado de una serie, como "3-1", y vuelve a sí misma. */
+async function saveQuickResult(
+  fields: Fields,
+  event: PickemEvent,
+  { getRepository }: PickemAdminDeps,
+): Promise<Response> {
+  const back = `${eventPage(event.slug)}/live`;
+  const id = seriesIdSchema.safeParse(fields.seriesId);
+  const [scoreA = "", scoreB = ""] = (fields.score ?? "").split("-");
+  const result = resultSchema.safeParse({ scoreA, scoreB });
+  if (!id.success || !result.success || !result.data) return done(back, INVALID);
+  const anchor = `#serie-${id.data}`;
+  const repository = getRepository();
+  const series = await repository.getSeries(id.data);
+  if (series?.eventId !== event.id) return done(back, INVALID, anchor);
+  return done(back, await recordSeriesResult(repository, id.data, result.data), anchor);
+}
+
 export function createPickemEventActionHandler(deps: PickemAdminDeps) {
   return async (request: Request, rawSlug: string | undefined): Promise<Response> => {
     const fields = await readPanelForm(request);
@@ -143,52 +201,15 @@ export function createPickemEventActionHandler(deps: PickemAdminDeps) {
     try {
       const event = await deps.getRepository().getEventBySlug(slug.data);
       if (!event) return redirectTo(PICKEM_ADMIN_PAGE);
+      if (fields.intent === "quick_result") return await saveQuickResult(fields, event, deps);
+      if (fields.intent === "save_series") {
+        const reorder = fields.swap || fields.move;
+        return await (reorder ? reorderBoard : saveBoard)(fields, event, deps);
+      }
       return done(eventPage(event.slug), await runEventAction(fields.intent, fields, event, deps));
     } catch (error) {
       console.error("Pickem event action failed", error);
       return done(eventPage(slug.data), { ok: false, error: "failed" });
-    }
-  };
-}
-
-export function createPickemSeriesHandler({ getRepository }: PickemAdminDeps) {
-  return async (request: Request, rawId: string | undefined): Promise<Response> => {
-    const fields = await readPanelForm(request);
-    if (fields instanceof Response) return fields;
-
-    const id = seriesIdSchema.safeParse(rawId);
-    const form = seriesFormSchema.safeParse(fields);
-    if (!id.success || !form.success) return jsonError("not_found", 404);
-
-    // La vista rápida del móvil manda solo el resultado, como "3-1", y vuelve a sí misma
-    const quick = fields.mode === "result";
-    const back = quick ? `${eventPage(form.data.event)}/live` : eventPage(form.data.event);
-    const anchor = `#serie-${id.data}`;
-    if (quick) {
-      const [scoreA = "", scoreB = ""] = (fields.score ?? "").split("-");
-      const result = resultSchema.safeParse({ scoreA, scoreB });
-      if (!result.success || !result.data) return done(back, INVALID, anchor);
-      try {
-        return done(back, await recordSeriesResult(getRepository(), id.data, result.data), anchor);
-      } catch (error) {
-        console.error("Pickem quick result could not be saved", error);
-        return done(back, { ok: false, error: "failed" }, anchor);
-      }
-    }
-
-    const schedule = scheduleSchema.safeParse(fields);
-    const result = resultSchema.safeParse(fields);
-    if (!schedule.success || !result.success) return done(back, INVALID, anchor);
-
-    // Un solo "Guardar" por serie: la hora y el formato siempre, el resultado si hay marcador
-    try {
-      const repository = getRepository();
-      const scheduled = await schedulePickemSeries(repository, id.data, schedule.data);
-      if (!scheduled.ok || !result.data) return done(back, scheduled, anchor);
-      return done(back, await recordSeriesResult(repository, id.data, result.data), anchor);
-    } catch (error) {
-      console.error("Pickem series could not be saved", error);
-      return done(back, { ok: false, error: "failed" }, anchor);
     }
   };
 }

@@ -19,6 +19,7 @@ import type { AdminAuth } from "@/domain/admin/admin-auth";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/player.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
+import type { TeamLogoStore } from "@/domain/pickem/team-logo";
 import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
 import type { TryoutNotifier } from "@/domain/tryouts/tryout-notifier";
 import type { TryoutRepository } from "@/domain/tryouts/tryout-repository";
@@ -37,6 +38,7 @@ import {
 } from "./pickem/player.supabase-repository";
 import { createSupabasePlayerSession } from "./pickem/supabase-player-auth";
 import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
+import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
@@ -138,6 +140,9 @@ export const container = {
   },
   get pickemRepository(): PickemRepository {
     return resolvePickemRepository();
+  },
+  get teamLogoStore(): TeamLogoStore {
+    return createSupabaseTeamLogoStore(resolveSupabaseClient());
   },
   get leaderboardReader(): LeaderboardReader {
     return createSupabaseLeaderboardReader(resolveSupabaseClient());

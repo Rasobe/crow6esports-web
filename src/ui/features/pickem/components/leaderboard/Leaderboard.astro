@@ -1,20 +1,29 @@
 ---
 import "./leaderboard.scss";
-import type { RankedEntry } from "@/domain/pickem/player";
+import { pointsAgainstAi, type RankedEntry } from "@/domain/pickem/player";
 import { createTranslator } from "@/ui/i18n";
 
 interface Props {
   entries: readonly RankedEntry[];
-  /** Nombre del jugador que mira, para destacar su fila. */
-  me?: string;
+  /** Nombre de quien está mirando, para destacar su fila. */
+  you: string | null;
 }
 
-const { entries, me } = Astro.props;
+const { entries, you } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "pickem.play.leaderboard");
 const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
+const best = Math.max(1, ...entries.map((entry) => entry.points));
+
+const gap = you ? pointsAgainstAi(entries, you) : null;
+const duelKey = () => {
+  if (gap === 0) return "tie";
+  const key = gap! > 0 ? "ahead" : "behind";
+  return Math.abs(gap!) === 1 ? `${key}_one` : key;
+};
+const duel = gap === null ? null : t(duelKey(), { n: Math.abs(gap) });
 ---
 
-<section class="leaderboard">
+<section class="leaderboard" aria-labelledby="leaderboard-title">
   <header class="leaderboard__head">
     <h2 id="leaderboard-title" class="leaderboard__title">
       {t("title")}
@@ -22,46 +31,44 @@ const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
     <p class="leaderboard__subtitle">{t("subtitle")}</p>
   </header>
 
+  {duel && <p class:list={["leaderboard__duel", gap! > 0 && "leaderboard__duel--ahead"]}>{duel}</p>}
+
   {entries.length === 0 ? (
     <p class="leaderboard__empty">{t("empty")}</p>
   ) : (
-    <div class="leaderboard__wrap" tabindex="0" role="region" aria-labelledby="leaderboard-title">
-      <table class="leaderboard__table">
-        <thead>
-          <tr>
-            <th scope="col">{t("rank")}</th>
-            <th scope="col">{t("player")}</th>
-            <th scope="col">{t("points")}</th>
-            <th scope="col">{t("hits")}</th>
-            <th scope="col">{t("picks")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {entries.map((entry) => (
-            <tr
-              class:list={[
-                "leaderboard__row",
-                entry.isAi && "leaderboard__row--ai",
-                !entry.isAi && entry.displayName === me && "leaderboard__row--me",
-              ]}
-              aria-current={!entry.isAi && entry.displayName === me ? "true" : undefined}
-            >
-              <td class="leaderboard__rank">{entry.rank}</td>
-              <th scope="row">
-                <span class="leaderboard__player">
-                  <span class="leaderboard__avatar" aria-hidden="true">
-                    {entry.isAi ? "IA" : initial(entry.displayName)}
-                  </span>
-                  {entry.isAi ? t("ai") : entry.displayName}
-                </span>
-              </th>
-              <td class="leaderboard__points">{entry.points}</td>
-              <td>{entry.hits}</td>
-              <td>{entry.picks}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ol class="leaderboard__list">
+      {entries.map((entry) => {
+        const isYou = !entry.isAi && entry.displayName === you;
+        return (
+          <li
+            class:list={[
+              "leaderboard__row",
+              entry.rank <= 3 && `leaderboard__row--top${entry.rank}`,
+              entry.isAi && "leaderboard__row--ai",
+              isYou && "leaderboard__row--you",
+            ]}
+          >
+            <span class="leaderboard__rank">{entry.rank}</span>
+            <span class="leaderboard__avatar" aria-hidden="true">
+              {entry.isAi ? "IA" : initial(entry.displayName)}
+            </span>
+            <span class="leaderboard__info">
+              <span class="leaderboard__name">
+                {entry.isAi ? t("ai") : entry.displayName}
+                {isYou && <span class="leaderboard__you">{t("you")}</span>}
+              </span>
+              <span class="leaderboard__detail">
+                {t("detail", { hits: entry.hits, picks: entry.picks })}
+              </span>
+            </span>
+            <span class="leaderboard__score">
+              <span class="leaderboard__points">{entry.points}</span>
+              <span class="leaderboard__unit">{t("unit")}</span>
+            </span>
+            <progress class="leaderboard__bar" max={best} value={entry.points} aria-hidden="true" />
+          </li>
+        );
+      })}
+    </ol>
   )}
 </section>

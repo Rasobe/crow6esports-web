@@ -32,6 +32,7 @@ export interface PickemRepository {
   listTeams(eventId: string): Promise<PickemTeam[]>;
   addTeam(team: NewPickemTeam): Promise<void>;
   deleteTeam(eventId: string, teamId: string): Promise<void>;
+  updateTeamLogo(teamId: string, logoUrl: string): Promise<void>;
 
   listSeries(eventId: string): Promise<PickemSeries[]>;
   getSeries(seriesId: string): Promise<PickemSeries | null>;
@@ -39,6 +40,8 @@ export interface PickemRepository {
   replaceSeries(eventId: string, series: readonly PickemSeries[]): Promise<void>;
   saveSeries(series: readonly PickemSeries[]): Promise<void>;
   updateSchedule(seriesId: string, schedule: SeriesSchedule): Promise<void>;
+  /** Intercambia los equipos A y B de una serie pendiente, con sus predicciones. */
+  swapSeriesSides(seriesId: string): Promise<void>;
 
   listUserPicks(seriesId: string): Promise<StoredPick[]>;
   /** Todas las predicciones de los jugadores de un evento, sin saber de quién son. */

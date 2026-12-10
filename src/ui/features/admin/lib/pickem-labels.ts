@@ -42,6 +42,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   discord_not_configured: "Falta DISCORD_PICKEM_WEBHOOK_URL en las variables de entorno.",
   nothing_to_announce:
     "Hoy no quedan series abiertas con hora: pon la hora de inicio para poder anunciarlas.",
+  invalid_logo: "No se pudo usar esa imagen. Prueba con un PNG, JPG o WebP.",
   ai_not_configured: "Falta ANTHROPIC_API_KEY en las variables de entorno.",
   ai_locked: "La predicción de la IA queda fija en cuanto empieza la primera serie.",
   ai_failed: "La IA no ha respondido a tiempo o ha dado un error. Inténtalo otra vez.",

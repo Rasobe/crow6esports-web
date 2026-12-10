@@ -1,0 +1,299 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .match-dialog {
+    width: min(42rem, calc(100vw - var(--space-6)));
+    max-height: calc(100dvh - var(--space-8));
+    margin: auto;
+    padding: 0;
+    overflow-y: auto;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: var(--line);
+    border-top: 3px solid var(--brand);
+
+    &::backdrop {
+      background: var(--bg-overlay);
+    }
+
+    &[open] {
+      animation: match-dialog-in var(--duration-base) var(--ease-out);
+    }
+  }
+
+  // El relleno va aquí y no en el dialog: así un clic en el dialog solo puede ser en el fondo
+  .match-dialog__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-6) var(--space-6);
+  }
+
+  .match-dialog__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .match-dialog__eyebrow {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-widest);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+  .match-dialog__close {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: var(--line-subtle);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--text-primary);
+      border-color: var(--border-hover);
+    }
+  }
+
+  .match-dialog__scoreboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-4);
+    padding-bottom: var(--space-6);
+    border-bottom: var(--line-subtle);
+  }
+
+  .match-dialog__hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    text-align: center;
+  }
+
+  .match-dialog__hero--loser {
+    .match-dialog__name {
+      color: var(--text-muted);
+    }
+  }
+
+  .match-dialog__name {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+  }
+
+  .match-dialog__center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .match-dialog__score {
+    font-family: var(--ff-display);
+    font-size: var(--fs-h3);
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--brand);
+  }
+
+  .match-dialog__status {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .match-dialog__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .match-dialog__column {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .match-dialog__heading,
+  .match-dialog__subheading {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .match-dialog__heading {
+    font-size: var(--fs-sm);
+  }
+
+  .match-dialog__subheading {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .match-dialog__players,
+  .match-dialog__results {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .match-dialog__players {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .match-dialog__player {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--fs-sm);
+    background: var(--bg-raised);
+  }
+
+  .match-dialog__results {
+    gap: var(--space-2);
+  }
+
+  .match-dialog__result {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
+  .match-dialog__outcome {
+    min-width: 2.5rem;
+    font-family: var(--ff-display);
+    text-align: center;
+  }
+
+  .match-dialog__outcome--won {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .match-dialog__outcome--lost {
+    color: var(--danger-soft);
+    background: var(--danger-bg);
+  }
+
+  .match-dialog__ai {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    background: var(--brand-wash);
+    border-left: 3px solid var(--brand);
+  }
+
+  .match-dialog__pick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .match-dialog__verdict {
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .match-dialog__verdict--hit {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .match-dialog__verdict--miss {
+    color: var(--danger-soft);
+    background: var(--danger-bg);
+  }
+
+  .match-dialog__confidence {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .match-dialog__meter {
+    flex: 1;
+    height: 0.375rem;
+    appearance: none;
+    background: var(--bg-raised);
+    border: 0;
+
+    &::-webkit-meter-bar {
+      height: 0.375rem;
+      background: var(--bg-raised);
+      border: 0;
+      border-radius: 0;
+    }
+
+    &::-webkit-meter-optimum-value {
+      background: var(--brand);
+    }
+
+    &::-moz-meter-bar {
+      background: var(--brand);
+    }
+  }
+
+  .match-dialog__muted {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  @keyframes match-dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--lift-distance));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .match-dialog[open] {
+      animation: none;
+    }
+  }
+
+  @include below(sm) {
+    .match-dialog__columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .match-dialog__name {
+      font-size: var(--fs-base);
+    }
+
+    .match-dialog__score {
+      font-size: var(--fs-2xl);
+    }
+  }
+}

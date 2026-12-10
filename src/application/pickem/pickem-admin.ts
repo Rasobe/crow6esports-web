@@ -7,7 +7,14 @@ import {
   type PickemEvent,
   type PickemTeam,
 } from "@/domain/pickem/pickem-event";
-import type { BestOf, BracketSide, PickemSeries, SeriesScore } from "@/domain/pickem/pickem-series";
+import { moveLoserDrop } from "@/domain/pickem/bracket-order";
+import type {
+  BestOf,
+  BracketSide,
+  PickemSeries,
+  SeriesScore,
+  SlotRef,
+} from "@/domain/pickem/pickem-series";
 import type {
   NewPickemEvent,
   NewPickemTeam,
@@ -137,6 +144,32 @@ export async function schedulePickemSeries(
   return { ok: true };
 }
 
+/** Cambia qué equipo sale arriba en una serie que aún no se ha jugado. */
+export async function swapPickemSeriesSides(
+  repository: PickemRepository,
+  eventId: string,
+  seriesId: string,
+): Promise<ScheduleChange> {
+  const series = await repository.getSeries(seriesId);
+  if (series?.eventId !== eventId) return { ok: false, error: "not_found" };
+  if (series.status !== "pending") return { ok: false, error: "already_played" };
+  await repository.swapSeriesSides(seriesId);
+  return { ok: true };
+}
+
+/** Cambia de qué serie del upper cae el perdedor a un hueco del lower. */
+export async function changePickemLoserDrop(
+  repository: PickemRepository,
+  eventId: string,
+  target: SlotRef,
+  sourceId: string,
+): Promise<ScheduleChange> {
+  const change = moveLoserDrop(await repository.listSeries(eventId), target, sourceId);
+  if (!change.ok) return change;
+  await repository.saveSeries(change.changed);
+  return { ok: true };
+}
+
 const pointsFor = (picks: readonly StoredPick[], series: PickemSeries) =>
   picks.map((pick) => ({ id: pick.id, points: scorePick(pick, series) ?? 0 }));
 
@@ -169,4 +202,56 @@ export async function recordSeriesResult(
     repository.saveAiPoints(pointsFor(aiPicks, closed)),
   ]);
   return { ok: true, series: closed };
+}
+
+export interface SeriesEdit {
+  seriesId: string;
+  schedule: SeriesSchedule;
+  /** Null si el marcador se dejó vacío: no toca el resultado. */
+  score: SeriesScore | null;
+}
+
+export type SeriesBatchResult =
+  | { ok: true; saved: number }
+  | { ok: false; error: ResultError | "already_played"; seriesId: string; saved: number };
+
+const sameInstant = (a: string | null, b: string | null) =>
+  a === b || (a !== null && b !== null && Date.parse(a) === Date.parse(b));
+
+const sameScore = (series: PickemSeries, score: SeriesScore) =>
+  series.status === "finished" && series.scoreA === score.scoreA && series.scoreB === score.scoreB;
+
+/**
+ * Guarda de una vez la hora, el formato y el resultado de varias series de un evento, en el orden
+ * en que llegan (el del cuadro). Salta las que no cambian y se para en la primera que falla: las
+ * anteriores quedan guardadas y se dice cuál falló.
+ */
+export async function saveSeriesBatch(
+  repository: PickemRepository,
+  eventId: string,
+  edits: readonly SeriesEdit[],
+): Promise<SeriesBatchResult> {
+  const current = new Map((await repository.listSeries(eventId)).map((item) => [item.id, item]));
+  let saved = 0;
+
+  for (const { seriesId, schedule, score } of edits) {
+    const series = current.get(seriesId);
+    if (!series) return { ok: false, error: "not_found", seriesId, saved };
+
+    const scheduleChanged =
+      series.bestOf !== schedule.bestOf || !sameInstant(series.startsAt, schedule.startsAt);
+    const resultChanged = score !== null && !sameScore(series, score);
+    if (!scheduleChanged && !resultChanged) continue;
+
+    if (scheduleChanged) {
+      const scheduled = await schedulePickemSeries(repository, seriesId, schedule);
+      if (!scheduled.ok) return { ok: false, error: scheduled.error, seriesId, saved };
+    }
+    if (resultChanged) {
+      const recorded = await recordSeriesResult(repository, seriesId, score);
+      if (!recorded.ok) return { ok: false, error: recorded.error, seriesId, saved };
+    }
+    saved++;
+  }
+  return { ok: true, saved };
 }

@@ -65,9 +65,9 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
   <ol class="quick-results">
     {playable.map((item) => (
       <li class="quick-results__item" id={`serie-${item.id}`}>
-        <form method="post" action={`/api/admin/pickem/series/${item.id}`}>
-          <input type="hidden" name="event" value={event.slug} />
-          <input type="hidden" name="mode" value="result" />
+        <form method="post" action={`/api/admin/pickem/events/${event.slug}`}>
+          <input type="hidden" name="intent" value="quick_result" />
+          <input type="hidden" name="seriesId" value={item.id} />
           <p class="quick-results__meta">
             {item.status === "live" && <span class="quick-results__live">En juego</span>}
             {stage(item)} · Bo{item.bestOf} · {time(item.startsAt)}
