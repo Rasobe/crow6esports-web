@@ -148,6 +148,29 @@
     color: var(--brand);
   }
 
+  .pickem-admin__logo {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .pickem-admin__logo-image {
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: contain;
+    background: var(--bg-raised);
+  }
+
+  // El input de fichero está oculto: el foco se ve en el botón que lo envuelve
+  .pickem-admin__logo-button {
+    cursor: pointer;
+
+    &:focus-within {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
   .pickem-admin__sr {
     position: absolute;
     width: 1px;
