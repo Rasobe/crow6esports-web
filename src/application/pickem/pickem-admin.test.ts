@@ -72,6 +72,7 @@ function createMemoryRepository(teams: PickemTeam[]) {
     replaceAiPredictions: async () => {},
     listEventUserPicks: async () => [],
     listEventScoredPicks: async () => [],
+    listAiPoints: async () => [],
     saveUserPoints: async (updates) => {
       state.userPoints.push(...updates);
     },

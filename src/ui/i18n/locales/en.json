@@ -1344,6 +1344,38 @@
         "title": "Pick'em leaderboard: who beats the AI?",
         "description": "Crow 6 RLCS Pick'em leaderboard: points, right calls and the player of the day. See who is ahead of the club's AI and share your own score with friends."
       }
+    },
+    "charts": {
+      "race": {
+        "title": "The race",
+        "subtitle": "Running points after each of the {n} series played. Tap a name to show or hide its line.",
+        "ai": "Crow 6 AI",
+        "x_axis": "Series played →",
+        "table": "View as a table",
+        "player": "Player",
+        "final": "Points",
+        "best_jump": "Best series"
+      },
+      "story": {
+        "title": "How the event is going"
+      },
+      "ai_strip": {
+        "title": "The AI, series by series",
+        "summary": "{hits} right out of {total}",
+        "hit": "right",
+        "miss": "wrong"
+      },
+      "teams": {
+        "title": "Community trust",
+        "subtitle": "Average share of votes for each team, and how it has done.",
+        "record": "{wins}W · {losses}L"
+      },
+      "upsets": {
+        "title": "The upsets",
+        "subtitle": "Series where most people got it wrong.",
+        "none": "So far the majority has not missed one.",
+        "line": "{share}% went with {loser}, but {winner} won."
+      }
     }
   },
   "privacy": {

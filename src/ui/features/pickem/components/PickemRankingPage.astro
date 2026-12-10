@@ -4,6 +4,8 @@ import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerState, PlayView } from "@/application/pickem/play";
 import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
+import type { PickemStats } from "@/application/pickem/stats";
+import { PointsRaceChart } from "./charts";
 import { Leaderboard } from "./leaderboard";
 import PickemShell from "./PickemShell.astro";
 import { ScoreShare } from "./score-share";
@@ -11,9 +13,10 @@ import { ScoreShare } from "./score-share";
 interface Props {
   view: PlayView | null;
   state: PlayerState;
+  stats?: PickemStats | null;
 }
 
-const { view, state } = Astro.props;
+const { view, state, stats } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 const myName = state.kind === "ready" ? state.profile.displayName : undefined;
@@ -48,6 +51,8 @@ const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
         messages={getMessages(locale, "pickem")}
       />
     )}
+
+    {stats && <PointsRaceChart stats={stats} you={myName ?? null} />}
 
     {!view ? (
       <div class="pickem-empty">

@@ -1,14 +1,17 @@
 ---
 import type { LiveBracket as LiveBracketData } from "@/application/pickem/live-bracket";
 import { createTranslator, getMessages } from "@/ui/i18n";
+import type { PickemStats } from "@/application/pickem/stats";
+import { TournamentStory } from "./charts";
 import { LiveBracket } from "./live-bracket";
 import PickemShell from "./PickemShell.astro";
 
 interface Props {
   bracket: LiveBracketData | null;
+  stats?: PickemStats | null;
 }
 
-const { bracket } = Astro.props;
+const { bracket, stats } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 ---
@@ -27,4 +30,5 @@ const t = createTranslator(locale, "pickem");
       <p class="pickem-empty__text">{t("empty.text")}</p>
     </div>
   )}
+  {stats && <TournamentStory stats={stats} />}
 </PickemShell>

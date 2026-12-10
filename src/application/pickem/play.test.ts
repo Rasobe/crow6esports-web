@@ -55,6 +55,7 @@ const pickemWith = (found: PickemSeries | null) =>
     listTeams: vi.fn().mockResolvedValue([]),
     listEventUserPicks: vi.fn().mockResolvedValue([]),
     listEventScoredPicks: vi.fn().mockResolvedValue([]),
+    listAiPoints: vi.fn().mockResolvedValue([]),
     listAiPredictions: vi.fn().mockResolvedValue([]),
     listSeries: vi
       .fn()

@@ -364,6 +364,18 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       });
     },
 
+    async listAiPoints(eventId) {
+      const { data, error } = await client
+        .from(AI_PREDICTIONS)
+        .select("series_id, points, pickem_series!inner(event_id)")
+        .eq("pickem_series.event_id", eventId);
+      fail("list the AI points", error);
+      return (data as unknown as { series_id: string; points: number | null }[]).map((row) => ({
+        seriesId: row.series_id,
+        points: row.points,
+      }));
+    },
+
     async listAiPicks(seriesId) {
       const { data, error } = await client
         .from(AI_PREDICTIONS)

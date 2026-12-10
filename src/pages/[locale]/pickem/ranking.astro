@@ -1,6 +1,7 @@
 ---
 import { ROUTES } from "@config/routes";
 import { getPlayerState, getPlayView } from "@/application/pickem/play";
+import { getPickemStats } from "@/application/pickem/stats";
 import { container } from "@/infrastructure/container";
 import { PickemRankingPage } from "@/ui/features/pickem/components";
 import { LocaleLayout } from "@/ui/layouts";
@@ -14,6 +15,7 @@ const repository = context && player ? context.repositoryFor(player.userId) : nu
 
 let state: Awaited<ReturnType<typeof getPlayerState>> = { kind: "guest" };
 let view: Awaited<ReturnType<typeof getPlayView>> = null;
+let stats: Awaited<ReturnType<typeof getPickemStats>> = null;
 try {
   state = await getPlayerState(player, repository);
   view = await getPlayView(
@@ -21,6 +23,7 @@ try {
     container.leaderboardReader,
     state.kind === "ready" ? repository : null,
   );
+  stats = await getPickemStats(container.pickemRepository);
 } catch (error) {
   console.error("Pick'em ranking page could not be loaded", error);
 }
@@ -52,5 +55,5 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   image={social?.image}
   imageAlt={social?.imageAlt}
 >
-  <PickemRankingPage view={view} state={state} />
+  <PickemRankingPage view={view} state={state} stats={stats} />
 </LocaleLayout>
