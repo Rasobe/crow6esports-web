@@ -2,6 +2,7 @@ import "@/ui/shared/components/button/button.scss";
 import "./prediction-board.scss";
 import { useState } from "react";
 import type { PlaySeries, PlayTeam } from "@/application/pickem/play";
+import type { CommunitySeries } from "@/domain/pickem/community";
 import type { PlayerPick } from "@/domain/pickem/player";
 import type { SeriesPick } from "@/domain/pickem/scoring";
 import { createMessageTranslator, type Locale, type Messages } from "@/ui/i18n";
@@ -14,11 +15,21 @@ interface PredictionBoardProps {
   series: readonly PlaySeries[];
   teams: Readonly<Record<string, PlayTeam>>;
   picks: readonly PlayerPick[];
+  community: Readonly<Record<string, CommunitySeries>>;
+  aiPicks: Readonly<Record<string, SeriesPick>>;
   locale: Locale;
   messages: Messages;
 }
 
-export function PredictionBoard({ series, teams, picks, locale, messages }: PredictionBoardProps) {
+export function PredictionBoard({
+  series,
+  teams,
+  picks,
+  community,
+  aiPicks,
+  locale,
+  messages,
+}: PredictionBoardProps) {
   const t = createMessageTranslator(messages, "play.board");
   const tLive = createMessageTranslator(messages, "live");
   const [saved, setSaved] = useState(() => new Map(picks.map((pick) => [pick.seriesId, pick])));
@@ -97,6 +108,8 @@ export function PredictionBoard({ series, teams, picks, locale, messages }: Pred
                 teams={teams}
                 saved={saved.get(item.id)}
                 state={pickState(item, saved.get(item.id), new Date())}
+                community={community[item.id]}
+                aiPick={aiPicks[item.id]}
                 t={t}
                 tLive={tLive}
               />

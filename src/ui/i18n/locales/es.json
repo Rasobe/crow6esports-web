@@ -1034,7 +1034,8 @@
       "label": "Secciones del Pick'em",
       "live": "En directo",
       "pickem": "Predicciones",
-      "free": "Modo libre"
+      "free": "Modo libre",
+      "ranking": "Ranking"
     },
     "live": {
       "sides": {
@@ -1074,7 +1075,10 @@
       "not_qualified": "Este equipo aún no está decidido.",
       "ai_title": "Qué dice la IA",
       "ai_no_pick": "La IA no tiene predicción para esta serie.",
-      "predict": "Haz tu predicción"
+      "predict": "Haz tu predicción",
+      "community_pick": "El {share} % iba con {team}",
+      "community_title": "Qué votó la comunidad",
+      "community_votes": "{n} votos"
     },
     "empty": {
       "title": "No hay ningún evento ahora mismo",
@@ -1215,6 +1219,25 @@
           "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
           "no_profile": "Acepta las bases para poder jugar.",
           "failed": "No se pudo guardar. Inténtalo de nuevo."
+        },
+        "open": "Abierta",
+        "locked": "Cerrada",
+        "finished": "Final",
+        "players": "Plantilla",
+        "saved": "Predicción guardada",
+        "no_pick": "No hiciste predicción",
+        "result": "Resultado: {score}",
+        "none_open": "Ahora mismo no hay series abiertas. En cuanto se conozcan los siguientes cruces, aparecerán aquí.",
+        "compare": {
+          "you": "Tú",
+          "community": "Comunidad",
+          "ai": "IA",
+          "none": "Sin predicción",
+          "no_votes": "Nadie la predijo",
+          "community_value": "{share} % con {team} ({n} votos)",
+          "hit": "Acierto",
+          "miss": "Fallo",
+          "against_the_grain": "Contra corriente: acertaste yendo contra la mayoría"
         }
       },
       "leaderboard": {
@@ -1229,7 +1252,12 @@
         "behind_one": "La IA te saca 1 punto. ¡A por ella!",
         "ahead": "Le sacas {n} puntos a la IA",
         "ahead_one": "Le sacas 1 punto a la IA",
-        "tie": "Hay empate a puntos entre tú y la IA"
+        "tie": "Hay empate a puntos entre tú y la IA",
+        "rank": "Puesto",
+        "player": "Jugador",
+        "points": "Puntos",
+        "hits": "Aciertos",
+        "picks": "Predicciones"
       },
       "notices": {
         "login_unavailable": "El inicio de sesión aún no está disponible.",
@@ -1281,6 +1309,72 @@
             "body": "Si cambiamos estas bases, actualizaremos la fecha de arriba. Seguir jugando después supone aceptar la nueva versión."
           }
         }
+      },
+      "share": {
+        "title": "Comparte tu resultado",
+        "text": "Llevo {points} pts contra los {ai} de la IA en el Pick'em de {event}. ¿Le ganas tú?",
+        "native": "Compartir",
+        "x": "Publicar en X",
+        "download": "Descargar imagen",
+        "image": {
+          "eyebrow": "Reta a la IA · {event}",
+          "verdict_win": "Le estoy ganando a la IA",
+          "verdict_tie": "Empatado con la IA",
+          "verdict_lose": "La IA va por delante",
+          "ai": "IA de Crow 6",
+          "hits": "{n} aciertos",
+          "rank": "Puesto {rank} de {total}"
+        },
+        "seo_title": "{name} contra la IA de Crow 6 en el Pick'em",
+        "image_alt": "Puntos de {name} contra la IA en el Pick'em de Crow 6"
+      },
+      "day_winner": {
+        "label": "Jugador de la jornada",
+        "text": "{names} · {points} pts hoy"
+      },
+      "standing": {
+        "me": "Vas {rank}º de {total} · {points} pts · IA {ai} pts",
+        "ai": "La IA lleva {ai} pts · {total} jugadores",
+        "link": "Ver ranking",
+        "play_link": "Ir a predecir"
+      }
+    },
+    "ranking": {
+      "seo": {
+        "title": "Ranking del Pick'em: ¿le ganas a la IA?",
+        "description": "Clasificación del Pick'em de la RLCS de Crow 6: puntos, aciertos y jugador de la jornada. Mira quién va por delante de la IA del club y comparte tu resultado."
+      }
+    },
+    "charts": {
+      "race": {
+        "title": "La carrera",
+        "subtitle": "Puntos acumulados tras cada una de las {n} series jugadas. Toca un nombre para mostrar u ocultar su línea.",
+        "ai": "IA de Crow 6",
+        "x_axis": "Series jugadas →",
+        "table": "Ver como tabla",
+        "player": "Jugador",
+        "final": "Puntos",
+        "best_jump": "Mejor serie"
+      },
+      "story": {
+        "title": "Cómo va el torneo"
+      },
+      "ai_strip": {
+        "title": "La IA, serie a serie",
+        "summary": "{hits} aciertos de {total}",
+        "hit": "acierto",
+        "miss": "fallo"
+      },
+      "teams": {
+        "title": "Confianza de la comunidad",
+        "subtitle": "Porcentaje medio de votos a favor de cada equipo, y cómo le ha ido.",
+        "record": "{wins}V · {losses}D"
+      },
+      "upsets": {
+        "title": "Las sorpresas",
+        "subtitle": "Series en las que la mayoría se equivocó.",
+        "none": "De momento la mayoría no ha fallado ninguna.",
+        "line": "El {share} % iba con {loser}, pero ganó {winner}."
       }
     }
   },

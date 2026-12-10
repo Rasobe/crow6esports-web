@@ -1,0 +1,104 @@
+---
+import "./charts.scss";
+import type { PickemStats } from "@/application/pickem/stats";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  stats: PickemStats;
+}
+
+const { stats } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "pickem.charts");
+const name = (id: string) => stats.teamNames[id] ?? "?";
+const backed = stats.teams.filter((team) => team.backing !== null).slice(0, 10);
+const surprises = stats.upsets.slice(0, 4);
+const aiHits = stats.ai.filter((item) => item.hit).length;
+const show = backed.length > 0 || surprises.length > 0 || stats.ai.length > 0;
+---
+
+{show && (
+  <section class="story" aria-labelledby="story-title">
+    <h2 id="story-title" class="chart__title">
+      {t("story.title")}
+    </h2>
+
+    {stats.ai.length > 0 && (
+      <div class="chart">
+        <header class="chart__head">
+          <h3 class="chart__subheading">{t("ai_strip.title")}</h3>
+          <p class="chart__subtitle">
+            {t("ai_strip.summary", { hits: aiHits, total: stats.ai.length })}
+          </p>
+        </header>
+        <ol class="ai-strip">
+          {stats.ai.map((item) => (
+            <li
+              class:list={[
+                "ai-strip__cell",
+                item.hit ? "ai-strip__cell--hit" : "ai-strip__cell--miss",
+              ]}
+              title={`${stats.seriesLabels[item.seriesId] ?? ""} · ${t(item.hit ? "ai_strip.hit" : "ai_strip.miss")}`}
+            >
+              <span aria-hidden="true">{item.hit ? "✓" : "✕"}</span>
+              <span class="chart__sr">
+                {stats.seriesLabels[item.seriesId]}:{" "}
+                {t(item.hit ? "ai_strip.hit" : "ai_strip.miss")}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    )}
+
+    <div class="story__grid">
+      {backed.length > 0 && (
+        <div class="chart">
+          <header class="chart__head">
+            <h3 class="chart__subheading">{t("teams.title")}</h3>
+            <p class="chart__subtitle">{t("teams.subtitle")}</p>
+          </header>
+          <ul class="trust">
+            {backed.map((team) => (
+              <li class="trust__row">
+                <span class="trust__name">{name(team.teamId)}</span>
+                <span class="trust__bar" aria-hidden="true">
+                  <span style={`width: ${team.backing}%`} />
+                </span>
+                <span class="trust__value">{team.backing} %</span>
+                <span class="trust__record">
+                  {t("teams.record", { wins: team.wins, losses: team.played - team.wins })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="chart">
+        <header class="chart__head">
+          <h3 class="chart__subheading">{t("upsets.title")}</h3>
+          <p class="chart__subtitle">{t("upsets.subtitle")}</p>
+        </header>
+        {surprises.length === 0 ? (
+          <p class="chart__subtitle">{t("upsets.none")}</p>
+        ) : (
+          <ol class="upsets">
+            {surprises.map((upset) => (
+              <li class="upsets__item">
+                <span class="upsets__share">{upset.share} %</span>
+                <span>
+                  {t("upsets.line", {
+                    share: upset.share,
+                    loser: name(upset.loserId),
+                    winner: name(upset.winnerId),
+                  })}
+                  <span class="upsets__score">{stats.seriesLabels[upset.seriesId]}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </div>
+  </section>
+)}

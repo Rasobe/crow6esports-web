@@ -1,0 +1,211 @@
+---
+import "./charts.scss";
+import type { PickemStats } from "@/application/pickem/stats";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  stats: PickemStats;
+  /** Quien mira, para que su línea salga siempre. */
+  you: string | null;
+}
+
+const { stats, you } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "pickem.charts.race");
+const { steps, lines } = stats.race;
+
+// Siempre la IA, los cinco primeros y tú; el resto se queda en la tabla
+const players = lines.filter((line) => !line.isAi);
+const shownPlayers = players.filter((line, index) => index < 5 || line.owner === you).slice(0, 6);
+const ai = lines.find((line) => line.isAi);
+// El color sigue al jugador, no a su puesto: se reparte por orden alfabético
+const colorOf = new Map(
+  [...shownPlayers]
+    .sort((a, b) => a.owner.localeCompare(b.owner))
+    .map((line, index) => [line.owner, `var(--chart-${index + 1})`]),
+);
+const shown = [...(ai ? [ai] : []), ...shownPlayers];
+
+const W = 720;
+const H = 280;
+const M = { top: 16, right: 16, bottom: 28, left: 36 };
+const max = Math.max(1, ...shown.flatMap((line) => line.values));
+const tickStep = max <= 10 ? 2 : max <= 25 ? 5 : 10;
+const ticks = Array.from({ length: Math.floor(max / tickStep) + 1 }, (_, i) => i * tickStep);
+const yMax = Math.max(max, ticks.at(-1)!);
+const x = (i: number) =>
+  M.left + (steps.length <= 1 ? 0 : (i / (steps.length - 1)) * (W - M.left - M.right));
+const y = (v: number) => H - M.bottom - (v / yMax) * (H - M.top - M.bottom);
+const path = (values: number[]) =>
+  values.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+
+const label = (owner: string, isAi: boolean) => (isAi ? t("ai") : owner);
+const tooltipData = JSON.stringify({
+  steps: steps.map((id) => stats.seriesLabels[id] ?? ""),
+  lines: shown.map((line) => ({ name: label(line.owner, line.isAi), values: line.values })),
+});
+---
+
+{steps.length >= 2 && (
+  <section class="chart" aria-labelledby="race-title">
+    <header class="chart__head">
+      <h2 id="race-title" class="chart__title">
+        {t("title")}
+      </h2>
+      <p class="chart__subtitle">{t("subtitle", { n: steps.length })}</p>
+    </header>
+
+    <ul class="chart__legend">
+      {shown.map((line) => (
+        <li>
+          <button
+            type="button"
+            class:list={[
+              "chart__key",
+              line.isAi && "chart__key--ai",
+              line.owner === you && "chart__key--you",
+            ]}
+            data-series={line.owner}
+            aria-pressed="true"
+            style={`--series: ${line.isAi ? "var(--brand)" : colorOf.get(line.owner)}`}
+          >
+            <span class="chart__swatch" aria-hidden="true" />
+            {label(line.owner, line.isAi)}
+            <span class="chart__key-value">{line.values.at(-1)}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+
+    <points-race class="chart__plot" data-tooltip={tooltipData}>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-labelledby="race-title"
+        preserveAspectRatio="none"
+      >
+        {ticks.map((tick) => (
+          <g class="chart__grid">
+            <line x1={M.left} x2={W - M.right} y1={y(tick)} y2={y(tick)} />
+            <text x={M.left - 8} y={y(tick)} dy="0.32em" text-anchor="end">
+              {tick}
+            </text>
+          </g>
+        ))}
+        <line class="chart__cursor" x1="0" x2="0" y1={M.top} y2={H - M.bottom} />
+        {shown.map((line) => (
+          <g
+            class:list={[
+              "chart__series",
+              line.isAi && "chart__series--ai",
+              line.owner === you && "chart__series--you",
+            ]}
+            data-series={line.owner}
+            style={`--series: ${line.isAi ? "var(--brand)" : colorOf.get(line.owner)}`}
+          >
+            <path d={path(line.values)} />
+            <circle cx={x(steps.length - 1)} cy={y(line.values.at(-1) ?? 0)} r="4" />
+          </g>
+        ))}
+        <text class="chart__axis-label" x={W - M.right} y={H - 6} text-anchor="end">
+          {t("x_axis")}
+        </text>
+      </svg>
+      <div class="chart__tooltip" hidden />
+    </points-race>
+
+    <details class="chart__table">
+      <summary>{t("table")}</summary>
+      <div class="chart__table-wrap" tabindex="0" role="region" aria-label={t("table")}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{t("player")}</th>
+              <th scope="col">{t("final")}</th>
+              <th scope="col">{t("best_jump")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {lines.map((line) => {
+              const jumps = line.values.map((v, i) => v - (line.values[i - 1] ?? 0));
+              return (
+                <tr>
+                  <th scope="row">{label(line.owner, line.isAi)}</th>
+                  <td>{line.values.at(-1) ?? 0}</td>
+                  <td>{Math.max(0, ...jumps)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+)}
+
+<script>
+  interface RaceData {
+    steps: string[];
+    lines: { name: string; values: number[] }[];
+  }
+
+  // Leyenda que enciende y apaga líneas, y cursor con los puntos de cada uno en esa serie
+  class PointsRace extends HTMLElement {
+    connectedCallback() {
+      const data = JSON.parse(this.dataset.tooltip ?? "{}") as RaceData;
+      const svg = this.querySelector("svg")!;
+      const cursor = this.querySelector<SVGLineElement>(".chart__cursor")!;
+      const tooltip = this.querySelector<HTMLDivElement>(".chart__tooltip")!;
+      const section = this.closest(".chart")!;
+
+      for (const key of section.querySelectorAll<HTMLButtonElement>(".chart__key")) {
+        key.addEventListener("click", () => {
+          const on = key.getAttribute("aria-pressed") !== "true";
+          key.setAttribute("aria-pressed", String(on));
+          svg
+            .querySelector(`[data-series="${CSS.escape(key.dataset.series ?? "")}"]`)
+            ?.classList.toggle("chart__series--off", !on);
+        });
+      }
+
+      const box = svg.viewBox.baseVal;
+      const left = 36;
+      const right = box.width - 16;
+      const show = (event: PointerEvent) => {
+        const rect = svg.getBoundingClientRect();
+        const vx = ((event.clientX - rect.left) / rect.width) * box.width;
+        const span = right - left;
+        const index = Math.round(((vx - left) / span) * (data.steps.length - 1));
+        const i = Math.min(data.steps.length - 1, Math.max(0, index));
+        const cx = left + (i / (data.steps.length - 1)) * span;
+        cursor.setAttribute("x1", String(cx));
+        cursor.setAttribute("x2", String(cx));
+        cursor.classList.add("chart__cursor--on");
+        // Los nombres vienen de Discord: siempre como texto, nunca como HTML
+        const title = document.createElement("p");
+        title.textContent = data.steps[i] ?? "";
+        const list = document.createElement("ul");
+        for (const row of data.lines
+          .map((line) => ({ name: line.name, value: line.values[i] ?? 0 }))
+          .sort((a, b) => b.value - a.value)) {
+          const item = document.createElement("li");
+          const name = document.createElement("span");
+          name.textContent = row.name;
+          const value = document.createElement("strong");
+          value.textContent = String(row.value);
+          item.append(name, value);
+          list.append(item);
+        }
+        tooltip.replaceChildren(title, list);
+        tooltip.hidden = false;
+        const px = (cx / box.width) * rect.width;
+        tooltip.style.left = `${Math.min(px + 12, rect.width - tooltip.offsetWidth)}px`;
+      };
+      svg.addEventListener("pointermove", show);
+      svg.addEventListener("pointerleave", () => {
+        tooltip.hidden = true;
+        cursor.classList.remove("chart__cursor--on");
+      });
+    }
+  }
+  if (!customElements.get("points-race")) customElements.define("points-race", PointsRace);
+</script>

@@ -1,6 +1,7 @@
 ---
 import { ROUTES } from "@config/routes";
 import { getLiveBracket } from "@/application/pickem/live-bracket";
+import { getPickemStats } from "@/application/pickem/stats";
 import { container } from "@/infrastructure/container";
 import { PickemPage } from "@/ui/features/pickem/components";
 import { LocaleLayout } from "@/ui/layouts";
@@ -12,13 +13,17 @@ const t = createTranslator(locale, "pickem");
 // Sin base de datos (o sin configurarla) la página sigue en pie: muestra el aviso de que no hay
 // evento. El try también cubre el error que lanza el contenedor al pedir el repositorio
 let bracket: Awaited<ReturnType<typeof getLiveBracket>> = null;
+let stats: Awaited<ReturnType<typeof getPickemStats>> = null;
 try {
-  bracket = await getLiveBracket(container.pickemRepository);
+  [bracket, stats] = await Promise.all([
+    getLiveBracket(container.pickemRepository),
+    getPickemStats(container.pickemRepository),
+  ]);
 } catch (error) {
   console.error("Live bracket could not be read", error);
 }
 ---
 
 <LocaleLayout title={t("seo.title")} description={t("seo.description")} path={ROUTES.pickem}>
-  <PickemPage bracket={bracket} />
+  <PickemPage bracket={bracket} stats={stats} />
 </LocaleLayout>

@@ -182,6 +182,27 @@ export function MatchDialog(props: MatchDialogProps) {
           </section>
         )}
 
+        {series.community && (
+          <section className="match-dialog__ai">
+            <h3 className="match-dialog__subheading">{t("community_title")}</h3>
+            <p className="match-dialog__pick">
+              {t("community_pick", {
+                share: series.community.share,
+                team: bracket.teams[series.community.teamId]?.name ?? "?",
+              })}
+            </p>
+            <div className="match-dialog__confidence">
+              <meter
+                className="match-dialog__meter"
+                min={0}
+                max={100}
+                value={series.community.share}
+              />
+              <span>{t("community_votes", { n: series.community.total })}</span>
+            </div>
+          </section>
+        )}
+
         {series.status === "pending" && home.team && away.team && !home.ghost && !away.ghost && (
           <a className="btn btn--primary btn--sm" href={localizePath(locale, "/pickem/play")}>
             {t("predict")}

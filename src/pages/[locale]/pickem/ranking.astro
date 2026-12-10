@@ -1,0 +1,59 @@
+---
+import { ROUTES } from "@config/routes";
+import { getPlayerState, getPlayView } from "@/application/pickem/play";
+import { getPickemStats } from "@/application/pickem/stats";
+import { container } from "@/infrastructure/container";
+import { PickemRankingPage } from "@/ui/features/pickem/components";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem.ranking.seo");
+const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const player = context ? await context.auth.getPlayer() : null;
+const repository = context && player ? context.repositoryFor(player.userId) : null;
+
+let state: Awaited<ReturnType<typeof getPlayerState>> = { kind: "guest" };
+let view: Awaited<ReturnType<typeof getPlayView>> = null;
+let stats: Awaited<ReturnType<typeof getPickemStats>> = null;
+try {
+  state = await getPlayerState(player, repository);
+  view = await getPlayView(
+    container.pickemRepository,
+    container.leaderboardReader,
+    state.kind === "ready" ? repository : null,
+  );
+  stats = await getPickemStats(container.pickemRepository);
+} catch (error) {
+  console.error("Pick'em ranking page could not be loaded", error);
+}
+
+const params = Astro.url.searchParams;
+
+// Un enlace compartido (?p=nombre) lleva la tarjeta del jugador como imagen social
+const sharedName = params.get("p")?.trim().slice(0, 64);
+const sharedEntry = sharedName
+  ? view?.leaderboard.find((entry) => !entry.isAi && entry.displayName === sharedName)
+  : undefined;
+const tShare = createTranslator(locale, "pickem.play.share");
+const social = sharedEntry
+  ? {
+      title: tShare("seo_title", { name: sharedEntry.displayName }),
+      image: `/api/pickem/score-image?${new URLSearchParams({ p: sharedEntry.displayName, l: locale })}`,
+      imageAlt: tShare("image_alt", { name: sharedEntry.displayName }),
+    }
+  : null;
+
+// La página depende de la sesión: nunca se guarda en caché compartida
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<LocaleLayout
+  title={social?.title ?? t("title")}
+  description={t("description")}
+  path={`${ROUTES.pickem}/ranking`}
+  image={social?.image}
+  imageAlt={social?.imageAlt}
+>
+  <PickemRankingPage view={view} state={state} stats={stats} />
+</LocaleLayout>

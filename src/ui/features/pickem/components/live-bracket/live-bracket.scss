@@ -320,6 +320,14 @@
     color: var(--danger-soft);
   }
 
+  .match__community {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+    border-top: var(--line-subtle);
+  }
+
   .match__sr {
     position: absolute;
     width: 1px;
