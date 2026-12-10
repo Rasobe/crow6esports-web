@@ -1134,7 +1134,7 @@
         "copied": "Enlace copiado",
         "x": "Publicar en X",
         "download": "Descargar imagen",
-        "x_text": "Mi cuadro de la {event}: {champion} campeón. ¿Te atreves a mejorarlo?",
+        "x_text": "Ya tengo mi cuadro de la {event} y lo tengo clarísimo: {champion} se lleva el título 🏆 ¿Lo ves igual o te atreves a llevarme la contraria? Monta el tuyo aquí 👇",
         "restart": "Empezar de nuevo"
       },
       "image": {
@@ -1312,7 +1312,13 @@
       },
       "share": {
         "title": "Comparte tu resultado",
-        "text": "Llevo {points} pts contra los {ai} de la IA en el Pick'em de {event}. ¿Le ganas tú?",
+        "text": {
+          "leader": "Voy 1º de {total} en el Pick'em de la {event} y le saco {diff} pts a la IA de Crow 6 🦅 El trono es mío… de momento. ¿Vienes a quitármelo?",
+          "ahead": "Le estoy ganando a la IA de Crow 6 por {diff} pts en el Pick'em de la {event} y voy {rank}º de {total} 🔥 ¿Tú también puedes con ella?",
+          "tie": "Empatado a {points} pts con la IA de Crow 6 en el Pick'em de la {event} 👀 La siguiente serie decide. ¿Te atreves a desempatar tú?",
+          "behind": "La IA de Crow 6 me saca {diff} pts en el Pick'em de la {event}, pero esto no ha acabado 😤 Voy a por ella. ¿Tú le ganarías?",
+          "starting": "Me he metido en el Pick'em de la {event} para ganarle a la IA de Crow 6 🦅 Gratis y en un minuto. ¿Te apuntas y vemos quién acierta más?"
+        },
         "native": "Compartir",
         "x": "Publicar en X",
         "download": "Descargar imagen",
@@ -1326,7 +1332,8 @@
           "rank": "Puesto {rank} de {total}"
         },
         "seo_title": "{name} contra la IA de Crow 6 en el Pick'em",
-        "image_alt": "Puntos de {name} contra la IA en el Pick'em de Crow 6"
+        "image_alt": "Puntos de {name} contra la IA en el Pick'em de Crow 6",
+        "hashtags": "#RLCS #RocketLeague"
       },
       "day_winner": {
         "label": "Jugador de la jornada",

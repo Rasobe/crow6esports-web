@@ -1,11 +1,14 @@
 import "@/ui/shared/components/button/button.scss";
 import { useEffect, useState } from "react";
 import { createMessageTranslator, type Locale, type Messages } from "@/ui/i18n";
+import { shareMood } from "./share-copy";
 
 interface ScoreShareProps {
   playerName: string;
   points: number;
   aiPoints: number;
+  rank: number;
+  players: number;
   eventName: string;
   locale: Locale;
   messages: Messages;
@@ -16,6 +19,8 @@ export function ScoreShare({
   playerName,
   points,
   aiPoints,
+  rank,
+  players,
   eventName,
   locale,
   messages,
@@ -27,7 +32,17 @@ export function ScoreShare({
 
   const query = new URLSearchParams({ p: playerName }).toString();
   const shareUrl = () => `${window.location.origin}/${locale}/pickem/ranking?${query}`;
-  const text = t("text", { points, ai: aiPoints, event: eventName });
+  const mood = shareMood({ points, aiPoints, rank });
+  const text = t(`text.${mood}`, {
+    points,
+    ai: aiPoints,
+    diff: Math.abs(points - aiPoints),
+    rank,
+    total: players,
+    event: eventName,
+  });
+  // En X el hashtag ayuda a que lo encuentre la comunidad de la RLCS; en el resto, sobra
+  const xText = `${text} ${t("hashtags")}`;
   const imageUrl = `/api/pickem/score-image?${query}&l=${locale}`;
 
   return (
@@ -50,7 +65,7 @@ export function ScoreShare({
           className="btn btn--outline btn--sm"
           onClick={() =>
             window.open(
-              `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(shareUrl())}`,
+              `https://x.com/intent/post?text=${encodeURIComponent(xText)}&url=${encodeURIComponent(shareUrl())}`,
               "_blank",
               "noopener,noreferrer",
             )
