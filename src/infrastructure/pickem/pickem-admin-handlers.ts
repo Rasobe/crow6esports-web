@@ -1,10 +1,12 @@
 import {
   addPickemTeam,
+  changePickemLoserDrop,
   createPickemEvent,
   generatePickemBracket,
   removePickemTeam,
   saveSeriesBatch,
   setPickemEventStatus,
+  swapPickemSeriesSides,
 } from "@/application/pickem/pickem-admin";
 import { generateAiPredictions } from "@/application/pickem/generate-ai-predictions";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
@@ -19,7 +21,9 @@ import {
 import {
   createEventSchema,
   eventStatusSchema,
+  parseDropChange,
   parseSeriesBatch,
+  seriesIdSchema,
   slugSchema,
   teamIdSchema,
   teamSchema,
@@ -124,6 +128,25 @@ async function saveBoard(
   return redirectTo(`${back}?saved=${result.saved}${rowAnchor || "#pickem-series-title"}`);
 }
 
+/** Los botones de orden del cuadro: "Invertir" (`swap`) y "Cambiar" de un desplegable (`move`). */
+async function reorderBoard(
+  fields: Fields,
+  event: PickemEvent,
+  { getRepository }: PickemAdminDeps,
+): Promise<Response> {
+  const back = eventPage(event.slug);
+  if (fields.swap) {
+    const id = seriesIdSchema.safeParse(fields.swap);
+    if (!id.success) return done(back, INVALID);
+    const result = await swapPickemSeriesSides(getRepository(), event.id, id.data);
+    return done(back, result, `#serie-${id.data}`);
+  }
+  const drop = parseDropChange(fields);
+  if (!drop) return done(back, INVALID);
+  const result = await changePickemLoserDrop(getRepository(), event.id, drop.target, drop.sourceId);
+  return done(back, result, `#serie-${drop.target.seriesId}`);
+}
+
 export function createPickemEventActionHandler(deps: PickemAdminDeps) {
   return async (request: Request, rawSlug: string | undefined): Promise<Response> => {
     const fields = await readPanelForm(request);
@@ -135,7 +158,10 @@ export function createPickemEventActionHandler(deps: PickemAdminDeps) {
     try {
       const event = await deps.getRepository().getEventBySlug(slug.data);
       if (!event) return redirectTo(PICKEM_ADMIN_PAGE);
-      if (fields.intent === "save_series") return saveBoard(fields, event, deps);
+      if (fields.intent === "save_series") {
+        const reorder = fields.swap || fields.move;
+        return await (reorder ? reorderBoard : saveBoard)(fields, event, deps);
+      }
       return done(eventPage(event.slug), await runEventAction(fields.intent, fields, event, deps));
     } catch (error) {
       console.error("Pickem event action failed", error);

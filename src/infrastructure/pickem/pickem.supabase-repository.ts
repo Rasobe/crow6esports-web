@@ -301,6 +301,11 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       fail("schedule the pickem series", error);
     },
 
+    async swapSeriesSides(seriesId) {
+      const { error } = await client.rpc("pickem_swap_series_sides", { p_series_id: seriesId });
+      fail("swap the sides of the series", error);
+    },
+
     async listUserPicks(seriesId) {
       const { data, error } = await client
         .from(PREDICTIONS)
