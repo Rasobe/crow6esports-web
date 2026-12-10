@@ -21,7 +21,7 @@ const detail = slug.success
 if (!detail) return Astro.redirect("/admin/pickem");
 
 const { event, teams, series, aiPredictions } = detail;
-const canPredict = canGenerateAiPredictions(event.status, series);
+const canPredict = canGenerateAiPredictions(event.status, series, new Date());
 const hasAi = aiPredictions.length > 0;
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
 const aiPicks = Object.fromEntries(
@@ -108,7 +108,7 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
           : "La IA aún no ha predicho el cuadro."}{" "}
         {canPredict
           ? "Puedes regenerarla hasta que empiece la primera serie; Claude busca en la web resultados y plantillas recientes y tarda unos minutos."
-          : "Ya hay series en juego: la predicción queda fija."}
+          : "La predicción no se puede generar: el evento o alguna serie ya ha empezado."}
       </p>
     )}
     <p class="pickem-admin__help">

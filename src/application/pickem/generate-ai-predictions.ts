@@ -18,12 +18,14 @@ export async function generateAiPredictions(
   repository: PickemRepository,
   predictor: AiPredictor,
   event: PickemEvent,
+  clock: () => Date = () => new Date(),
 ): Promise<AiGeneration> {
   const [teams, series] = await Promise.all([
     repository.listTeams(event.id),
     repository.listSeries(event.id),
   ]);
-  if (!canGenerateAiPredictions(event.status, series)) return { ok: false, error: "ai_locked" };
+  const isOpen = () => canGenerateAiPredictions(event.status, series, clock());
+  if (!isOpen()) return { ok: false, error: "ai_locked" };
 
   const ordered = toPredictionSeries(series);
   let picks;
@@ -50,6 +52,9 @@ export async function generateAiPredictions(
     console.error("The AI prediction is not coherent with the bracket", resolution);
     return { ok: false, error: "ai_invalid" };
   }
+
+  // La IA tarda minutos: la primera serie puede haber empezado mientras tanto
+  if (!isOpen()) return { ok: false, error: "ai_locked" };
 
   await repository.replaceAiPredictions(event.id, resolution.predictions);
   return { ok: true, count: resolution.predictions.length };
