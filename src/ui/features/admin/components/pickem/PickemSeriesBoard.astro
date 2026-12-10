@@ -89,7 +89,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
       Hora peninsular española: las predicciones se cierran a esa hora. Con el marcador relleno,
       guardar cierra la serie, pasa a ganador y perdedor a su siguiente serie y puntúa las
       predicciones. "Guardar" guarda solo su fila; "Guardar todo" guarda de una vez todas las series
-      que hayas cambiado. "Invertir" cambia qué equipo sale arriba y, en el lower, puedes elegir de
+      que hayas cambiado. El botón ⇄ cambia qué equipo sale primero y, en el lower, puedes elegir de
       qué partido del upper cae cada perdedor. Guarda antes tus otros cambios: estos dos botones no
       los guardan.
     </p>
@@ -190,6 +190,20 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                           </option>
                         ))}
                       </select>
+                      {item.status === "pending" ? (
+                        <button
+                          type="submit"
+                          class="btn btn--ghost btn--sm series-board__swap"
+                          name="swap"
+                          value={item.id}
+                          title="Invertir equipos"
+                          aria-label={`Invertir ${nameA} y ${nameB}`}
+                        >
+                          ⇄
+                        </button>
+                      ) : (
+                        <span class="series-board__swap" />
+                      )}
                       <button
                         type="submit"
                         class="btn btn--ghost btn--sm series-board__save"
@@ -200,22 +214,14 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                       </button>
                       {aiPicks[item.id] && (
                         <p class="series-board__ai">
-                          IA: {aiPicks[item.id]!.team} {aiPicks[item.id]!.score} ·{" "}
-                          {aiPicks[item.id]!.confidence} %
+                          {ready && ![nameA, nameB].includes(aiPicks[item.id]!.team)
+                            ? `IA: esperaba a ${aiPicks[item.id]!.team} aquí (no juega esta serie)`
+                            : `IA: ${aiPicks[item.id]!.team} ${aiPicks[item.id]!.score} · ${aiPicks[item.id]!.confidence} %`}
                         </p>
                       )}
                     </div>
-                    {item.status === "pending" && (
+                    {dropSlots(item).length > 0 && (
                       <div class="series-board__order">
-                        <button
-                          type="submit"
-                          class="btn btn--ghost btn--sm"
-                          name="swap"
-                          value={item.id}
-                          aria-label={`Invertir ${nameA} y ${nameB}`}
-                        >
-                          Invertir
-                        </button>
                         {dropSlots(item).map(({ slot, current, options }) => (
                           <span class="series-board__drop">
                             <label class="series-board__drop-label">
