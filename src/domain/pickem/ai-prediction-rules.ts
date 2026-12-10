@@ -6,17 +6,22 @@ import { winsNeeded, type PickemSeries, type SeriesSlot } from "./pickem-series"
 export const REASON_MAX = 280;
 
 /**
- * La predicción se puede generar y regenerar hasta que empieza el evento. En cuanto hay una
- * serie en juego o jugada queda fija: si no, la IA podría "acertar" a toro pasado.
+ * La predicción se puede generar y regenerar hasta que empieza el evento. En cuanto una serie
+ * está en juego, jugada o ha pasado su hora de inicio (aunque aún no tenga resultado) queda
+ * fija: la IA busca en la web y podría "acertar" a toro pasado.
  */
 export function canGenerateAiPredictions(
   status: EventStatus,
-  series: readonly Pick<PickemSeries, "status">[],
+  series: readonly Pick<PickemSeries, "status" | "startsAt">[],
+  now: Date,
 ): boolean {
   return (
     (status === "draft" || status === "open") &&
     series.length > 0 &&
-    series.every((item) => item.status === "pending")
+    series.every(
+      (item) =>
+        item.status === "pending" && (!item.startsAt || Date.parse(item.startsAt) > now.getTime()),
+    )
   );
 }
 

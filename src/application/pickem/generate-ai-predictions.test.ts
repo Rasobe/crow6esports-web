@@ -87,6 +87,20 @@ describe("generateAiPredictions", () => {
     expect(replaceAiPredictions).not.toHaveBeenCalled();
   });
 
+  it("discards the answer if a series started while the AI was thinking", async () => {
+    const series = bracket().map((item) => ({ ...item, startsAt: "2027-03-04T15:00:00Z" }));
+    const { repository, replaceAiPredictions } = setup(series);
+    const clock = vi
+      .fn()
+      .mockReturnValueOnce(new Date("2027-03-04T14:58:00Z"))
+      .mockReturnValue(new Date("2027-03-04T15:02:00Z"));
+
+    expect(
+      await generateAiPredictions(repository, favouritePredictor(series), event, clock),
+    ).toEqual({ ok: false, error: "ai_locked" });
+    expect(replaceAiPredictions).not.toHaveBeenCalled();
+  });
+
   it("keeps the previous prediction when the AI fails or answers nonsense", async () => {
     const series = bracket();
     const { repository, replaceAiPredictions } = setup(series);
