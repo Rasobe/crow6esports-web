@@ -1,8 +1,11 @@
 import "./live-bracket.scss";
+import { useState } from "react";
 import type { LiveBracket as LiveBracketData, LiveRound } from "@/application/pickem/live-bracket";
-import type { BracketSide } from "@/domain/pickem/pickem-series";
 import { createMessageTranslator, type Locale, type Messages, type Translate } from "@/ui/i18n";
+import { classNames } from "@/ui/shared/lib/class-names";
 import { MatchCard } from "./MatchCard";
+import { MatchDialog } from "./MatchDialog";
+import { roundLabel } from "./match-view";
 import { useLiveBracket } from "./use-live-bracket";
 
 interface LiveBracketProps {
@@ -11,10 +14,11 @@ interface LiveBracketProps {
   locale: Locale;
 }
 
-function roundLabel(side: BracketSide, round: LiveRound, t: Translate): string {
-  if (side === "final") return t("sides.final");
-  if (round.isLast) return t(side === "upper" ? "upper_final" : "lower_final");
-  return t("round", { n: round.round });
+/** Cómo se une una ronda con la siguiente: dos series en una, o cada una con la suya. */
+function connector(round: LiveRound, next: LiveRound | undefined) {
+  if (!next) return null;
+  if (next.series.length * 2 === round.series.length) return "merge";
+  return next.series.length === round.series.length ? "straight" : null;
 }
 
 function AiCounter({
@@ -54,6 +58,15 @@ export function LiveBracket({ initial, messages, locale }: LiveBracketProps) {
   const t = createMessageTranslator(messages, "live");
   const bracket = useLiveBracket(initial);
   const live = bracket.event.status !== "finished";
+  // Se guarda el id y no la serie: el pop-up sigue al día cuando llega el refresco
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = bracket.sides
+    .flatMap(({ side, rounds }) =>
+      rounds.flatMap(({ round, isLast, series }) =>
+        series.map((item) => ({ series: item, round: { side, round, isLast } })),
+      ),
+    )
+    .find((item) => item.series.id === openId);
 
   return (
     <div className="live-bracket">
@@ -78,9 +91,16 @@ export function LiveBracket({ initial, messages, locale }: LiveBracketProps) {
             aria-label={t("scroll", { side: t(`sides.${side}`) })}
           >
             <ol className="live-bracket__rounds">
-              {rounds.map((round) => (
-                <li className="live-bracket__round" key={round.round}>
-                  <h3 className="live-bracket__round-title">{roundLabel(side, round, t)}</h3>
+              {rounds.map((round, index) => (
+                <li
+                  className={classNames(
+                    "live-bracket__round",
+                    connector(round, rounds[index + 1]) &&
+                      `live-bracket__round--${connector(round, rounds[index + 1])}`,
+                  )}
+                  key={round.round}
+                >
+                  <h3 className="live-bracket__round-title">{roundLabel({ side, ...round }, t)}</h3>
                   <ol className="live-bracket__matches">
                     {round.series.map((series) => (
                       <MatchCard
@@ -89,6 +109,7 @@ export function LiveBracket({ initial, messages, locale }: LiveBracketProps) {
                         teams={bracket.teams}
                         locale={locale}
                         t={t}
+                        onOpen={setOpenId}
                       />
                     ))}
                   </ol>
@@ -98,6 +119,18 @@ export function LiveBracket({ initial, messages, locale }: LiveBracketProps) {
           </div>
         </section>
       ))}
+
+      {open && (
+        <MatchDialog
+          key={open.series.id}
+          bracket={bracket}
+          series={open.series}
+          round={open.round}
+          locale={locale}
+          t={t}
+          onClose={() => setOpenId(null)}
+        />
+      )}
     </div>
   );
 }
