@@ -140,7 +140,7 @@
 
   .series-board__form {
     display: grid;
-    grid-template-columns: 0.5rem minmax(0, 9rem) auto minmax(0, 1fr) 13.5rem 5rem auto;
+    grid-template-columns: 0.5rem minmax(0, 9rem) auto minmax(0, 1fr) 13.5rem 5rem 2.75rem auto;
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);
@@ -239,6 +239,12 @@
     color: var(--text-muted);
   }
 
+  .series-board__form .series-board__swap {
+    justify-content: center;
+    padding-inline: 0;
+    font-size: var(--fs-md);
+  }
+
   .series-board__order {
     display: flex;
     flex-wrap: wrap;
@@ -265,7 +271,7 @@
 
   @include below(lg) {
     .series-board__form {
-      // El cruce arriba; debajo, la hora a lo ancho y luego formato y guardar
+      // El cruce arriba; debajo, la hora a lo ancho y luego formato, invertir y guardar
       grid-template-columns: 0.5rem minmax(0, 1fr) auto minmax(0, 1fr);
       row-gap: var(--space-3);
       padding-block: var(--space-3);
@@ -279,8 +285,12 @@
       grid-column: 2;
     }
 
+    .series-board__form .series-board__swap {
+      grid-column: 3;
+    }
+
     .series-board__save {
-      grid-column: 3 / -1;
+      grid-column: 4;
       justify-self: end;
     }
   }

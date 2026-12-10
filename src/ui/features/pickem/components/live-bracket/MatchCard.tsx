@@ -37,6 +37,9 @@ export function MatchCard({ series, teams, locale, t }: MatchCardProps) {
     !series.slots.b.ghost &&
     Boolean(series.slots.a.teamId && series.slots.b.teamId);
   const aiTeam = series.ai ? teams[series.ai.winnerId] : undefined;
+  // La IA predijo el cuadro entero antes de empezar: su elegido puede haber caído en otra serie
+  const aiTeamPlays =
+    series.ai?.winnerId === series.slots.a.teamId || series.ai?.winnerId === series.slots.b.teamId;
 
   const row = (slot: SeriesSlot) => {
     const view = series.slots[slot];
@@ -88,14 +91,20 @@ export function MatchCard({ series, teams, locale, t }: MatchCardProps) {
       {row("a")}
       {row("b")}
       {series.ai && series.status === "pending" && bothReal && aiTeam && (
-        <p className="match__ai" title={series.ai.reason[locale]}>
-          {t("ai_pick", {
-            team: aiTeam.name,
-            score: `${Math.max(series.ai.scoreA, series.ai.scoreB)}-${Math.min(series.ai.scoreA, series.ai.scoreB)}`,
-          })}
-          <span className="match__ai-confidence">
-            {t("ai_confidence", { n: series.ai.confidence })}
-          </span>
+        <p className="match__ai" title={aiTeamPlays ? series.ai.reason[locale] : undefined}>
+          {aiTeamPlays ? (
+            <>
+              {t("ai_pick", {
+                team: aiTeam.name,
+                score: `${Math.max(series.ai.scoreA, series.ai.scoreB)}-${Math.min(series.ai.scoreA, series.ai.scoreB)}`,
+              })}
+              <span className="match__ai-confidence">
+                {t("ai_confidence", { n: series.ai.confidence })}
+              </span>
+            </>
+          ) : (
+            t("ai_absent", { team: aiTeam.name })
+          )}
         </p>
       )}
       {series.aiHit !== null && (
