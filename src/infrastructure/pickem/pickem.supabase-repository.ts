@@ -257,6 +257,11 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       fail("delete the pickem team", error);
     },
 
+    async updateTeamLogo(teamId, logoUrl) {
+      const { error } = await client.from(TEAMS).update({ logo_url: logoUrl }).eq("id", teamId);
+      fail("update the team logo", error);
+    },
+
     async listSeries(eventId) {
       const { data, error } = await client
         .from(SERIES)

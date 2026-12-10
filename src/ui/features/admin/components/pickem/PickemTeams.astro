@@ -2,6 +2,7 @@
 import "./pickem-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import { PLAYERS_MAX, PLAYERS_MIN, type PickemTeam } from "@/domain/pickem/pickem-event";
+import { LOGO_SIZE } from "@/domain/pickem/team-logo";
 
 interface Props {
   eventSlug: string;
@@ -19,6 +20,12 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
   <h2 id="pickem-teams-title" class="pickem-admin__section-title">
     Equipos <span class="pickem-admin__count">{teams.length}</span>
   </h2>
+  {teams.length > 0 && (
+    <p class="pickem-admin__help">
+      Logos: sube un PNG, JPG o WebP y se ajusta solo a {LOGO_SIZE}×{LOGO_SIZE} píxeles, sin
+      deformarse. Queda mejor un PNG cuadrado con el fondo transparente.
+    </p>
+  )}
 
   {teams.length > 0 && (
     <div class="pickem-admin__table-wrap">
@@ -26,6 +33,7 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
         <thead>
           <tr>
             <th scope="col">Seed</th>
+            <th scope="col">Logo</th>
             <th scope="col">Equipo</th>
             <th scope="col">Región</th>
             <th scope="col">Jugadores</th>
@@ -40,6 +48,31 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
           {teams.map((team) => (
             <tr>
               <td>{team.seed}</td>
+              <td>
+                <form
+                  class="pickem-admin__logo"
+                  method="post"
+                  action="/api/admin/pickem/logo"
+                  enctype="multipart/form-data"
+                  data-logo-size={LOGO_SIZE}
+                >
+                  <input type="hidden" name="slug" value={eventSlug} />
+                  <input type="hidden" name="teamId" value={team.id} />
+                  {team.logoUrl && (
+                    <img class="pickem-admin__logo-image" src={team.logoUrl} alt="" />
+                  )}
+                  <label class="btn btn--ghost btn--sm pickem-admin__logo-button">
+                    {team.logoUrl ? "Cambiar" : "Subir"}
+                    <span class="pickem-admin__sr">logo de {team.name}</span>
+                    <input
+                      class="pickem-admin__sr"
+                      type="file"
+                      name="logo"
+                      accept="image/png,image/jpeg,image/webp"
+                    />
+                  </label>
+                </form>
+              </td>
               <th scope="row">{team.name}</th>
               <td>{team.region}</td>
               <td>{team.players.join(", ")}</td>
@@ -114,3 +147,39 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
     </form>
   )}
 </section>
+
+<script>
+  // Al elegir la imagen se ajusta a un cuadrado del tamaño fijo, centrada y sin deformar, y se envía
+  async function toSquarePng(file: File, size: number): Promise<File> {
+    const image = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const scale = size / Math.max(image.width, image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    canvas
+      .getContext("2d")!
+      .drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("The image could not be converted");
+    return new File([blob], "logo.png", { type: "image/png" });
+  }
+
+  // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
+  document.addEventListener("change", async (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || input.type !== "file") return;
+    const form = input.closest<HTMLFormElement>("form[data-logo-size]");
+    const file = input.files?.[0];
+    if (!form || !file) return;
+    try {
+      const transfer = new DataTransfer();
+      transfer.items.add(await toSquarePng(file, Number(form.dataset.logoSize)));
+      input.files = transfer.files;
+      form.requestSubmit();
+    } catch {
+      input.value = "";
+      window.alert("No se pudo leer la imagen. Prueba con un PNG, JPG o WebP.");
+    }
+  });
+</script>

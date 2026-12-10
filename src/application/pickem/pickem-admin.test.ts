@@ -65,6 +65,7 @@ function createMemoryRepository(teams: PickemTeam[]) {
       );
     },
     swapSeriesSides: async () => {},
+    updateTeamLogo: async () => {},
     listUserPicks: async (id) => state.userPicks.filter((pick) => pick.seriesId === id),
     listAiPicks: async (id) => state.aiPicks.filter((pick) => pick.seriesId === id),
     listAiPredictions: async () => [],
