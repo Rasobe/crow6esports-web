@@ -48,6 +48,8 @@ export interface PickemRepository {
   listEventUserPicks(eventId: string): Promise<SeriesPick[]>;
   /** Puntos de cada predicción con el nombre público del jugador, para el jugador de la jornada. */
   listEventScoredPicks(eventId: string): Promise<ScoredPick[]>;
+  /** Puntos guardados de la IA por serie (null si aún no puntúa o se anuló). */
+  listAiPoints(eventId: string): Promise<{ seriesId: string; points: number | null }[]>;
   listAiPicks(seriesId: string): Promise<StoredPick[]>;
   /** Todas las predicciones de la IA de un evento, para el cuadro en directo. */
   listAiPredictions(eventId: string): Promise<AiPrediction[]>;

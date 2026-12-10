@@ -1344,6 +1344,38 @@
         "title": "Ranking del Pick'em: ¿le ganas a la IA?",
         "description": "Clasificación del Pick'em de la RLCS de Crow 6: puntos, aciertos y jugador de la jornada. Mira quién va por delante de la IA del club y comparte tu resultado."
       }
+    },
+    "charts": {
+      "race": {
+        "title": "La carrera",
+        "subtitle": "Puntos acumulados tras cada una de las {n} series jugadas. Toca un nombre para mostrar u ocultar su línea.",
+        "ai": "IA de Crow 6",
+        "x_axis": "Series jugadas →",
+        "table": "Ver como tabla",
+        "player": "Jugador",
+        "final": "Puntos",
+        "best_jump": "Mejor serie"
+      },
+      "story": {
+        "title": "Cómo va el torneo"
+      },
+      "ai_strip": {
+        "title": "La IA, serie a serie",
+        "summary": "{hits} aciertos de {total}",
+        "hit": "acierto",
+        "miss": "fallo"
+      },
+      "teams": {
+        "title": "Confianza de la comunidad",
+        "subtitle": "Porcentaje medio de votos a favor de cada equipo, y cómo le ha ido.",
+        "record": "{wins}V · {losses}D"
+      },
+      "upsets": {
+        "title": "Las sorpresas",
+        "subtitle": "Series en las que la mayoría se equivocó.",
+        "none": "De momento la mayoría no ha fallado ninguna.",
+        "line": "El {share} % iba con {loser}, pero ganó {winner}."
+      }
     }
   },
   "privacy": {
