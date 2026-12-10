@@ -329,34 +329,6 @@
     white-space: nowrap;
   }
 
-  .team-logo {
-    display: grid;
-    flex: none;
-    place-items: center;
-    font-family: var(--ff-ui);
-    font-weight: 700;
-    color: var(--text-secondary);
-    background: var(--bg-raised);
-  }
-
-  .team-logo--sm {
-    width: 1.5rem;
-    height: 1.5rem;
-    font-size: var(--fs-2xs);
-  }
-
-  .team-logo--lg {
-    width: 4rem;
-    height: 4rem;
-    font-size: var(--fs-lg);
-  }
-
-  .team-logo__image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
   @keyframes match-pulse {
     50% {
       opacity: 0.3;

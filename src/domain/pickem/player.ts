@@ -71,6 +71,19 @@ export function rankLeaderboard(entries: readonly LeaderboardEntry[]): RankedEnt
     });
 }
 
+/**
+ * Puntos de ventaja (o de desventaja, en negativo) sobre la IA. `null` si falta cualquiera de los
+ * dos en el ranking.
+ */
+export function pointsAgainstAi(
+  entries: readonly LeaderboardEntry[],
+  displayName: string,
+): number | null {
+  const ai = entries.find((entry) => entry.isAi);
+  const own = entries.find((entry) => !entry.isAi && entry.displayName === displayName);
+  return ai && own ? own.points - ai.points : null;
+}
+
 /** Nombre a mostrar: el global de Discord si lo hay; si no, el de usuario. */
 export function displayNameFrom(metadata: Record<string, unknown>): string | null {
   const candidates = [

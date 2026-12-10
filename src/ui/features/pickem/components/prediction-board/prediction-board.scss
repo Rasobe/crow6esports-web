@@ -13,56 +13,126 @@
     text-transform: uppercase;
   }
 
+  .prediction-board__subtitle {
+    margin-top: var(--space-6);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
   .prediction-board__empty {
     margin: 0;
     color: var(--text-muted);
   }
 
-  .prediction-board__list {
+  .prediction-board__progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-4) var(--space-5);
+    background: var(--brand-tint);
+    border-left: 3px solid var(--brand);
+  }
+
+  .prediction-board__progress--done {
+    background: var(--success-bg);
+    border-left-color: var(--success);
+
+    .prediction-board__progress-text {
+      color: var(--success);
+    }
+  }
+
+  .prediction-board__progress-text,
+  .prediction-board__progress-count {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .prediction-board__progress-text {
+    font-size: var(--fs-lg);
+    color: var(--brand);
+  }
+
+  .prediction-board__progress-count {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
+  .prediction-board__bar {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+    grid-column: 1 / -1;
+    gap: var(--space-1);
+  }
+
+  .prediction-board__step {
+    flex: 1;
+    height: 0.375rem;
+    background: var(--border-soft);
+    transition: background var(--duration-slow) var(--ease-standard);
+  }
+
+  .prediction-board__step--done {
+    background: var(--success);
+  }
+
+  .prediction-board__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+    align-items: start;
+    gap: var(--space-4);
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  .prediction-board__list--closed {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+    gap: var(--space-3);
+  }
+
   .prediction {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4);
     background: var(--bg-surface);
     border: var(--line-subtle);
-    border-left: 3px solid var(--brand);
+    border-top: 3px solid var(--border-soft);
   }
 
-  .prediction--locked {
-    border-left-color: var(--border-soft);
+  // Lo que falta por hacer es lo que más llama
+  .prediction--missing {
+    border: 1px dashed var(--border-strong);
+    border-top: 3px solid var(--brand);
   }
 
-  .prediction__summary {
-    display: grid;
-    grid-template-columns: minmax(0, 12rem) minmax(0, 1fr) auto;
+  .prediction--done,
+  .prediction--hit {
+    border-top-color: var(--success);
+  }
+
+  .prediction--miss {
+    border-top-color: var(--danger);
+  }
+
+  .prediction__head {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    cursor: pointer;
-    list-style: none;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &:hover .prediction__matchup {
-      color: var(--brand);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--brand);
-      outline-offset: -2px;
-    }
+    justify-content: space-between;
+    gap: var(--space-2);
   }
 
   .prediction__stage,
-  .prediction__status,
   .prediction__label {
+    margin: 0;
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     font-weight: 700;
@@ -71,108 +141,78 @@
     color: var(--text-muted);
   }
 
-  .prediction__matchup {
-    overflow: hidden;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-lg);
-    font-weight: 700;
-    text-overflow: ellipsis;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .prediction__vs {
+  .prediction__time {
+    display: block;
     font-weight: 400;
-    color: var(--text-muted);
+    letter-spacing: var(--tracking-snug);
   }
 
-  .prediction__status {
-    text-align: right;
-  }
-
-  .prediction__status--done {
-    color: var(--brand);
-  }
-
-  .prediction__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-5);
-    padding: var(--space-4);
-    border-top: var(--line-subtle);
-  }
-
-  .prediction__rosters {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4);
-  }
-
-  .prediction__roster {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .prediction__team {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-2);
+  .prediction__badge {
     margin: 0;
+    padding: var(--space-1) var(--space-2-5);
     font-family: var(--ff-ui);
-    font-size: var(--fs-lg);
+    font-size: var(--fs-xs);
     font-weight: 700;
+    letter-spacing: var(--tracking-snug);
     text-transform: uppercase;
   }
 
-  .prediction__seed,
-  .prediction__region {
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
+  .prediction__badge--missing {
+    color: var(--brand-fg);
+    background: var(--brand);
   }
 
-  .prediction__players {
-    margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
+  .prediction__badge--done {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .prediction__badge--unsaved {
+    color: var(--warning);
+    background: var(--warning-bg);
+  }
+
+  .prediction__badge--bad {
+    color: var(--danger-soft);
+    background: var(--danger-bg);
+  }
+
+  .prediction__badge--neutral {
+    color: var(--text-muted);
+    background: var(--bg-raised);
   }
 
   .prediction__form {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
-  .prediction__group {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+  .prediction__teams,
+  .prediction__scores {
     margin: 0;
     padding: 0;
     border: 0;
   }
 
-  .prediction__choices {
-    display: flex;
-    flex-wrap: wrap;
+  .prediction__teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
   }
 
-  .prediction__choice {
-    display: inline-flex;
+  .prediction__team {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     align-items: center;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-md);
-    font-weight: 700;
-    text-transform: uppercase;
+    padding: var(--space-5) var(--space-2) var(--space-3);
+    text-align: center;
+    background: var(--bg-raised);
+    border: 2px solid transparent;
     cursor: pointer;
-    border: 1px solid var(--border-soft);
-
-    input {
-      accent-color: var(--brand);
-    }
+    transition: border-color var(--duration-fast) var(--ease-standard);
 
     &:hover {
       border-color: var(--border-hover);
@@ -184,60 +224,197 @@
     }
   }
 
-  .prediction__choice--score {
-    font-family: var(--ff-display);
-  }
-
-  .prediction__choice--active {
-    color: var(--brand);
-    background: var(--brand-wash);
+  .prediction__team--picked,
+  .prediction__team--picked:hover {
+    background: var(--brand-tint);
     border-color: var(--brand);
+
+    .prediction__name {
+      color: var(--brand);
+    }
   }
 
-  .prediction__actions {
+  .prediction__name {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .prediction__tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 0 var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--brand-fg);
+    background: var(--brand);
+  }
+
+  .prediction__hint {
+    margin: 0;
+    font-size: var(--fs-sm);
+    text-align: center;
+    color: var(--text-secondary);
+  }
+
+  .prediction__scores {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3);
+    justify-content: center;
+    gap: var(--space-2);
+
+    legend {
+      width: 100%;
+      margin-bottom: var(--space-2);
+      text-align: center;
+    }
+  }
+
+  .prediction__score {
+    min-width: 4rem;
+    padding: var(--space-2) var(--space-3);
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    text-align: center;
+    border: 1px solid var(--border-soft);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--border-hover);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .prediction__score--picked,
+  .prediction__score--picked:hover {
+    color: var(--brand-fg);
+    background: var(--brand);
+    border-color: var(--brand);
+  }
+
+  .prediction__save {
+    align-self: center;
   }
 
   .prediction__message {
     margin: 0;
     font-size: var(--fs-sm);
-    color: var(--success);
+    text-align: center;
+    color: var(--text-secondary);
+
+    &:empty {
+      display: none;
+    }
   }
 
   .prediction__message--error {
     color: var(--danger-soft);
   }
 
-  .prediction__outcome {
+  .prediction__rosters {
+    padding-top: var(--space-2);
+    border-top: var(--line-subtle);
+  }
+
+  .prediction__rosters-toggle {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--brand);
+    }
+  }
+
+  .prediction__rosters-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+    padding-top: var(--space-3);
+  }
+
+  .prediction__roster {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
 
-    p {
-      margin: 0;
-      color: var(--text-secondary);
+    strong {
+      color: var(--text-primary);
     }
   }
 
-  .prediction__points {
+  .prediction__result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prediction__line {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+
+    .prediction__name {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .prediction__line--out {
+    .prediction__name,
+    .prediction__final {
+      color: var(--text-muted);
+    }
+  }
+
+  .prediction__mine {
+    padding: 0 var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
     color: var(--brand);
+    border: var(--line-strong);
   }
 
-  @include below(md) {
-    .prediction__summary {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-1);
-    }
+  .prediction__final {
+    min-width: 1.5rem;
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    text-align: right;
+  }
 
-    .prediction__status {
-      text-align: left;
-    }
-
-    .prediction__rosters {
+  @include below(sm) {
+    .prediction__rosters-list {
       grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prediction-board__step,
+    .prediction__team {
+      transition: none;
     }
   }
 }

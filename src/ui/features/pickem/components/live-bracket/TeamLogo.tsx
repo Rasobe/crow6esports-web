@@ -1,9 +1,10 @@
+import "./team-logo.scss";
 import type { LiveTeam } from "@/application/pickem/live-bracket";
 import { classNames } from "@/ui/shared/lib/class-names";
 import { teamInitials } from "./match-view";
 
 interface TeamLogoProps {
-  team: LiveTeam | undefined;
+  team: Pick<LiveTeam, "name" | "logoUrl"> | undefined;
   size?: "sm" | "lg";
 }
 
