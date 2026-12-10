@@ -1134,7 +1134,7 @@
         "copied": "Enlace copiado",
         "x": "Publicar en X",
         "download": "Descargar imagen",
-        "x_text": "Mi cuadro para la {event}: gana {champion}. Podéis hacer el vuestro aquí",
+        "x_text": "Mi bracket de la {event}: {champion} campeón y no hay debate 🏆 Haced el vuestro y lo discutimos",
         "restart": "Empezar de nuevo"
       },
       "image": {
@@ -1313,11 +1313,11 @@
       "share": {
         "title": "Comparte tu resultado",
         "text": {
-          "leader": "Voy primero en el Pick'em de la {event} y por delante de la IA de Crow 6, {points} a {ai}. A ver cuánto me dura",
-          "ahead": "Le voy ganando a la IA de Crow 6 en el Pick'em de la {event}, {points} a {ai}",
-          "tie": "Voy empatado con la IA de Crow 6 en el Pick'em de la {event}, {points} a {ai}",
-          "behind": "La IA de Crow 6 me va ganando {ai} a {points} en el Pick'em de la {event}. Aún queda torneo",
-          "starting": "Me he apuntado al Pick'em de la {event} de Crow 6, se juega contra su IA. Por si alguien se anima"
+          "leader": "Número 1 del Pick'em de la {event} y la IA de Crow 6 por detrás 🫡 {points}-{ai}. Que alguien me pare",
+          "ahead": "{points}-{ai}. La IA de Crow 6 no me aguanta el ritmo en la {event} 💀",
+          "tie": "{points}-{ai} con la IA de Crow 6 en la {event}. Se decide en la próxima serie 👀",
+          "behind": "La IA de Crow 6 me saca {diff} en el Pick'em de la {event}. Remontada loading 😤",
+          "starting": "Pick'em de la {event} hecho. Que tiemble la IA de Crow 6 🔥"
         },
         "native": "Compartir",
         "x": "Publicar en X",

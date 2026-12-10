@@ -1134,7 +1134,7 @@
         "copied": "Link copied",
         "x": "Post on X",
         "download": "Download image",
-        "x_text": "My bracket for the {event}: {champion} win it. You can make yours here",
+        "x_text": "My {event} bracket: {champion} lift it, no debate 🏆 Make yours and let's argue",
         "restart": "Start over"
       },
       "image": {
@@ -1313,11 +1313,11 @@
       "share": {
         "title": "Share your score",
         "text": {
-          "leader": "Top of the {event} Pick'em and ahead of the Crow 6 AI, {points} to {ai}. Let's see how long that lasts",
-          "ahead": "Beating the Crow 6 AI in the {event} Pick'em, {points} to {ai}",
-          "tie": "Level with the Crow 6 AI in the {event} Pick'em, {points} to {ai}",
-          "behind": "The Crow 6 AI is beating me {ai} to {points} in the {event} Pick'em. Still plenty to play",
-          "starting": "Joined the Crow 6 Pick'em for the {event}, you play against their AI. In case anyone fancies it"
+          "leader": "#1 in the {event} Pick'em with the Crow 6 AI behind me 🫡 {points}-{ai}. Someone stop me",
+          "ahead": "{points}-{ai}. The Crow 6 AI can't keep up with me at the {event} 💀",
+          "tie": "{points}-{ai} with the Crow 6 AI at the {event}. Next series decides it 👀",
+          "behind": "The Crow 6 AI is {diff} up on me in the {event} Pick'em. Comeback loading 😤",
+          "starting": "{event} Pick'em locked in. Crow 6 AI, you're cooked 🔥"
         },
         "native": "Share",
         "x": "Post on X",
