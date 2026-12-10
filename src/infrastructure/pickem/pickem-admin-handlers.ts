@@ -160,8 +160,22 @@ export function createPickemSeriesHandler({ getRepository }: PickemAdminDeps) {
     const form = seriesFormSchema.safeParse(fields);
     if (!id.success || !form.success) return jsonError("not_found", 404);
 
-    const back = eventPage(form.data.event);
+    // La vista rápida del móvil manda solo el resultado, como "3-1", y vuelve a sí misma
+    const quick = fields.mode === "result";
+    const back = quick ? `${eventPage(form.data.event)}/live` : eventPage(form.data.event);
     const anchor = `#serie-${id.data}`;
+    if (quick) {
+      const [scoreA = "", scoreB = ""] = (fields.score ?? "").split("-");
+      const result = resultSchema.safeParse({ scoreA, scoreB });
+      if (!result.success || !result.data) return done(back, INVALID, anchor);
+      try {
+        return done(back, await recordSeriesResult(getRepository(), id.data, result.data), anchor);
+      } catch (error) {
+        console.error("Pickem quick result could not be saved", error);
+        return done(back, { ok: false, error: "failed" }, anchor);
+      }
+    }
+
     const schedule = scheduleSchema.safeParse(fields);
     const result = resultSchema.safeParse(fields);
     if (!schedule.success || !result.success) return done(back, INVALID, anchor);

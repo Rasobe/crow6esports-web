@@ -178,6 +178,21 @@ describe("pickem series handler", () => {
     ]);
   });
 
+  it("records a quick result from the mobile view without touching the schedule", async () => {
+    const { series, repository } = setup({
+      getSeries: vi.fn().mockResolvedValue(pending),
+      listSeries: vi.fn().mockResolvedValue([pending]),
+    });
+
+    const response = await series(form({ mode: "result", score: "1-3" }), SERIES_ID);
+
+    expect(location(response)).toBe(`/admin/pickem/kickoff/live?saved=1#serie-${SERIES_ID}`);
+    expect(repository.updateSchedule).not.toHaveBeenCalled();
+    expect(repository.saveSeries).toHaveBeenCalledWith([
+      expect.objectContaining({ scoreA: 1, scoreB: 3, status: "finished" }),
+    ]);
+  });
+
   it("rejects a format that does not exist or a half-filled score", async () => {
     const { series } = setup();
     const invalid = `/admin/pickem/kickoff?error=invalid#serie-${SERIES_ID}`;
