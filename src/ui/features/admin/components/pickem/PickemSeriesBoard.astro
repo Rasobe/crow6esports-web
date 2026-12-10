@@ -4,6 +4,7 @@ import "./pickem-series-board.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { PickemTeam } from "@/domain/pickem/pickem-event";
 import { BEST_OF, BRACKET_SIDES, type PickemSeries } from "@/domain/pickem/pickem-series";
+import { seriesField } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { SERIES_STATUS_LABELS, SIDE_LABELS } from "../../lib/pickem-labels";
 
 interface Props {
@@ -49,133 +50,145 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
 ---
 
 <section class="pickem-admin__section" aria-labelledby="pickem-series-title">
-  <div class="series-board__head">
-    <h2 id="pickem-series-title" class="pickem-admin__section-title">
-      Cuadro <span class="pickem-admin__count">{series.length} series</span>
-    </h2>
-    <nav class="series-board__jump" aria-label="Partes del cuadro">
-      {groups.map((group) => (
-        <a class="series-board__jump-link" href={`#cuadro-${group.side}`}>
-          {SIDE_LABELS[group.side]}
-        </a>
-      ))}
-    </nav>
-  </div>
-  <p class="pickem-admin__help">
-    Hora peninsular española: las predicciones se cierran a esa hora. Con el marcador relleno,
-    "Guardar" cierra la serie, pasa a ganador y perdedor a su siguiente serie y puntúa las
-    predicciones.
-  </p>
-
-  {groups.map((group) => (
-    <div class="series-board__side" id={`cuadro-${group.side}`}>
-      <h3 class="pickem-admin__side-title">{SIDE_LABELS[group.side]}</h3>
-      {group.rounds.map((round) => (
-        <details class="series-board__round" open={round.open}>
-          <summary class="series-board__summary">
-            <span class="series-board__round-name">
-              {group.side === "final" ? SIDE_LABELS.final : `Ronda ${round.round}`}
-            </span>
-            <span class="series-board__progress">
-              {round.played}/{round.items.length} jugadas
-            </span>
-          </summary>
-
-          <ol class="series-board__list">
-            {round.items.map((item) => {
-              const ready = Boolean(item.teamAId && item.teamBId);
-              const nameA = item.teamAId ? (teamName.get(item.teamAId) ?? "?") : "Por decidir";
-              const nameB = item.teamBId ? (teamName.get(item.teamBId) ?? "?") : "Por decidir";
-              return (
-                <li class="series-board__row" id={`serie-${item.id}`}>
-                  <form
-                    class="series-board__form"
-                    method="post"
-                    action={`/api/admin/pickem/series/${item.id}`}
-                  >
-                    <input type="hidden" name="event" value={eventSlug} />
-                    <span
-                      class:list={["series-board__status", `series-board__status--${item.status}`]}
-                      title={SERIES_STATUS_LABELS[item.status]}
-                    >
-                      <span class="pickem-admin__sr">{SERIES_STATUS_LABELS[item.status]}</span>
-                    </span>
-                    <span
-                      class:list={[
-                        "series-board__team",
-                        "series-board__team--a",
-                        `series-board__team--${teamState(item, item.teamAId)}`,
-                      ]}
-                    >
-                      {nameA}
-                    </span>
-                    <span class="series-board__score">
-                      <input
-                        class="series-board__score-input"
-                        type="number"
-                        name="scoreA"
-                        min="0"
-                        max="4"
-                        inputmode="numeric"
-                        value={item.scoreA ?? ""}
-                        disabled={!ready}
-                        aria-label={`Mapas de ${nameA}`}
-                      />
-                      <span aria-hidden="true">-</span>
-                      <input
-                        class="series-board__score-input"
-                        type="number"
-                        name="scoreB"
-                        min="0"
-                        max="4"
-                        inputmode="numeric"
-                        value={item.scoreB ?? ""}
-                        disabled={!ready}
-                        aria-label={`Mapas de ${nameB}`}
-                      />
-                    </span>
-                    <span
-                      class:list={[
-                        "series-board__team",
-                        `series-board__team--${teamState(item, item.teamBId)}`,
-                      ]}
-                    >
-                      {nameB}
-                    </span>
-                    <input
-                      class="pickem-admin__control series-board__time"
-                      type="datetime-local"
-                      name="startsAt"
-                      value={localStarts[item.id] ?? ""}
-                      aria-label="Hora de inicio"
-                    />
-                    <select
-                      class="pickem-admin__control series-board__bo"
-                      name="bestOf"
-                      aria-label="Formato"
-                    >
-                      {BEST_OF.map((bestOf) => (
-                        <option value={bestOf} selected={bestOf === item.bestOf}>
-                          Bo{bestOf}
-                        </option>
-                      ))}
-                    </select>
-                    <button type="submit" class="btn btn--ghost btn--sm series-board__save">
-                      Guardar
-                    </button>
-                    {aiPicks[item.id] && (
-                      <p class="series-board__ai">
-                        IA: {aiPicks[item.id]!.team} {aiPicks[item.id]!.score} ·{" "}
-                        {aiPicks[item.id]!.confidence} %
-                      </p>
-                    )}
-                  </form>
-                </li>
-              );
-            })}
-          </ol>
-        </details>
-      ))}
+  <form class="series-board" method="post" action={`/api/admin/pickem/events/${eventSlug}`}>
+    <input type="hidden" name="intent" value="save_series" />
+    <div class="series-board__head">
+      <h2 id="pickem-series-title" class="pickem-admin__section-title">
+        Cuadro <span class="pickem-admin__count">{series.length} series</span>
+      </h2>
+      <nav class="series-board__jump" aria-label="Partes del cuadro">
+        {groups.map((group) => (
+          <a class="series-board__jump-link" href={`#cuadro-${group.side}`}>
+            {SIDE_LABELS[group.side]}
+          </a>
+        ))}
+      </nav>
     </div>
-  ))}
+    <p class="pickem-admin__help">
+      Hora peninsular española: las predicciones se cierran a esa hora. Con el marcador relleno,
+      guardar cierra la serie, pasa a ganador y perdedor a su siguiente serie y puntúa las
+      predicciones. "Guardar" guarda solo su fila; "Guardar todo" guarda de una vez todas las series
+      que hayas cambiado.
+    </p>
+    <div class="series-board__bulk">
+      <button type="submit" class="btn btn--primary btn--sm">
+        Guardar todo
+      </button>
+    </div>
+
+    {groups.map((group) => (
+      <div class="series-board__side" id={`cuadro-${group.side}`}>
+        <h3 class="pickem-admin__side-title">{SIDE_LABELS[group.side]}</h3>
+        {group.rounds.map((round) => (
+          <details class="series-board__round" open={round.open}>
+            <summary class="series-board__summary">
+              <span class="series-board__round-name">
+                {group.side === "final" ? SIDE_LABELS.final : `Ronda ${round.round}`}
+              </span>
+              <span class="series-board__progress">
+                {round.played}/{round.items.length} jugadas
+              </span>
+            </summary>
+
+            <ol class="series-board__list">
+              {round.items.map((item) => {
+                const ready = Boolean(item.teamAId && item.teamBId);
+                const nameA = item.teamAId ? (teamName.get(item.teamAId) ?? "?") : "Por decidir";
+                const nameB = item.teamBId ? (teamName.get(item.teamBId) ?? "?") : "Por decidir";
+                return (
+                  <li class="series-board__row" id={`serie-${item.id}`}>
+                    <div class="series-board__form">
+                      <span
+                        class:list={[
+                          "series-board__status",
+                          `series-board__status--${item.status}`,
+                        ]}
+                        title={SERIES_STATUS_LABELS[item.status]}
+                      >
+                        <span class="pickem-admin__sr">{SERIES_STATUS_LABELS[item.status]}</span>
+                      </span>
+                      <span
+                        class:list={[
+                          "series-board__team",
+                          "series-board__team--a",
+                          `series-board__team--${teamState(item, item.teamAId)}`,
+                        ]}
+                      >
+                        {nameA}
+                      </span>
+                      <span class="series-board__score">
+                        <input
+                          class="series-board__score-input"
+                          type="number"
+                          name={seriesField("scoreA", item.id)}
+                          min="0"
+                          max="4"
+                          inputmode="numeric"
+                          value={item.scoreA ?? ""}
+                          disabled={!ready}
+                          aria-label={`Mapas de ${nameA}`}
+                        />
+                        <span aria-hidden="true">-</span>
+                        <input
+                          class="series-board__score-input"
+                          type="number"
+                          name={seriesField("scoreB", item.id)}
+                          min="0"
+                          max="4"
+                          inputmode="numeric"
+                          value={item.scoreB ?? ""}
+                          disabled={!ready}
+                          aria-label={`Mapas de ${nameB}`}
+                        />
+                      </span>
+                      <span
+                        class:list={[
+                          "series-board__team",
+                          `series-board__team--${teamState(item, item.teamBId)}`,
+                        ]}
+                      >
+                        {nameB}
+                      </span>
+                      <input
+                        class="pickem-admin__control series-board__time"
+                        type="datetime-local"
+                        name={seriesField("startsAt", item.id)}
+                        value={localStarts[item.id] ?? ""}
+                        aria-label="Hora de inicio"
+                      />
+                      <select
+                        class="pickem-admin__control series-board__bo"
+                        name={seriesField("bestOf", item.id)}
+                        aria-label="Formato"
+                      >
+                        {BEST_OF.map((bestOf) => (
+                          <option value={bestOf} selected={bestOf === item.bestOf}>
+                            Bo{bestOf}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="submit"
+                        class="btn btn--ghost btn--sm series-board__save"
+                        name="only"
+                        value={item.id}
+                      >
+                        Guardar
+                      </button>
+                      {aiPicks[item.id] && (
+                        <p class="series-board__ai">
+                          IA: {aiPicks[item.id]!.team} {aiPicks[item.id]!.score} ·{" "}
+                          {aiPicks[item.id]!.confidence} %
+                        </p>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
+        ))}
+      </div>
+    ))}
+  </form>
 </section>
