@@ -1134,7 +1134,7 @@
         "copied": "Link copied",
         "x": "Post on X",
         "download": "Download image",
-        "x_text": "My {event} bracket is done and I'm sure of it: {champion} lift the trophy 🏆 Agree, or do you dare to prove me wrong? Build yours here 👇",
+        "x_text": "My bracket for the {event}: {champion} win it. You can make yours here",
         "restart": "Start over"
       },
       "image": {
@@ -1313,11 +1313,11 @@
       "share": {
         "title": "Share your score",
         "text": {
-          "leader": "I'm 1st of {total} in the {event} Pick'em and {diff} pts clear of the Crow 6 AI 🦅 The throne is mine… for now. Come and take it?",
-          "ahead": "I'm beating the Crow 6 AI by {diff} pts in the {event} Pick'em, sitting {rank} of {total} 🔥 Think you can beat it too?",
-          "tie": "Level on {points} pts with the Crow 6 AI in the {event} Pick'em 👀 The next series decides it. Fancy breaking the tie?",
-          "behind": "The Crow 6 AI is {diff} pts ahead of me in the {event} Pick'em, but it's not over 😤 I'm coming for it. Could you beat it?",
-          "starting": "I'm in the {event} Pick'em to beat the Crow 6 AI 🦅 Free and takes a minute. Join in and let's see who calls it better?"
+          "leader": "Top of the {event} Pick'em and ahead of the Crow 6 AI, {points} to {ai}. Let's see how long that lasts",
+          "ahead": "Beating the Crow 6 AI in the {event} Pick'em, {points} to {ai}",
+          "tie": "Level with the Crow 6 AI in the {event} Pick'em, {points} to {ai}",
+          "behind": "The Crow 6 AI is beating me {ai} to {points} in the {event} Pick'em. Still plenty to play",
+          "starting": "Joined the Crow 6 Pick'em for the {event}, you play against their AI. In case anyone fancies it"
         },
         "native": "Share",
         "x": "Post on X",
@@ -1333,7 +1333,7 @@
         },
         "seo_title": "{name} against the Crow 6 AI in the Pick'em",
         "image_alt": "{name}'s points against the AI in the Crow 6 Pick'em",
-        "hashtags": "#RLCS #RocketLeague"
+        "hashtags": "#RLCS"
       },
       "day_winner": {
         "label": "Player of the day",
