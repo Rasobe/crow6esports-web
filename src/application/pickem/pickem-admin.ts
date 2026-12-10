@@ -170,3 +170,55 @@ export async function recordSeriesResult(
   ]);
   return { ok: true, series: closed };
 }
+
+export interface SeriesEdit {
+  seriesId: string;
+  schedule: SeriesSchedule;
+  /** Null si el marcador se dejó vacío: no toca el resultado. */
+  score: SeriesScore | null;
+}
+
+export type SeriesBatchResult =
+  | { ok: true; saved: number }
+  | { ok: false; error: ResultError | "already_played"; seriesId: string; saved: number };
+
+const sameInstant = (a: string | null, b: string | null) =>
+  a === b || (a !== null && b !== null && Date.parse(a) === Date.parse(b));
+
+const sameScore = (series: PickemSeries, score: SeriesScore) =>
+  series.status === "finished" && series.scoreA === score.scoreA && series.scoreB === score.scoreB;
+
+/**
+ * Guarda de una vez la hora, el formato y el resultado de varias series de un evento, en el orden
+ * en que llegan (el del cuadro). Salta las que no cambian y se para en la primera que falla: las
+ * anteriores quedan guardadas y se dice cuál falló.
+ */
+export async function saveSeriesBatch(
+  repository: PickemRepository,
+  eventId: string,
+  edits: readonly SeriesEdit[],
+): Promise<SeriesBatchResult> {
+  const current = new Map((await repository.listSeries(eventId)).map((item) => [item.id, item]));
+  let saved = 0;
+
+  for (const { seriesId, schedule, score } of edits) {
+    const series = current.get(seriesId);
+    if (!series) return { ok: false, error: "not_found", seriesId, saved };
+
+    const scheduleChanged =
+      series.bestOf !== schedule.bestOf || !sameInstant(series.startsAt, schedule.startsAt);
+    const resultChanged = score !== null && !sameScore(series, score);
+    if (!scheduleChanged && !resultChanged) continue;
+
+    if (scheduleChanged) {
+      const scheduled = await schedulePickemSeries(repository, seriesId, schedule);
+      if (!scheduled.ok) return { ok: false, error: scheduled.error, seriesId, saved };
+    }
+    if (resultChanged) {
+      const recorded = await recordSeriesResult(repository, seriesId, score);
+      if (!recorded.ok) return { ok: false, error: recorded.error, seriesId, saved };
+    }
+    saved++;
+  }
+  return { ok: true, saved };
+}

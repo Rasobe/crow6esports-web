@@ -2,9 +2,8 @@ import {
   addPickemTeam,
   createPickemEvent,
   generatePickemBracket,
-  recordSeriesResult,
   removePickemTeam,
-  schedulePickemSeries,
+  saveSeriesBatch,
   setPickemEventStatus,
 } from "@/application/pickem/pickem-admin";
 import { generateAiPredictions } from "@/application/pickem/generate-ai-predictions";
@@ -20,10 +19,7 @@ import {
 import {
   createEventSchema,
   eventStatusSchema,
-  resultSchema,
-  scheduleSchema,
-  seriesFormSchema,
-  seriesIdSchema,
+  parseSeriesBatch,
   slugSchema,
   teamIdSchema,
   teamSchema,
@@ -109,6 +105,25 @@ async function runEventAction(
   }
 }
 
+/**
+ * El cuadro es un solo formulario: "Guardar todo" guarda cada serie que cambió y el "Guardar" de
+ * una fila (`only`) solo esa. Vuelve a la serie que falló o a la de la fila.
+ */
+async function saveBoard(
+  fields: Fields,
+  event: PickemEvent,
+  { getRepository }: PickemAdminDeps,
+): Promise<Response> {
+  const back = eventPage(event.slug);
+  const edits = parseSeriesBatch(fields);
+  const rowAnchor = fields.only ? `#serie-${fields.only}` : "";
+  if (!edits) return done(back, INVALID, rowAnchor);
+
+  const result = await saveSeriesBatch(getRepository(), event.id, edits);
+  if (!result.ok) return done(back, result, `#serie-${result.seriesId}`);
+  return redirectTo(`${back}?saved=${result.saved}${rowAnchor || "#pickem-series-title"}`);
+}
+
 export function createPickemEventActionHandler(deps: PickemAdminDeps) {
   return async (request: Request, rawSlug: string | undefined): Promise<Response> => {
     const fields = await readPanelForm(request);
@@ -120,38 +135,11 @@ export function createPickemEventActionHandler(deps: PickemAdminDeps) {
     try {
       const event = await deps.getRepository().getEventBySlug(slug.data);
       if (!event) return redirectTo(PICKEM_ADMIN_PAGE);
+      if (fields.intent === "save_series") return saveBoard(fields, event, deps);
       return done(eventPage(event.slug), await runEventAction(fields.intent, fields, event, deps));
     } catch (error) {
       console.error("Pickem event action failed", error);
       return done(eventPage(slug.data), { ok: false, error: "failed" });
-    }
-  };
-}
-
-export function createPickemSeriesHandler({ getRepository }: PickemAdminDeps) {
-  return async (request: Request, rawId: string | undefined): Promise<Response> => {
-    const fields = await readPanelForm(request);
-    if (fields instanceof Response) return fields;
-
-    const id = seriesIdSchema.safeParse(rawId);
-    const form = seriesFormSchema.safeParse(fields);
-    if (!id.success || !form.success) return jsonError("not_found", 404);
-
-    const back = eventPage(form.data.event);
-    const anchor = `#serie-${id.data}`;
-    const schedule = scheduleSchema.safeParse(fields);
-    const result = resultSchema.safeParse(fields);
-    if (!schedule.success || !result.success) return done(back, INVALID, anchor);
-
-    // Un solo "Guardar" por serie: la hora y el formato siempre, el resultado si hay marcador
-    try {
-      const repository = getRepository();
-      const scheduled = await schedulePickemSeries(repository, id.data, schedule.data);
-      if (!scheduled.ok || !result.data) return done(back, scheduled, anchor);
-      return done(back, await recordSeriesResult(repository, id.data, result.data), anchor);
-    } catch (error) {
-      console.error("Pickem series could not be saved", error);
-      return done(back, { ok: false, error: "failed" }, anchor);
     }
   };
 }

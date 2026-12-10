@@ -41,7 +41,14 @@ const localStarts = Object.fromEntries(
 );
 
 const { searchParams } = Astro.url;
-const saved = searchParams.get("saved") === "1";
+const savedCount = Number(searchParams.get("saved") ?? Number.NaN);
+const savedMessage = Number.isNaN(savedCount)
+  ? undefined
+  : savedCount === 0
+    ? "No había cambios que guardar."
+    : savedCount === 1
+      ? "Cambios guardados."
+      : `${savedCount} series guardadas.`;
 const errorMessage = pickemErrorMessage(searchParams.get("error"));
 ---
 
@@ -54,7 +61,7 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
     {FORMAT_LABELS[event.format]} · {event.startsOn} a {event.endsOn} · {teams.length} equipos
   </p>
 
-  {saved && <AdminNotice tone="success" message="Cambios guardados." />}
+  {savedMessage && <AdminNotice tone="success" message={savedMessage} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
   <div class="pickem-admin__section">
