@@ -7,6 +7,7 @@ import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
 import { Leaderboard } from "./leaderboard";
 import PickemShell from "./PickemShell.astro";
 import { PredictionBoard } from "./prediction-board";
+import { ScoreShare } from "./score-share";
 
 interface Props {
   view: PlayView | null;
@@ -21,6 +22,13 @@ const t = createTranslator(locale, "pickem");
 const next = localizePath(locale, `${ROUTES.pickem}/play`);
 const noticeText = notice ? t(`play.notices.${notice}`) : null;
 const noticeOk = notice === "deleted";
+const me =
+  state.kind === "ready"
+    ? view?.leaderboard.find(
+        (entry) => !entry.isAi && entry.displayName === state.profile.displayName,
+      )
+    : undefined;
+const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
 ---
 
 <PickemShell active="pickem" event={view ? { name: view.event.name } : null} lead={t("play.intro")}>
@@ -113,6 +121,18 @@ const noticeOk = notice === "deleted";
         <h2 class="pickem-empty__title">{t("empty.title")}</h2>
         <p class="pickem-empty__text">{t("empty.text")}</p>
       </div>
+    )}
+
+    {me && view && (
+      <ScoreShare
+        client:visible
+        playerName={me.displayName}
+        points={me.points}
+        aiPoints={aiPoints}
+        eventName={view.event.name}
+        locale={locale}
+        messages={getMessages(locale, "pickem")}
+      />
     )}
 
     <div class="pickem-play__columns">

@@ -1265,6 +1265,25 @@
             "body": "Si cambiamos estas bases, actualizaremos la fecha de arriba. Seguir jugando después supone aceptar la nueva versión."
           }
         }
+      },
+      "share": {
+        "title": "Comparte tu resultado",
+        "text": "Llevo {points} pts contra los {ai} de la IA en el Pick'em de {event}. ¿Le ganas tú?",
+        "native": "Compartir",
+        "x": "Publicar en X",
+        "download": "Descargar imagen",
+        "image": {
+          "eyebrow": "Reta a la IA · {event}",
+          "verdict_win": "Le estoy ganando a la IA",
+          "verdict_tie": "Empatado con la IA",
+          "verdict_lose": "La IA va por delante",
+          "you": "Tú",
+          "ai": "IA de Crow 6",
+          "hits": "{n} aciertos",
+          "rank": "Puesto {rank} de {total}"
+        },
+        "seo_title": "{name} contra la IA de Crow 6 en el Pick'em",
+        "image_alt": "Puntos de {name} contra la IA en el Pick'em de Crow 6"
       }
     }
   },

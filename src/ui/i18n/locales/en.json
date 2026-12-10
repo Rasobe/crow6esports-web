@@ -1265,6 +1265,25 @@
             "body": "If we change these rules, we will update the date above. Playing afterwards means accepting the new version."
           }
         }
+      },
+      "share": {
+        "title": "Share your score",
+        "text": "I have {points} pts against the AI's {ai} in the {event} Pick'em. Can you beat it?",
+        "native": "Share",
+        "x": "Post on X",
+        "download": "Download image",
+        "image": {
+          "eyebrow": "Beat the AI · {event}",
+          "verdict_win": "I'm beating the AI",
+          "verdict_tie": "Level with the AI",
+          "verdict_lose": "The AI is ahead",
+          "you": "You",
+          "ai": "Crow 6 AI",
+          "hits": "{n} right",
+          "rank": "Rank {rank} of {total}"
+        },
+        "seo_title": "{name} against the Crow 6 AI in the Pick'em",
+        "image_alt": "{name}'s points against the AI in the Crow 6 Pick'em"
       }
     }
   },
