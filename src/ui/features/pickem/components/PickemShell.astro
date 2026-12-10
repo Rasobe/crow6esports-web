@@ -4,7 +4,7 @@ import { ROUTES } from "@config/routes";
 import type { EventStatus } from "@/domain/pickem/pickem-event";
 import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
 
-export type PickemTab = "live" | "pickem" | "free";
+export type PickemTab = "live" | "pickem" | "ranking" | "free";
 
 interface Props {
   active: PickemTab;
@@ -27,6 +27,7 @@ const dates =
 const tabs: readonly { key: PickemTab; path: string }[] = [
   { key: "live", path: ROUTES.pickem },
   { key: "pickem", path: `${ROUTES.pickem}/play` },
+  { key: "ranking", path: `${ROUTES.pickem}/ranking` },
   { key: "free", path: `${ROUTES.pickem}/free` },
 ];
 ---

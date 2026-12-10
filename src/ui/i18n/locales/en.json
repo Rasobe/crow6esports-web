@@ -1034,7 +1034,8 @@
       "label": "Pick'em sections",
       "live": "Live",
       "pickem": "Pick'em",
-      "free": "Free mode"
+      "free": "Free mode",
+      "ranking": "Leaderboard"
     },
     "live": {
       "sides": {
@@ -1287,6 +1288,18 @@
       "day_winner": {
         "label": "Player of the day",
         "text": "{names} · {points} pts today"
+      },
+      "standing": {
+        "me": "You are #{rank} of {total} · {points} pts · AI {ai} pts",
+        "ai": "The AI has {ai} pts · {total} players",
+        "link": "See leaderboard",
+        "play_link": "Go predict"
+      }
+    },
+    "ranking": {
+      "seo": {
+        "title": "Pick'em leaderboard: who beats the AI?",
+        "description": "Crow 6 RLCS Pick'em leaderboard: points, right calls and the player of the day. See who is ahead of the club's AI and share your own score with friends."
       }
     }
   },

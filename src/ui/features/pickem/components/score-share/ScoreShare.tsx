@@ -26,7 +26,7 @@ export function ScoreShare({
   useEffect(() => setCanShare("share" in navigator), []);
 
   const query = new URLSearchParams({ p: playerName }).toString();
-  const shareUrl = () => `${window.location.origin}/${locale}/pickem/play?${query}`;
+  const shareUrl = () => `${window.location.origin}/${locale}/pickem/ranking?${query}`;
   const text = t("text", { points, ai: aiPoints, event: eventName });
   const imageUrl = `/api/pickem/score-image?${query}&l=${locale}`;
 

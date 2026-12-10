@@ -1034,7 +1034,8 @@
       "label": "Secciones del Pick'em",
       "live": "En directo",
       "pickem": "Predicciones",
-      "free": "Modo libre"
+      "free": "Modo libre",
+      "ranking": "Ranking"
     },
     "live": {
       "sides": {
@@ -1287,6 +1288,18 @@
       "day_winner": {
         "label": "Jugador de la jornada",
         "text": "{names} · {points} pts hoy"
+      },
+      "standing": {
+        "me": "Vas {rank}º de {total} · {points} pts · IA {ai} pts",
+        "ai": "La IA lleva {ai} pts · {total} jugadores",
+        "link": "Ver ranking",
+        "play_link": "Ir a predecir"
+      }
+    },
+    "ranking": {
+      "seo": {
+        "title": "Ranking del Pick'em: ¿le ganas a la IA?",
+        "description": "Clasificación del Pick'em de la RLCS de Crow 6: puntos, aciertos y jugador de la jornada. Mira quién va por delante de la IA del club y comparte tu resultado."
       }
     }
   },

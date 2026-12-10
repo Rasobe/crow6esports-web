@@ -86,6 +86,39 @@
     color: var(--brand);
   }
 
+  .pickem-play__standing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-primary);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--brand);
+
+    &:hover .pickem-play__standing-link {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .pickem-play__standing-link {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
   .pickem-play__day-winner {
     display: flex;
     flex-wrap: wrap;
