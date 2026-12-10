@@ -3,7 +3,12 @@ import { projectBracket, type ProjectedSlots } from "@/domain/pickem/bracket-pro
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import { BRACKET_SIDES, type BracketSide, type PickemSeries } from "@/domain/pickem/pickem-series";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
-import { tallyHits } from "@/domain/pickem/scoring";
+import {
+  aggregateCommunity,
+  communityShare,
+  type CommunitySeries,
+} from "@/domain/pickem/community";
+import { tallyHits, type SeriesPick } from "@/domain/pickem/scoring";
 
 export type LiveTeam = Omit<PickemTeam, "eventId">;
 
@@ -15,6 +20,8 @@ export interface LiveSeries extends Pick<
   ai: Omit<AiPrediction, "seriesId"> | null;
   /** Si la IA acertó el ganador; null mientras no se ha jugado o sin predicción. */
   aiHit: boolean | null;
+  /** Equipo más votado por la comunidad, solo con la serie ya cerrada. */
+  community: { teamId: string; share: number; total: number } | null;
 }
 
 export interface LiveRound {
@@ -79,10 +86,20 @@ function aiScore(series: readonly PickemSeries[], picks: readonly AiPrediction[]
   return { ...tallyHits(picks, series), exact, predicted: picks.length };
 }
 
+function favourite(item: PickemSeries, votes: CommunitySeries | undefined) {
+  if (!votes || !item.teamAId || !item.teamBId) return null;
+  const teamId =
+    communityShare(votes, item.teamAId) >= communityShare(votes, item.teamBId)
+      ? item.teamAId
+      : item.teamBId;
+  return { teamId, share: communityShare(votes, teamId), total: votes.total };
+}
+
 function toLiveSeries(
   item: PickemSeries,
   slots: ProjectedSlots,
   pick: AiPrediction | undefined,
+  votes: CommunitySeries | undefined,
 ): LiveSeries {
   const ai = pick
     ? {
@@ -106,6 +123,7 @@ function toLiveSeries(
     slots,
     ai,
     aiHit: ai && item.status === "finished" ? ai.winnerId === item.winnerId : null,
+    community: favourite(item, votes),
   };
 }
 
@@ -114,8 +132,11 @@ export function buildLiveBracket(
   teams: readonly PickemTeam[],
   series: readonly PickemSeries[],
   picks: readonly AiPrediction[],
+  communityPicks: readonly SeriesPick[] = [],
+  now: Date = new Date(),
 ): LiveBracket {
   const projected = projectBracket(series, picks);
+  const community = aggregateCommunity(series, communityPicks, now);
   const pickBySeries = new Map(picks.map((pick) => [pick.seriesId, pick]));
 
   const sides = BRACKET_SIDES.map((side) => {
@@ -129,7 +150,14 @@ export function buildLiveBracket(
         series: ofSide
           .filter((item) => item.round === round)
           .sort((a, b) => a.position - b.position)
-          .map((item) => toLiveSeries(item, projected.get(item.id)!, pickBySeries.get(item.id))),
+          .map((item) =>
+            toLiveSeries(
+              item,
+              projected.get(item.id)!,
+              pickBySeries.get(item.id),
+              community[item.id],
+            ),
+          ),
       })),
     };
   }).filter((side) => side.rounds.length > 0);
@@ -174,10 +202,11 @@ export async function getLiveBracket(
     : pickFeaturedEvent(await repository.listEvents());
   if (!event || event.status === "draft") return null;
 
-  const [teams, series, picks] = await Promise.all([
+  const [teams, series, picks, communityPicks] = await Promise.all([
     repository.listTeams(event.id),
     repository.listSeries(event.id),
     repository.listAiPredictions(event.id),
+    repository.listEventUserPicks(event.id),
   ]);
-  return buildLiveBracket(event, teams, series, picks);
+  return buildLiveBracket(event, teams, series, picks, communityPicks);
 }

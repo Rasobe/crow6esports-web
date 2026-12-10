@@ -226,6 +226,88 @@
     color: var(--brand);
   }
 
+  .prediction__compare {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .prediction__compare-row {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    background: var(--bg-base);
+    border-left: 3px solid var(--border-soft);
+
+    &:nth-child(3) {
+      border-left-color: var(--brand);
+    }
+
+    dt {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    dd {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-2);
+      margin: 0;
+      font-family: var(--ff-ui);
+      font-size: var(--fs-md);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+  }
+
+  .prediction__verdict {
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .prediction__verdict--hit {
+    color: var(--success);
+  }
+
+  .prediction__verdict--miss {
+    color: var(--text-muted);
+  }
+
+  .prediction__badge {
+    align-self: flex-start;
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--brand-fg) !important;
+    background: var(--brand);
+  }
+
+  .prediction-board__closed {
+    margin-top: var(--space-6);
+  }
+
+  .prediction-board__closed-title {
+    padding: var(--space-3) 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-top: var(--line-subtle);
+  }
+
   @include below(md) {
     .prediction__summary {
       grid-template-columns: minmax(0, 1fr);

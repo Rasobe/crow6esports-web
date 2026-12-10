@@ -2,6 +2,7 @@ import "@/ui/shared/components/button/button.scss";
 import "./prediction-board.scss";
 import { useState } from "react";
 import type { PlaySeries, PlayTeam } from "@/application/pickem/play";
+import { communityShare, isAgainstTheGrain, type CommunitySeries } from "@/domain/pickem/community";
 import { isSeriesLocked, possibleScores } from "@/domain/pickem/pickem-series";
 import type { PlayerPick } from "@/domain/pickem/player";
 import type { SeriesPick } from "@/domain/pickem/scoring";
@@ -12,6 +13,8 @@ interface PredictionBoardProps {
   series: readonly PlaySeries[];
   teams: Readonly<Record<string, PlayTeam>>;
   picks: readonly PlayerPick[];
+  community: Readonly<Record<string, CommunitySeries>>;
+  aiPicks: Readonly<Record<string, SeriesPick>>;
   locale: Locale;
   messages: Messages;
 }
@@ -40,10 +43,107 @@ function stageLabel(series: PlaySeries, tLive: Translate): string {
   return `${tLive(`sides.${series.side}`)} · ${tLive("round", { n: series.round })}`;
 }
 
+/** Tú, la comunidad y la IA, uno debajo de otro, en una serie ya cerrada. */
+function Comparison({
+  series,
+  teams,
+  saved,
+  community,
+  aiPick,
+  t,
+}: {
+  series: PlaySeries;
+  teams: Readonly<Record<string, PlayTeam>>;
+  saved: PlayerPick | undefined;
+  community: CommunitySeries | undefined;
+  aiPick: SeriesPick | undefined;
+  t: Translate;
+}) {
+  const name = (id: string | null | undefined) => teams[id ?? ""]?.name ?? "?";
+  const finished = series.status === "finished";
+  const hit = (winnerId: string | undefined) =>
+    finished && winnerId !== undefined ? winnerId === series.winnerId : null;
+  const favourite = community
+    ? [series.teamAId, series.teamBId].sort(
+        (a, b) => communityShare(community, b) - communityShare(community, a),
+      )[0]!
+    : undefined;
+  const rows = [
+    {
+      key: "you",
+      label: t("compare.you"),
+      value: saved ? `${name(saved.winnerId)} ${scoreText(saved)}` : t("compare.none"),
+      hit: hit(saved?.winnerId),
+    },
+    {
+      key: "community",
+      label: t("compare.community"),
+      value:
+        community && favourite
+          ? t("compare.community_value", {
+              share: communityShare(community, favourite),
+              team: name(favourite),
+              n: community.total,
+            })
+          : t("compare.no_votes"),
+      hit: hit(favourite),
+    },
+    {
+      key: "ai",
+      label: t("compare.ai"),
+      value: aiPick ? `${name(aiPick.winnerId)} ${scoreText(aiPick)}` : t("compare.none"),
+      hit: hit(aiPick?.winnerId),
+    },
+  ];
+
+  return (
+    <div className="prediction__outcome">
+      {finished && series.scoreA !== null && series.scoreB !== null && (
+        <p className="prediction__result">
+          {t("result", {
+            score: `${name(series.winnerId)} ${scoreText({ scoreA: series.scoreA, scoreB: series.scoreB })}`,
+          })}
+          {saved?.points !== null && saved?.points !== undefined && (
+            <strong className="prediction__points">
+              {" "}
+              · {t(saved.points === 1 ? "point" : "points", { n: saved.points })}
+            </strong>
+          )}
+        </p>
+      )}
+      <dl className="prediction__compare">
+        {rows.map((row) => (
+          <div key={row.key} className="prediction__compare-row">
+            <dt>{row.label}</dt>
+            <dd>
+              {row.value}
+              {row.hit !== null && (
+                <span
+                  className={classNames(
+                    "prediction__verdict",
+                    row.hit ? "prediction__verdict--hit" : "prediction__verdict--miss",
+                  )}
+                >
+                  {row.hit ? t("compare.hit") : t("compare.miss")}
+                </span>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {saved && isAgainstTheGrain(community, saved.winnerId, series.winnerId) && (
+        <p className="prediction__badge">{t("compare.against_the_grain")}</p>
+      )}
+    </div>
+  );
+}
+
 function SeriesCard({
   series,
   teams,
   saved,
+  community,
+  aiPick,
   onSaved,
   locale,
   t,
@@ -52,6 +152,8 @@ function SeriesCard({
   series: PlaySeries;
   teams: Readonly<Record<string, PlayTeam>>;
   saved: PlayerPick | undefined;
+  community: CommunitySeries | undefined;
+  aiPick: SeriesPick | undefined;
   onSaved: (pick: SeriesPick) => void;
   locale: Locale;
   t: Translate;
@@ -143,29 +245,14 @@ function SeriesCard({
           </div>
 
           {locked ? (
-            <div className="prediction__outcome">
-              <p>
-                {saved
-                  ? t("your_pick", {
-                      team: teams[saved.winnerId]?.name ?? "?",
-                      score: scoreText(saved),
-                    })
-                  : t("no_pick")}
-              </p>
-              {series.status === "finished" && series.scoreA !== null && series.scoreB !== null && (
-                <p>
-                  {t("result", {
-                    score: `${teams[series.winnerId ?? ""]?.name ?? ""} ${scoreText({ scoreA: series.scoreA, scoreB: series.scoreB })}`,
-                  })}
-                  {saved?.points !== null && saved?.points !== undefined && (
-                    <strong className="prediction__points">
-                      {" "}
-                      · {t(saved.points === 1 ? "point" : "points", { n: saved.points })}
-                    </strong>
-                  )}
-                </p>
-              )}
-            </div>
+            <Comparison
+              series={series}
+              teams={teams}
+              saved={saved}
+              community={community}
+              aiPick={aiPick}
+              t={t}
+            />
           ) : (
             <form
               className="prediction__form"
@@ -263,13 +350,50 @@ function SeriesCard({
   );
 }
 
-export function PredictionBoard({ series, teams, picks, locale, messages }: PredictionBoardProps) {
+const STATUS_ORDER = { live: 0, finished: 1, pending: 2 } as const;
+
+export function PredictionBoard({
+  series,
+  teams,
+  picks,
+  community,
+  aiPicks,
+  locale,
+  messages,
+}: PredictionBoardProps) {
   const t = createMessageTranslator(messages, "play.board");
   const tLive = createMessageTranslator(messages, "live");
   const [saved, setSaved] = useState(() => new Map(picks.map((pick) => [pick.seriesId, pick])));
 
   const onSaved = (pick: SeriesPick) =>
     setSaved((current) => new Map(current).set(pick.seriesId, { ...pick, points: null }));
+
+  // Primero lo que aún se puede predecir, por hora; las cerradas, plegadas al final
+  const now = new Date();
+  const byStart = (a: PlaySeries, b: PlaySeries) =>
+    (a.startsAt ?? "9999").localeCompare(b.startsAt ?? "9999");
+  const open = series.filter((item) => !isSeriesLocked(item, now)).sort(byStart);
+  const closed = series
+    .filter((item) => isSeriesLocked(item, now))
+    .sort(
+      (a, b) =>
+        STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || b.round - a.round || byStart(b, a),
+    );
+
+  const card = (item: PlaySeries) => (
+    <SeriesCard
+      key={item.id}
+      series={item}
+      teams={teams}
+      saved={saved.get(item.id)}
+      community={community[item.id]}
+      aiPick={aiPicks[item.id]}
+      onSaved={onSaved}
+      locale={locale}
+      t={t}
+      tLive={tLive}
+    />
+  );
 
   return (
     <section className="prediction-board" aria-labelledby="prediction-board-title">
@@ -279,20 +403,21 @@ export function PredictionBoard({ series, teams, picks, locale, messages }: Pred
       {series.length === 0 ? (
         <p className="prediction-board__empty">{t("empty")}</p>
       ) : (
-        <ol className="prediction-board__list">
-          {series.map((item) => (
-            <SeriesCard
-              key={item.id}
-              series={item}
-              teams={teams}
-              saved={saved.get(item.id)}
-              onSaved={onSaved}
-              locale={locale}
-              t={t}
-              tLive={tLive}
-            />
-          ))}
-        </ol>
+        <>
+          {open.length > 0 ? (
+            <ol className="prediction-board__list">{open.map(card)}</ol>
+          ) : (
+            <p className="prediction-board__empty">{t("none_open")}</p>
+          )}
+          {closed.length > 0 && (
+            <details className="prediction-board__closed">
+              <summary className="prediction-board__closed-title">
+                {t("closed_title", { n: closed.length })}
+              </summary>
+              <ol className="prediction-board__list">{closed.map(card)}</ol>
+            </details>
+          )}
+        </>
       )}
     </section>
   );

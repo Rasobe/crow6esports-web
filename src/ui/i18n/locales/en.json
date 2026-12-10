@@ -1060,7 +1060,8 @@
       "ai_summary": "The AI called {hits} of {decided} series ({percent}) and nailed {exact} exact scores.",
       "legend": "In italics with the AI tag: the team the AI predicts will go through.",
       "updates": "Updates on its own every 30 seconds.",
-      "scroll": "{side} bracket. Swipe to see every round."
+      "scroll": "{side} bracket. Swipe to see every round.",
+      "community_pick": "{share}% went with {team}"
     },
     "empty": {
       "title": "No event right now",
@@ -1188,7 +1189,20 @@
           "no_profile": "Accept the rules to play.",
           "failed": "It could not be saved. Try again."
         },
-        "point": "1 point"
+        "point": "1 point",
+        "none_open": "No series are open right now. As soon as the next matchups are known, they will show up here.",
+        "closed_title": "Closed series ({n})",
+        "compare": {
+          "you": "You",
+          "community": "Community",
+          "ai": "AI",
+          "none": "No prediction",
+          "no_votes": "Nobody predicted it",
+          "community_value": "{share}% on {team} ({n} votes)",
+          "hit": "Right",
+          "miss": "Wrong",
+          "against_the_grain": "Against the grain: you called it when most did not"
+        }
       },
       "leaderboard": {
         "title": "Leaderboard",

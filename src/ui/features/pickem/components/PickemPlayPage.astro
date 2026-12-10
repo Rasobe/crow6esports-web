@@ -101,6 +101,8 @@ const noticeOk = notice === "deleted";
         series={view.series}
         teams={view.teams}
         picks={view.picks}
+        community={view.community}
+        aiPicks={view.aiPicks}
         locale={locale}
         messages={getMessages(locale, "pickem")}
       />
@@ -114,7 +116,12 @@ const noticeOk = notice === "deleted";
     )}
 
     <div class="pickem-play__columns">
-      {view && <Leaderboard entries={view.leaderboard} />}
+      {view && (
+        <Leaderboard
+          entries={view.leaderboard}
+          me={state.kind === "ready" ? state.profile.displayName : undefined}
+        />
+      )}
       <aside class="pickem-play__scoring" aria-labelledby="pickem-scoring-title">
         <h2 id="pickem-scoring-title" class="pickem-play__aside-title">
           {t("play.scoring.title")}

@@ -310,6 +310,20 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       return (data as PickRow[]).map(toPick);
     },
 
+    async listEventUserPicks(eventId) {
+      const { data, error } = await client
+        .from(PREDICTIONS)
+        .select("series_id, winner_id, score_a, score_b, pickem_series!inner(event_id)")
+        .eq("pickem_series.event_id", eventId);
+      fail("list the predictions of the event", error);
+      return (data as unknown as Omit<PickRow, "id">[]).map((row) => ({
+        seriesId: row.series_id,
+        winnerId: row.winner_id,
+        scoreA: row.score_a,
+        scoreB: row.score_b,
+      }));
+    },
+
     async listAiPicks(seriesId) {
       const { data, error } = await client
         .from(AI_PREDICTIONS)

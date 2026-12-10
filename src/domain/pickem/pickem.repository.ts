@@ -40,6 +40,8 @@ export interface PickemRepository {
   updateSchedule(seriesId: string, schedule: SeriesSchedule): Promise<void>;
 
   listUserPicks(seriesId: string): Promise<StoredPick[]>;
+  /** Todas las predicciones de los jugadores de un evento, sin saber de quién son. */
+  listEventUserPicks(eventId: string): Promise<SeriesPick[]>;
   listAiPicks(seriesId: string): Promise<StoredPick[]>;
   /** Todas las predicciones de la IA de un evento, para el cuadro en directo. */
   listAiPredictions(eventId: string): Promise<AiPrediction[]>;

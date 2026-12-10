@@ -98,6 +98,14 @@ export function MatchCard({ series, teams, locale, t }: MatchCardProps) {
           </span>
         </p>
       )}
+      {series.community && series.status !== "pending" && (
+        <p className="match__community">
+          {t("community_pick", {
+            share: series.community.share,
+            team: teams[series.community.teamId]?.name ?? "?",
+          })}
+        </p>
+      )}
       {series.aiHit !== null && (
         <p
           className={classNames(

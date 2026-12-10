@@ -1060,7 +1060,8 @@
       "ai_summary": "La IA acertó {hits} de {decided} series ({percent}) y clavó {exact} marcadores exactos.",
       "legend": "En cursiva y con la etiqueta IA, el equipo que la IA predice que pasa.",
       "updates": "Se actualiza solo cada 30 segundos.",
-      "scroll": "Cuadro de {side}. Desliza para ver todas las rondas."
+      "scroll": "Cuadro de {side}. Desliza para ver todas las rondas.",
+      "community_pick": "El {share} % iba con {team}"
     },
     "empty": {
       "title": "No hay ningún evento ahora mismo",
@@ -1188,7 +1189,20 @@
           "no_profile": "Acepta las bases para poder jugar.",
           "failed": "No se pudo guardar. Inténtalo de nuevo."
         },
-        "point": "1 punto"
+        "point": "1 punto",
+        "none_open": "Ahora mismo no hay series abiertas. En cuanto se conozcan los siguientes cruces, aparecerán aquí.",
+        "closed_title": "Series cerradas ({n})",
+        "compare": {
+          "you": "Tú",
+          "community": "Comunidad",
+          "ai": "IA",
+          "none": "Sin predicción",
+          "no_votes": "Nadie la predijo",
+          "community_value": "{share} % con {team} ({n} votos)",
+          "hit": "Acierto",
+          "miss": "Fallo",
+          "against_the_grain": "Contra corriente: acertaste yendo contra la mayoría"
+        }
       },
       "leaderboard": {
         "title": "Ranking",

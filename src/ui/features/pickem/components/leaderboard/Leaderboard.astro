@@ -5,9 +5,11 @@ import { createTranslator } from "@/ui/i18n";
 
 interface Props {
   entries: readonly RankedEntry[];
+  /** Nombre del jugador que mira, para destacar su fila. */
+  me?: string;
 }
 
-const { entries } = Astro.props;
+const { entries, me } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "pickem.play.leaderboard");
 const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
 ---
@@ -36,7 +38,14 @@ const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
         </thead>
         <tbody>
           {entries.map((entry) => (
-            <tr class:list={["leaderboard__row", entry.isAi && "leaderboard__row--ai"]}>
+            <tr
+              class:list={[
+                "leaderboard__row",
+                entry.isAi && "leaderboard__row--ai",
+                !entry.isAi && entry.displayName === me && "leaderboard__row--me",
+              ]}
+              aria-current={!entry.isAi && entry.displayName === me ? "true" : undefined}
+            >
               <td class="leaderboard__rank">{entry.rank}</td>
               <th scope="row">
                 <span class="leaderboard__player">
