@@ -135,6 +135,16 @@ const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
       />
     )}
 
+    {view?.dayWinner && (
+      <p class="pickem-play__day-winner">
+        <span class="pickem-play__day-winner-tag">{t("play.day_winner.label")}</span>
+        {t("play.day_winner.text", {
+          names: view.dayWinner.names.join(", "),
+          points: view.dayWinner.points,
+        })}
+      </p>
+    )}
+
     <div class="pickem-play__columns">
       {view && (
         <Leaderboard

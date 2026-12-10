@@ -1277,13 +1277,16 @@
           "verdict_win": "Le estoy ganando a la IA",
           "verdict_tie": "Empatado con la IA",
           "verdict_lose": "La IA va por delante",
-          "you": "Tú",
           "ai": "IA de Crow 6",
           "hits": "{n} aciertos",
           "rank": "Puesto {rank} de {total}"
         },
         "seo_title": "{name} contra la IA de Crow 6 en el Pick'em",
         "image_alt": "Puntos de {name} contra la IA en el Pick'em de Crow 6"
+      },
+      "day_winner": {
+        "label": "Jugador de la jornada",
+        "text": "{names} · {points} pts hoy"
       }
     }
   },

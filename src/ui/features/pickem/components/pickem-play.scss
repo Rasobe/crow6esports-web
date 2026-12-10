@@ -86,6 +86,26 @@
     color: var(--brand);
   }
 
+  .pickem-play__day-winner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .pickem-play__day-winner-tag {
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-widest);
+    color: var(--brand-fg);
+    background: var(--brand);
+  }
+
   .score-share {
     display: flex;
     flex-wrap: wrap;

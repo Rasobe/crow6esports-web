@@ -3,6 +3,7 @@ import {
   formatDaySummary,
   formatMatchdayAnnouncement,
   playedToday,
+  playerOfTheDay,
   todaysOpenSeries,
 } from "./announcements";
 import type { PickemSeries } from "./pickem-series";
@@ -80,5 +81,32 @@ describe("day summary", () => {
     expect(message).toContain("NIP **3-1** Team Falcons");
     expect(message).toContain("🥇 Gato · 7 pts");
     expect(message).toContain("La IA manda con 9 pts");
+  });
+});
+
+describe("playerOfTheDay", () => {
+  const played = [
+    series({ id: "today", status: "finished", winnerId: "a", scoreA: 3, scoreB: 0 }),
+    series({ id: "yesterday", status: "finished", startsAt: "2026-12-09T15:00:00Z" }),
+  ];
+
+  it("adds up today's points and shares the title on a tie", () => {
+    const winner = playerOfTheDay(
+      played,
+      [
+        { displayName: "Gato", seriesId: "today", points: 3 },
+        { displayName: "Ana", seriesId: "today", points: 3 },
+        { displayName: "Bea", seriesId: "yesterday", points: 6 },
+        { displayName: "Cris", seriesId: "today", points: 1 },
+      ],
+      now,
+    );
+    expect(winner).toEqual({ names: ["Ana", "Gato"], points: 3 });
+  });
+
+  it("has no winner when nobody scored today", () => {
+    expect(
+      playerOfTheDay(played, [{ displayName: "Bea", seriesId: "yesterday", points: 6 }], now),
+    ).toBeNull();
   });
 });

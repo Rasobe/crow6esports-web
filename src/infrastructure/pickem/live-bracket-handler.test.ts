@@ -20,6 +20,7 @@ function setup(found: PickemEvent | null) {
     listSeries: vi.fn().mockResolvedValue([]),
     listAiPredictions: vi.fn().mockResolvedValue([]),
     listEventUserPicks: vi.fn().mockResolvedValue([]),
+    listEventScoredPicks: vi.fn().mockResolvedValue([]),
   } as unknown as PickemRepository;
   return createLiveBracketHandler({ getRepository: () => repository });
 }

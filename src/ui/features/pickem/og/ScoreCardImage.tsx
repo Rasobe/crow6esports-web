@@ -13,7 +13,6 @@ const COLORS = {
 export interface ScoreCardLabels {
   eyebrow: string;
   verdict: string;
-  you: string;
   ai: string;
   points: string;
   rank: string;

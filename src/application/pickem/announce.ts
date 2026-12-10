@@ -2,6 +2,7 @@ import {
   formatDaySummary,
   formatMatchdayAnnouncement,
   playedToday,
+  playerOfTheDay,
   teamNames,
   todaysOpenSeries,
   type PickemAnnouncer,
@@ -45,10 +46,11 @@ export async function postDaySummary(
   url: string,
   now: Date = new Date(),
 ): Promise<AnnounceResult> {
-  const [teams, series, entries] = await Promise.all([
+  const [teams, series, entries, scored] = await Promise.all([
     repository.listTeams(event.id),
     repository.listSeries(event.id),
     leaderboard.leaderboard(event.id),
+    repository.listEventScoredPicks(event.id),
   ]);
   await announcer.publish(
     formatDaySummary({
@@ -56,6 +58,7 @@ export async function postDaySummary(
       playedToday: playedToday(series, now),
       names: teamNames(teams),
       leaderboard: rankLeaderboard(entries),
+      dayWinner: playerOfTheDay(series, scored, now),
       url,
     }),
   );

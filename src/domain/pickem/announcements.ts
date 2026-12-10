@@ -67,6 +67,7 @@ export function formatDaySummary(input: {
   playedToday: readonly PickemSeries[];
   names: Names;
   leaderboard: readonly RankedEntry[];
+  dayWinner?: DayWinner | null;
   url: string;
 }): string {
   const results = input.playedToday.map((item) => {
@@ -90,6 +91,12 @@ export function formatDaySummary(input: {
   return [
     `📊 **Resumen de la jornada · ${input.eventName}**`,
     ...(results.length > 0 ? ["", "Resultados de hoy:", ...results] : []),
+    ...(input.dayWinner
+      ? [
+          "",
+          `⭐ Jugador de la jornada: **${input.dayWinner.names.join(", ")}** con ${input.dayWinner.points} pts`,
+        ]
+      : []),
     "",
     podium.length > 0 ? "Ranking:" : "Todavía nadie suma puntos.",
     ...podium,
@@ -104,4 +111,39 @@ export function playedToday(series: readonly PickemSeries[], now: Date): PickemS
   return series
     .filter((item) => item.status === "finished" && isToday(item.startsAt, now))
     .sort((a, b) => a.startsAt!.localeCompare(b.startsAt!));
+}
+
+export interface ScoredPick {
+  displayName: string;
+  seriesId: string;
+  points: number | null;
+}
+
+export interface DayWinner {
+  names: string[];
+  points: number;
+}
+
+/**
+ * Quién sumó más puntos en las series jugadas hoy (por su hora). Los empatados comparten el
+ * título; sin puntos no hay jugador de la jornada.
+ */
+export function playerOfTheDay(
+  series: readonly PickemSeries[],
+  picks: readonly ScoredPick[],
+  now: Date,
+): DayWinner | null {
+  const today = new Set(playedToday(series, now).map((item) => item.id));
+  const totals = new Map<string, number>();
+  for (const pick of picks) {
+    if (!today.has(pick.seriesId) || !pick.points) continue;
+    totals.set(pick.displayName, (totals.get(pick.displayName) ?? 0) + pick.points);
+  }
+  const best = Math.max(0, ...totals.values());
+  if (best === 0) return null;
+  const names = [...totals]
+    .filter(([, points]) => points === best)
+    .map(([name]) => name)
+    .sort();
+  return { names, points: best };
 }

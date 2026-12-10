@@ -1277,13 +1277,16 @@
           "verdict_win": "I'm beating the AI",
           "verdict_tie": "Level with the AI",
           "verdict_lose": "The AI is ahead",
-          "you": "You",
           "ai": "Crow 6 AI",
           "hits": "{n} right",
           "rank": "Rank {rank} of {total}"
         },
         "seo_title": "{name} against the Crow 6 AI in the Pick'em",
         "image_alt": "{name}'s points against the AI in the Crow 6 Pick'em"
+      },
+      "day_winner": {
+        "label": "Player of the day",
+        "text": "{names} · {points} pts today"
       }
     }
   },

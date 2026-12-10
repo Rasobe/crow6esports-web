@@ -20,7 +20,6 @@ export async function renderScoreCardImage({
     verdict: t(
       beats ? "verdict_win" : card.points === card.aiPoints ? "verdict_tie" : "verdict_lose",
     ),
-    you: t("you"),
     ai: t("ai"),
     points: t("hits", { n: card.hits }),
     rank: t("rank", { rank: card.rank, total: card.players }),
