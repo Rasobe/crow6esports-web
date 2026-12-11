@@ -24,6 +24,8 @@ Predict every series of the bracket, in the order given. Series whose teams are 
 
 For each series give the winner, the maps won by each side (the winner needs exactly the maps that win the best-of), your confidence from 0 to 100 and a short reason in Spanish and in English (one sentence each, under 200 characters, plain text, no dashes used as punctuation).
 
+If the prompt lists results already played, the event is under way: only the open series are listed, their teams are known, and those results are the best evidence of current form.
+
 When you have every pick, call ${TOOL_NAME} once with all of them.`;
 
 const pickSchema = z.object({
@@ -40,7 +42,7 @@ const submissionSchema = z.object({ predictions: z.array(pickSchema).min(1) });
 const SUBMIT_TOOL: Anthropic.Beta.BetaTool = {
   name: TOOL_NAME,
   description:
-    "Submit the prediction of every series of the bracket. Call it exactly once, with one entry per series code.",
+    "Submit the prediction of every series listed. Call it exactly once, with one entry per series code.",
   strict: true,
   eager_input_streaming: true,
   input_schema: {
@@ -99,6 +101,9 @@ function describeSlot(
   return `${slot.outcome} of ${codes.seriesCode.get(slot.seriesId)}`;
 }
 
+const stage = (side: PredictionSeries["side"], round: number) =>
+  side === "final" ? SIDE_NAMES.final : `${SIDE_NAMES[side]}, round ${round}`;
+
 export function buildPrompt(request: PredictionRequest): string {
   const codes = codesFor(request);
   const names = new Map(request.teams.map((team) => [team.id, team.name]));
@@ -108,20 +113,26 @@ export function buildPrompt(request: PredictionRequest): string {
       (team) =>
         `${codes.teamCode.get(team.id)} | ${team.name} | ${team.region} | seed ${team.seed} | ${team.players.join(", ")}`,
     );
-  const series = request.series.map((item) => {
-    const where =
-      item.side === "final" ? SIDE_NAMES.final : `${SIDE_NAMES[item.side]}, round ${item.round}`;
-    return `${codes.seriesCode.get(item.id)} | ${where} | Bo${item.bestOf} | ${describeSlot(item.slots.a, codes, names)} vs ${describeSlot(item.slots.b, codes, names)}`;
-  });
+  const series = request.series.map(
+    (item) =>
+      `${codes.seriesCode.get(item.id)} | ${stage(item.side, item.round)} | Bo${item.bestOf} | ${describeSlot(item.slots.a, codes, names)} vs ${describeSlot(item.slots.b, codes, names)}`,
+  );
   const format = request.format === "double_elim" ? "double elimination" : "single elimination";
+  const results = (request.results ?? []).map(
+    (item) =>
+      `${stage(item.side, item.round)} | ${names.get(item.teamAId)} ${item.scoreA}-${item.scoreB} ${names.get(item.teamBId)}`,
+  );
 
   return [
     `Event: ${request.eventName} (${format}).`,
     "",
     "Teams (code | name | region | seed | players):",
     ...teams,
+    ...(results.length > 0 ? ["", "Results already played (stage | result):", ...results] : []),
     "",
-    "Series in order (code | stage | format | A vs B):",
+    results.length > 0
+      ? "Open series to predict (code | stage | format | A vs B):"
+      : "Series in order (code | stage | format | A vs B):",
     ...series,
   ].join("\n");
 }

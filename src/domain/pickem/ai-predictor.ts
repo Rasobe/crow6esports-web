@@ -16,12 +16,24 @@ export interface PredictionSeries {
   slots: Record<SeriesSlot, { teamId: string } | SlotSource>;
 }
 
+/** Una serie ya jugada: contexto de cómo va el torneo cuando se actualiza la predicción. */
+export interface PlayedSeries {
+  side: BracketSide;
+  round: number;
+  teamAId: string;
+  teamBId: string;
+  scoreA: number;
+  scoreB: number;
+}
+
 export interface PredictionRequest {
   eventName: string;
   format: EventFormat;
   teams: readonly Pick<PickemTeam, "id" | "name" | "region" | "seed" | "players">[];
   /** En orden de juego: cada serie solo depende de las anteriores. */
   series: readonly PredictionSeries[];
+  /** Con el torneo en marcha: lo ya jugado. Solo se piden las series abiertas. */
+  results?: readonly PlayedSeries[];
 }
 
 /** Lo que devuelve el modelo por serie, antes de validarlo contra el cuadro. */

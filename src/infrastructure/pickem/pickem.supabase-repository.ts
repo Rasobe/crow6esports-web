@@ -425,6 +425,24 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       fail("save the AI predictions", inserted.error);
     },
 
+    async upsertAiPredictions(predictions) {
+      if (predictions.length === 0) return;
+      const { error } = await client.from(AI_PREDICTIONS).upsert(
+        predictions.map((prediction) => ({
+          series_id: prediction.seriesId,
+          winner_id: prediction.winnerId,
+          score_a: prediction.scoreA,
+          score_b: prediction.scoreB,
+          confidence: prediction.confidence,
+          reason_es: prediction.reason.es,
+          reason_en: prediction.reason.en,
+          generated_at: new Date().toISOString(),
+        })),
+        { onConflict: "series_id" },
+      );
+      fail("update the AI predictions", error);
+    },
+
     saveUserPoints: (updates) => savePoints(client, PREDICTIONS, updates),
     saveAiPoints: (updates) => savePoints(client, AI_PREDICTIONS, updates),
   };

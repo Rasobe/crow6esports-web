@@ -71,6 +71,7 @@ function createMemoryRepository(teams: PickemTeam[]) {
     listAiPicks: async (id) => state.aiPicks.filter((pick) => pick.seriesId === id),
     listAiPredictions: async () => [],
     replaceAiPredictions: async () => {},
+    upsertAiPredictions: async () => {},
     listEventUserPicks: async () => [],
     deleteUserPicksOutside: async (seriesId, teamIds) => {
       const before = state.userPicks.length;

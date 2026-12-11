@@ -1,7 +1,7 @@
 import type { AiPrediction } from "./ai-prediction";
-import type { PredictionSeries, RawAiPick, SlotSource } from "./ai-predictor";
+import type { PlayedSeries, PredictionSeries, RawAiPick, SlotSource } from "./ai-predictor";
 import type { EventStatus } from "./pickem-event";
-import { winsNeeded, type PickemSeries, type SeriesSlot } from "./pickem-series";
+import { isSeriesLocked, winsNeeded, type PickemSeries, type SeriesSlot } from "./pickem-series";
 
 export const REASON_MAX = 280;
 
@@ -23,6 +23,54 @@ export function canGenerateAiPredictions(
         item.status === "pending" && (!item.startsAt || Date.parse(item.startsAt) > now.getTime()),
     )
   );
+}
+
+/**
+ * Con el torneo en marcha, la IA actualiza las series que aún se pueden predecir y ya tienen
+ * los dos equipos reales: las mismas que puede predecir cualquier jugador.
+ */
+export function refreshableSeries(
+  status: EventStatus,
+  series: readonly PickemSeries[],
+  now: Date,
+): PickemSeries[] {
+  if (status !== "open" && status !== "live") return [];
+  return series.filter(
+    (item) => item.teamAId !== null && item.teamBId !== null && !isSeriesLocked(item, now),
+  );
+}
+
+/** Series con los dos equipos decididos, sin depender de otras. */
+export function toKnownPredictionSeries(series: readonly PickemSeries[]): PredictionSeries[] {
+  return series.map((item) => ({
+    id: item.id,
+    side: item.side,
+    round: item.round,
+    bestOf: item.bestOf,
+    slots: { a: { teamId: item.teamAId! }, b: { teamId: item.teamBId! } },
+  }));
+}
+
+/** Las series ya jugadas, en el orden del calendario, para dar contexto a la IA. */
+export function playedSeries(series: readonly PickemSeries[]): PlayedSeries[] {
+  return series
+    .filter(
+      (item) =>
+        item.status === "finished" &&
+        item.teamAId !== null &&
+        item.teamBId !== null &&
+        item.scoreA !== null &&
+        item.scoreB !== null,
+    )
+    .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""))
+    .map((item) => ({
+      side: item.side,
+      round: item.round,
+      teamAId: item.teamAId!,
+      teamBId: item.teamBId!,
+      scoreA: item.scoreA!,
+      scoreB: item.scoreB!,
+    }));
 }
 
 /** El cuadro en orden de juego y, para cada hueco vacío, la serie de la que sale su equipo. */

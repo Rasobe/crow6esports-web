@@ -11,7 +11,10 @@ import {
   swapPickemSeriesSides,
 } from "@/application/pickem/pickem-admin";
 import { announceMatchday, postDaySummary, postFinalSummary } from "@/application/pickem/announce";
-import { generateAiPredictions } from "@/application/pickem/generate-ai-predictions";
+import {
+  generateAiPredictions,
+  refreshAiPredictions,
+} from "@/application/pickem/generate-ai-predictions";
 import type { PickemAnnouncer } from "@/domain/pickem/announcements";
 import type { LeaderboardReader } from "@/domain/pickem/player.repository";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
@@ -125,6 +128,11 @@ async function runEventAction(
       const predictor = getPredictor?.();
       if (!predictor) return { ok: false, error: "ai_not_configured" };
       return generateAiPredictions(repository, predictor, event);
+    }
+    case "refresh_ai": {
+      const predictor = getPredictor?.();
+      if (!predictor) return { ok: false, error: "ai_not_configured" };
+      return refreshAiPredictions(repository, predictor, event);
     }
     case "announce_day":
     case "post_summary":
