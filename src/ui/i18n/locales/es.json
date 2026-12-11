@@ -1418,7 +1418,8 @@
       "footer_beaten": "{n} jugadores le ganaron a la IA"
     },
     "profile": {
-      "mine": "Ver mi perfil"
+      "mine": "Ver mi perfil",
+      "edit": "Editar mi perfil"
     }
   },
   "privacy": {
@@ -1443,6 +1444,10 @@
       "pickem": {
         "title": "Pick'em RLCS",
         "body": "Si juegas al Pick'em entras con Discord, que nos envía tu identificador, tu nombre, tu avatar y tu email. Guardamos además tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de Discord con tus puntos; el email solo identifica tu cuenta y no lo publicamos ni lo usamos para escribirte.\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta y puedes borrarlos tú mismo con el botón «Borrar mis datos» del Pick'em. Para jugar tienes que tener 14 años o más."
+      },
+      "profile": {
+        "title": "Perfil de jugador",
+        "body": "Al aceptar las bases del Pick'em se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web. Es público y muestra tu nombre de Discord, la fecha en que te uniste y, por cada evento del Pick'em, tus puntos, aciertos y puesto. Tus predicciones concretas no se publican.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y el rango que tienes en cada modo de Rocket League. Son datos que das tú, son opcionales y salen en tu perfil marcados como declarados por ti. Solo enlazamos a RL Tracker: no leemos ni guardamos datos de esa web.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil», y el botón «Borrar mis datos» borra el perfil entero junto con tus predicciones."
       },
       "contact": {
         "title": "Contacto",
@@ -1532,6 +1537,51 @@
     "rank_value": "{rank}º de {players}",
     "live": "En juego",
     "vs_ai_tie": "Empate",
-    "back": "Volver al ranking"
+    "back": "Volver al ranking",
+    "rl_title": "Rocket League",
+    "rank_declared": "Declarado por el jugador · actualizado el {date}",
+    "tracker_link": "Ver en RL Tracker",
+    "external": "{label} (se abre en una pestaña nueva)",
+    "no_finished": "-",
+    "tiers": {
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro",
+      "platinum": "Platino",
+      "diamond": "Diamante",
+      "champion": "Campeón",
+      "grand_champion": "Gran Campeón",
+      "supersonic_legend": "Supersonic Legend"
+    },
+    "edit": {
+      "seo": {
+        "title": "Editar mi perfil",
+        "description": "Añade tu perfil de RL Tracker y tu rango en Rocket League a tu perfil de jugador de Crow 6."
+      },
+      "eyebrow": "Tu cuenta",
+      "title": "Editar perfil",
+      "description": "Añade tu perfil de RL Tracker y tu rango en cada modo. Lo verá cualquiera que abra tu perfil.",
+      "login_title": "Entra para editar tu perfil",
+      "login_text": "Tu perfil va unido a tu cuenta de Discord.",
+      "login_button": "Entrar con Discord",
+      "no_profile": "Tu perfil se crea al aceptar las bases del Pick'em. Hazlo una vez y vuelve aquí.",
+      "no_profile_link": "Ir al Pick'em",
+      "tracker_label": "Perfil de RL Tracker",
+      "tracker_hint": "Pega la URL de tu perfil de rocketleague.tracker.network o tracker.gg. Solo la enlazamos: no leemos datos de esa web.",
+      "ranks_title": "Tu rango",
+      "rank_label": "Rango en {playlist}",
+      "rank_none": "Sin declarar",
+      "rank_hint": "Lo declaras tú: en tu perfil saldrá marcado como declarado, con la fecha.",
+      "save": "Guardar",
+      "saved": "Perfil guardado.",
+      "view_public": "Ver mi perfil público",
+      "errors": {
+        "invalid_tracker": "Esa URL no es un perfil de Rocket League de RL Tracker.",
+        "invalid_rank": "Elige un rango de la lista.",
+        "no_profile": "Antes tienes que aceptar las bases del Pick'em.",
+        "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
+        "failed": "No se ha podido guardar. Inténtalo otra vez."
+      }
+    }
   }
 }

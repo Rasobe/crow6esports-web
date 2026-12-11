@@ -1,9 +1,11 @@
 ---
 import "./player-profile.scss";
+import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerPage } from "@/application/players/get-player-page";
 import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
+import { rankLabel } from "../lib/rank-label";
 
 interface Props {
   page: PlayerPage;
@@ -28,7 +30,11 @@ const stats = pickem
       },
       {
         label: t("stats.ahead_ai"),
-        value: t("ahead_ai_value", { n: pickem.summary.aheadOfAi, total: pickem.summary.finished }),
+        // Hasta que termina un evento no hay duelo con la IA que contar
+        value:
+          pickem.summary.finished === 0
+            ? t("no_finished")
+            : t("ahead_ai_value", { n: pickem.summary.aheadOfAi, total: pickem.summary.finished }),
       },
     ]
   : [];
@@ -47,6 +53,38 @@ const versusAi = (points: number, aiPoints: number) => {
 />
 
 <div class="player-profile">
+  {(player.trackerUrl || player.ranks.length > 0) && (
+    <section class="player-profile__block" aria-labelledby="player-rl">
+      <h2 id="player-rl" class="player-profile__block-title">
+        {t("rl_title")}
+      </h2>
+      {player.ranks.length > 0 && (
+        <ul class="player-profile__ranks">
+          {player.ranks.map((declared) => (
+            <li class="player-profile__rank">
+              <span class="player-profile__rank-playlist">{declared.playlist}</span>
+              <span class="player-profile__rank-name">{rankLabel(t, declared.rank)}</span>
+              <span class="player-profile__rank-note">
+                {t("rank_declared", { date: formatDate(locale, new Date(declared.updatedAt)) })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {player.trackerUrl && (
+        <a
+          class="btn btn--ghost btn--sm player-profile__tracker"
+          href={player.trackerUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          aria-label={t("external", { label: t("tracker_link") })}
+        >
+          {t("tracker_link")}
+        </a>
+      )}
+    </section>
+  )}
+
   <section class="player-profile__block" aria-labelledby="player-pickem">
     <h2 id="player-pickem" class="player-profile__block-title">
       {t("pickem_title")}

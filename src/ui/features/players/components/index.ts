@@ -1,1 +1,2 @@
 export { default as PlayerProfilePage } from "./PlayerProfilePage.astro";
+export { default as PlayerEditPage } from "./PlayerEditPage.astro";

@@ -128,6 +128,11 @@ const seasonSubtitle = season
               {t("profile.mine")}
             </a>
           )}
+          {myProfile && (
+            <a class="pickem-play__terms-link" href={localizePath(locale, "/players/me")}>
+              {t("profile.edit")}
+            </a>
+          )}
           <a class="pickem-play__terms-link" href={localizePath(locale, `${ROUTES.pickem}/bases`)}>
             {t("play.consent.terms_link")}
           </a>
