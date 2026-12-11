@@ -58,25 +58,34 @@ test("switches the store stage between the video and the product photos", async 
     .toBe(false);
 });
 
-test.describe("store video reached through the navigation bar", () => {
+test.describe("store video reached through client-side navigation", () => {
   // En un portátil el escenario queda casi todo bajo el pliegue al llegar
   test.use({ viewport: { width: 1280, height: 720 } });
 
   test("starts playing every time, including when revisiting the store", async ({ page }) => {
     const isPlaying = () =>
       page.locator("jersey-gallery video").evaluate((video: HTMLVideoElement) => !video.paused);
-    const openFromNavbar = async (route: string) => {
-      await page.locator(`.navbar__link[href="${route}"]`).click();
+    // La tienda no está en el menú: un enlace cualquiera pasa igual por el ClientRouter
+    const openWithRouter = async (route: string) => {
+      await page.evaluate((href) => {
+        const link = document.createElement("a");
+        link.href = href;
+        link.textContent = href;
+        link.dataset.testLink = "";
+        link.style.cssText = "position:fixed;bottom:0;left:0;z-index:2147483647";
+        document.body.append(link);
+      }, route);
+      await page.locator(`a[data-test-link][href="${route}"]`).click();
       await page.waitForURL(`**${route}`);
     };
 
     await page.goto("/es", { waitUntil: "networkidle" });
 
-    await openFromNavbar("/es/store");
+    await openWithRouter("/es/store");
     await expect.poll(isPlaying).toBe(true);
 
-    await openFromNavbar("/es/coaching");
-    await openFromNavbar("/es/store");
+    await openWithRouter("/es/coaching");
+    await openWithRouter("/es/store");
     await expect.poll(isPlaying).toBe(true);
   });
 });
