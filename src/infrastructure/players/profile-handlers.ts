@@ -1,4 +1,5 @@
 import { updateProfileDetails } from "@/application/players/edit-profile";
+import { getPlayerSession } from "@/application/players/player-session";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
@@ -30,6 +31,24 @@ export function createProfileDetailsHandler() {
     } catch (error) {
       console.error("Player profile could not be saved", error);
       return redirect(`${back}?error=failed`);
+    }
+  };
+}
+
+/** Quién está mirando, para el menú de cuenta. Nunca se guarda en una caché compartida. */
+export function createPlayerSessionHandler() {
+  return async (context: PlayerContext | null): Promise<Response> => {
+    const headers = { "Content-Type": "application/json", "Cache-Control": "private, no-store" };
+    try {
+      const player = (await context?.auth.getPlayer()) ?? null;
+      const session = await getPlayerSession(
+        player,
+        context && player ? context.accountFor(player.userId) : null,
+      );
+      return new Response(JSON.stringify(session), { headers });
+    } catch (error) {
+      console.error("Player session could not be read", error);
+      return new Response(JSON.stringify({ signedIn: false }), { headers });
     }
   };
 }

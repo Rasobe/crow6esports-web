@@ -1,0 +1,41 @@
+import { describe, expect, it, vi } from "vitest";
+import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
+import { getPlayerSession } from "./player-session";
+
+const player = {
+  userId: "u",
+  displayName: "Zen",
+  avatarUrl: "https://cdn.discordapp.com/avatars/1/abc.png",
+};
+
+const account = (profile: unknown): PlayerAccountRepository => ({
+  getEditableProfile: vi.fn().mockResolvedValue(profile),
+  saveDetails: vi.fn(),
+});
+
+describe("getPlayerSession", () => {
+  it("is signed out without a session", async () => {
+    expect(await getPlayerSession(null, null)).toEqual({ signedIn: false });
+  });
+
+  it("links the global profile when it exists", async () => {
+    const session = await getPlayerSession(
+      player,
+      account({ publicId: "abc123def0", displayName: "Zen", avatarUrl: player.avatarUrl }),
+    );
+    expect(session).toEqual({
+      signedIn: true,
+      displayName: "Zen",
+      avatarUrl: player.avatarUrl,
+      publicId: "abc123def0",
+    });
+  });
+
+  it("signs in without a profile yet and drops avatars from other hosts", async () => {
+    const session = await getPlayerSession(
+      { ...player, avatarUrl: "https://evil.example/a.png" },
+      account(null),
+    );
+    expect(session).toMatchObject({ signedIn: true, publicId: null, avatarUrl: null });
+  });
+});

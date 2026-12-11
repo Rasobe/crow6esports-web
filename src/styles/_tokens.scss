@@ -42,6 +42,16 @@
 
   --success: #6ee7b7;
 
+  /* Rangos de Rocket League (insignias del perfil): el color de cada rango, de menor a mayor */
+  --rank-bronze: #c27a46;
+  --rank-silver: #b9c4cf;
+  --rank-gold: #e9c046;
+  --rank-platinum: #57c7d4;
+  --rank-diamond: #4f86f7;
+  --rank-champion: #a874f2;
+  --rank-grand-champion: #e5484d;
+  --rank-supersonic-legend: #f4f4f5;
+
   /* Series de las gráficas (orden fijo, validado para daltonismo sobre el fondo oscuro).
      El dorado de marca queda reservado para la IA. */
   --chart-1: #3987e5;

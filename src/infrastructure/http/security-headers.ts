@@ -12,6 +12,9 @@ const KEYSTATIC_FONT_HOSTS = "https://fonts.gstatic.com";
 const KEYSTATIC_FORM_HOSTS = "https://github.com";
 const KEYSTATIC_IMAGE_HOSTS = `https://avatars.githubusercontent.com ${GITHUB_RAW_HOST}`;
 
+// Avatares de Discord en el perfil de jugador y en el menú de cuenta
+const DISCORD_AVATAR_HOSTS = "https://cdn.discordapp.com";
+
 // Solo la web pública carga la analítica; el panel de Keystatic no la necesita
 const ANALYTICS_HOSTS = AHREFS_ANALYTICS.origin;
 
@@ -39,7 +42,9 @@ function contentSecurityPolicy(isDev: boolean, panel: boolean): string {
     panel
       ? `style-src 'self' 'unsafe-inline' ${KEYSTATIC_STYLE_HOSTS}`
       : "style-src 'self' 'unsafe-inline'",
-    panel ? `img-src 'self' data: blob: ${KEYSTATIC_IMAGE_HOSTS}` : "img-src 'self' data:",
+    panel
+      ? `img-src 'self' data: blob: ${KEYSTATIC_IMAGE_HOSTS}`
+      : `img-src 'self' data: ${DISCORD_AVATAR_HOSTS}`,
     panel ? `font-src 'self' ${KEYSTATIC_FONT_HOSTS}` : "font-src 'self'",
     panel
       ? `connect-src 'self' ${KEYSTATIC_CONNECT_HOSTS}`

@@ -1,0 +1,117 @@
+---
+import "./account-menu.scss";
+import { ROUTES } from "@config/routes";
+import { createTranslator, localizePath } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "nav");
+const editPath = localizePath(locale, "/players/me");
+---
+
+<!--
+  La sesión la resuelve el navegador (GET /api/players/session): así ninguna página depende de
+  la cookie y todas se pueden servir desde la caché.
+-->
+<account-menu
+  class="account-menu"
+  data-state="loading"
+  data-locale={locale}
+  data-profile-base={localizePath(locale, "/players/")}
+>
+  <a
+    class="account-menu__sign-in"
+    href={`/api/pickem/auth/discord?next=${encodeURIComponent(editPath)}`}
+  >
+    {t("account_sign_in")}
+  </a>
+
+  <button
+    type="button"
+    class="account-menu__trigger"
+    aria-expanded="false"
+    aria-controls="account-menu-panel"
+    aria-label={t("account_menu_aria")}
+  >
+    <img class="account-menu__avatar" alt="" aria-hidden="true" width="32" height="32" hidden />
+    <span class="account-menu__initial" aria-hidden="true"></span>
+  </button>
+
+  <div class="account-menu__panel" id="account-menu-panel" hidden>
+    <p class="account-menu__name"></p>
+    <a class="account-menu__link" data-link="profile" href={editPath}>
+      {t("account_profile")}
+    </a>
+    <a
+      class="account-menu__link"
+      data-link="create"
+      href={localizePath(locale, `${ROUTES.pickem}/play`)}
+    >
+      {t("account_create")}
+    </a>
+    <a class="account-menu__link" data-link="edit" href={editPath}>
+      {t("account_edit")}
+    </a>
+    <form method="post" action="/api/pickem/auth/logout" data-astro-reload>
+      <input type="hidden" name="next" value={localizePath(locale, ROUTES.home)} />
+      <button type="submit" class="account-menu__link account-menu__sign-out">
+        {t("account_sign_out")}
+      </button>
+    </form>
+  </div>
+</account-menu>
+
+<script>
+  import { loadPlayerSession } from "@/ui/shared/lib/player-session-client";
+
+  class AccountMenu extends HTMLElement {
+    private trigger = this.querySelector<HTMLButtonElement>(".account-menu__trigger")!;
+    private panel = this.querySelector<HTMLElement>(".account-menu__panel")!;
+
+    private onDocumentClick = (event: MouseEvent) => {
+      if (!this.contains(event.target as Node)) this.toggle(false);
+    };
+
+    private onKeydown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || this.panel.hidden) return;
+      this.toggle(false);
+      this.trigger.focus();
+    };
+
+    async connectedCallback() {
+      this.trigger.addEventListener("click", () => this.toggle(Boolean(this.panel.hidden)));
+      document.addEventListener("click", this.onDocumentClick);
+      document.addEventListener("keydown", this.onKeydown);
+
+      const session = await loadPlayerSession();
+      if (!session.signedIn) {
+        this.dataset.state = "guest";
+        return;
+      }
+      this.dataset.state = "signed-in";
+      this.querySelector(".account-menu__name")!.textContent = session.displayName;
+      this.querySelector(".account-menu__initial")!.textContent =
+        session.displayName.trim().charAt(0).toUpperCase() || "?";
+      if (session.avatarUrl) {
+        const avatar = this.querySelector<HTMLImageElement>(".account-menu__avatar")!;
+        avatar.src = session.avatarUrl;
+        avatar.hidden = false;
+        this.dataset.avatar = "";
+      }
+      const profile = this.querySelector<HTMLAnchorElement>('[data-link="profile"]')!;
+      if (session.publicId) profile.href = `${this.dataset.profileBase}${session.publicId}`;
+      this.dataset.hasProfile = session.publicId ? "true" : "false";
+    }
+
+    disconnectedCallback() {
+      document.removeEventListener("click", this.onDocumentClick);
+      document.removeEventListener("keydown", this.onKeydown);
+    }
+
+    private toggle(open: boolean) {
+      this.panel.hidden = !open;
+      this.trigger.setAttribute("aria-expanded", String(open));
+    }
+  }
+
+  if (!customElements.get("account-menu")) customElements.define("account-menu", AccountMenu);
+</script>

@@ -45,6 +45,13 @@ describe("Content-Security-Policy", () => {
   });
 });
 
+describe("Content-Security-Policy of the public site images", () => {
+  it("lets the player profile show Discord avatars, and only from their CDN", () => {
+    const policy = createSecurityHeaders(false, false)["Content-Security-Policy"];
+    expect(policy).toContain("img-src 'self' data: https://cdn.discordapp.com");
+  });
+});
+
 describe("Content-Security-Policy of the Keystatic panel", () => {
   const panelPolicy = createSecurityHeaders(false, true)["Content-Security-Policy"];
   const sitePolicy = createSecurityHeaders(false, false)["Content-Security-Policy"];
