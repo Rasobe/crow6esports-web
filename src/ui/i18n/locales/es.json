@@ -7,6 +7,7 @@
   },
   "nav": {
     "team": "Plantilla",
+    "matches": "Partidos",
     "news": "Noticias",
     "store": "Tienda",
     "coaching": "Coaching",
@@ -899,6 +900,7 @@
     "nav": {
       "title": "Navegación",
       "team": "Plantilla",
+      "matches": "Partidos",
       "news": "Noticias",
       "store": "Tienda",
       "coaching": "Coaching",
@@ -1502,5 +1504,29 @@
         "body": "Si cambiamos esta política, actualizaremos la fecha de arriba. Si el cambio es importante, lo avisaremos en la web."
       }
     }
+  },
+  "matches": {
+    "seo": {
+      "title": "Partidos de Crow 6 eSports en Rocket League",
+      "description": "Calendario y resultados de Crow 6 eSports: próximos partidos de Rocket League, marcadores, alineaciones y enlaces a los directos."
+    },
+    "eyebrow": "Competición",
+    "title": "Partidos",
+    "description": "Calendario y resultados del equipo de Rocket League de Crow 6.",
+    "record": "Victorias y derrotas: {wins}-{losses}",
+    "upcoming_title": "Próximos partidos",
+    "results_title": "Resultados",
+    "empty_upcoming": "No hay partidos anunciados ahora mismo. Síguenos en Discord para enterarte el primero.",
+    "empty_title": "Calendario en preparación",
+    "empty_text": "Muy pronto publicaremos aquí los partidos y los resultados del equipo.",
+    "best_of": "Bo{n}",
+    "win": "Victoria",
+    "loss": "Derrota",
+    "awaiting": "Resultado pendiente",
+    "lineup": "Alineación: {players}",
+    "watch_live": "Ver directo",
+    "vod": "Ver VOD",
+    "liquipedia": "Liquipedia",
+    "external": "{label} (se abre en una pestaña nueva)"
   }
 }

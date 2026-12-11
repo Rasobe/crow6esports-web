@@ -26,6 +26,7 @@ import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.re
 import type { TryoutNotifier } from "@/domain/tryouts/tryout-notifier";
 import type { TryoutRepository } from "@/domain/tryouts/tryout-repository";
 import { createContentArticleRepository } from "./news/article.content-repository";
+import { createContentClubMatchRepository } from "./matches/club-match.content-repository";
 import { createJsonProductRepository } from "./store/product.json-repository";
 import { createJsonPlayerRepository } from "./team/player.json-repository";
 import { createSupabaseAdminAuth } from "./admin/supabase-admin-auth";
@@ -138,6 +139,7 @@ export const container = {
   playerRepository: createJsonPlayerRepository(),
   productRepository: createJsonProductRepository(),
   articleRepository: createContentArticleRepository(),
+  clubMatchRepository: createContentClubMatchRepository(),
   get tryoutRepository(): TryoutRepository {
     return resolveTryoutRepository();
   },

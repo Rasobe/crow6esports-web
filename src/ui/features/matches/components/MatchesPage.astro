@@ -1,0 +1,125 @@
+---
+import "./matches-page.scss";
+import { DISCORD_URL } from "@config/site";
+import {
+  awaitsResult,
+  matchOutcome,
+  type ClubMatch,
+  type MatchSchedule,
+} from "@/domain/matches/club-match";
+import { createTranslator } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+
+interface Props {
+  schedule: MatchSchedule;
+}
+
+const { schedule } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "matches");
+const now = new Date();
+const hasMatches = schedule.upcoming.length + schedule.results.length > 0;
+
+const when = new Intl.DateTimeFormat(locale, {
+  timeZone: "Europe/Madrid",
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+const links = (match: ClubMatch) =>
+  [
+    { href: match.streamUrl, label: t("watch_live"), show: !match.score },
+    { href: match.vodUrl, label: t("vod"), show: Boolean(match.score) },
+    { href: match.liquipediaUrl, label: t("liquipedia"), show: true },
+  ].filter((link): link is { href: string; label: string; show: boolean } =>
+    Boolean(link.href && link.show),
+  );
+---
+
+<PageHeader
+  eyebrow={t("eyebrow")}
+  title={t("title")}
+  description={hasMatches ? t("record", schedule.record) : t("description")}
+/>
+
+<div class="matches">
+  {!hasMatches ? (
+    <div class="matches__empty">
+      <h2 class="matches__empty-title">{t("empty_title")}</h2>
+      <p class="matches__empty-text">{t("empty_text")}</p>
+      <a class="matches__link" href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+        Discord
+      </a>
+    </div>
+  ) : (
+    [
+      { id: "upcoming", title: t("upcoming_title"), items: schedule.upcoming },
+      { id: "results", title: t("results_title"), items: schedule.results },
+    ].map((section) => (
+      <section class="matches__section" aria-labelledby={`matches-${section.id}`}>
+        <h2 id={`matches-${section.id}`} class="matches__section-title">
+          {section.title}
+        </h2>
+        {section.items.length === 0 ? (
+          <p class="matches__empty-text">{t("empty_upcoming")}</p>
+        ) : (
+          <ol class="matches__list">
+            {section.items.map((match) => {
+              const outcome = matchOutcome(match);
+              return (
+                <li class:list={["matches__card", outcome && `matches__card--${outcome}`]}>
+                  <div class="matches__meta">
+                    <span class="matches__competition">{match.competition}</span>
+                    <time datetime={match.startsAt.toISOString()}>
+                      {when.format(match.startsAt)}
+                    </time>
+                    <span>{t("best_of", { n: match.bestOf })}</span>
+                  </div>
+                  <div class="matches__versus">
+                    <span class="matches__team">Crow 6</span>
+                    {match.score ? (
+                      <span class="matches__score">
+                        {match.score.crow}
+                        <span aria-hidden="true">-</span>
+                        {match.score.opponent}
+                      </span>
+                    ) : (
+                      <span class="matches__vs">vs</span>
+                    )}
+                    <span class="matches__team matches__team--opponent">{match.opponent}</span>
+                  </div>
+                  <div class="matches__foot">
+                    {outcome && <span class="matches__badge">{t(outcome)}</span>}
+                    {awaitsResult(match, now) && (
+                      <span class="matches__badge matches__badge--muted">{t("awaiting")}</span>
+                    )}
+                    {match.lineup.length > 0 && (
+                      <span class="matches__lineup">
+                        {t("lineup", { players: match.lineup.join(", ") })}
+                      </span>
+                    )}
+                    {links(match).map((link) => (
+                      <a
+                        class="matches__link"
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={t("external", { label: link.label })}
+                      >
+                        {link.label}
+                      </a>
+                    ))}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+    ))
+  )}
+</div>

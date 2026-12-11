@@ -7,6 +7,7 @@
   },
   "nav": {
     "team": "Team",
+    "matches": "Matches",
     "news": "News",
     "store": "Store",
     "coaching": "Coaching",
@@ -899,6 +900,7 @@
     "nav": {
       "title": "Navigation",
       "team": "Team",
+      "matches": "Matches",
       "news": "News",
       "store": "Store",
       "coaching": "Coaching",
@@ -1502,5 +1504,29 @@
         "body": "If we change this policy, we will update the date above. If the change is significant, we will announce it on the website."
       }
     }
+  },
+  "matches": {
+    "seo": {
+      "title": "Crow 6 eSports Rocket League matches",
+      "description": "Crow 6 eSports schedule and results: upcoming Rocket League matches, scores, lineups and links to the streams."
+    },
+    "eyebrow": "Competition",
+    "title": "Matches",
+    "description": "Schedule and results of the Crow 6 Rocket League team.",
+    "record": "Win-loss record: {wins}-{losses}",
+    "upcoming_title": "Upcoming matches",
+    "results_title": "Results",
+    "empty_upcoming": "No matches announced right now. Follow us on Discord to be the first to know.",
+    "empty_title": "Schedule coming soon",
+    "empty_text": "We will publish the team's matches and results here very soon.",
+    "best_of": "Bo{n}",
+    "win": "Win",
+    "loss": "Loss",
+    "awaiting": "Result pending",
+    "lineup": "Lineup: {players}",
+    "watch_live": "Watch live",
+    "vod": "Watch VOD",
+    "liquipedia": "Liquipedia",
+    "external": "{label} (opens in a new tab)"
   }
 }
