@@ -320,6 +320,14 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       return (data as PickRow[]).map(toPick);
     },
 
+    async deleteUserPicksOutside(seriesId, teamIds) {
+      let query = client.from(PREDICTIONS).delete().eq("series_id", seriesId);
+      if (teamIds.length > 0) query = query.not("winner_id", "in", `(${teamIds.join(",")})`);
+      const { data, error } = await query.select("id");
+      fail("delete the predictions that no longer fit", error);
+      return (data ?? []).length;
+    },
+
     async listEventUserPicks(eventId) {
       const { data, error } = await client
         .from(PREDICTIONS)
