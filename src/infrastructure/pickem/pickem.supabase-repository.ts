@@ -388,14 +388,14 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       const userIds = [...new Set(rows.map((row) => row.user_id))];
       if (userIds.length === 0) return [];
       const profiles = await client
-        .from("pickem_profiles")
-        .select("user_id, discord_name")
+        .from("profiles")
+        .select("user_id, display_name")
         .in("user_id", userIds);
       fail("list the player names", profiles.error);
       const names = new Map(
-        (profiles.data as { user_id: string; discord_name: string }[]).map((row) => [
+        (profiles.data as { user_id: string; display_name: string }[]).map((row) => [
           row.user_id,
-          row.discord_name,
+          row.display_name,
         ]),
       );
       return rows.flatMap((row) => {
