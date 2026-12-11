@@ -27,7 +27,7 @@
     "account_edit": "Edit profile",
     "account_create": "Create my profile",
     "account_sign_out": "Sign out",
-    "players": "Players"
+    "players": "Community"
   },
   "home": {
     "seo": {
@@ -914,7 +914,7 @@
       "coaching": "Coaching",
       "about_us": "About us",
       "pickem": "Pick'em",
-      "players": "Players"
+      "players": "Community"
     },
     "contact": {
       "title": "Contact"
@@ -1429,7 +1429,7 @@
     "profile": {
       "mine": "View my profile",
       "edit": "Edit my profile",
-      "all_players": "See all players"
+      "all_players": "See the whole community"
     }
   },
   "privacy": {
@@ -1596,11 +1596,11 @@
     "season_live": "Season {season}, live",
     "directory": {
       "seo": {
-        "title": "Crow 6 players",
-        "description": "Every player with a profile on the Crow 6 eSports site, with their Rocket League rank and Pick'em history."
+        "title": "Crow 6 community",
+        "description": "The players of the Crow 6 eSports community, with their Rocket League rank and Pick'em history."
       },
-      "title": "Players",
-      "description": "Everyone with a profile on the club site. Open any of them to see their ranks and Pick'em history.",
+      "title": "Community",
+      "description": "The players who make up the Crow 6 community. Open any of them to see their ranks and Pick'em history.",
       "search_label": "Find a player",
       "search_placeholder": "Discord name",
       "count": "{n} players",

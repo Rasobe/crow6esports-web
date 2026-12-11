@@ -27,7 +27,7 @@
     "account_edit": "Editar perfil",
     "account_create": "Crear mi perfil",
     "account_sign_out": "Cerrar sesión",
-    "players": "Jugadores"
+    "players": "Comunidad"
   },
   "home": {
     "seo": {
@@ -914,7 +914,7 @@
       "coaching": "Coaching",
       "about_us": "Sobre nosotros",
       "pickem": "Reta a la IA",
-      "players": "Jugadores"
+      "players": "Comunidad"
     },
     "contact": {
       "title": "Contacto"
@@ -1429,7 +1429,7 @@
     "profile": {
       "mine": "Ver mi perfil",
       "edit": "Editar mi perfil",
-      "all_players": "Ver todos los jugadores"
+      "all_players": "Ver toda la comunidad"
     }
   },
   "privacy": {
@@ -1596,11 +1596,11 @@
     "season_live": "Temporada {season}, en juego",
     "directory": {
       "seo": {
-        "title": "Jugadores de Crow 6",
-        "description": "Todos los jugadores con perfil en la web de Crow 6 eSports, con su rango de Rocket League y su historial en el Pick'em."
+        "title": "Comunidad de Crow 6",
+        "description": "Los jugadores de la comunidad de Crow 6 eSports, con su rango de Rocket League y su historial en el Pick'em."
       },
-      "title": "Jugadores",
-      "description": "Todos los que tienen perfil en la web del club. Entra en cualquiera para ver sus rangos y su historial en el Pick'em.",
+      "title": "Comunidad",
+      "description": "Los jugadores que forman parte de la comunidad de Crow 6. Entra en cualquiera para ver sus rangos y su historial en el Pick'em.",
       "search_label": "Buscar jugador",
       "search_placeholder": "Nombre de Discord",
       "count": "{n} jugadores",
