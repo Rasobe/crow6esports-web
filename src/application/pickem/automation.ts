@@ -60,7 +60,7 @@ export async function runMorningAutomation(
   if (!message || !(await deps.log.claim(event.id, "matchday", madridDay(now)))) {
     return { event: event.slug, done: [] };
   }
-  await deps.announcer.publish(message);
+  await deps.announcer.publish(message, { ping: true });
   return { event: event.slug, done: ["matchday"] };
 }
 
@@ -87,6 +87,7 @@ export async function runTickAutomation(
   if (first && deps.announcer && (await deps.log.claim(event.id, "reminder", madridDay(now)))) {
     await deps.announcer.publish(
       formatReminder({ eventName: event.name, first, names: teamNames(teams), url: deps.playUrl }),
+      { ping: true },
     );
     done.push("reminder");
   }
