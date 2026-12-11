@@ -1312,12 +1312,16 @@
       },
       "share": {
         "title": "Share your score",
+        "title_final": "Share your event",
         "text": {
           "leader": "#1 in the {event} Pick'em with the Crow 6 AI behind me 🫡 {points}-{ai}. Someone stop me",
           "ahead": "{points}-{ai}. The Crow 6 AI can't keep up with me at the {event} 💀",
           "tie": "{points}-{ai} with the Crow 6 AI at the {event}. Next series decides it 👀",
           "behind": "The Crow 6 AI is {diff} up on me in the {event} Pick'em. Comeback loading 😤",
-          "starting": "{event} Pick'em locked in. Crow 6 AI, you're cooked 🔥"
+          "starting": "{event} Pick'em locked in. Crow 6 AI, you're cooked 🔥",
+          "final_win": "{event} Pick'em done: {rank} of {total} and the Crow 6 AI behind me, {points}-{ai} 🫡",
+          "final_tie": "Finished the {event} level with the Crow 6 AI, {points}-{ai}. {rank} of {total}, not bad 🤝",
+          "final_lose": "The Crow 6 AI beat me {ai}-{points} at the {event}. Finished {rank} of {total}, next event it's mine 😤"
         },
         "native": "Share",
         "x": "Post on X",
@@ -1329,7 +1333,12 @@
           "verdict_lose": "The AI is ahead",
           "ai": "Crow 6 AI",
           "hits": "{n} right",
-          "rank": "Rank {rank} of {total}"
+          "rank": "Rank {rank} of {total}",
+          "eyebrow_final": "My {event}",
+          "final_win": "I beat the AI",
+          "final_tie": "Tied with the AI",
+          "final_lose": "The AI beat me",
+          "champion_hit": "Called the champion"
         },
         "seo_title": "{name} against the Crow 6 AI in the Pick'em",
         "image_alt": "{name}'s points against the AI in the Crow 6 Pick'em",
@@ -1383,6 +1392,19 @@
         "none": "So far the majority has not missed one.",
         "line": "{share}% went with {loser}, but {winner} won."
       }
+    },
+    "live_image": {
+      "alt": "How Beat the AI is going: the AI's points against the leader's",
+      "eyebrow": "Beat the AI · {event}",
+      "headline_live": "Can you beat the AI?",
+      "headline_champion": "{team} are champions",
+      "ai": "Crow 6 AI",
+      "leader": "Leader: {name}",
+      "no_leader": "Leader",
+      "footer_live": "{remaining} series left · {players} players",
+      "footer_unbeaten": "Nobody beat the AI",
+      "footer_beaten_one": "1 player beat the AI",
+      "footer_beaten": "{n} players beat the AI"
     }
   },
   "privacy": {

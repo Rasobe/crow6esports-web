@@ -14,14 +14,14 @@ export async function renderScoreCardImage({
   origin: string;
 }): Promise<Response> {
   const t = createTranslator(locale, "pickem.play.share.image");
-  const beats = card.points > card.aiPoints;
+  const outcome =
+    card.points > card.aiPoints ? "win" : card.points === card.aiPoints ? "tie" : "lose";
+  const hits = t("hits", { n: card.hits });
   const labels = {
-    eyebrow: t("eyebrow", { event: card.eventName }),
-    verdict: t(
-      beats ? "verdict_win" : card.points === card.aiPoints ? "verdict_tie" : "verdict_lose",
-    ),
+    eyebrow: t(card.finished ? "eyebrow_final" : "eyebrow", { event: card.eventName }),
+    verdict: t(card.finished ? `final_${outcome}` : `verdict_${outcome}`),
     ai: t("ai"),
-    points: t("hits", { n: card.hits }),
+    points: card.championHit ? `${hits} · ${t("champion_hit")}` : hits,
     rank: t("rank", { rank: card.rank, total: card.players }),
     site: "crow6esports.com",
   };

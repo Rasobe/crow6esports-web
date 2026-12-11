@@ -1312,12 +1312,16 @@
       },
       "share": {
         "title": "Comparte tu resultado",
+        "title_final": "Comparte tu torneo",
         "text": {
           "leader": "Número 1 del Pick'em de la {event} y la IA de Crow 6 por detrás 🫡 {points}-{ai}. Que alguien me pare",
           "ahead": "{points}-{ai}. La IA de Crow 6 no me aguanta el ritmo en la {event} 💀",
           "tie": "{points}-{ai} con la IA de Crow 6 en la {event}. Se decide en la próxima serie 👀",
           "behind": "La IA de Crow 6 me saca {diff} en el Pick'em de la {event}. Remontada loading 😤",
-          "starting": "Pick'em de la {event} hecho. Que tiemble la IA de Crow 6 🔥"
+          "starting": "Pick'em de la {event} hecho. Que tiemble la IA de Crow 6 🔥",
+          "final_win": "Pick'em de la {event} cerrado: {rank}º de {total} y la IA de Crow 6 por detrás, {points}-{ai} 🫡",
+          "final_tie": "Acabé la {event} empatado con la IA de Crow 6, {points}-{ai}. {rank}º de {total}, ni tan mal 🤝",
+          "final_lose": "La IA de Crow 6 me ganó la {event} {ai}-{points}. Quedé {rank}º de {total}, en el siguiente no se escapa 😤"
         },
         "native": "Compartir",
         "x": "Publicar en X",
@@ -1329,7 +1333,12 @@
           "verdict_lose": "La IA va por delante",
           "ai": "IA de Crow 6",
           "hits": "{n} aciertos",
-          "rank": "Puesto {rank} de {total}"
+          "rank": "Puesto {rank} de {total}",
+          "eyebrow_final": "Mi {event}",
+          "final_win": "Le gané a la IA",
+          "final_tie": "Empaté con la IA",
+          "final_lose": "La IA me ganó",
+          "champion_hit": "Campeón acertado"
         },
         "seo_title": "{name} contra la IA de Crow 6 en el Pick'em",
         "image_alt": "Puntos de {name} contra la IA en el Pick'em de Crow 6",
@@ -1383,6 +1392,19 @@
         "none": "De momento la mayoría no ha fallado ninguna.",
         "line": "El {share} % iba con {loser}, pero ganó {winner}."
       }
+    },
+    "live_image": {
+      "alt": "Cómo va Reta a la IA: los puntos de la IA contra los del líder",
+      "eyebrow": "Reta a la IA · {event}",
+      "headline_live": "¿Le ganas a la IA?",
+      "headline_champion": "{team} campeón",
+      "ai": "IA de Crow 6",
+      "leader": "Líder: {name}",
+      "no_leader": "Líder",
+      "footer_live": "Quedan {remaining} series · {players} jugadores",
+      "footer_unbeaten": "Nadie le ganó a la IA",
+      "footer_beaten_one": "1 jugador le ganó a la IA",
+      "footer_beaten": "{n} jugadores le ganaron a la IA"
     }
   },
   "privacy": {

@@ -10,6 +10,8 @@ interface ScoreShareProps {
   rank: number;
   players: number;
   eventName: string;
+  /** Con el torneo acabado el mensaje hace balance en vez de hablar de la siguiente serie. */
+  finished?: boolean;
   locale: Locale;
   messages: Messages;
 }
@@ -22,6 +24,7 @@ export function ScoreShare({
   rank,
   players,
   eventName,
+  finished = false,
   locale,
   messages,
 }: ScoreShareProps) {
@@ -32,7 +35,7 @@ export function ScoreShare({
 
   const query = new URLSearchParams({ p: playerName }).toString();
   const shareUrl = () => `${window.location.origin}/${locale}/pickem/ranking?${query}`;
-  const mood = shareMood({ points, aiPoints, rank });
+  const mood = shareMood({ points, aiPoints, rank, finished });
   const text = t(`text.${mood}`, {
     points,
     ai: aiPoints,
@@ -48,7 +51,7 @@ export function ScoreShare({
   return (
     <section className="score-share" aria-labelledby="score-share-title">
       <h2 id="score-share-title" className="score-share__title">
-        {t("title")}
+        {t(finished ? "title_final" : "title")}
       </h2>
       <div className="score-share__actions">
         {canShare && (

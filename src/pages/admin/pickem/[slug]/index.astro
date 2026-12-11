@@ -109,6 +109,12 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
               Publicar resumen en Discord
             </button>
           </form>
+          <form method="post" action={action}>
+            <input type="hidden" name="intent" value="post_final" />
+            <button type="submit" class="btn btn--brand-outline btn--sm">
+              Cerrar torneo en Discord
+            </button>
+          </form>
         </>
       )}
 

@@ -24,6 +24,12 @@ try {
 }
 ---
 
-<LocaleLayout title={t("seo.title")} description={t("seo.description")} path={ROUTES.pickem}>
+<LocaleLayout
+  title={t("seo.title")}
+  description={t("seo.description")}
+  path={ROUTES.pickem}
+  image={`/api/pickem/live-image?l=${locale}`}
+  imageAlt={t("live_image.alt")}
+>
   <PickemPage bracket={bracket} stats={stats} />
 </LocaleLayout>
