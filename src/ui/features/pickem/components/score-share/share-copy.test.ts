@@ -9,4 +9,10 @@ describe("shareMood", () => {
     expect(shareMood({ points: 6, aiPoints: 11, rank: 4 })).toBe("behind");
     expect(shareMood({ points: 0, aiPoints: 3, rank: 6 })).toBe("starting");
   });
+
+  it("sums up the whole event once it is over", () => {
+    expect(shareMood({ points: 30, aiPoints: 25, rank: 2, finished: true })).toBe("final_win");
+    expect(shareMood({ points: 25, aiPoints: 25, rank: 4, finished: true })).toBe("final_tie");
+    expect(shareMood({ points: 0, aiPoints: 25, rank: 9, finished: true })).toBe("final_lose");
+  });
 });

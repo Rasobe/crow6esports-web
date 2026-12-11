@@ -11,8 +11,10 @@ import type { PickemEvent } from "@/domain/pickem/pickem-event";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import { rankLeaderboard } from "@/domain/pickem/player";
 import type { LeaderboardReader } from "@/domain/pickem/player.repository";
+import { championOf, formatFinalSummary } from "@/domain/pickem/tournament-wrap";
 
-export type AnnounceResult = { ok: true } | { ok: false; error: "nothing_to_announce" };
+export type AnnounceResult =
+  { ok: true } | { ok: false; error: "nothing_to_announce" | "final_not_played" };
 
 /** Avisa en Discord de las series de hoy que siguen abiertas. */
 export async function announceMatchday(
@@ -59,6 +61,32 @@ export async function postDaySummary(
       names: teamNames(teams),
       leaderboard: rankLeaderboard(entries),
       dayWinner: playerOfTheDay(series, scored, now),
+      url,
+    }),
+  );
+  return { ok: true };
+}
+
+/** Cierra el torneo en Discord: campeón, podio final y quién le ganó a la IA. */
+export async function postFinalSummary(
+  repository: PickemRepository,
+  leaderboard: LeaderboardReader,
+  announcer: PickemAnnouncer,
+  event: PickemEvent,
+  url: string,
+): Promise<AnnounceResult> {
+  const [teams, series, entries] = await Promise.all([
+    repository.listTeams(event.id),
+    repository.listSeries(event.id),
+    leaderboard.leaderboard(event.id),
+  ]);
+  const championId = championOf(series);
+  if (!championId) return { ok: false, error: "final_not_played" };
+  await announcer.publish(
+    formatFinalSummary({
+      eventName: event.name,
+      champion: teamNames(teams).get(championId) ?? null,
+      leaderboard: rankLeaderboard(entries),
       url,
     }),
   );
