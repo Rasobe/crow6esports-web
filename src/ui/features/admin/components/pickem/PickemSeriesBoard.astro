@@ -90,8 +90,9 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
       guardar cierra la serie, pasa a ganador y perdedor a su siguiente serie y puntúa las
       predicciones. "Guardar" guarda solo su fila; "Guardar todo" guarda de una vez todas las series
       que hayas cambiado. El botón ⇄ cambia qué equipo sale primero y, en el lower, puedes elegir de
-      qué partido del upper cae cada perdedor. Guarda antes tus otros cambios: estos dos botones no
-      los guardan.
+      qué partido del upper cae cada perdedor. Con ✎ corriges a mano los equipos de una serie sin
+      jugar (si su serie anterior ya se jugó); se borran las predicciones de un equipo que deja de
+      estar. Guarda antes tus otros cambios: estos dos botones no los guardan.
     </p>
     <div class="series-board__bulk">
       <button type="submit" class="btn btn--primary btn--sm">
@@ -190,20 +191,76 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                           </option>
                         ))}
                       </select>
-                      {item.status === "pending" ? (
-                        <button
-                          type="submit"
-                          class="btn btn--ghost btn--sm series-board__swap"
-                          name="swap"
-                          value={item.id}
-                          title="Invertir equipos"
-                          aria-label={`Invertir ${nameA} y ${nameB}`}
-                        >
-                          ⇄
-                        </button>
-                      ) : (
-                        <span class="series-board__swap" />
-                      )}
+                      <span class="series-board__tools">
+                        {item.status === "pending" ? (
+                          <>
+                            <button
+                              type="submit"
+                              class="btn btn--ghost btn--sm series-board__icon"
+                              name="swap"
+                              value={item.id}
+                              title="Invertir equipos"
+                              aria-label={`Invertir ${nameA} y ${nameB}`}
+                            >
+                              ⇄
+                            </button>
+                            <details class="series-board__edit">
+                              <summary
+                                class="btn btn--ghost btn--sm series-board__icon"
+                                title="Corregir equipos"
+                                aria-label={`Corregir los equipos de ${nameA} contra ${nameB}`}
+                              >
+                                <span class="series-board__edit-open" aria-hidden="true">
+                                  ✎
+                                </span>
+                                <span class="series-board__edit-close" aria-hidden="true">
+                                  ✕
+                                </span>
+                              </summary>
+                              <div class="series-board__edit-panel">
+                                <p class="series-board__edit-title">Corregir equipos</p>
+                                <div class="series-board__edit-fields">
+                                  {(["a", "b"] as const).map((slot, index) => (
+                                    <>
+                                      {index === 1 && <span class="series-board__edit-vs">vs</span>}
+                                      <select
+                                        class="pickem-admin__control"
+                                        name={teamField(item.id, slot)}
+                                        aria-label={
+                                          slot === "a" ? "Equipo de arriba" : "Equipo de abajo"
+                                        }
+                                      >
+                                        <option value="">Por decidir</option>
+                                        {teams.map((team) => (
+                                          <option
+                                            value={team.id}
+                                            selected={
+                                              team.id ===
+                                              (slot === "a" ? item.teamAId : item.teamBId)
+                                            }
+                                          >
+                                            {team.name}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </>
+                                  ))}
+                                  <button
+                                    type="submit"
+                                    class="btn btn--primary btn--sm"
+                                    name="fixTeams"
+                                    value={item.id}
+                                  >
+                                    Corregir
+                                  </button>
+                                </div>
+                              </div>
+                            </details>
+                          </>
+                        ) : (
+                          <span class="series-board__icon-gap" />
+                        )}
+                      </span>
                       <button
                         type="submit"
                         class="btn btn--ghost btn--sm series-board__save"
@@ -245,44 +302,6 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                           </span>
                         ))}
                       </div>
-                    )}
-                    {item.status === "pending" && (
-                      <details class="series-board__fix">
-                        <summary>Corregir equipos</summary>
-                        <div class="series-board__order">
-                          {(["a", "b"] as const).map((slot) => (
-                            <label class="series-board__drop-label">
-                              {slot === "a" ? "Arriba" : "Abajo"}
-                              <select class="pickem-admin__control" name={teamField(item.id, slot)}>
-                                <option value="">Por decidir</option>
-                                {teams.map((team) => (
-                                  <option
-                                    value={team.id}
-                                    selected={
-                                      team.id === (slot === "a" ? item.teamAId : item.teamBId)
-                                    }
-                                  >
-                                    {team.seed}. {team.name}
-                                  </option>
-                                ))}
-                              </select>
-                            </label>
-                          ))}
-                          <button
-                            type="submit"
-                            class="btn btn--ghost btn--sm"
-                            name="fixTeams"
-                            value={item.id}
-                          >
-                            Corregir
-                          </button>
-                        </div>
-                        <p class="pickem-admin__help">
-                          Para cuando el cuadro real no coincide con este. Solo cambia huecos cuya
-                          serie anterior ya se jugó, y borra las predicciones que eligieran a un
-                          equipo que deja de estar.
-                        </p>
-                      </details>
                     )}
                   </li>
                 );
