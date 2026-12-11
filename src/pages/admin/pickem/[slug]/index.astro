@@ -3,6 +3,7 @@ import "@/ui/shared/components/button/button.scss";
 import { getPickemEventDetail } from "@/application/pickem/pickem-admin";
 import { canGenerateAiPredictions, refreshableSeries } from "@/domain/pickem/ai-prediction-rules";
 import { EVENT_STATUSES } from "@/domain/pickem/pickem-event";
+import { championOf } from "@/domain/pickem/tournament-wrap";
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
@@ -25,6 +26,7 @@ const now = new Date();
 const canPredict = canGenerateAiPredictions(event.status, series, now);
 const refreshable = canPredict ? [] : refreshableSeries(event.status, series, now);
 const hasAi = aiPredictions.length > 0;
+const finalPlayed = championOf(series) !== null;
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
 const aiPicks = Object.fromEntries(
   aiPredictions.map((pick) => [
@@ -111,6 +113,11 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
               Publicar resumen en Discord
             </button>
           </form>
+          {finalPlayed && (
+            <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}/news`}>
+              Noticia del torneo
+            </a>
+          )}
           <form method="post" action={action}>
             <input type="hidden" name="intent" value="post_final" />
             <button type="submit" class="btn btn--brand-outline btn--sm">
