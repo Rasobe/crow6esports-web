@@ -196,6 +196,12 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
 </AdminLayout>
 
 <script>
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-confirm]")) {
+    form.addEventListener("submit", (submit) => {
+      if (!window.confirm(form.dataset.confirm ?? "")) submit.preventDefault();
+    });
+  }
+
   // La predicción tarda minutos: el botón lo dice y no deja enviarla dos veces
   for (const form of document.querySelectorAll<HTMLFormElement>("form[data-busy]")) {
     form.addEventListener("submit", () => {

@@ -230,6 +230,11 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       fail("update the pickem event", error);
     },
 
+    async deleteEvent(eventId) {
+      const { error } = await client.from(EVENTS).delete().eq("id", eventId);
+      fail("delete the pickem event", error);
+    },
+
     async listTeams(eventId) {
       const { data, error } = await client
         .from(TEAMS)
