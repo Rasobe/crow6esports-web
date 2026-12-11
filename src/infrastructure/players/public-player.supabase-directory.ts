@@ -1,20 +1,37 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
+import { toDeclaredRanks, type RankRow } from "./player-ranks";
 
 interface PublicProfileRow {
   display_name: string;
   avatar_url: string | null;
   created_at: string;
+  tracker_url: string | null;
+}
+
+function fail(action: string, error: { message: string } | null): void {
+  if (error) throw new Error(`Could not ${action}: ${error.message}`);
 }
 
 export function createSupabasePublicPlayerDirectory(client: SupabaseClient): PublicPlayerDirectory {
   return {
     async findByPublicId(publicId) {
-      const { data, error } = await client.rpc("player_public_profile", { p_public_id: publicId });
-      if (error) throw new Error(`Could not read the public player profile: ${error.message}`);
-      const [row] = (data ?? []) as PublicProfileRow[];
+      const args = { p_public_id: publicId };
+      const [profile, ranks] = await Promise.all([
+        client.rpc("player_public_profile", args),
+        client.rpc("player_public_ranks", args),
+      ]);
+      fail("read the public player profile", profile.error);
+      fail("read the public player ranks", ranks.error);
+      const [row] = (profile.data ?? []) as PublicProfileRow[];
       return row
-        ? { displayName: row.display_name, avatarUrl: row.avatar_url, memberSince: row.created_at }
+        ? {
+            displayName: row.display_name,
+            avatarUrl: row.avatar_url,
+            memberSince: row.created_at,
+            trackerUrl: row.tracker_url,
+            ranks: toDeclaredRanks((ranks.data ?? []) as RankRow[]),
+          }
         : null;
     },
   };

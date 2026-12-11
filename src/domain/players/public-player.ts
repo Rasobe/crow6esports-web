@@ -1,9 +1,13 @@
+import type { DeclaredRank } from "./rl-profile";
+
 /** Lo que cualquiera puede ver de la cuenta global de un jugador. */
 export interface PublicPlayer {
   displayName: string;
   avatarUrl: string | null;
   /** Alta en la web (ISO). */
   memberSince: string;
+  trackerUrl: string | null;
+  ranks: DeclaredRank[];
 }
 
 const PUBLIC_ID = /^[a-z0-9]{6,32}$/;

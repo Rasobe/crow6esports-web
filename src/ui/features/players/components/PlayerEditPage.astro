@@ -1,0 +1,124 @@
+---
+import "./player-profile.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ROUTES } from "@config/routes";
+import type { EditableProfile } from "@/domain/players/player-account.repository";
+import { PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+import { SelectField } from "@/ui/shared/components/select-field";
+import { TextField } from "@/ui/shared/components/text-field";
+import { playerPath } from "@/ui/shared/lib/player-path";
+import { rankLabel } from "../lib/rank-label";
+
+export type PlayerEditState =
+  { kind: "guest" } | { kind: "no_profile" } | { kind: "ready"; profile: EditableProfile };
+
+interface Props {
+  state: PlayerEditState;
+  saved: boolean;
+  error: string | null;
+}
+
+const { state, saved, error } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "players");
+const te = createTranslator(locale, "players.edit");
+const next = localizePath(locale, "/players/me");
+const errorText = error ? te(`errors.${error}`) : null;
+const knownError = errorText && errorText !== `players.edit.errors.${error}`;
+
+const rankOptions = [
+  { value: "", label: te("rank_none") },
+  ...RL_RANKS.map((rank) => ({ value: rank, label: rankLabel(t, rank) })),
+];
+const currentRank = (playlist: string) =>
+  state.kind === "ready"
+    ? (state.profile.ranks.find((declared) => declared.playlist === playlist)?.rank ?? "")
+    : "";
+---
+
+<PageHeader eyebrow={te("eyebrow")} title={te("title")} description={te("description")} />
+
+<div class="player-profile">
+  {saved && (
+    <p class="player-edit__notice player-edit__notice--ok" role="status">
+      {te("saved")}
+    </p>
+  )}
+  {knownError && (
+    <p class="player-edit__notice player-edit__notice--error" role="alert">
+      {errorText}
+    </p>
+  )}
+
+  {state.kind === "guest" && (
+    <section class="player-profile__block">
+      <h2 class="player-profile__block-title">{te("login_title")}</h2>
+      <p class="player-profile__note">{te("login_text")}</p>
+      <a
+        class="btn btn--primary btn--md player-profile__tracker"
+        href={`/api/pickem/auth/discord?next=${encodeURIComponent(next)}`}
+      >
+        {te("login_button")}
+      </a>
+    </section>
+  )}
+
+  {state.kind === "no_profile" && (
+    <section class="player-profile__block">
+      <p class="player-profile__note">{te("no_profile")}</p>
+      <a
+        class="btn btn--primary btn--md player-profile__tracker"
+        href={localizePath(locale, `${ROUTES.pickem}/play`)}
+      >
+        {te("no_profile_link")}
+      </a>
+    </section>
+  )}
+
+  {state.kind === "ready" && (
+    <form class="player-edit" method="post" action="/api/players/profile">
+      <input type="hidden" name="locale" value={locale} />
+      <h2 class="player-profile__block-title">{state.profile.displayName}</h2>
+
+      <TextField
+        label={te("tracker_label")}
+        hint={te("tracker_hint")}
+        name="trackerUrl"
+        type="url"
+        inputMode="url"
+        maxLength={300}
+        placeholder="https://rocketleague.tracker.network/rocket-league/profile/epic/..."
+        defaultValue={state.profile.trackerUrl ?? ""}
+      />
+
+      <fieldset class="player-edit__ranks">
+        <legend class="player-edit__legend">{te("ranks_title")}</legend>
+        <p class="player-profile__note">{te("rank_hint")}</p>
+        <div class="player-edit__rank-grid">
+          {PLAYLISTS.map((playlist) => (
+            <SelectField
+              label={te("rank_label", { playlist })}
+              name={`rank_${playlist}`}
+              options={rankOptions}
+              defaultValue={currentRank(playlist)}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="player-profile__links">
+        <button type="submit" class="btn btn--primary btn--md">
+          {te("save")}
+        </button>
+        <a
+          class="player-profile__link"
+          href={localizePath(locale, playerPath(state.profile.publicId))}
+        >
+          {te("view_public")}
+        </a>
+      </div>
+    </form>
+  )}
+</div>

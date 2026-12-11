@@ -3,7 +3,52 @@
 @layer components {
   .player-profile {
     @include container;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
     padding-block: var(--space-10) var(--section-py);
+  }
+
+  .player-profile__ranks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .player-profile__rank {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--brand);
+  }
+
+  .player-profile__rank-playlist {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    color: var(--brand);
+  }
+
+  .player-profile__rank-name {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    text-transform: uppercase;
+  }
+
+  .player-profile__rank-note {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .player-profile__tracker {
+    align-self: flex-start;
   }
 
   .player-profile__block {
@@ -124,4 +169,54 @@
     color: var(--brand);
   }
 
+}
+
+@layer components {
+  .player-edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 48rem;
+  }
+
+  .player-edit__ranks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .player-edit__legend {
+    margin-bottom: var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .player-edit__rank-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .player-edit__notice {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--fs-sm);
+    border-left: 3px solid currentColor;
+  }
+
+  .player-edit__notice--ok {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .player-edit__notice--error {
+    color: var(--danger);
+    background: rgb(var(--danger-rgb) / 0.12);
+  }
 }
