@@ -27,6 +27,7 @@ function setup(series: PickemSeries[]) {
       { displayName: "IA de Crow 6", isAi: true, points: 20, hits: 10, picks: 46 },
       { displayName: "Zen", isAi: false, points: 25, hits: 12, picks: 46 },
     ]),
+    seasonLeaderboard: vi.fn().mockResolvedValue([]),
   };
   const announcer = { publish: vi.fn().mockResolvedValue(undefined) };
   return { repository, leaderboard, announcer };

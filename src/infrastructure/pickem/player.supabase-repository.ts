@@ -39,6 +39,15 @@ interface LeaderboardRow {
   picks: number;
 }
 
+const toLeaderboard = (data: unknown): LeaderboardEntry[] =>
+  ((data ?? []) as LeaderboardRow[]).map((row) => ({
+    displayName: row.display_name,
+    isAi: row.is_ai,
+    points: Number(row.points),
+    hits: Number(row.hits),
+    picks: Number(row.picks),
+  }));
+
 function fail(action: string, error: { message: string } | null): void {
   if (error) throw new Error(`Could not ${action}: ${error.message}`);
 }
@@ -132,13 +141,13 @@ export function createSupabaseLeaderboardReader(client: SupabaseClient): Leaderb
     async leaderboard(eventId) {
       const { data, error } = await client.rpc("pickem_leaderboard", { p_event_id: eventId });
       fail("read the leaderboard", error);
-      return ((data ?? []) as LeaderboardRow[]).map((row): LeaderboardEntry => ({
-        displayName: row.display_name,
-        isAi: row.is_ai,
-        points: Number(row.points),
-        hits: Number(row.hits),
-        picks: Number(row.picks),
-      }));
+      return toLeaderboard(data);
+    },
+
+    async seasonLeaderboard(season) {
+      const { data, error } = await client.rpc("pickem_season_leaderboard", { p_season: season });
+      fail("read the season leaderboard", error);
+      return toLeaderboard(data);
     },
   };
 }

@@ -11,6 +11,7 @@ const event: PickemEvent = {
   endsOn: "2027-03-07",
   format: "double_elim",
   status: "open",
+  season: 2027,
 };
 
 const teamsOf = (count: number): PickemTeam[] =>

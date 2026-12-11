@@ -1,8 +1,10 @@
 ---
 import "./pickem-admin.scss";
 import "@/ui/shared/components/button/button.scss";
-import { EVENT_FORMATS } from "@/domain/pickem/pickem-event";
+import { EVENT_FORMATS, suggestedSeason } from "@/domain/pickem/pickem-event";
 import { FORMAT_LABELS } from "../../lib/pickem-labels";
+
+const season = suggestedSeason(new Date().toISOString().slice(0, 10));
 ---
 
 <form class="pickem-admin__panel" method="post" action="/api/admin/pickem/events">
@@ -30,6 +32,18 @@ import { FORMAT_LABELS } from "../../lib/pickem-labels";
     <label class="pickem-admin__field">
       <span class="pickem-admin__label">Termina</span>
       <input class="pickem-admin__control" type="date" name="endsOn" required />
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">Temporada RLCS</span>
+      <input
+        class="pickem-admin__control"
+        type="number"
+        name="season"
+        required
+        min="2020"
+        max="2100"
+        value={season}
+      />
     </label>
     <label class="pickem-admin__field">
       <span class="pickem-admin__label">Formato</span>

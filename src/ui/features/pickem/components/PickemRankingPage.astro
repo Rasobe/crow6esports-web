@@ -5,6 +5,7 @@ import { ROUTES } from "@config/routes";
 import type { PlayerState, PlayView } from "@/application/pickem/play";
 import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
 import type { PickemStats } from "@/application/pickem/stats";
+import type { SeasonRanking } from "@/application/pickem/season-ranking";
 import { PointsRaceChart } from "./charts";
 import { Leaderboard } from "./leaderboard";
 import PickemShell from "./PickemShell.astro";
@@ -15,15 +16,26 @@ interface Props {
   view: PlayView | null;
   state: PlayerState;
   stats?: PickemStats | null;
+  season?: SeasonRanking | null;
+  scope?: "event" | "season";
 }
 
-const { view, state, stats } = Astro.props;
+const { view, state, stats, season, scope = "event" } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 const myName = state.kind === "ready" ? state.profile.displayName : undefined;
 const me = view?.leaderboard.find((entry) => !entry.isAi && entry.displayName === myName);
 const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
 const finished = view ? championOf(view.series) !== null : false;
+const showSeason = scope === "season" && season != null;
+const rankingPath = localizePath(locale, `${ROUTES.pickem}/ranking`);
+const seasonSubtitle = season
+  ? season.events.length === 1
+    ? t("play.season.subtitle_one", { event: season.events[0] })
+    : t("play.season.subtitle", {
+        events: new Intl.ListFormat(locale, { type: "conjunction" }).format(season.events),
+      })
+  : "";
 ---
 
 <PickemShell
@@ -32,7 +44,26 @@ const finished = view ? championOf(view.series) !== null : false;
   lead={t("play.intro")}
 >
   <div class="pickem-play">
-    {view?.dayWinner && (
+    {season && view && (
+      <nav class="pickem-play__scope" aria-label={t("play.season.scope_label")}>
+        <a
+          class:list={["pickem-play__scope-link", !showSeason && "pickem-play__scope-link--active"]}
+          href={rankingPath}
+          aria-current={!showSeason ? "page" : undefined}
+        >
+          {t("play.season.scope_event")}
+        </a>
+        <a
+          class:list={["pickem-play__scope-link", showSeason && "pickem-play__scope-link--active"]}
+          href={`${rankingPath}?scope=season`}
+          aria-current={showSeason ? "page" : undefined}
+        >
+          {t("play.season.scope_season", { season: season.season })}
+        </a>
+      </nav>
+    )}
+
+    {!showSeason && view?.dayWinner && (
       <p class="pickem-play__day-winner">
         <span class="pickem-play__day-winner-tag">{t("play.day_winner.label")}</span>
         {t("play.day_winner.text", {
@@ -42,7 +73,7 @@ const finished = view ? championOf(view.series) !== null : false;
       </p>
     )}
 
-    {me && view && (
+    {!showSeason && me && view && (
       <ScoreShare
         client:visible
         playerName={me.displayName}
@@ -57,7 +88,7 @@ const finished = view ? championOf(view.series) !== null : false;
       />
     )}
 
-    {stats && <PointsRaceChart stats={stats} you={myName ?? null} />}
+    {!showSeason && stats && <PointsRaceChart stats={stats} you={myName ?? null} />}
 
     {!view ? (
       <div class="pickem-empty">
@@ -66,7 +97,16 @@ const finished = view ? championOf(view.series) !== null : false;
       </div>
     ) : (
       <div class="pickem-play__columns">
-        <Leaderboard entries={view.leaderboard} you={myName ?? null} />
+        {showSeason ? (
+          <Leaderboard
+            entries={season.leaderboard}
+            you={myName ?? null}
+            title={t("play.season.title", { season: season.season })}
+            subtitle={seasonSubtitle}
+          />
+        ) : (
+          <Leaderboard entries={view.leaderboard} you={myName ?? null} />
+        )}
         <aside class="pickem-play__scoring" aria-labelledby="pickem-scoring-title">
           <h2 id="pickem-scoring-title" class="pickem-play__aside-title">
             {t("play.scoring.title")}

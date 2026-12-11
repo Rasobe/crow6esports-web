@@ -9,6 +9,7 @@ import {
   importPickemTeams,
   removePickemTeam,
   saveSeriesBatch,
+  setPickemEventSeason,
   setPickemEventStatus,
   swapPickemSeriesSides,
 } from "@/application/pickem/pickem-admin";
@@ -31,6 +32,7 @@ import {
 } from "@/infrastructure/admin/admin-request";
 import {
   createEventSchema,
+  eventSeasonSchema,
   eventStatusSchema,
   importUrlSchema,
   parseDropChange,
@@ -117,6 +119,12 @@ async function runEventAction(
       const parsed = eventStatusSchema.safeParse(fields);
       if (!parsed.success) return INVALID;
       await setPickemEventStatus(repository, event.id, parsed.data.status);
+      return { ok: true };
+    }
+    case "season": {
+      const parsed = eventSeasonSchema.safeParse(fields);
+      if (!parsed.success) return INVALID;
+      await setPickemEventSeason(repository, event.id, parsed.data.season);
       return { ok: true };
     }
     case "add_team": {

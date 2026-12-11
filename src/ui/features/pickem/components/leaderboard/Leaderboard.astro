@@ -7,9 +7,12 @@ interface Props {
   entries: readonly RankedEntry[];
   /** Nombre de quien está mirando, para destacar su fila. */
   you: string | null;
+  /** Por defecto, los del ranking del evento. */
+  title?: string;
+  subtitle?: string;
 }
 
-const { entries, you } = Astro.props;
+const { entries, you, title, subtitle } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "pickem.play.leaderboard");
 const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
 const best = Math.max(1, ...entries.map((entry) => entry.points));
@@ -26,9 +29,9 @@ const duel = gap === null ? null : t(duelKey(), { n: Math.abs(gap) });
 <section class="leaderboard" aria-labelledby="leaderboard-title">
   <header class="leaderboard__head">
     <h2 id="leaderboard-title" class="leaderboard__title">
-      {t("title")}
+      {title ?? t("title")}
     </h2>
-    <p class="leaderboard__subtitle">{t("subtitle")}</p>
+    <p class="leaderboard__subtitle">{subtitle ?? t("subtitle")}</p>
   </header>
 
   {duel && <p class:list={["leaderboard__duel", gap! > 0 && "leaderboard__duel--ahead"]}>{duel}</p>}

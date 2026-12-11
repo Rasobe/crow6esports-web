@@ -31,6 +31,7 @@ export interface EventRow {
   ends_on: string;
   format: EventFormat;
   status: EventStatus;
+  season: number;
 }
 
 export interface TeamRow {
@@ -71,7 +72,7 @@ interface PickRow {
   score_b: number;
 }
 
-const EVENT_COLUMNS = "id, slug, name, starts_on, ends_on, format, status";
+const EVENT_COLUMNS = "id, slug, name, starts_on, ends_on, format, status, season";
 const TEAM_COLUMNS = "id, event_id, name, logo_url, region, seed, players";
 const SERIES_COLUMNS =
   "id, event_id, side, round, position, best_of, team_a_id, team_b_id, starts_at, score_a, " +
@@ -87,6 +88,7 @@ export const toEvent = (row: EventRow): PickemEvent => ({
   endsOn: row.ends_on,
   format: row.format,
   status: row.status,
+  season: row.season,
 });
 
 export const toTeam = (row: TeamRow): PickemTeam => ({
@@ -217,12 +219,18 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
           starts_on: event.startsOn,
           ends_on: event.endsOn,
           format: event.format,
+          season: event.season,
         })
         .select(EVENT_COLUMNS)
         .single();
       if (error?.code === UNIQUE_VIOLATION) return null;
       fail("create the pickem event", error);
       return toEvent(data as EventRow);
+    },
+
+    async updateEventSeason(eventId, season) {
+      const { error } = await client.from(EVENTS).update({ season }).eq("id", eventId);
+      fail("update the pickem event season", error);
     },
 
     async updateEventStatus(eventId, status) {

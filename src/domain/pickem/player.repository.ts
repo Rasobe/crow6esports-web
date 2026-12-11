@@ -16,6 +16,8 @@ export interface PlayerRepository {
 
 export interface LeaderboardReader {
   leaderboard(eventId: string): Promise<LeaderboardEntry[]>;
+  /** Suma de los eventos públicos de la temporada. */
+  seasonLeaderboard(season: number): Promise<LeaderboardEntry[]>;
 }
 
 /** Borra la cuenta y, en cascada, el perfil y las predicciones. Solo lo hace el servidor. */

@@ -1354,6 +1354,14 @@
         "ai": "The AI has {ai} pts · {total} players",
         "link": "See leaderboard",
         "play_link": "Go predict"
+      },
+      "season": {
+        "scope_label": "Standings",
+        "scope_event": "This event",
+        "scope_season": "Season {season}",
+        "title": "Season {season}",
+        "subtitle": "Total of {events}",
+        "subtitle_one": "Only {event} counts so far. Every event of the season will add up here."
       }
     },
     "ranking": {

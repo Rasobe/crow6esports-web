@@ -1354,6 +1354,14 @@
         "ai": "La IA lleva {ai} pts · {total} jugadores",
         "link": "Ver ranking",
         "play_link": "Ir a predecir"
+      },
+      "season": {
+        "scope_label": "Clasificación",
+        "scope_event": "Este evento",
+        "scope_season": "Temporada {season}",
+        "title": "Temporada {season}",
+        "subtitle": "Suma de {events}",
+        "subtitle_one": "Por ahora solo cuenta {event}. Cada evento de la temporada sumará aquí."
       }
     },
     "ranking": {
