@@ -21,7 +21,10 @@ const kickoff: EventResult = {
 };
 
 const setup = (player: typeof zen | null, events: EventResult[] = []) => {
-  const directory: PublicPlayerDirectory = { findByPublicId: vi.fn().mockResolvedValue(player) };
+  const directory: PublicPlayerDirectory = {
+    findByPublicId: vi.fn().mockResolvedValue(player),
+    listAll: vi.fn(),
+  };
   const pickem: LeaderboardReader = {
     leaderboard: vi.fn(),
     seasonLeaderboard: vi.fn(),
