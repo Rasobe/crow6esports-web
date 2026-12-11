@@ -60,6 +60,7 @@ describe("safeNext", () => {
     expect(safeNext("//evil.example/es/pickem")).toBe("/es/pickem/play");
     expect(safeNext("/es/admin")).toBe("/es/pickem/play");
     expect(safeNext("/en/players/me")).toBe("/en/players/me");
+    expect(safeNext("/en")).toBe("/en");
     expect(safeNext("/es/players/abc123def0")).toBe("/es/pickem/play");
   });
 });

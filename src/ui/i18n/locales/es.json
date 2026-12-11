@@ -20,7 +20,13 @@
     "menu_open_aria": "Abrir menú",
     "skip_to_content": "Saltar al contenido",
     "menu_close_aria": "Cerrar menú",
-    "pickem": "Reta a la IA"
+    "pickem": "Reta a la IA",
+    "account_sign_in": "Entrar",
+    "account_menu_aria": "Tu cuenta",
+    "account_profile": "Mi perfil",
+    "account_edit": "Editar perfil",
+    "account_create": "Crear mi perfil",
+    "account_sign_out": "Cerrar sesión"
   },
   "home": {
     "seo": {
@@ -1512,7 +1518,6 @@
       "title": "{name}, perfil de jugador en Crow 6",
       "description": "Perfil de {name} en Crow 6 eSports: su historial en el Pick'em de la RLCS, aciertos y duelos contra la IA del club."
     },
-    "eyebrow": "Perfil de jugador",
     "member_since": "En Crow 6 desde {date}",
     "pickem_title": "Pick'em RLCS",
     "pickem_empty": "Todavía no ha jugado ningún Pick'em.",
@@ -1525,6 +1530,7 @@
       "ahead_ai": "Por delante de la IA"
     },
     "ahead_ai_value": "{n} de {total}",
+    "history_title": "Eventos jugados",
     "history_note": "Solo se muestran los totales de cada evento: las predicciones concretas no se publican.",
     "table": {
       "event": "Evento",
@@ -1535,11 +1541,9 @@
     },
     "season": "Temporada {season}",
     "rank_value": "{rank}º de {players}",
-    "live": "En juego",
     "vs_ai_tie": "Empate",
     "back": "Volver al ranking",
     "rl_title": "Rocket League",
-    "rank_declared": "Declarado por el jugador · actualizado el {date}",
     "tracker_link": "Ver en RL Tracker",
     "external": "{label} (se abre en una pestaña nueva)",
     "no_finished": "-",
@@ -1582,6 +1586,9 @@
         "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
         "failed": "No se ha podido guardar. Inténtalo otra vez."
       }
-    }
+    },
+    "edit_link": "Editar perfil",
+    "ranks_declared": "Rangos declarados por el jugador, actualizados el {date}.",
+    "season_live": "Temporada {season}, en juego"
   }
 }
