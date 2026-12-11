@@ -10,12 +10,15 @@ import type {
   PlayerAuth,
   PlayerRepository,
 } from "@/domain/pickem/player.repository";
+import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 
 /** Lo que el endpoint monta por petición: la sesión del jugador (null sin SUPABASE_ANON_KEY). */
 export interface PlayerContext {
   auth: PlayerAuth;
   repositoryFor: (userId: string) => PlayerRepository;
+  /** La cuenta global del jugador, compartida por todas las funcionalidades. */
+  accountFor: (userId: string) => PlayerAccountRepository;
 }
 
 export interface PlayDeps {
@@ -27,9 +30,12 @@ export interface PlayDeps {
 const DEFAULT_NEXT = "/es/pickem/play";
 const MAX_JSON_BYTES = 2 * 1024;
 
-/** Solo se vuelve a páginas del Pick'em: un `next` ajeno no puede sacar al usuario de la web. */
+/**
+ * Solo se vuelve a páginas del Pick'em o a la edición del perfil: un `next` ajeno no puede sacar
+ * al usuario de la web.
+ */
 export function safeNext(raw: string | null | undefined): string {
-  return raw && /^\/(es|en)\/pickem(\/[a-z-]+)?$/.test(raw) ? raw : DEFAULT_NEXT;
+  return raw && /^\/(es|en)\/(pickem(\/[a-z-]+)?|players\/me)$/.test(raw) ? raw : DEFAULT_NEXT;
 }
 
 const redirect = (location: string) =>

@@ -33,7 +33,7 @@ function context(overrides: Partial<PlayerAuth> = {}, repository: Partial<Player
     signOut: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   };
-  const ctx: PlayerContext = { auth, repositoryFor: () => repo };
+  const ctx: PlayerContext = { auth, repositoryFor: () => repo, accountFor: vi.fn() };
   return { ctx, auth, repo };
 }
 
@@ -59,6 +59,8 @@ describe("safeNext", () => {
     expect(safeNext("https://evil.example")).toBe("/es/pickem/play");
     expect(safeNext("//evil.example/es/pickem")).toBe("/es/pickem/play");
     expect(safeNext("/es/admin")).toBe("/es/pickem/play");
+    expect(safeNext("/en/players/me")).toBe("/en/players/me");
+    expect(safeNext("/es/players/abc123def0")).toBe("/es/pickem/play");
   });
 });
 

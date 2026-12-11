@@ -47,6 +47,7 @@ import {
 import { createSupabasePlayerSession } from "./pickem/supabase-player-auth";
 import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
 import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
+import { createSupabasePlayerAccountRepository } from "./players/player-account.supabase-repository";
 import { createSupabasePublicPlayerDirectory } from "./players/public-player.supabase-directory";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
@@ -120,7 +121,11 @@ function createPlayerContext(request: Request, cookies: AstroCookies): PlayerCon
     cookies,
     secure: !import.meta.env.DEV,
   });
-  return { auth, repositoryFor: (userId) => createSupabasePlayerRepository(client, userId) };
+  return {
+    auth,
+    repositoryFor: (userId) => createSupabasePlayerRepository(client, userId),
+    accountFor: (userId) => createSupabasePlayerAccountRepository(client, userId),
+  };
 }
 
 function createAdminAuth(request: Request, cookies: AstroCookies): AdminAuth {

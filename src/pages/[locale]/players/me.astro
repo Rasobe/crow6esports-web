@@ -1,0 +1,27 @@
+---
+import { getEditableProfile } from "@/application/players/edit-profile";
+import { container } from "@/infrastructure/container";
+import { PlayerEditPage } from "@/ui/features/players/components";
+import type { PlayerEditState } from "@/ui/features/players/components/PlayerEditPage.astro";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "players.edit.seo");
+const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const player = context ? await context.auth.getPlayer() : null;
+
+let state: PlayerEditState = { kind: "guest" };
+if (context && player) {
+  const profile = await getEditableProfile(context.accountFor(player.userId));
+  state = profile ? { kind: "ready", profile } : { kind: "no_profile" };
+}
+
+const params = Astro.url.searchParams;
+// Depende de la sesión: nunca se guarda en caché compartida
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path="/players/me" noindex>
+  <PlayerEditPage state={state} saved={params.get("saved") === "1"} error={params.get("error")} />
+</LocaleLayout>
