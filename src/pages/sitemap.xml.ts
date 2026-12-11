@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro";
-import { LIVE_ROUTES } from "@config/pages";
+import { LIVE_ROUTES, LIVE_SUBROUTES } from "@config/pages";
 import { ROUTES } from "@config/routes";
 import { siteConfig } from "@config/site";
 import { getAllArticles } from "@/application/news/get-articles";
@@ -18,7 +18,7 @@ export const GET: APIRoute = async () => {
     localizePath,
     groups: getSitemapGroups({
       locales: LOCALES,
-      liveRoutes: LIVE_ROUTES,
+      liveRoutes: [...LIVE_ROUTES, ...LIVE_SUBROUTES],
       newsRoute: ROUTES.news,
       homeRoute: ROUTES.home,
       articles,
