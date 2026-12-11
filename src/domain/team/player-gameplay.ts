@@ -10,6 +10,7 @@ export const PLAYSTYLE_TAGS = [
   "rotational",
   "flexible",
   "aerial",
+  "passive",
 ] as const;
 
 export type PlaystyleTag = (typeof PLAYSTYLE_TAGS)[number];
