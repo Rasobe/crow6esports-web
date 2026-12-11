@@ -15,6 +15,7 @@ import {
 } from "astro:env/server";
 import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { PICKEM_DISCORD_ROLE_ID } from "@config/pickem";
 import { parseAllowedEmails } from "@/domain/admin/admin-access";
 import type { AdminAuth } from "@/domain/admin/admin-auth";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
@@ -157,7 +158,7 @@ export const container = {
   /** Null sin DISCORD_PICKEM_WEBHOOK_URL: el panel avisa de que falta. */
   get pickemAnnouncer(): PickemAnnouncer | null {
     return DISCORD_PICKEM_WEBHOOK_URL
-      ? createDiscordWebhookAnnouncer(DISCORD_PICKEM_WEBHOOK_URL)
+      ? createDiscordWebhookAnnouncer(DISCORD_PICKEM_WEBHOOK_URL, PICKEM_DISCORD_ROLE_ID || null)
       : null;
   },
   get aiPredictor(): AiPredictor | null {
