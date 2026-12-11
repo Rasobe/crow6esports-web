@@ -1,0 +1,22 @@
+---
+import { listPlayers } from "@/application/players/list-players";
+import type { DirectoryPlayer } from "@/domain/players/player-directory";
+import { container } from "@/infrastructure/container";
+import { PlayersDirectoryPage } from "@/ui/features/players/components";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "players.directory.seo");
+
+let players: DirectoryPlayer[] = [];
+try {
+  players = await listPlayers(container.publicPlayerDirectory);
+} catch (error) {
+  console.error("Player directory could not be loaded", error);
+}
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path="/players" noindex>
+  <PlayersDirectoryPage players={players} />
+</LocaleLayout>

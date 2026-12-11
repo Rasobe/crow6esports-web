@@ -1,0 +1,150 @@
+---
+import "./players-directory.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { DirectoryPlayer } from "@/domain/players/player-directory";
+import { isDiscordAvatar } from "@/domain/players/public-player";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+import { playerPath } from "@/ui/shared/lib/player-path";
+import { rankLabel } from "../lib/rank-label";
+import RankBadge from "./rank-badge/RankBadge.astro";
+
+interface Props {
+  players: DirectoryPlayer[];
+}
+
+const { players } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "players");
+const editPath = localizePath(locale, "/players/me");
+const signInHref = `/api/pickem/auth/discord?next=${encodeURIComponent(editPath)}`;
+
+const cards = players.map((player) => ({
+  ...player,
+  href: localizePath(locale, playerPath(player.publicId)),
+  avatar: isDiscordAvatar(player.avatarUrl) ? player.avatarUrl : null,
+  initial: player.displayName.trim().charAt(0).toUpperCase() || "?",
+  rankText: player.bestRank ? rankLabel(t, player.bestRank.rank) : null,
+}));
+---
+
+<PageHeader title={t("directory.title")} description={t("directory.description")} />
+
+<players-directory
+  class="directory"
+  data-count-template={t("directory.count", { n: "{n}" })}
+  data-count-one={t("directory.count_one")}
+>
+  <div class="directory__inner">
+    {cards.length > 0 ? (
+      <>
+        <div class="directory__toolbar">
+          <label class="directory__search">
+            <span class="directory__search-label">{t("directory.search_label")}</span>
+            <input
+              class="directory__search-input"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder={t("directory.search_placeholder")}
+              data-search
+            />
+          </label>
+          <p class="directory__count" aria-live="polite" data-count>
+            {cards.length === 1
+              ? t("directory.count_one")
+              : t("directory.count", { n: cards.length })}
+          </p>
+        </div>
+
+        <ul class="directory__grid">
+          {cards.map((player) => (
+            <li class="directory__item" data-name={player.displayName.toLocaleLowerCase(locale)}>
+              <a class="player-tile" href={player.href}>
+                <span class="player-tile__frame">
+                  {player.avatar ? (
+                    <img
+                      class="player-tile__avatar"
+                      src={player.avatar}
+                      alt=""
+                      aria-hidden="true"
+                      width="96"
+                      height="96"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                    />
+                  ) : (
+                    <span class="player-tile__initial" aria-hidden="true">
+                      {player.initial}
+                    </span>
+                  )}
+                </span>
+                <span class="player-tile__body">
+                  <span class="player-tile__name">{player.displayName}</span>
+                  {player.bestRank && player.rankText ? (
+                    <span class="player-tile__rank">
+                      <RankBadge rank={player.bestRank.rank} />
+                      <span class="player-tile__rank-text">
+                        <span class="player-tile__rank-name">{player.rankText}</span>
+                        <span class="player-tile__playlist">{player.bestRank.playlist}</span>
+                      </span>
+                    </span>
+                  ) : (
+                    <span class="player-tile__unranked">{t("directory.no_rank")}</span>
+                  )}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <p class="directory__no-results" data-no-results hidden>
+          {t("directory.no_results")}
+        </p>
+      </>
+    ) : (
+      <p class="directory__empty">{t("directory.empty")}</p>
+    )}
+
+    <aside class="directory__cta">
+      <p class="directory__cta-text">{t("directory.cta_text")}</p>
+      <a class="btn btn--primary btn--sm" href={signInHref} data-astro-reload>
+        {t("directory.cta_link")}
+      </a>
+    </aside>
+  </div>
+</players-directory>
+
+<script>
+  class PlayersDirectory extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector<HTMLInputElement>("[data-search]");
+      input?.addEventListener("input", () => this.filter(input.value));
+    }
+
+    private filter(query: string) {
+      const needle = query.trim().toLocaleLowerCase();
+      const items = [...this.querySelectorAll<HTMLElement>("[data-name]")];
+      let visible = 0;
+      for (const item of items) {
+        const match = !needle || (item.dataset.name ?? "").includes(needle);
+        item.hidden = !match;
+        if (match) visible += 1;
+      }
+      const count = this.querySelector<HTMLElement>("[data-count]");
+      if (count) {
+        count.textContent =
+          visible === 1
+            ? (this.dataset.countOne ?? "")
+            : (this.dataset.countTemplate ?? "").replace("{n}", String(visible));
+      }
+      const empty = this.querySelector<HTMLElement>("[data-no-results]");
+      if (empty) empty.hidden = visible > 0;
+    }
+  }
+
+  if (!customElements.get("players-directory")) {
+    customElements.define("players-directory", PlayersDirectory);
+  }
+</script>
