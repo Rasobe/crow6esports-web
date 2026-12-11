@@ -175,7 +175,8 @@
         "support": "Apoyo",
         "rotational": "Rotación",
         "flexible": "Versátil",
-        "aerial": "Aéreo"
+        "aerial": "Aéreo",
+        "passive": "Pasivo"
       },
       "settings": {
         "groups": {

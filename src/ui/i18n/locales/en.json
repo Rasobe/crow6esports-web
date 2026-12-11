@@ -175,7 +175,8 @@
         "support": "Support",
         "rotational": "Rotational",
         "flexible": "Flexible",
-        "aerial": "Aerial"
+        "aerial": "Aerial",
+        "passive": "Passive"
       },
       "settings": {
         "groups": {

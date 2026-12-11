@@ -97,32 +97,43 @@
         "shake": false,
         "fov": 110,
         "height": 100,
-        "angle": -3.0,
+        "angle": -4.0,
         "distance": 270,
-        "stiffness": 0.5,
-        "swivelSpeed": 4.0,
-        "transitionSpeed": 1.2,
+        "stiffness": 0.35,
+        "swivelSpeed": 5.5,
+        "transitionSpeed": 1.7,
         "ballCamera": "toggle"
       },
       "bindings": {
-        "powerslide": "face-left",
+        "powerslide": "l1",
         "boost": "face-right",
         "jump": "face-bottom",
         "ballCam": "face-top",
         "brake": "l2",
         "throttle": "r2",
-        "airRollFree": "face-left",
+        "airRollFree": null,
         "airRollLeft": null,
         "airRollRight": null
       },
       "deadzone": {
-        "shape": "cross",
-        "deadzone": 0.1,
-        "dodgeDeadzone": 0.5,
-        "aerialSensitivity": 1.0,
-        "steeringSensitivity": 1.0
+        "shape": "circle",
+        "deadzone": 0.07,
+        "dodgeDeadzone": 0.8,
+        "aerialSensitivity": 1.9,
+        "steeringSensitivity": 1.9
       },
-      "hardware": null
+      "hardware": {
+        "controller": "Sony DualSense",
+        "monitor": "Samsung 240Hz",
+        "headset": "Logitech inalámbricos"
+      }
+    },
+    "playstyle": {
+      "tags": ["passive", "mechanical", "support"],
+      "summary": {
+        "es": "No es el más visual, pero tampoco pasa desapercibido.",
+        "en": "Not the flashiest player, but never one to go unnoticed."
+      }
     }
   },
   {
@@ -159,33 +170,44 @@
       "camera": {
         "shake": false,
         "fov": 110,
-        "height": 100,
-        "angle": -3.0,
-        "distance": 270,
-        "stiffness": 0.5,
-        "swivelSpeed": 4.0,
-        "transitionSpeed": 1.2,
+        "height": 90,
+        "angle": -4.0,
+        "distance": 260,
+        "stiffness": 0.35,
+        "swivelSpeed": 5.5,
+        "transitionSpeed": 1.3,
         "ballCamera": "toggle"
       },
       "bindings": {
-        "powerslide": "face-left",
-        "boost": "face-right",
-        "jump": "face-bottom",
-        "ballCam": "face-top",
+        "powerslide": "l1",
+        "boost": "face-top",
+        "jump": "face-left",
+        "ballCam": "face-right",
         "brake": "l2",
         "throttle": "r2",
-        "airRollFree": "face-left",
+        "airRollFree": null,
         "airRollLeft": null,
-        "airRollRight": null
+        "airRollRight": "r1"
       },
       "deadzone": {
-        "shape": "cross",
+        "shape": "circle",
         "deadzone": 0.1,
         "dodgeDeadzone": 0.5,
         "aerialSensitivity": 1.0,
         "steeringSensitivity": 1.0
       },
-      "hardware": null
+      "hardware": {
+        "controller": "GameSir G7 Pro 8K Aim Lab Edition",
+        "monitor": "AOC 25G3ZM 240Hz",
+        "headset": "Logitech G321 Lightspeed"
+      }
+    },
+    "playstyle": {
+      "tags": ["mechanical", "aggressive", "aerial"],
+      "summary": {
+        "es": "Loco y disfrutón.",
+        "en": "Wild, and loves every game."
+      }
     }
   },
   {
@@ -223,11 +245,11 @@
         "shake": false,
         "fov": 110,
         "height": 100,
-        "angle": -3.0,
-        "distance": 270,
-        "stiffness": 0.5,
+        "angle": -5.0,
+        "distance": 290,
+        "stiffness": 0.35,
         "swivelSpeed": 4.0,
-        "transitionSpeed": 1.2,
+        "transitionSpeed": 1.4,
         "ballCamera": "toggle"
       },
       "bindings": {
@@ -237,18 +259,29 @@
         "ballCam": "face-top",
         "brake": "l2",
         "throttle": "r2",
-        "airRollFree": "face-left",
+        "airRollFree": "l1",
         "airRollLeft": null,
         "airRollRight": null
       },
       "deadzone": {
         "shape": "cross",
         "deadzone": 0.1,
-        "dodgeDeadzone": 0.5,
-        "aerialSensitivity": 1.0,
-        "steeringSensitivity": 1.0
+        "dodgeDeadzone": 0.2,
+        "aerialSensitivity": 1.55,
+        "steeringSensitivity": 1.45
       },
-      "hardware": null
+      "hardware": {
+        "controller": "Sony DualShock 4 v2 (White)",
+        "monitor": "KOORUI 24E3",
+        "headset": "Corsair HS65 Surround (White)"
+      }
+    },
+    "playstyle": {
+      "tags": ["mechanical", "aerial", "flexible"],
+      "summary": {
+        "es": "La creatividad lo tiene en las venas.",
+        "en": "A player with creativity in the blood."
+      }
     }
   },
   {
