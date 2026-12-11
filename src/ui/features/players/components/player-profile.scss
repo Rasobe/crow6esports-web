@@ -44,16 +44,13 @@
     aspect-ratio: 1;
     overflow: hidden;
     background: var(--brand);
-    // El marco se corta en diagonal y deja ver una línea dorada, como los botones de la web
-    clip-path: polygon(0 0, 100% 0, 100% 78%, 78% 100%, 0 100%);
-    box-shadow: inset 0 0 0 3px var(--brand);
+    border: 3px solid var(--brand);
   }
 
   .player-hero__avatar {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border: 3px solid var(--brand);
   }
 
   .player-hero__initial {
