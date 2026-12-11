@@ -34,6 +34,8 @@ import { createDiscordWebhookAnnouncer } from "./pickem/discord-webhook-announce
 import { createClaudeAiPredictor } from "./pickem/claude-ai-predictor";
 import type { AutomationLog } from "@/domain/pickem/automation";
 import { createSupabaseAutomationLog } from "./pickem/automation-log.supabase";
+import type { TournamentSource } from "@/domain/pickem/tournament-source";
+import { createLiquipediaTournamentSource } from "./pickem/liquipedia-tournament-source";
 import type { PlayerContext } from "./pickem/play-handlers";
 import {
   createSupabaseAccountRemover,
@@ -168,6 +170,9 @@ export const container = {
     return createSupabaseAutomationLog(resolveSupabaseClient());
   },
   cronSecret: CRON_SECRET,
+  get tournamentSource(): TournamentSource {
+    return createLiquipediaTournamentSource();
+  },
   adminAllowedEmails: parseAllowedEmails(ADMIN_EMAILS),
   keystaticConfigured: Boolean(
     KEYSTATIC_GITHUB_CLIENT_ID && KEYSTATIC_GITHUB_CLIENT_SECRET && KEYSTATIC_SECRET,

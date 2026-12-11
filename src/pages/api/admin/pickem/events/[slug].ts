@@ -9,6 +9,7 @@ const handleAction = createPickemEventActionHandler({
   getPredictor: () => container.aiPredictor,
   getAnnouncer: () => container.pickemAnnouncer,
   getLeaderboard: () => container.leaderboardReader,
+  getTournamentSource: () => container.tournamentSource,
   playUrl: `${siteConfig.url}/es/pickem/play`,
   rankingUrl: `${siteConfig.url}/es/pickem/ranking`,
 });
