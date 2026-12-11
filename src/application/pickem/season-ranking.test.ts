@@ -18,9 +18,10 @@ const event = (overrides: Partial<PickemEvent>): PickemEvent => ({
 
 const reader = (): LeaderboardReader => ({
   leaderboard: vi.fn(),
+  playerHistory: vi.fn(),
   seasonLeaderboard: vi.fn().mockResolvedValue([
-    { displayName: "IA", isAi: true, points: 30, hits: 15, picks: 60 },
-    { displayName: "Zen", isAi: false, points: 34, hits: 16, picks: 60 },
+    { displayName: "IA", publicId: null, isAi: true, points: 30, hits: 15, picks: 60 },
+    { displayName: "Zen", publicId: null, isAi: false, points: 34, hits: 16, picks: 60 },
   ]),
 });
 

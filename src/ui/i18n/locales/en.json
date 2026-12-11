@@ -1295,7 +1295,7 @@
           },
           "ranking": {
             "title": "Public leaderboard",
-            "body": "The leaderboard shows your Discord name, points, right calls and how many predictions you made. Your individual predictions are not published."
+            "body": "The leaderboard and your public Pick'em profile show your Discord name and, for each event, your points, correct picks, rank and how many predictions you made. Your individual predictions are never published."
           },
           "data": {
             "title": "Your data",
@@ -1414,6 +1414,36 @@
       "footer_unbeaten": "Nobody beat the AI",
       "footer_beaten_one": "1 player beat the AI",
       "footer_beaten": "{n} players beat the AI"
+    },
+    "profile": {
+      "seo": {
+        "title": "{name} in the Crow 6 Pick'em",
+        "description": "{name}'s record in the Crow 6 RLCS Pick'em: points, correct picks and duels against the club's AI."
+      },
+      "eyebrow": "Player profile",
+      "stats": {
+        "events": "Events",
+        "points": "Points",
+        "accuracy": "Accuracy",
+        "best_rank": "Best finish",
+        "ahead_ai": "Ahead of the AI"
+      },
+      "ahead_ai_value": "{n} of {total}",
+      "history_title": "Record",
+      "history_note": "Only each event's totals are shown: individual predictions are never published.",
+      "table": {
+        "event": "Event",
+        "rank": "Rank",
+        "points": "Points",
+        "hits": "Right",
+        "ai": "Vs the AI"
+      },
+      "season": "Season {season}",
+      "rank_value": "#{rank} of {players}",
+      "live": "Live",
+      "vs_ai_tie": "Tie",
+      "back": "Back to the leaderboard",
+      "mine": "View my profile"
     }
   },
   "privacy": {

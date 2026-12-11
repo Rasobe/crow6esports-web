@@ -10,6 +10,7 @@ import { PointsRaceChart } from "./charts";
 import { Leaderboard } from "./leaderboard";
 import PickemShell from "./PickemShell.astro";
 import { ScoreShare } from "./score-share";
+import { playerPath } from "../lib/player-path";
 import { championOf } from "@/domain/pickem/tournament-wrap";
 
 interface Props {
@@ -27,6 +28,7 @@ const myName = state.kind === "ready" ? state.profile.displayName : undefined;
 const me = view?.leaderboard.find((entry) => !entry.isAi && entry.displayName === myName);
 const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
 const finished = view ? championOf(view.series) !== null : false;
+const myProfile = state.kind === "ready" ? state.profile.publicId : null;
 const showSeason = scope === "season" && season != null;
 const rankingPath = localizePath(locale, `${ROUTES.pickem}/ranking`);
 const seasonSubtitle = season
@@ -121,6 +123,11 @@ const seasonSubtitle = season
           <a class="pickem-play__terms-link" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
             {t("play.standing.play_link")}
           </a>
+          {myProfile && (
+            <a class="pickem-play__terms-link" href={localizePath(locale, playerPath(myProfile))}>
+              {t("profile.mine")}
+            </a>
+          )}
           <a class="pickem-play__terms-link" href={localizePath(locale, `${ROUTES.pickem}/bases`)}>
             {t("play.consent.terms_link")}
           </a>

@@ -1,4 +1,5 @@
 import type { LeaderboardEntry, PlayerIdentity, PlayerPick, PlayerProfile } from "./player";
+import type { PlayerHistory } from "./player-history";
 import type { SeriesPick } from "./scoring";
 
 /**
@@ -18,6 +19,8 @@ export interface LeaderboardReader {
   leaderboard(eventId: string): Promise<LeaderboardEntry[]>;
   /** Suma de los eventos públicos de la temporada. */
   seasonLeaderboard(season: number): Promise<LeaderboardEntry[]>;
+  /** null si no existe el perfil o aún no ha jugado ningún evento público. */
+  playerHistory(publicId: string): Promise<PlayerHistory | null>;
 }
 
 /** Borra la cuenta y, en cascada, el perfil y las predicciones. Solo lo hace el servidor. */

@@ -1295,7 +1295,7 @@
           },
           "ranking": {
             "title": "Ranking público",
-            "body": "El ranking muestra tu nombre de Discord, tus puntos, tus aciertos y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
+            "body": "El ranking y tu perfil público del Pick'em muestran tu nombre de Discord y, por cada evento, tus puntos, tus aciertos, tu puesto y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
           },
           "data": {
             "title": "Tus datos",
@@ -1414,6 +1414,36 @@
       "footer_unbeaten": "Nadie le ganó a la IA",
       "footer_beaten_one": "1 jugador le ganó a la IA",
       "footer_beaten": "{n} jugadores le ganaron a la IA"
+    },
+    "profile": {
+      "seo": {
+        "title": "{name} en el Pick'em de Crow 6",
+        "description": "Historial de {name} en el Pick'em de la RLCS de Crow 6: puntos, aciertos y duelos contra la IA del club."
+      },
+      "eyebrow": "Perfil de jugador",
+      "stats": {
+        "events": "Eventos",
+        "points": "Puntos",
+        "accuracy": "Acierto",
+        "best_rank": "Mejor puesto",
+        "ahead_ai": "Por delante de la IA"
+      },
+      "ahead_ai_value": "{n} de {total}",
+      "history_title": "Historial",
+      "history_note": "Solo se muestran los totales de cada evento: las predicciones concretas no se publican.",
+      "table": {
+        "event": "Evento",
+        "rank": "Puesto",
+        "points": "Puntos",
+        "hits": "Aciertos",
+        "ai": "Contra la IA"
+      },
+      "season": "Temporada {season}",
+      "rank_value": "{rank}º de {players}",
+      "live": "En juego",
+      "vs_ai_tie": "Empate",
+      "back": "Volver al ranking",
+      "mine": "Ver mi perfil"
     }
   },
   "privacy": {

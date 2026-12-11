@@ -1,0 +1,32 @@
+---
+import { getPlayerProfile } from "@/application/pickem/player-profile";
+import { container } from "@/infrastructure/container";
+import { PickemPlayerPage } from "@/ui/features/pickem/components";
+import { playerPath } from "@/ui/features/pickem/lib/player-path";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+
+const { locale } = Astro.locals;
+const id = Astro.params.id ?? "";
+
+let profile: Awaited<ReturnType<typeof getPlayerProfile>> = null;
+try {
+  profile = await getPlayerProfile(container.leaderboardReader, id);
+} catch (error) {
+  console.error("Pick'em player profile could not be loaded", error);
+}
+if (!profile) return Astro.rewrite("/404");
+
+const t = createTranslator(locale, "pickem.profile.seo");
+const name = profile.history.displayName;
+---
+
+<LocaleLayout
+  title={t("title", { name })}
+  description={t("description", { name })}
+  path={playerPath(id)}
+  image={`/api/pickem/live-image?l=${locale}`}
+  noindex
+>
+  <PickemPlayerPage profile={profile} />
+</LocaleLayout>

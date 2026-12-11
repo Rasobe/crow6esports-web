@@ -1,7 +1,8 @@
 ---
 import "./leaderboard.scss";
 import { pointsAgainstAi, type RankedEntry } from "@/domain/pickem/player";
-import { createTranslator } from "@/ui/i18n";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { playerPath } from "../../lib/player-path";
 
 interface Props {
   entries: readonly RankedEntry[];
@@ -57,7 +58,18 @@ const duel = gap === null ? null : t(duelKey(), { n: Math.abs(gap) });
             </span>
             <span class="leaderboard__info">
               <span class="leaderboard__name">
-                {entry.isAi ? t("ai") : entry.displayName}
+                {entry.publicId ? (
+                  <a
+                    class="leaderboard__link"
+                    href={localizePath(Astro.locals.locale, playerPath(entry.publicId))}
+                  >
+                    {entry.displayName}
+                  </a>
+                ) : entry.isAi ? (
+                  t("ai")
+                ) : (
+                  entry.displayName
+                )}
                 {isYou && <span class="leaderboard__you">{t("you")}</span>}
               </span>
               <span class="leaderboard__detail">

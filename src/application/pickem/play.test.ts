@@ -78,7 +78,11 @@ describe("getPlayerState", () => {
 
 describe("getPlayView", () => {
   it("only offers series whose two teams are known", async () => {
-    const leaderboard = { leaderboard: vi.fn().mockResolvedValue([]), seasonLeaderboard: vi.fn() };
+    const leaderboard = {
+      leaderboard: vi.fn().mockResolvedValue([]),
+      seasonLeaderboard: vi.fn(),
+      playerHistory: vi.fn(),
+    };
     const view = await getPlayView(pickemWith(null), leaderboard, null);
 
     expect(view?.series.map((item) => item.id)).toEqual(["s1"]);

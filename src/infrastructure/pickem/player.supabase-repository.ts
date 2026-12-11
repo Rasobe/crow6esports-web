@@ -9,6 +9,8 @@ import type {
   PlayerAccountRemover,
   PlayerRepository,
 } from "@/domain/pickem/player.repository";
+import type { EventStatus } from "@/domain/pickem/pickem-event";
+import type { PlayerHistory } from "@/domain/pickem/player-history";
 
 const PROFILES = "pickem_profiles";
 const PREDICTIONS = "pickem_predictions";
@@ -21,6 +23,45 @@ interface ProfileRow {
   discord_name: string;
   avatar_url: string | null;
   accepted_terms_at: string;
+  public_id: string;
+}
+
+interface HistoryRow {
+  display_name: string;
+  avatar_url: string | null;
+  event_slug: string;
+  event_name: string;
+  season: number;
+  starts_on: string;
+  status: EventStatus;
+  points: number;
+  hits: number;
+  decided: number;
+  rank: number;
+  players: number;
+  ai_points: number | null;
+}
+
+export function toPlayerHistory(rows: readonly HistoryRow[]): PlayerHistory | null {
+  const [first] = rows;
+  if (!first) return null;
+  return {
+    displayName: first.display_name,
+    avatarUrl: first.avatar_url,
+    events: rows.map((row) => ({
+      eventSlug: row.event_slug,
+      eventName: row.event_name,
+      season: row.season,
+      startsOn: row.starts_on,
+      status: row.status,
+      points: Number(row.points),
+      hits: Number(row.hits),
+      decided: Number(row.decided),
+      rank: Number(row.rank),
+      players: Number(row.players),
+      aiPoints: Number(row.ai_points ?? 0),
+    })),
+  };
 }
 
 interface PickRow {
@@ -33,6 +74,7 @@ interface PickRow {
 
 interface LeaderboardRow {
   display_name: string;
+  public_id: string | null;
   is_ai: boolean;
   points: number;
   hits: number;
@@ -42,6 +84,7 @@ interface LeaderboardRow {
 const toLeaderboard = (data: unknown): LeaderboardEntry[] =>
   ((data ?? []) as LeaderboardRow[]).map((row) => ({
     displayName: row.display_name,
+    publicId: row.public_id,
     isAi: row.is_ai,
     points: Number(row.points),
     hits: Number(row.hits),
@@ -61,7 +104,7 @@ export function createSupabasePlayerRepository(
     async getProfile() {
       const { data, error } = await client
         .from(PROFILES)
-        .select("user_id, discord_name, avatar_url, accepted_terms_at")
+        .select("user_id, discord_name, avatar_url, accepted_terms_at, public_id")
         .eq("user_id", userId)
         .maybeSingle();
       fail("read the player profile", error);
@@ -72,6 +115,7 @@ export function createSupabasePlayerRepository(
         displayName: row.discord_name,
         avatarUrl: row.avatar_url,
         acceptedTermsAt: row.accepted_terms_at,
+        publicId: row.public_id,
       };
     },
 
@@ -148,6 +192,14 @@ export function createSupabaseLeaderboardReader(client: SupabaseClient): Leaderb
       const { data, error } = await client.rpc("pickem_season_leaderboard", { p_season: season });
       fail("read the season leaderboard", error);
       return toLeaderboard(data);
+    },
+
+    async playerHistory(publicId) {
+      const { data, error } = await client.rpc("pickem_player_history", {
+        p_public_id: publicId,
+      });
+      fail("read the player history", error);
+      return toPlayerHistory((data ?? []) as HistoryRow[]);
     },
   };
 }

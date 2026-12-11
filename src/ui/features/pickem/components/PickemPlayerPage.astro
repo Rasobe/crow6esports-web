@@ -1,0 +1,112 @@
+---
+import "./pickem-player.scss";
+import { ROUTES } from "@config/routes";
+import type { PlayerProfileView } from "@/application/pickem/player-profile";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import PickemShell from "./PickemShell.astro";
+
+interface Props {
+  profile: PlayerProfileView;
+}
+
+const { history, summary } = Astro.props.profile;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem.profile");
+const percent = new Intl.NumberFormat(locale, { style: "percent" });
+const initial = history.displayName.trim().charAt(0).toUpperCase() || "?";
+
+const stats = [
+  { label: t("stats.events"), value: String(summary.events) },
+  { label: t("stats.points"), value: String(summary.points) },
+  {
+    label: t("stats.accuracy"),
+    value: summary.accuracy === null ? "-" : percent.format(summary.accuracy),
+  },
+  {
+    label: t("stats.best_rank"),
+    value: summary.bestRank === null ? "-" : `#${summary.bestRank}`,
+  },
+  {
+    label: t("stats.ahead_ai"),
+    value: t("ahead_ai_value", { n: summary.aheadOfAi, total: summary.finished }),
+  },
+];
+
+const versusAi = (points: number, aiPoints: number) => {
+  const diff = points - aiPoints;
+  if (diff === 0) return t("vs_ai_tie");
+  return diff > 0 ? `+${diff}` : `${diff}`;
+};
+---
+
+<PickemShell active="ranking" lead={t("eyebrow")}>
+  <article class="pickem-player">
+    <header class="pickem-player__head">
+      <span class="pickem-player__avatar" aria-hidden="true">
+        {initial}
+      </span>
+      <h2 class="pickem-player__name">{history.displayName}</h2>
+    </header>
+
+    <ul class="pickem-player__stats">
+      {stats.map((stat) => (
+        <li class="pickem-player__stat">
+          <span class="pickem-player__stat-value">{stat.value}</span>
+          <span class="pickem-player__stat-label">{stat.label}</span>
+        </li>
+      ))}
+    </ul>
+
+    <section class="pickem-player__history" aria-labelledby="pickem-player-history">
+      <h3 id="pickem-player-history" class="pickem-player__section-title">
+        {t("history_title")}
+      </h3>
+      <p class="pickem-player__note">{t("history_note")}</p>
+      <div class="pickem-player__table-wrap">
+        <table class="pickem-player__table">
+          <thead>
+            <tr>
+              <th scope="col">{t("table.event")}</th>
+              <th scope="col">{t("table.rank")}</th>
+              <th scope="col">{t("table.points")}</th>
+              <th scope="col">{t("table.hits")}</th>
+              <th scope="col">{t("table.ai")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {history.events.map((event) => {
+              const diff = event.points - event.aiPoints;
+              return (
+                <tr>
+                  <th scope="row">
+                    <span class="pickem-player__event">{event.eventName}</span>
+                    <span class="pickem-player__event-meta">
+                      {t("season", { season: event.season })}
+                      {event.status !== "finished" && ` · ${t("live")}`}
+                    </span>
+                  </th>
+                  <td>{t("rank_value", { rank: event.rank, players: event.players })}</td>
+                  <td>{event.points}</td>
+                  <td>{event.hits}</td>
+                  <td
+                    class:list={[
+                      "pickem-player__versus",
+                      diff > 0 && "pickem-player__versus--ahead",
+                      diff < 0 && "pickem-player__versus--behind",
+                    ]}
+                  >
+                    {versusAi(event.points, event.aiPoints)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <a class="pickem-player__back" href={localizePath(locale, `${ROUTES.pickem}/ranking`)}>
+      {t("back")}
+    </a>
+  </article>
+</PickemShell>
