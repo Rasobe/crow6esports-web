@@ -1,4 +1,5 @@
 import type { AiPrediction } from "@/domain/pickem/ai-prediction";
+import { bracketReadiness, type BracketReadiness } from "@/domain/pickem/bracket-readiness";
 import { projectBracket, type ProjectedSlots } from "@/domain/pickem/bracket-projection";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import { BRACKET_SIDES, type BracketSide, type PickemSeries } from "@/domain/pickem/pickem-series";
@@ -189,6 +190,19 @@ export function buildLiveBracket(
   };
 }
 
+async function loadBracket(repository: PickemRepository, event: PickemEvent) {
+  const [teams, series, picks, communityPicks] = await Promise.all([
+    repository.listTeams(event.id),
+    repository.listSeries(event.id),
+    repository.listAiPredictions(event.id),
+    repository.listEventUserPicks(event.id),
+  ]);
+  return {
+    bracket: buildLiveBracket(event, teams, series, picks, communityPicks),
+    readiness: bracketReadiness(series, picks),
+  };
+}
+
 /**
  * El cuadro público de un evento (o del destacado si no se indica ninguno). Los eventos en
  * borrador no existen para el público.
@@ -201,12 +215,14 @@ export async function getLiveBracket(
     ? await repository.getEventBySlug(slug)
     : pickFeaturedEvent(await repository.listEvents());
   if (!event || event.status === "draft") return null;
+  return (await loadBracket(repository, event)).bracket;
+}
 
-  const [teams, series, picks, communityPicks] = await Promise.all([
-    repository.listTeams(event.id),
-    repository.listSeries(event.id),
-    repository.listAiPredictions(event.id),
-    repository.listEventUserPicks(event.id),
-  ]);
-  return buildLiveBracket(event, teams, series, picks, communityPicks);
+/** El mismo cuadro para el admin, también en borrador: así se revisa antes de abrirlo. */
+export async function getAdminBracket(
+  repository: PickemRepository,
+  slug: string,
+): Promise<{ bracket: LiveBracket; readiness: BracketReadiness } | null> {
+  const event = await repository.getEventBySlug(slug);
+  return event ? loadBracket(repository, event) : null;
 }

@@ -12,6 +12,8 @@ interface LiveBracketProps {
   initial: LiveBracketData;
   messages: Messages;
   locale: Locale;
+  /** Refrescar el cuadro en directo; el admin lo apaga para los borradores. */
+  poll?: boolean;
 }
 
 /** Cómo se une una ronda con la siguiente: dos series en una, o cada una con la suya. */
@@ -54,10 +56,10 @@ function AiCounter({
   );
 }
 
-export function LiveBracket({ initial, messages, locale }: LiveBracketProps) {
+export function LiveBracket({ initial, messages, locale, poll = true }: LiveBracketProps) {
   const t = createMessageTranslator(messages, "live");
-  const bracket = useLiveBracket(initial);
-  const live = bracket.event.status !== "finished";
+  const bracket = useLiveBracket(initial, poll);
+  const live = poll && bracket.event.status !== "finished";
   // Se guarda el id y no la serie: el pop-up sigue al día cuando llega el refresco
   const [openId, setOpenId] = useState<string | null>(null);
   const open = bracket.sides

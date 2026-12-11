@@ -4,6 +4,7 @@ import type { PickemSeries } from "@/domain/pickem/pickem-series";
 import type { PickemRepository, PointsUpdate, StoredPick } from "@/domain/pickem/pickem.repository";
 import {
   addPickemTeam,
+  deletePickemEvent,
   generatePickemBracket,
   importPickemTeams,
   recordSeriesResult,
@@ -41,12 +42,16 @@ function createMemoryRepository(teams: PickemTeam[]) {
     userPoints: [] as PointsUpdate[],
     aiPoints: [] as PointsUpdate[],
     addedTeams: 0,
+    deletedEvents: [] as string[],
   };
   const repository: PickemRepository = {
     listEvents: async () => [event],
     getEventBySlug: async () => event,
     createEvent: async () => event,
     updateEventStatus: async () => {},
+    deleteEvent: async (eventId) => {
+      state.deletedEvents.push(eventId);
+    },
     listTeams: async () => teams,
     addTeam: async () => {
       state.addedTeams++;
@@ -128,6 +133,21 @@ describe("generatePickemBracket", () => {
       ok: false,
       error: "invalid_seeds",
     });
+  });
+});
+
+describe("deletePickemEvent", () => {
+  it("deletes a draft event", async () => {
+    const { repository, state } = createMemoryRepository([]);
+    expect(await deletePickemEvent(repository, event)).toEqual({ ok: true });
+    expect(state.deletedEvents).toEqual([event.id]);
+  });
+
+  it("keeps an event once it has been opened", async () => {
+    const { repository, state } = createMemoryRepository([]);
+    const result = await deletePickemEvent(repository, { ...event, status: "open" });
+    expect(result).toEqual({ ok: false, error: "delete_not_draft" });
+    expect(state.deletedEvents).toEqual([]);
   });
 });
 

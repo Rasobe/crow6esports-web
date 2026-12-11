@@ -30,6 +30,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   slug_taken: "Ya existe un evento con ese slug.",
   duplicate: "Ya hay un equipo con ese seed o ese nombre.",
   bracket_exists: "El cuadro ya está generado: los equipos no se pueden cambiar.",
+  delete_not_draft: "Solo se pueden borrar los eventos en borrador.",
   event_not_draft: "El cuadro solo se genera con el evento en borrador.",
   not_enough_teams: "Faltan equipos: hacen falta al menos 4 en doble eliminación y 2 en simple.",
   invalid_seeds: "Los seeds deben ir de 1 al número de equipos, sin huecos.",

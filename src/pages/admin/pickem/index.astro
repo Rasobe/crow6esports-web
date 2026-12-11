@@ -11,10 +11,12 @@ import { AdminLayout } from "@/ui/layouts";
 
 const events = await listPickemEvents(container.pickemRepository);
 const errorMessage = pickemErrorMessage(Astro.url.searchParams.get("error"));
+const deleted = Astro.url.searchParams.get("deleted") === "1";
 ---
 
 <AdminLayout title="Pick'em" current="pickem">
   <h1 class="admin__title">Pick'em</h1>
+  {deleted && <AdminNotice tone="success" message="Evento borrado." />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
   {events.length > 0 ? (

@@ -61,6 +61,16 @@ export const setPickemEventStatus = (
   status: EventStatus,
 ) => repository.updateEventStatus(eventId, status);
 
+/** Solo un borrador se puede borrar: en cuanto se abre, ya hay predicciones de la gente. */
+export async function deletePickemEvent(
+  repository: PickemRepository,
+  event: Pick<PickemEvent, "id" | "status">,
+): Promise<{ ok: true } | { ok: false; error: "delete_not_draft" }> {
+  if (event.status !== "draft") return { ok: false, error: "delete_not_draft" };
+  await repository.deleteEvent(event.id);
+  return { ok: true };
+}
+
 export type TeamChange = { ok: true } | { ok: false; error: "bracket_exists" | "duplicate" };
 
 /** Los equipos solo cambian antes de generar el cuadro: después, las series apuntan a ellos. */

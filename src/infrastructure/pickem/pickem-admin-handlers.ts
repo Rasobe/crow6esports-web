@@ -4,6 +4,7 @@ import {
   setPickemSeriesTeams,
   changePickemLoserDrop,
   createPickemEvent,
+  deletePickemEvent,
   generatePickemBracket,
   importPickemTeams,
   removePickemTeam,
@@ -234,6 +235,12 @@ export function createPickemEventActionHandler(deps: PickemAdminDeps) {
       const event = await deps.getRepository().getEventBySlug(slug.data);
       if (!event) return redirectTo(PICKEM_ADMIN_PAGE);
       if (fields.intent === "quick_result") return await saveQuickResult(fields, event, deps);
+      if (fields.intent === "delete_event") {
+        const deleted = await deletePickemEvent(deps.getRepository(), event);
+        return deleted.ok
+          ? redirectTo(`${PICKEM_ADMIN_PAGE}?deleted=1`)
+          : done(eventPage(event.slug), deleted);
+      }
       if (fields.intent === "save_series") {
         const reorder = fields.swap || fields.move || fields.fixTeams;
         return await (reorder ? reorderBoard : saveBoard)(fields, event, deps);
