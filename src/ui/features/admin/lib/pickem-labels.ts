@@ -49,6 +49,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid_logo: "No se pudo usar esa imagen. Prueba con un PNG, JPG o WebP.",
   ai_not_configured: "Falta ANTHROPIC_API_KEY en las variables de entorno.",
   ai_locked: "La predicción de la IA queda fija en cuanto empieza la primera serie.",
+  ai_nothing_open:
+    "No hay series abiertas con los dos equipos decididos: la IA no tiene nada que actualizar.",
   ai_failed: "La IA no ha respondido a tiempo o ha dado un error. Inténtalo otra vez.",
   ai_invalid:
     "La respuesta de la IA no encajaba con el cuadro y no se ha guardado. Inténtalo otra vez.",

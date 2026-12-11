@@ -1155,7 +1155,8 @@
         "winner": "1 point for calling who wins the series.",
         "exact": "2 more points if you nail the exact score.",
         "final": "The grand final counts double.",
-        "lock": "You can change each prediction until its series starts."
+        "lock": "You can change each prediction until its series starts.",
+        "ai": "The AI predicts the whole bracket before the start and updates each series once both teams are known. Its pick locks at the same time as yours."
       },
       "guest": {
         "title": "Sign in to play",
@@ -1290,7 +1291,7 @@
           },
           "how": {
             "title": "How to play and score",
-            "body": "You predict the winner and score of every series whose two teams are decided. You get 1 point for the right winner and 2 more for the exact score; points in the grand final count double. Each prediction closes when its series starts. Crow 6 enters the official results and points are calculated automatically. The Crow 6 AI appears in the leaderboard as one more player, just for fun."
+            "body": "You predict the winner and score of every series whose two teams are decided. You get 1 point for the right winner and 2 more for the exact score; points in the grand final count double. Each prediction closes when its series starts. Crow 6 enters the official results and points are calculated automatically. The Crow 6 AI appears in the leaderboard as one more player, just for fun. The AI predicts the whole bracket before the event and updates its pick for each series once both teams are known; like any player's, it locks at the series start time."
           },
           "ranking": {
             "title": "Public leaderboard",
