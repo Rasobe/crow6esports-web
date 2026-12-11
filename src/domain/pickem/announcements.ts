@@ -60,6 +60,22 @@ export function formatMatchdayAnnouncement(input: {
   ].join("\n");
 }
 
+/** Aviso de última hora antes de la primera serie del día. */
+export function formatReminder(input: {
+  eventName: string;
+  first: PickemSeries;
+  names: Names;
+  url: string;
+}): string {
+  const { first, names } = input;
+  return [
+    `⏰ **Últimos minutos para predecir · ${input.eventName}**`,
+    `A las **${madridTime(first.startsAt!)}** empieza ${nameOf(names, first.teamAId)} vs ${nameOf(names, first.teamBId)} y se cierra su predicción.`,
+    "",
+    `Si aún no la has hecho, este es el momento: ${input.url}`,
+  ].join("\n");
+}
+
 const MEDALS = ["🥇", "🥈", "🥉"];
 
 export function formatDaySummary(input: {

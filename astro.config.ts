@@ -50,6 +50,8 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
+      // Clave con la que Vercel firma las tareas programadas del Pick'em (/api/cron/*)
+      CRON_SECRET: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),
       // Clave pública de Supabase: el servidor actúa como el jugador que entra con Discord,
       // así las reglas RLS se aplican a sus predicciones. Nunca llega al navegador

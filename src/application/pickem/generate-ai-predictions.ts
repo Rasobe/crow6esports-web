@@ -79,12 +79,16 @@ export async function refreshAiPredictions(
   predictor: AiPredictor,
   event: PickemEvent,
   clock: () => Date = () => new Date(),
+  /** Solo estas series (las automáticas piden solo las que la IA tiene desfasadas). */
+  onlySeriesIds?: ReadonlySet<string>,
 ): Promise<AiRefresh> {
   const [teams, series] = await Promise.all([
     repository.listTeams(event.id),
     repository.listSeries(event.id),
   ]);
-  const open = refreshableSeries(event.status, series, clock());
+  const open = refreshableSeries(event.status, series, clock()).filter(
+    (item) => !onlySeriesIds || onlySeriesIds.has(item.id),
+  );
   if (open.length === 0) return { ok: false, error: "ai_nothing_open" };
 
   const known = toKnownPredictionSeries(open);
