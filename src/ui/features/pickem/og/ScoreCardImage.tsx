@@ -2,7 +2,7 @@ import type { ScoreCard } from "@/application/pickem/score-card";
 
 export const SCORE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 
-const COLORS = {
+export const COLORS = {
   bg: "#0a0a0a",
   surface: "#141414",
   text: "#ffffff",
@@ -19,7 +19,15 @@ export interface ScoreCardLabels {
   site: string;
 }
 
-function Column({ label, value, highlight }: { label: string; value: string; highlight: boolean }) {
+export function Column({
+  label,
+  value,
+  highlight,
+}: {
+  label: string;
+  value: string;
+  highlight: boolean;
+}) {
   return (
     <div
       style={{

@@ -9,6 +9,7 @@ import { PointsRaceChart } from "./charts";
 import { Leaderboard } from "./leaderboard";
 import PickemShell from "./PickemShell.astro";
 import { ScoreShare } from "./score-share";
+import { championOf } from "@/domain/pickem/tournament-wrap";
 
 interface Props {
   view: PlayView | null;
@@ -22,6 +23,7 @@ const t = createTranslator(locale, "pickem");
 const myName = state.kind === "ready" ? state.profile.displayName : undefined;
 const me = view?.leaderboard.find((entry) => !entry.isAi && entry.displayName === myName);
 const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
+const finished = view ? championOf(view.series) !== null : false;
 ---
 
 <PickemShell
@@ -49,6 +51,7 @@ const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
         rank={me.rank}
         players={view.leaderboard.filter((entry) => !entry.isAi).length}
         eventName={view.event.name}
+        finished={finished}
         locale={locale}
         messages={getMessages(locale, "pickem")}
       />

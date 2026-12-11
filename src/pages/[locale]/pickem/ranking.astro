@@ -52,8 +52,8 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   title={social?.title ?? t("title")}
   description={t("description")}
   path={`${ROUTES.pickem}/ranking`}
-  image={social?.image}
-  imageAlt={social?.imageAlt}
+  image={social?.image ?? `/api/pickem/live-image?l=${locale}`}
+  imageAlt={social?.imageAlt ?? createTranslator(locale, "pickem.live_image")("alt")}
 >
   <PickemRankingPage view={view} state={state} stats={stats} />
 </LocaleLayout>

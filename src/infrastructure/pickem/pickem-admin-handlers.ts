@@ -10,7 +10,7 @@ import {
   setPickemEventStatus,
   swapPickemSeriesSides,
 } from "@/application/pickem/pickem-admin";
-import { announceMatchday, postDaySummary } from "@/application/pickem/announce";
+import { announceMatchday, postDaySummary, postFinalSummary } from "@/application/pickem/announce";
 import { generateAiPredictions } from "@/application/pickem/generate-ai-predictions";
 import type { PickemAnnouncer } from "@/domain/pickem/announcements";
 import type { LeaderboardReader } from "@/domain/pickem/player.repository";
@@ -46,6 +46,8 @@ export interface PickemAdminDeps {
   getLeaderboard?: () => LeaderboardReader;
   /** Dirección pública de la página de predicciones que se enlaza en los avisos. */
   playUrl?: string;
+  /** Dirección pública del ranking, que enlaza el cierre del torneo. */
+  rankingUrl?: string;
 }
 
 export const PICKEM_ADMIN_PAGE = "/admin/pickem";
@@ -96,6 +98,7 @@ async function runEventAction(
     getAnnouncer,
     getLeaderboard,
     playUrl = "",
+    rankingUrl = playUrl,
   }: PickemAdminDeps,
 ): Promise<Outcome> {
   const repository = getRepository();
@@ -124,12 +127,14 @@ async function runEventAction(
       return generateAiPredictions(repository, predictor, event);
     }
     case "announce_day":
-    case "post_summary": {
+    case "post_summary":
+    case "post_final": {
       const announcer = getAnnouncer?.();
       if (!announcer || !getLeaderboard) return { ok: false, error: "discord_not_configured" };
-      return intent === "announce_day"
-        ? announceMatchday(repository, announcer, event, playUrl)
-        : postDaySummary(repository, getLeaderboard(), announcer, event, playUrl);
+      if (intent === "announce_day") return announceMatchday(repository, announcer, event, playUrl);
+      return intent === "post_summary"
+        ? postDaySummary(repository, getLeaderboard(), announcer, event, playUrl)
+        : postFinalSummary(repository, getLeaderboard(), announcer, event, rankingUrl);
     }
     default:
       return INVALID;
