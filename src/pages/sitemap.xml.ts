@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { LIVE_ROUTES, LIVE_SUBROUTES } from "@config/pages";
 import { ROUTES } from "@config/routes";
 import { siteConfig } from "@config/site";
+import { getMatchSchedule } from "@/application/matches/get-matches";
 import { getAllArticles } from "@/application/news/get-articles";
 import { getSitemapGroups } from "@/application/site/get-sitemap-groups";
 import { container } from "@/infrastructure/container";
@@ -10,6 +11,9 @@ import { buildSitemap } from "@/ui/shared/lib/sitemap";
 
 export const GET: APIRoute = async () => {
   const articles = await getAllArticles(container.articleRepository);
+  const { upcoming, results } = await getMatchSchedule(container.clubMatchRepository);
+  // Sin partidos la página es un aviso en noindex: no se ofrece a los buscadores
+  const hasMatches = upcoming.length + results.length > 0;
 
   const xml = buildSitemap({
     // Siempre el dominio público: SITE_URL puede apuntar a un entorno de desarrollo
@@ -18,7 +22,9 @@ export const GET: APIRoute = async () => {
     localizePath,
     groups: getSitemapGroups({
       locales: LOCALES,
-      liveRoutes: [...LIVE_ROUTES, ...LIVE_SUBROUTES],
+      liveRoutes: [...LIVE_ROUTES, ...LIVE_SUBROUTES].filter(
+        (route) => hasMatches || route !== ROUTES.matches,
+      ),
       newsRoute: ROUTES.news,
       homeRoute: ROUTES.home,
       articles,

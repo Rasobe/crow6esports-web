@@ -72,8 +72,8 @@ describe("day summary", () => {
       playedToday: played,
       names,
       leaderboard: [
-        { displayName: "IA", isAi: true, points: 9, hits: 4, picks: 8, rank: 1 },
-        { displayName: "Gato", isAi: false, points: 7, hits: 3, picks: 8, rank: 2 },
+        { displayName: "IA", publicId: null, isAi: true, points: 9, hits: 4, picks: 8, rank: 1 },
+        { displayName: "Gato", publicId: null, isAi: false, points: 7, hits: 3, picks: 8, rank: 2 },
       ],
       url: "u",
     });

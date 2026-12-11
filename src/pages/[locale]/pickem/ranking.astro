@@ -1,6 +1,7 @@
 ---
 import { ROUTES } from "@config/routes";
 import { getPlayerState, getPlayView } from "@/application/pickem/play";
+import { getSeasonRanking, type SeasonRanking } from "@/application/pickem/season-ranking";
 import { getPickemStats } from "@/application/pickem/stats";
 import { container } from "@/infrastructure/container";
 import { PickemRankingPage } from "@/ui/features/pickem/components";
@@ -16,6 +17,7 @@ const repository = context && player ? context.repositoryFor(player.userId) : nu
 let state: Awaited<ReturnType<typeof getPlayerState>> = { kind: "guest" };
 let view: Awaited<ReturnType<typeof getPlayView>> = null;
 let stats: Awaited<ReturnType<typeof getPickemStats>> = null;
+let season: SeasonRanking | null = null;
 try {
   state = await getPlayerState(player, repository);
   view = await getPlayView(
@@ -23,12 +25,20 @@ try {
     container.leaderboardReader,
     state.kind === "ready" ? repository : null,
   );
-  stats = await getPickemStats(container.pickemRepository);
+  [stats, season] = await Promise.all([
+    getPickemStats(container.pickemRepository),
+    // Sin la temporada la página sigue sirviendo el ranking del evento
+    getSeasonRanking(container.pickemRepository, container.leaderboardReader).catch((error) => {
+      console.error("Pick'em season ranking could not be loaded", error);
+      return null;
+    }),
+  ]);
 } catch (error) {
   console.error("Pick'em ranking page could not be loaded", error);
 }
 
 const params = Astro.url.searchParams;
+const scope = params.get("scope") === "season" ? "season" : "event";
 
 // Un enlace compartido (?p=nombre) lleva la tarjeta del jugador como imagen social
 const sharedName = params.get("p")?.trim().slice(0, 64);
@@ -55,5 +65,5 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   image={social?.image ?? `/api/pickem/live-image?l=${locale}`}
   imageAlt={social?.imageAlt ?? createTranslator(locale, "pickem.live_image")("alt")}
 >
-  <PickemRankingPage view={view} state={state} stats={stats} />
+  <PickemRankingPage view={view} state={state} stats={stats} season={season} scope={scope} />
 </LocaleLayout>

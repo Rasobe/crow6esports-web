@@ -1,0 +1,31 @@
+---
+import { getPlayerPage } from "@/application/players/get-player-page";
+import { container } from "@/infrastructure/container";
+import { PlayerProfilePage } from "@/ui/features/players/components";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { playerPath } from "@/ui/shared/lib/player-path";
+
+const { locale } = Astro.locals;
+const id = Astro.params.id ?? "";
+
+let page: Awaited<ReturnType<typeof getPlayerPage>> = null;
+try {
+  page = await getPlayerPage(container.publicPlayerDirectory, container.leaderboardReader, id);
+} catch (error) {
+  console.error("Player profile could not be loaded", error);
+}
+if (!page) return Astro.rewrite("/404");
+
+const t = createTranslator(locale, "players.seo");
+const name = page.player.displayName;
+---
+
+<LocaleLayout
+  title={t("title", { name })}
+  description={t("description", { name })}
+  path={playerPath(id)}
+  noindex
+>
+  <PlayerProfilePage page={page} />
+</LocaleLayout>

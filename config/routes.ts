@@ -1,6 +1,7 @@
 export const ROUTES = {
   home: "/",
   team: "/team",
+  matches: "/matches",
   news: "/news",
   coaching: "/coaching",
   store: "/store",

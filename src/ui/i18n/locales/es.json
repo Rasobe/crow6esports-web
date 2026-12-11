@@ -7,6 +7,7 @@
   },
   "nav": {
     "team": "Plantilla",
+    "matches": "Partidos",
     "news": "Noticias",
     "store": "Tienda",
     "coaching": "Coaching",
@@ -899,6 +900,7 @@
     "nav": {
       "title": "Navegación",
       "team": "Plantilla",
+      "matches": "Partidos",
       "news": "Noticias",
       "store": "Tienda",
       "coaching": "Coaching",
@@ -1295,7 +1297,7 @@
           },
           "ranking": {
             "title": "Ranking público",
-            "body": "El ranking muestra tu nombre de Discord, tus puntos, tus aciertos y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
+            "body": "El ranking y tu perfil público de jugador muestran tu nombre de Discord y, por cada evento, tus puntos, tus aciertos, tu puesto y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
           },
           "data": {
             "title": "Tus datos",
@@ -1354,6 +1356,14 @@
         "ai": "La IA lleva {ai} pts · {total} jugadores",
         "link": "Ver ranking",
         "play_link": "Ir a predecir"
+      },
+      "season": {
+        "scope_label": "Clasificación",
+        "scope_event": "Este evento",
+        "scope_season": "Temporada {season}",
+        "title": "Temporada {season}",
+        "subtitle": "Suma de {events}",
+        "subtitle_one": "Por ahora solo cuenta {event}. Cada evento de la temporada sumará aquí."
       }
     },
     "ranking": {
@@ -1406,6 +1416,9 @@
       "footer_unbeaten": "Nadie le ganó a la IA",
       "footer_beaten_one": "1 jugador le ganó a la IA",
       "footer_beaten": "{n} jugadores le ganaron a la IA"
+    },
+    "profile": {
+      "mine": "Ver mi perfil"
     }
   },
   "privacy": {
@@ -1464,5 +1477,61 @@
         "body": "Si cambiamos esta política, actualizaremos la fecha de arriba. Si el cambio es importante, lo avisaremos en la web."
       }
     }
+  },
+  "matches": {
+    "seo": {
+      "title": "Partidos de Crow 6 eSports en Rocket League",
+      "description": "Calendario y resultados de Crow 6 eSports: próximos partidos de Rocket League, marcadores, alineaciones y enlaces a los directos."
+    },
+    "eyebrow": "Competición",
+    "title": "Partidos",
+    "description": "Calendario y resultados del equipo de Rocket League de Crow 6.",
+    "record": "Victorias y derrotas: {wins}-{losses}",
+    "upcoming_title": "Próximos partidos",
+    "results_title": "Resultados",
+    "empty_upcoming": "No hay partidos anunciados ahora mismo. Síguenos en Discord para enterarte el primero.",
+    "empty_title": "Calendario en preparación",
+    "empty_text": "Muy pronto publicaremos aquí los partidos y los resultados del equipo.",
+    "best_of": "Bo{n}",
+    "win": "Victoria",
+    "loss": "Derrota",
+    "awaiting": "Resultado pendiente",
+    "lineup": "Alineación: {players}",
+    "watch_live": "Ver directo",
+    "vod": "Ver VOD",
+    "liquipedia": "Liquipedia",
+    "external": "{label} (se abre en una pestaña nueva)"
+  },
+  "players": {
+    "seo": {
+      "title": "{name}, perfil de jugador en Crow 6",
+      "description": "Perfil de {name} en Crow 6 eSports: su historial en el Pick'em de la RLCS, aciertos y duelos contra la IA del club."
+    },
+    "eyebrow": "Perfil de jugador",
+    "member_since": "En Crow 6 desde {date}",
+    "pickem_title": "Pick'em RLCS",
+    "pickem_empty": "Todavía no ha jugado ningún Pick'em.",
+    "pickem_link": "Ir al Pick'em",
+    "stats": {
+      "events": "Eventos",
+      "points": "Puntos",
+      "accuracy": "Acierto",
+      "best_rank": "Mejor puesto",
+      "ahead_ai": "Por delante de la IA"
+    },
+    "ahead_ai_value": "{n} de {total}",
+    "history_note": "Solo se muestran los totales de cada evento: las predicciones concretas no se publican.",
+    "table": {
+      "event": "Evento",
+      "rank": "Puesto",
+      "points": "Puntos",
+      "hits": "Aciertos",
+      "ai": "Contra la IA"
+    },
+    "season": "Temporada {season}",
+    "rank_value": "{rank}º de {players}",
+    "live": "En juego",
+    "vs_ai_tie": "Empate",
+    "back": "Volver al ranking"
   }
 }

@@ -71,5 +71,56 @@ export default config({
         content: fields.mdx({ label: "Cuerpo" }),
       },
     }),
+    matches: collection({
+      label: "Partidos",
+      slugField: "opponent",
+      path: "content/matches/*",
+      columns: ["competition", "startsAt"],
+      schema: {
+        opponent: fields.slug({
+          name: { label: "Rival", validation: { length: { min: 1, max: 80 } } },
+          slug: {
+            label: "Identificador",
+            description:
+              "Nombre del fichero. Si repetís rival, añade la fecha para que no choque (rival-2027-01-15).",
+          },
+        }),
+        competition: fields.text({
+          label: "Competición",
+          validation: { isRequired: true, length: { max: 120 } },
+        }),
+        startsAt: fields.datetime({
+          label: "Fecha y hora (Madrid)",
+          validation: { isRequired: true },
+        }),
+        bestOf: fields.select({
+          label: "Formato",
+          options: [
+            { label: "Bo1", value: "1" },
+            { label: "Bo3", value: "3" },
+            { label: "Bo5", value: "5" },
+            { label: "Bo7", value: "7" },
+          ],
+          defaultValue: "5",
+        }),
+        scoreCrow: fields.integer({
+          label: "Mapas de Crow 6",
+          description: "Déjalo vacío hasta que se juegue.",
+          validation: { min: 0, max: 7 },
+        }),
+        scoreOpponent: fields.integer({
+          label: "Mapas del rival",
+          description: "Déjalo vacío hasta que se juegue.",
+          validation: { min: 0, max: 7 },
+        }),
+        lineup: fields.array(fields.text({ label: "Jugador" }), {
+          label: "Alineación",
+          itemLabel: (props) => props.value || "Jugador",
+        }),
+        streamUrl: fields.url({ label: "Directo (Twitch o YouTube)" }),
+        vodUrl: fields.url({ label: "VOD" }),
+        liquipediaUrl: fields.url({ label: "Liquipedia" }),
+      },
+    }),
   },
 });

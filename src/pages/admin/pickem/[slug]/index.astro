@@ -62,7 +62,8 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
   </a>
   <h1 class="admin__title">{event.name}</h1>
   <p class="pickem-admin__help">
-    {FORMAT_LABELS[event.format]} · {event.startsOn} a {event.endsOn} · {teams.length} equipos
+    {FORMAT_LABELS[event.format]} · Temporada {event.season} · {event.startsOn} a {event.endsOn} ·{" "}
+    {teams.length} equipos
   </p>
 
   {savedMessage && <AdminNotice tone="success" message={savedMessage} />}
@@ -84,6 +85,25 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
         </label>
         <button type="submit" class="btn btn--ghost btn--sm">
           Cambiar estado
+        </button>
+      </form>
+
+      <form class="pickem-admin__inline" method="post" action={action}>
+        <input type="hidden" name="intent" value="season" />
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Temporada RLCS</span>
+          <input
+            class="pickem-admin__control"
+            type="number"
+            name="season"
+            required
+            min="2020"
+            max="2100"
+            value={event.season}
+          />
+        </label>
+        <button type="submit" class="btn btn--ghost btn--sm">
+          Cambiar temporada
         </button>
       </form>
 

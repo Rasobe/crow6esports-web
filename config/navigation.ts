@@ -3,6 +3,7 @@ import { ROUTES } from "./routes";
 export const navigationConfig = {
   mainNav: [
     { href: ROUTES.team, labelKey: "team" },
+    { href: ROUTES.matches, labelKey: "matches" },
     { href: ROUTES.news, labelKey: "news" },
     { href: ROUTES.pickem, labelKey: "pickem" },
     { href: ROUTES.coaching, labelKey: "coaching" },

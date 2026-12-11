@@ -11,6 +11,7 @@ const event: PickemEvent = {
   endsOn: "2027-03-07",
   format: "double_elim",
   status: "live",
+  season: 2027,
 };
 
 function setup(found: PickemEvent | null) {

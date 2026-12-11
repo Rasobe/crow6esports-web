@@ -35,6 +35,7 @@ export interface PickemRepository {
   /** Null si el slug ya existe. */
   createEvent(event: NewPickemEvent): Promise<PickemEvent | null>;
   updateEventStatus(eventId: string, status: EventStatus): Promise<void>;
+  updateEventSeason(eventId: string, season: number): Promise<void>;
   /** Borra el evento y, en cascada, sus equipos, series y predicciones. */
   deleteEvent(eventId: string): Promise<void>;
 

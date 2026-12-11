@@ -9,19 +9,51 @@ import type {
   PlayerAccountRemover,
   PlayerRepository,
 } from "@/domain/pickem/player.repository";
+import type { EventStatus } from "@/domain/pickem/pickem-event";
+import type { EventResult } from "@/domain/pickem/player-history";
 
-const PROFILES = "pickem_profiles";
+const PICKEM_PROFILES = "pickem_profiles";
+const ACCOUNTS = "profiles";
 const PREDICTIONS = "pickem_predictions";
 // Postgres rechaza por RLS (42501) o PostgREST por la política (PGRST301): la serie ya empezó
 const RLS_REJECTIONS = new Set(["42501", "PGRST301"]);
 const UNIQUE_VIOLATION = "23505";
 
-interface ProfileRow {
+interface AccountRow {
   user_id: string;
-  discord_name: string;
+  display_name: string;
   avatar_url: string | null;
-  accepted_terms_at: string;
+  public_id: string;
 }
+
+interface HistoryRow {
+  event_slug: string;
+  event_name: string;
+  season: number;
+  starts_on: string;
+  status: EventStatus;
+  points: number;
+  hits: number;
+  decided: number;
+  rank: number;
+  players: number;
+  ai_points: number | null;
+}
+
+export const toPlayerHistory = (rows: readonly HistoryRow[]): EventResult[] =>
+  rows.map((row) => ({
+    eventSlug: row.event_slug,
+    eventName: row.event_name,
+    season: row.season,
+    startsOn: row.starts_on,
+    status: row.status,
+    points: Number(row.points),
+    hits: Number(row.hits),
+    decided: Number(row.decided),
+    rank: Number(row.rank),
+    players: Number(row.players),
+    aiPoints: Number(row.ai_points ?? 0),
+  }));
 
 interface PickRow {
   series_id: string;
@@ -33,11 +65,22 @@ interface PickRow {
 
 interface LeaderboardRow {
   display_name: string;
+  public_id: string | null;
   is_ai: boolean;
   points: number;
   hits: number;
   picks: number;
 }
+
+const toLeaderboard = (data: unknown): LeaderboardEntry[] =>
+  ((data ?? []) as LeaderboardRow[]).map((row) => ({
+    displayName: row.display_name,
+    publicId: row.public_id,
+    isAi: row.is_ai,
+    points: Number(row.points),
+    hits: Number(row.hits),
+    picks: Number(row.picks),
+  }));
 
 function fail(action: string, error: { message: string } | null): void {
   if (error) throw new Error(`Could not ${action}: ${error.message}`);
@@ -50,38 +93,49 @@ export function createSupabasePlayerRepository(
 ): PlayerRepository {
   return {
     async getProfile() {
-      const { data, error } = await client
-        .from(PROFILES)
-        .select("user_id, discord_name, avatar_url, accepted_terms_at")
-        .eq("user_id", userId)
-        .maybeSingle();
-      fail("read the player profile", error);
-      if (!data) return null;
-      const row = data as ProfileRow;
+      const [pickem, account] = await Promise.all([
+        client
+          .from(PICKEM_PROFILES)
+          .select("accepted_terms_at")
+          .eq("user_id", userId)
+          .maybeSingle(),
+        client
+          .from(ACCOUNTS)
+          .select("user_id, display_name, avatar_url, public_id")
+          .eq("user_id", userId)
+          .maybeSingle(),
+      ]);
+      fail("read the player Pick'em profile", pickem.error);
+      fail("read the player account", account.error);
+      if (!pickem.data || !account.data) return null;
+      const row = account.data as AccountRow;
       return {
         userId: row.user_id,
-        displayName: row.discord_name,
+        displayName: row.display_name,
         avatarUrl: row.avatar_url,
-        acceptedTermsAt: row.accepted_terms_at,
+        publicId: row.public_id,
+        acceptedTermsAt: (pickem.data as { accepted_terms_at: string }).accepted_terms_at,
       };
     },
 
     async acceptTerms(player) {
-      const inserted = await client.from(PROFILES).insert({
-        user_id: userId,
-        discord_name: player.displayName,
-        avatar_url: player.avatarUrl,
-        accepted_terms_at: new Date().toISOString(),
-      });
-      if (inserted.error?.code !== UNIQUE_VIOLATION) {
-        fail("create the player profile", inserted.error);
-        return;
-      }
-      const updated = await client
-        .from(PROFILES)
-        .update({ discord_name: player.displayName, avatar_url: player.avatarUrl })
-        .eq("user_id", userId);
-      fail("update the player profile", updated.error);
+      // La cuenta global primero: el perfil del Pick'em cuelga de ella
+      const account = await client.from(ACCOUNTS).upsert(
+        {
+          user_id: userId,
+          display_name: player.displayName,
+          avatar_url: player.avatarUrl,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" },
+      );
+      fail("save the player account", account.error);
+
+      const inserted = await client
+        .from(PICKEM_PROFILES)
+        .insert({ user_id: userId, accepted_terms_at: new Date().toISOString() });
+      if (inserted.error?.code !== UNIQUE_VIOLATION)
+        fail("accept the Pick'em terms", inserted.error);
     },
 
     async listPicks(eventId) {
@@ -132,19 +186,27 @@ export function createSupabaseLeaderboardReader(client: SupabaseClient): Leaderb
     async leaderboard(eventId) {
       const { data, error } = await client.rpc("pickem_leaderboard", { p_event_id: eventId });
       fail("read the leaderboard", error);
-      return ((data ?? []) as LeaderboardRow[]).map((row): LeaderboardEntry => ({
-        displayName: row.display_name,
-        isAi: row.is_ai,
-        points: Number(row.points),
-        hits: Number(row.hits),
-        picks: Number(row.picks),
-      }));
+      return toLeaderboard(data);
+    },
+
+    async seasonLeaderboard(season) {
+      const { data, error } = await client.rpc("pickem_season_leaderboard", { p_season: season });
+      fail("read the season leaderboard", error);
+      return toLeaderboard(data);
+    },
+
+    async playerHistory(publicId) {
+      const { data, error } = await client.rpc("pickem_player_history", {
+        p_public_id: publicId,
+      });
+      fail("read the player history", error);
+      return toPlayerHistory((data ?? []) as HistoryRow[]);
     },
   };
 }
 
 /**
- * Borra los datos del Pick'em del jugador (predicciones y perfil) y, si la cuenta solo existe
+ * Borra los datos del jugador (predicciones, perfil del Pick'em y cuenta global) y, si la cuenta solo existe
  * por el Pick'em, también la cuenta. Necesita el cliente con la clave de servicio.
  */
 export function createSupabaseAccountRemover(adminClient: SupabaseClient): PlayerAccountRemover {
@@ -152,8 +214,11 @@ export function createSupabaseAccountRemover(adminClient: SupabaseClient): Playe
     async deleteAccount(userId) {
       const predictions = await adminClient.from(PREDICTIONS).delete().eq("user_id", userId);
       fail("delete the player predictions", predictions.error);
-      const profile = await adminClient.from(PROFILES).delete().eq("user_id", userId);
-      fail("delete the player profile", profile.error);
+      const profile = await adminClient.from(PICKEM_PROFILES).delete().eq("user_id", userId);
+      fail("delete the player Pick'em profile", profile.error);
+      // Hoy la cuenta global solo existe por el Pick'em: se va con él
+      const account = await adminClient.from(ACCOUNTS).delete().eq("user_id", userId);
+      fail("delete the player account data", account.error);
 
       const { data, error } = await adminClient.auth.admin.getUserById(userId);
       fail("read the player account", error);

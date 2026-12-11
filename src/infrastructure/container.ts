@@ -13,6 +13,7 @@ import {
   TRYOUT_EMAIL_FROM,
   TRYOUT_EMAIL_TO,
 } from "astro:env/server";
+import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
 import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PICKEM_DISCORD_ROLE_ID } from "@config/pickem";
@@ -26,6 +27,7 @@ import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.re
 import type { TryoutNotifier } from "@/domain/tryouts/tryout-notifier";
 import type { TryoutRepository } from "@/domain/tryouts/tryout-repository";
 import { createContentArticleRepository } from "./news/article.content-repository";
+import { createContentClubMatchRepository } from "./matches/club-match.content-repository";
 import { createJsonProductRepository } from "./store/product.json-repository";
 import { createJsonPlayerRepository } from "./team/player.json-repository";
 import { createSupabaseAdminAuth } from "./admin/supabase-admin-auth";
@@ -45,6 +47,7 @@ import {
 import { createSupabasePlayerSession } from "./pickem/supabase-player-auth";
 import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
 import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
+import { createSupabasePublicPlayerDirectory } from "./players/public-player.supabase-directory";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
@@ -138,6 +141,7 @@ export const container = {
   playerRepository: createJsonPlayerRepository(),
   productRepository: createJsonProductRepository(),
   articleRepository: createContentArticleRepository(),
+  clubMatchRepository: createContentClubMatchRepository(),
   get tryoutRepository(): TryoutRepository {
     return resolveTryoutRepository();
   },
@@ -152,6 +156,9 @@ export const container = {
   },
   get leaderboardReader(): LeaderboardReader {
     return createSupabaseLeaderboardReader(resolveSupabaseClient());
+  },
+  get publicPlayerDirectory(): PublicPlayerDirectory {
+    return createSupabasePublicPlayerDirectory(resolveSupabaseClient());
   },
   get accountRemover(): PlayerAccountRemover {
     return createSupabaseAccountRemover(resolveSupabaseClient());

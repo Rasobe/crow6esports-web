@@ -1,0 +1,122 @@
+---
+import "./player-profile.scss";
+import { ROUTES } from "@config/routes";
+import type { PlayerPage } from "@/application/players/get-player-page";
+import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+
+interface Props {
+  page: PlayerPage;
+}
+
+const { player, pickem } = Astro.props.page;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "players");
+const percent = new Intl.NumberFormat(locale, { style: "percent" });
+
+const stats = pickem
+  ? [
+      { label: t("stats.events"), value: String(pickem.summary.events) },
+      { label: t("stats.points"), value: String(pickem.summary.points) },
+      {
+        label: t("stats.accuracy"),
+        value: pickem.summary.accuracy === null ? "-" : percent.format(pickem.summary.accuracy),
+      },
+      {
+        label: t("stats.best_rank"),
+        value: pickem.summary.bestRank === null ? "-" : `#${pickem.summary.bestRank}`,
+      },
+      {
+        label: t("stats.ahead_ai"),
+        value: t("ahead_ai_value", { n: pickem.summary.aheadOfAi, total: pickem.summary.finished }),
+      },
+    ]
+  : [];
+
+const versusAi = (points: number, aiPoints: number) => {
+  const diff = points - aiPoints;
+  if (diff === 0) return t("vs_ai_tie");
+  return diff > 0 ? `+${diff}` : `${diff}`;
+};
+---
+
+<PageHeader
+  eyebrow={t("eyebrow")}
+  title={player.displayName}
+  description={t("member_since", { date: formatDate(locale, new Date(player.memberSince)) })}
+/>
+
+<div class="player-profile">
+  <section class="player-profile__block" aria-labelledby="player-pickem">
+    <h2 id="player-pickem" class="player-profile__block-title">
+      {t("pickem_title")}
+    </h2>
+
+    {!pickem ? (
+      <p class="player-profile__note">{t("pickem_empty")}</p>
+    ) : (
+      <>
+        <ul class="player-profile__stats">
+          {stats.map((stat) => (
+            <li class="player-profile__stat">
+              <span class="player-profile__stat-value">{stat.value}</span>
+              <span class="player-profile__stat-label">{stat.label}</span>
+            </li>
+          ))}
+        </ul>
+
+        <p class="player-profile__note">{t("history_note")}</p>
+        <div class="player-profile__table-wrap">
+          <table class="player-profile__table">
+            <thead>
+              <tr>
+                <th scope="col">{t("table.event")}</th>
+                <th scope="col">{t("table.rank")}</th>
+                <th scope="col">{t("table.points")}</th>
+                <th scope="col">{t("table.hits")}</th>
+                <th scope="col">{t("table.ai")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pickem.events.map((event) => {
+                const diff = event.points - event.aiPoints;
+                return (
+                  <tr>
+                    <th scope="row">
+                      <span class="player-profile__event">{event.eventName}</span>
+                      <span class="player-profile__event-meta">
+                        {t("season", { season: event.season })}
+                        {event.status !== "finished" && ` · ${t("live")}`}
+                      </span>
+                    </th>
+                    <td>{t("rank_value", { rank: event.rank, players: event.players })}</td>
+                    <td>{event.points}</td>
+                    <td>{event.hits}</td>
+                    <td
+                      class:list={[
+                        "player-profile__versus",
+                        diff > 0 && "player-profile__versus--ahead",
+                        diff < 0 && "player-profile__versus--behind",
+                      ]}
+                    >
+                      {versusAi(event.points, event.aiPoints)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+
+    <div class="player-profile__links">
+      <a class="player-profile__link" href={localizePath(locale, `${ROUTES.pickem}/ranking`)}>
+        {t("back")}
+      </a>
+      <a class="player-profile__link" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
+        {t("pickem_link")}
+      </a>
+    </div>
+  </section>
+</div>

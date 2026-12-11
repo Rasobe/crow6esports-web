@@ -16,6 +16,8 @@ export interface PickemEvent {
   endsOn: string;
   format: EventFormat;
   status: EventStatus;
+  /** Temporada RLCS a la que suma en el ranking de temporada. */
+  season: number;
 }
 
 export interface PickemTeam {
@@ -27,6 +29,15 @@ export interface PickemTeam {
   /** 1 es el mejor cabeza de serie. */
   seed: number;
   players: readonly string[];
+}
+
+/**
+ * Temporada que se propone al crear un evento: la RLCS arranca con el Kick-Off de finales de año,
+ * así que lo que empieza de octubre en adelante cuenta para la temporada siguiente.
+ */
+export function suggestedSeason(startsOn: string): number {
+  const [year, month] = startsOn.split("-").map(Number);
+  return month >= 10 ? year + 1 : year;
 }
 
 /** Un equipo necesita 3 titulares y, como mucho, un suplente. */

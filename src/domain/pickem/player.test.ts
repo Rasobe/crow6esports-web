@@ -57,11 +57,11 @@ describe("validatePrediction", () => {
 describe("rankLeaderboard", () => {
   it("shares the place between ties on points and hits", () => {
     const ranked = rankLeaderboard([
-      { displayName: "Ana", isAi: false, points: 5, hits: 3, picks: 4 },
-      { displayName: "IA", isAi: true, points: 9, hits: 5, picks: 6 },
-      { displayName: "Bea", isAi: false, points: 5, hits: 3, picks: 5 },
-      { displayName: "Cris", isAi: false, points: 5, hits: 2, picks: 5 },
-      { displayName: "Dani", isAi: false, points: 1, hits: 1, picks: 1 },
+      { displayName: "Ana", publicId: null, isAi: false, points: 5, hits: 3, picks: 4 },
+      { displayName: "IA", publicId: null, isAi: true, points: 9, hits: 5, picks: 6 },
+      { displayName: "Bea", publicId: null, isAi: false, points: 5, hits: 3, picks: 5 },
+      { displayName: "Cris", publicId: null, isAi: false, points: 5, hits: 2, picks: 5 },
+      { displayName: "Dani", publicId: null, isAi: false, points: 1, hits: 1, picks: 1 },
     ]);
 
     expect(ranked.map((entry) => [entry.displayName, entry.rank])).toEqual([
@@ -95,6 +95,7 @@ describe("isPickemOnlyAccount", () => {
 describe("pointsAgainstAi", () => {
   const entry = (displayName: string, points: number, isAi = false) => ({
     displayName,
+    publicId: null,
     isAi,
     points,
     hits: 0,
