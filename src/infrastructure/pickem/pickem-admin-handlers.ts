@@ -1,6 +1,7 @@
 import {
   addPickemTeam,
   recordSeriesResult,
+  setPickemSeriesTeams,
   changePickemLoserDrop,
   createPickemEvent,
   generatePickemBracket,
@@ -26,6 +27,7 @@ import {
   createEventSchema,
   eventStatusSchema,
   parseDropChange,
+  parseTeamsFix,
   parseSeriesBatch,
   resultSchema,
   seriesIdSchema,
@@ -160,6 +162,12 @@ async function reorderBoard(
   { getRepository }: PickemAdminDeps,
 ): Promise<Response> {
   const back = eventPage(event.slug);
+  if (fields.fixTeams) {
+    const fix = parseTeamsFix(fields);
+    if (!fix) return done(back, INVALID);
+    const result = await setPickemSeriesTeams(getRepository(), event.id, fix.seriesId, fix);
+    return done(back, result, `#serie-${fix.seriesId}`);
+  }
   if (fields.swap) {
     const id = seriesIdSchema.safeParse(fields.swap);
     if (!id.success) return done(back, INVALID);
@@ -203,7 +211,7 @@ export function createPickemEventActionHandler(deps: PickemAdminDeps) {
       if (!event) return redirectTo(PICKEM_ADMIN_PAGE);
       if (fields.intent === "quick_result") return await saveQuickResult(fields, event, deps);
       if (fields.intent === "save_series") {
-        const reorder = fields.swap || fields.move;
+        const reorder = fields.swap || fields.move || fields.fixTeams;
         return await (reorder ? reorderBoard : saveBoard)(fields, event, deps);
       }
       return done(eventPage(event.slug), await runEventAction(fields.intent, fields, event, deps));

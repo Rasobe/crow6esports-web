@@ -102,6 +102,20 @@ export function parseDropChange(fields: Record<string, string>) {
   return { target, sourceId };
 }
 
+export const teamField = (seriesId: string, slot: "a" | "b") => `team:${seriesId}:${slot}`;
+
+/** El botón "Corregir" de una fila: la serie y los dos equipos elegidos ("" = por decidir). */
+export function parseTeamsFix(fields: Record<string, string>) {
+  const id = fields.fixTeams ?? "";
+  const team = z.union([z.literal("").transform(() => null), z.uuid()]);
+  const parsed = z.object({ seriesId: seriesIdSchema, a: team, b: team }).safeParse({
+    seriesId: id,
+    a: fields[teamField(id, "a")] ?? "",
+    b: fields[teamField(id, "b")] ?? "",
+  });
+  return parsed.success ? parsed.data : null;
+}
+
 const SERIES_KEY = /^bestOf:(.+)$/;
 
 /**

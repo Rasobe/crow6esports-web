@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildBracket } from "./bracket-builder";
-import { dropSource, moveLoserDrop } from "./bracket-order";
+import { dropSource, fixSeriesTeams, moveLoserDrop } from "./bracket-order";
 import type { PickemSeries } from "./pickem-series";
 
 const teams = Array.from({ length: 8 }, (_, index) => ({ id: `t${index + 1}`, seed: index + 1 }));
@@ -59,6 +59,77 @@ describe("moveLoserDrop", () => {
     );
 
     expect(moveLoserDrop(played, first.loserTo!, second.id)).toEqual({
+      ok: false,
+      error: "already_played",
+    });
+  });
+});
+
+describe("fixSeriesTeams", () => {
+  const base = {
+    eventId: "e",
+    bestOf: 5 as const,
+    startsAt: null,
+    scoreA: null,
+    scoreB: null,
+    position: 0,
+  };
+  const played = {
+    ...base,
+    id: "ub",
+    side: "upper" as const,
+    round: 3,
+    teamAId: "x",
+    teamBId: "y",
+    winnerId: "x",
+    status: "finished" as const,
+    winnerTo: null,
+    loserTo: { seriesId: "lb", slot: "b" as const },
+  };
+  const pendingFeeder = {
+    ...base,
+    id: "lb2",
+    side: "lower" as const,
+    round: 2,
+    teamAId: "p",
+    teamBId: "q",
+    winnerId: null,
+    status: "pending" as const,
+    winnerTo: { seriesId: "lb", slot: "a" as const },
+    loserTo: null,
+  };
+  const target = {
+    ...base,
+    id: "lb",
+    side: "lower" as const,
+    round: 3,
+    teamAId: null,
+    teamBId: "y",
+    winnerId: null,
+    status: "pending" as const,
+    winnerTo: null,
+    loserTo: null,
+  };
+  const all = [played, pendingFeeder, target];
+  const valid = new Set(["x", "y", "z", "p", "q"]);
+
+  it("replaces a team whose feeder already finished", () => {
+    expect(fixSeriesTeams(all, "lb", { a: null, b: "z" }, valid)).toEqual({
+      ok: true,
+      series: { ...target, teamBId: "z" },
+    });
+  });
+
+  it("refuses slots still fed by a pending series and bad teams", () => {
+    expect(fixSeriesTeams(all, "lb", { a: "z", b: "y" }, valid)).toEqual({
+      ok: false,
+      error: "feeder_pending",
+    });
+    expect(fixSeriesTeams(all, "lb", { a: null, b: "nope" }, valid)).toEqual({
+      ok: false,
+      error: "invalid_teams",
+    });
+    expect(fixSeriesTeams(all, "ub", { a: "x", b: "z" }, valid)).toEqual({
       ok: false,
       error: "already_played",
     });

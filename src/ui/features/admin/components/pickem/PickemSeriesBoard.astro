@@ -5,7 +5,7 @@ import "@/ui/shared/components/button/button.scss";
 import { dropSource } from "@/domain/pickem/bracket-order";
 import type { PickemTeam } from "@/domain/pickem/pickem-event";
 import { BEST_OF, BRACKET_SIDES, type PickemSeries } from "@/domain/pickem/pickem-series";
-import { dropField, seriesField } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { dropField, seriesField, teamField } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { SERIES_STATUS_LABELS, SIDE_LABELS } from "../../lib/pickem-labels";
 
 interface Props {
@@ -245,6 +245,44 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                           </span>
                         ))}
                       </div>
+                    )}
+                    {item.status === "pending" && (
+                      <details class="series-board__fix">
+                        <summary>Corregir equipos</summary>
+                        <div class="series-board__order">
+                          {(["a", "b"] as const).map((slot) => (
+                            <label class="series-board__drop-label">
+                              {slot === "a" ? "Arriba" : "Abajo"}
+                              <select class="pickem-admin__control" name={teamField(item.id, slot)}>
+                                <option value="">Por decidir</option>
+                                {teams.map((team) => (
+                                  <option
+                                    value={team.id}
+                                    selected={
+                                      team.id === (slot === "a" ? item.teamAId : item.teamBId)
+                                    }
+                                  >
+                                    {team.seed}. {team.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ))}
+                          <button
+                            type="submit"
+                            class="btn btn--ghost btn--sm"
+                            name="fixTeams"
+                            value={item.id}
+                          >
+                            Corregir
+                          </button>
+                        </div>
+                        <p class="pickem-admin__help">
+                          Para cuando el cuadro real no coincide con este. Solo cambia huecos cuya
+                          serie anterior ya se jugó, y borra las predicciones que eligieran a un
+                          equipo que deja de estar.
+                        </p>
+                      </details>
                     )}
                   </li>
                 );
