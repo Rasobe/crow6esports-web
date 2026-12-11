@@ -4,7 +4,7 @@ import { buildBracket } from "@/domain/pickem/bracket-builder";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import type { PickemSeries } from "@/domain/pickem/pickem-series";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
-import { generateAiPredictions } from "./generate-ai-predictions";
+import { generateAiPredictions, refreshAiPredictions } from "./generate-ai-predictions";
 
 const event: PickemEvent = {
   id: "event",
@@ -118,5 +118,89 @@ describe("generateAiPredictions", () => {
     });
     expect(replaceAiPredictions).not.toHaveBeenCalled();
     errorLog.mockRestore();
+  });
+});
+
+describe("refreshAiPredictions", () => {
+  const live = { ...event, status: "live" as const };
+  const now = () => new Date("2027-03-05T12:00:00Z");
+
+  /** Semis jugadas (1 y 2 ganan) y final con sus dos equipos a las 18:00. */
+  function underWay() {
+    const [semiA, semiB, final] = bracket();
+    return [
+      { ...semiA!, status: "finished" as const, scoreA: 3, scoreB: 1, winnerId: "t1" },
+      { ...semiB!, status: "finished" as const, scoreA: 3, scoreB: 2, winnerId: "t2" },
+      { ...final!, teamAId: "t1", teamBId: "t2", startsAt: "2027-03-05T18:00:00Z" },
+    ];
+  }
+
+  function refreshSetup(series: PickemSeries[]) {
+    const upsertAiPredictions = vi.fn().mockResolvedValue(undefined);
+    const repository = {
+      listTeams: vi.fn().mockResolvedValue(teams),
+      listSeries: vi.fn().mockResolvedValue(series),
+      upsertAiPredictions,
+    } as unknown as PickemRepository;
+    return { repository, upsertAiPredictions };
+  }
+
+  const finalPredictor = (finalId: string) => {
+    const predict = vi.fn().mockResolvedValue([
+      {
+        seriesId: finalId,
+        winnerId: "t2",
+        winnerMaps: 4,
+        loserMaps: 3,
+        confidence: 55,
+        reasonEs: "Llega en forma",
+        reasonEn: "In form",
+      },
+    ]);
+    return { predict } satisfies AiPredictor;
+  };
+
+  it("predicts only the open series with both teams, knowing the results", async () => {
+    const series = underWay();
+    const { repository, upsertAiPredictions } = refreshSetup(series);
+    const predictor = finalPredictor(series[2]!.id);
+
+    const result = await refreshAiPredictions(repository, predictor, live, now);
+
+    expect(result).toEqual({ ok: true, count: 1 });
+    const request = predictor.predict.mock.calls[0]![0];
+    expect(request.series.map((item: { id: string }) => item.id)).toEqual([series[2]!.id]);
+    expect(request.results).toHaveLength(2);
+    expect(upsertAiPredictions).toHaveBeenCalledWith([
+      expect.objectContaining({ seriesId: series[2]!.id, winnerId: "t2", scoreA: 3, scoreB: 4 }),
+    ]);
+  });
+
+  it("has nothing to do when no open series has both teams", async () => {
+    const { repository, upsertAiPredictions } = refreshSetup(bracket().slice(2));
+    const predictor = finalPredictor("none");
+
+    const result = await refreshAiPredictions(repository, predictor, live, now);
+
+    expect(result).toEqual({ ok: false, error: "ai_nothing_open" });
+    expect(predictor.predict).not.toHaveBeenCalled();
+    expect(upsertAiPredictions).not.toHaveBeenCalled();
+  });
+
+  it("drops the picks of series that started while the AI was thinking", async () => {
+    const series = underWay();
+    const { repository, upsertAiPredictions } = refreshSetup(series);
+    const times = [new Date("2027-03-05T12:00:00Z"), new Date("2027-03-05T18:30:00Z")];
+    const clock = () => times.shift() ?? new Date("2027-03-05T18:30:00Z");
+
+    const result = await refreshAiPredictions(
+      repository,
+      finalPredictor(series[2]!.id),
+      live,
+      clock,
+    );
+
+    expect(result).toEqual({ ok: true, count: 0 });
+    expect(upsertAiPredictions).toHaveBeenCalledWith([]);
   });
 });

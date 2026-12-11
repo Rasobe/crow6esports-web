@@ -1155,7 +1155,8 @@
         "winner": "1 punto por acertar quién gana la serie.",
         "exact": "2 puntos más si clavas el marcador exacto.",
         "final": "La gran final vale el doble.",
-        "lock": "Puedes cambiar cada predicción hasta la hora de inicio de la serie."
+        "lock": "Puedes cambiar cada predicción hasta la hora de inicio de la serie.",
+        "ai": "La IA predice el cuadro entero antes de empezar y actualiza cada serie cuando se conocen sus dos equipos. Su predicción se cierra a la misma hora que la tuya."
       },
       "guest": {
         "title": "Entra para jugar",
@@ -1290,7 +1291,7 @@
           },
           "how": {
             "title": "Cómo se juega y se puntúa",
-            "body": "Predices el ganador y el marcador de cada serie con los dos equipos decididos. Ganas 1 punto si aciertas el ganador y 2 más si clavas el marcador; en la gran final los puntos valen el doble. Cada predicción se cierra a la hora de inicio de su serie. Los resultados oficiales los introduce Crow 6 y los puntos se calculan automáticamente. La IA de Crow 6 aparece en el ranking como un participante más, solo como entretenimiento."
+            "body": "Predices el ganador y el marcador de cada serie con los dos equipos decididos. Ganas 1 punto si aciertas el ganador y 2 más si clavas el marcador; en la gran final los puntos valen el doble. Cada predicción se cierra a la hora de inicio de su serie. Los resultados oficiales los introduce Crow 6 y los puntos se calculan automáticamente. La IA de Crow 6 aparece en el ranking como un participante más, solo como entretenimiento. La IA predice el cuadro entero antes del evento y actualiza su predicción de cada serie cuando se conocen los dos equipos; como la de cualquier jugador, se cierra a la hora de inicio de la serie."
           },
           "ranking": {
             "title": "Ranking público",

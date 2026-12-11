@@ -43,6 +43,19 @@ describe("buildPrompt", () => {
     expect(prompt).toContain("T2 | Team Falcons | MENA | seed 2");
     expect(prompt).toContain("S1 | Grand final | Bo7 | T1 Karmine Corp vs T2 Team Falcons");
     expect(prompt).not.toContain("uuid-");
+    expect(prompt).not.toContain("Results already played");
+  });
+
+  it("adds the results already played when the event is under way", () => {
+    const prompt = buildPrompt({
+      ...request,
+      results: [
+        { side: "upper", round: 3, teamAId: "uuid-a", teamBId: "uuid-b", scoreA: 4, scoreB: 2 },
+      ],
+    });
+
+    expect(prompt).toContain("Upper bracket, round 3 | Karmine Corp 4-2 Team Falcons");
+    expect(prompt).toContain("Open series to predict");
   });
 });
 
