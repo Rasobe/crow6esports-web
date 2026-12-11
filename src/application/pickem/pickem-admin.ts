@@ -7,7 +7,7 @@ import {
   type PickemEvent,
   type PickemTeam,
 } from "@/domain/pickem/pickem-event";
-import { moveLoserDrop } from "@/domain/pickem/bracket-order";
+import { fixSeriesTeams, moveLoserDrop, type TeamFixError } from "@/domain/pickem/bracket-order";
 import type {
   BestOf,
   BracketSide,
@@ -155,6 +155,31 @@ export async function swapPickemSeriesSides(
   if (series.status !== "pending") return { ok: false, error: "already_played" };
   await repository.swapSeriesSides(seriesId);
   return { ok: true };
+}
+
+export type TeamsChange = { ok: true; removedPicks: number } | { ok: false; error: TeamFixError };
+
+/**
+ * Corrige a mano los equipos de una serie sin jugar. Las predicciones que eligieron a un equipo que
+ * ya no está en la serie se borran: no se podrían puntuar y así el jugador puede volver a predecir.
+ */
+export async function setPickemSeriesTeams(
+  repository: PickemRepository,
+  eventId: string,
+  seriesId: string,
+  teams: { a: string | null; b: string | null },
+): Promise<TeamsChange> {
+  const [series, eventTeams] = await Promise.all([
+    repository.listSeries(eventId),
+    repository.listTeams(eventId),
+  ]);
+  const fix = fixSeriesTeams(series, seriesId, teams, new Set(eventTeams.map((team) => team.id)));
+  if (!fix.ok) return fix;
+  await repository.saveSeries([fix.series]);
+  const playing = [fix.series.teamAId, fix.series.teamBId].filter(
+    (id): id is string => id !== null,
+  );
+  return { ok: true, removedPicks: await repository.deleteUserPicksOutside(seriesId, playing) };
 }
 
 /** Cambia de qué serie del upper cae el perdedor a un hueco del lower. */

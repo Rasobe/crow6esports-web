@@ -45,3 +45,41 @@ export function moveLoserDrop(
     ],
   };
 }
+
+export type TeamFixError = "not_found" | "already_played" | "feeder_pending" | "invalid_teams";
+
+export type TeamFix = { ok: true; series: PickemSeries } | { ok: false; error: TeamFixError };
+
+/** La serie que manda un equipo (ganador o perdedor) a ese hueco, si hay alguna. */
+const feederOf = (series: readonly PickemSeries[], target: SlotRef) =>
+  series.find((item) => sameRef(item.winnerTo, target) || sameRef(item.loserTo, target));
+
+/**
+ * Corrige a mano los equipos de una serie que aún no se ha jugado: para cuando el cuadro real no
+ * coincide con el generado. Un hueco solo se puede tocar si la serie que lo alimenta ya se jugó
+ * (o no hay ninguna); si no, su resultado lo pisaría al guardarse.
+ */
+export function fixSeriesTeams(
+  series: readonly PickemSeries[],
+  seriesId: string,
+  teams: { a: string | null; b: string | null },
+  validTeamIds: ReadonlySet<string>,
+): TeamFix {
+  const item = series.find((other) => other.id === seriesId);
+  if (!item) return { ok: false, error: "not_found" };
+  if (item.status !== "pending") return { ok: false, error: "already_played" };
+  if (
+    (teams.a && !validTeamIds.has(teams.a)) ||
+    (teams.b && !validTeamIds.has(teams.b)) ||
+    (teams.a !== null && teams.a === teams.b)
+  ) {
+    return { ok: false, error: "invalid_teams" };
+  }
+  const current = { a: item.teamAId, b: item.teamBId };
+  for (const slot of ["a", "b"] as const) {
+    if (teams[slot] === current[slot]) continue;
+    const feeder = feederOf(series, { seriesId, slot });
+    if (feeder && feeder.status !== "finished") return { ok: false, error: "feeder_pending" };
+  }
+  return { ok: true, series: { ...item, teamAId: teams.a, teamBId: teams.b } };
+}

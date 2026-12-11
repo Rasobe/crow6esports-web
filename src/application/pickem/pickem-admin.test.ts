@@ -8,6 +8,7 @@ import {
   recordSeriesResult,
   saveSeriesBatch,
   schedulePickemSeries,
+  setPickemSeriesTeams,
 } from "./pickem-admin";
 
 const event: PickemEvent = {
@@ -71,6 +72,13 @@ function createMemoryRepository(teams: PickemTeam[]) {
     listAiPredictions: async () => [],
     replaceAiPredictions: async () => {},
     listEventUserPicks: async () => [],
+    deleteUserPicksOutside: async (seriesId, teamIds) => {
+      const before = state.userPicks.length;
+      state.userPicks = state.userPicks.filter(
+        (pick) => pick.seriesId !== seriesId || teamIds.includes(pick.winnerId),
+      );
+      return before - state.userPicks.length;
+    },
     listEventScoredPicks: async () => [],
     listAiPoints: async () => [],
     saveUserPoints: async (updates) => {
@@ -255,5 +263,33 @@ describe("saveSeriesBatch", () => {
         { seriesId: "nope", schedule: { startsAt: null, bestOf: 5 }, score: null },
       ]),
     ).toEqual({ ok: false, error: "not_found", seriesId: "nope", saved: 0 });
+  });
+});
+
+describe("setPickemSeriesTeams", () => {
+  it("swaps a team in an unplayed series and drops the picks that no longer fit", async () => {
+    const memory = createMemoryRepository(teamsOf(8));
+    await generatePickemBracket(memory.repository, event, sequentialIds());
+    const opener = memory.state.series.find(
+      (series) => series.side === "upper" && series.round === 1,
+    )!;
+    const outsider = teamsOf(8).find(
+      (team) => team.id !== opener.teamAId && team.id !== opener.teamBId,
+    )!;
+    memory.state.userPicks = [
+      { id: "keep", seriesId: opener.id, winnerId: opener.teamAId!, scoreA: 3, scoreB: 1 },
+      { id: "drop", seriesId: opener.id, winnerId: opener.teamBId!, scoreA: 1, scoreB: 3 },
+    ];
+
+    const result = await setPickemSeriesTeams(memory.repository, event.id, opener.id, {
+      a: opener.teamAId,
+      b: outsider.id,
+    });
+
+    expect(result).toEqual({ ok: true, removedPicks: 1 });
+    expect(memory.state.series.find((series) => series.id === opener.id)?.teamBId).toBe(
+      outsider.id,
+    );
+    expect(memory.state.userPicks.map((pick) => pick.id)).toEqual(["keep"]);
   });
 });

@@ -39,6 +39,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   downstream_started: "La siguiente serie ya ha empezado: no se puede cambiar quién pasa.",
   already_played: "La serie ya se jugó: no se puede cambiar su formato.",
   not_found: "No se encontró la serie.",
+  feeder_pending:
+    "Ese hueco aún depende de una serie sin jugar: mete su resultado o cambia de dónde cae el perdedor.",
+  invalid_teams: "Elige dos equipos distintos del evento.",
   discord_not_configured: "Falta DISCORD_PICKEM_WEBHOOK_URL en las variables de entorno.",
   nothing_to_announce:
     "Hoy no quedan series abiertas con hora: pon la hora de inicio para poder anunciarlas.",

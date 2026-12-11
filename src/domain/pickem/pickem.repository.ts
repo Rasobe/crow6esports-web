@@ -44,6 +44,8 @@ export interface PickemRepository {
   swapSeriesSides(seriesId: string): Promise<void>;
 
   listUserPicks(seriesId: string): Promise<StoredPick[]>;
+  /** Borra las predicciones de una serie cuyo ganador ya no juega en ella. Devuelve cuántas. */
+  deleteUserPicksOutside(seriesId: string, teamIds: readonly string[]): Promise<number>;
   /** Todas las predicciones de los jugadores de un evento, sin saber de quién son. */
   listEventUserPicks(eventId: string): Promise<SeriesPick[]>;
   /** Puntos de cada predicción con el nombre público del jugador, para el jugador de la jornada. */
