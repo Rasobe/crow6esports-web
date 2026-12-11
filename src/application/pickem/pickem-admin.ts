@@ -1,4 +1,6 @@
 import type { AiPrediction } from "@/domain/pickem/ai-prediction";
+import { checkImport, type TournamentSource } from "@/domain/pickem/tournament-source";
+import { latestLogoByName } from "@/domain/pickem/team-logo";
 import { buildBracket } from "@/domain/pickem/bracket-builder";
 import { applySeriesResult, type ResultError } from "@/domain/pickem/bracket-advance";
 import {
@@ -75,7 +77,9 @@ export async function addPickemTeam(
   if (teams.some((other) => other.seed === team.seed || other.name.toLowerCase() === name)) {
     return { ok: false, error: "duplicate" };
   }
-  await repository.addTeam(team);
+  const logoUrl =
+    team.logoUrl ?? latestLogoByName(await repository.listTeamLogos()).get(name) ?? null;
+  await repository.addTeam({ ...team, logoUrl });
   return { ok: true };
 }
 
@@ -279,4 +283,55 @@ export async function saveSeriesBatch(
     saved++;
   }
   return { ok: true, saved };
+}
+
+export type TeamImport =
+  | { ok: true; count: number }
+  | {
+      ok: false;
+      error:
+        | "bracket_exists"
+        | "teams_exist"
+        | "import_unreadable"
+        | "import_failed"
+        | "no_teams"
+        | "bad_seeds"
+        | "incomplete_rosters";
+      teams?: string[];
+    };
+
+/**
+ * Carga los equipos de un evento desde la página del torneo. Solo con el evento vacío: así nunca
+ * pisa equipos ya revisados a mano.
+ */
+export async function importPickemTeams(
+  repository: PickemRepository,
+  source: TournamentSource,
+  eventId: string,
+  url: string,
+): Promise<TeamImport> {
+  const [series, existing] = await Promise.all([
+    repository.listSeries(eventId),
+    repository.listTeams(eventId),
+  ]);
+  if (series.length > 0) return { ok: false, error: "bracket_exists" };
+  if (existing.length > 0) return { ok: false, error: "teams_exist" };
+
+  let teams;
+  try {
+    teams = await source.fetchTeams(url);
+  } catch (error) {
+    console.error("The tournament page could not be read", error);
+    return { ok: false, error: "import_failed" };
+  }
+  if (!teams) return { ok: false, error: "import_unreadable" };
+  const problem = checkImport(teams);
+  if (problem) return { ok: false, ...problem };
+
+  const logos = latestLogoByName(await repository.listTeamLogos());
+  for (const team of [...teams].sort((a, b) => a.seed - b.seed)) {
+    const logoUrl = logos.get(team.name.trim().toLowerCase()) ?? null;
+    await repository.addTeam({ ...team, eventId, logoUrl });
+  }
+  return { ok: true, count: teams.length };
 }

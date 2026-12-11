@@ -46,6 +46,13 @@ const ERROR_MESSAGES: Record<string, string> = {
   nothing_to_announce:
     "Hoy no quedan series abiertas con hora: pon la hora de inicio para poder anunciarlas.",
   final_not_played: "La gran final aún no tiene resultado: mételo antes de cerrar el torneo.",
+  teams_exist: "El evento ya tiene equipos: la importación solo funciona con el evento vacío.",
+  import_unreadable:
+    "No se pudo leer esa página. Pega la dirección del torneo en Liquipedia (liquipedia.net/rocketleague/...).",
+  import_failed: "Liquipedia no ha respondido. Espera un minuto y vuelve a intentarlo.",
+  no_teams: "La página no tiene la lista de participantes todavía.",
+  bad_seeds: "Los seeds de la página no están completos: revisa la tabla de seeding en Liquipedia.",
+  incomplete_rosters: "Algún equipo no tiene 3 jugadores en Liquipedia todavía.",
   invalid_logo: "No se pudo usar esa imagen. Prueba con un PNG, JPG o WebP.",
   ai_not_configured: "Falta ANTHROPIC_API_KEY en las variables de entorno.",
   ai_locked: "La predicción de la IA queda fija en cuanto empieza la primera serie.",

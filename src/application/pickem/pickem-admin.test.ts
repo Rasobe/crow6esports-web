@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import type { PickemSeries } from "@/domain/pickem/pickem-series";
 import type { PickemRepository, PointsUpdate, StoredPick } from "@/domain/pickem/pickem.repository";
 import {
   addPickemTeam,
   generatePickemBracket,
+  importPickemTeams,
   recordSeriesResult,
   saveSeriesBatch,
   schedulePickemSeries,
@@ -72,6 +73,7 @@ function createMemoryRepository(teams: PickemTeam[]) {
     listAiPredictions: async () => [],
     replaceAiPredictions: async () => {},
     upsertAiPredictions: async () => {},
+    listTeamLogos: async () => [],
     listEventUserPicks: async () => [],
     deleteUserPicksOutside: async (seriesId, teamIds) => {
       const before = state.userPicks.length;
@@ -292,5 +294,88 @@ describe("setPickemSeriesTeams", () => {
       outsider.id,
     );
     expect(memory.state.userPicks.map((pick) => pick.id)).toEqual(["keep"]);
+  });
+});
+
+describe("importPickemTeams", () => {
+  const team = (seed: number) => ({
+    name: `Team ${seed}`,
+    region: "EU",
+    seed,
+    players: ["a", "b", "c"],
+  });
+  const importRepository = (overrides: Partial<PickemRepository> = {}) =>
+    ({
+      listSeries: vi.fn().mockResolvedValue([]),
+      listTeams: vi.fn().mockResolvedValue([]),
+      addTeam: vi.fn().mockResolvedValue(undefined),
+      listTeamLogos: vi.fn().mockResolvedValue([]),
+      ...overrides,
+    }) as unknown as PickemRepository;
+
+  it("adds every team of the page in seed order", async () => {
+    const repository = importRepository();
+    const source = { fetchTeams: vi.fn().mockResolvedValue([team(2), team(1)]) };
+
+    const result = await importPickemTeams(
+      repository,
+      source,
+      "event",
+      "https://liquipedia.net/rocketleague/x",
+    );
+
+    expect(result).toEqual({ ok: true, count: 2 });
+    expect(vi.mocked(repository.addTeam).mock.calls.map(([added]) => added.seed)).toEqual([1, 2]);
+  });
+
+  it("never touches an event that already has teams", async () => {
+    const repository = importRepository({ listTeams: vi.fn().mockResolvedValue([{ id: "t" }]) });
+    const source = { fetchTeams: vi.fn() };
+    expect(await importPickemTeams(repository, source, "event", "u")).toEqual({
+      ok: false,
+      error: "teams_exist",
+    });
+    expect(source.fetchTeams).not.toHaveBeenCalled();
+  });
+
+  it("refuses incomplete rosters and broken seeds", async () => {
+    const short = { ...team(1), players: ["a", "b"] };
+    const incomplete = { fetchTeams: vi.fn().mockResolvedValue([short]) };
+    expect(await importPickemTeams(importRepository(), incomplete, "event", "u")).toEqual({
+      ok: false,
+      error: "incomplete_rosters",
+      teams: ["Team 1"],
+    });
+    const gap = { fetchTeams: vi.fn().mockResolvedValue([team(1), team(3)]) };
+    expect(await importPickemTeams(importRepository(), gap, "event", "u")).toMatchObject({
+      error: "bad_seeds",
+    });
+  });
+});
+
+describe("team logo reuse", () => {
+  it("gives an imported team the logo it had in an earlier event", async () => {
+    const repository = {
+      listSeries: vi.fn().mockResolvedValue([]),
+      listTeams: vi.fn().mockResolvedValue([]),
+      addTeam: vi.fn().mockResolvedValue(undefined),
+      listTeamLogos: vi.fn().mockResolvedValue([
+        { name: "Team Falcons", logoUrl: "/old.png", eventStartsOn: "2026-01-01" },
+        { name: "team falcons", logoUrl: "/kickoff.png", eventStartsOn: "2026-12-09" },
+      ]),
+    } as unknown as PickemRepository;
+    const source = {
+      fetchTeams: vi.fn().mockResolvedValue([
+        { name: "Team Falcons", region: "MENA", seed: 1, players: ["a", "b", "c"] },
+        { name: "Newcomers", region: "EU", seed: 2, players: ["d", "e", "f"] },
+      ]),
+    };
+
+    await importPickemTeams(repository, source, "event", "u");
+
+    expect(vi.mocked(repository.addTeam).mock.calls.map(([team]) => team.logoUrl)).toEqual([
+      "/kickoff.png",
+      null,
+    ]);
   });
 });

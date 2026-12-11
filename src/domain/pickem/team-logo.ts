@@ -29,3 +29,19 @@ export interface TeamLogoStore {
   /** Null si no existe. */
   read(fileName: string): Promise<Blob | null>;
 }
+
+/**
+ * El logo más reciente de cada equipo por su nombre (sin distinguir mayúsculas): un equipo que
+ * vuelve a otro evento recupera el logo que ya se subió.
+ */
+export function latestLogoByName(
+  logos: readonly { name: string; logoUrl: string; eventStartsOn: string }[],
+): Map<string, string> {
+  const latest = new Map<string, { logoUrl: string; eventStartsOn: string }>();
+  for (const logo of logos) {
+    const key = logo.name.trim().toLowerCase();
+    const current = latest.get(key);
+    if (!current || logo.eventStartsOn > current.eventStartsOn) latest.set(key, logo);
+  }
+  return new Map([...latest].map(([key, value]) => [key, value.logoUrl]));
+}

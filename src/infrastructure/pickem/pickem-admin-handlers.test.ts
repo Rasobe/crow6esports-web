@@ -31,6 +31,7 @@ function setup(overrides: Partial<PickemRepository> = {}) {
     listSeries: vi.fn().mockResolvedValue([]),
     listTeams: vi.fn().mockResolvedValue([]),
     addTeam: vi.fn().mockResolvedValue(undefined),
+    listTeamLogos: vi.fn().mockResolvedValue([]),
     getSeries: vi.fn().mockResolvedValue(null),
     updateSchedule: vi.fn().mockResolvedValue(undefined),
     saveSeries: vi.fn().mockResolvedValue(undefined),
