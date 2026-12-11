@@ -20,7 +20,13 @@
     "menu_open_aria": "Open menu",
     "skip_to_content": "Skip to content",
     "menu_close_aria": "Close menu",
-    "pickem": "Pick'em"
+    "pickem": "Pick'em",
+    "account_sign_in": "Sign in",
+    "account_menu_aria": "Your account",
+    "account_profile": "My profile",
+    "account_edit": "Edit profile",
+    "account_create": "Create my profile",
+    "account_sign_out": "Sign out"
   },
   "home": {
     "seo": {
@@ -1512,7 +1518,6 @@
       "title": "{name}, player profile at Crow 6",
       "description": "{name}'s profile at Crow 6 eSports: their RLCS Pick'em record, correct picks and duels against the club's AI."
     },
-    "eyebrow": "Player profile",
     "member_since": "At Crow 6 since {date}",
     "pickem_title": "RLCS Pick'em",
     "pickem_empty": "Hasn't played a Pick'em yet.",
@@ -1525,6 +1530,7 @@
       "ahead_ai": "Ahead of the AI"
     },
     "ahead_ai_value": "{n} of {total}",
+    "history_title": "Events played",
     "history_note": "Only each event's totals are shown: individual predictions are never published.",
     "table": {
       "event": "Event",
@@ -1535,11 +1541,9 @@
     },
     "season": "Season {season}",
     "rank_value": "#{rank} of {players}",
-    "live": "Live",
     "vs_ai_tie": "Tie",
     "back": "Back to the leaderboard",
     "rl_title": "Rocket League",
-    "rank_declared": "Self-reported · updated on {date}",
     "tracker_link": "View on RL Tracker",
     "external": "{label} (opens in a new tab)",
     "no_finished": "-",
@@ -1582,6 +1586,9 @@
         "login_required": "Your session expired. Sign in with Discord again.",
         "failed": "Could not save. Please try again."
       }
-    }
+    },
+    "edit_link": "Edit profile",
+    "ranks_declared": "Ranks reported by the player, updated on {date}.",
+    "season_live": "Season {season}, live"
   }
 }

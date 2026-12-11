@@ -31,11 +31,11 @@ const DEFAULT_NEXT = "/es/pickem/play";
 const MAX_JSON_BYTES = 2 * 1024;
 
 /**
- * Solo se vuelve a páginas del Pick'em o a la edición del perfil: un `next` ajeno no puede sacar
+ * Solo se vuelve a la portada, a páginas del Pick'em o a la edición del perfil: un `next` ajeno no puede sacar
  * al usuario de la web.
  */
 export function safeNext(raw: string | null | undefined): string {
-  return raw && /^\/(es|en)\/(pickem(\/[a-z-]+)?|players\/me)$/.test(raw) ? raw : DEFAULT_NEXT;
+  return raw && /^\/(es|en)(\/pickem(\/[a-z-]+)?|\/players\/me)?$/.test(raw) ? raw : DEFAULT_NEXT;
 }
 
 const redirect = (location: string) =>

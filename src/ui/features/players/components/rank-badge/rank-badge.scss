@@ -1,0 +1,46 @@
+@use "styles/layers";
+@layer components {
+  .rank-badge {
+    --rank-color: var(--text-muted);
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    color: var(--rank-color);
+
+    &[data-tier="bronze"] { --rank-color: var(--rank-bronze); }
+    &[data-tier="silver"] { --rank-color: var(--rank-silver); }
+    &[data-tier="gold"] { --rank-color: var(--rank-gold); }
+    &[data-tier="platinum"] { --rank-color: var(--rank-platinum); }
+    &[data-tier="diamond"] { --rank-color: var(--rank-diamond); }
+    &[data-tier="champion"] { --rank-color: var(--rank-champion); }
+    &[data-tier="grand_champion"] { --rank-color: var(--rank-grand-champion); }
+    &[data-tier="supersonic_legend"] { --rank-color: var(--rank-supersonic-legend); }
+  }
+
+  .rank-badge--lg {
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .rank-badge__shield,
+  .rank-badge__wing {
+    fill: currentColor;
+  }
+
+  .rank-badge__wing {
+    opacity: 0.7;
+  }
+
+  .rank-badge__shade {
+    fill: rgb(0 0 0 / 0.28);
+  }
+
+  .rank-badge__edge {
+    fill: rgb(var(--white-rgb) / 0.35);
+  }
+
+  .rank-badge__notch,
+  .rank-badge__core {
+    fill: var(--bg-base);
+  }
+}

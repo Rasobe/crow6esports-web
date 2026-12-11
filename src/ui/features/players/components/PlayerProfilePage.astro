@@ -3,38 +3,53 @@ import "./player-profile.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerPage } from "@/application/players/get-player-page";
+import { isDiscordAvatar } from "@/domain/players/public-player";
+import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
-import { PageHeader } from "@/ui/shared/components";
 import { rankLabel } from "../lib/rank-label";
+import RankBadge from "./rank-badge/RankBadge.astro";
 
 interface Props {
   page: PlayerPage;
+  publicId: string;
 }
 
-const { player, pickem } = Astro.props.page;
+const { page, publicId } = Astro.props;
+const { player, pickem } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const percent = new Intl.NumberFormat(locale, { style: "percent" });
+const monthYear = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
 
-const stats = pickem
+const avatar = isDiscordAvatar(player.avatarUrl) ? player.avatarUrl : null;
+const initial = player.displayName.trim().charAt(0).toUpperCase() || "?";
+const ranks = PLAYLISTS.flatMap((playlist) => {
+  const declared = player.ranks.find((item) => item.playlist === playlist);
+  return declared ? [{ ...declared, label: rankLabel(t, declared.rank) }] : [];
+});
+const ranksUpdated = ranks.length
+  ? new Date(Math.max(...ranks.map((rank) => new Date(rank.updatedAt).getTime())))
+  : null;
+
+const summary = pickem?.summary;
+const secondary = summary
   ? [
-      { label: t("stats.events"), value: String(pickem.summary.events) },
-      { label: t("stats.points"), value: String(pickem.summary.points) },
       {
         label: t("stats.accuracy"),
-        value: pickem.summary.accuracy === null ? "-" : percent.format(pickem.summary.accuracy),
+        value: summary.accuracy === null ? t("no_finished") : percent.format(summary.accuracy),
       },
       {
         label: t("stats.best_rank"),
-        value: pickem.summary.bestRank === null ? "-" : `#${pickem.summary.bestRank}`,
+        value: summary.bestRank === null ? t("no_finished") : `#${summary.bestRank}`,
       },
+      { label: t("stats.events"), value: String(summary.events) },
       {
         label: t("stats.ahead_ai"),
         // Hasta que termina un evento no hay duelo con la IA que contar
         value:
-          pickem.summary.finished === 0
+          summary.finished === 0
             ? t("no_finished")
-            : t("ahead_ai_value", { n: pickem.summary.aheadOfAi, total: pickem.summary.finished }),
+            : t("ahead_ai_value", { n: summary.aheadOfAi, total: summary.finished }),
       },
     ]
   : [];
@@ -46,115 +61,177 @@ const versusAi = (points: number, aiPoints: number) => {
 };
 ---
 
-<PageHeader
-  eyebrow={t("eyebrow")}
-  title={player.displayName}
-  description={t("member_since", { date: formatDate(locale, new Date(player.memberSince)) })}
-/>
+<article class="player" data-public-id={publicId}>
+  <header class="player-hero">
+    <span class="player-hero__slash" aria-hidden="true"></span>
+    <div class="player-hero__inner">
+      <div class="player-hero__frame">
+        {avatar ? (
+          <img
+            class="player-hero__avatar"
+            src={avatar}
+            alt=""
+            width="160"
+            height="160"
+            referrerpolicy="no-referrer"
+          />
+        ) : (
+          <span class="player-hero__initial" aria-hidden="true">
+            {initial}
+          </span>
+        )}
+      </div>
 
-<div class="player-profile">
-  {(player.trackerUrl || player.ranks.length > 0) && (
-    <section class="player-profile__block" aria-labelledby="player-rl">
-      <h2 id="player-rl" class="player-profile__block-title">
-        {t("rl_title")}
-      </h2>
-      {player.ranks.length > 0 && (
-        <ul class="player-profile__ranks">
-          {player.ranks.map((declared) => (
-            <li class="player-profile__rank">
-              <span class="player-profile__rank-playlist">{declared.playlist}</span>
-              <span class="player-profile__rank-name">{rankLabel(t, declared.rank)}</span>
-              <span class="player-profile__rank-note">
-                {t("rank_declared", { date: formatDate(locale, new Date(declared.updatedAt)) })}
-              </span>
-            </li>
-          ))}
-        </ul>
+      <div class="player-hero__identity">
+        <h1 class="player-hero__name">{player.displayName}</h1>
+        <p class="player-hero__since">
+          {t("member_since", { date: monthYear.format(new Date(player.memberSince)) })}
+        </p>
+        <div class="player-hero__actions">
+          {player.trackerUrl && (
+            <a
+              class="btn btn--ghost btn--sm"
+              href={player.trackerUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              aria-label={t("external", { label: t("tracker_link") })}
+            >
+              {t("tracker_link")}
+            </a>
+          )}
+          <a
+            class="btn btn--primary btn--sm"
+            href={localizePath(locale, "/players/me")}
+            data-owner-only
+            hidden
+          >
+            {t("edit_link")}
+          </a>
+        </div>
+      </div>
+
+      {ranks.length > 0 && (
+        <div class="player-hero__ranks">
+          <ul class="player-ranks" aria-label={t("rl_title")}>
+            {ranks.map((rank) => (
+              <li class="player-ranks__item">
+                <RankBadge rank={rank.rank} label={rank.label} size="lg" />
+                <span class="player-ranks__text">
+                  <span class="player-ranks__playlist">{rank.playlist}</span>
+                  <span class="player-ranks__name">{rank.label}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {ranksUpdated && (
+            <p class="player-hero__note">
+              {t("ranks_declared", { date: formatDate(locale, ranksUpdated) })}
+            </p>
+          )}
+        </div>
       )}
-      {player.trackerUrl && (
-        <a
-          class="btn btn--ghost btn--sm player-profile__tracker"
-          href={player.trackerUrl}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          aria-label={t("external", { label: t("tracker_link") })}
-        >
-          {t("tracker_link")}
-        </a>
+    </div>
+  </header>
+
+  <div class="player-body">
+    <section class="player-section" aria-labelledby="player-pickem">
+      <h2 id="player-pickem" class="player-section__title">
+        {t("pickem_title")}
+      </h2>
+
+      {!pickem || !summary ? (
+        <div class="player-empty">
+          <p class="player-empty__text">{t("pickem_empty")}</p>
+          <a class="btn btn--primary btn--sm" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
+            {t("pickem_link")}
+          </a>
+        </div>
+      ) : (
+        <>
+          <div class="player-score">
+            <p class="player-score__main">
+              <span class="player-score__value">{summary.points}</span>
+              <span class="player-score__label">{t("stats.points")}</span>
+            </p>
+            <dl class="player-score__list">
+              {secondary.map((stat) => (
+                <div class="player-score__item">
+                  <dt class="player-score__item-label">{stat.label}</dt>
+                  <dd class="player-score__item-value">{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div class="player-history">
+            <h3 class="player-history__title">{t("history_title")}</h3>
+            <div class="player-history__wrap">
+              <table class="player-history__table">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("table.event")}</th>
+                    <th scope="col">{t("table.rank")}</th>
+                    <th scope="col">{t("table.points")}</th>
+                    <th scope="col">{t("table.hits")}</th>
+                    <th scope="col">{t("table.ai")}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pickem.events.map((event) => {
+                    const diff = event.points - event.aiPoints;
+                    return (
+                      <tr>
+                        <th scope="row">
+                          <span class="player-history__event">{event.eventName}</span>
+                          <span class="player-history__meta">
+                            {event.status === "finished"
+                              ? t("season", { season: event.season })
+                              : t("season_live", { season: event.season })}
+                          </span>
+                        </th>
+                        <td>{t("rank_value", { rank: event.rank, players: event.players })}</td>
+                        <td class="player-history__num">{event.points}</td>
+                        <td class="player-history__num">{event.hits}</td>
+                        <td
+                          class:list={[
+                            "player-history__num",
+                            diff > 0 && "player-history__ahead",
+                            diff < 0 && "player-history__behind",
+                          ]}
+                        >
+                          {versusAi(event.points, event.aiPoints)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <p class="player-history__note">{t("history_note")}</p>
+          </div>
+        </>
       )}
     </section>
-  )}
 
-  <section class="player-profile__block" aria-labelledby="player-pickem">
-    <h2 id="player-pickem" class="player-profile__block-title">
-      {t("pickem_title")}
-    </h2>
+    <a class="player-body__back" href={localizePath(locale, `${ROUTES.pickem}/ranking`)}>
+      {t("back")}
+    </a>
+  </div>
+</article>
 
-    {!pickem ? (
-      <p class="player-profile__note">{t("pickem_empty")}</p>
-    ) : (
-      <>
-        <ul class="player-profile__stats">
-          {stats.map((stat) => (
-            <li class="player-profile__stat">
-              <span class="player-profile__stat-value">{stat.value}</span>
-              <span class="player-profile__stat-label">{stat.label}</span>
-            </li>
-          ))}
-        </ul>
+<script>
+  import { loadPlayerSession } from "@/ui/shared/lib/player-session-client";
 
-        <p class="player-profile__note">{t("history_note")}</p>
-        <div class="player-profile__table-wrap">
-          <table class="player-profile__table">
-            <thead>
-              <tr>
-                <th scope="col">{t("table.event")}</th>
-                <th scope="col">{t("table.rank")}</th>
-                <th scope="col">{t("table.points")}</th>
-                <th scope="col">{t("table.hits")}</th>
-                <th scope="col">{t("table.ai")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pickem.events.map((event) => {
-                const diff = event.points - event.aiPoints;
-                return (
-                  <tr>
-                    <th scope="row">
-                      <span class="player-profile__event">{event.eventName}</span>
-                      <span class="player-profile__event-meta">
-                        {t("season", { season: event.season })}
-                        {event.status !== "finished" && ` · ${t("live")}`}
-                      </span>
-                    </th>
-                    <td>{t("rank_value", { rank: event.rank, players: event.players })}</td>
-                    <td>{event.points}</td>
-                    <td>{event.hits}</td>
-                    <td
-                      class:list={[
-                        "player-profile__versus",
-                        diff > 0 && "player-profile__versus--ahead",
-                        diff < 0 && "player-profile__versus--behind",
-                      ]}
-                    >
-                      {versusAi(event.points, event.aiPoints)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </>
-    )}
+  // El botón de editar solo lo ve el dueño del perfil; la página sigue siendo igual para todos
+  async function revealOwnerActions() {
+    const root = document.querySelector<HTMLElement>(".player[data-public-id]");
+    if (!root) return;
+    const session = await loadPlayerSession();
+    if (!session.signedIn || session.publicId !== root.dataset.publicId) return;
+    root.querySelectorAll<HTMLElement>("[data-owner-only]").forEach((item) => {
+      item.hidden = false;
+    });
+  }
 
-    <div class="player-profile__links">
-      <a class="player-profile__link" href={localizePath(locale, `${ROUTES.pickem}/ranking`)}>
-        {t("back")}
-      </a>
-      <a class="player-profile__link" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
-        {t("pickem_link")}
-      </a>
-    </div>
-  </section>
-</div>
+  document.addEventListener("astro:page-load", revealOwnerActions);
+</script>
