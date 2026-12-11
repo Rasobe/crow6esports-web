@@ -179,4 +179,9 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+
+  .pickem-admin__danger {
+    color: var(--danger);
+    border-color: var(--danger);
+  }
 }

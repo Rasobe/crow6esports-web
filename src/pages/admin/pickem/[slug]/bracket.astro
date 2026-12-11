@@ -1,0 +1,93 @@
+---
+import "@/ui/shared/components/button/button.scss";
+import "@/ui/features/admin/components/pickem/pickem-admin.scss";
+import "@/ui/features/admin/components/pickem/pickem-bracket-preview.scss";
+import { getAdminBracket } from "@/application/pickem/live-bracket";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { EVENT_STATUS_LABELS } from "@/ui/features/admin/lib/pickem-labels";
+import { LiveBracket } from "@/ui/features/pickem/components/live-bracket";
+import { getMessages } from "@/ui/i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+const result = slug.success ? await getAdminBracket(container.pickemRepository, slug.data) : null;
+if (!result) return Astro.redirect("/admin/pickem");
+
+const { bracket, readiness } = result;
+const { event } = bracket;
+const isDraft = event.status === "draft";
+const hasBracket = readiness.total > 0;
+
+const stats = [
+  { label: "Series", value: readiness.total },
+  { label: "Jugadas", value: readiness.finished },
+  { label: "En juego", value: readiness.live },
+  { label: "Sin hora", value: readiness.withoutTime, warn: readiness.withoutTime > 0 },
+  {
+    label: "Sin predicción IA",
+    value: readiness.withoutAi,
+    warn: readiness.withoutAi > 0,
+  },
+];
+---
+
+<AdminLayout title={`Cuadro · ${event.name}`} current="pickem">
+  <a class="admin__back" href={`/admin/pickem/${event.slug}`}>
+    Volver al evento
+  </a>
+  <div class="bracket-preview__head">
+    <h1 class="admin__title">{event.name}</h1>
+    <span class="bracket-preview__status" data-status={event.status}>
+      {EVENT_STATUS_LABELS[event.status]}
+    </span>
+  </div>
+  <p class="pickem-admin__help">
+    {isDraft
+      ? "Vista previa: así verá el público el cuadro cuando abras el evento. Pulsa una serie para ver el detalle."
+      : "El cuadro tal y como lo ve el público, con la IA y la comunidad. Se actualiza solo cada 30 segundos."}
+  </p>
+
+  {hasBracket ? (
+    <>
+      <ul class="bracket-preview__stats">
+        {stats.map((stat) => (
+          <li class="bracket-preview__stat" data-warn={stat.warn ? "" : undefined}>
+            <span class="bracket-preview__stat-value">{stat.value}</span>
+            <span class="bracket-preview__stat-label">{stat.label}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="bracket-preview__actions">
+        <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}#pickem-series-title`}>
+          Editar series
+        </a>
+        {!isDraft && (
+          <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}/live`}>
+            Resultados rápidos
+          </a>
+        )}
+        {!isDraft && (
+          <a class="btn btn--ghost btn--sm" href="/es/pickem" target="_blank" rel="noopener">
+            Abrir página pública
+          </a>
+        )}
+      </div>
+
+      <div class="bracket-preview__board">
+        <LiveBracket
+          client:load
+          initial={bracket}
+          locale="es"
+          messages={getMessages("es", "pickem")}
+          poll={!isDraft}
+        />
+      </div>
+    </>
+  ) : (
+    <p class="pickem-admin__help">
+      Este evento aún no tiene cuadro. Genéralo desde la página del evento.
+    </p>
+  )}
+</AdminLayout>

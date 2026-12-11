@@ -88,6 +88,25 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
       </form>
 
       {event.status === "draft" && (
+        <form
+          method="post"
+          action={action}
+          data-confirm={`¿Borrar "${event.name}"? Se borran también sus equipos y su cuadro. No se puede deshacer.`}
+        >
+          <input type="hidden" name="intent" value="delete_event" />
+          <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
+            Borrar evento
+          </button>
+        </form>
+      )}
+
+      {hasBracket && (
+        <a class="btn btn--primary btn--sm" href={`/admin/pickem/${event.slug}/bracket`}>
+          Ver cuadro
+        </a>
+      )}
+
+      {event.status === "draft" && (
         <form method="post" action={action}>
           <input type="hidden" name="intent" value="generate_bracket" />
           <button type="submit" class="btn btn--primary btn--sm">
@@ -177,6 +196,12 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
 </AdminLayout>
 
 <script>
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-confirm]")) {
+    form.addEventListener("submit", (submit) => {
+      if (!window.confirm(form.dataset.confirm ?? "")) submit.preventDefault();
+    });
+  }
+
   // La predicción tarda minutos: el botón lo dice y no deja enviarla dos veces
   for (const form of document.querySelectorAll<HTMLFormElement>("form[data-busy]")) {
     form.addEventListener("submit", () => {
