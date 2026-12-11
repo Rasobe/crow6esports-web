@@ -13,6 +13,7 @@ import {
   TRYOUT_EMAIL_FROM,
   TRYOUT_EMAIL_TO,
 } from "astro:env/server";
+import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
 import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PICKEM_DISCORD_ROLE_ID } from "@config/pickem";
@@ -46,6 +47,7 @@ import {
 import { createSupabasePlayerSession } from "./pickem/supabase-player-auth";
 import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
 import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
+import { createSupabasePublicPlayerDirectory } from "./players/public-player.supabase-directory";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
@@ -154,6 +156,9 @@ export const container = {
   },
   get leaderboardReader(): LeaderboardReader {
     return createSupabaseLeaderboardReader(resolveSupabaseClient());
+  },
+  get publicPlayerDirectory(): PublicPlayerDirectory {
+    return createSupabasePublicPlayerDirectory(resolveSupabaseClient());
   },
   get accountRemover(): PlayerAccountRemover {
     return createSupabaseAccountRemover(resolveSupabaseClient());

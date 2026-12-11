@@ -17,13 +17,6 @@ export interface EventResult {
   aiPoints: number;
 }
 
-export interface PlayerHistory {
-  displayName: string;
-  avatarUrl: string | null;
-  /** Del evento más reciente al más antiguo. */
-  events: EventResult[];
-}
-
 export interface PlayerSummary {
   events: number;
   points: number;

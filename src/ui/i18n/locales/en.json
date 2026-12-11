@@ -1297,7 +1297,7 @@
           },
           "ranking": {
             "title": "Public leaderboard",
-            "body": "The leaderboard and your public Pick'em profile show your Discord name and, for each event, your points, correct picks, rank and how many predictions you made. Your individual predictions are never published."
+            "body": "The leaderboard and your public player profile show your Discord name and, for each event, your points, correct picks, rank and how many predictions you made. Your individual predictions are never published."
           },
           "data": {
             "title": "Your data",
@@ -1418,33 +1418,6 @@
       "footer_beaten": "{n} players beat the AI"
     },
     "profile": {
-      "seo": {
-        "title": "{name} in the Crow 6 Pick'em",
-        "description": "{name}'s record in the Crow 6 RLCS Pick'em: points, correct picks and duels against the club's AI."
-      },
-      "eyebrow": "Player profile",
-      "stats": {
-        "events": "Events",
-        "points": "Points",
-        "accuracy": "Accuracy",
-        "best_rank": "Best finish",
-        "ahead_ai": "Ahead of the AI"
-      },
-      "ahead_ai_value": "{n} of {total}",
-      "history_title": "Record",
-      "history_note": "Only each event's totals are shown: individual predictions are never published.",
-      "table": {
-        "event": "Event",
-        "rank": "Rank",
-        "points": "Points",
-        "hits": "Right",
-        "ai": "Vs the AI"
-      },
-      "season": "Season {season}",
-      "rank_value": "#{rank} of {players}",
-      "live": "Live",
-      "vs_ai_tie": "Tie",
-      "back": "Back to the leaderboard",
       "mine": "View my profile"
     }
   },
@@ -1528,5 +1501,37 @@
     "vod": "Watch VOD",
     "liquipedia": "Liquipedia",
     "external": "{label} (opens in a new tab)"
+  },
+  "players": {
+    "seo": {
+      "title": "{name}, player profile at Crow 6",
+      "description": "{name}'s profile at Crow 6 eSports: their RLCS Pick'em record, correct picks and duels against the club's AI."
+    },
+    "eyebrow": "Player profile",
+    "member_since": "At Crow 6 since {date}",
+    "pickem_title": "RLCS Pick'em",
+    "pickem_empty": "Hasn't played a Pick'em yet.",
+    "pickem_link": "Go to the Pick'em",
+    "stats": {
+      "events": "Events",
+      "points": "Points",
+      "accuracy": "Accuracy",
+      "best_rank": "Best finish",
+      "ahead_ai": "Ahead of the AI"
+    },
+    "ahead_ai_value": "{n} of {total}",
+    "history_note": "Only each event's totals are shown: individual predictions are never published.",
+    "table": {
+      "event": "Event",
+      "rank": "Rank",
+      "points": "Points",
+      "hits": "Right",
+      "ai": "Vs the AI"
+    },
+    "season": "Season {season}",
+    "rank_value": "#{rank} of {players}",
+    "live": "Live",
+    "vs_ai_tie": "Tie",
+    "back": "Back to the leaderboard"
   }
 }

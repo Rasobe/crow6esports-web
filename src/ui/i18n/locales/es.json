@@ -1297,7 +1297,7 @@
           },
           "ranking": {
             "title": "Ranking público",
-            "body": "El ranking y tu perfil público del Pick'em muestran tu nombre de Discord y, por cada evento, tus puntos, tus aciertos, tu puesto y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
+            "body": "El ranking y tu perfil público de jugador muestran tu nombre de Discord y, por cada evento, tus puntos, tus aciertos, tu puesto y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
           },
           "data": {
             "title": "Tus datos",
@@ -1418,33 +1418,6 @@
       "footer_beaten": "{n} jugadores le ganaron a la IA"
     },
     "profile": {
-      "seo": {
-        "title": "{name} en el Pick'em de Crow 6",
-        "description": "Historial de {name} en el Pick'em de la RLCS de Crow 6: puntos, aciertos y duelos contra la IA del club."
-      },
-      "eyebrow": "Perfil de jugador",
-      "stats": {
-        "events": "Eventos",
-        "points": "Puntos",
-        "accuracy": "Acierto",
-        "best_rank": "Mejor puesto",
-        "ahead_ai": "Por delante de la IA"
-      },
-      "ahead_ai_value": "{n} de {total}",
-      "history_title": "Historial",
-      "history_note": "Solo se muestran los totales de cada evento: las predicciones concretas no se publican.",
-      "table": {
-        "event": "Evento",
-        "rank": "Puesto",
-        "points": "Puntos",
-        "hits": "Aciertos",
-        "ai": "Contra la IA"
-      },
-      "season": "Temporada {season}",
-      "rank_value": "{rank}º de {players}",
-      "live": "En juego",
-      "vs_ai_tie": "Empate",
-      "back": "Volver al ranking",
       "mine": "Ver mi perfil"
     }
   },
@@ -1528,5 +1501,37 @@
     "vod": "Ver VOD",
     "liquipedia": "Liquipedia",
     "external": "{label} (se abre en una pestaña nueva)"
+  },
+  "players": {
+    "seo": {
+      "title": "{name}, perfil de jugador en Crow 6",
+      "description": "Perfil de {name} en Crow 6 eSports: su historial en el Pick'em de la RLCS, aciertos y duelos contra la IA del club."
+    },
+    "eyebrow": "Perfil de jugador",
+    "member_since": "En Crow 6 desde {date}",
+    "pickem_title": "Pick'em RLCS",
+    "pickem_empty": "Todavía no ha jugado ningún Pick'em.",
+    "pickem_link": "Ir al Pick'em",
+    "stats": {
+      "events": "Eventos",
+      "points": "Puntos",
+      "accuracy": "Acierto",
+      "best_rank": "Mejor puesto",
+      "ahead_ai": "Por delante de la IA"
+    },
+    "ahead_ai_value": "{n} de {total}",
+    "history_note": "Solo se muestran los totales de cada evento: las predicciones concretas no se publican.",
+    "table": {
+      "event": "Evento",
+      "rank": "Puesto",
+      "points": "Puntos",
+      "hits": "Aciertos",
+      "ai": "Contra la IA"
+    },
+    "season": "Temporada {season}",
+    "rank_value": "{rank}º de {players}",
+    "live": "En juego",
+    "vs_ai_tie": "Empate",
+    "back": "Volver al ranking"
   }
 }

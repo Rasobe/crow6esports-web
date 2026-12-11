@@ -1,39 +1,25 @@
 @use "styles/layers";
 @use "styles/mixins" as *;
 @layer components {
-  .pickem-player {
+  .player-profile {
+    @include container;
+    padding-block: var(--space-10) var(--section-py);
+  }
+
+  .player-profile__block {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: var(--space-5);
   }
 
-  .pickem-player__head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-4);
-  }
-
-  .pickem-player__avatar {
-    display: grid;
-    place-items: center;
-    width: 4rem;
-    height: 4rem;
-    font-family: var(--ff-display);
-    font-size: var(--fs-2xl);
-    color: var(--brand-fg);
-    background: var(--brand);
-    clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 0 100%);
-  }
-
-  .pickem-player__name {
+  .player-profile__block-title {
     margin: 0;
     font-family: var(--ff-display);
     font-size: var(--fs-2xl);
     text-transform: uppercase;
-    overflow-wrap: anywhere;
   }
 
-  .pickem-player__stats {
+  .player-profile__stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
     gap: var(--space-3);
@@ -42,7 +28,7 @@
     list-style: none;
   }
 
-  .pickem-player__stat {
+  .player-profile__stat {
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -52,13 +38,13 @@
     border-left: 3px solid var(--brand);
   }
 
-  .pickem-player__stat-value {
+  .player-profile__stat-value {
     font-family: var(--ff-display);
     font-size: var(--fs-2xl);
     line-height: 1;
   }
 
-  .pickem-player__stat-label {
+  .player-profile__stat-label {
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     letter-spacing: var(--tracking-wide);
@@ -66,26 +52,17 @@
     color: var(--text-muted);
   }
 
-  .pickem-player__section-title {
+  .player-profile__note {
     margin: 0;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-lg);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-  }
-
-  .pickem-player__note {
-    margin: var(--space-2) 0 var(--space-4);
     font-size: var(--fs-sm);
     color: var(--text-muted);
   }
 
-  .pickem-player__table-wrap {
+  .player-profile__table-wrap {
     overflow-x: auto;
   }
 
-  .pickem-player__table {
+  .player-profile__table {
     width: 100%;
     border-collapse: collapse;
     font-size: var(--fs-sm);
@@ -107,33 +84,38 @@
     }
   }
 
-  .pickem-player__event {
+  .player-profile__event {
     display: block;
     font-family: var(--ff-ui);
     font-weight: 700;
     text-transform: uppercase;
   }
 
-  .pickem-player__event-meta {
+  .player-profile__event-meta {
     font-size: var(--fs-xs);
     color: var(--text-muted);
   }
 
-  .pickem-player__versus {
+  .player-profile__versus {
     font-family: var(--ff-ui);
     font-weight: 700;
   }
 
-  .pickem-player__versus--ahead {
+  .player-profile__versus--ahead {
     color: var(--success);
   }
 
-  .pickem-player__versus--behind {
+  .player-profile__versus--behind {
     color: var(--danger);
   }
 
-  .pickem-player__back {
-    align-self: flex-start;
+  .player-profile__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+  }
+
+  .player-profile__link {
     font-family: var(--ff-ui);
     font-size: var(--fs-sm);
     font-weight: 700;
@@ -141,4 +123,5 @@
     text-transform: uppercase;
     color: var(--brand);
   }
+
 }

@@ -32,7 +32,7 @@ describe("account remover", () => {
 
     await createSupabaseAccountRemover(client).deleteAccount("user");
 
-    expect(deletedFrom).toEqual(["pickem_predictions", "pickem_profiles"]);
+    expect(deletedFrom).toEqual(["pickem_predictions", "pickem_profiles", "profiles"]);
     expect(deleteUser).toHaveBeenCalledWith("user");
   });
 
@@ -41,17 +41,15 @@ describe("account remover", () => {
 
     await createSupabaseAccountRemover(client).deleteAccount("user");
 
-    expect(deletedFrom).toEqual(["pickem_predictions", "pickem_profiles"]);
+    expect(deletedFrom).toEqual(["pickem_predictions", "pickem_profiles", "profiles"]);
     expect(deleteUser).not.toHaveBeenCalled();
   });
 });
 
 describe("toPlayerHistory", () => {
   it("maps the history rows and reads the numbers Postgres sends as strings", () => {
-    const history = toPlayerHistory([
+    const [kickoff] = toPlayerHistory([
       {
-        display_name: "Zen",
-        avatar_url: null,
         event_slug: "kickoff",
         event_name: "Kick-Off",
         season: 2027,
@@ -65,11 +63,6 @@ describe("toPlayerHistory", () => {
         ai_points: null,
       },
     ]);
-    expect(history?.displayName).toBe("Zen");
-    expect(history?.events[0]).toMatchObject({ points: 30, rank: 2, aiPoints: 0 });
-  });
-
-  it("is empty when the player has not played a public event", () => {
-    expect(toPlayerHistory([])).toBeNull();
+    expect(kickoff).toMatchObject({ eventName: "Kick-Off", points: 30, rank: 2, aiPoints: 0 });
   });
 });
