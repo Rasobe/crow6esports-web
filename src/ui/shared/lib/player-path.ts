@@ -1,2 +1,4 @@
-/** Perfil global del jugador. No es una sección con índice: no va en ROUTES ni en el sitemap. */
-export const playerPath = (publicId: string) => `/players/${publicId}`;
+import { ROUTES } from "@config/routes";
+
+/** Perfil global del jugador; no va en el sitemap. */
+export const playerPath = (publicId: string) => `${ROUTES.players}/${publicId}`;

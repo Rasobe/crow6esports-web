@@ -1,4 +1,5 @@
 ---
+import { ROUTES } from "@config/routes";
 import { listPlayers } from "@/application/players/list-players";
 import type { DirectoryPlayer } from "@/domain/players/player-directory";
 import { container } from "@/infrastructure/container";
@@ -17,6 +18,6 @@ try {
 }
 ---
 
-<LocaleLayout title={t("title")} description={t("description")} path="/players" noindex>
+<LocaleLayout title={t("title")} description={t("description")} path={ROUTES.players} noindex>
   <PlayersDirectoryPage players={players} />
 </LocaleLayout>
