@@ -22,4 +22,24 @@ const news = defineCollection({
   }),
 });
 
-export const collections = { news };
+/** Partidos del club, editados en Keystatic: un YAML por partido. */
+const matches = defineCollection({
+  loader: glob({ pattern: "**/*.yaml", base: "./content/matches" }),
+  schema: z.object({
+    opponent: z.string(),
+    competition: z.string(),
+    /** Hora de Madrid sin zona, tal como la guarda Keystatic (YYYY-MM-DDTHH:mm). */
+    startsAt: z.string(),
+    bestOf: z.coerce
+      .number()
+      .pipe(z.union([z.literal(1), z.literal(3), z.literal(5), z.literal(7)])),
+    scoreCrow: z.number().int().min(0).nullish(),
+    scoreOpponent: z.number().int().min(0).nullish(),
+    lineup: z.array(z.string()).default([]),
+    streamUrl: z.string().nullish(),
+    vodUrl: z.string().nullish(),
+    liquipediaUrl: z.string().nullish(),
+  }),
+});
+
+export const collections = { news, matches };

@@ -1,0 +1,127 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .player-profile {
+    @include container;
+    padding-block: var(--space-10) var(--section-py);
+  }
+
+  .player-profile__block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .player-profile__block-title {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    text-transform: uppercase;
+  }
+
+  .player-profile__stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .player-profile__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--brand);
+  }
+
+  .player-profile__stat-value {
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: 1;
+  }
+
+  .player-profile__stat-label {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .player-profile__note {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  .player-profile__table-wrap {
+    overflow-x: auto;
+  }
+
+  .player-profile__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-sm);
+
+    th,
+    td {
+      padding: var(--space-3);
+      text-align: left;
+      border-bottom: var(--line-subtle);
+      white-space: nowrap;
+    }
+
+    thead th {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+  }
+
+  .player-profile__event {
+    display: block;
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .player-profile__event-meta {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .player-profile__versus {
+    font-family: var(--ff-ui);
+    font-weight: 700;
+  }
+
+  .player-profile__versus--ahead {
+    color: var(--success);
+  }
+
+  .player-profile__versus--behind {
+    color: var(--danger);
+  }
+
+  .player-profile__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-5);
+  }
+
+  .player-profile__link {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+
+}

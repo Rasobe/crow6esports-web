@@ -14,6 +14,7 @@ const event: PickemEvent = {
   endsOn: "2027-03-07",
   format: "single_elim",
   status: "open",
+  season: 2027,
 };
 
 const teams: PickemTeam[] = Array.from({ length: 4 }, (_, index) => ({

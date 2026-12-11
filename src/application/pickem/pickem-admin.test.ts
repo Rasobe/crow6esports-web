@@ -21,6 +21,7 @@ const event: PickemEvent = {
   endsOn: "2027-03-07",
   format: "double_elim",
   status: "draft",
+  season: 2027,
 };
 
 const teamsOf = (count: number): PickemTeam[] =>
@@ -49,6 +50,7 @@ function createMemoryRepository(teams: PickemTeam[]) {
     getEventBySlug: async () => event,
     createEvent: async () => event,
     updateEventStatus: async () => {},
+    updateEventSeason: async () => {},
     deleteEvent: async (eventId) => {
       state.deletedEvents.push(eventId);
     },

@@ -13,6 +13,7 @@ const event: PickemEvent = {
   endsOn: "2027-03-07",
   format: "double_elim",
   status: "open",
+  season: 2027,
 };
 
 const series = (overrides: Partial<PickemSeries>): PickemSeries => ({
@@ -77,7 +78,11 @@ describe("getPlayerState", () => {
 
 describe("getPlayView", () => {
   it("only offers series whose two teams are known", async () => {
-    const leaderboard = { leaderboard: vi.fn().mockResolvedValue([]) };
+    const leaderboard = {
+      leaderboard: vi.fn().mockResolvedValue([]),
+      seasonLeaderboard: vi.fn(),
+      playerHistory: vi.fn(),
+    };
     const view = await getPlayView(pickemWith(null), leaderboard, null);
 
     expect(view?.series.map((item) => item.id)).toEqual(["s1"]);

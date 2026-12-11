@@ -1,0 +1,29 @@
+---
+import { ROUTES } from "@config/routes";
+import { getMatchSchedule } from "@/application/matches/get-matches";
+import { container } from "@/infrastructure/container";
+import { MatchesPage } from "@/ui/features/matches/components";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "matches.seo");
+const schedule = await getMatchSchedule(container.clubMatchRepository);
+const isEmpty = schedule.upcoming.length + schedule.results.length === 0;
+
+const breadcrumbs = pageBreadcrumbs(locale, [
+  { name: createTranslator(locale, "nav")("matches"), path: ROUTES.matches },
+]);
+---
+
+<LocaleLayout
+  title={t("title")}
+  description={t("description")}
+  path={ROUTES.matches}
+  noindex={isEmpty}
+>
+  <JsonLd slot="head" data={breadcrumbs} />
+  <MatchesPage schedule={schedule} />
+</LocaleLayout>

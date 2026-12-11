@@ -15,6 +15,10 @@ export const slugSchema = z
 
 export const seriesIdSchema = z.uuid();
 
+const seasonField = z.coerce.number().int().min(2020).max(2100);
+
+export const eventSeasonSchema = z.object({ season: seasonField });
+
 export const createEventSchema = z
   .object({
     name: z.string().trim().min(1).max(120),
@@ -22,6 +26,7 @@ export const createEventSchema = z
     startsOn: z.iso.date(),
     endsOn: z.iso.date(),
     format: z.enum(EVENT_FORMATS),
+    season: seasonField,
   })
   .refine(({ startsOn, endsOn }) => endsOn >= startsOn, { path: ["endsOn"] });
 

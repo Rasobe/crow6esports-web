@@ -11,6 +11,7 @@ export interface PlayerIdentity {
 export interface PlayerProfile extends PlayerIdentity {
   /** Aceptación de las bases y de tener 14 años o más. */
   acceptedTermsAt: string;
+  publicId: string;
 }
 
 export type PlayerPick = SeriesPick & { points: number | null };
@@ -44,6 +45,8 @@ export function validatePrediction(
 
 export interface LeaderboardEntry {
   displayName: string;
+  /** Enlace a su perfil público; null para la IA. */
+  publicId: string | null;
   isAi: boolean;
   points: number;
   hits: number;

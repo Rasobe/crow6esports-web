@@ -1,3 +1,4 @@
+import { navigationConfig } from "../config/navigation";
 import { expect, test } from "@playwright/test";
 
 test("redirects trailing slashes to the canonical URL with a 301", async ({ request }) => {
@@ -27,6 +28,6 @@ test("shows a helpful not found page that search engines skip", async ({ page })
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
   const links = page.getByRole("navigation", { name: "Páginas principales" });
-  await expect(links.getByRole("link")).toHaveCount(6);
+  await expect(links.getByRole("link")).toHaveCount(navigationConfig.mainNav.length);
   await expect(page.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/es");
 });

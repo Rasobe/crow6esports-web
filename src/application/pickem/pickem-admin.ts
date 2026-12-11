@@ -61,6 +61,12 @@ export const setPickemEventStatus = (
   status: EventStatus,
 ) => repository.updateEventStatus(eventId, status);
 
+export const setPickemEventSeason = (
+  repository: PickemRepository,
+  eventId: string,
+  season: number,
+) => repository.updateEventSeason(eventId, season);
+
 /** Solo un borrador se puede borrar: en cuanto se abre, ya hay predicciones de la gente. */
 export async function deletePickemEvent(
   repository: PickemRepository,

@@ -15,6 +15,7 @@ const event: PickemEvent = {
   endsOn: "2027-03-07",
   format: "double_elim",
   status: "draft",
+  season: 2027,
 };
 
 const post = (fields: Record<string, string>, origin = ORIGIN) =>
@@ -58,6 +59,7 @@ describe("pickem event handler", () => {
     startsOn: "2027-03-04",
     endsOn: "2027-03-07",
     format: "double_elim",
+    season: "2027",
   };
 
   it("creates the event and opens it", async () => {
@@ -270,5 +272,17 @@ describe("pickem board (save_series)", () => {
     );
 
     expect(location(response)).toBe(`/admin/pickem/kickoff?error=invalid_score#serie-${OTHER_ID}`);
+  });
+});
+
+describe("pickem event season", () => {
+  it("moves the event to another season", async () => {
+    const updateEventSeason = vi.fn().mockResolvedValue(undefined);
+    const { eventAction } = setup({ updateEventSeason });
+
+    const response = await eventAction(post({ intent: "season", season: "2028" }), "kickoff");
+
+    expect(location(response)).toBe("/admin/pickem/kickoff?saved=1");
+    expect(updateEventSeason).toHaveBeenCalledWith("event", 2028);
   });
 });
