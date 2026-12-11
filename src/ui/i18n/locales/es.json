@@ -26,7 +26,8 @@
     "account_profile": "Mi perfil",
     "account_edit": "Editar perfil",
     "account_create": "Crear mi perfil",
-    "account_sign_out": "Cerrar sesión"
+    "account_sign_out": "Cerrar sesión",
+    "players": "Jugadores"
   },
   "home": {
     "seo": {
@@ -912,7 +913,8 @@
       "store": "Tienda",
       "coaching": "Coaching",
       "about_us": "Sobre nosotros",
-      "pickem": "Reta a la IA"
+      "pickem": "Reta a la IA",
+      "players": "Jugadores"
     },
     "contact": {
       "title": "Contacto"

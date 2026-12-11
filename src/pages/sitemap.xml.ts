@@ -22,8 +22,9 @@ export const GET: APIRoute = async () => {
     localizePath,
     groups: getSitemapGroups({
       locales: LOCALES,
+      // Jugadores lleva noindex como los perfiles: está en el menú pero no en el sitemap
       liveRoutes: [...LIVE_ROUTES, ...LIVE_SUBROUTES].filter(
-        (route) => hasMatches || route !== ROUTES.matches,
+        (route) => (hasMatches || route !== ROUTES.matches) && route !== ROUTES.players,
       ),
       newsRoute: ROUTES.news,
       homeRoute: ROUTES.home,

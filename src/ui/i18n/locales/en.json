@@ -26,7 +26,8 @@
     "account_profile": "My profile",
     "account_edit": "Edit profile",
     "account_create": "Create my profile",
-    "account_sign_out": "Sign out"
+    "account_sign_out": "Sign out",
+    "players": "Players"
   },
   "home": {
     "seo": {
@@ -912,7 +913,8 @@
       "store": "Store",
       "coaching": "Coaching",
       "about_us": "About us",
-      "pickem": "Pick'em"
+      "pickem": "Pick'em",
+      "players": "Players"
     },
     "contact": {
       "title": "Contact"
