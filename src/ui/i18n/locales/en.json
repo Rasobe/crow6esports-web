@@ -1426,7 +1426,8 @@
     },
     "profile": {
       "mine": "View my profile",
-      "edit": "Edit my profile"
+      "edit": "Edit my profile",
+      "all_players": "See all players"
     }
   },
   "privacy": {
@@ -1454,7 +1455,7 @@
       },
       "profile": {
         "title": "Player profile",
-        "body": "When you accept the Pick'em rules we create your player profile, a single account for everything you do on the site. It is public and shows your Discord name, the date you joined and, for each Pick'em event, your points, correct picks and rank. Your individual predictions are never published.\n\nIf you want, you can add a link to your RL Tracker profile and your rank in each Rocket League playlist. You provide this data yourself, it is optional and your profile shows it as self-reported. We only link to RL Tracker: we never read or store data from that site.\n\nThe legal basis is your consent. You can change or remove this data at any time from «Edit profile», and the «Delete my data» button deletes the whole profile together with your predictions."
+        "body": "When you accept the Pick'em rules we create your player profile, a single account for everything you do on the site. It is public and shows your Discord name, the date you joined and, for each Pick'em event, your points, correct picks and rank. Your individual predictions are never published. Your profile also appears in the public player list, with your avatar and your highest rank if you added one.\n\nIf you want, you can add a link to your RL Tracker profile and your rank in each Rocket League playlist. You provide this data yourself, it is optional and your profile shows it as self-reported. We only link to RL Tracker: we never read or store data from that site.\n\nThe legal basis is your consent. You can change or remove this data at any time from «Edit profile», and the «Delete my data» button deletes the whole profile together with your predictions."
       },
       "contact": {
         "title": "Contact",
@@ -1590,6 +1591,23 @@
     },
     "edit_link": "Edit profile",
     "ranks_declared": "Ranks reported by the player, updated on {date}.",
-    "season_live": "Season {season}, live"
+    "season_live": "Season {season}, live",
+    "directory": {
+      "seo": {
+        "title": "Crow 6 players",
+        "description": "Every player with a profile on the Crow 6 eSports site, with their Rocket League rank and Pick'em history."
+      },
+      "title": "Players",
+      "description": "Everyone with a profile on the club site. Open any of them to see their ranks and Pick'em history.",
+      "search_label": "Find a player",
+      "search_placeholder": "Discord name",
+      "count": "{n} players",
+      "no_rank": "No rank added",
+      "no_results": "No player matches that search.",
+      "empty": "No players have a profile yet.",
+      "cta_text": "Not listed yet? Sign in with Discord, add your ranks and your profile will show up here.",
+      "cta_link": "Create my profile",
+      "count_one": "1 player"
+    }
   }
 }

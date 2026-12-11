@@ -1426,7 +1426,8 @@
     },
     "profile": {
       "mine": "Ver mi perfil",
-      "edit": "Editar mi perfil"
+      "edit": "Editar mi perfil",
+      "all_players": "Ver todos los jugadores"
     }
   },
   "privacy": {
@@ -1454,7 +1455,7 @@
       },
       "profile": {
         "title": "Perfil de jugador",
-        "body": "Al aceptar las bases del Pick'em se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web. Es público y muestra tu nombre de Discord, la fecha en que te uniste y, por cada evento del Pick'em, tus puntos, aciertos y puesto. Tus predicciones concretas no se publican.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y el rango que tienes en cada modo de Rocket League. Son datos que das tú, son opcionales y salen en tu perfil marcados como declarados por ti. Solo enlazamos a RL Tracker: no leemos ni guardamos datos de esa web.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil», y el botón «Borrar mis datos» borra el perfil entero junto con tus predicciones."
+        "body": "Al aceptar las bases del Pick'em se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web. Es público y muestra tu nombre de Discord, la fecha en que te uniste y, por cada evento del Pick'em, tus puntos, aciertos y puesto. Tus predicciones concretas no se publican. Tu perfil sale también en el listado público de jugadores, con tu avatar y tu rango más alto si lo has añadido.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y el rango que tienes en cada modo de Rocket League. Son datos que das tú, son opcionales y salen en tu perfil marcados como declarados por ti. Solo enlazamos a RL Tracker: no leemos ni guardamos datos de esa web.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil», y el botón «Borrar mis datos» borra el perfil entero junto con tus predicciones."
       },
       "contact": {
         "title": "Contacto",
@@ -1590,6 +1591,23 @@
     },
     "edit_link": "Editar perfil",
     "ranks_declared": "Rangos declarados por el jugador, actualizados el {date}.",
-    "season_live": "Temporada {season}, en juego"
+    "season_live": "Temporada {season}, en juego",
+    "directory": {
+      "seo": {
+        "title": "Jugadores de Crow 6",
+        "description": "Todos los jugadores con perfil en la web de Crow 6 eSports, con su rango de Rocket League y su historial en el Pick'em."
+      },
+      "title": "Jugadores",
+      "description": "Todos los que tienen perfil en la web del club. Entra en cualquiera para ver sus rangos y su historial en el Pick'em.",
+      "search_label": "Buscar jugador",
+      "search_placeholder": "Nombre de Discord",
+      "count": "{n} jugadores",
+      "no_rank": "Sin rango declarado",
+      "no_results": "Ningún jugador coincide con esa búsqueda.",
+      "empty": "Todavía no hay jugadores con perfil.",
+      "cta_text": "¿Aún no sales aquí? Entra con Discord, añade tus rangos y tu perfil aparecerá en la lista.",
+      "cta_link": "Crear mi perfil",
+      "count_one": "1 jugador"
+    }
   }
 }
