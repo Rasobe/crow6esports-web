@@ -1,0 +1,107 @@
+---
+import "@/ui/shared/components/button/button.scss";
+import "@/ui/features/admin/components/pickem/pickem-admin.scss";
+import "@/ui/features/admin/components/pickem/pickem-recap.scss";
+import { siteConfig } from "@config/site";
+import { getEventRecap } from "@/application/pickem/event-recap";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { AdminNotice } from "@/ui/features/admin/components";
+import { AdminLayout } from "@/ui/layouts";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+if (!slug.success) return Astro.redirect("/admin/pickem");
+
+const result = await getEventRecap(
+  container.pickemRepository,
+  container.leaderboardReader,
+  slug.data,
+  (locale) => `${siteConfig.url}/${locale}/pickem`,
+);
+if (!result.ok && result.error === "not_found") return Astro.redirect("/admin/pickem");
+
+const LOCALES = [
+  { key: "es", label: "Español" },
+  { key: "en", label: "English" },
+] as const;
+const FIELDS = [
+  { key: "title", label: "Título", rows: 1 },
+  { key: "slug", label: "Slug", rows: 1 },
+  { key: "excerpt", label: "Extracto", rows: 3 },
+  { key: "coverAlt", label: "Texto alternativo de la portada", rows: 2 },
+  { key: "body", label: "Cuerpo", rows: 18 },
+] as const;
+---
+
+<AdminLayout title="Noticia del torneo" current="pickem">
+  <a class="admin__back" href={`/admin/pickem/${slug.data}`}>
+    Volver al evento
+  </a>
+  <h1 class="admin__title">Noticia del torneo</h1>
+
+  {!result.ok ? (
+    <AdminNotice
+      tone="error"
+      message="La gran final aún no tiene resultado: el borrador se genera cuando se conoce el campeón."
+    />
+  ) : (
+    <>
+      <p class="pickem-admin__help">
+        Borrador listo para Keystatic: crea una noticia por idioma, copia cada campo en el suyo,
+        sube la portada y enlaza las dos versiones con "Traducción". Repásalo antes de publicar.
+      </p>
+      <div class="pickem-recap__cover">
+        <a class="btn btn--primary btn--sm" href="/api/pickem/live-image?l=es" download="cover.png">
+          Descargar portada (ES)
+        </a>
+        <a class="btn btn--ghost btn--sm" href="/api/pickem/live-image?l=en" download="cover.png">
+          Descargar portada (EN)
+        </a>
+      </div>
+      <div class="pickem-recap">
+        {LOCALES.map((locale) => (
+          <section class="pickem-recap__locale" aria-labelledby={`recap-${locale.key}`}>
+            <h2 id={`recap-${locale.key}`} class="pickem-recap__locale-title">
+              {locale.label}
+            </h2>
+            {FIELDS.map((field) => {
+              const id = `recap-${locale.key}-${field.key}`;
+              return (
+                <div class="pickem-recap__field">
+                  <div class="pickem-recap__label-row">
+                    <label class="pickem-recap__label" for={id}>
+                      {field.label}
+                    </label>
+                    <button type="button" class="btn btn--ghost btn--sm" data-copy={id}>
+                      Copiar
+                    </button>
+                  </div>
+                  <textarea
+                    id={id}
+                    class="pickem-recap__value"
+                    rows={field.rows}
+                    readonly
+                    set:text={result.recaps[locale.key][field.key]}
+                  />
+                </div>
+              );
+            })}
+          </section>
+        ))}
+      </div>
+    </>
+  )}
+</AdminLayout>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const field = document.getElementById(button.dataset.copy ?? "");
+      if (!(field instanceof HTMLTextAreaElement)) return;
+      await navigator.clipboard.writeText(field.value);
+      const original = button.textContent;
+      button.textContent = "Copiado";
+      setTimeout(() => (button.textContent = original), 1500);
+    });
+  });
+</script>
