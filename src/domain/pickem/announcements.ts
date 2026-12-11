@@ -2,9 +2,14 @@ import type { PickemTeam } from "./pickem-event";
 import type { PickemSeries } from "./pickem-series";
 import type { RankedEntry } from "./player";
 
+export interface PublishOptions {
+  /** Avisa a quien sigue el Pick'em (en Discord, mencionando su rol). */
+  ping?: boolean;
+}
+
 /** Puerto: dónde se publican los avisos del Pick'em (hoy, un canal de Discord). */
 export interface PickemAnnouncer {
-  publish(message: string): Promise<void>;
+  publish(message: string, options?: PublishOptions): Promise<void>;
 }
 
 const MADRID = "Europe/Madrid";

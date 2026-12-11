@@ -35,7 +35,7 @@ export async function announceMatchday(
     url,
   });
   if (!message) return { ok: false, error: "nothing_to_announce" };
-  await announcer.publish(message);
+  await announcer.publish(message, { ping: true });
   return { ok: true };
 }
 
@@ -89,6 +89,7 @@ export async function postFinalSummary(
       leaderboard: rankLeaderboard(entries),
       url,
     }),
+    { ping: true },
   );
   return { ok: true };
 }
