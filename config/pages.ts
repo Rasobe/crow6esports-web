@@ -25,3 +25,12 @@ export const PAGES: readonly PageDefinition<PageKey>[] = (Object.keys(ROUTES) as
 );
 
 export const LIVE_ROUTES: readonly string[] = PAGES.filter(isLive).map((page) => page.route);
+
+/** Subpáginas indexables de cada sección: salen en el sitemap si su sección está live. */
+const SUBPAGES: Partial<Record<PageKey, readonly string[]>> = {
+  pickem: ["play", "ranking", "free", "bases"],
+};
+
+export const LIVE_SUBROUTES: readonly string[] = PAGES.filter(isLive).flatMap((page) =>
+  (SUBPAGES[page.key] ?? []).map((subpage) => `${page.route}/${subpage}`),
+);

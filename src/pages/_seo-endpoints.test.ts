@@ -20,6 +20,14 @@ describe("SEO endpoints", () => {
     expect(body).toMatch(/<xhtml:link rel="alternate" hreflang="en" href="[^"]+"\/>/);
   });
 
+  it("lists the Pick'em subpages in both languages", async () => {
+    const body = await (await getSitemap(context)).text();
+    for (const subpage of ["play", "ranking", "free", "bases"]) {
+      expect(body).toContain(`/es/pickem/${subpage}</loc>`);
+      expect(body).toContain(`/en/pickem/${subpage}</loc>`);
+    }
+  });
+
   it("serves robots.txt as cacheable plain text pointing to the sitemap", async () => {
     const response = await getRobots(context);
 
