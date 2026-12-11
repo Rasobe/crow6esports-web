@@ -51,6 +51,8 @@ export const teamSchema = z.object({
   players: playersSchema,
 });
 
+export const importUrlSchema = z.object({ url: z.url().max(500) });
+
 export const teamIdSchema = z.object({ teamId: z.uuid() });
 
 const bestOfSchema = z.coerce

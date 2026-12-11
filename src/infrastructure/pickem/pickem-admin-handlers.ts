@@ -5,6 +5,7 @@ import {
   changePickemLoserDrop,
   createPickemEvent,
   generatePickemBracket,
+  importPickemTeams,
   removePickemTeam,
   saveSeriesBatch,
   setPickemEventStatus,
@@ -20,6 +21,7 @@ import type { LeaderboardReader } from "@/domain/pickem/player.repository";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { PickemEvent } from "@/domain/pickem/pickem-event";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
+import type { TournamentSource } from "@/domain/pickem/tournament-source";
 import {
   isSameOriginStrict,
   jsonError,
@@ -29,6 +31,7 @@ import {
 import {
   createEventSchema,
   eventStatusSchema,
+  importUrlSchema,
   parseDropChange,
   parseTeamsFix,
   parseSeriesBatch,
@@ -47,6 +50,8 @@ export interface PickemAdminDeps {
   /** Null si falta el webhook de Discord. */
   getAnnouncer?: () => PickemAnnouncer | null;
   getLeaderboard?: () => LeaderboardReader;
+  /** De dónde se importan los equipos (Liquipedia). */
+  getTournamentSource?: () => TournamentSource;
   /** Dirección pública de la página de predicciones que se enlaza en los avisos. */
   playUrl?: string;
   /** Dirección pública del ranking, que enlaza el cierre del torneo. */
@@ -100,6 +105,7 @@ async function runEventAction(
     getPredictor,
     getAnnouncer,
     getLeaderboard,
+    getTournamentSource,
     playUrl = "",
     rankingUrl = playUrl,
   }: PickemAdminDeps,
@@ -116,6 +122,11 @@ async function runEventAction(
       const parsed = teamSchema.safeParse(fields);
       if (!parsed.success) return INVALID;
       return addPickemTeam(repository, { ...parsed.data, eventId: event.id });
+    }
+    case "import_teams": {
+      const parsed = importUrlSchema.safeParse(fields);
+      if (!parsed.success || !getTournamentSource) return INVALID;
+      return importPickemTeams(repository, getTournamentSource(), event.id, parsed.data.url);
     }
     case "delete_team": {
       const parsed = teamIdSchema.safeParse(fields);

@@ -252,6 +252,25 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       fail("add the pickem team", error);
     },
 
+    async listTeamLogos() {
+      const { data, error } = await client
+        .from(TEAMS)
+        .select(`name, logo_url, ${EVENTS}!inner(starts_on)`)
+        .not("logo_url", "is", null);
+      fail("list the pickem team logos", error);
+      return (
+        data as unknown as {
+          name: string;
+          logo_url: string;
+          pickem_events: { starts_on: string };
+        }[]
+      ).map((row) => ({
+        name: row.name,
+        logoUrl: row.logo_url,
+        eventStartsOn: row.pickem_events.starts_on,
+      }));
+    },
+
     async deleteTeam(eventId, teamId) {
       const { error } = await client.from(TEAMS).delete().eq("event_id", eventId).eq("id", teamId);
       fail("delete the pickem team", error);

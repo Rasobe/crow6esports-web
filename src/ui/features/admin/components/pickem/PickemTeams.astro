@@ -94,6 +94,38 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
     </div>
   )}
 
+  {!locked && teams.length === 0 && (
+    <form
+      class="pickem-admin__panel"
+      method="post"
+      action={action}
+      data-busy="Importando desde Liquipedia…"
+    >
+      <input type="hidden" name="intent" value="import_teams" />
+      <h3 class="pickem-admin__panel-title">Importar desde Liquipedia</h3>
+      <p class="pickem-admin__help">
+        Pega la dirección del torneo y se cargan los equipos con su seed, región y jugadores.
+        Después repasa la lista, sube los logos y genera el cuadro.
+      </p>
+      <div class="pickem-admin__fields">
+        <label class="pickem-admin__field pickem-admin__field--wide">
+          <span class="pickem-admin__label">Página del torneo</span>
+          <input
+            class="pickem-admin__control"
+            type="url"
+            name="url"
+            required
+            maxlength="500"
+            placeholder="https://liquipedia.net/rocketleague/..."
+          />
+        </label>
+      </div>
+      <button type="submit" class="btn btn--primary btn--md">
+        Importar equipos
+      </button>
+    </form>
+  )}
+
   {!locked && (
     <form class="pickem-admin__panel" method="post" action={action}>
       <input type="hidden" name="intent" value="add_team" />
