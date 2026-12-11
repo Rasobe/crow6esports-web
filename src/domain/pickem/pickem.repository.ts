@@ -7,6 +7,13 @@ import type { SeriesPick } from "./scoring";
 export type NewPickemEvent = Omit<PickemEvent, "id" | "status">;
 export type NewPickemTeam = Omit<PickemTeam, "id">;
 
+export interface TeamLogo {
+  name: string;
+  logoUrl: string;
+  /** Inicio del evento (YYYY-MM-DD): manda el logo más reciente. */
+  eventStartsOn: string;
+}
+
 /** Una predicción guardada: de un usuario o de la IA, que puntúa igual. */
 export interface StoredPick extends SeriesPick {
   id: string;
@@ -31,6 +38,8 @@ export interface PickemRepository {
 
   listTeams(eventId: string): Promise<PickemTeam[]>;
   addTeam(team: NewPickemTeam): Promise<void>;
+  /** Logos ya subidos en cualquier evento, con la fecha del evento, para reutilizarlos. */
+  listTeamLogos(): Promise<TeamLogo[]>;
   deleteTeam(eventId: string, teamId: string): Promise<void>;
   updateTeamLogo(teamId: string, logoUrl: string): Promise<void>;
 

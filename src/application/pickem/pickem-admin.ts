@@ -1,5 +1,6 @@
 import type { AiPrediction } from "@/domain/pickem/ai-prediction";
 import { checkImport, type TournamentSource } from "@/domain/pickem/tournament-source";
+import { latestLogoByName } from "@/domain/pickem/team-logo";
 import { buildBracket } from "@/domain/pickem/bracket-builder";
 import { applySeriesResult, type ResultError } from "@/domain/pickem/bracket-advance";
 import {
@@ -76,7 +77,9 @@ export async function addPickemTeam(
   if (teams.some((other) => other.seed === team.seed || other.name.toLowerCase() === name)) {
     return { ok: false, error: "duplicate" };
   }
-  await repository.addTeam(team);
+  const logoUrl =
+    team.logoUrl ?? latestLogoByName(await repository.listTeamLogos()).get(name) ?? null;
+  await repository.addTeam({ ...team, logoUrl });
   return { ok: true };
 }
 
@@ -325,8 +328,10 @@ export async function importPickemTeams(
   const problem = checkImport(teams);
   if (problem) return { ok: false, ...problem };
 
+  const logos = latestLogoByName(await repository.listTeamLogos());
   for (const team of [...teams].sort((a, b) => a.seed - b.seed)) {
-    await repository.addTeam({ ...team, eventId, logoUrl: null });
+    const logoUrl = logos.get(team.name.trim().toLowerCase()) ?? null;
+    await repository.addTeam({ ...team, eventId, logoUrl });
   }
   return { ok: true, count: teams.length };
 }
