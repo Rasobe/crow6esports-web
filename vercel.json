@@ -2,6 +2,19 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "astro",
   "regions": ["cdg1"],
+  "schedules": {
+    "pickem-morning": {
+      "schedule": "0 10 * * *",
+      "timezone": "Europe/Madrid",
+      "path": "/api/cron/pickem-morning",
+      "requestMethod": "GET"
+    },
+    "pickem-tick": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/cron/pickem-tick",
+      "requestMethod": "GET"
+    }
+  },
   "redirects": [
     {
       "source": "/",

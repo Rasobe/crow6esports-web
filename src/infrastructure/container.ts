@@ -1,6 +1,7 @@
 import {
   ADMIN_EMAILS,
   ANTHROPIC_API_KEY,
+  CRON_SECRET,
   DISCORD_PICKEM_WEBHOOK_URL,
   KEYSTATIC_GITHUB_CLIENT_ID,
   KEYSTATIC_GITHUB_CLIENT_SECRET,
@@ -30,6 +31,8 @@ import { createSupabaseAdminAuth } from "./admin/supabase-admin-auth";
 import type { PickemAnnouncer } from "@/domain/pickem/announcements";
 import { createDiscordWebhookAnnouncer } from "./pickem/discord-webhook-announcer";
 import { createClaudeAiPredictor } from "./pickem/claude-ai-predictor";
+import type { AutomationLog } from "@/domain/pickem/automation";
+import { createSupabaseAutomationLog } from "./pickem/automation-log.supabase";
 import type { PlayerContext } from "./pickem/play-handlers";
 import {
   createSupabaseAccountRemover,
@@ -160,6 +163,10 @@ export const container = {
   get aiPredictor(): AiPredictor | null {
     return resolveAiPredictor();
   },
+  get automationLog(): AutomationLog {
+    return createSupabaseAutomationLog(resolveSupabaseClient());
+  },
+  cronSecret: CRON_SECRET,
   adminAllowedEmails: parseAllowedEmails(ADMIN_EMAILS),
   keystaticConfigured: Boolean(
     KEYSTATIC_GITHUB_CLIENT_ID && KEYSTATIC_GITHUB_CLIENT_SECRET && KEYSTATIC_SECRET,
