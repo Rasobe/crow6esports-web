@@ -85,7 +85,6 @@ test("navigates through the main navigation", async ({ page }) => {
     ["Plantilla", "/es/team", "Plantilla"],
     ["Noticias", "/es/news", "Noticias"],
     ["Coaching", "/es/coaching", "Coaching"],
-    ["Tienda", "/es/store", "Tienda"],
     ["Sobre nosotros", "/es/about-us", "Sobre nosotros"],
   ] as const) {
     await nav.getByRole("link", { name, exact: true }).click();
@@ -123,11 +122,8 @@ test("keeps the store visible and indexable with an out of stock notice", async 
   await expect(page.getByRole("tab", { name: "Vídeo" })).toBeVisible();
   await expect(page.getByRole("button", { name: /carrito|comprar/i })).toHaveCount(0);
 
-  // Indexable, en la navegación y en el sitemap
+  // Indexable y en el sitemap, aunque no aparezca en el menú
   await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
-  await expect(
-    page.getByRole("navigation").first().getByRole("link", { name: "Tienda", exact: true }),
-  ).toBeVisible();
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("/es/store");
   expect(sitemap).toContain("/en/store");
