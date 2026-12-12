@@ -3,22 +3,18 @@ import "@/ui/shared/components/button/button.scss";
 import { getPickemEventDetail } from "@/application/pickem/pickem-admin";
 import { getStagesDetail } from "@/application/pickem/pickem-stages-admin";
 import { canGenerateAiPredictions, refreshableSeries } from "@/domain/pickem/ai-prediction-rules";
-import { EVENT_STATUSES } from "@/domain/pickem/pickem-event";
 import { championOf } from "@/domain/pickem/tournament-wrap";
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import {
   AdminNotice,
+  PickemEventActions,
   PickemGroupStage,
   PickemSeriesBoard,
   PickemTeams,
 } from "@/ui/features/admin/components";
-import {
-  EVENT_STATUS_LABELS,
-  FORMAT_LABELS,
-  pickemErrorMessage,
-} from "@/ui/features/admin/lib/pickem-labels";
+import { FORMAT_LABELS, pickemErrorMessage } from "@/ui/features/admin/lib/pickem-labels";
 import { AdminLayout } from "@/ui/layouts";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
@@ -35,7 +31,6 @@ const { groupStage, bracketStage, groups } = await getStagesDetail(
 const now = new Date();
 const canPredict = canGenerateAiPredictions(event.status, series, now);
 const refreshable = canPredict ? [] : refreshableSeries(event.status, series, now);
-const hasAi = aiPredictions.length > 0;
 const finalPlayed = championOf(series) !== null;
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
 const aiPicks = Object.fromEntries(
@@ -48,8 +43,9 @@ const aiPicks = Object.fromEntries(
     },
   ]),
 );
-const action = `/api/admin/pickem/events/${event.slug}`;
 const hasBracket = series.length > 0;
+// Con los equipos fijos la tabla solo sirve para los logos: pasa al final, tras lo que se gestiona a diario
+const teamsLocked = hasBracket || (groups.length > 0 && event.status !== "draft");
 const localStarts = Object.fromEntries(
   series.flatMap((item) => (item.startsAt ? [[item.id, isoToMadridLocal(item.startsAt)]] : [])),
 );
@@ -80,144 +76,20 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
   {savedMessage && <AdminNotice tone="success" message={savedMessage} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
-  <div class="pickem-admin__section">
-    <div class="pickem-admin__toolbar">
-      <form class="pickem-admin__inline" method="post" action={action}>
-        <input type="hidden" name="intent" value="status" />
-        <label class="pickem-admin__field">
-          <span class="pickem-admin__label">Estado del evento</span>
-          <select class="pickem-admin__control" name="status">
-            {EVENT_STATUSES.map((status) => (
-              <option value={status} selected={status === event.status}>
-                {EVENT_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" class="btn btn--ghost btn--sm">
-          Cambiar estado
-        </button>
-      </form>
-
-      <form class="pickem-admin__inline" method="post" action={action}>
-        <input type="hidden" name="intent" value="season" />
-        <label class="pickem-admin__field">
-          <span class="pickem-admin__label">Temporada RLCS</span>
-          <input
-            class="pickem-admin__control"
-            type="number"
-            name="season"
-            required
-            min="2020"
-            max="2100"
-            value={event.season}
-          />
-        </label>
-        <button type="submit" class="btn btn--ghost btn--sm">
-          Cambiar temporada
-        </button>
-      </form>
-
-      {event.status === "draft" && (
-        <form
-          method="post"
-          action={action}
-          data-confirm={`¿Borrar "${event.name}"? Se borran también sus equipos y su cuadro. No se puede deshacer.`}
-        >
-          <input type="hidden" name="intent" value="delete_event" />
-          <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
-            Borrar evento
-          </button>
-        </form>
-      )}
-
-      {hasBracket && (
-        <a class="btn btn--primary btn--sm" href={`/admin/pickem/${event.slug}/bracket`}>
-          Ver cuadro
-        </a>
-      )}
-
-      {event.status === "draft" && !groupStage && (
-        <form method="post" action={action}>
-          <input type="hidden" name="intent" value="generate_bracket" />
-          <button type="submit" class="btn btn--primary btn--sm">
-            {hasBracket ? "Rehacer cuadro" : "Generar cuadro"}
-          </button>
-        </form>
-      )}
-
-      {event.status !== "draft" && hasBracket && (
-        <>
-          <a class="btn btn--primary btn--sm" href={`/admin/pickem/${event.slug}/live`}>
-            Resultados rápidos (móvil)
-          </a>
-          <form method="post" action={action}>
-            <input type="hidden" name="intent" value="announce_day" />
-            <button type="submit" class="btn btn--ghost btn--sm">
-              Anunciar jornada en Discord
-            </button>
-          </form>
-          <form method="post" action={action}>
-            <input type="hidden" name="intent" value="post_summary" />
-            <button type="submit" class="btn btn--ghost btn--sm">
-              Publicar resumen en Discord
-            </button>
-          </form>
-          {finalPlayed && (
-            <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}/news`}>
-              Noticia del torneo
-            </a>
-          )}
-          <form method="post" action={action}>
-            <input type="hidden" name="intent" value="post_final" />
-            <button type="submit" class="btn btn--brand-outline btn--sm">
-              Cerrar torneo en Discord
-            </button>
-          </form>
-        </>
-      )}
-
-      {canPredict && (
-        <form method="post" action={action} data-busy="Generando: tarda unos minutos…">
-          <input type="hidden" name="intent" value="generate_ai" />
-          <button type="submit" class="btn btn--brand-outline btn--sm">
-            {hasAi ? "Regenerar predicción IA" : "Generar predicción IA"}
-          </button>
-        </form>
-      )}
-
-      {refreshable.length > 0 && (
-        <form method="post" action={action} data-busy="Actualizando: tarda unos minutos…">
-          <input type="hidden" name="intent" value="refresh_ai" />
-          <button type="submit" class="btn btn--brand-outline btn--sm">
-            Actualizar IA en series abiertas ({refreshable.length})
-          </button>
-        </form>
-      )}
-    </div>
-    {hasBracket && (
-      <p class="pickem-admin__help">
-        {hasAi
-          ? `La IA tiene predichas ${aiPredictions.length} de ${series.length} series.`
-          : "La IA aún no ha predicho el cuadro."}{" "}
-        {canPredict
-          ? "Puedes regenerarla hasta que empiece la primera serie; Claude busca en la web resultados y plantillas recientes y tarda unos minutos."
-          : refreshable.length > 0
-            ? `Con el torneo en marcha, la IA puede volver a predecir las ${refreshable.length} series abiertas que ya tienen sus dos equipos, sabiendo los resultados. Cada predicción se cierra a la hora de su serie, como la de los jugadores.`
-            : "La predicción no se puede generar: el evento o alguna serie ya ha empezado."}
-      </p>
-    )}
-    <p class="pickem-admin__help">
-      En borrador nadie ve el evento. Genera el cuadro cuando estén todos los equipos: los seeds más
-      altos reciben bye si no son potencia de 2 (con 24 equipos, del 1 al 8).
-    </p>
-  </div>
-
-  <PickemTeams
-    eventSlug={event.slug}
-    teams={teams}
-    locked={hasBracket || (groups.length > 0 && event.status !== "draft")}
+  <PickemEventActions
+    event={event}
+    hasBracket={hasBracket}
+    hasGroupStage={groupStage !== null}
+    finalPlayed={finalPlayed}
+    ai={{
+      canPredict,
+      refreshable: refreshable.length,
+      predicted: aiPredictions.length,
+      total: series.length,
+    }}
   />
+
+  {!teamsLocked && <PickemTeams eventSlug={event.slug} teams={teams} locked={false} />}
 
   {groupStage && (
     <PickemGroupStage
@@ -240,6 +112,7 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
       aiPicks={aiPicks}
     />
   )}
+  {teamsLocked && <PickemTeams eventSlug={event.slug} teams={teams} locked />}
 </AdminLayout>
 
 <script>
