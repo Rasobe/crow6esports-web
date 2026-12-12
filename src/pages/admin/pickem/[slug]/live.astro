@@ -35,10 +35,9 @@ const time = (iso: string | null) =>
         minute: "2-digit",
       }).format(new Date(iso))
     : "Sin hora";
+const SIDE_SHORT = { upper: "Upper", lower: "Lower", swiss: "Suizo" } as const;
 const stage = (item: (typeof series)[number]) =>
-  item.side === "final"
-    ? "Gran final"
-    : `${item.side === "upper" ? "Upper" : "Lower"} R${item.round}`;
+  item.side === "final" ? "Gran final" : `${SIDE_SHORT[item.side]} R${item.round}`;
 
 const { searchParams } = Astro.url;
 const saved = searchParams.get("saved") === "1";

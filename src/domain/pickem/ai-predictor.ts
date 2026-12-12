@@ -1,5 +1,5 @@
 import type { EventFormat, PickemTeam } from "./pickem-event";
-import type { BestOf, BracketSide, SeriesSlot } from "./pickem-series";
+import type { BestOf, SeriesSide, SeriesSlot } from "./pickem-series";
 import type { GroupZone } from "./pickem-stage";
 
 /** De dónde sale el equipo de un hueco todavía vacío: el ganador o el perdedor de otra serie. */
@@ -10,7 +10,7 @@ export interface SlotSource {
 
 export interface PredictionSeries {
   id: string;
-  side: BracketSide;
+  side: SeriesSide;
   round: number;
   bestOf: BestOf;
   /** Equipo ya clasificado o la serie de la que saldrá. */
@@ -19,7 +19,7 @@ export interface PredictionSeries {
 
 /** Una serie ya jugada: contexto de cómo va el torneo cuando se actualiza la predicción. */
 export interface PlayedSeries {
-  side: BracketSide;
+  side: SeriesSide;
   round: number;
   teamAId: string;
   teamBId: string;

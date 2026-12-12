@@ -17,6 +17,7 @@ export const FORMAT_LABELS: Record<EventFormat, string> = {
 export const STRUCTURE_LABELS: Record<EventStructure, string> = {
   bracket: "Solo cuadro",
   groups_bracket: "Grupos + playoffs",
+  swiss_bracket: "Suizo + playoffs",
 };
 
 export const ZONE_LABELS: Record<ZoneKey, string> = {

@@ -8,7 +8,7 @@ import type {
 } from "@/domain/pickem/pickem-event";
 import type {
   BestOf,
-  BracketSide,
+  SeriesSide,
   PickemSeries,
   SeriesSlot,
   SeriesStatus,
@@ -54,7 +54,7 @@ export interface TeamRow {
 export interface SeriesRow {
   id: string;
   event_id: string;
-  side: BracketSide;
+  side: SeriesSide;
   round: number;
   position: number;
   best_of: BestOf;
@@ -339,7 +339,11 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
     },
 
     async replaceSeries(eventId, series) {
-      const removed = await client.from(SERIES).delete().eq("event_id", eventId);
+      const removed = await client
+        .from(SERIES)
+        .delete()
+        .eq("event_id", eventId)
+        .neq("side", "swiss");
       fail("clear the pickem bracket", removed.error);
       if (series.length === 0) return;
       // El cuadro siempre es la última fase de tipo cuadro del evento
@@ -357,6 +361,14 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
         .from(SERIES)
         .insert(series.map((item) => ({ ...toSeriesRow(item), stage_id: stageId })));
       fail("save the pickem bracket", error);
+    },
+
+    async addStageSeries(stageId, series) {
+      if (series.length === 0) return;
+      const { error } = await client
+        .from(SERIES)
+        .insert(series.map((item) => ({ ...toSeriesRow(item), stage_id: stageId })));
+      fail("add the series of the stage", error);
     },
 
     async saveSeries(series) {

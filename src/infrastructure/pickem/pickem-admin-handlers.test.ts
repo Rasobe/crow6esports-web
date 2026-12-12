@@ -301,6 +301,7 @@ describe("pickem group stage actions", () => {
         bracketFormat: null,
         zones: [],
         seedMap: null,
+        swiss: null,
       },
       {
         id: "b",
@@ -312,6 +313,7 @@ describe("pickem group stage actions", () => {
         bracketFormat: "single_elim",
         zones: [],
         seedMap: null,
+        swiss: null,
       },
     ]),
     listGroups: vi.fn().mockResolvedValue([]),

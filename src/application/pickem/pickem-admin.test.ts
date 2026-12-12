@@ -66,7 +66,10 @@ function createMemoryRepository(teams: PickemTeam[]) {
     listSeries: async () => state.series,
     getSeries: async (id) => state.series.find((series) => series.id === id) ?? null,
     replaceSeries: async (_, series) => {
-      state.series = [...series];
+      state.series = [...state.series.filter((item) => item.side === "swiss"), ...series];
+    },
+    addStageSeries: async (_, series) => {
+      state.series = [...state.series, ...series];
     },
     saveSeries: async (changed) => {
       const byId = new Map(changed.map((series) => [series.id, series]));
