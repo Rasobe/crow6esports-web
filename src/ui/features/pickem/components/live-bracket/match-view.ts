@@ -1,5 +1,5 @@
 import type { LiveBracket, LiveSeries } from "@/application/pickem/live-bracket";
-import type { BracketSide, SeriesSlot } from "@/domain/pickem/pickem-series";
+import type { SeriesSide, SeriesSlot } from "@/domain/pickem/pickem-series";
 import type { Locale, Translate } from "@/ui/i18n";
 
 const ZONE = "Europe/Madrid";
@@ -7,14 +7,15 @@ const ZONE = "Europe/Madrid";
 const GENERIC_WORDS = new Set(["team", "esports", "gaming", "clan"]);
 
 export interface RoundRef {
-  side: BracketSide;
+  side: SeriesSide;
   round: number;
   isLast: boolean;
 }
 
 export function roundLabel({ side, round, isLast }: RoundRef, t: Translate): string {
   if (side === "final") return t("sides.final");
-  if (isLast) return t(side === "upper" ? "upper_final" : "lower_final");
+  // En el suizo la última ronda no es ninguna final
+  if (isLast && side !== "swiss") return t(side === "upper" ? "upper_final" : "lower_final");
   return t("round", { n: round });
 }
 

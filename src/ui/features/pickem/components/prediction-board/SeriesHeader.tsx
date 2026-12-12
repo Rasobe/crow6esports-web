@@ -17,11 +17,14 @@ export function SeriesHeader({ series, detail, badge, tLive }: SeriesHeaderProps
     series.side === "final"
       ? tLive("sides.final")
       : `${tLive(`sides.${series.side}`)} · ${tLive("round", { n: series.round })}`;
+  // En el suizo, con qué balance llegan: se juega distinto un 2-0 que un 2-2
+  const record = series.record ? ` · ${series.record.wins}-${series.record.losses}` : "";
 
   return (
     <div className="prediction__head">
       <p className="prediction__stage">
-        {stage} · Bo{series.bestOf}
+        {stage}
+        {record} · Bo{series.bestOf}
         {detail && <span className="prediction__time">{detail}</span>}
       </p>
       <p className={classNames("prediction__badge", `prediction__badge--${badge.tone}`)}>
