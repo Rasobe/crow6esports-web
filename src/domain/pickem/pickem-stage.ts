@@ -100,6 +100,34 @@ export function scoreGroupPick(
   }, 0);
 }
 
+/** Cómo puntuó cada equipo de un pronóstico, en el orden pronosticado. */
+export interface GroupPickLine {
+  teamId: string;
+  predicted: number;
+  /** Posición real; null mientras el grupo no tiene clasificación final. */
+  actual: number | null;
+  points: number;
+}
+
+/** Desglose por equipo de `scoreGroupPick`: la suma de `points` coincide con su total. */
+export function groupPickLines(
+  order: readonly string[],
+  group: Pick<PickemGroup, "standings">,
+  zones: readonly GroupZone[],
+): GroupPickLine[] {
+  const actual = new Map((group.standings ?? []).map((id, index) => [id, index + 1]));
+  return order.map((teamId, index) => {
+    const predicted = index + 1;
+    const real = actual.get(teamId) ?? null;
+    const zone = real === null ? null : zoneOf(real, zones);
+    const hit = zone !== null && zone === zoneOf(predicted, zones);
+    const points = hit
+      ? GROUP_POINTS.zone + (real === predicted ? GROUP_POINTS.exactPosition : 0)
+      : 0;
+    return { teamId, predicted, actual: real, points };
+  });
+}
+
 /** La fase de grupos se cierra entera a su hora de inicio. */
 export const isStageLocked = (stage: Pick<PickemStage, "startsAt">, now: Date) =>
   stage.startsAt !== null && new Date(stage.startsAt).getTime() <= now.getTime();

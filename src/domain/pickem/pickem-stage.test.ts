@@ -4,6 +4,7 @@ import {
   areValidZones,
   checkGroups,
   groupLetter,
+  groupPickLines,
   isValidStandings,
   qualifiedPerGroup,
   zonesFromCounts,
@@ -215,5 +216,24 @@ describe("isValidStandings", () => {
 describe("groupLetter", () => {
   it("names groups from A", () => {
     expect([0, 1, 2].map(groupLetter)).toEqual(["A", "B", "C"]);
+  });
+});
+
+describe("groupPickLines", () => {
+  it("has no real position or points until the group is closed", () => {
+    const lines = groupPickLines(teams, { standings: null }, DEFAULT_ZONES);
+    expect(lines[0]).toEqual({ teamId: "t1", predicted: 1, actual: null, points: 0 });
+  });
+
+  it("explains each team and adds up to the group score", () => {
+    const order = ["t2", "t1", "t7", "t4", "t5", "t6", "t3", "t8"];
+    const lines = groupPickLines(order, group, DEFAULT_ZONES);
+    expect(lines.slice(0, 3)).toEqual([
+      { teamId: "t2", predicted: 1, actual: 2, points: 1 },
+      { teamId: "t1", predicted: 2, actual: 1, points: 1 },
+      { teamId: "t7", predicted: 3, actual: 7, points: 0 },
+    ]);
+    const total = lines.reduce((sum, line) => sum + line.points, 0);
+    expect(total).toBe(scoreGroupPick({ groupId: "g", order }, group, DEFAULT_ZONES));
   });
 });

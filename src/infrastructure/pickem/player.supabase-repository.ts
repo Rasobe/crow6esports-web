@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   isPickemOnlyAccount,
   type LeaderboardEntry,
+  type PlayerGroupPick,
   type PlayerPick,
 } from "@/domain/pickem/player";
 import type {
@@ -15,6 +16,7 @@ import type { EventResult } from "@/domain/pickem/player-history";
 const PICKEM_PROFILES = "pickem_profiles";
 const ACCOUNTS = "profiles";
 const PREDICTIONS = "pickem_predictions";
+const GROUP_PREDICTIONS = "pickem_group_predictions";
 // Postgres rechaza por RLS (42501) o PostgREST por la política (PGRST301): la serie ya empezó
 const RLS_REJECTIONS = new Set(["42501", "PGRST301"]);
 const UNIQUE_VIOLATION = "23505";
@@ -54,6 +56,12 @@ export const toPlayerHistory = (rows: readonly HistoryRow[]): EventResult[] =>
     players: Number(row.players),
     aiPoints: Number(row.ai_points ?? 0),
   }));
+
+interface GroupPickRow {
+  group_id: string;
+  team_order: string[];
+  points: number | null;
+}
 
 interface PickRow {
   series_id: string;
@@ -176,6 +184,42 @@ export function createSupabasePlayerRepository(
         RLS_REJECTIONS.has(inserted.error?.code ?? "") || inserted.error?.code === UNIQUE_VIOLATION;
       if (blocked) return "locked";
       fail("save the prediction", inserted.error);
+      return "saved";
+    },
+
+    async listGroupPicks(eventId) {
+      const { data, error } = await client
+        .from(GROUP_PREDICTIONS)
+        .select("group_id, team_order, points, pickem_groups!inner(pickem_stages!inner(event_id))")
+        .eq("user_id", userId)
+        .eq("pickem_groups.pickem_stages.event_id", eventId);
+      fail("list the player group picks", error);
+      return (data as unknown as GroupPickRow[]).map((row): PlayerGroupPick => ({
+        groupId: row.group_id,
+        order: row.team_order,
+        points: row.points,
+      }));
+    },
+
+    // Mismo patrón que las series: actualizar y, si no existía, crear. La RLS decide si sigue abierta
+    async saveGroupPick(pick) {
+      const updated = await client
+        .from(GROUP_PREDICTIONS)
+        .update({ team_order: pick.order })
+        .eq("user_id", userId)
+        .eq("group_id", pick.groupId)
+        .select("group_id");
+      if (updated.error && RLS_REJECTIONS.has(updated.error.code)) return "locked";
+      fail("update the group prediction", updated.error);
+      if ((updated.data ?? []).length > 0) return "saved";
+
+      const inserted = await client
+        .from(GROUP_PREDICTIONS)
+        .insert({ user_id: userId, group_id: pick.groupId, team_order: pick.order });
+      const blocked =
+        RLS_REJECTIONS.has(inserted.error?.code ?? "") || inserted.error?.code === UNIQUE_VIOLATION;
+      if (blocked) return "locked";
+      fail("save the group prediction", inserted.error);
       return "saved";
     },
   };

@@ -1373,6 +1373,46 @@
         "title": "Season {season}",
         "subtitle": "Total of {events}",
         "subtitle_one": "Only {event} counts so far. Every event of the season will add up here."
+      },
+      "groups": {
+        "intro_open": "Rank each group the way you think it will finish. Closes {time}.",
+        "intro_open_no_time": "Rank each group the way you think it will finish. You can change it until the stage starts.",
+        "intro_locked": "The stage has started: groups are locked.",
+        "scoring": "For each team: 1 point if it ends in the zone you picked and 1 more for the exact position.",
+        "legend": "Zones",
+        "zones": {
+          "direct": "Straight through",
+          "playoffs": "To playoffs",
+          "eliminated": "Eliminated"
+        },
+        "up": "Move {team} up",
+        "down": "Move {team} down",
+        "moved": "{team}, now {n}",
+        "status": {
+          "saved": "✓ Saved",
+          "unsaved": "Not saved",
+          "saving": "Saving…",
+          "locked": "Locked"
+        },
+        "save_order": "Save this order",
+        "retry": "Try again",
+        "your_order": "Your pick",
+        "final": "Final standings",
+        "actual": "Finished {n}",
+        "no_pick": "You didn't rank this group.",
+        "waiting": "Waiting for the final standings.",
+        "points": "+{n} points",
+        "point": "+1 point",
+        "errors": {
+          "locked": "The stage has started: this group is locked.",
+          "invalid_order": "That order doesn't match the group's teams. Reload the page.",
+          "invalid": "That order doesn't match the group's teams. Reload the page.",
+          "not_found": "This group no longer exists. Reload the page.",
+          "login_required": "Your session expired. Log in with Discord again.",
+          "no_profile": "Accept the rules to play.",
+          "forbidden": "Couldn't save. Reload the page.",
+          "failed": "Couldn't save. Try again."
+        }
       }
     },
     "ranking": {

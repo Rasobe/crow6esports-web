@@ -1,4 +1,5 @@
 import { isSeriesLocked, isValidScore, type PickemSeries } from "./pickem-series";
+import type { GroupPick } from "./pickem-stage";
 import type { SeriesPick } from "./scoring";
 
 /** Quien juega, tal como lo devuelve Discord al entrar. */
@@ -15,6 +16,8 @@ export interface PlayerProfile extends PlayerIdentity {
 }
 
 export type PlayerPick = SeriesPick & { points: number | null };
+
+export type PlayerGroupPick = GroupPick & { points: number | null };
 
 export type PredictionError = "locked" | "teams_missing" | "invalid_winner" | "invalid_score";
 
