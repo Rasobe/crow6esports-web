@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   canGenerateAiPredictions,
+  resolveAiGroupPicks,
   resolveAiPicks,
   toPredictionSeries,
 } from "./ai-prediction-rules";
@@ -129,5 +130,50 @@ describe("canGenerateAiPredictions", () => {
     expect(canGenerateAiPredictions("open", startingAt("2026-12-09T15:00:00Z"), now)).toBe(false);
     expect(canGenerateAiPredictions("open", startingAt(now.toISOString()), now)).toBe(false);
     expect(canGenerateAiPredictions("open", startingAt("2026-12-10T15:00:00Z"), now)).toBe(true);
+  });
+});
+
+describe("resolveAiGroupPicks", () => {
+  const groups = [
+    { id: "g1", teamIds: ["a", "b", "c"] },
+    { id: "g2", teamIds: ["d", "e", "f"] },
+  ];
+  const raw = (groupId: string, order: string[]) => ({
+    groupId,
+    order,
+    reasonEs: "  Motivo  ",
+    reasonEn: "Reason",
+  });
+
+  it("keeps one valid order per group with trimmed reasons", () => {
+    const result = resolveAiGroupPicks(groups, [
+      raw("g1", ["c", "a", "b"]),
+      raw("g2", ["d", "e", "f"]),
+    ]);
+    expect(result).toEqual({
+      ok: true,
+      picks: [
+        { groupId: "g1", order: ["c", "a", "b"], reason: { es: "Motivo", en: "Reason" } },
+        { groupId: "g2", order: ["d", "e", "f"], reason: { es: "Motivo", en: "Reason" } },
+      ],
+    });
+  });
+
+  it("rejects the whole answer when a group is missing", () => {
+    expect(resolveAiGroupPicks(groups, [raw("g1", ["a", "b", "c"])])).toEqual({
+      ok: false,
+      error: "missing_group",
+      groupId: "g2",
+    });
+  });
+
+  it("rejects an order with teams from another group or repeated teams", () => {
+    const answer = [raw("g1", ["a", "b", "d"]), raw("g2", ["d", "e", "f"])];
+    expect(resolveAiGroupPicks(groups, answer)).toMatchObject({
+      ok: false,
+      error: "invalid_order",
+    });
+    const repeated = [raw("g1", ["a", "a", "b"]), raw("g2", ["d", "e", "f"])];
+    expect(resolveAiGroupPicks(groups, repeated)).toMatchObject({ ok: false, groupId: "g1" });
   });
 });

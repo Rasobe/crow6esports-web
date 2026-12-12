@@ -19,6 +19,8 @@ export interface RecapData {
   };
   /** Jugadores que acabaron por delante de la IA, en orden del ranking. */
   aheadOfAi: readonly string[];
+  /** Puntos de la IA en la fase de grupos; null si el evento no tuvo grupos o no los ordenó. */
+  aiGroups?: { points: number; max: number; groups: number } | null;
   /** La serie que más sorprendió a la comunidad, si la hubo. */
   upset: { winner: string; loser: string; share: number } | null;
   /** Dirección pública del Pick'em en el idioma de la noticia. */
@@ -107,6 +109,12 @@ function spanish(data: RecapData): EventRecap {
     "## Cómo le fue a la IA",
     "",
     `La IA de Crow 6 acertó **${ai.hits} de ${ai.decided}** series (${percent(ai.hits, ai.decided)} %) y clavó ${ai.exact} ${ai.exact === 1 ? "marcador exacto" : "marcadores exactos"}. Terminó con ${ai.points} puntos, en el puesto ${ai.rank} del ranking.`,
+    ...(data.aiGroups
+      ? [
+          "",
+          `En la fase de grupos sumó **${data.aiGroups.points} de ${data.aiGroups.max}** puntos posibles ordenando ${data.aiGroups.groups === 1 ? "el grupo" : `los ${data.aiGroups.groups} grupos`}.`,
+        ]
+      : []),
     ...(championLine ? ["", championLine] : []),
     "",
     rivalsLine,
@@ -176,6 +184,12 @@ function english(data: RecapData): EventRecap {
     "## How the AI did",
     "",
     `The Crow 6 AI called **${ai.hits} of ${ai.decided}** series (${percent(ai.hits, ai.decided)}%) and nailed ${ai.exact} exact ${ai.exact === 1 ? "score" : "scores"}. It finished with ${ai.points} points, in place ${ai.rank} of the leaderboard.`,
+    ...(data.aiGroups
+      ? [
+          "",
+          `In the group stage it scored **${data.aiGroups.points} of ${data.aiGroups.max}** possible points ranking ${data.aiGroups.groups === 1 ? "the group" : `the ${data.aiGroups.groups} groups`}.`,
+        ]
+      : []),
     ...(championLine ? ["", championLine] : []),
     "",
     rivalsLine,

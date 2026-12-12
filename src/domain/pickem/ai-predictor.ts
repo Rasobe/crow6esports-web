@@ -1,5 +1,6 @@
 import type { EventFormat, PickemTeam } from "./pickem-event";
 import type { BestOf, BracketSide, SeriesSlot } from "./pickem-series";
+import type { GroupZone } from "./pickem-stage";
 
 /** De dónde sale el equipo de un hueco todavía vacío: el ganador o el perdedor de otra serie. */
 export interface SlotSource {
@@ -47,7 +48,24 @@ export interface RawAiPick {
   reasonEn: string;
 }
 
-/** Puerto: quien predice el cuadro entero. La implementación real llama a Claude. */
+export interface GroupPredictionRequest {
+  eventName: string;
+  /** Qué se juega cada posición: pasar directo, ir a playoffs o quedar fuera. */
+  zones: readonly GroupZone[];
+  teams: readonly Pick<PickemTeam, "id" | "name" | "region" | "seed" | "players">[];
+  groups: readonly { id: string; name: string; teamIds: readonly string[] }[];
+}
+
+/** Lo que devuelve el modelo por grupo, antes de comprobar que el orden tiene sus equipos. */
+export interface RawAiGroupPick {
+  groupId: string;
+  order: string[];
+  reasonEs: string;
+  reasonEn: string;
+}
+
+/** Puerto: quien predice el cuadro y los grupos. La implementación real llama a Claude. */
 export interface AiPredictor {
   predict(request: PredictionRequest): Promise<RawAiPick[]>;
+  predictGroups(request: GroupPredictionRequest): Promise<RawAiGroupPick[]>;
 }

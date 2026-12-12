@@ -88,6 +88,10 @@ const ERROR_MESSAGES: Record<string, string> = {
     "El mapa de seeds no es válido: una línea por seed (1=A1), seguidos desde 1, sin repetir plazas y con plazas que existan.",
   ai_invalid:
     "La respuesta de la IA no encajaba con el cuadro y no se ha guardado. Inténtalo otra vez.",
+  ai_locked_groups:
+    "La predicción de grupos de la IA queda fija en cuanto empieza la fase o termina algún grupo.",
+  ai_invalid_groups:
+    "La respuesta de la IA no encajaba con los equipos de los grupos y no se ha guardado. Inténtalo otra vez.",
 };
 
 export const pickemErrorMessage = (code: string | null): string | undefined =>

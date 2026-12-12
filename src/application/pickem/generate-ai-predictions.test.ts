@@ -48,6 +48,7 @@ function bracket(): PickemSeries[] {
 
 /** Semis 1-4 y 2-3 y final 1-2: lo que predice un modelo que siempre va con el favorito. */
 const favouritePredictor = (series: PickemSeries[]): AiPredictor => ({
+  predictGroups: vi.fn(),
   predict: async () => {
     const [semiA, semiB] = series.filter((item) => item.side === "upper");
     const final = series.find((item) => item.side === "final")!;
@@ -106,8 +107,11 @@ describe("generateAiPredictions", () => {
     const series = bracket();
     const { repository, replaceAiPredictions } = setup(series);
     const errorLog = vi.spyOn(console, "error").mockImplementation(() => {});
-    const failing: AiPredictor = { predict: vi.fn().mockRejectedValue(new Error("timeout")) };
-    const nonsense: AiPredictor = { predict: async () => [] };
+    const failing: AiPredictor = {
+      predictGroups: vi.fn(),
+      predict: vi.fn().mockRejectedValue(new Error("timeout")),
+    };
+    const nonsense: AiPredictor = { predictGroups: vi.fn(), predict: async () => [] };
 
     expect(await generateAiPredictions(repository, failing, event)).toEqual({
       ok: false,
@@ -158,7 +162,7 @@ describe("refreshAiPredictions", () => {
         reasonEn: "In form",
       },
     ]);
-    return { predict } satisfies AiPredictor;
+    return { predict, predictGroups: vi.fn() } satisfies AiPredictor;
   };
 
   it("predicts only the open series with both teams, knowing the results", async () => {

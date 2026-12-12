@@ -1392,12 +1392,16 @@
           "saved": "✓ Guardado",
           "unsaved": "Sin guardar",
           "saving": "Guardando…",
-          "locked": "Cerrado"
+          "locked": "Cerrado",
+          "finished": "Terminado",
+          "playing": "En juego",
+          "open": "Abierto"
         },
         "save_order": "Guardar este orden",
         "retry": "Reintentar",
         "your_order": "Tu pronóstico",
         "final": "Clasificación final",
+        "ai_order": "Pronóstico de la IA",
         "actual": "Acabó {n}º",
         "no_pick": "No ordenaste este grupo.",
         "waiting": "Esperando la clasificación final.",
@@ -1412,7 +1416,12 @@
           "no_profile": "Acepta las bases para poder jugar.",
           "forbidden": "No se pudo guardar. Recarga la página.",
           "failed": "No se pudo guardar. Inténtalo de nuevo."
-        }
+        },
+        "live_intro_open": "Los jugadores ordenan cada grupo hasta que empiece la fase: {time}.",
+        "live_intro_open_no_time": "Los jugadores ordenan cada grupo hasta que empiece la fase.",
+        "live_intro_locked": "La fase está en juego. Así quedó el pronóstico de la IA en cada grupo.",
+        "teams": "Equipos",
+        "ai_hidden": "El orden de la IA se publica cuando empiece la fase."
       }
     },
     "ranking": {

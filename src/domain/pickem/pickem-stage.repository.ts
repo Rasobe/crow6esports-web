@@ -1,4 +1,4 @@
-import type { GroupZone, PickemGroup, PickemStage, SeedMap } from "./pickem-stage";
+import type { AiGroupPick, GroupZone, PickemGroup, PickemStage, SeedMap } from "./pickem-stage";
 
 export type NewPickemStage = Omit<PickemStage, "id">;
 export type NewPickemGroup = Omit<PickemGroup, "id" | "standings">;
@@ -19,4 +19,10 @@ export interface PickemStageRepository {
   /** Sustituye los grupos de la fase (y, en cascada, sus pronósticos). */
   replaceGroups(stageId: string, groups: readonly NewPickemGroup[]): Promise<void>;
   setGroupStandings(groupId: string, standings: readonly string[]): Promise<void>;
+  listAiGroupPicks(eventId: string): Promise<AiGroupPick[]>;
+  /** Sustituye los pronósticos de la IA de los grupos de esa fase. */
+  replaceAiGroupPicks(
+    stageId: string,
+    picks: readonly Omit<AiGroupPick, "points">[],
+  ): Promise<void>;
 }

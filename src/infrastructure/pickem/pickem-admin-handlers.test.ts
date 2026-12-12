@@ -365,22 +365,52 @@ describe("pickem group stage actions", () => {
     const teamId = "0b6d5f0e-8f3b-4c43-9a55-6f2a3d8d5c11";
     const { eventAction } = setupWithStages(
       stageRepository({
-        listGroups: vi
-          .fn()
-          .mockResolvedValue([
-            {
-              id: "x",
-              stageId: "g",
-              name: "Grupo A",
-              position: 0,
-              teamIds: [teamId],
-              standings: null,
-            },
-          ]),
+        listGroups: vi.fn().mockResolvedValue([
+          {
+            id: "x",
+            stageId: "g",
+            name: "Grupo A",
+            position: 0,
+            teamIds: [teamId],
+            standings: null,
+          },
+        ]),
       }),
     );
     const response = await eventAction(post({ intent: "delete_team", teamId }), "kickoff");
     expect(location(response)).toBe("/admin/pickem/kickoff?error=team_in_group");
+  });
+
+  it("asks for the Claude key before predicting the groups", async () => {
+    const { eventAction } = setupWithStages();
+    const response = await eventAction(post({ intent: "generate_ai_groups" }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=ai_not_configured");
+  });
+
+  it("explains in group terms that the AI groups are locked once a group finished", async () => {
+    const { repository } = setup();
+    const predictGroups = vi.fn();
+    const stages = stageRepository({
+      listGroups: vi.fn().mockResolvedValue([
+        {
+          id: "x",
+          stageId: "g",
+          name: "Grupo A",
+          position: 0,
+          teamIds: ["a", "b"],
+          standings: ["a", "b"],
+        },
+      ]),
+    });
+    const eventAction = createPickemEventActionHandler({
+      getRepository: () => repository,
+      getStageRepository: () => stages as never,
+      getPredictor: () => ({ predict: vi.fn(), predictGroups }),
+      createId: () => "id",
+    });
+    const response = await eventAction(post({ intent: "generate_ai_groups" }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=ai_locked_groups");
+    expect(predictGroups).not.toHaveBeenCalled();
   });
 
   it("reports an unreadable seed map", async () => {

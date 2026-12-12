@@ -49,6 +49,8 @@ function stagesWith(overrides: Partial<PickemStageRepository> = {}): PickemStage
     getGroup: vi.fn().mockResolvedValue({ group, stage: groupStage }),
     replaceGroups: vi.fn(),
     setGroupStandings: vi.fn(),
+    listAiGroupPicks: vi.fn().mockResolvedValue([]),
+    replaceAiGroupPicks: vi.fn(),
     ...overrides,
   };
 }
@@ -91,6 +93,23 @@ describe("getPlayGroupStage", () => {
     const view = await getPlayGroupStage(stagesWith(), player, "e1", now);
     expect(view).toMatchObject({ name: "Fase de grupos", locked: false });
     expect(view?.groups[0]).toMatchObject({ id: "g1", pick: pick.order, points: null });
+  });
+
+  it("only shares the AI order once the group is closed", async () => {
+    const aiPick = {
+      groupId: "g1",
+      order: ["t4", "t3", "t2", "t1"],
+      reason: { es: "Motivo", en: "Reason" },
+      points: null,
+    };
+    const stages = stagesWith({ listAiGroupPicks: vi.fn().mockResolvedValue([aiPick]) });
+    expect((await getPlayGroupStage(stages, null, "e1", now))?.groups[0]?.ai).toBeNull();
+    const later = new Date("2027-01-11T08:00:00Z");
+    expect((await getPlayGroupStage(stages, null, "e1", later))?.groups[0]?.ai).toEqual({
+      order: aiPick.order,
+      reason: aiPick.reason,
+      points: null,
+    });
   });
 
   it("is locked once the stage starts", async () => {

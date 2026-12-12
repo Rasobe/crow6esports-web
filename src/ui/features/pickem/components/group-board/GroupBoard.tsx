@@ -10,19 +10,22 @@ import { OpenGroupCard } from "./OpenGroupCard";
 
 interface GroupBoardProps {
   stage: PlayGroupStage;
+  /** "live" en el directo público: solo lectura, sin JavaScript. */
+  mode?: "play" | "live";
   teams: Readonly<Record<string, PlayTeam>>;
   locale: Locale;
   messages: Messages;
 }
 
-export function GroupBoard({ stage, teams, locale, messages }: GroupBoardProps) {
+export function GroupBoard({ stage, mode = "play", teams, locale, messages }: GroupBoardProps) {
   const t = createMessageTranslator(messages, "play.groups");
   const usedZones = ZONE_KEYS.filter((key) => stage.zones.some((zone) => zone.key === key));
+  const live = mode === "live";
   const intro = stage.locked
-    ? t("intro_locked")
+    ? t(live ? "live_intro_locked" : "intro_locked")
     : stage.startsAt
-      ? t("intro_open", { time: formatTime(locale, stage.startsAt) })
-      : t("intro_open_no_time");
+      ? t(live ? "live_intro_open" : "intro_open", { time: formatTime(locale, stage.startsAt) })
+      : t(live ? "live_intro_open_no_time" : "intro_open_no_time");
 
   return (
     <section className="group-board" aria-labelledby="group-board-title">
@@ -45,8 +48,17 @@ export function GroupBoard({ stage, teams, locale, messages }: GroupBoardProps) 
 
       <div className="group-board__grid">
         {stage.groups.map((group) =>
-          stage.locked || group.standings ? (
-            <ClosedGroupCard key={group.id} group={group} teams={teams} zones={stage.zones} t={t} />
+          live || stage.locked || group.standings ? (
+            <ClosedGroupCard
+              key={group.id}
+              group={group}
+              teams={teams}
+              zones={stage.zones}
+              locale={locale}
+              viewer={live ? "public" : "player"}
+              stageLocked={stage.locked}
+              t={t}
+            />
           ) : (
             <OpenGroupCard key={group.id} group={group} teams={teams} zones={stage.zones} t={t} />
           ),
