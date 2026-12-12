@@ -17,6 +17,11 @@ export const isPublicId = (value: string) => PUBLIC_ID.test(value);
 
 const DISCORD_AVATAR = /^https:\/\/cdn\.discordapp\.com\/(avatars|embed\/avatars)\//;
 
-/** Solo se pinta un avatar que venga del CDN de Discord: es el único origen que permite la CSP. */
-export const isDiscordAvatar = (url: string | null): url is string =>
-  url !== null && DISCORD_AVATAR.test(url);
+/**
+ * La URL con la que se pinta un avatar, o null si no viene del CDN de Discord (el único origen
+ * que permite la CSP). Los animados llegan como .gif, que Discord ya no sirve: se pide el .png.
+ */
+export function discordAvatarSrc(url: string | null): string | null {
+  if (url === null || !DISCORD_AVATAR.test(url)) return null;
+  return url.replace(/\.gif(?=$|\?)/, ".png");
+}

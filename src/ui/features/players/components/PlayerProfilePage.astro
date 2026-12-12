@@ -3,7 +3,7 @@ import "./player-profile.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerPage } from "@/application/players/get-player-page";
-import { isDiscordAvatar } from "@/domain/players/public-player";
+import { discordAvatarSrc } from "@/domain/players/public-player";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
 import { rankLabel } from "../lib/rank-label";
@@ -21,7 +21,7 @@ const t = createTranslator(locale, "players");
 const percent = new Intl.NumberFormat(locale, { style: "percent" });
 const monthYear = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
 
-const avatar = isDiscordAvatar(player.avatarUrl) ? player.avatarUrl : null;
+const avatar = discordAvatarSrc(player.avatarUrl);
 const initial = player.displayName.trim().charAt(0).toUpperCase() || "?";
 const ranks = PLAYLISTS.flatMap((playlist) => {
   const declared = player.ranks.find((item) => item.playlist === playlist);
