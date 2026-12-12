@@ -2,7 +2,11 @@
 import "@/ui/shared/components/button/button.scss";
 import { getPickemEventDetail } from "@/application/pickem/pickem-admin";
 import { getStagesDetail } from "@/application/pickem/pickem-stages-admin";
-import { canGenerateAiPredictions, refreshableSeries } from "@/domain/pickem/ai-prediction-rules";
+import {
+  canGenerateAiGroupPredictions,
+  canGenerateAiPredictions,
+  refreshableSeries,
+} from "@/domain/pickem/ai-prediction-rules";
 import { championOf } from "@/domain/pickem/tournament-wrap";
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
@@ -29,6 +33,18 @@ const { groupStage, bracketStage, groups } = await getStagesDetail(
   event.id,
 );
 const now = new Date();
+const aiGroupPicks = groupStage
+  ? await container.pickemStageRepository.listAiGroupPicks(event.id)
+  : [];
+const stageGroups = groups.filter((group) => group.stageId === groupStage?.id);
+const aiGroups =
+  groupStage && stageGroups.length > 0
+    ? {
+        canPredict: canGenerateAiGroupPredictions(event.status, groupStage, stageGroups, now),
+        predicted: aiGroupPicks.length,
+        total: stageGroups.length,
+      }
+    : null;
 const canPredict = canGenerateAiPredictions(event.status, series, now);
 const refreshable = canPredict ? [] : refreshableSeries(event.status, series, now);
 const finalPlayed = championOf(series) !== null;
@@ -87,6 +103,7 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
       predicted: aiPredictions.length,
       total: series.length,
     }}
+    aiGroups={aiGroups}
   />
 
   {!teamsLocked && <PickemTeams eventSlug={event.slug} teams={teams} locked={false} />}

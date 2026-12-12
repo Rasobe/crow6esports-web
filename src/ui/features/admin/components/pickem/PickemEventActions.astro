@@ -11,9 +11,11 @@ interface Props {
   hasGroupStage: boolean;
   finalPlayed: boolean;
   ai: { canPredict: boolean; refreshable: number; predicted: number; total: number };
+  /** Solo en eventos con grupos ya repartidos. */
+  aiGroups?: { canPredict: boolean; predicted: number; total: number } | null;
 }
 
-const { event, hasBracket, hasGroupStage, finalPlayed, ai } = Astro.props;
+const { event, hasBracket, hasGroupStage, finalPlayed, ai, aiGroups = null } = Astro.props;
 const action = `/api/admin/pickem/events/${event.slug}`;
 const isDraft = event.status === "draft";
 const statusIndex = EVENT_STATUSES.indexOf(event.status);
@@ -34,7 +36,7 @@ const STATUS_HINTS: Record<EventStatus, string> = {
 
 const showBracketCard = hasBracket || (isDraft && !hasGroupStage);
 const showDiscordCard = !isDraft && hasBracket;
-const showAiCard = hasBracket;
+const showAiCard = hasBracket || aiGroups !== null;
 const aiSummary =
   ai.predicted > 0
     ? `La IA tiene predichas ${ai.predicted} de ${ai.total} series.`
@@ -165,8 +167,25 @@ const aiHelp = ai.canPredict
       {showAiCard && (
         <div class="pickem-actions__card">
           <h2 class="pickem-actions__title">Predicción IA</h2>
-          <p class="pickem-actions__help">{aiSummary}</p>
-          {(ai.canPredict || ai.refreshable > 0) && (
+          {aiGroups && (
+            <>
+              <p class="pickem-actions__help">
+                {aiGroups.predicted > 0
+                  ? `Grupos: la IA tiene ordenados ${aiGroups.predicted} de ${aiGroups.total}.`
+                  : "Grupos: la IA aún no los ha ordenado."}
+              </p>
+              {aiGroups.canPredict && (
+                <form method="post" action={action} data-busy="Ordenando: tarda unos minutos…">
+                  <input type="hidden" name="intent" value="generate_ai_groups" />
+                  <button type="submit" class="btn btn--brand-outline btn--sm">
+                    {aiGroups.predicted > 0 ? "Reordenar grupos" : "Ordenar grupos"}
+                  </button>
+                </form>
+              )}
+            </>
+          )}
+          {hasBracket && <p class="pickem-actions__help">{aiSummary}</p>}
+          {hasBracket && (ai.canPredict || ai.refreshable > 0) && (
             <div class="pickem-actions__buttons">
               {ai.canPredict ? (
                 <form method="post" action={action} data-busy="Generando: tarda unos minutos…">
@@ -185,7 +204,11 @@ const aiHelp = ai.canPredict
               )}
             </div>
           )}
-          <p class="pickem-actions__help">{aiHelp}</p>
+          <p class="pickem-actions__help">
+            {hasBracket
+              ? aiHelp
+              : "Se puede reordenar hasta que empiece la fase de grupos. Tarda unos minutos."}
+          </p>
         </div>
       )}
     </div>

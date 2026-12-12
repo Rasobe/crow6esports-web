@@ -60,6 +60,8 @@ function setup(status: PickemEvent["status"] = "draft") {
     },
     listGroups: async () => state.groups,
     getGroup: async () => null,
+    listAiGroupPicks: async () => [],
+    replaceAiGroupPicks: async () => undefined,
     replaceGroups: async (stageId, groups) => {
       state.groups = groups.map((group) => ({ ...group, id: id(), standings: null }));
     },

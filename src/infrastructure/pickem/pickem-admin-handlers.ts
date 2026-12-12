@@ -31,6 +31,7 @@ import {
 } from "@/application/pickem/generate-ai-predictions";
 import type { PickemAnnouncer } from "@/domain/pickem/announcements";
 import type { LeaderboardReader } from "@/domain/pickem/player.repository";
+import { generateAiGroupPredictions } from "@/application/pickem/generate-ai-group-predictions";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { PickemEvent } from "@/domain/pickem/pickem-event";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
@@ -202,6 +203,17 @@ async function runEventAction(
       const predictor = getPredictor?.();
       if (!predictor) return { ok: false, error: "ai_not_configured" };
       return generateAiPredictions(repository, predictor, event);
+    }
+    case "generate_ai_groups": {
+      const predictor = getPredictor?.();
+      if (!predictor) return { ok: false, error: "ai_not_configured" };
+      if (!stages) return INVALID;
+      const result = await generateAiGroupPredictions(repository, stages, predictor, event);
+      // Mensajes propios de los grupos: los genéricos hablan del cuadro
+      if (!result.ok && (result.error === "ai_locked" || result.error === "ai_invalid")) {
+        return { ok: false, error: `${result.error}_groups` };
+      }
+      return result;
     }
     case "refresh_ai": {
       const predictor = getPredictor?.();

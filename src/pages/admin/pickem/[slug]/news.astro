@@ -17,6 +17,8 @@ const result = await getEventRecap(
   container.leaderboardReader,
   slug.data,
   (locale) => `${siteConfig.url}/${locale}/pickem`,
+  new Date(),
+  container.pickemStageRepository,
 );
 if (!result.ok && result.error === "not_found") return Astro.redirect("/admin/pickem");
 

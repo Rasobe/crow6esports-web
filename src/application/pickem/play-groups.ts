@@ -1,17 +1,22 @@
 import {
   isStageLocked,
+  type AiGroupPick,
   isValidGroupPick,
   type GroupPick,
   type GroupZone,
   type PickemGroup,
 } from "@/domain/pickem/pickem-stage";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
+import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { PlayerRepository } from "@/domain/pickem/player.repository";
+import { pickFeaturedEvent } from "./live-bracket";
 
 export interface PlayGroup extends Pick<PickemGroup, "id" | "name" | "teamIds" | "standings"> {
   /** El orden guardado por el jugador; null si aún no lo ha guardado. */
   pick: string[] | null;
   points: number | null;
+  /** El de la IA, solo con el grupo cerrado: antes, el jugador podría copiarlo sin pensar. */
+  ai: Pick<AiGroupPick, "order" | "reason" | "points"> | null;
 }
 
 export interface PlayGroupStage {
@@ -29,21 +34,24 @@ export async function getPlayGroupStage(
   eventId: string,
   now: Date = new Date(),
 ): Promise<PlayGroupStage | null> {
-  const [list, groups, picks] = await Promise.all([
+  const [list, groups, picks, aiPicks] = await Promise.all([
     stages.listStages(eventId),
     stages.listGroups(eventId),
     player ? player.listGroupPicks(eventId) : Promise.resolve([]),
+    stages.listAiGroupPicks(eventId),
   ]);
   const stage = list.find((item) => item.kind === "groups");
   if (!stage) return null;
   const pickOf = new Map(picks.map((pick) => [pick.groupId, pick]));
+  const aiOf = new Map(aiPicks.map((pick) => [pick.groupId, pick]));
+  const locked = isStageLocked(stage, now);
   const stageGroups = groups.filter((group) => group.stageId === stage.id);
   if (stageGroups.length === 0) return null;
 
   return {
     name: stage.name,
     startsAt: stage.startsAt,
-    locked: isStageLocked(stage, now),
+    locked,
     zones: stage.zones,
     groups: stageGroups.map(({ id, name, teamIds, standings }) => ({
       id,
@@ -52,8 +60,24 @@ export async function getPlayGroupStage(
       standings,
       pick: pickOf.get(id)?.order ?? null,
       points: pickOf.get(id)?.points ?? null,
+      ai: closedAi(aiOf.get(id), locked || standings !== null),
     })),
   };
+}
+
+/** La fase de grupos del evento destacado para el directo público, sin pronósticos de nadie. */
+export async function getLiveGroupStage(
+  pickem: PickemRepository,
+  stages: PickemStageRepository,
+  now: Date = new Date(),
+): Promise<PlayGroupStage | null> {
+  const event = pickFeaturedEvent(await pickem.listEvents());
+  return event ? getPlayGroupStage(stages, null, event.id, now) : null;
+}
+
+function closedAi(pick: AiGroupPick | undefined, closed: boolean): PlayGroup["ai"] {
+  if (!pick || !closed) return null;
+  return { order: pick.order, reason: pick.reason, points: pick.points };
 }
 
 export type GroupPredictionError = "not_found" | "no_profile" | "locked" | "invalid_order";

@@ -1392,12 +1392,16 @@
           "saved": "✓ Saved",
           "unsaved": "Not saved",
           "saving": "Saving…",
-          "locked": "Locked"
+          "locked": "Locked",
+          "finished": "Finished",
+          "playing": "Under way",
+          "open": "Open"
         },
         "save_order": "Save this order",
         "retry": "Try again",
         "your_order": "Your pick",
         "final": "Final standings",
+        "ai_order": "The AI's pick",
         "actual": "Finished {n}",
         "no_pick": "You didn't rank this group.",
         "waiting": "Waiting for the final standings.",
@@ -1412,7 +1416,12 @@
           "no_profile": "Accept the rules to play.",
           "forbidden": "Couldn't save. Reload the page.",
           "failed": "Couldn't save. Try again."
-        }
+        },
+        "live_intro_open": "Players rank each group until the stage starts: {time}.",
+        "live_intro_open_no_time": "Players rank each group until the stage starts.",
+        "live_intro_locked": "The stage is under way. Here is how the AI ranked each group.",
+        "teams": "Teams",
+        "ai_hidden": "The AI's order goes public when the stage starts."
       }
     },
     "ranking": {

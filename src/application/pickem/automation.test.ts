@@ -42,6 +42,7 @@ function setup(aiPicks: { seriesId: string; winnerId: string }[] = []) {
   } as unknown as PickemRepository;
   const announcer = { publish: vi.fn().mockResolvedValue(undefined) };
   const predictor: AiPredictor = {
+    predictGroups: vi.fn(),
     predict: vi.fn().mockResolvedValue([
       {
         seriesId: "s1",

@@ -1,7 +1,20 @@
 import type { AiPrediction } from "./ai-prediction";
-import type { PlayedSeries, PredictionSeries, RawAiPick, SlotSource } from "./ai-predictor";
+import type {
+  PlayedSeries,
+  PredictionSeries,
+  RawAiGroupPick,
+  RawAiPick,
+  SlotSource,
+} from "./ai-predictor";
 import type { EventStatus } from "./pickem-event";
 import { isSeriesLocked, winsNeeded, type PickemSeries, type SeriesSlot } from "./pickem-series";
+import {
+  isStageLocked,
+  isValidGroupPick,
+  type AiGroupPick,
+  type PickemGroup,
+  type PickemStage,
+} from "./pickem-stage";
 
 export const REASON_MAX = 280;
 
@@ -175,4 +188,51 @@ export function resolveAiPicks(
     });
   }
   return { ok: true, predictions };
+}
+
+export type GroupPickResolution =
+  | { ok: true; picks: Omit<AiGroupPick, "points">[] }
+  | { ok: false; error: "missing_group" | "invalid_order"; groupId: string };
+
+/** Cada grupo necesita un orden con exactamente sus equipos; si falta uno, no se guarda nada. */
+export function resolveAiGroupPicks(
+  groups: readonly Pick<PickemGroup, "id" | "teamIds">[],
+  picks: readonly RawAiGroupPick[],
+): GroupPickResolution {
+  const pickByGroup = new Map(picks.map((pick) => [pick.groupId, pick]));
+  const resolved: Omit<AiGroupPick, "points">[] = [];
+  for (const group of groups) {
+    const pick = pickByGroup.get(group.id);
+    if (!pick) return { ok: false, error: "missing_group", groupId: group.id };
+    if (!isValidGroupPick(pick, group)) {
+      return { ok: false, error: "invalid_order", groupId: group.id };
+    }
+    resolved.push({
+      groupId: group.id,
+      order: pick.order,
+      reason: {
+        es: pick.reasonEs.trim().slice(0, REASON_MAX),
+        en: pick.reasonEn.trim().slice(0, REASON_MAX),
+      },
+    });
+  }
+  return { ok: true, picks: resolved };
+}
+
+/**
+ * Como en el cuadro: la IA puede ordenar los grupos hasta que empieza la fase, y nunca con un
+ * grupo ya terminado (buscaría el resultado en la web).
+ */
+export function canGenerateAiGroupPredictions(
+  status: EventStatus,
+  stage: Pick<PickemStage, "startsAt">,
+  groups: readonly Pick<PickemGroup, "standings">[],
+  now: Date,
+): boolean {
+  return (
+    (status === "draft" || status === "open") &&
+    groups.length > 0 &&
+    !isStageLocked(stage, now) &&
+    groups.every((group) => group.standings === null)
+  );
 }
