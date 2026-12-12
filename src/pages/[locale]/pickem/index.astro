@@ -1,6 +1,7 @@
 ---
 import { ROUTES } from "@config/routes";
 import { getLiveBracket } from "@/application/pickem/live-bracket";
+import { getLiveGroupStage } from "@/application/pickem/play-groups";
 import { getPickemStats } from "@/application/pickem/stats";
 import { container } from "@/infrastructure/container";
 import { PickemPage } from "@/ui/features/pickem/components";
@@ -14,10 +15,12 @@ const t = createTranslator(locale, "pickem");
 // evento. El try también cubre el error que lanza el contenedor al pedir el repositorio
 let bracket: Awaited<ReturnType<typeof getLiveBracket>> = null;
 let stats: Awaited<ReturnType<typeof getPickemStats>> = null;
+let groupStage: Awaited<ReturnType<typeof getLiveGroupStage>> = null;
 try {
-  [bracket, stats] = await Promise.all([
+  [bracket, stats, groupStage] = await Promise.all([
     getLiveBracket(container.pickemRepository),
     getPickemStats(container.pickemRepository),
+    getLiveGroupStage(container.pickemRepository, container.pickemStageRepository),
   ]);
 } catch (error) {
   console.error("Live bracket could not be read", error);
@@ -31,5 +34,5 @@ try {
   image={`/api/pickem/live-image?l=${locale}`}
   imageAlt={t("live_image.alt")}
 >
-  <PickemPage bracket={bracket} stats={stats} />
+  <PickemPage bracket={bracket} stats={stats} groupStage={groupStage} />
 </LocaleLayout>

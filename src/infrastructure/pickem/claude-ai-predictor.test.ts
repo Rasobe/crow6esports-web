@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { PredictionRequest } from "@/domain/pickem/ai-predictor";
-import { buildPrompt, toRawPicks } from "./claude-ai-predictor";
+import type { GroupPredictionRequest, PredictionRequest } from "@/domain/pickem/ai-predictor";
+import { buildGroupPrompt, buildPrompt, toRawGroupPicks, toRawPicks } from "./claude-ai-predictor";
 
 const request: PredictionRequest = {
   eventName: "Kick-Off LAN",
@@ -78,5 +78,42 @@ describe("toRawPicks", () => {
     expect(() => toRawPicks(submission({ winner: "T9" }), request)).toThrow();
     expect(() => toRawPicks(submission({ winner_maps: "four" }), request)).toThrow();
     expect(() => toRawPicks({ predictions: [] }, request)).toThrow();
+  });
+});
+
+const groupRequest: GroupPredictionRequest = {
+  eventName: "FIFAe World Cup",
+  zones: [
+    { from: 1, to: 1, key: "direct" },
+    { from: 2, to: 2, key: "eliminated" },
+  ],
+  teams: request.teams,
+  groups: [{ id: "group-a", name: "Grupo A", teamIds: ["uuid-b", "uuid-a"] }],
+};
+
+describe("buildGroupPrompt", () => {
+  it("lists the zones and every group with short codes instead of ids", () => {
+    const prompt = buildGroupPrompt(groupRequest);
+    expect(prompt).toContain("places 1 to 1: straight through");
+    expect(prompt).toContain("G1 | Grupo A");
+    expect(prompt).toContain("T1 | Karmine Corp | EU | seed 1 | d, e, f");
+    expect(prompt).not.toContain("uuid-a");
+  });
+});
+
+describe("toRawGroupPicks", () => {
+  const answer = (order: string[], group = "G1") => ({
+    groups: [{ group, order, reason_es: "Motivo", reason_en: "Reason" }],
+  });
+
+  it("maps the codes back to group and team ids", () => {
+    expect(toRawGroupPicks(answer(["T2", "T1"]), groupRequest)).toEqual([
+      { groupId: "group-a", order: ["uuid-b", "uuid-a"], reasonEs: "Motivo", reasonEn: "Reason" },
+    ]);
+  });
+
+  it("throws on a code that does not exist", () => {
+    expect(() => toRawGroupPicks(answer(["T1", "T9"]), groupRequest)).toThrow();
+    expect(() => toRawGroupPicks(answer(["T1", "T2"], "G7"), groupRequest)).toThrow();
   });
 });

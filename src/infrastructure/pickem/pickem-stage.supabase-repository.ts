@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { EventFormat } from "@/domain/pickem/pickem-event";
 import type {
+  AiGroupPick,
   GroupZone,
   PickemGroup,
   PickemStage,
@@ -11,6 +12,7 @@ import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.reposit
 
 const STAGES = "pickem_stages";
 const GROUPS = "pickem_groups";
+const AI_GROUP_PICKS = "pickem_ai_group_predictions";
 
 interface StageRow {
   id: string;
@@ -56,6 +58,21 @@ export const toGroup = (row: GroupRow): PickemGroup => ({
   position: row.position,
   teamIds: row.team_ids,
   standings: row.standings,
+});
+
+interface AiGroupPickRow {
+  group_id: string;
+  team_order: string[];
+  reason_es: string;
+  reason_en: string;
+  points: number | null;
+}
+
+export const toAiGroupPick = (row: AiGroupPickRow): AiGroupPick => ({
+  groupId: row.group_id,
+  order: row.team_order,
+  reason: { es: row.reason_es, en: row.reason_en },
+  points: row.points,
 });
 
 function fail(action: string, error: { message: string } | null): void {
@@ -151,6 +168,37 @@ export function createSupabasePickemStageRepository(client: SupabaseClient): Pic
         .update({ standings: [...standings] })
         .eq("id", groupId);
       fail("save the group standings", error);
+    },
+
+    async listAiGroupPicks(eventId) {
+      const { data, error } = await client
+        .from(AI_GROUP_PICKS)
+        .select(
+          `group_id, team_order, reason_es, reason_en, points, ${GROUPS}!inner(${STAGES}!inner(event_id))`,
+        )
+        .eq(`${GROUPS}.${STAGES}.event_id`, eventId);
+      fail("list the AI group picks", error);
+      return ((data ?? []) as unknown as AiGroupPickRow[]).map(toAiGroupPick);
+    },
+
+    async replaceAiGroupPicks(stageId, picks) {
+      const { data, error } = await client.from(GROUPS).select("id").eq("stage_id", stageId);
+      fail("list the groups of the stage", error);
+      const groupIds = ((data ?? []) as { id: string }[]).map((row) => row.id);
+      if (groupIds.length > 0) {
+        const removed = await client.from(AI_GROUP_PICKS).delete().in("group_id", groupIds);
+        fail("clear the AI group picks", removed.error);
+      }
+      if (picks.length === 0) return;
+      const inserted = await client.from(AI_GROUP_PICKS).insert(
+        picks.map((pick) => ({
+          group_id: pick.groupId,
+          team_order: pick.order,
+          reason_es: pick.reason.es,
+          reason_en: pick.reason.en,
+        })),
+      );
+      fail("save the AI group picks", inserted.error);
     },
   };
 }

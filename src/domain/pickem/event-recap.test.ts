@@ -48,6 +48,15 @@ describe("event recap", () => {
     expect(recap.body).not.toContain("sorpresa");
   });
 
+  it("adds the AI group stage points when the event had groups", () => {
+    const withGroups = { ...data, aiGroups: { points: 21, max: 32, groups: 2 } };
+    expect(buildEventRecap(withGroups, "es").body).toContain(
+      "En la fase de grupos sumó **21 de 32** puntos posibles ordenando los 2 grupos.",
+    );
+    expect(buildEventRecap(withGroups, "en").body).toContain("**21 of 32** possible points");
+    expect(buildEventRecap(data, "es").body).not.toContain("fase de grupos");
+  });
+
   it("never uses long dashes", () => {
     for (const locale of ["es", "en"] as const) {
       const recap = buildEventRecap(data, locale);

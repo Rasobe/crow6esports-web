@@ -183,6 +183,11 @@
     cursor: default;
   }
 
+  .group-pick__row--unranked {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-left: var(--space-3);
+  }
+
   .group-pick__row--target {
     background: var(--brand-tint);
     outline: 1px dashed var(--border-strong);
@@ -289,6 +294,45 @@
   .group-pick__empty {
     margin: 0;
     color: var(--text-muted);
+  }
+
+  .group-pick__ai {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: var(--line-subtle);
+  }
+
+  .group-pick__ai-summary {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .group-pick__ai-points {
+    color: var(--brand);
+  }
+
+  .group-pick__ai-reason {
+    margin: 0;
+    color: var(--text-secondary);
   }
 
   .group-pick__confirm {

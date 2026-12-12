@@ -47,6 +47,13 @@ export interface GroupPick {
   order: string[];
 }
 
+/** Pronóstico de la IA para un grupo: puntúa igual que el de un jugador. */
+export interface AiGroupPick extends GroupPick {
+  reason: { es: string; en: string };
+  /** Null mientras el grupo no tiene clasificación final. */
+  points: number | null;
+}
+
 export const GROUP_POINTS = { zone: 1, exactPosition: 1 } as const;
 
 /** Zonas del formato FIFAe con grupos de 8: 2 directos, del 3º al 6º a playoffs, 2 fuera. */

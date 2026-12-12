@@ -1,30 +1,55 @@
 ---
 import type { LiveBracket as LiveBracketData } from "@/application/pickem/live-bracket";
 import { createTranslator, getMessages } from "@/ui/i18n";
+import type { PlayGroupStage } from "@/application/pickem/play-groups";
 import type { PickemStats } from "@/application/pickem/stats";
 import { TournamentStory } from "./charts";
+import { GroupBoard } from "./group-board";
 import { LiveBracket } from "./live-bracket";
 import PickemShell from "./PickemShell.astro";
 
 interface Props {
   bracket: LiveBracketData | null;
   stats?: PickemStats | null;
+  /** Solo en eventos con fase de grupos. */
+  groupStage?: PlayGroupStage | null;
 }
 
-const { bracket, stats } = Astro.props;
+const { bracket, stats, groupStage = null } = Astro.props;
+// Durante los grupos aún no hay cuadro: se enseñan los grupos en su lugar
+const hasSeries = bracket?.sides.some((side) => side.rounds.length > 0) ?? false;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 ---
 
 <PickemShell active="live" event={bracket?.event}>
-  {bracket ? (
+  {bracket && groupStage && !hasSeries && (
+    <GroupBoard
+      mode="live"
+      stage={groupStage}
+      teams={bracket.teams}
+      locale={locale}
+      messages={getMessages(locale, "pickem")}
+    />
+  )}
+  {bracket && (hasSeries || !groupStage) && (
     <LiveBracket
       client:load
       initial={bracket}
       locale={locale}
       messages={getMessages(locale, "pickem")}
     />
-  ) : (
+  )}
+  {bracket && groupStage && hasSeries && (
+    <GroupBoard
+      mode="live"
+      stage={groupStage}
+      teams={bracket.teams}
+      locale={locale}
+      messages={getMessages(locale, "pickem")}
+    />
+  )}
+  {!bracket && (
     <div class="pickem-empty">
       <h2 class="pickem-empty__title">{t("empty.title")}</h2>
       <p class="pickem-empty__text">{t("empty.text")}</p>
