@@ -1,0 +1,36 @@
+@layer components {
+  .swiss-stage__warning {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--warning);
+    background: var(--warning-bg);
+  }
+
+  .swiss-stage__record {
+    font-family: var(--ff-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .swiss-stage__status {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .swiss-stage__table {
+    [data-status="advanced"] .swiss-stage__status {
+      color: var(--success);
+    }
+
+    [data-status="eliminated"] {
+      color: var(--text-muted);
+    }
+  }
+
+  .swiss-stage__seeds {
+    max-width: 28rem;
+  }
+}

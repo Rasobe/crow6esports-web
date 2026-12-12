@@ -8,14 +8,25 @@ import { EVENT_STATUS_LABELS } from "../../lib/pickem-labels";
 interface Props {
   event: PickemEvent;
   hasBracket: boolean;
-  hasGroupStage: boolean;
+  /** Con alguna serie, del cuadro o del suizo: hay algo que predecir y anunciar. */
+  hasSeries: boolean;
+  /** El cuadro sale de una fase anterior (grupos o suizo), no de los equipos. */
+  bracketFromStage: boolean;
   finalPlayed: boolean;
   ai: { canPredict: boolean; refreshable: number; predicted: number; total: number };
   /** Solo en eventos con grupos ya repartidos. */
   aiGroups?: { canPredict: boolean; predicted: number; total: number } | null;
 }
 
-const { event, hasBracket, hasGroupStage, finalPlayed, ai, aiGroups = null } = Astro.props;
+const {
+  event,
+  hasBracket,
+  hasSeries,
+  bracketFromStage,
+  finalPlayed,
+  ai,
+  aiGroups = null,
+} = Astro.props;
 const action = `/api/admin/pickem/events/${event.slug}`;
 const isDraft = event.status === "draft";
 const statusIndex = EVENT_STATUSES.indexOf(event.status);
@@ -34,9 +45,10 @@ const STATUS_HINTS: Record<EventStatus, string> = {
   finished: "Evento cerrado. Los puntos ya son definitivos.",
 };
 
-const showBracketCard = hasBracket || (isDraft && !hasGroupStage);
-const showDiscordCard = !isDraft && hasBracket;
-const showAiCard = hasBracket || aiGroups !== null;
+// Con el suizo en juego y sin cuadro, la tarjeta sigue dando acceso a los resultados rápidos
+const showBracketCard = hasBracket || (isDraft && !bracketFromStage) || (!isDraft && hasSeries);
+const showDiscordCard = !isDraft && hasSeries;
+const showAiCard = hasSeries || aiGroups !== null;
 const aiSummary =
   ai.predicted > 0
     ? `La IA tiene predichas ${ai.predicted} de ${ai.total} series.`
@@ -90,19 +102,19 @@ const aiHelp = ai.canPredict
     <div class="pickem-actions__grid">
       {showBracketCard && (
         <div class="pickem-actions__card">
-          <h2 class="pickem-actions__title">Cuadro</h2>
+          <h2 class="pickem-actions__title">{hasBracket || !hasSeries ? "Cuadro" : "Series"}</h2>
           <div class="pickem-actions__buttons">
             {hasBracket && (
               <a class="btn btn--primary btn--sm" href={`/admin/pickem/${event.slug}/bracket`}>
                 Ver cuadro
               </a>
             )}
-            {!isDraft && hasBracket && (
+            {!isDraft && hasSeries && (
               <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}/live`}>
                 Resultados rápidos (móvil)
               </a>
             )}
-            {isDraft && !hasGroupStage && (
+            {isDraft && !bracketFromStage && (
               <form
                 method="post"
                 action={action}
@@ -125,7 +137,7 @@ const aiHelp = ai.canPredict
               </a>
             )}
           </div>
-          {isDraft && !hasGroupStage && (
+          {isDraft && !bracketFromStage && (
             <p class="pickem-actions__help">
               Genéralo con todos los equipos dentro. Si no son potencia de 2, los mejores seeds
               pasan con bye.
@@ -184,8 +196,8 @@ const aiHelp = ai.canPredict
               )}
             </>
           )}
-          {hasBracket && <p class="pickem-actions__help">{aiSummary}</p>}
-          {hasBracket && (ai.canPredict || ai.refreshable > 0) && (
+          {hasSeries && <p class="pickem-actions__help">{aiSummary}</p>}
+          {hasSeries && (ai.canPredict || ai.refreshable > 0) && (
             <div class="pickem-actions__buttons">
               {ai.canPredict ? (
                 <form method="post" action={action} data-busy="Generando: tarda unos minutos…">
@@ -205,7 +217,7 @@ const aiHelp = ai.canPredict
             </div>
           )}
           <p class="pickem-actions__help">
-            {hasBracket
+            {hasSeries
               ? aiHelp
               : "Se puede reordenar hasta que empiece la fase de grupos. Tarda unos minutos."}
           </p>

@@ -1,4 +1,11 @@
-import type { AiGroupPick, GroupZone, PickemGroup, PickemStage, SeedMap } from "./pickem-stage";
+import type {
+  AiGroupPick,
+  GroupZone,
+  PickemGroup,
+  PickemStage,
+  SeedMap,
+  SwissRules,
+} from "./pickem-stage";
 
 export type NewPickemStage = Omit<PickemStage, "id">;
 export type NewPickemGroup = Omit<PickemGroup, "id" | "standings">;
@@ -12,6 +19,7 @@ export interface PickemStageRepository {
     changes: { startsAt: string | null; zones: GroupZone[] },
   ): Promise<void>;
   saveSeedMap(stageId: string, seedMap: SeedMap): Promise<void>;
+  updateSwissRules(stageId: string, rules: SwissRules): Promise<void>;
   /** Grupos de todas las fases del evento, en orden. */
   listGroups(eventId: string): Promise<PickemGroup[]>;
   /** El grupo con su fase; null si no existe. */

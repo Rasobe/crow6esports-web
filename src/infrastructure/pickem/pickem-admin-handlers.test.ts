@@ -472,3 +472,63 @@ describe("pickem group stage actions", () => {
     expect(location(response)).toBe("/admin/pickem/kickoff?error=invalid_seed_map");
   });
 });
+
+describe("pickem swiss stage actions", () => {
+  const swissStage = {
+    id: "s",
+    eventId: "event",
+    position: 0,
+    kind: "swiss",
+    name: "Fase suiza",
+    startsAt: null,
+    bracketFormat: null,
+    zones: [],
+    seedMap: null,
+    swiss: { wins: 3, losses: 3 },
+  };
+
+  function setupSwiss() {
+    const addStageSeries = vi.fn().mockResolvedValue(undefined);
+    const { repository } = setup({ addStageSeries });
+    const teams = ["t1", "t2", "t3", "t4"].map((id) => ({ id, seed: Number(id.slice(1)) }));
+    vi.mocked(repository.listTeams).mockResolvedValue(teams as never);
+    const stages = {
+      listStages: vi.fn().mockResolvedValue([swissStage]),
+      listGroups: vi.fn().mockResolvedValue([]),
+      updateSwissRules: vi.fn().mockResolvedValue(undefined),
+    };
+    const eventAction = createPickemEventActionHandler({
+      getRepository: () => repository,
+      getStageRepository: () => stages as never,
+      createId: () => "id",
+    });
+    return { repository, stages, eventAction, addStageSeries };
+  }
+
+  it("generates the next swiss round", async () => {
+    const { eventAction, addStageSeries } = setupSwiss();
+    const response = await eventAction(post({ intent: "swiss_round" }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?saved=1");
+    const series = addStageSeries.mock.calls[0]![1] as { teamAId: string; teamBId: string }[];
+    expect(series.map((item) => [item.teamAId, item.teamBId])).toEqual([
+      ["t1", "t4"],
+      ["t2", "t3"],
+    ]);
+  });
+
+  it("saves the swiss rules", async () => {
+    const { eventAction, stages } = setupSwiss();
+    const response = await eventAction(
+      post({ intent: "swiss_rules", wins: "2", losses: "2" }),
+      "kickoff",
+    );
+    expect(location(response)).toBe("/admin/pickem/kickoff?saved=1");
+    expect(stages.updateSwissRules).toHaveBeenCalledWith("s", { wins: 2, losses: 2 });
+  });
+
+  it("sends the bracket button to the swiss playoffs", async () => {
+    const { eventAction } = setupSwiss();
+    const response = await eventAction(post({ intent: "generate_bracket" }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=use_swiss_playoffs");
+  });
+});

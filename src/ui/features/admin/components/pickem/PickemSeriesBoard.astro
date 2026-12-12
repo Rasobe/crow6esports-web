@@ -4,7 +4,7 @@ import "./pickem-series-board.scss";
 import "@/ui/shared/components/button/button.scss";
 import { dropSource } from "@/domain/pickem/bracket-order";
 import type { PickemTeam } from "@/domain/pickem/pickem-event";
-import { BEST_OF, BRACKET_SIDES, type PickemSeries } from "@/domain/pickem/pickem-series";
+import { BEST_OF, SERIES_SIDES, type PickemSeries } from "@/domain/pickem/pickem-series";
 import { dropField, seriesField, teamField } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { SERIES_STATUS_LABELS, SIDE_LABELS } from "../../lib/pickem-labels";
 
@@ -24,7 +24,11 @@ const teamName = new Map(teams.map((team) => [team.id, team.name]));
 const isReady = (item: PickemSeries) =>
   item.status === "pending" && Boolean(item.teamAId && item.teamBId);
 
-const groups = BRACKET_SIDES.map((side) => {
+// El suizo se juega antes que el cuadro: sus rondas van primero
+const SIDE_ORDER = ["swiss", ...SERIES_SIDES.filter((side) => side !== "swiss")] as const;
+const hasSwiss = series.some((item) => item.side === "swiss");
+
+const groups = SIDE_ORDER.map((side) => {
   const ofSide = series.filter((item) => item.side === side);
   const rounds = [...new Set(ofSide.map((item) => item.round))].sort((a, b) => a - b);
   return {
@@ -75,9 +79,10 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
     <input type="hidden" name="intent" value="save_series" />
     <div class="series-board__head">
       <h2 id="pickem-series-title" class="pickem-admin__section-title">
-        Cuadro <span class="pickem-admin__count">{series.length} series</span>
+        {hasSwiss ? "Series" : "Cuadro"}
+        <span class="pickem-admin__count">{series.length} series</span>
       </h2>
-      <nav class="series-board__jump" aria-label="Partes del cuadro">
+      <nav class="series-board__jump" aria-label="Fases y lados">
         {groups.map((group) => (
           <a class="series-board__jump-link" href={`#cuadro-${group.side}`}>
             {SIDE_LABELS[group.side]}
