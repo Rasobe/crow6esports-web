@@ -25,6 +25,7 @@ const series = (overrides: Partial<PickemSeries>): PickemSeries => ({
 const entry = (displayName: string, points: number, rank: number, isAi = false): RankedEntry => ({
   displayName,
   publicId: null,
+  avatarUrl: null,
   points,
   rank,
   isAi,

@@ -102,14 +102,25 @@
   }
 
   .leaderboard__avatar {
+    position: relative;
     display: grid;
     place-items: center;
+    overflow: hidden;
     width: 2.5rem;
     height: 2.5rem;
     font-family: var(--ff-ui);
     font-size: var(--fs-md);
     font-weight: 700;
     background: var(--bg-raised);
+  }
+
+  // La foto tapa la inicial; si no carga, la inicial sigue debajo
+  .leaderboard__avatar-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
   .leaderboard__info {
