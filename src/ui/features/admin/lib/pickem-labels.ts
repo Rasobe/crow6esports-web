@@ -1,5 +1,6 @@
 import type { EventFormat, EventStatus } from "@/domain/pickem/pickem-event";
 import type { BracketSide, SeriesStatus } from "@/domain/pickem/pickem-series";
+import type { EventStructure, ZoneKey } from "@/domain/pickem/pickem-stage";
 
 export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
   draft: "Borrador",
@@ -11,6 +12,17 @@ export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
 export const FORMAT_LABELS: Record<EventFormat, string> = {
   single_elim: "Eliminación simple",
   double_elim: "Doble eliminación",
+};
+
+export const STRUCTURE_LABELS: Record<EventStructure, string> = {
+  bracket: "Solo cuadro",
+  groups_bracket: "Grupos + playoffs",
+};
+
+export const ZONE_LABELS: Record<ZoneKey, string> = {
+  direct: "Pasa directo",
+  playoffs: "A playoffs",
+  eliminated: "Eliminado",
 };
 
 export const SIDE_LABELS: Record<BracketSide, string> = {
@@ -60,6 +72,20 @@ const ERROR_MESSAGES: Record<string, string> = {
   ai_nothing_open:
     "No hay series abiertas con los dos equipos decididos: la IA no tiene nada que actualizar.",
   ai_failed: "La IA no ha respondido a tiempo o ha dado un error. Inténtalo otra vez.",
+  team_in_group: "Ese equipo ya está en un grupo: quítalo del grupo antes de borrarlo.",
+  use_group_playoffs:
+    "Este evento tiene fase de grupos: el cuadro se crea con «Crear playoffs desde los grupos».",
+  no_group_stage: "Este evento no tiene fase de grupos.",
+  too_few_groups: "Hacen falta al menos 2 grupos.",
+  group_too_small: "Cada grupo necesita al menos 2 equipos.",
+  groups_uneven: "Todos los grupos deben tener el mismo número de equipos.",
+  unknown_team: "Algún equipo está repetido o no es de este evento.",
+  no_groups: "Primero reparte los equipos en grupos.",
+  invalid_zones: "Los directos y los que van a playoffs no caben en el tamaño del grupo.",
+  invalid_standings: "La clasificación debe incluir cada equipo del grupo una sola vez.",
+  groups_pending: "Falta la clasificación final de algún grupo.",
+  invalid_seed_map:
+    "El mapa de seeds no es válido: una línea por seed (1=A1), seguidos desde 1, sin repetir plazas y con plazas que existan.",
   ai_invalid:
     "La respuesta de la IA no encajaba con el cuadro y no se ha guardado. Inténtalo otra vez.",
 };

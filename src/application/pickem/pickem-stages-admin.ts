@@ -1,0 +1,227 @@
+import { buildBracket } from "@/domain/pickem/bracket-builder";
+import type { PickemEvent } from "@/domain/pickem/pickem-event";
+import {
+  checkGroups,
+  groupLetter,
+  isValidStandings,
+  seedsFromStandings,
+  zonesFromCounts,
+  type EventStructure,
+  type GroupsError,
+  type PickemGroup,
+  type PickemStage,
+  type SeedMap,
+} from "@/domain/pickem/pickem-stage";
+import type {
+  NewPickemStage,
+  PickemStageRepository,
+} from "@/domain/pickem/pickem-stage.repository";
+import type { NewPickemEvent, PickemRepository } from "@/domain/pickem/pickem.repository";
+import { DEFAULT_BEST_OF } from "./pickem-admin";
+
+export interface StagesDetail {
+  stages: PickemStage[];
+  groups: PickemGroup[];
+  groupStage: PickemStage | null;
+  bracketStage: PickemStage | null;
+}
+
+const GROUP_STAGE_NAME = "Fase de grupos";
+const BRACKET_STAGE_NAME = "Playoffs";
+
+function stagesFor(event: PickemEvent, structure: EventStructure): NewPickemStage[] {
+  const bracket = (position: number): NewPickemStage => ({
+    eventId: event.id,
+    position,
+    kind: "bracket",
+    name: BRACKET_STAGE_NAME,
+    startsAt: null,
+    bracketFormat: event.format,
+    zones: [],
+    seedMap: null,
+  });
+  if (structure === "bracket") return [bracket(0)];
+  return [
+    {
+      eventId: event.id,
+      position: 0,
+      kind: "groups",
+      name: GROUP_STAGE_NAME,
+      startsAt: null,
+      bracketFormat: null,
+      zones: [],
+      seedMap: null,
+    },
+    bracket(1),
+  ];
+}
+
+/** Crea el evento con sus fases. Null si el slug ya existe. */
+export async function createPickemEventWithStages(
+  repository: PickemRepository,
+  stages: PickemStageRepository,
+  input: NewPickemEvent,
+  structure: EventStructure,
+): Promise<PickemEvent | null> {
+  const event = await repository.createEvent(input);
+  if (event) await stages.createStages(stagesFor(event, structure));
+  return event;
+}
+
+export async function getStagesDetail(
+  stages: PickemStageRepository,
+  eventId: string,
+): Promise<StagesDetail> {
+  const [list, groups] = await Promise.all([
+    stages.listStages(eventId),
+    stages.listGroups(eventId),
+  ]);
+  return {
+    stages: list,
+    groups,
+    groupStage: list.find((stage) => stage.kind === "groups") ?? null,
+    bracketStage: list.findLast((stage) => stage.kind === "bracket") ?? null,
+  };
+}
+
+/**
+ * Los eventos creados antes de que existieran las fases no tienen ninguna: se les añade la de
+ * cuadro al generarlo, para que sus series queden enlazadas.
+ */
+export async function ensureBracketStage(stages: PickemStageRepository, event: PickemEvent) {
+  const list = await stages.listStages(event.id);
+  if (list.some((stage) => stage.kind === "bracket")) return;
+  const position = list.reduce((last, stage) => Math.max(last, stage.position + 1), 0);
+  await stages.createStages([{ ...stagesFor(event, "bracket")[0], position }]);
+}
+
+export type GroupsChange =
+  { ok: true } | { ok: false; error: GroupsError | "no_group_stage" | "event_not_draft" };
+
+/** Reparte los equipos en grupos. Solo en borrador: después ya hay pronósticos sobre ellos. */
+export async function assignPickemGroups(
+  repository: PickemRepository,
+  stages: PickemStageRepository,
+  event: PickemEvent,
+  groups: readonly (readonly string[])[],
+): Promise<GroupsChange> {
+  if (event.status !== "draft") return { ok: false, error: "event_not_draft" };
+  const { groupStage } = await getStagesDetail(stages, event.id);
+  if (!groupStage) return { ok: false, error: "no_group_stage" };
+  const teams = await repository.listTeams(event.id);
+  const error = checkGroups(
+    groups,
+    teams.map((team) => team.id),
+  );
+  if (error) return { ok: false, error };
+  await stages.replaceGroups(
+    groupStage.id,
+    groups.map((teamIds, position) => ({
+      stageId: groupStage.id,
+      name: `Grupo ${groupLetter(position)}`,
+      position,
+      teamIds: [...teamIds],
+    })),
+  );
+  return { ok: true };
+}
+
+export interface GroupStageSchedule {
+  startsAt: string | null;
+  direct: number;
+  playoffs: number;
+}
+
+export type ScheduleGroupsChange =
+  { ok: true } | { ok: false; error: "no_group_stage" | "no_groups" | "invalid_zones" };
+
+/** Hora de cierre y zonas. Cambiar las zonas con resultados repuntúa los grupos. */
+export async function scheduleGroupStage(
+  stages: PickemStageRepository,
+  eventId: string,
+  { startsAt, direct, playoffs }: GroupStageSchedule,
+): Promise<ScheduleGroupsChange> {
+  const { groupStage, groups } = await getStagesDetail(stages, eventId);
+  if (!groupStage) return { ok: false, error: "no_group_stage" };
+  const size = groups[0]?.teamIds.length;
+  if (!size) return { ok: false, error: "no_groups" };
+  const zones = zonesFromCounts(direct, playoffs, size);
+  if (!zones) return { ok: false, error: "invalid_zones" };
+  await stages.updateGroupStage(groupStage.id, { startsAt, zones });
+  return { ok: true };
+}
+
+export type StandingsChange =
+  { ok: true } | { ok: false; error: "not_found" | "event_not_draft" | "invalid_standings" };
+
+/** Clasificación final de un grupo. Se puede corregir: los puntos se recalculan solos. */
+export async function recordGroupStandings(
+  stages: PickemStageRepository,
+  event: PickemEvent,
+  groupId: string,
+  standings: readonly string[],
+): Promise<StandingsChange> {
+  // En borrador nadie ha pronosticado: no tiene sentido cerrar un grupo todavía
+  if (event.status === "draft") return { ok: false, error: "event_not_draft" };
+  const group = (await stages.listGroups(event.id)).find((item) => item.id === groupId);
+  if (!group) return { ok: false, error: "not_found" };
+  if (!isValidStandings(standings, group)) return { ok: false, error: "invalid_standings" };
+  await stages.setGroupStandings(groupId, standings);
+  return { ok: true };
+}
+
+export type PlayoffsCreation =
+  | { ok: true; seriesCount: number }
+  | {
+      ok: false;
+      error: "no_group_stage" | "groups_pending" | "invalid_seed_map" | "results_exist";
+    };
+
+/**
+ * Monta el cuadro de playoffs con los clasificados de los grupos según el mapa de seeds. Se puede
+ * rehacer mientras ninguna serie se haya jugado (se pierden las predicciones de las series).
+ */
+export async function createPlayoffsFromGroups(
+  repository: PickemRepository,
+  stages: PickemStageRepository,
+  event: PickemEvent,
+  seedMap: SeedMap,
+  createId: () => string,
+): Promise<PlayoffsCreation> {
+  const { groupStage, bracketStage, groups } = await getStagesDetail(stages, event.id);
+  if (!groupStage || !bracketStage?.bracketFormat) return { ok: false, error: "no_group_stage" };
+  if (groups.length === 0 || groups.some((group) => !group.standings)) {
+    return { ok: false, error: "groups_pending" };
+  }
+  const seeds = seedsFromStandings(groups, seedMap);
+  const minTeams = bracketStage.bracketFormat === "double_elim" ? 4 : 2;
+  if (
+    !seeds ||
+    seeds.length < minTeams ||
+    new Set(seeds.map((s) => s.teamId)).size !== seeds.length
+  ) {
+    return { ok: false, error: "invalid_seed_map" };
+  }
+  const current = await repository.listSeries(event.id);
+  if (current.some((series) => series.status !== "pending")) {
+    return { ok: false, error: "results_exist" };
+  }
+  const series = buildBracket(
+    event.id,
+    seeds.map(({ teamId, seed }) => ({ id: teamId, seed })),
+    { format: bracketStage.bracketFormat, bestOf: DEFAULT_BEST_OF, createId },
+  );
+  await stages.saveSeedMap(bracketStage.id, seedMap);
+  await repository.replaceSeries(event.id, series);
+  return { ok: true, seriesCount: series.length };
+}
+
+/** Un equipo que ya está en un grupo no se puede borrar sin rehacer los grupos. */
+export async function isTeamInGroup(
+  stages: PickemStageRepository,
+  eventId: string,
+  teamId: string,
+) {
+  const groups = await stages.listGroups(eventId);
+  return groups.some((group) => group.teamIds.includes(teamId));
+}
