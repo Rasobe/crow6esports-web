@@ -1,0 +1,12 @@
+---
+import { ROUTES } from "@config/routes";
+import { localizePath } from "@/ui/i18n";
+
+// La comunidad vivía en /players: los enlaces viejos (perfiles compartidos) siguen funcionando
+const { path } = Astro.params;
+const target = localizePath(
+  Astro.locals.locale,
+  path ? `${ROUTES.players}/${path}` : ROUTES.players,
+);
+return Astro.redirect(`${target}${Astro.url.search}`, 301);
+---

@@ -8,7 +8,7 @@ import { createTranslator, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
 import { SelectField } from "@/ui/shared/components/select-field";
 import { TextField } from "@/ui/shared/components/text-field";
-import { playerPath } from "@/ui/shared/lib/player-path";
+import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { rankLabel } from "../lib/rank-label";
 
 export type PlayerEditState =
@@ -24,7 +24,7 @@ const { state, saved, error } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const te = createTranslator(locale, "players.edit");
-const next = localizePath(locale, "/players/me");
+const next = localizePath(locale, PLAYER_EDIT_PATH);
 const errorText = error ? te(`errors.${error}`) : null;
 const knownError = errorText && errorText !== `players.edit.errors.${error}`;
 

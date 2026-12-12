@@ -1,4 +1,5 @@
 ---
+import { PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import "./player-profile.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
@@ -101,7 +102,7 @@ const versusAi = (points: number, aiPoints: number) => {
           )}
           <a
             class="btn btn--primary btn--sm"
-            href={localizePath(locale, "/players/me")}
+            href={localizePath(locale, PLAYER_EDIT_PATH)}
             data-owner-only
             hidden
           >

@@ -10,7 +10,7 @@ import { PointsRaceChart } from "./charts";
 import { Leaderboard } from "./leaderboard";
 import PickemShell from "./PickemShell.astro";
 import { ScoreShare } from "./score-share";
-import { playerPath } from "@/ui/shared/lib/player-path";
+import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { championOf } from "@/domain/pickem/tournament-wrap";
 
 interface Props {
@@ -129,7 +129,7 @@ const seasonSubtitle = season
             </a>
           )}
           {myProfile && (
-            <a class="pickem-play__terms-link" href={localizePath(locale, "/players/me")}>
+            <a class="pickem-play__terms-link" href={localizePath(locale, PLAYER_EDIT_PATH)}>
               {t("profile.edit")}
             </a>
           )}

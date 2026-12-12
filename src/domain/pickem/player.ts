@@ -50,6 +50,8 @@ export interface LeaderboardEntry {
   displayName: string;
   /** Enlace a su perfil público; null para la IA. */
   publicId: string | null;
+  /** Avatar de Discord tal como se guardó; null para la IA o sin avatar. */
+  avatarUrl: string | null;
   isAi: boolean;
   points: number;
   hits: number;
