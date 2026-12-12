@@ -375,5 +375,10 @@
     .match__short {
       display: inline;
     }
+
+    // Sin logo, el hueco mostraría las mismas siglas que el tag
+    .match__team--tag-only .team-logo {
+      display: none;
+    }
   }
 }
