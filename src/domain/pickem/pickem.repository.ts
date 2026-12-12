@@ -50,8 +50,10 @@ export interface PickemRepository {
 
   listSeries(eventId: string): Promise<PickemSeries[]>;
   getSeries(seriesId: string): Promise<PickemSeries | null>;
-  /** Sustituye el cuadro entero del evento. */
+  /** Sustituye el cuadro del evento. Las series del suizo no se tocan. */
   replaceSeries(eventId: string, series: readonly PickemSeries[]): Promise<void>;
+  /** Añade series nuevas a una fase (una ronda suiza). */
+  addStageSeries(stageId: string, series: readonly PickemSeries[]): Promise<void>;
   saveSeries(series: readonly PickemSeries[]): Promise<void>;
   updateSchedule(seriesId: string, schedule: SeriesSchedule): Promise<void>;
   /** Intercambia los equipos A y B de una serie pendiente, con sus predicciones. */

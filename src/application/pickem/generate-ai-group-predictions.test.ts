@@ -26,6 +26,7 @@ const stage: PickemStage = {
   bracketFormat: null,
   zones: [],
   seedMap: null,
+  swiss: null,
 };
 const groups: PickemGroup[] = [
   { id: "g1", stageId: "s0", name: "Grupo A", position: 0, teamIds: ["a", "b"], standings: null },

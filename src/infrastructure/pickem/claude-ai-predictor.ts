@@ -16,6 +16,7 @@ const SIDE_NAMES = {
   upper: "Upper bracket",
   lower: "Lower bracket",
   final: "Grand final",
+  swiss: "Swiss stage",
 } as const;
 
 const SYSTEM_PROMPT = `You are the Rocket League esports analyst of Crow 6 eSports, a Spanish club. You predict RLCS brackets for a free Pick'em game where fans try to beat you.

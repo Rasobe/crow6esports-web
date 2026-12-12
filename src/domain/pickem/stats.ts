@@ -28,7 +28,7 @@ type OrderableSeries = Pick<
   "id" | "startsAt" | "status" | "round" | "side" | "position" | "winnerTo" | "loserTo"
 >;
 
-const SIDE_ORDER = { upper: 0, lower: 1, final: 2 } as const;
+const SIDE_ORDER = { swiss: -1, upper: 0, lower: 1, final: 2 } as const;
 
 /**
  * Cuándo se jugó cada serie. No guardamos la hora en que acabó, así que se usa la de inicio; a una

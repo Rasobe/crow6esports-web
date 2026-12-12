@@ -194,6 +194,7 @@ describe("group predictions", () => {
     bracketFormat: null,
     zones: [],
     seedMap: null,
+    swiss: null,
   };
   const group = {
     id: GROUP_ID,

@@ -120,8 +120,9 @@ export function toPredictionSeries(series: readonly PickemSeries[]): PredictionS
     ordered.push({ id: item.id, side: item.side, round: item.round, bestOf: item.bestOf, slots });
   };
 
-  // Primero por lado y ronda, para que el orden se parezca al del calendario real
-  const sideOrder = { upper: 0, lower: 1, final: 2 } as const;
+  // Primero por lado y ronda, para que el orden se parezca al del calendario real; el suizo
+  // siempre se juega antes que el cuadro
+  const sideOrder = { swiss: -1, upper: 0, lower: 1, final: 2 } as const;
   [...series]
     .sort(
       (a, b) =>
