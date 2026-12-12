@@ -5,6 +5,7 @@ import { createPickemEventActionHandler } from "@/infrastructure/pickem/pickem-a
 
 const handleAction = createPickemEventActionHandler({
   getRepository: () => container.pickemRepository,
+  getStageRepository: () => container.pickemStageRepository,
   createId: () => crypto.randomUUID(),
   getPredictor: () => container.aiPredictor,
   getAnnouncer: () => container.pickemAnnouncer,

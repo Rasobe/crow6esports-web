@@ -1,0 +1,363 @@
+---
+import "./pickem-admin.scss";
+import "./pickem-group-stage.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { EventStatus, PickemTeam } from "@/domain/pickem/pickem-event";
+import {
+  defaultSeedMap,
+  groupLetter,
+  qualifiedPerGroup,
+  zoneOf,
+  ZONE_KEYS,
+  type PickemGroup,
+  type PickemStage,
+} from "@/domain/pickem/pickem-stage";
+import {
+  formatSeedMap,
+  groupField,
+  placeField,
+} from "@/infrastructure/pickem/pickem-admin-schemas";
+import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
+import { ZONE_LABELS } from "../../lib/pickem-labels";
+
+interface Props {
+  eventSlug: string;
+  eventStatus: EventStatus;
+  teams: readonly PickemTeam[];
+  groupStage: PickemStage;
+  bracketStage: PickemStage | null;
+  groups: readonly PickemGroup[];
+  hasBracket: boolean;
+}
+
+type StepState = "done" | "current" | "pending" | "locked";
+
+const { eventSlug, eventStatus, teams, groupStage, bracketStage, groups, hasBracket } = Astro.props;
+const action = `/api/admin/pickem/events/${eventSlug}`;
+const isDraft = eventStatus === "draft";
+const teamName = new Map(teams.map((team) => [team.id, team.name]));
+const letterOf = new Map(
+  groups.flatMap((group) => group.teamIds.map((id) => [id, groupLetter(group.position)])),
+);
+const letters = Array.from({ length: 8 }, (_, index) => groupLetter(index));
+const zones = groupStage.zones;
+const zoneSize = (key: string) => {
+  const zone = zones.find((item) => item.key === key);
+  return zone ? zone.to - zone.from + 1 : 0;
+};
+const direct = zones.length ? zoneSize("direct") : 2;
+const playoffs = zones.length ? zoneSize("playoffs") : 4;
+const startsLocal = groupStage.startsAt ? isoToMadridLocal(groupStage.startsAt) : "";
+const closedCount = groups.filter((group) => group.standings).length;
+const allClosed = groups.length > 0 && closedCount === groups.length;
+const seedMap = bracketStage?.seedMap ?? defaultSeedMap(groups.length, qualifiedPerGroup(zones));
+const seedEntries = Object.entries(seedMap).sort(([a], [b]) => Number(a) - Number(b));
+
+const hasGroups = groups.length > 0;
+const hasSchedule = zones.length > 0 && groupStage.startsAt !== null;
+const done = [hasGroups, hasSchedule, allClosed, hasBracket];
+const available = [isDraft || hasGroups, hasGroups, hasGroups && !isDraft, allClosed];
+const firstOpen = done.findIndex((isDone, index) => !isDone && available[index]);
+const stateOf = (index: number): StepState =>
+  done[index] ? "done" : !available[index] ? "locked" : index === firstOpen ? "current" : "pending";
+const STATE_LABELS: Record<StepState, string> = {
+  done: "Hecho",
+  current: "Siguiente",
+  pending: "Pendiente",
+  locked: "Bloqueado",
+};
+const steps = [0, 1, 2, 3].map(stateOf);
+const standingsState =
+  steps[2] === "locked" || steps[2] === "done"
+    ? STATE_LABELS[steps[2]]
+    : `${closedCount} de ${groups.length}`;
+---
+
+<section class="pickem-admin__section" aria-labelledby="pickem-groups-title">
+  <h2 id="pickem-groups-title" class="pickem-admin__section-title">
+    Fase de grupos
+  </h2>
+  <p class="pickem-admin__help">
+    Los jugadores ordenan cada grupo antes del cierre: 1 punto por acertar la zona de cada equipo y
+    1 más por la posición exacta.
+  </p>
+
+  <ol class="group-steps">
+    <li class="group-step" data-state={steps[0]}>
+      <div class="group-step__head">
+        <span class="group-step__number" aria-hidden="true">
+          1
+        </span>
+        <h3 class="group-step__title">Reparto de equipos</h3>
+        <span class="group-step__state">{STATE_LABELS[steps[0]]}</span>
+      </div>
+      {isDraft ? (
+        teams.length === 0 ? (
+          <p class="pickem-admin__help">Añade primero los equipos del evento.</p>
+        ) : (
+          <form class="group-step__body" method="post" action={action} data-group-assign>
+            <input type="hidden" name="intent" value="assign_groups" />
+            <div class="group-assign">
+              {teams.map((team) => (
+                <label class="group-assign__team">
+                  <span class="group-assign__name">{team.name}</span>
+                  <select
+                    class="pickem-admin__control group-assign__select"
+                    name={groupField(team.id)}
+                    aria-label={`Grupo de ${team.name}`}
+                  >
+                    <option value="">-</option>
+                    {letters.map((letter) => (
+                      <option value={letter} selected={letterOf.get(team.id) === letter}>
+                        {letter}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <div class="group-step__footer">
+              <button type="submit" class="btn btn--primary btn--sm">
+                Guardar grupos
+              </button>
+              <p class="group-assign__tally" data-group-tally aria-live="polite"></p>
+            </div>
+            <p class="pickem-admin__help">
+              Letras seguidas desde la A y el mismo número de equipos en cada grupo.
+            </p>
+          </form>
+        )
+      ) : (
+        <ul class="group-summary">
+          {groups.map((group) => (
+            <li class="group-summary__item">
+              <span class="group-summary__name">{group.name}</span>
+              {group.teamIds.map((id) => teamName.get(id) ?? "?").join(", ")}
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+
+    <li class="group-step" data-state={steps[1]}>
+      <div class="group-step__head">
+        <span class="group-step__number" aria-hidden="true">
+          2
+        </span>
+        <h3 class="group-step__title">Cierre y zonas</h3>
+        <span class="group-step__state">{STATE_LABELS[steps[1]]}</span>
+      </div>
+      {hasGroups ? (
+        <form class="group-step__body" method="post" action={action}>
+          <input type="hidden" name="intent" value="schedule_groups" />
+          <div class="group-schedule">
+            <label class="pickem-admin__field">
+              <span class="pickem-admin__label">Cierre (hora peninsular)</span>
+              <input
+                class="pickem-admin__control"
+                type="datetime-local"
+                name="startsAt"
+                value={startsLocal}
+              />
+            </label>
+            <label class="pickem-admin__field">
+              <span class="pickem-admin__label">Pasan directos</span>
+              <input
+                class="pickem-admin__control"
+                type="number"
+                name="direct"
+                min="0"
+                max="32"
+                required
+                value={direct}
+              />
+            </label>
+            <label class="pickem-admin__field">
+              <span class="pickem-admin__label">Van a playoffs</span>
+              <input
+                class="pickem-admin__control"
+                type="number"
+                name="playoffs"
+                min="0"
+                max="32"
+                required
+                value={playoffs}
+              />
+            </label>
+            <button type="submit" class="btn btn--ghost btn--sm">
+              Guardar
+            </button>
+          </div>
+          <p class="pickem-admin__help">
+            Cuentas por grupo; el resto queda eliminado. Si cambias las zonas con grupos ya
+            cerrados, se vuelve a puntuar.
+          </p>
+        </form>
+      ) : (
+        <p class="pickem-admin__help">Primero reparte los equipos en grupos.</p>
+      )}
+    </li>
+
+    <li class="group-step" data-state={steps[2]}>
+      <div class="group-step__head">
+        <span class="group-step__number" aria-hidden="true">
+          3
+        </span>
+        <h3 class="group-step__title">Clasificación final</h3>
+        <span class="group-step__state">{standingsState}</span>
+      </div>
+      {steps[2] === "locked" ? (
+        <p class="pickem-admin__help">
+          Se rellena cuando acaba cada grupo, con el evento ya abierto.
+        </p>
+      ) : (
+        <div class="group-step__body">
+          <ul class="zone-legend" aria-label="Zonas">
+            {ZONE_KEYS.map((key) => (
+              <li class="zone-legend__item" data-zone={key}>
+                {ZONE_LABELS[key]}
+              </li>
+            ))}
+          </ul>
+          <div class="group-cards">
+            {groups.map((group) => {
+              const order = group.standings ?? group.teamIds;
+              return (
+                <form
+                  class="group-card"
+                  data-closed={group.standings ? "" : undefined}
+                  method="post"
+                  action={action}
+                >
+                  <input type="hidden" name="intent" value="group_standings" />
+                  <input type="hidden" name="groupId" value={group.id} />
+                  <div class="group-card__head">
+                    <h4 class="group-card__title">{group.name}</h4>
+                    <span class="group-card__state">
+                      {group.standings ? "Guardada" : "Pendiente"}
+                    </span>
+                  </div>
+                  <ol class="group-card__places">
+                    {order.map((selected, index) => (
+                      <li class="group-card__place" data-zone={zoneOf(index + 1, zones)}>
+                        <span class="group-card__position">{index + 1}</span>
+                        <select
+                          class="pickem-admin__control group-card__select"
+                          name={placeField(index + 1)}
+                          aria-label={`${index + 1}º del ${group.name}`}
+                        >
+                          {group.teamIds.map((id) => (
+                            <option value={id} selected={id === selected}>
+                              {teamName.get(id) ?? "?"}
+                            </option>
+                          ))}
+                        </select>
+                      </li>
+                    ))}
+                  </ol>
+                  <button
+                    type="submit"
+                    class:list={["btn btn--sm", group.standings ? "btn--ghost" : "btn--primary"]}
+                  >
+                    {group.standings ? "Corregir" : "Guardar clasificación"}
+                  </button>
+                </form>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </li>
+
+    {bracketStage && (
+      <li class="group-step" data-state={steps[3]}>
+        <div class="group-step__head">
+          <span class="group-step__number" aria-hidden="true">
+            4
+          </span>
+          <h3 class="group-step__title">Playoffs</h3>
+          <span class="group-step__state">{STATE_LABELS[steps[3]]}</span>
+        </div>
+        {steps[3] === "locked" ? (
+          <p class="pickem-admin__help">
+            Se crean cuando todos los grupos tengan su clasificación final.
+          </p>
+        ) : (
+          <form
+            class="group-step__body"
+            method="post"
+            action={action}
+            data-confirm={
+              hasBracket
+                ? "¿Rehacer los playoffs? Se pierden las fechas y los Bo del cuadro actual."
+                : undefined
+            }
+          >
+            <input type="hidden" name="intent" value="build_playoffs" />
+            <ol class="seed-list" aria-label="Seeds de los playoffs">
+              {seedEntries.map(([seed, place]) => (
+                <li class="seed-list__item">
+                  <span class="seed-list__seed">{seed}</span>
+                  {place}
+                </li>
+              ))}
+            </ol>
+            <details class="group-step__advanced">
+              <summary>Cambiar los cruces</summary>
+              <label class="pickem-admin__field">
+                <span class="pickem-admin__label">
+                  Seed=plaza, una por línea (A1 es el 1º del A)
+                </span>
+                <textarea
+                  class="pickem-admin__control"
+                  name="seedMap"
+                  rows="8"
+                  required
+                  set:text={formatSeedMap(seedMap)}
+                />
+              </label>
+              <p class="pickem-admin__help">
+                Los mejores seeds pasan con bye si el número de equipos no es potencia de 2. Ajusta
+                el mapa si el cruce oficial es otro.
+              </p>
+            </details>
+            <div class="group-step__footer">
+              <button
+                type="submit"
+                class:list={["btn btn--sm", hasBracket ? "btn--ghost" : "btn--primary"]}
+              >
+                {hasBracket ? "Rehacer playoffs" : "Crear playoffs"}
+              </button>
+              <p class="pickem-admin__help">
+                Empiezan en Bo5 con la final en Bo7; puedes cambiarlo en el cuadro.
+              </p>
+            </div>
+          </form>
+        )}
+      </li>
+    )}
+  </ol>
+</section>
+
+<script>
+  // Cuenta en vivo cuántos equipos lleva cada grupo para no guardar grupos descompensados
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-group-assign]")) {
+    const tally = form.querySelector<HTMLElement>("[data-group-tally]");
+    const selects = [...form.querySelectorAll<HTMLSelectElement>("select")];
+    const render = () => {
+      if (!tally) return;
+      const counts = new Map<string, number>();
+      for (const select of selects) {
+        if (select.value) counts.set(select.value, (counts.get(select.value) ?? 0) + 1);
+      }
+      const unassigned = selects.filter((select) => !select.value).length;
+      const parts = [...counts.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([letter, count]) => `${letter}: ${count}`);
+      if (unassigned) parts.push(`sin grupo: ${unassigned}`);
+      tally.textContent = parts.join("   ");
+    };
+    form.addEventListener("change", render);
+    render();
+  }
+</script>

@@ -5,6 +5,7 @@ import {
   PLAYERS_MAX,
   PLAYERS_MIN,
 } from "@/domain/pickem/pickem-event";
+import { EVENT_STRUCTURES, type SeedMap } from "@/domain/pickem/pickem-stage";
 import { madridLocalToIso } from "./madrid-time";
 
 export const slugSchema = z
@@ -27,6 +28,7 @@ export const createEventSchema = z
     endsOn: z.iso.date(),
     format: z.enum(EVENT_FORMATS),
     season: seasonField,
+    structure: z.enum(EVENT_STRUCTURES).default("bracket"),
   })
   .refine(({ startsOn, endsOn }) => endsOn >= startsOn, { path: ["endsOn"] });
 
@@ -152,3 +154,80 @@ export function parseSeriesBatch(fields: Record<string, string>) {
   }
   return edits;
 }
+
+/** Desplegable de grupo de cada equipo: `group:<teamId>` = "A", "B"… o "" si no juega grupos. */
+export const groupField = (teamId: string) => `group:${teamId}`;
+
+const GROUP_KEY = /^group:(.+)$/;
+const LETTER = /^[A-H]$/;
+
+/**
+ * Reparto de equipos por letra, en orden A, B, C… Null si un id no es válido o las letras usadas
+ * no empiezan en A sin saltos.
+ */
+export function parseGroupAssignment(fields: Record<string, string>): string[][] | null {
+  const byLetter = new Map<string, string[]>();
+  for (const [key, value] of Object.entries(fields)) {
+    const teamId = GROUP_KEY.exec(key)?.[1];
+    if (teamId === undefined || value === "") continue;
+    if (!z.uuid().safeParse(teamId).success || !LETTER.test(value)) return null;
+    byLetter.set(value, [...(byLetter.get(value) ?? []), teamId]);
+  }
+  const letters = [...byLetter.keys()].sort();
+  if (letters.some((letter, index) => letter !== String.fromCharCode(65 + index))) return null;
+  return letters.map((letter) => byLetter.get(letter)!);
+}
+
+const countField = z.coerce.number().int().min(0).max(32);
+
+export const groupScheduleSchema = z.object({
+  startsAt: scheduleSchema.shape.startsAt,
+  direct: countField,
+  playoffs: countField,
+});
+
+/** Puesto de cada equipo en la clasificación: `place:<n>` = teamId, desde 1. */
+export const placeField = (position: number) => `place:${position}`;
+
+const PLACE_KEY = /^place:(\d+)$/;
+
+export function parseStandings(fields: Record<string, string>) {
+  const groupId = z.uuid().safeParse(fields.groupId);
+  if (!groupId.success) return null;
+  const places = Object.entries(fields)
+    .map(([key, value]) => ({ position: Number(PLACE_KEY.exec(key)?.[1] ?? Number.NaN), value }))
+    .filter(({ position }) => !Number.isNaN(position))
+    .sort((a, b) => a.position - b.position);
+  if (places.length === 0 || places.some(({ value }) => !z.uuid().safeParse(value).success)) {
+    return null;
+  }
+  return { groupId: groupId.data, standings: places.map(({ value }) => value) };
+}
+
+const SEED_LINE = /^(\d{1,2})\s*=\s*([A-H])(\d{1,2})$/;
+
+/** "1=A1, 2=B1…" (comas o saltos de línea). Null si alguna línea no tiene esa forma. */
+export function parseSeedMap(raw: string | undefined): SeedMap | null {
+  const lines = (raw ?? "")
+    .split(/[\n,]/)
+    .map((line) => line.trim().toUpperCase())
+    .filter(Boolean);
+  if (lines.length === 0) return null;
+  const map: SeedMap = {};
+  for (const line of lines) {
+    const match = SEED_LINE.exec(line);
+    if (!match || map[Number(match[1])]) return null;
+    map[Number(match[1])] = `${match[2]}${match[3]}`;
+  }
+  const seeds = Object.keys(map)
+    .map(Number)
+    .sort((a, b) => a - b);
+  return seeds.every((seed, index) => seed === index + 1) ? map : null;
+}
+
+/** El mapa como texto editable, una plaza por línea. */
+export const formatSeedMap = (map: SeedMap) =>
+  Object.entries(map)
+    .sort(([a], [b]) => Number(a) - Number(b))
+    .map(([seed, slot]) => `${seed}=${slot}`)
+    .join("\n");

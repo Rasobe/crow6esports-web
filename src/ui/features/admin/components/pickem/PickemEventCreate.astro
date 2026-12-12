@@ -2,7 +2,8 @@
 import "./pickem-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import { EVENT_FORMATS, suggestedSeason } from "@/domain/pickem/pickem-event";
-import { FORMAT_LABELS } from "../../lib/pickem-labels";
+import { EVENT_STRUCTURES } from "@/domain/pickem/pickem-stage";
+import { FORMAT_LABELS, STRUCTURE_LABELS } from "../../lib/pickem-labels";
 
 const season = suggestedSeason(new Date().toISOString().slice(0, 10));
 ---
@@ -46,7 +47,15 @@ const season = suggestedSeason(new Date().toISOString().slice(0, 10));
       />
     </label>
     <label class="pickem-admin__field">
-      <span class="pickem-admin__label">Formato</span>
+      <span class="pickem-admin__label">Estructura</span>
+      <select class="pickem-admin__control" name="structure" required>
+        {EVENT_STRUCTURES.map((structure) => (
+          <option value={structure}>{STRUCTURE_LABELS[structure]}</option>
+        ))}
+      </select>
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">Formato del cuadro</span>
       <select class="pickem-admin__control" name="format" required>
         {EVENT_FORMATS.map((format) => (
           <option value={format} selected={format === "double_elim"}>
