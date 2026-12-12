@@ -193,9 +193,8 @@ export const placeField = (position: number) => `place:${position}`;
 
 const PLACE_KEY = /^place:(\d+)$/;
 
-export function parseStandings(fields: Record<string, string>) {
-  const groupId = z.uuid().safeParse(fields.groupId);
-  if (!groupId.success) return null;
+/** Los equipos de los campos `place:<n>`, en orden de puesto. Null si falta o sobra algo. */
+export function parsePlaces(fields: Record<string, string>): string[] | null {
   const places = Object.entries(fields)
     .map(([key, value]) => ({ position: Number(PLACE_KEY.exec(key)?.[1] ?? Number.NaN), value }))
     .filter(({ position }) => !Number.isNaN(position))
@@ -203,8 +202,19 @@ export function parseStandings(fields: Record<string, string>) {
   if (places.length === 0 || places.some(({ value }) => !z.uuid().safeParse(value).success)) {
     return null;
   }
-  return { groupId: groupId.data, standings: places.map(({ value }) => value) };
+  return places.map(({ value }) => value);
 }
+
+export function parseStandings(fields: Record<string, string>) {
+  const groupId = z.uuid().safeParse(fields.groupId);
+  const standings = parsePlaces(fields);
+  if (!groupId.success || !standings) return null;
+  return { groupId: groupId.data, standings };
+}
+
+const swissCount = z.coerce.number().int().min(1).max(5);
+
+export const swissRulesSchema = z.object({ wins: swissCount, losses: swissCount });
 
 const SEED_LINE = /^(\d{1,2})\s*=\s*([A-H])(\d{1,2})$/;
 

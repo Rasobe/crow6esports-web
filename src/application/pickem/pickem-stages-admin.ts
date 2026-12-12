@@ -25,6 +25,7 @@ export interface StagesDetail {
   stages: PickemStage[];
   groups: PickemGroup[];
   groupStage: PickemStage | null;
+  swissStage: PickemStage | null;
   bracketStage: PickemStage | null;
 }
 
@@ -83,6 +84,7 @@ export async function getStagesDetail(
     stages: list,
     groups,
     groupStage: list.find((stage) => stage.kind === "groups") ?? null,
+    swissStage: list.find((stage) => stage.kind === "swiss") ?? null,
     bracketStage: list.findLast((stage) => stage.kind === "bracket") ?? null,
   };
 }

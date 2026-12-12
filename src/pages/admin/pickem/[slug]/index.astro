@@ -2,11 +2,13 @@
 import "@/ui/shared/components/button/button.scss";
 import { getPickemEventDetail } from "@/application/pickem/pickem-admin";
 import { getStagesDetail } from "@/application/pickem/pickem-stages-admin";
+import { describeSwiss } from "@/application/pickem/pickem-swiss-admin";
 import {
   canGenerateAiGroupPredictions,
   canGenerateAiPredictions,
   refreshableSeries,
 } from "@/domain/pickem/ai-prediction-rules";
+import { bracketSeries } from "@/domain/pickem/pickem-series";
 import { championOf } from "@/domain/pickem/tournament-wrap";
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
@@ -16,6 +18,7 @@ import {
   PickemEventActions,
   PickemGroupStage,
   PickemSeriesBoard,
+  PickemSwissStage,
   PickemTeams,
 } from "@/ui/features/admin/components";
 import { FORMAT_LABELS, pickemErrorMessage } from "@/ui/features/admin/lib/pickem-labels";
@@ -28,7 +31,7 @@ const detail = slug.success
 if (!detail) return Astro.redirect("/admin/pickem");
 
 const { event, teams, series, aiPredictions } = detail;
-const { groupStage, bracketStage, groups } = await getStagesDetail(
+const { stages, groupStage, swissStage, bracketStage, groups } = await getStagesDetail(
   container.pickemStageRepository,
   event.id,
 );
@@ -59,9 +62,11 @@ const aiPicks = Object.fromEntries(
     },
   ]),
 );
-const hasBracket = series.length > 0;
+const hasSeries = series.length > 0;
+const hasBracket = bracketSeries(series).length > 0;
+const swiss = swissStage ? describeSwiss(stages, teams, series) : null;
 // Con los equipos fijos la tabla solo sirve para los logos: pasa al final, tras lo que se gestiona a diario
-const teamsLocked = hasBracket || (groups.length > 0 && event.status !== "draft");
+const teamsLocked = hasSeries || (groups.length > 0 && event.status !== "draft");
 const localStarts = Object.fromEntries(
   series.flatMap((item) => (item.startsAt ? [[item.id, isoToMadridLocal(item.startsAt)]] : [])),
 );
@@ -84,7 +89,7 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
   </a>
   <h1 class="admin__title">{event.name}</h1>
   <p class="pickem-admin__help">
-    {groupStage ? "Grupos + playoffs · " : ""}
+    {groupStage ? "Grupos + playoffs · " : swissStage ? "Suizo + playoffs · " : ""}
     {FORMAT_LABELS[event.format]} · Temporada {event.season} · {event.startsOn} a {event.endsOn} ·{" "}
     {teams.length} equipos
   </p>
@@ -95,7 +100,8 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
   <PickemEventActions
     event={event}
     hasBracket={hasBracket}
-    hasGroupStage={groupStage !== null}
+    hasSeries={hasSeries}
+    bracketFromStage={groupStage !== null || swissStage !== null}
     finalPlayed={finalPlayed}
     ai={{
       canPredict,
@@ -127,7 +133,17 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
     />
   )}
 
-  {hasBracket && (
+  {swiss && (
+    <PickemSwissStage
+      eventSlug={event.slug}
+      eventStatus={event.status}
+      teams={teams}
+      swiss={swiss}
+      hasBracket={hasBracket}
+    />
+  )}
+
+  {hasSeries && (
     <PickemSeriesBoard
       eventSlug={event.slug}
       series={series}

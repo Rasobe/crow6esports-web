@@ -119,6 +119,14 @@ export function createSupabasePickemStageRepository(client: SupabaseClient): Pic
       fail("create the pickem stages", error);
     },
 
+    async updateSwissRules(stageId, { wins, losses }) {
+      const { error } = await client
+        .from(STAGES)
+        .update({ swiss_wins: wins, swiss_losses: losses })
+        .eq("id", stageId);
+      fail("update the swiss rules", error);
+    },
+
     async updateGroupStage(stageId, { startsAt, zones }) {
       const { error } = await client
         .from(STAGES)

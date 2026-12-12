@@ -12,6 +12,7 @@ export {
   PickemEventActions,
   PickemEventCreate,
   PickemGroupStage,
+  PickemSwissStage,
   PickemSeriesBoard,
   PickemTeams,
   TeamSheetPreview,

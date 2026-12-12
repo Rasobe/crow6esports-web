@@ -59,6 +59,11 @@ function setup(status: PickemEvent["status"] = "draft") {
         stage.id === stageId ? { ...stage, seedMap } : stage,
       );
     },
+    updateSwissRules: async (stageId, swiss) => {
+      state.stages = state.stages.map((stage) =>
+        stage.id === stageId ? { ...stage, swiss } : stage,
+      );
+    },
     listGroups: async () => state.groups,
     getGroup: async () => null,
     listAiGroupPicks: async () => [],

@@ -1,0 +1,249 @@
+---
+import "./pickem-admin.scss";
+import "./pickem-group-stage.scss";
+import "./pickem-swiss-stage.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { SwissDetail } from "@/application/pickem/pickem-swiss-admin";
+import type { EventStatus, PickemTeam } from "@/domain/pickem/pickem-event";
+import { swissQualified, type SwissStatus } from "@/domain/pickem/swiss";
+import { placeField } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { pickemErrorMessage } from "../../lib/pickem-labels";
+
+interface Props {
+  eventSlug: string;
+  eventStatus: EventStatus;
+  teams: readonly PickemTeam[];
+  swiss: SwissDetail;
+  hasBracket: boolean;
+}
+
+type StepState = "done" | "current" | "pending" | "locked";
+
+const { eventSlug, eventStatus, teams, swiss, hasBracket } = Astro.props;
+const action = `/api/admin/pickem/events/${eventSlug}`;
+const teamName = new Map(teams.map((team) => [team.id, team.name]));
+const { rules, standings, round, blocker, pairingOk, finished } = swiss;
+const canEditRules = eventStatus === "draft" && round === 0;
+const qualified = swissQualified(standings);
+
+const STATE_LABELS: Record<StepState, string> = {
+  done: "Hecho",
+  current: "Siguiente",
+  pending: "Pendiente",
+  locked: "Bloqueado",
+};
+const STATUS_LABELS: Record<SwissStatus, string> = {
+  alive: "En juego",
+  advanced: "Pasa",
+  eliminated: "Fuera",
+};
+const steps: StepState[] = [
+  round > 0 ? "done" : canEditRules ? "pending" : "locked",
+  finished ? "done" : teams.length < 2 ? "locked" : "current",
+  hasBracket ? "done" : finished ? "current" : "locked",
+];
+const roundsState = finished ? STATE_LABELS.done : round === 0 ? "Sin empezar" : `Ronda ${round}`;
+// "Ronda sin terminar" se explica sola con el tablero de series: solo se avisa del resto
+const blockerText =
+  blocker && blocker !== "round_unfinished" && blocker !== "swiss_finished"
+    ? pickemErrorMessage(blocker)
+    : null;
+---
+
+<section class="pickem-admin__section" aria-labelledby="pickem-swiss-title">
+  <h2 id="pickem-swiss-title" class="pickem-admin__section-title">
+    Fase suiza
+  </h2>
+  <p class="pickem-admin__help">
+    Cada ronda empareja a los equipos con el mismo balance. Los jugadores predicen cada serie como
+    en el cuadro, con la misma puntuación.
+  </p>
+
+  <ol class="group-steps">
+    <li class="group-step" data-state={steps[0]}>
+      <div class="group-step__head">
+        <span class="group-step__number" aria-hidden="true">
+          1
+        </span>
+        <h3 class="group-step__title">Reglas</h3>
+        <span class="group-step__state">{STATE_LABELS[steps[0]]}</span>
+      </div>
+      {canEditRules ? (
+        <form class="group-step__body" method="post" action={action}>
+          <input type="hidden" name="intent" value="swiss_rules" />
+          <div class="group-schedule">
+            <label class="pickem-admin__field">
+              <span class="pickem-admin__label">Victorias para pasar</span>
+              <input
+                class="pickem-admin__control"
+                type="number"
+                name="wins"
+                min="1"
+                max="5"
+                required
+                value={rules.wins}
+              />
+            </label>
+            <label class="pickem-admin__field">
+              <span class="pickem-admin__label">Derrotas para caer</span>
+              <input
+                class="pickem-admin__control"
+                type="number"
+                name="losses"
+                min="1"
+                max="5"
+                required
+                value={rules.losses}
+              />
+            </label>
+            <button type="submit" class="btn btn--ghost btn--sm">
+              Guardar
+            </button>
+          </div>
+          <p class="pickem-admin__help">
+            En las RLCS son 3 y 3. Se pueden cambiar hasta generar la primera ronda.
+          </p>
+        </form>
+      ) : (
+        <p class="pickem-admin__help">
+          Pasa con {rules.wins} victorias y cae con {rules.losses} derrotas.
+        </p>
+      )}
+    </li>
+
+    <li class="group-step" data-state={steps[1]}>
+      <div class="group-step__head">
+        <span class="group-step__number" aria-hidden="true">
+          2
+        </span>
+        <h3 class="group-step__title">Rondas</h3>
+        <span class="group-step__state">{roundsState}</span>
+      </div>
+      {teams.length < 2 ? (
+        <p class="pickem-admin__help">Añade primero los equipos del evento.</p>
+      ) : (
+        <div class="group-step__body">
+          {!pairingOk && (
+            <p class="swiss-stage__warning" role="alert">
+              En la ronda {round} hay un equipo que juega dos veces o que no juega. Corrígelo con ✎
+              en el tablero de series.
+            </p>
+          )}
+          {!finished && (
+            <div class="group-step__footer">
+              {blocker === null ? (
+                <form method="post" action={action}>
+                  <input type="hidden" name="intent" value="swiss_round" />
+                  <button type="submit" class="btn btn--primary btn--sm">
+                    Generar ronda {round + 1}
+                  </button>
+                </form>
+              ) : (
+                <p class="pickem-admin__help">
+                  {blockerText ??
+                    `La ronda ${round + 1} se genera cuando todas las series de la ronda ${round} tengan resultado.`}
+                </p>
+              )}
+              {blocker === null && (
+                <p class="pickem-admin__help">
+                  Empareja a los equipos con el mismo balance: el mejor seed contra el peor, sin
+                  repetir rival. Las series salen en Bo5 y sin hora; ajústalas y corrige los cruces
+                  en el tablero de series.
+                </p>
+              )}
+            </div>
+          )}
+          {round > 0 && (
+            <div class="pickem-admin__table-wrap">
+              <table class="pickem-admin__table swiss-stage__table">
+                <caption class="pickem-admin__sr">Balance de cada equipo</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Seed</th>
+                    <th scope="col">Equipo</th>
+                    <th scope="col">Balance</th>
+                    <th scope="col">Dif.</th>
+                    <th scope="col">Estado</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {standings.map((record) => (
+                    <tr data-status={record.status}>
+                      <td>{record.seed}</td>
+                      <th scope="row">{teamName.get(record.teamId) ?? "?"}</th>
+                      <td class="swiss-stage__record">
+                        {record.wins}-{record.losses}
+                      </td>
+                      <td>{record.gameDiff > 0 ? `+${record.gameDiff}` : record.gameDiff}</td>
+                      <td>
+                        <span class="swiss-stage__status">{STATUS_LABELS[record.status]}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+    </li>
+
+    <li class="group-step" data-state={steps[2]}>
+      <div class="group-step__head">
+        <span class="group-step__number" aria-hidden="true">
+          3
+        </span>
+        <h3 class="group-step__title">Playoffs</h3>
+        <span class="group-step__state">{STATE_LABELS[steps[2]]}</span>
+      </div>
+      {!finished ? (
+        <p class="pickem-admin__help">
+          Se crean cuando todos los equipos han pasado o están fuera.
+        </p>
+      ) : (
+        <form
+          class="group-step__body"
+          method="post"
+          action={action}
+          data-confirm={
+            hasBracket
+              ? "¿Rehacer los playoffs? Se pierden las fechas y los Bo del cuadro actual."
+              : undefined
+          }
+        >
+          <input type="hidden" name="intent" value="swiss_playoffs" />
+          <ol class="group-card__places swiss-stage__seeds" aria-label="Seeds de los playoffs">
+            {qualified.map((record, index) => (
+              <li class="group-card__place">
+                <span class="group-card__position">{index + 1}</span>
+                <select
+                  class="pickem-admin__control group-card__select"
+                  name={placeField(index + 1)}
+                  aria-label={`Seed ${index + 1} de los playoffs`}
+                >
+                  {qualified.map((option) => (
+                    <option value={option.teamId} selected={option.teamId === record.teamId}>
+                      {teamName.get(option.teamId) ?? "?"} ({option.wins}-{option.losses})
+                    </option>
+                  ))}
+                </select>
+              </li>
+            ))}
+          </ol>
+          <div class="group-step__footer">
+            <button
+              type="submit"
+              class:list={["btn btn--sm", hasBracket ? "btn--ghost" : "btn--primary"]}
+            >
+              {hasBracket ? "Rehacer playoffs" : "Crear playoffs"}
+            </button>
+            <p class="pickem-admin__help">
+              Ordenados por balance, diferencia de partidas y seed. Cambia el orden si el oficial es
+              otro. Empiezan en Bo5 con la final en Bo7.
+            </p>
+          </div>
+        </form>
+      )}
+    </li>
+  </ol>
+</section>
