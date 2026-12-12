@@ -16,6 +16,11 @@ import {
 import { announceMatchday, postDaySummary, postFinalSummary } from "@/application/pickem/announce";
 import { importTeamSheet } from "@/application/pickem/import-team-sheet";
 import {
+  createPlayoffsFromSwiss,
+  generateSwissRound,
+  setSwissRules,
+} from "@/application/pickem/pickem-swiss-admin";
+import {
   assignPickemGroups,
   assignPickemGroupsBySeed,
   createPickemEventWithStages,
@@ -50,6 +55,7 @@ import {
   groupScheduleSchema,
   parseGroupAssignment,
   parseSeedMap,
+  parsePlaces,
   parseStandings,
   eventSeasonSchema,
   eventStatusSchema,
@@ -60,6 +66,7 @@ import {
   resultSchema,
   seriesIdSchema,
   slugSchema,
+  swissRulesSchema,
   teamIdSchema,
   teamSchema,
 } from "./pickem-admin-schemas";
@@ -180,10 +187,10 @@ async function runEventAction(
     }
     case "generate_bracket": {
       if (stages) {
-        // Con grupos, el cuadro sale de la clasificación: "Crear playoffs desde los grupos"
-        if ((await getStagesDetail(stages, event.id)).groupStage) {
-          return { ok: false, error: "use_group_playoffs" };
-        }
+        // Con grupos o suizo, el cuadro sale de su clasificación: "Crear playoffs"
+        const detail = await getStagesDetail(stages, event.id);
+        if (detail.groupStage) return { ok: false, error: "use_group_playoffs" };
+        if (detail.swissStage) return { ok: false, error: "use_swiss_playoffs" };
         await ensureBracketStage(stages, event);
       }
       return generatePickemBracket(repository, event, createId);
@@ -213,6 +220,20 @@ async function runEventAction(
       if (!stages) return INVALID;
       if (!seedMap) return { ok: false, error: "invalid_seed_map" };
       return createPlayoffsFromGroups(repository, stages, event, seedMap, createId);
+    }
+    case "swiss_rules": {
+      const parsed = swissRulesSchema.safeParse(fields);
+      if (!stages || !parsed.success) return INVALID;
+      return setSwissRules(repository, stages, event, parsed.data);
+    }
+    case "swiss_round": {
+      if (!stages) return INVALID;
+      return generateSwissRound(repository, stages, event, createId);
+    }
+    case "swiss_playoffs": {
+      const order = parsePlaces(fields);
+      if (!stages || !order) return INVALID;
+      return createPlayoffsFromSwiss(repository, stages, event, order, createId);
     }
     case "generate_ai": {
       const predictor = getPredictor?.();

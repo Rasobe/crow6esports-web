@@ -46,6 +46,7 @@ function stagesWith(overrides: Partial<PickemStageRepository> = {}): PickemStage
     createStages: vi.fn(),
     updateGroupStage: vi.fn(),
     saveSeedMap: vi.fn(),
+    updateSwissRules: vi.fn(),
     listGroups: vi.fn().mockResolvedValue([group]),
     getGroup: vi.fn().mockResolvedValue({ group, stage: groupStage }),
     replaceGroups: vi.fn(),

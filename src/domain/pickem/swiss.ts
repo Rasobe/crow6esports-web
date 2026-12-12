@@ -74,7 +74,8 @@ export const lastSwissRound = (series: readonly PickemSeries[]) =>
 export const swissQualified = (standings: readonly SwissRecord[]) =>
   standings.filter((record) => record.status === "advanced");
 
-export type SwissRoundError = "round_unfinished" | "swiss_finished" | "odd_teams";
+export type SwissRoundError =
+  "not_enough_teams" | "round_unfinished" | "swiss_finished" | "odd_teams";
 
 /**
  * Se puede generar la siguiente ronda cuando la anterior está entera jugada y queda algún equipo
@@ -84,6 +85,7 @@ export function swissRoundBlocker(
   series: readonly PickemSeries[],
   standings: readonly SwissRecord[],
 ): SwissRoundError | null {
+  if (standings.length < 2) return "not_enough_teams";
   const last = lastSwissRound(series);
   if (series.some((item) => item.round === last && item.status !== "finished")) {
     return "round_unfinished";

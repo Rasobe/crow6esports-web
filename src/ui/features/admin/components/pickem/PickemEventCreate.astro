@@ -49,7 +49,7 @@ const season = suggestedSeason(new Date().toISOString().slice(0, 10));
     <label class="pickem-admin__field">
       <span class="pickem-admin__label">Estructura</span>
       <select class="pickem-admin__control" name="structure" required>
-        {EVENT_STRUCTURES.filter((structure) => structure !== "swiss_bracket").map((structure) => (
+        {EVENT_STRUCTURES.map((structure) => (
           <option value={structure}>{STRUCTURE_LABELS[structure]}</option>
         ))}
       </select>

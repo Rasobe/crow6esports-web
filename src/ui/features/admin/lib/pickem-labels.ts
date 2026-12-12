@@ -1,5 +1,5 @@
 import type { EventFormat, EventStatus } from "@/domain/pickem/pickem-event";
-import type { BracketSide, SeriesStatus } from "@/domain/pickem/pickem-series";
+import type { SeriesSide, SeriesStatus } from "@/domain/pickem/pickem-series";
 import type { EventStructure, ZoneKey } from "@/domain/pickem/pickem-stage";
 
 export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
@@ -26,7 +26,8 @@ export const ZONE_LABELS: Record<ZoneKey, string> = {
   eliminated: "Eliminado",
 };
 
-export const SIDE_LABELS: Record<BracketSide, string> = {
+export const SIDE_LABELS: Record<SeriesSide, string> = {
+  swiss: "Fase suiza",
   upper: "Upper bracket",
   lower: "Lower bracket",
   final: "Gran final",
@@ -74,6 +75,17 @@ const ERROR_MESSAGES: Record<string, string> = {
     "No hay series abiertas con los dos equipos decididos: la IA no tiene nada que actualizar.",
   ai_failed: "La IA no ha respondido a tiempo o ha dado un error. Inténtalo otra vez.",
   team_in_group: "Ese equipo ya está en un grupo: quítalo del grupo antes de borrarlo.",
+  use_swiss_playoffs:
+    "Este evento tiene fase suiza: el cuadro se crea con «Crear playoffs» al acabar el suizo.",
+  no_swiss_stage: "Este evento no tiene fase suiza.",
+  swiss_started: "Las reglas del suizo ya no se pueden cambiar: hay rondas generadas.",
+  event_finished: "El evento ya ha terminado.",
+  round_unfinished: "Falta el resultado de alguna serie de la ronda actual.",
+  swiss_finished: "El suizo ha terminado: todos los equipos han pasado o están fuera.",
+  odd_teams: "Quedan vivos un número impar de equipos: no se pueden emparejar.",
+  swiss_pairing_failed: "No se ha podido emparejar la ronda. Revisa los cruces a mano.",
+  swiss_unfinished: "Los playoffs se crean cuando el suizo ha terminado.",
+  invalid_swiss_order: "El orden tiene que incluir a cada clasificado una sola vez.",
   use_group_playoffs:
     "Este evento tiene fase de grupos: el cuadro se crea con «Crear playoffs desde los grupos».",
   no_group_stage: "Este evento no tiene fase de grupos.",
