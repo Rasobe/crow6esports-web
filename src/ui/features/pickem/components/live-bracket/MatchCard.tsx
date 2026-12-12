@@ -37,6 +37,7 @@ export function MatchCard({ series, teams, locale, t, onOpen }: MatchCardProps) 
           !team && "match__team--tbd",
           isWinner && "match__team--winner",
           isLoser && "match__team--loser",
+          team?.tag && !team.logoUrl && "match__team--tag-only",
         )}
       >
         <TeamLogo team={team} />
