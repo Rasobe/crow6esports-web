@@ -18,7 +18,7 @@ let stats: Awaited<ReturnType<typeof getPickemStats>> = null;
 let groupStage: Awaited<ReturnType<typeof getLiveGroupStage>> = null;
 try {
   [bracket, stats, groupStage] = await Promise.all([
-    getLiveBracket(container.pickemRepository),
+    getLiveBracket(container.pickemRepository, undefined, container.pickemStageRepository),
     getPickemStats(container.pickemRepository),
     getLiveGroupStage(container.pickemRepository, container.pickemStageRepository),
   ]);

@@ -190,3 +190,36 @@ export function isValidSwissPairing(
     used.every((id) => alive.includes(id))
   );
 }
+
+export interface SwissPoolRecord {
+  wins: number;
+  losses: number;
+}
+
+/**
+ * Con qué balance llega cada serie del suizo a su ronda (el de sus dos equipos, que es el mismo
+ * salvo cruces corregidos a mano: manda el equipo A). Solo cuentan las rondas anteriores.
+ */
+export function swissPoolRecords(series: readonly PickemSeries[]): Map<string, SwissPoolRecord> {
+  const records = new Map<string, SwissPoolRecord>();
+  const tally = new Map<string, SwissPoolRecord>();
+  const rounds = [...new Set(series.map((item) => item.round))].sort((a, b) => a - b);
+  for (const round of rounds) {
+    const ofRound = series.filter((item) => item.round === round);
+    for (const item of ofRound) {
+      const record = (item.teamAId && tally.get(item.teamAId)) || { wins: 0, losses: 0 };
+      records.set(item.id, { ...record });
+    }
+    for (const item of ofRound) {
+      if (item.status !== "finished" || !item.winnerId) continue;
+      const loserId = item.winnerId === item.teamAId ? item.teamBId : item.teamAId;
+      const winner = tally.get(item.winnerId) ?? { wins: 0, losses: 0 };
+      tally.set(item.winnerId, { ...winner, wins: winner.wins + 1 });
+      if (loserId) {
+        const loser = tally.get(loserId) ?? { wins: 0, losses: 0 };
+        tally.set(loserId, { ...loser, losses: loser.losses + 1 });
+      }
+    }
+  }
+  return records;
+}

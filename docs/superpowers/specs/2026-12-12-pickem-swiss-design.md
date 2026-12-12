@@ -1,6 +1,6 @@
 # Pick'em: fase suiza
 
-Estado: aprobado. PR 1 y PR 2 implementados.
+Estado: implementado (PR 1, 2 y 3).
 
 Segundo tipo de fase del motor de torneos, sobre la base de fases de `2026-12-12-pickem-stages-groups-design.md`. Objetivo: eventos con estructura **suizo + playoffs**, como las RLCS.
 

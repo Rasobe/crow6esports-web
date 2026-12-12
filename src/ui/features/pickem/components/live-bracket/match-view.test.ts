@@ -17,6 +17,7 @@ function series(overrides: Partial<LiveSeries>): LiveSeries {
     ai: null,
     aiHit: null,
     community: null,
+    record: null,
     ...overrides,
   };
 }

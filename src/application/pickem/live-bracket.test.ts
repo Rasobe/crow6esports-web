@@ -4,6 +4,8 @@ import { applySeriesResult } from "@/domain/pickem/bracket-advance";
 import { buildBracket } from "@/domain/pickem/bracket-builder";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import type { PickemSeries } from "@/domain/pickem/pickem-series";
+import { DEFAULT_SWISS_RULES } from "@/domain/pickem/pickem-stage";
+import { buildSwissRound } from "@/domain/pickem/swiss";
 import { buildLiveBracket, pickFeaturedEvent } from "./live-bracket";
 
 const event = (overrides: Partial<PickemEvent>): PickemEvent => ({
@@ -102,5 +104,42 @@ describe("buildLiveBracket", () => {
     expect(live.sides.map((side) => side.side)).toEqual(["upper", "lower", "final"]);
     expect(live.sides[0]!.rounds.map((round) => round.isLast)).toEqual([false, false, true]);
     expect(Object.keys(live.teams)).toHaveLength(8);
+  });
+});
+
+describe("buildLiveBracket with a swiss stage", () => {
+  let next = 0;
+  const createId = () => `sw${++next}`;
+  const [first, ...rest] = buildSwissRound(
+    "e",
+    1,
+    [
+      [teams[0].id, teams[7].id],
+      [teams[1].id, teams[6].id],
+    ],
+    { bestOf: 5, createId },
+  );
+  const swiss: PickemSeries[] = [
+    { ...first, status: "finished", winnerId: teams[0].id, scoreA: 3, scoreB: 1 },
+    ...rest,
+  ];
+
+  it("puts the swiss rounds first, with the record each series starts from", () => {
+    const live = buildLiveBracket(
+      event({}),
+      teams.slice(0, 8),
+      swiss,
+      [],
+      [],
+      new Date(),
+      DEFAULT_SWISS_RULES,
+    );
+    expect(live.sides[0].side).toBe("swiss");
+    expect(live.sides[0].rounds[0].series[0].record).toEqual({ wins: 0, losses: 0 });
+    expect(live.swiss?.standings[0]).toMatchObject({ teamId: teams[0].id, wins: 1, losses: 0 });
+  });
+
+  it("has no swiss table without rules", () => {
+    expect(buildLiveBracket(event({}), teams, swiss, []).swiss).toBeNull();
   });
 });

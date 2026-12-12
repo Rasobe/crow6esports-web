@@ -11,7 +11,9 @@ import { getMessages } from "@/ui/i18n";
 import { AdminLayout } from "@/ui/layouts";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
-const result = slug.success ? await getAdminBracket(container.pickemRepository, slug.data) : null;
+const result = slug.success
+  ? await getAdminBracket(container.pickemRepository, slug.data, container.pickemStageRepository)
+  : null;
 if (!result) return Astro.redirect("/admin/pickem");
 
 const { bracket, readiness } = result;

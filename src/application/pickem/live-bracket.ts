@@ -2,7 +2,20 @@ import type { AiPrediction } from "@/domain/pickem/ai-prediction";
 import { bracketReadiness, type BracketReadiness } from "@/domain/pickem/bracket-readiness";
 import { projectBracket, type ProjectedSlots } from "@/domain/pickem/bracket-projection";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
-import { BRACKET_SIDES, type BracketSide, type PickemSeries } from "@/domain/pickem/pickem-series";
+import {
+  BRACKET_SIDES,
+  swissSeries,
+  type PickemSeries,
+  type SeriesSide,
+} from "@/domain/pickem/pickem-series";
+import type { SwissRules } from "@/domain/pickem/pickem-stage";
+import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
+import {
+  swissPoolRecords,
+  swissStandings,
+  type SwissPoolRecord,
+  type SwissRecord,
+} from "@/domain/pickem/swiss";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import {
   aggregateCommunity,
@@ -25,6 +38,8 @@ export interface LiveSeries extends Pick<
   aiHit: boolean | null;
   /** Equipo más votado por la comunidad, solo con la serie ya cerrada. */
   community: { teamId: string; share: number; total: number } | null;
+  /** Solo en el suizo: el balance con el que llegan los equipos a la serie. */
+  record: SwissPoolRecord | null;
 }
 
 export interface LiveRound {
@@ -35,7 +50,7 @@ export interface LiveRound {
 }
 
 export interface LiveSide {
-  side: BracketSide;
+  side: SeriesSide;
   rounds: LiveRound[];
 }
 
@@ -48,10 +63,18 @@ export interface AiScore {
   predicted: number;
 }
 
+export interface LiveSwiss {
+  rules: SwissRules;
+  standings: Pick<SwissRecord, "teamId" | "wins" | "losses" | "gameDiff" | "status">[];
+}
+
 export interface LiveBracket {
   event: Pick<PickemEvent, "slug" | "name" | "status" | "startsOn" | "endsOn" | "format">;
   teams: Record<string, LiveTeam>;
+  /** El suizo va primero: se juega antes que el cuadro. */
   sides: LiveSide[];
+  /** Tabla de balances; null si el evento no tiene fase suiza. */
+  swiss: LiveSwiss | null;
   ai: AiScore | null;
 }
 
@@ -103,6 +126,7 @@ function toLiveSeries(
   slots: ProjectedSlots,
   pick: AiPrediction | undefined,
   votes: CommunitySeries | undefined,
+  record: SwissPoolRecord | null,
 ): LiveSeries {
   const ai = pick
     ? {
@@ -127,6 +151,7 @@ function toLiveSeries(
     ai,
     aiHit: ai && item.status === "finished" ? ai.winnerId === item.winnerId : null,
     community: favourite(item, votes),
+    record,
   };
 }
 
@@ -137,33 +162,39 @@ export function buildLiveBracket(
   picks: readonly AiPrediction[],
   communityPicks: readonly SeriesPick[] = [],
   now: Date = new Date(),
+  swissRules: SwissRules | null = null,
 ): LiveBracket {
   const projected = projectBracket(series, picks);
   const community = aggregateCommunity(series, communityPicks, now);
   const pickBySeries = new Map(picks.map((pick) => [pick.seriesId, pick]));
 
-  const sides = BRACKET_SIDES.map((side) => {
-    const ofSide = series.filter((item) => item.side === side);
-    const rounds = [...new Set(ofSide.map((item) => item.round))].sort((a, b) => a - b);
-    return {
-      side,
-      rounds: rounds.map((round) => ({
-        round,
-        isLast: round === rounds.at(-1),
-        series: ofSide
-          .filter((item) => item.round === round)
-          .sort((a, b) => a.position - b.position)
-          .map((item) =>
-            toLiveSeries(
-              item,
-              projected.get(item.id)!,
-              pickBySeries.get(item.id),
-              community[item.id],
+  const records = swissPoolRecords(swissSeries(series));
+
+  const sides = (["swiss", ...BRACKET_SIDES] as const)
+    .map((side) => {
+      const ofSide = series.filter((item) => item.side === side);
+      const rounds = [...new Set(ofSide.map((item) => item.round))].sort((a, b) => a - b);
+      return {
+        side,
+        rounds: rounds.map((round) => ({
+          round,
+          isLast: round === rounds.at(-1),
+          series: ofSide
+            .filter((item) => item.round === round)
+            .sort((a, b) => a.position - b.position)
+            .map((item) =>
+              toLiveSeries(
+                item,
+                projected.get(item.id)!,
+                pickBySeries.get(item.id),
+                community[item.id],
+                records.get(item.id) ?? null,
+              ),
             ),
-          ),
-      })),
-    };
-  }).filter((side) => side.rounds.length > 0);
+        })),
+      };
+    })
+    .filter((side) => side.rounds.length > 0);
 
   return {
     event: {
@@ -188,19 +219,43 @@ export function buildLiveBracket(
       ]),
     ),
     sides,
+    swiss: swissRules ? liveSwiss(teams, series, swissRules) : null,
     ai: aiScore(series, picks),
   };
 }
 
-async function loadBracket(repository: PickemRepository, event: PickemEvent) {
-  const [teams, series, picks, communityPicks] = await Promise.all([
+function liveSwiss(
+  teams: readonly PickemTeam[],
+  series: readonly PickemSeries[],
+  rules: SwissRules,
+): LiveSwiss {
+  return {
+    rules,
+    standings: swissStandings(teams, swissSeries(series), rules).map(
+      ({ teamId, wins, losses, gameDiff, status }) => ({ teamId, wins, losses, gameDiff, status }),
+    ),
+  };
+}
+
+const swissRulesOf = async (stages: PickemStageRepository | undefined, eventId: string) =>
+  stages
+    ? ((await stages.listStages(eventId)).find((stage) => stage.kind === "swiss")?.swiss ?? null)
+    : null;
+
+async function loadBracket(
+  repository: PickemRepository,
+  event: PickemEvent,
+  stages: PickemStageRepository | undefined,
+) {
+  const [teams, series, picks, communityPicks, swissRules] = await Promise.all([
     repository.listTeams(event.id),
     repository.listSeries(event.id),
     repository.listAiPredictions(event.id),
     repository.listEventUserPicks(event.id),
+    swissRulesOf(stages, event.id),
   ]);
   return {
-    bracket: buildLiveBracket(event, teams, series, picks, communityPicks),
+    bracket: buildLiveBracket(event, teams, series, picks, communityPicks, new Date(), swissRules),
     readiness: bracketReadiness(series, picks),
   };
 }
@@ -212,19 +267,22 @@ async function loadBracket(repository: PickemRepository, event: PickemEvent) {
 export async function getLiveBracket(
   repository: PickemRepository,
   slug?: string,
+  /** Sin fases, el suizo no tiene tabla de balances (el resto se ve igual). */
+  stages?: PickemStageRepository,
 ): Promise<LiveBracket | null> {
   const event = slug
     ? await repository.getEventBySlug(slug)
     : pickFeaturedEvent(await repository.listEvents());
   if (!event || event.status === "draft") return null;
-  return (await loadBracket(repository, event)).bracket;
+  return (await loadBracket(repository, event, stages)).bracket;
 }
 
 /** El mismo cuadro para el admin, también en borrador: así se revisa antes de abrirlo. */
 export async function getAdminBracket(
   repository: PickemRepository,
   slug: string,
+  stages?: PickemStageRepository,
 ): Promise<{ bracket: LiveBracket; readiness: BracketReadiness } | null> {
   const event = await repository.getEventBySlug(slug);
-  return event ? loadBracket(repository, event) : null;
+  return event ? loadBracket(repository, event, stages) : null;
 }
