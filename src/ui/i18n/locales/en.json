@@ -1052,7 +1052,8 @@
       "sides": {
         "upper": "Upper bracket",
         "lower": "Lower bracket",
-        "final": "Grand final"
+        "final": "Grand final",
+        "swiss": "Swiss stage"
       },
       "round": "Round {n}",
       "upper_final": "Upper final",

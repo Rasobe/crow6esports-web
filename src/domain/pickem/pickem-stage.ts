@@ -1,6 +1,6 @@
 import type { EventFormat } from "./pickem-event";
 
-export const STAGE_KINDS = ["groups", "bracket"] as const;
+export const STAGE_KINDS = ["groups", "bracket", "swiss"] as const;
 export type StageKind = (typeof STAGE_KINDS)[number];
 
 export const ZONE_KEYS = ["direct", "playoffs", "eliminated"] as const;
@@ -29,7 +29,18 @@ export interface PickemStage {
   zones: GroupZone[];
   /** Solo en un cuadro que sale de grupos: de qué plaza de grupo sale cada seed. */
   seedMap: SeedMap | null;
+  /** Solo en las fases suizas. */
+  swiss: SwissRules | null;
 }
+
+/** Victorias para pasar y derrotas para quedar fuera de una fase suiza. */
+export interface SwissRules {
+  wins: number;
+  losses: number;
+}
+
+/** El formato de las RLCS: pasa quien llega a 3 victorias, cae quien suma 3 derrotas. */
+export const DEFAULT_SWISS_RULES: SwissRules = { wins: 3, losses: 3 };
 
 export interface PickemGroup {
   id: string;
@@ -178,8 +189,8 @@ export function defaultSeedMap(groupCount: number, qualifiedPerGroup: number): S
   return map;
 }
 
-export const EVENT_STRUCTURES = ["bracket", "groups_bracket"] as const;
-/** Solo cuadro (como siempre) o fase de grupos y después playoffs. */
+export const EVENT_STRUCTURES = ["bracket", "groups_bracket", "swiss_bracket"] as const;
+/** Solo cuadro (como siempre), o fase de grupos o suiza y después playoffs. */
 export type EventStructure = (typeof EVENT_STRUCTURES)[number];
 
 /** Letra de un grupo por su posición: 0 → A. */

@@ -4,6 +4,10 @@ export type BestOf = (typeof BEST_OF)[number];
 export const BRACKET_SIDES = ["upper", "lower", "final"] as const;
 export type BracketSide = (typeof BRACKET_SIDES)[number];
 
+/** Las series del suizo no pertenecen a ningún lado del cuadro: se emparejan ronda a ronda. */
+export const SERIES_SIDES = [...BRACKET_SIDES, "swiss"] as const;
+export type SeriesSide = (typeof SERIES_SIDES)[number];
+
 export const SERIES_STATUSES = ["pending", "live", "finished"] as const;
 export type SeriesStatus = (typeof SERIES_STATUSES)[number];
 
@@ -18,8 +22,8 @@ export interface SlotRef {
 export interface PickemSeries {
   id: string;
   eventId: string;
-  side: BracketSide;
-  /** Ronda dentro de su lado, empezando en 1. */
+  side: SeriesSide;
+  /** Ronda dentro de su lado (o ronda suiza), empezando en 1. */
   round: number;
   /** Orden dentro de la ronda, empezando en 0. */
   position: number;
@@ -68,3 +72,15 @@ export function isSeriesLocked(series: Pick<PickemSeries, "startsAt" | "status">
   if (series.status !== "pending") return true;
   return series.startsAt !== null && new Date(series.startsAt).getTime() <= now.getTime();
 }
+
+export type BracketSeries = PickemSeries & { side: BracketSide };
+
+export const isBracketSeries = (series: PickemSeries): series is BracketSeries =>
+  series.side !== "swiss";
+
+/** Solo las series del cuadro: todo lo que dibuja o recorre el cuadro ignora las del suizo. */
+export const bracketSeries = (series: readonly PickemSeries[]): BracketSeries[] =>
+  series.filter(isBracketSeries);
+
+export const swissSeries = (series: readonly PickemSeries[]): PickemSeries[] =>
+  series.filter((item) => item.side === "swiss");

@@ -1,6 +1,7 @@
 import { buildBracket } from "@/domain/pickem/bracket-builder";
 import type { PickemEvent } from "@/domain/pickem/pickem-event";
 import {
+  DEFAULT_SWISS_RULES,
   checkGroups,
   groupLetter,
   isValidStandings,
@@ -29,6 +30,7 @@ export interface StagesDetail {
 
 const GROUP_STAGE_NAME = "Fase de grupos";
 const BRACKET_STAGE_NAME = "Playoffs";
+const SWISS_STAGE_NAME = "Fase suiza";
 
 function stagesFor(event: PickemEvent, structure: EventStructure): NewPickemStage[] {
   const bracket = (position: number): NewPickemStage => ({
@@ -40,21 +42,21 @@ function stagesFor(event: PickemEvent, structure: EventStructure): NewPickemStag
     bracketFormat: event.format,
     zones: [],
     seedMap: null,
+    swiss: null,
   });
   if (structure === "bracket") return [bracket(0)];
-  return [
-    {
-      eventId: event.id,
-      position: 0,
-      kind: "groups",
-      name: GROUP_STAGE_NAME,
-      startsAt: null,
-      bracketFormat: null,
-      zones: [],
-      seedMap: null,
-    },
-    bracket(1),
-  ];
+  const first: NewPickemStage = {
+    eventId: event.id,
+    position: 0,
+    kind: structure === "swiss_bracket" ? "swiss" : "groups",
+    name: structure === "swiss_bracket" ? SWISS_STAGE_NAME : GROUP_STAGE_NAME,
+    startsAt: null,
+    bracketFormat: null,
+    zones: [],
+    seedMap: null,
+    swiss: structure === "swiss_bracket" ? DEFAULT_SWISS_RULES : null,
+  };
+  return [first, bracket(1)];
 }
 
 /** Crea el evento con sus fases. Null si el slug ya existe. */

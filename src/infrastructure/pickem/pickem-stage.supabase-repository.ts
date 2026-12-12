@@ -7,6 +7,7 @@ import type {
   PickemStage,
   SeedMap,
   StageKind,
+  SwissRules,
 } from "@/domain/pickem/pickem-stage";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 
@@ -24,6 +25,8 @@ interface StageRow {
   bracket_format: EventFormat | null;
   zones: GroupZone[] | null;
   seed_map: SeedMap | null;
+  swiss_wins: number | null;
+  swiss_losses: number | null;
 }
 
 interface GroupRow {
@@ -36,8 +39,13 @@ interface GroupRow {
 }
 
 const STAGE_COLUMNS =
-  "id, event_id, position, kind, name, starts_at, bracket_format, zones, seed_map";
+  "id, event_id, position, kind, name, starts_at, bracket_format, zones, seed_map, swiss_wins, swiss_losses";
 const GROUP_COLUMNS = "id, stage_id, name, position, team_ids, standings";
+
+const toSwissRules = (row: StageRow): SwissRules | null =>
+  row.swiss_wins !== null && row.swiss_losses !== null
+    ? { wins: row.swiss_wins, losses: row.swiss_losses }
+    : null;
 
 export const toStage = (row: StageRow): PickemStage => ({
   id: row.id,
@@ -49,6 +57,7 @@ export const toStage = (row: StageRow): PickemStage => ({
   bracketFormat: row.bracket_format,
   zones: row.zones ?? [],
   seedMap: row.seed_map,
+  swiss: toSwissRules(row),
 });
 
 export const toGroup = (row: GroupRow): PickemGroup => ({
@@ -103,6 +112,8 @@ export function createSupabasePickemStageRepository(client: SupabaseClient): Pic
           bracket_format: stage.bracketFormat,
           zones: stage.zones,
           seed_map: stage.seedMap,
+          swiss_wins: stage.swiss?.wins ?? null,
+          swiss_losses: stage.swiss?.losses ?? null,
         })),
       );
       fail("create the pickem stages", error);

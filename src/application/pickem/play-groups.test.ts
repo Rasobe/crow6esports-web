@@ -20,6 +20,7 @@ const groupStage: PickemStage = {
     { from: 3, to: 4, key: "eliminated" },
   ],
   seedMap: null,
+  swiss: null,
 };
 const bracketStage: PickemStage = {
   ...groupStage,
