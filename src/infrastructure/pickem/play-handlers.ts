@@ -37,7 +37,7 @@ const MAX_JSON_BYTES = 2 * 1024;
  * al usuario de la web.
  */
 export function safeNext(raw: string | null | undefined): string {
-  return raw && /^\/(es|en)(\/pickem(\/[a-z-]+)?|\/players\/me)?$/.test(raw) ? raw : DEFAULT_NEXT;
+  return raw && /^\/(es|en)(\/pickem(\/[a-z-]+)?|\/community\/me)?$/.test(raw) ? raw : DEFAULT_NEXT;
 }
 
 const redirect = (location: string) =>

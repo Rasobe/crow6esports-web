@@ -5,7 +5,7 @@ import type { DirectoryPlayer } from "@/domain/players/player-directory";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
-import { playerPath } from "@/ui/shared/lib/player-path";
+import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { rankLabel } from "../lib/rank-label";
 import RankBadge from "./rank-badge/RankBadge.astro";
 
@@ -16,7 +16,7 @@ interface Props {
 const { players } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
-const editPath = localizePath(locale, "/players/me");
+const editPath = localizePath(locale, PLAYER_EDIT_PATH);
 const signInHref = `/api/pickem/auth/discord?next=${encodeURIComponent(editPath)}`;
 
 const cards = players.map((player) => ({

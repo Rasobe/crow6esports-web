@@ -73,6 +73,7 @@ interface PickRow {
 
 interface LeaderboardRow {
   display_name: string;
+  avatar_url: string | null;
   public_id: string | null;
   is_ai: boolean;
   points: number;
@@ -84,6 +85,7 @@ const toLeaderboard = (data: unknown): LeaderboardEntry[] =>
   ((data ?? []) as LeaderboardRow[]).map((row) => ({
     displayName: row.display_name,
     publicId: row.public_id,
+    avatarUrl: row.avatar_url,
     isAi: row.is_ai,
     points: Number(row.points),
     hits: Number(row.hits),
