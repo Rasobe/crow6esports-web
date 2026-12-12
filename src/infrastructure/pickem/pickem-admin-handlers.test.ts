@@ -32,6 +32,7 @@ function setup(overrides: Partial<PickemRepository> = {}) {
     listSeries: vi.fn().mockResolvedValue([]),
     listTeams: vi.fn().mockResolvedValue([]),
     addTeam: vi.fn().mockResolvedValue(undefined),
+    replaceTeams: vi.fn().mockResolvedValue(undefined),
     listTeamLogos: vi.fn().mockResolvedValue([]),
     getSeries: vi.fn().mockResolvedValue(null),
     updateSchedule: vi.fn().mockResolvedValue(undefined),
@@ -411,6 +412,53 @@ describe("pickem group stage actions", () => {
     const response = await eventAction(post({ intent: "generate_ai_groups" }), "kickoff");
     expect(location(response)).toBe("/admin/pickem/kickoff?error=ai_locked_groups");
     expect(predictGroups).not.toHaveBeenCalled();
+  });
+
+  const SHEET = [
+    "club;tag;region;logo_url;jugador1;mmr1;jugador2;mmr2;jugador3;mmr3;suplente;mmr_suplente",
+    "Low;LW;EU;;a;1400;b;1400;c;1400;;",
+    "High;HI;EU;;d;1700;e;1700;f;1700;g;",
+  ].join("\n");
+
+  it("imports the sheet with the seeds by average MMR", async () => {
+    const { eventAction, repository } = setupWithStages();
+    const response = await eventAction(post({ intent: "import_sheet", csv: SHEET }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?saved=1");
+    expect(repository.replaceTeams).toHaveBeenCalledWith("event", [
+      expect.objectContaining({ name: "High", seed: 1, players: ["d", "e", "f", "g"] }),
+      expect.objectContaining({ name: "Low", seed: 2, tag: "LW" }),
+    ]);
+  });
+
+  it("refuses a sheet without the required columns", async () => {
+    const { eventAction, repository } = setupWithStages();
+    const response = await eventAction(
+      post({ intent: "import_sheet", csv: "club;region\nA;EU" }),
+      "kickoff",
+    );
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=csv_headers");
+    expect(repository.replaceTeams).not.toHaveBeenCalled();
+  });
+
+  it("snakes the teams into the chosen number of groups", async () => {
+    const { repository, stages } = setupWithStages();
+    const teams = ["t4", "t1", "t3", "t2"].map((id) => ({ id, seed: Number(id.slice(1)) }));
+    vi.mocked(repository.listTeams).mockResolvedValue(teams as never);
+    const eventAction = createPickemEventActionHandler({
+      getRepository: () => repository,
+      getStageRepository: () => stages as never,
+      createId: () => "id",
+    });
+    const response = await eventAction(
+      post({ intent: "assign_groups_snake", groupCount: "2" }),
+      "kickoff",
+    );
+    expect(location(response)).toBe("/admin/pickem/kickoff?saved=1");
+    const groups = stages.replaceGroups.mock.calls[0]![1] as { teamIds: string[] }[];
+    expect(groups.map((group) => group.teamIds)).toEqual([
+      ["t1", "t4"],
+      ["t2", "t3"],
+    ]);
   });
 
   it("reports an unreadable seed map", async () => {

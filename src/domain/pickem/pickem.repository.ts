@@ -41,6 +41,8 @@ export interface PickemRepository {
 
   listTeams(eventId: string): Promise<PickemTeam[]>;
   addTeam(team: NewPickemTeam): Promise<void>;
+  /** Sustituye todos los equipos del evento por estos. */
+  replaceTeams(eventId: string, teams: readonly NewPickemTeam[]): Promise<void>;
   /** Logos ya subidos en cualquier evento, con la fecha del evento, para reutilizarlos. */
   listTeamLogos(): Promise<TeamLogo[]>;
   deleteTeam(eventId: string, teamId: string): Promise<void>;

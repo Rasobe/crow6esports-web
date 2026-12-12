@@ -1,0 +1,156 @@
+---
+import "./pickem-admin.scss";
+import "./team-sheet.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { TeamsLock } from "@/application/pickem/import-team-sheet";
+import type { TeamSheetPreview } from "@/infrastructure/pickem/team-sheet-upload";
+import AdminNotice from "../admin-notice/AdminNotice.astro";
+import { pickemErrorMessage } from "../../lib/pickem-labels";
+import { teamRowErrorMessage } from "../../lib/team-import-labels";
+import TeamSheetUpload from "./TeamSheetUpload.astro";
+
+interface Props {
+  eventSlug: string;
+  /** Null cuando aún no se ha subido nada. */
+  preview: TeamSheetPreview | null;
+  lock: TeamsLock | null;
+  currentTeams: number;
+  hasGroups: boolean;
+}
+
+const { eventSlug, preview, lock, currentTeams, hasGroups } = Astro.props;
+const action = `/api/admin/pickem/events/${eventSlug}`;
+
+const unreadable = preview?.kind === "unreadable" ? preview : null;
+const unreadableMessage = unreadable
+  ? unreadable.error === "csv_headers"
+    ? `Faltan columnas de la plantilla: ${unreadable.missing.join(", ")}.`
+    : pickemErrorMessage(unreadable.error)
+  : undefined;
+const checked = preview?.kind === "checked" ? preview : null;
+const errors = checked && !checked.ok ? checked.errors : [];
+const teams = checked?.ok ? checked.teams : [];
+const replaces = [
+  currentTeams > 0 ? `sustituye a los ${currentTeams} equipos actuales` : null,
+  hasGroups ? "borra el reparto de grupos" : null,
+].filter(Boolean);
+const confirmText = replaces.length
+  ? `La importación ${replaces.join(" y ")}. ¿Seguir?`
+  : undefined;
+---
+
+{lock && <AdminNotice tone="error" message={pickemErrorMessage(lock) ?? ""} />}
+{preview?.kind === "missing" && <AdminNotice tone="error" message="Elige el fichero CSV." />}
+{unreadableMessage && <AdminNotice tone="error" message={unreadableMessage} />}
+
+{errors.length > 0 && (
+  <section class="pickem-admin__section" aria-labelledby="sheet-errors-title">
+    <h2 id="sheet-errors-title" class="pickem-admin__section-title">
+      Errores <span class="pickem-admin__count">{errors.length}</span>
+    </h2>
+    <p class="pickem-admin__help">
+      No se ha guardado nada. Corrige estas filas en la hoja y vuelve a subirla.
+    </p>
+    <div class="pickem-admin__table-wrap">
+      <table class="pickem-admin__table">
+        <thead>
+          <tr>
+            <th scope="col">Fila</th>
+            <th scope="col">Qué falla</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((error) => (
+            <tr>
+              <td class="team-sheet__line">{error.line}</td>
+              <td>{teamRowErrorMessage(error)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+)}
+
+{teams.length > 0 && checked && (
+  <section class="pickem-admin__section" aria-labelledby="sheet-preview-title">
+    <h2 id="sheet-preview-title" class="pickem-admin__section-title">
+      Vista previa <span class="pickem-admin__count">{teams.length} equipos</span>
+    </h2>
+    <p class="pickem-admin__help">
+      Así quedarían los seeds, del MMR medio más alto al más bajo. El suplente no cuenta en la
+      media.
+    </p>
+    <div class="pickem-admin__table-wrap">
+      <table class="pickem-admin__table">
+        <thead>
+          <tr>
+            <th scope="col">Seed</th>
+            <th scope="col">Club</th>
+            <th scope="col">MMR medio</th>
+            <th scope="col">Región</th>
+            <th scope="col">Jugadores</th>
+          </tr>
+        </thead>
+        <tbody>
+          {teams.map((team) => (
+            <tr>
+              <td>{team.seed}</td>
+              <th scope="row">
+                {team.name}
+                {team.tag && <span class="team-sheet__tag">{team.tag}</span>}
+              </th>
+              <td class="team-sheet__average">{team.averageMmr}</td>
+              <td>{team.region}</td>
+              <td>
+                <ul class="team-sheet__players">
+                  {team.players.map((player, index) => (
+                    <li class:list={{ "team-sheet__sub": index >= 3 }}>
+                      {player} <span class="team-sheet__mmr">{team.playerMmr[index] ?? "-"}</span>
+                      {index >= 3 && <span class="pickem-admin__sr">(suplente)</span>}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {!lock && (
+      <form
+        class="team-sheet__confirm"
+        method="post"
+        action={action}
+        enctype="multipart/form-data"
+        data-confirm={confirmText}
+      >
+        <input type="hidden" name="intent" value="import_sheet" />
+        <textarea name="csv" hidden>{checked.csv}</textarea>
+        {replaces.length > 0 && (
+          <p class="pickem-admin__help">Ojo: la importación {replaces.join(" y ")}.</p>
+        )}
+        <button type="submit" class="btn btn--primary btn--md">
+          Importar {teams.length} equipos
+        </button>
+      </form>
+    )}
+  </section>
+)}
+
+{!lock && (
+  <section class="pickem-admin__section" aria-label="Subir la hoja">
+    <TeamSheetUpload
+      eventSlug={eventSlug}
+      title={checked ? "Subir otra versión" : "Importar desde una hoja"}
+    />
+  </section>
+)}
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>("form[data-confirm]")) {
+    form.addEventListener("submit", (submit) => {
+      if (!window.confirm(form.dataset.confirm ?? "")) submit.preventDefault();
+    });
+  }
+</script>

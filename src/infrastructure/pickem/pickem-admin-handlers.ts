@@ -14,8 +14,10 @@ import {
   swapPickemSeriesSides,
 } from "@/application/pickem/pickem-admin";
 import { announceMatchday, postDaySummary, postFinalSummary } from "@/application/pickem/announce";
+import { importTeamSheet } from "@/application/pickem/import-team-sheet";
 import {
   assignPickemGroups,
+  assignPickemGroupsBySeed,
   createPickemEventWithStages,
   createPlayoffsFromGroups,
   ensureBracketStage,
@@ -44,6 +46,7 @@ import {
 } from "@/infrastructure/admin/admin-request";
 import {
   createEventSchema,
+  groupCountSchema,
   groupScheduleSchema,
   parseGroupAssignment,
   parseSeedMap,
@@ -60,6 +63,7 @@ import {
   teamIdSchema,
   teamSchema,
 } from "./pickem-admin-schemas";
+import { readTeamCsv } from "./team-csv";
 
 export interface PickemAdminDeps {
   getRepository: () => PickemRepository;
@@ -160,6 +164,12 @@ async function runEventAction(
       if (!parsed.success || !getTournamentSource) return INVALID;
       return importPickemTeams(repository, getTournamentSource(), event.id, parsed.data.url);
     }
+    case "import_sheet": {
+      if (!stages) return INVALID;
+      const read = readTeamCsv(fields.csv ?? "");
+      if (!read.ok) return { ok: false, error: read.error };
+      return importTeamSheet(repository, stages, event, read.rows);
+    }
     case "delete_team": {
       const parsed = teamIdSchema.safeParse(fields);
       if (!parsed.success) return INVALID;
@@ -182,6 +192,11 @@ async function runEventAction(
       const groups = parseGroupAssignment(fields);
       if (!stages || !groups) return INVALID;
       return assignPickemGroups(repository, stages, event, groups);
+    }
+    case "assign_groups_snake": {
+      const parsed = groupCountSchema.safeParse(fields);
+      if (!stages || !parsed.success) return INVALID;
+      return assignPickemGroupsBySeed(repository, stages, event, parsed.data.groupCount);
     }
     case "schedule_groups": {
       const parsed = groupScheduleSchema.safeParse(fields);

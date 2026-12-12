@@ -37,6 +37,7 @@ const teamsOf = (count: number): PickemTeam[] =>
 
 function createMemoryRepository(teams: PickemTeam[]) {
   const state = {
+    teams,
     series: [] as PickemSeries[],
     userPicks: [] as StoredPick[],
     aiPicks: [] as StoredPick[],
@@ -54,11 +55,14 @@ function createMemoryRepository(teams: PickemTeam[]) {
     deleteEvent: async (eventId) => {
       state.deletedEvents.push(eventId);
     },
-    listTeams: async () => teams,
+    listTeams: async () => state.teams,
     addTeam: async () => {
       state.addedTeams++;
     },
     deleteTeam: async () => {},
+    replaceTeams: async (_, teams) => {
+      state.teams = teams.map((team, index) => ({ ...team, id: `team-${index + 1}` }));
+    },
     listSeries: async () => state.series,
     getSeries: async (id) => state.series.find((series) => series.id === id) ?? null,
     replaceSeries: async (_, series) => {

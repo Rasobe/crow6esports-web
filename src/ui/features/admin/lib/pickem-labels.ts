@@ -90,6 +90,14 @@ const ERROR_MESSAGES: Record<string, string> = {
     "La respuesta de la IA no encajaba con el cuadro y no se ha guardado. Inténtalo otra vez.",
   ai_locked_groups:
     "La predicción de grupos de la IA queda fija en cuanto empieza la fase o termina algún grupo.",
+  csv_too_big: "La hoja pesa demasiado: como mucho 32 KB, unos 64 equipos.",
+  csv_empty: "La hoja no tiene equipos: rellena una fila por equipo debajo de la cabecera.",
+  csv_too_many: "La hoja tiene más de 64 equipos.",
+  csv_headers: "Faltan columnas de la plantilla. Descárgala de nuevo y copia los datos en ella.",
+  invalid_sheet: "La hoja tiene errores. Súbela otra vez para ver en qué filas.",
+  teams_not_draft: "Los equipos solo se importan con el evento en borrador.",
+  snake_uneven:
+    "Con ese número de grupos no salen grupos iguales: elige uno que divida al número de equipos.",
   ai_invalid_groups:
     "La respuesta de la IA no encajaba con los equipos de los grupos y no se ha guardado. Inténtalo otra vez.",
 };

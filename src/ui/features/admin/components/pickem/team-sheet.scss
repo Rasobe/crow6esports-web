@@ -1,0 +1,77 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .team-sheet__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-4);
+    width: 100%;
+  }
+
+  .team-sheet__file {
+    flex: 1 1 18rem;
+    max-width: 28rem;
+  }
+
+  .team-sheet__template {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--brand);
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .team-sheet__mmr {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .team-sheet__average {
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .team-sheet__tag {
+    margin-left: var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    color: var(--text-muted);
+  }
+
+  .team-sheet__players {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      white-space: nowrap;
+    }
+  }
+
+  .team-sheet__sub {
+    color: var(--text-muted);
+  }
+
+  .team-sheet__line {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .team-sheet__confirm {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+}

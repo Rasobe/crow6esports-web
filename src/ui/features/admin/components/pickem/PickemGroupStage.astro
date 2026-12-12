@@ -54,6 +54,12 @@ const seedMap = bracketStage?.seedMap ?? defaultSeedMap(groups.length, qualified
 const seedEntries = Object.entries(seedMap).sort(([a], [b]) => Number(a) - Number(b));
 
 const hasGroups = groups.length > 0;
+// Números de grupos que reparten a todos los equipos en grupos iguales de 2 o más
+const snakeCounts = [2, 3, 4, 5, 6, 7, 8].filter(
+  (count) => teams.length % count === 0 && teams.length / count >= 2,
+);
+const preferredCount = hasGroups ? groups.length : 4;
+const snakeDefault = snakeCounts.includes(preferredCount) ? preferredCount : snakeCounts[0];
 const hasSchedule = zones.length > 0 && groupStage.startsAt !== null;
 const done = [hasGroups, hasSchedule, allClosed, hasBracket];
 const available = [isDraft || hasGroups, hasGroups, hasGroups && !isDraft, allClosed];
@@ -95,37 +101,72 @@ const standingsState =
         teams.length === 0 ? (
           <p class="pickem-admin__help">Añade primero los equipos del evento.</p>
         ) : (
-          <form class="group-step__body" method="post" action={action} data-group-assign>
-            <input type="hidden" name="intent" value="assign_groups" />
-            <div class="group-assign">
-              {teams.map((team) => (
-                <label class="group-assign__team">
-                  <span class="group-assign__name">{team.name}</span>
-                  <select
-                    class="pickem-admin__control group-assign__select"
-                    name={groupField(team.id)}
-                    aria-label={`Grupo de ${team.name}`}
-                  >
-                    <option value="">-</option>
-                    {letters.map((letter) => (
-                      <option value={letter} selected={letterOf.get(team.id) === letter}>
-                        {letter}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-            </div>
-            <div class="group-step__footer">
-              <button type="submit" class="btn btn--primary btn--sm">
-                Guardar grupos
-              </button>
-              <p class="group-assign__tally" data-group-tally aria-live="polite"></p>
-            </div>
-            <p class="pickem-admin__help">
-              Letras seguidas desde la A y el mismo número de equipos en cada grupo.
-            </p>
-          </form>
+          <div class="group-step__body">
+            {snakeCounts.length > 0 && (
+              <form
+                class="group-snake"
+                method="post"
+                action={action}
+                data-confirm={
+                  hasGroups
+                    ? "Se cambia el reparto actual por el de la serpiente. ¿Seguir?"
+                    : undefined
+                }
+              >
+                <input type="hidden" name="intent" value="assign_groups_snake" />
+                <div class="group-snake__controls">
+                  <label class="pickem-admin__field">
+                    <span class="pickem-admin__label">Reparto</span>
+                    <select class="pickem-admin__control group-snake__count" name="groupCount">
+                      {snakeCounts.map((count) => (
+                        <option value={count} selected={count === snakeDefault}>
+                          {count} grupos de {teams.length / count}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button type="submit" class="btn btn--ghost btn--sm">
+                    Repartir por seed
+                  </button>
+                </div>
+                <p class="pickem-admin__help">
+                  En serpiente (1A, 2B, 3B, 4A…) para que los grupos queden parejos. Si los equipos
+                  vienen de una hoja, el seed es su MMR medio. Después puedes retocarlo abajo.
+                </p>
+              </form>
+            )}
+            <form class="group-step__body" method="post" action={action} data-group-assign>
+              <input type="hidden" name="intent" value="assign_groups" />
+              <div class="group-assign">
+                {teams.map((team) => (
+                  <label class="group-assign__team">
+                    <span class="group-assign__name">{team.name}</span>
+                    <select
+                      class="pickem-admin__control group-assign__select"
+                      name={groupField(team.id)}
+                      aria-label={`Grupo de ${team.name}`}
+                    >
+                      <option value="">-</option>
+                      {letters.map((letter) => (
+                        <option value={letter} selected={letterOf.get(team.id) === letter}>
+                          {letter}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
+              <div class="group-step__footer">
+                <button type="submit" class="btn btn--primary btn--sm">
+                  Guardar grupos
+                </button>
+                <p class="group-assign__tally" data-group-tally aria-live="polite"></p>
+              </div>
+              <p class="pickem-admin__help">
+                Letras seguidas desde la A y el mismo número de equipos en cada grupo.
+              </p>
+            </form>
+          </div>
         )
       ) : (
         <ul class="group-summary">

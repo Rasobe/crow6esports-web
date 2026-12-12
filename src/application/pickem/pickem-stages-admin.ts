@@ -5,6 +5,7 @@ import {
   groupLetter,
   isValidStandings,
   seedsFromStandings,
+  snakeGroups,
   zonesFromCounts,
   type EventStructure,
   type GroupsError,
@@ -124,6 +125,23 @@ export async function assignPickemGroups(
     })),
   );
   return { ok: true };
+}
+
+/**
+ * Reparte en serpiente por seed (1A, 2B, 3B, 4A…). Con los equipos importados por CSV el seed
+ * sale del MMR medio, así que los grupos quedan equilibrados.
+ */
+export async function assignPickemGroupsBySeed(
+  repository: PickemRepository,
+  stages: PickemStageRepository,
+  event: PickemEvent,
+  groupCount: number,
+): Promise<GroupsChange | { ok: false; error: "snake_uneven" }> {
+  const teams = await repository.listTeams(event.id);
+  const ordered = [...teams].sort((a, b) => a.seed - b.seed).map((team) => team.id);
+  const groups = snakeGroups(ordered, groupCount);
+  if (!groups) return { ok: false, error: "snake_uneven" };
+  return assignPickemGroups(repository, stages, event, groups);
 }
 
 export interface GroupStageSchedule {
