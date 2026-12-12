@@ -353,9 +353,27 @@
     }
   }
 
+  .match__short {
+    display: none;
+  }
+
   @include below(md) {
     .live-bracket__round {
       width: min(13.75rem, 74vw);
+    }
+
+    // En móvil la columna es estrecha: el tag sustituye al nombre, que sigue ahí para el lector
+    .match__full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .match__short {
+      display: inline;
     }
   }
 }

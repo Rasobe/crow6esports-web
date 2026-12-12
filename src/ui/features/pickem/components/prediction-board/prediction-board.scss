@@ -360,6 +360,12 @@
     }
   }
 
+  .prediction__roster-tag {
+    margin-left: var(--space-2);
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
   .prediction__result {
     display: flex;
     flex-direction: column;

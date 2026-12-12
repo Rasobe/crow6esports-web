@@ -6,6 +6,7 @@ import type { SeriesPick } from "@/domain/pickem/scoring";
 import type { Locale, Translate } from "@/ui/i18n";
 import { classNames } from "@/ui/shared/lib/class-names";
 import { TeamLogo } from "../live-bracket/TeamLogo";
+import { TeamRoster } from "../team-roster/TeamRoster";
 import { formatTime, scoreText } from "./format";
 import { SeriesHeader, type BadgeTone } from "./SeriesHeader";
 
@@ -179,13 +180,22 @@ export function OpenSeriesCard({
         <summary className="prediction__rosters-toggle">{t("rosters")}</summary>
         <div className="prediction__rosters-list">
           {pair.map((team) => (
-            <p key={team.id} className="prediction__roster">
-              <strong>{team.name}</strong>
+            <div key={team.id} className="prediction__roster">
+              <strong>
+                {team.name}
+                {team.tag && <span className="prediction__roster-tag">{team.tag}</span>}
+              </strong>
               <span>
                 #{team.seed} · {team.region}
               </span>
-              <span>{team.players.join(" · ")}</span>
-            </p>
+              <TeamRoster
+                team={team}
+                labels={{
+                  averageMmr: (n) => t("average_mmr", { n }),
+                  substitute: t("substitute"),
+                }}
+              />
+            </div>
           ))}
         </div>
       </details>

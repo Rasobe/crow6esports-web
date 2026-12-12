@@ -6,6 +6,7 @@ import type { SeriesSlot } from "@/domain/pickem/pickem-series";
 import { localizePath, type Locale, type Translate } from "@/ui/i18n";
 import { classNames } from "@/ui/shared/lib/class-names";
 import { aiPickInSeries, roundLabel, statusLabel, teamResults, type RoundRef } from "./match-view";
+import { TeamRoster } from "../team-roster/TeamRoster";
 import { TeamLogo } from "./TeamLogo";
 
 interface MatchDialogProps {
@@ -131,14 +132,17 @@ export function MatchDialog(props: MatchDialogProps) {
             <section className="match-dialog__column" key={slot}>
               {team && !ghost ? (
                 <>
-                  <h3 className="match-dialog__heading">{team.name}</h3>
-                  <ul className="match-dialog__players">
-                    {team.players.map((player) => (
-                      <li className="match-dialog__player" key={player}>
-                        {player}
-                      </li>
-                    ))}
-                  </ul>
+                  <h3 className="match-dialog__heading">
+                    {team.name}
+                    {team.tag && <span className="match-dialog__tag">{team.tag}</span>}
+                  </h3>
+                  <TeamRoster
+                    team={team}
+                    labels={{
+                      averageMmr: (n) => t("average_mmr", { n }),
+                      substitute: t("substitute"),
+                    }}
+                  />
                   <h4 className="match-dialog__subheading">{t("run")}</h4>
                   {teamResults(bracket, team.id).length === 0 ? (
                     <p className="match-dialog__muted">{t("no_results")}</p>
