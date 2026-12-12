@@ -10,8 +10,10 @@ import {
   type CommunitySeries,
 } from "@/domain/pickem/community";
 import { tallyHits, type SeriesPick } from "@/domain/pickem/scoring";
+import { teamProfile, type TeamProfile } from "@/domain/pickem/team-profile";
 
-export type LiveTeam = Omit<PickemTeam, "eventId">;
+export type LiveTeam = Pick<PickemTeam, "id" | "name" | "logoUrl" | "region" | "seed"> &
+  TeamProfile;
 
 export interface LiveSeries extends Pick<
   PickemSeries,
@@ -181,7 +183,7 @@ export function buildLiveBracket(
           logoUrl: team.logoUrl,
           region: team.region,
           seed: team.seed,
-          players: team.players,
+          ...teamProfile(team),
         },
       ]),
     ),

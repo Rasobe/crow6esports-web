@@ -1,8 +1,10 @@
 ---
 import "./pickem-admin.scss";
+import "./team-sheet.scss";
 import "@/ui/shared/components/button/button.scss";
 import { PLAYERS_MAX, PLAYERS_MIN, type PickemTeam } from "@/domain/pickem/pickem-event";
 import { LOGO_SIZE } from "@/domain/pickem/team-logo";
+import { teamProfile } from "@/domain/pickem/team-profile";
 import TeamSheetUpload from "./TeamSheetUpload.astro";
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
 const { eventSlug, teams, locked, canImportSheet = false } = Astro.props;
 const action = `/api/admin/pickem/events/${eventSlug}`;
 const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
+const rows = teams.map((team) => ({ team, profile: teamProfile(team) }));
+const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member.mmr !== null));
 ---
 
 <section class="pickem-admin__section" aria-labelledby="pickem-teams-title">
@@ -38,6 +42,7 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
             <th scope="col">Seed</th>
             <th scope="col">Logo</th>
             <th scope="col">Equipo</th>
+            {hasMmr && <th scope="col">MMR medio</th>}
             <th scope="col">Región</th>
             <th scope="col">Jugadores</th>
             {!locked && (
@@ -48,7 +53,7 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
           </tr>
         </thead>
         <tbody>
-          {teams.map((team) => (
+          {rows.map(({ team, profile }) => (
             <tr>
               <td>{team.seed}</td>
               <td>
@@ -76,9 +81,23 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
                   </label>
                 </form>
               </td>
-              <th scope="row">{team.name}</th>
+              <th scope="row">
+                {team.name}
+                {profile.tag && <span class="team-sheet__tag">{profile.tag}</span>}
+              </th>
+              {hasMmr && <td class="team-sheet__average">{profile.averageMmr ?? "-"}</td>}
               <td>{team.region}</td>
-              <td>{team.players.join(", ")}</td>
+              <td>
+                <ul class="team-sheet__players">
+                  {profile.roster.map((member) => (
+                    <li class:list={{ "team-sheet__sub": member.substitute }}>
+                      {member.name}{" "}
+                      {hasMmr && <span class="team-sheet__mmr">{member.mmr ?? "-"}</span>}
+                      {member.substitute && <span class="pickem-admin__sr">(suplente)</span>}
+                    </li>
+                  ))}
+                </ul>
+              </td>
               {!locked && (
                 <td>
                   <form method="post" action={action}>
