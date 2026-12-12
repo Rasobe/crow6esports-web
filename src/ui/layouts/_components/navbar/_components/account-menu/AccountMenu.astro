@@ -1,11 +1,12 @@
 ---
+import { PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import "./account-menu.scss";
 import { ROUTES } from "@config/routes";
 import { createTranslator, localizePath } from "@/ui/i18n";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "nav");
-const editPath = localizePath(locale, "/players/me");
+const editPath = localizePath(locale, PLAYER_EDIT_PATH);
 ---
 
 <!--
@@ -16,7 +17,7 @@ const editPath = localizePath(locale, "/players/me");
   class="account-menu"
   data-state="loading"
   data-locale={locale}
-  data-profile-base={localizePath(locale, "/players/")}
+  data-profile-base={localizePath(locale, `${ROUTES.players}/`)}
 >
   <a
     class="account-menu__sign-in"
