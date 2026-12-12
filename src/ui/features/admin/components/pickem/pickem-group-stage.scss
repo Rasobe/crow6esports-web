@@ -88,6 +88,26 @@
     gap: var(--space-5);
   }
 
+  .group-snake {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-bottom: var(--space-5);
+    border-bottom: var(--line-subtle);
+  }
+
+  .group-snake__controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+
+  .group-snake__count {
+    width: auto;
+    min-width: 8rem;
+  }
+
   .group-step__footer {
     display: flex;
     flex-wrap: wrap;

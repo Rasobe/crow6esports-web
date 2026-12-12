@@ -29,6 +29,10 @@ export interface PickemTeam {
   /** 1 es el mejor cabeza de serie. */
   seed: number;
   players: readonly string[];
+  /** Hasta 6 caracteres. Los equipos importados de Liquipedia no lo tienen. */
+  tag?: string | null;
+  /** Peak de MMR de 2v2 de cada jugador, en el orden de `players`; null si no se conoce. */
+  playerMmr?: readonly (number | null)[] | null;
 }
 
 /**

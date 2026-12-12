@@ -13,6 +13,7 @@ import {
   isValidGroupPick,
   scoreGroupPick,
   seedsFromStandings,
+  snakeGroups,
   zoneOf,
 } from "./pickem-stage";
 
@@ -235,5 +236,27 @@ describe("groupPickLines", () => {
     ]);
     const total = lines.reduce((sum, line) => sum + line.points, 0);
     expect(total).toBe(scoreGroupPick({ groupId: "g", order }, group, DEFAULT_ZONES));
+  });
+});
+
+describe("snakeGroups", () => {
+  it("goes forward and back so each group gets a similar level", () => {
+    expect(snakeGroups([1, 2, 3, 4, 5, 6, 7, 8], 2)).toEqual([
+      [1, 4, 5, 8],
+      [2, 3, 6, 7],
+    ]);
+    expect(snakeGroups([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], 4)).toEqual([
+      [1, 8, 9],
+      [2, 7, 10],
+      [3, 6, 11],
+      [4, 5, 12],
+    ]);
+  });
+
+  it("refuses splits that leave uneven or tiny groups", () => {
+    expect(snakeGroups([1, 2, 3, 4, 5], 2)).toBeNull();
+    expect(snakeGroups([1, 2, 3], 3)).toBeNull();
+    expect(snakeGroups([1, 2, 3, 4], 1)).toBeNull();
+    expect(snakeGroups([1, 2, 3, 4], 1.5)).toBeNull();
   });
 });

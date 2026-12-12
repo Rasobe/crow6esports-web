@@ -239,3 +239,20 @@ export const isValidStandings = (
   standings: readonly string[],
   group: Pick<PickemGroup, "teamIds">,
 ) => sameTeams(standings, group.teamIds);
+
+/**
+ * Reparto en serpiente: los equipos, del mejor al peor, van a los grupos A, B, C… y de vuelta
+ * (1A, 2B, 3B, 4A…), para que cada grupo tenga un nivel parecido. Null si no salen grupos iguales
+ * de al menos 2 equipos.
+ */
+export function snakeGroups<T>(ordered: readonly T[], groupCount: number): T[][] | null {
+  if (!Number.isInteger(groupCount) || groupCount < 2) return null;
+  if (ordered.length % groupCount !== 0 || ordered.length / groupCount < 2) return null;
+  const groups: T[][] = Array.from({ length: groupCount }, () => []);
+  ordered.forEach((item, index) => {
+    const round = Math.floor(index / groupCount);
+    const offset = index % groupCount;
+    groups[round % 2 === 0 ? offset : groupCount - 1 - offset].push(item);
+  });
+  return groups;
+}
