@@ -40,7 +40,16 @@ export function MatchCard({ series, teams, locale, t, onOpen }: MatchCardProps) 
         )}
       >
         <TeamLogo team={team} />
-        <span className="match__name">{team?.name ?? t("tbd")}</span>
+        {team?.tag ? (
+          <span className="match__name">
+            <span className="match__full">{team.name}</span>
+            <span className="match__short" aria-hidden="true">
+              {team.tag}
+            </span>
+          </span>
+        ) : (
+          <span className="match__name">{team?.name ?? t("tbd")}</span>
+        )}
         {view.ghost && <span className="match__sr">{t("ghost")}</span>}
         {(view.ghost || (aiPick && aiPick === view.teamId)) && (
           <span

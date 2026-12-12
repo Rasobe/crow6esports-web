@@ -18,6 +18,7 @@ import type {
 import type { SeriesPick } from "@/domain/pickem/scoring";
 import { playerOfTheDay, type DayWinner } from "@/domain/pickem/announcements";
 import { aggregateCommunity, type CommunitySeries } from "@/domain/pickem/community";
+import { teamProfile, type TeamProfile } from "@/domain/pickem/team-profile";
 import { pickFeaturedEvent } from "./live-bracket";
 
 export type PlayerState =
@@ -25,7 +26,8 @@ export type PlayerState =
   | { kind: "needs_terms"; player: PlayerIdentity }
   | { kind: "ready"; profile: PlayerProfile };
 
-export type PlayTeam = Pick<PickemTeam, "id" | "name" | "region" | "seed" | "players" | "logoUrl">;
+export type PlayTeam = Pick<PickemTeam, "id" | "name" | "region" | "seed" | "logoUrl"> &
+  TeamProfile;
 
 export type PlaySeries = Pick<
   PickemSeries,
@@ -83,9 +85,16 @@ export async function getPlayView(
   return {
     event: { id: event.id, slug: event.slug, name: event.name, status: event.status },
     teams: Object.fromEntries(
-      teams.map(({ id, name, region, seed, players, logoUrl }) => [
-        id,
-        { id, name, region, seed, players, logoUrl },
+      teams.map((team) => [
+        team.id,
+        {
+          id: team.id,
+          name: team.name,
+          region: team.region,
+          seed: team.seed,
+          logoUrl: team.logoUrl,
+          ...teamProfile(team),
+        },
       ]),
     ),
     series: playable.map(
