@@ -1,0 +1,142 @@
+import type { EventFormat } from "./pickem-event";
+
+export const STAGE_KINDS = ["groups", "bracket"] as const;
+export type StageKind = (typeof STAGE_KINDS)[number];
+
+export const ZONE_KEYS = ["direct", "playoffs", "eliminated"] as const;
+export type ZoneKey = (typeof ZONE_KEYS)[number];
+
+/** Tramo de posiciones de un grupo con el mismo destino: pasa directo, va a playoffs o queda fuera. */
+export interface GroupZone {
+  from: number;
+  to: number;
+  key: ZoneKey;
+}
+
+/** Una fase del evento. Un evento clásico tiene una sola, de tipo cuadro. */
+export interface PickemStage {
+  id: string;
+  eventId: string;
+  /** Orden dentro del evento, desde 0. */
+  position: number;
+  kind: StageKind;
+  name: string;
+  /** ISO 8601. Cierra las predicciones de toda la fase (solo se usa en grupos). */
+  startsAt: string | null;
+  /** Solo en las fases de cuadro. */
+  bracketFormat: EventFormat | null;
+  /** Solo en las fases de grupos. */
+  zones: GroupZone[];
+}
+
+export interface PickemGroup {
+  id: string;
+  stageId: string;
+  name: string;
+  position: number;
+  teamIds: string[];
+  /** Clasificación final (ids en orden); null hasta que el admin la introduce. */
+  standings: string[] | null;
+}
+
+/** El orden que pronostica un jugador (o la IA) para un grupo. */
+export interface GroupPick {
+  groupId: string;
+  order: string[];
+}
+
+export const GROUP_POINTS = { zone: 1, exactPosition: 1 } as const;
+
+/** Zonas del formato FIFAe con grupos de 8: 2 directos, del 3º al 6º a playoffs, 2 fuera. */
+export const DEFAULT_ZONES: readonly GroupZone[] = [
+  { from: 1, to: 2, key: "direct" },
+  { from: 3, to: 6, key: "playoffs" },
+  { from: 7, to: 8, key: "eliminated" },
+];
+
+/** Posiciones desde 1. Una posición sin zona definida no puntúa por zona. */
+export const zoneOf = (position: number, zones: readonly GroupZone[]): ZoneKey | null =>
+  zones.find((zone) => position >= zone.from && position <= zone.to)?.key ?? null;
+
+/** Las zonas cubren 1..size sin huecos ni solapes, en orden. */
+export function areValidZones(zones: readonly GroupZone[], size: number): boolean {
+  let next = 1;
+  for (const zone of zones) {
+    if (zone.from !== next || zone.to < zone.from) return false;
+    next = zone.to + 1;
+  }
+  return next === size + 1;
+}
+
+const sameTeams = (order: readonly string[], teamIds: readonly string[]) =>
+  order.length === teamIds.length &&
+  new Set(order).size === order.length &&
+  order.every((id) => teamIds.includes(id));
+
+/** El orden contiene exactamente los equipos del grupo, sin repetir. */
+export const isValidGroupPick = (pick: GroupPick, group: Pick<PickemGroup, "id" | "teamIds">) =>
+  pick.groupId === group.id && sameTeams(pick.order, group.teamIds);
+
+/**
+ * Puntos de un pronóstico de grupo: por cada equipo, 1 si acaba en la zona pronosticada y 1 más
+ * si además acierta la posición exacta. Null mientras el grupo no tiene clasificación final.
+ */
+export function scoreGroupPick(
+  pick: GroupPick,
+  group: Pick<PickemGroup, "teamIds" | "standings">,
+  zones: readonly GroupZone[],
+): number | null {
+  if (!group.standings) return null;
+  const actual = new Map(group.standings.map((id, index) => [id, index + 1]));
+  return pick.order.reduce((points, teamId, index) => {
+    const predicted = index + 1;
+    const real = actual.get(teamId);
+    if (real === undefined) return points;
+    const zone = zoneOf(real, zones);
+    if (!zone || zone !== zoneOf(predicted, zones)) return points;
+    return points + GROUP_POINTS.zone + (real === predicted ? GROUP_POINTS.exactPosition : 0);
+  }, 0);
+}
+
+/** La fase de grupos se cierra entera a su hora de inicio. */
+export const isStageLocked = (stage: Pick<PickemStage, "startsAt">, now: Date) =>
+  stage.startsAt !== null && new Date(stage.startsAt).getTime() <= now.getTime();
+
+/** "A1" = 1º del grupo en la posición 0. Mapa de seed del cuadro → plaza de grupo. */
+export type SeedMap = Record<number, string>;
+
+const SLOT = /^([A-Z])(\d+)$/;
+
+/**
+ * Equipos de los playoffs con su seed, a partir de la clasificación final de los grupos.
+ * Null si falta alguna clasificación o el mapa apunta a una plaza que no existe.
+ */
+export function seedsFromStandings(
+  groups: readonly Pick<PickemGroup, "position" | "standings">[],
+  seedMap: SeedMap,
+): { seed: number; teamId: string }[] | null {
+  const byLetter = new Map(
+    groups.map((group) => [String.fromCharCode(65 + group.position), group]),
+  );
+  const seeds: { seed: number; teamId: string }[] = [];
+  for (const [seed, slot] of Object.entries(seedMap)) {
+    const match = SLOT.exec(slot);
+    const standings = match ? byLetter.get(match[1])?.standings : null;
+    const teamId = match && standings ? standings[Number(match[2]) - 1] : undefined;
+    if (!teamId) return null;
+    seeds.push({ seed: Number(seed), teamId });
+  }
+  return seeds.sort((a, b) => a.seed - b.seed);
+}
+
+/** Mapa estándar que alterna grupos: A1, B1, A2, B2... con las plazas que pasan de cada grupo. */
+export function defaultSeedMap(groupCount: number, qualifiedPerGroup: number): SeedMap {
+  const map: SeedMap = {};
+  let seed = 1;
+  for (let place = 1; place <= qualifiedPerGroup; place++) {
+    for (let group = 0; group < groupCount; group++) {
+      map[seed++] = `${String.fromCharCode(65 + group)}${place}`;
+    }
+  }
+  return map;
+}
