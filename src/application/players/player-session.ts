@@ -1,6 +1,6 @@
 import type { PlayerIdentity } from "@/domain/pickem/player";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
-import { isDiscordAvatar } from "@/domain/players/public-player";
+import { discordAvatarSrc } from "@/domain/players/public-player";
 
 export type PlayerSession =
   | { signedIn: false }
@@ -23,7 +23,7 @@ export async function getPlayerSession(
   return {
     signedIn: true,
     displayName: profile?.displayName ?? player.displayName,
-    avatarUrl: isDiscordAvatar(avatarUrl) ? avatarUrl : null,
+    avatarUrl: discordAvatarSrc(avatarUrl),
     publicId: profile?.publicId ?? null,
   };
 }

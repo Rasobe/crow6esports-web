@@ -2,7 +2,7 @@
 import "./players-directory.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { DirectoryPlayer } from "@/domain/players/player-directory";
-import { isDiscordAvatar } from "@/domain/players/public-player";
+import { discordAvatarSrc } from "@/domain/players/public-player";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
 import { playerPath } from "@/ui/shared/lib/player-path";
@@ -22,7 +22,7 @@ const signInHref = `/api/pickem/auth/discord?next=${encodeURIComponent(editPath)
 const cards = players.map((player) => ({
   ...player,
   href: localizePath(locale, playerPath(player.publicId)),
-  avatar: isDiscordAvatar(player.avatarUrl) ? player.avatarUrl : null,
+  avatar: discordAvatarSrc(player.avatarUrl),
   initial: player.displayName.trim().charAt(0).toUpperCase() || "?",
   rankText: player.bestRank ? rankLabel(t, player.bestRank.rank) : null,
 }));
