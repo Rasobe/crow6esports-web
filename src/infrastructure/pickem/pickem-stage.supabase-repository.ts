@@ -118,6 +118,18 @@ export function createSupabasePickemStageRepository(client: SupabaseClient): Pic
         .map(toGroup);
     },
 
+    async getGroup(groupId) {
+      const { data, error } = await client
+        .from(GROUPS)
+        .select(`${GROUP_COLUMNS}, ${STAGES}!inner(${STAGE_COLUMNS})`)
+        .eq("id", groupId)
+        .maybeSingle();
+      fail("read the pickem group", error);
+      if (!data) return null;
+      const row = data as unknown as GroupRow & { pickem_stages: StageRow };
+      return { group: toGroup(row), stage: toStage(row.pickem_stages) };
+    },
+
     async replaceGroups(stageId, groups) {
       const removed = await client.from(GROUPS).delete().eq("stage_id", stageId);
       fail("clear the pickem groups", removed.error);

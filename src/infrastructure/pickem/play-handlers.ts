@@ -4,6 +4,8 @@ import {
   deletePlayerAccount,
   submitPrediction,
 } from "@/application/pickem/play";
+import { submitGroupPrediction } from "@/application/pickem/play-groups";
+import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type {
   PlayerAccountRemover,
@@ -126,6 +128,48 @@ export function createPredictionHandler({ getPickemRepository, now = () => new D
       return result.ok ? json({ ok: true }) : json({ error: result.error }, 409);
     } catch (error) {
       console.error("Prediction could not be saved", error);
+      return json({ error: "failed" }, 503);
+    }
+  };
+}
+
+const MAX_GROUP_SIZE = 32;
+
+const groupPredictionSchema = z.object({
+  groupId: z.uuid(),
+  order: z.array(z.uuid()).min(2).max(MAX_GROUP_SIZE),
+});
+
+export interface GroupPlayDeps {
+  getStageRepository: () => PickemStageRepository;
+  now?: () => Date;
+}
+
+export function createGroupPredictionHandler({
+  getStageRepository,
+  now = () => new Date(),
+}: GroupPlayDeps) {
+  return async (request: Request, context: PlayerContext | null): Promise<Response> => {
+    if (!isSameOriginStrict(request)) return json({ error: "forbidden" }, 403);
+    if (Number(request.headers.get("content-length")) > MAX_JSON_BYTES) {
+      return json({ error: "invalid" }, 413);
+    }
+    const player = await context?.auth.getPlayer();
+    if (!context || !player) return json({ error: "login_required" }, 401);
+
+    const parsed = groupPredictionSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return json({ error: "invalid" }, 400);
+
+    try {
+      const result = await submitGroupPrediction(
+        getStageRepository(),
+        context.repositoryFor(player.userId),
+        parsed.data,
+        now(),
+      );
+      return result.ok ? json({ ok: true }) : json({ error: result.error }, 409);
+    } catch (error) {
+      console.error("Group prediction could not be saved", error);
       return json({ error: "failed" }, 503);
     }
   };

@@ -1,11 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PickemSeries } from "@/domain/pickem/pickem-series";
+import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { PlayerAuth, PlayerRepository } from "@/domain/pickem/player.repository";
 import {
   createDeleteAccountHandler,
   createDiscordCallbackHandler,
   createDiscordLoginHandler,
+  createGroupPredictionHandler,
   createPredictionHandler,
   createTermsHandler,
   safeNext,
@@ -24,6 +26,8 @@ function context(overrides: Partial<PlayerAuth> = {}, repository: Partial<Player
     acceptTerms: vi.fn().mockResolvedValue(undefined),
     listPicks: vi.fn().mockResolvedValue([]),
     savePick: vi.fn().mockResolvedValue("saved"),
+    listGroupPicks: vi.fn().mockResolvedValue([]),
+    saveGroupPick: vi.fn().mockResolvedValue("saved"),
     ...repository,
   } as PlayerRepository;
   const auth: PlayerAuth = {
@@ -175,6 +179,58 @@ describe("predictions", () => {
     );
     expect(impossible.status).toBe(409);
     expect(await impossible.json()).toEqual({ error: "invalid_score" });
+  });
+});
+
+describe("group predictions", () => {
+  const GROUP_ID = "3b6d5f0e-8f3b-4c43-9a55-6f2a3d8d5c11";
+  const stage = {
+    id: "s0",
+    eventId: "e1",
+    position: 0,
+    kind: "groups" as const,
+    name: "Fase de grupos",
+    startsAt: "2027-03-05T10:00:00Z",
+    bracketFormat: null,
+    zones: [],
+    seedMap: null,
+  };
+  const group = {
+    id: GROUP_ID,
+    stageId: "s0",
+    name: "Grupo A",
+    position: 0,
+    teamIds: [ALPHA, BETA],
+    standings: null,
+  };
+  const handler = createGroupPredictionHandler({
+    getStageRepository: () =>
+      ({
+        getGroup: vi.fn().mockResolvedValue({ group, stage }),
+      }) as unknown as PickemStageRepository,
+    now: () => new Date("2027-03-04T15:00:00Z"),
+  });
+
+  it("saves the order with the player's own session", async () => {
+    const { ctx, repo } = context();
+    const response = await handler(jsonRequest({ groupId: GROUP_ID, order: [BETA, ALPHA] }), ctx);
+    expect(response.status).toBe(200);
+    expect(repo.saveGroupPick).toHaveBeenCalledWith({ groupId: GROUP_ID, order: [BETA, ALPHA] });
+  });
+
+  it("asks to log in again without a session", async () => {
+    const { ctx } = context({ getPlayer: vi.fn().mockResolvedValue(null) });
+    const response = await handler(jsonRequest({ groupId: GROUP_ID, order: [BETA, ALPHA] }), ctx);
+    expect(response.status).toBe(401);
+  });
+
+  it("rejects malformed bodies and orders with other teams", async () => {
+    const { ctx, repo } = context();
+    expect((await handler(jsonRequest({ groupId: "x", order: [] }), ctx)).status).toBe(400);
+    const wrong = await handler(jsonRequest({ groupId: GROUP_ID, order: [ALPHA, SERIES_ID] }), ctx);
+    expect(wrong.status).toBe(409);
+    expect(await wrong.json()).toEqual({ error: "invalid_order" });
+    expect(repo.saveGroupPick).not.toHaveBeenCalled();
   });
 });
 

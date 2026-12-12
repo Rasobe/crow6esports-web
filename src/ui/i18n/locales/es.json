@@ -1373,6 +1373,46 @@
         "title": "Temporada {season}",
         "subtitle": "Suma de {events}",
         "subtitle_one": "Por ahora solo cuenta {event}. Cada evento de la temporada sumará aquí."
+      },
+      "groups": {
+        "intro_open": "Ordena cada grupo como crees que acabará. Cierra {time}.",
+        "intro_open_no_time": "Ordena cada grupo como crees que acabará. Puedes cambiarlo hasta que empiece la fase.",
+        "intro_locked": "La fase ya ha empezado: los grupos están cerrados.",
+        "scoring": "Por cada equipo: 1 punto si acaba en la zona que dijiste y 1 más si aciertas la posición exacta.",
+        "legend": "Zonas",
+        "zones": {
+          "direct": "Pasa directo",
+          "playoffs": "A playoffs",
+          "eliminated": "Eliminado"
+        },
+        "up": "Subir {team}",
+        "down": "Bajar {team}",
+        "moved": "{team}, ahora {n}º",
+        "status": {
+          "saved": "✓ Guardado",
+          "unsaved": "Sin guardar",
+          "saving": "Guardando…",
+          "locked": "Cerrado"
+        },
+        "save_order": "Guardar este orden",
+        "retry": "Reintentar",
+        "your_order": "Tu pronóstico",
+        "final": "Clasificación final",
+        "actual": "Acabó {n}º",
+        "no_pick": "No ordenaste este grupo.",
+        "waiting": "Esperando la clasificación final.",
+        "points": "+{n} puntos",
+        "point": "+1 punto",
+        "errors": {
+          "locked": "La fase ya ha empezado: este grupo está cerrado.",
+          "invalid_order": "Ese orden no encaja con los equipos del grupo. Recarga la página.",
+          "invalid": "Ese orden no encaja con los equipos del grupo. Recarga la página.",
+          "not_found": "Este grupo ya no existe. Recarga la página.",
+          "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
+          "no_profile": "Acepta las bases para poder jugar.",
+          "forbidden": "No se pudo guardar. Recarga la página.",
+          "failed": "No se pudo guardar. Inténtalo de nuevo."
+        }
       }
     },
     "ranking": {
