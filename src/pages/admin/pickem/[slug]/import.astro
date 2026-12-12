@@ -1,0 +1,39 @@
+---
+import { teamsLock } from "@/application/pickem/import-team-sheet";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { previewTeamSheet } from "@/infrastructure/pickem/team-sheet-upload";
+import { TeamSheetPreview } from "@/ui/features/admin/components";
+import { AdminLayout } from "@/ui/layouts";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+const event = slug.success ? await container.pickemRepository.getEventBySlug(slug.data) : null;
+if (!event) return Astro.redirect("/admin/pickem");
+
+const preview = Astro.request.method === "POST" ? await previewTeamSheet(Astro.request) : null;
+if (preview?.kind === "forbidden") {
+  return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
+}
+
+const [lock, teams, groups] = await Promise.all([
+  teamsLock(container.pickemRepository, event),
+  container.pickemRepository.listTeams(event.id),
+  container.pickemStageRepository.listGroups(event.id),
+]);
+---
+
+<AdminLayout title={`Importar equipos · ${event.name}`} current="pickem">
+  <a class="admin__back" href={`/admin/pickem/${event.slug}`}>
+    Volver al evento
+  </a>
+  <h1 class="admin__title">Importar equipos</h1>
+  <p class="pickem-admin__help">{event.name}</p>
+
+  <TeamSheetPreview
+    eventSlug={event.slug}
+    preview={preview}
+    lock={lock}
+    currentTeams={teams.length}
+    hasGroups={groups.length > 0}
+  />
+</AdminLayout>

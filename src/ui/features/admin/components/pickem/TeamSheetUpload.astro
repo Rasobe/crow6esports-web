@@ -1,0 +1,45 @@
+---
+import "./pickem-admin.scss";
+import "./team-sheet.scss";
+import "@/ui/shared/components/button/button.scss";
+
+interface Props {
+  eventSlug: string;
+  /** Título del panel; en la vista previa se usa para subir otra versión. */
+  title?: string;
+}
+
+const { eventSlug, title = "Importar desde una hoja" } = Astro.props;
+---
+
+<form
+  class="pickem-admin__panel team-sheet"
+  method="post"
+  action={`/admin/pickem/${eventSlug}/import`}
+  enctype="multipart/form-data"
+>
+  <h3 class="pickem-admin__panel-title">{title}</h3>
+  <p class="pickem-admin__help">
+    Una fila por equipo con el peak de MMR de 2v2 de cada jugador. Los seeds se ordenan solos por el
+    MMR medio de los 3 titulares, y antes de guardar ves cómo queda. En Excel, guarda como «CSV
+    UTF-8».
+  </p>
+  <div class="team-sheet__row">
+    <label class="pickem-admin__field team-sheet__file">
+      <span class="pickem-admin__label">Hoja en CSV</span>
+      <input
+        class="pickem-admin__control"
+        type="file"
+        name="sheet"
+        accept=".csv,text/csv"
+        required
+      />
+    </label>
+    <button type="submit" class="btn btn--primary btn--md">
+      Ver vista previa
+    </button>
+  </div>
+  <a class="team-sheet__template" href="/api/admin/pickem/teams-template" download>
+    Descargar la plantilla
+  </a>
+</form>

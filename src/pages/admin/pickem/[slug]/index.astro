@@ -106,7 +106,14 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
     aiGroups={aiGroups}
   />
 
-  {!teamsLocked && <PickemTeams eventSlug={event.slug} teams={teams} locked={false} />}
+  {!teamsLocked && (
+    <PickemTeams
+      eventSlug={event.slug}
+      teams={teams}
+      locked={false}
+      canImportSheet={event.status === "draft"}
+    />
+  )}
 
   {groupStage && (
     <PickemGroupStage

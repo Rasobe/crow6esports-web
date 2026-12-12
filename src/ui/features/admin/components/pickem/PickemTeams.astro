@@ -3,15 +3,18 @@ import "./pickem-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import { PLAYERS_MAX, PLAYERS_MIN, type PickemTeam } from "@/domain/pickem/pickem-event";
 import { LOGO_SIZE } from "@/domain/pickem/team-logo";
+import TeamSheetUpload from "./TeamSheetUpload.astro";
 
 interface Props {
   eventSlug: string;
   teams: readonly PickemTeam[];
   /** Con el cuadro generado los equipos quedan fijos. */
   locked: boolean;
+  /** La hoja sustituye a todos los equipos: solo en borrador. */
+  canImportSheet?: boolean;
 }
 
-const { eventSlug, teams, locked } = Astro.props;
+const { eventSlug, teams, locked, canImportSheet = false } = Astro.props;
 const action = `/api/admin/pickem/events/${eventSlug}`;
 const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
 ---
@@ -93,6 +96,8 @@ const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
       </table>
     </div>
   )}
+
+  {!locked && canImportSheet && <TeamSheetUpload eventSlug={eventSlug} />}
 
   {!locked && teams.length === 0 && (
     <form

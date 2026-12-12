@@ -6,6 +6,7 @@ import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.reposit
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import {
   assignPickemGroups,
+  assignPickemGroupsBySeed,
   createPickemEventWithStages,
   createPlayoffsFromGroups,
   ensureBracketStage,
@@ -114,6 +115,32 @@ describe("ensureBracketStage", () => {
     await ensureBracketStage(stages, event);
     await ensureBracketStage(stages, event);
     expect(state.stages).toHaveLength(1);
+  });
+});
+
+describe("assignPickemGroupsBySeed", () => {
+  it("snakes the teams by seed across the groups", async () => {
+    const { repository, stages, current, state } = setup();
+    await createPickemEventWithStages(repository, stages, event, "groups_bracket");
+    // Desordenados a propósito: manda el seed, no el orden en que llegan
+    const shuffled = [...teams].reverse();
+    const byList = { ...repository, listTeams: async () => shuffled } as PickemRepository;
+    expect(await assignPickemGroupsBySeed(byList, stages, current, 4)).toEqual({ ok: true });
+    expect(state.groups.map((group) => group.teamIds)).toEqual([
+      ["t1", "t8", "t9", "t16"],
+      ["t2", "t7", "t10", "t15"],
+      ["t3", "t6", "t11", "t14"],
+      ["t4", "t5", "t12", "t13"],
+    ]);
+  });
+
+  it("refuses a group count that does not split the teams evenly", async () => {
+    const { repository, stages, current } = setup();
+    await createPickemEventWithStages(repository, stages, event, "groups_bracket");
+    expect(await assignPickemGroupsBySeed(repository, stages, current, 3)).toEqual({
+      ok: false,
+      error: "snake_uneven",
+    });
   });
 });
 

@@ -14,7 +14,12 @@ import type {
   SeriesStatus,
   SlotRef,
 } from "@/domain/pickem/pickem-series";
-import type { PickemRepository, PointsUpdate, StoredPick } from "@/domain/pickem/pickem.repository";
+import type {
+  NewPickemTeam,
+  PickemRepository,
+  PointsUpdate,
+  StoredPick,
+} from "@/domain/pickem/pickem.repository";
 
 const EVENTS = "pickem_events";
 const TEAMS = "pickem_teams";
@@ -42,6 +47,8 @@ export interface TeamRow {
   region: string;
   seed: number;
   players: string[];
+  tag: string | null;
+  player_mmr: (number | null)[] | null;
 }
 
 export interface SeriesRow {
@@ -73,7 +80,7 @@ interface PickRow {
 }
 
 const EVENT_COLUMNS = "id, slug, name, starts_on, ends_on, format, status, season";
-const TEAM_COLUMNS = "id, event_id, name, logo_url, region, seed, players";
+const TEAM_COLUMNS = "id, event_id, name, logo_url, region, seed, players, tag, player_mmr";
 const SERIES_COLUMNS =
   "id, event_id, side, round, position, best_of, team_a_id, team_b_id, starts_at, score_a, " +
   "score_b, winner_id, status, next_winner_series_id, next_winner_slot, next_loser_series_id, " +
@@ -99,6 +106,19 @@ export const toTeam = (row: TeamRow): PickemTeam => ({
   region: row.region,
   seed: row.seed,
   players: row.players,
+  tag: row.tag,
+  playerMmr: row.player_mmr,
+});
+
+const toTeamRow = (team: NewPickemTeam) => ({
+  event_id: team.eventId,
+  name: team.name,
+  logo_url: team.logoUrl,
+  region: team.region,
+  seed: team.seed,
+  players: team.players,
+  tag: team.tag ?? null,
+  player_mmr: team.playerMmr ?? null,
 });
 
 const toRef = (seriesId: string | null, slot: SeriesSlot | null): SlotRef | null =>
@@ -254,15 +274,17 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
     },
 
     async addTeam(team) {
-      const { error } = await client.from(TEAMS).insert({
-        event_id: team.eventId,
-        name: team.name,
-        logo_url: team.logoUrl,
-        region: team.region,
-        seed: team.seed,
-        players: team.players,
-      });
+      const { error } = await client.from(TEAMS).insert(toTeamRow(team));
       fail("add the pickem team", error);
+    },
+
+    async replaceTeams(eventId, teams) {
+      const removed = await client.from(TEAMS).delete().eq("event_id", eventId);
+      fail("clear the pickem teams", removed.error);
+      if (teams.length === 0) return;
+      // Un solo insert: si una fila falla, no entra ninguna
+      const { error } = await client.from(TEAMS).insert(teams.map(toTeamRow));
+      fail("replace the pickem teams", error);
     },
 
     async listTeamLogos() {
