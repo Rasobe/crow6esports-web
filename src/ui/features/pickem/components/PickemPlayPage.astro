@@ -3,18 +3,24 @@ import "./pickem-play.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerState, PlayView } from "@/application/pickem/play";
+import type { PlayGroupStage } from "@/application/pickem/play-groups";
 import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
 import PickemShell from "./PickemShell.astro";
+import { GroupBoard } from "./group-board";
 import { PredictionBoard } from "./prediction-board";
 
 interface Props {
   view: PlayView | null;
+  /** Solo en eventos con fase de grupos. */
+  groupStage: PlayGroupStage | null;
   state: PlayerState;
   /** Aviso tras volver de un formulario: código de error o "deleted". */
   notice: string | null;
 }
 
-const { view, state, notice } = Astro.props;
+const { view, groupStage, state, notice } = Astro.props;
+// En la fase de grupos aún no hay series: el aviso de "sin series" solo confundiría
+const showSeries = !groupStage || (view?.series.length ?? 0) > 0;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 const next = localizePath(locale, `${ROUTES.pickem}/play`);
@@ -118,7 +124,17 @@ const playerCount = view?.leaderboard.filter((entry) => !entry.isAi).length ?? 0
       </a>
     )}
 
-    {state.kind === "ready" && view && (
+    {state.kind === "ready" && view && groupStage && (
+      <GroupBoard
+        client:load
+        stage={groupStage}
+        teams={view.teams}
+        locale={locale}
+        messages={getMessages(locale, "pickem")}
+      />
+    )}
+
+    {state.kind === "ready" && view && showSeries && (
       <PredictionBoard
         client:load
         series={view.series}

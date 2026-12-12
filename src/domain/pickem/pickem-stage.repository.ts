@@ -14,6 +14,8 @@ export interface PickemStageRepository {
   saveSeedMap(stageId: string, seedMap: SeedMap): Promise<void>;
   /** Grupos de todas las fases del evento, en orden. */
   listGroups(eventId: string): Promise<PickemGroup[]>;
+  /** El grupo con su fase; null si no existe. */
+  getGroup(groupId: string): Promise<{ group: PickemGroup; stage: PickemStage } | null>;
   /** Sustituye los grupos de la fase (y, en cascada, sus pronósticos). */
   replaceGroups(stageId: string, groups: readonly NewPickemGroup[]): Promise<void>;
   setGroupStandings(groupId: string, standings: readonly string[]): Promise<void>;

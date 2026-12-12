@@ -1,4 +1,11 @@
-import type { LeaderboardEntry, PlayerIdentity, PlayerPick, PlayerProfile } from "./player";
+import type {
+  LeaderboardEntry,
+  PlayerGroupPick,
+  PlayerIdentity,
+  PlayerPick,
+  PlayerProfile,
+} from "./player";
+import type { GroupPick } from "./pickem-stage";
 import type { EventResult } from "./player-history";
 import type { SeriesPick } from "./scoring";
 
@@ -13,6 +20,9 @@ export interface PlayerRepository {
   listPicks(eventId: string): Promise<PlayerPick[]>;
   /** "locked" si la base de datos la rechaza porque la serie ya ha empezado. */
   savePick(pick: SeriesPick): Promise<"saved" | "locked">;
+  listGroupPicks(eventId: string): Promise<PlayerGroupPick[]>;
+  /** "locked" si la base de datos la rechaza porque la fase ya ha empezado o el grupo terminó. */
+  saveGroupPick(pick: GroupPick): Promise<"saved" | "locked">;
 }
 
 export interface LeaderboardReader {

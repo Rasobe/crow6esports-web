@@ -45,6 +45,8 @@ function playerRepository(overrides: Partial<PlayerRepository> = {}): PlayerRepo
     acceptTerms: vi.fn().mockResolvedValue(undefined),
     listPicks: vi.fn().mockResolvedValue([]),
     savePick: vi.fn().mockResolvedValue("saved"),
+    listGroupPicks: vi.fn().mockResolvedValue([]),
+    saveGroupPick: vi.fn().mockResolvedValue("saved"),
     ...overrides,
   };
 }

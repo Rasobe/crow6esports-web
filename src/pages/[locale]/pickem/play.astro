@@ -1,6 +1,7 @@
 ---
 import { ROUTES } from "@config/routes";
 import { getPlayerState, getPlayView } from "@/application/pickem/play";
+import { getPlayGroupStage } from "@/application/pickem/play-groups";
 import { container } from "@/infrastructure/container";
 import { PickemPlayPage } from "@/ui/features/pickem/components";
 import { LocaleLayout } from "@/ui/layouts";
@@ -23,6 +24,7 @@ const repository = context && player ? context.repositoryFor(player.userId) : nu
 
 let state: Awaited<ReturnType<typeof getPlayerState>> = { kind: "guest" };
 let view: Awaited<ReturnType<typeof getPlayView>> = null;
+let groupStage: Awaited<ReturnType<typeof getPlayGroupStage>> = null;
 try {
   state = await getPlayerState(player, repository);
   view = await getPlayView(
@@ -30,6 +32,13 @@ try {
     container.leaderboardReader,
     state.kind === "ready" ? repository : null,
   );
+  groupStage = view
+    ? await getPlayGroupStage(
+        container.pickemStageRepository,
+        state.kind === "ready" ? repository : null,
+        view.event.id,
+      )
+    : null;
 } catch (error) {
   console.error("Pick'em play page could not be loaded", error);
 }
@@ -64,5 +73,5 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   image={social?.image ?? `/api/pickem/live-image?l=${locale}`}
   imageAlt={social?.imageAlt ?? createTranslator(locale, "pickem.live_image")("alt")}
 >
-  <PickemPlayPage view={view} state={state} notice={notice} />
+  <PickemPlayPage view={view} groupStage={groupStage} state={state} notice={notice} />
 </LocaleLayout>
