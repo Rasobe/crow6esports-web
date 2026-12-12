@@ -27,6 +27,8 @@ export interface PickemStage {
   bracketFormat: EventFormat | null;
   /** Solo en las fases de grupos. */
   zones: GroupZone[];
+  /** Solo en un cuadro que sale de grupos: de qué plaza de grupo sale cada seed. */
+  seedMap: SeedMap | null;
 }
 
 export interface PickemGroup {
@@ -140,3 +142,65 @@ export function defaultSeedMap(groupCount: number, qualifiedPerGroup: number): S
   }
   return map;
 }
+
+export const EVENT_STRUCTURES = ["bracket", "groups_bracket"] as const;
+/** Solo cuadro (como siempre) o fase de grupos y después playoffs. */
+export type EventStructure = (typeof EVENT_STRUCTURES)[number];
+
+/** Letra de un grupo por su posición: 0 → A. */
+export const groupLetter = (position: number) => String.fromCharCode(65 + position);
+
+/**
+ * Zonas a partir de cuántos pasan directos y cuántos van a playoffs; el resto, eliminados.
+ * Null si no cuadran con el tamaño del grupo.
+ */
+export function zonesFromCounts(
+  direct: number,
+  playoffs: number,
+  size: number,
+): GroupZone[] | null {
+  if (direct < 0 || playoffs < 0 || direct + playoffs > size || direct + playoffs === 0)
+    return null;
+  const zones: GroupZone[] = [];
+  const push = (count: number, key: ZoneKey) => {
+    if (count === 0) return;
+    const from = (zones.at(-1)?.to ?? 0) + 1;
+    zones.push({ from, to: from + count - 1, key });
+  };
+  push(direct, "direct");
+  push(playoffs, "playoffs");
+  push(size - direct - playoffs, "eliminated");
+  return zones;
+}
+
+/** Cuántos de cada grupo siguen en el torneo: todos los que no están en la zona de eliminados. */
+export const qualifiedPerGroup = (zones: readonly GroupZone[]) =>
+  zones
+    .filter((zone) => zone.key !== "eliminated")
+    .reduce((total, zone) => total + zone.to - zone.from + 1, 0);
+
+export type GroupsError = "too_few_groups" | "group_too_small" | "groups_uneven" | "unknown_team";
+
+/**
+ * Reparto de equipos en grupos: al menos 2 grupos, del mismo tamaño y de 2 equipos o más, y cada
+ * equipo del evento en uno como mucho.
+ */
+export function checkGroups(
+  groups: readonly (readonly string[])[],
+  eventTeamIds: readonly string[],
+): GroupsError | null {
+  if (groups.length < 2) return "too_few_groups";
+  if (groups.some((teams) => teams.length < 2)) return "group_too_small";
+  if (new Set(groups.map((teams) => teams.length)).size > 1) return "groups_uneven";
+  const all = groups.flat();
+  if (new Set(all).size !== all.length || all.some((id) => !eventTeamIds.includes(id))) {
+    return "unknown_team";
+  }
+  return null;
+}
+
+/** Una clasificación válida ordena exactamente los equipos del grupo. */
+export const isValidStandings = (
+  standings: readonly string[],
+  group: Pick<PickemGroup, "teamIds">,
+) => sameTeams(standings, group.teamIds);

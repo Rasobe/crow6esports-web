@@ -8,4 +8,4 @@ export { RequestsTable } from "./requests-table";
 export { ReviewForm } from "./review-form";
 export { StatusBadge } from "./status-badge";
 export { StatusFilter } from "./status-filter";
-export { PickemEventCreate, PickemSeriesBoard, PickemTeams } from "./pickem";
+export { PickemEventCreate, PickemGroupStage, PickemSeriesBoard, PickemTeams } from "./pickem";

@@ -4,6 +4,7 @@ import { createPickemEventHandler } from "@/infrastructure/pickem/pickem-admin-h
 
 const handleCreate = createPickemEventHandler({
   getRepository: () => container.pickemRepository,
+  getStageRepository: () => container.pickemStageRepository,
   createId: () => crypto.randomUUID(),
 });
 

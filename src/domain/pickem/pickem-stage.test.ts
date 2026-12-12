@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_ZONES,
   areValidZones,
+  checkGroups,
+  groupLetter,
+  isValidStandings,
+  qualifiedPerGroup,
+  zonesFromCounts,
   defaultSeedMap,
   isStageLocked,
   isValidGroupPick,
@@ -129,5 +134,86 @@ describe("seedsFromStandings", () => {
     ).toBeNull();
     expect(seedsFromStandings(groups, { 1: "C1" })).toBeNull();
     expect(seedsFromStandings(groups, { 1: "A9" })).toBeNull();
+  });
+});
+
+describe("zonesFromCounts", () => {
+  it("builds the FIFAe zones and drops empty ones", () => {
+    expect(zonesFromCounts(2, 4, 8)).toEqual(DEFAULT_ZONES);
+    expect(zonesFromCounts(4, 0, 6)).toEqual([
+      { from: 1, to: 4, key: "direct" },
+      { from: 5, to: 6, key: "eliminated" },
+    ]);
+  });
+
+  it("is null when the counts do not fit the group", () => {
+    expect(zonesFromCounts(5, 4, 8)).toBeNull();
+    expect(zonesFromCounts(0, 0, 8)).toBeNull();
+  });
+});
+
+describe("qualifiedPerGroup", () => {
+  it("counts everyone outside the eliminated zone", () => {
+    expect(qualifiedPerGroup(DEFAULT_ZONES)).toBe(6);
+  });
+});
+
+describe("checkGroups", () => {
+  const ids = ["a", "b", "c", "d", "e", "f"];
+  it("accepts even groups of known teams", () => {
+    expect(
+      checkGroups(
+        [
+          ["a", "b", "c"],
+          ["d", "e", "f"],
+        ],
+        ids,
+      ),
+    ).toBeNull();
+  });
+
+  it("explains what is wrong", () => {
+    expect(checkGroups([["a", "b"]], ids)).toBe("too_few_groups");
+    expect(checkGroups([["a"], ["b"]], ids)).toBe("group_too_small");
+    expect(
+      checkGroups(
+        [
+          ["a", "b", "c"],
+          ["d", "e"],
+        ],
+        ids,
+      ),
+    ).toBe("groups_uneven");
+    expect(
+      checkGroups(
+        [
+          ["a", "b"],
+          ["a", "c"],
+        ],
+        ids,
+      ),
+    ).toBe("unknown_team");
+    expect(
+      checkGroups(
+        [
+          ["a", "b"],
+          ["c", "x"],
+        ],
+        ids,
+      ),
+    ).toBe("unknown_team");
+  });
+});
+
+describe("isValidStandings", () => {
+  it("needs every team of the group once", () => {
+    expect(isValidStandings(["t2", "t1"], { teamIds: ["t1", "t2"] })).toBe(true);
+    expect(isValidStandings(["t1", "t1"], { teamIds: ["t1", "t2"] })).toBe(false);
+  });
+});
+
+describe("groupLetter", () => {
+  it("names groups from A", () => {
+    expect([0, 1, 2].map(groupLetter)).toEqual(["A", "B", "C"]);
   });
 });

@@ -320,7 +320,20 @@ export function createSupabasePickemRepository(client: SupabaseClient): PickemRe
       const removed = await client.from(SERIES).delete().eq("event_id", eventId);
       fail("clear the pickem bracket", removed.error);
       if (series.length === 0) return;
-      const { error } = await client.from(SERIES).insert(series.map(toSeriesRow));
+      // El cuadro siempre es la última fase de tipo cuadro del evento
+      const stage = await client
+        .from("pickem_stages")
+        .select("id")
+        .eq("event_id", eventId)
+        .eq("kind", "bracket")
+        .order("position", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      fail("find the bracket stage", stage.error);
+      const stageId = (stage.data as { id: string } | null)?.id ?? null;
+      const { error } = await client
+        .from(SERIES)
+        .insert(series.map((item) => ({ ...toSeriesRow(item), stage_id: stageId })));
       fail("save the pickem bracket", error);
     },
 

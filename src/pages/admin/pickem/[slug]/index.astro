@@ -1,13 +1,19 @@
 ---
 import "@/ui/shared/components/button/button.scss";
 import { getPickemEventDetail } from "@/application/pickem/pickem-admin";
+import { getStagesDetail } from "@/application/pickem/pickem-stages-admin";
 import { canGenerateAiPredictions, refreshableSeries } from "@/domain/pickem/ai-prediction-rules";
 import { EVENT_STATUSES } from "@/domain/pickem/pickem-event";
 import { championOf } from "@/domain/pickem/tournament-wrap";
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
-import { AdminNotice, PickemSeriesBoard, PickemTeams } from "@/ui/features/admin/components";
+import {
+  AdminNotice,
+  PickemGroupStage,
+  PickemSeriesBoard,
+  PickemTeams,
+} from "@/ui/features/admin/components";
 import {
   EVENT_STATUS_LABELS,
   FORMAT_LABELS,
@@ -22,6 +28,10 @@ const detail = slug.success
 if (!detail) return Astro.redirect("/admin/pickem");
 
 const { event, teams, series, aiPredictions } = detail;
+const { groupStage, bracketStage, groups } = await getStagesDetail(
+  container.pickemStageRepository,
+  event.id,
+);
 const now = new Date();
 const canPredict = canGenerateAiPredictions(event.status, series, now);
 const refreshable = canPredict ? [] : refreshableSeries(event.status, series, now);
@@ -62,6 +72,7 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
   </a>
   <h1 class="admin__title">{event.name}</h1>
   <p class="pickem-admin__help">
+    {groupStage ? "Grupos + playoffs · " : ""}
     {FORMAT_LABELS[event.format]} · Temporada {event.season} · {event.startsOn} a {event.endsOn} ·{" "}
     {teams.length} equipos
   </p>
@@ -126,7 +137,7 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
         </a>
       )}
 
-      {event.status === "draft" && (
+      {event.status === "draft" && !groupStage && (
         <form method="post" action={action}>
           <input type="hidden" name="intent" value="generate_bracket" />
           <button type="submit" class="btn btn--primary btn--sm">
@@ -202,7 +213,23 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
     </p>
   </div>
 
-  <PickemTeams eventSlug={event.slug} teams={teams} locked={hasBracket} />
+  <PickemTeams
+    eventSlug={event.slug}
+    teams={teams}
+    locked={hasBracket || (groups.length > 0 && event.status !== "draft")}
+  />
+
+  {groupStage && (
+    <PickemGroupStage
+      eventSlug={event.slug}
+      eventStatus={event.status}
+      teams={teams}
+      groupStage={groupStage}
+      bracketStage={bracketStage}
+      groups={groups}
+      hasBracket={hasBracket}
+    />
+  )}
 
   {hasBracket && (
     <PickemSeriesBoard

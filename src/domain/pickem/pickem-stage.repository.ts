@@ -1,0 +1,20 @@
+import type { GroupZone, PickemGroup, PickemStage, SeedMap } from "./pickem-stage";
+
+export type NewPickemStage = Omit<PickemStage, "id">;
+export type NewPickemGroup = Omit<PickemGroup, "id" | "standings">;
+
+/** Fases y grupos de los eventos del Pick'em. */
+export interface PickemStageRepository {
+  listStages(eventId: string): Promise<PickemStage[]>;
+  createStages(stages: readonly NewPickemStage[]): Promise<void>;
+  updateGroupStage(
+    stageId: string,
+    changes: { startsAt: string | null; zones: GroupZone[] },
+  ): Promise<void>;
+  saveSeedMap(stageId: string, seedMap: SeedMap): Promise<void>;
+  /** Grupos de todas las fases del evento, en orden. */
+  listGroups(eventId: string): Promise<PickemGroup[]>;
+  /** Sustituye los grupos de la fase (y, en cascada, sus pronósticos). */
+  replaceGroups(stageId: string, groups: readonly NewPickemGroup[]): Promise<void>;
+  setGroupStandings(groupId: string, standings: readonly string[]): Promise<void>;
+}

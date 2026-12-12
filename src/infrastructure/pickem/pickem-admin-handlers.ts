@@ -15,6 +15,17 @@ import {
 } from "@/application/pickem/pickem-admin";
 import { announceMatchday, postDaySummary, postFinalSummary } from "@/application/pickem/announce";
 import {
+  assignPickemGroups,
+  createPickemEventWithStages,
+  createPlayoffsFromGroups,
+  ensureBracketStage,
+  getStagesDetail,
+  isTeamInGroup,
+  recordGroupStandings,
+  scheduleGroupStage,
+} from "@/application/pickem/pickem-stages-admin";
+import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
+import {
   generateAiPredictions,
   refreshAiPredictions,
 } from "@/application/pickem/generate-ai-predictions";
@@ -32,6 +43,10 @@ import {
 } from "@/infrastructure/admin/admin-request";
 import {
   createEventSchema,
+  groupScheduleSchema,
+  parseGroupAssignment,
+  parseSeedMap,
+  parseStandings,
   eventSeasonSchema,
   eventStatusSchema,
   importUrlSchema,
@@ -47,6 +62,8 @@ import {
 
 export interface PickemAdminDeps {
   getRepository: () => PickemRepository;
+  /** Fases y grupos. Sin él, el panel funciona como antes de que existieran las fases. */
+  getStageRepository?: () => PickemStageRepository;
   createId: () => string;
   /** Null si falta la clave de la API de Claude. */
   getPredictor?: () => AiPredictor | null;
@@ -78,7 +95,7 @@ async function readPanelForm(request: Request): Promise<Fields | Response> {
   return (await readFormFields(request)) ?? redirectTo(`${PICKEM_ADMIN_PAGE}?error=invalid`);
 }
 
-export function createPickemEventHandler({ getRepository }: PickemAdminDeps) {
+export function createPickemEventHandler({ getRepository, getStageRepository }: PickemAdminDeps) {
   return async (request: Request): Promise<Response> => {
     const fields = await readPanelForm(request);
     if (fields instanceof Response) return fields;
@@ -87,7 +104,10 @@ export function createPickemEventHandler({ getRepository }: PickemAdminDeps) {
     if (!parsed.success) return done(PICKEM_ADMIN_PAGE, INVALID);
 
     try {
-      const event = await createPickemEvent(getRepository(), parsed.data);
+      const { structure, ...input } = parsed.data;
+      const event = getStageRepository
+        ? await createPickemEventWithStages(getRepository(), getStageRepository(), input, structure)
+        : await createPickemEvent(getRepository(), input);
       return event
         ? done(eventPage(event.slug), { ok: true })
         : done(PICKEM_ADMIN_PAGE, { ok: false, error: "slug_taken" });
@@ -104,6 +124,7 @@ async function runEventAction(
   event: PickemEvent,
   {
     getRepository,
+    getStageRepository,
     createId,
     getPredictor,
     getAnnouncer,
@@ -114,6 +135,7 @@ async function runEventAction(
   }: PickemAdminDeps,
 ): Promise<Outcome> {
   const repository = getRepository();
+  const stages = getStageRepository?.();
   switch (intent) {
     case "status": {
       const parsed = eventStatusSchema.safeParse(fields);
@@ -140,10 +162,42 @@ async function runEventAction(
     case "delete_team": {
       const parsed = teamIdSchema.safeParse(fields);
       if (!parsed.success) return INVALID;
+      if (stages && (await isTeamInGroup(stages, event.id, parsed.data.teamId))) {
+        return { ok: false, error: "team_in_group" };
+      }
       return removePickemTeam(repository, event.id, parsed.data.teamId);
     }
-    case "generate_bracket":
+    case "generate_bracket": {
+      if (stages) {
+        // Con grupos, el cuadro sale de la clasificación: "Crear playoffs desde los grupos"
+        if ((await getStagesDetail(stages, event.id)).groupStage) {
+          return { ok: false, error: "use_group_playoffs" };
+        }
+        await ensureBracketStage(stages, event);
+      }
       return generatePickemBracket(repository, event, createId);
+    }
+    case "assign_groups": {
+      const groups = parseGroupAssignment(fields);
+      if (!stages || !groups) return INVALID;
+      return assignPickemGroups(repository, stages, event, groups);
+    }
+    case "schedule_groups": {
+      const parsed = groupScheduleSchema.safeParse(fields);
+      if (!stages || !parsed.success) return INVALID;
+      return scheduleGroupStage(stages, event.id, parsed.data);
+    }
+    case "group_standings": {
+      const parsed = parseStandings(fields);
+      if (!stages || !parsed) return INVALID;
+      return recordGroupStandings(stages, event, parsed.groupId, parsed.standings);
+    }
+    case "build_playoffs": {
+      const seedMap = parseSeedMap(fields.seedMap);
+      if (!stages) return INVALID;
+      if (!seedMap) return { ok: false, error: "invalid_seed_map" };
+      return createPlayoffsFromGroups(repository, stages, event, seedMap, createId);
+    }
     case "generate_ai": {
       const predictor = getPredictor?.();
       if (!predictor) return { ok: false, error: "ai_not_configured" };

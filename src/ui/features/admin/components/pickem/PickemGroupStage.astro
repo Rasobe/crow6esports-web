@@ -1,0 +1,239 @@
+---
+import "./pickem-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { EventStatus, PickemTeam } from "@/domain/pickem/pickem-event";
+import {
+  defaultSeedMap,
+  groupLetter,
+  qualifiedPerGroup,
+  type PickemGroup,
+  type PickemStage,
+} from "@/domain/pickem/pickem-stage";
+import {
+  formatSeedMap,
+  groupField,
+  placeField,
+} from "@/infrastructure/pickem/pickem-admin-schemas";
+import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
+import { ZONE_LABELS } from "../../lib/pickem-labels";
+
+interface Props {
+  eventSlug: string;
+  eventStatus: EventStatus;
+  teams: readonly PickemTeam[];
+  groupStage: PickemStage;
+  bracketStage: PickemStage | null;
+  groups: readonly PickemGroup[];
+  hasBracket: boolean;
+}
+
+const { eventSlug, eventStatus, teams, groupStage, bracketStage, groups, hasBracket } = Astro.props;
+const action = `/api/admin/pickem/events/${eventSlug}`;
+const isDraft = eventStatus === "draft";
+const teamName = new Map(teams.map((team) => [team.id, team.name]));
+const letterOf = new Map(
+  groups.flatMap((group) => group.teamIds.map((id) => [id, groupLetter(group.position)])),
+);
+const letters = Array.from({ length: 8 }, (_, index) => groupLetter(index));
+const zones = groupStage.zones;
+const counts = {
+  direct: zones.find((zone) => zone.key === "direct"),
+  playoffs: zones.find((zone) => zone.key === "playoffs"),
+};
+const size = (zone?: { from: number; to: number }) => (zone ? zone.to - zone.from + 1 : 0);
+const direct = zones.length ? size(counts.direct) : 2;
+const playoffs = zones.length ? size(counts.playoffs) : 4;
+const startsLocal = groupStage.startsAt ? isoToMadridLocal(groupStage.startsAt) : "";
+const allClosed = groups.length > 0 && groups.every((group) => group.standings);
+const seedText = formatSeedMap(
+  bracketStage?.seedMap ?? defaultSeedMap(groups.length, qualifiedPerGroup(zones)),
+);
+const zoneText = zones
+  .map((zone) => `${zone.from}º-${zone.to}º ${ZONE_LABELS[zone.key].toLowerCase()}`)
+  .join(" · ");
+---
+
+<section class="pickem-admin__section" aria-labelledby="pickem-groups-title">
+  <h2 id="pickem-groups-title" class="pickem-admin__section-title">
+    Fase de grupos <span class="pickem-admin__count">{groups.length}</span>
+  </h2>
+  <p class="pickem-admin__help">
+    Los jugadores ordenan cada grupo antes de la hora de cierre. Puntúa 1 por acertar la zona de
+    cada equipo y 1 más por la posición exacta. Cuando acabe cada grupo, mete su clasificación
+    final; con todos cerrados, crea los playoffs.
+  </p>
+
+  {isDraft ? (
+    <form class="pickem-admin__panel" method="post" action={action}>
+      <input type="hidden" name="intent" value="assign_groups" />
+      <h3 class="pickem-admin__panel-title">Reparto de equipos</h3>
+      {teams.length === 0 ? (
+        <p class="pickem-admin__help">Añade primero los equipos del evento.</p>
+      ) : (
+        <div class="pickem-admin__table-wrap">
+          <table class="pickem-admin__table">
+            <thead>
+              <tr>
+                <th scope="col">Equipo</th>
+                <th scope="col">Grupo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {teams.map((team) => (
+                <tr>
+                  <td>{team.name}</td>
+                  <td>
+                    <select
+                      class="pickem-admin__control"
+                      name={groupField(team.id)}
+                      aria-label={`Grupo de ${team.name}`}
+                    >
+                      <option value="">Sin grupo</option>
+                      {letters.map((letter) => (
+                        <option value={letter} selected={letterOf.get(team.id) === letter}>
+                          {letter}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p class="pickem-admin__help">
+        Usa las letras seguidas desde la A y el mismo número de equipos en cada grupo. Guardar
+        sustituye los grupos que hubiera.
+      </p>
+      <button type="submit" class="btn btn--primary btn--sm" disabled={teams.length === 0}>
+        Guardar grupos
+      </button>
+    </form>
+  ) : (
+    <div class="pickem-admin__fields">
+      {groups.map((group) => (
+        <div class="pickem-admin__panel">
+          <h3 class="pickem-admin__panel-title">{group.name}</h3>
+          <p class="pickem-admin__help">
+            {group.teamIds.map((id) => teamName.get(id) ?? "?").join(", ")}
+          </p>
+        </div>
+      ))}
+    </div>
+  )}
+
+  {groups.length > 0 && (
+    <form class="pickem-admin__panel" method="post" action={action}>
+      <input type="hidden" name="intent" value="schedule_groups" />
+      <h3 class="pickem-admin__panel-title">Cierre y zonas</h3>
+      <div class="pickem-admin__fields">
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Cierre de predicciones (hora peninsular)</span>
+          <input
+            class="pickem-admin__control"
+            type="datetime-local"
+            name="startsAt"
+            value={startsLocal}
+          />
+        </label>
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Pasan directos por grupo</span>
+          <input
+            class="pickem-admin__control"
+            type="number"
+            name="direct"
+            min="0"
+            max="32"
+            required
+            value={direct}
+          />
+        </label>
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">Van a playoffs por grupo</span>
+          <input
+            class="pickem-admin__control"
+            type="number"
+            name="playoffs"
+            min="0"
+            max="32"
+            required
+            value={playoffs}
+          />
+        </label>
+      </div>
+      <p class="pickem-admin__help">
+        {zoneText ? `Ahora: ${zoneText}.` : "Aún sin zonas: guárdalas antes de abrir el evento."} El
+        resto de cada grupo queda eliminado. Cambiar las zonas con grupos ya cerrados vuelve a
+        puntuar.
+      </p>
+      <button type="submit" class="btn btn--ghost btn--sm">
+        Guardar cierre y zonas
+      </button>
+    </form>
+  )}
+
+  {!isDraft &&
+    groups.map((group) => {
+      const order = group.standings ?? group.teamIds;
+      return (
+        <form class="pickem-admin__panel" method="post" action={action}>
+          <input type="hidden" name="intent" value="group_standings" />
+          <input type="hidden" name="groupId" value={group.id} />
+          <h3 class="pickem-admin__panel-title">
+            Clasificación final: {group.name}
+            {group.standings ? " (guardada)" : ""}
+          </h3>
+          <ol class="pickem-admin__fields">
+            {order.map((selected, index) => (
+              <li class="pickem-admin__field">
+                <label class="pickem-admin__label" for={`${group.id}-${index}`}>
+                  {index + 1}º
+                </label>
+                <select
+                  id={`${group.id}-${index}`}
+                  class="pickem-admin__control"
+                  name={placeField(index + 1)}
+                >
+                  {group.teamIds.map((id) => (
+                    <option value={id} selected={id === selected}>
+                      {teamName.get(id) ?? "?"}
+                    </option>
+                  ))}
+                </select>
+              </li>
+            ))}
+          </ol>
+          <button type="submit" class="btn btn--primary btn--sm">
+            {group.standings ? "Corregir clasificación" : "Guardar clasificación"}
+          </button>
+        </form>
+      );
+    })}
+
+  {bracketStage && groups.length > 0 && !isDraft && (
+    <form class="pickem-admin__panel" method="post" action={action}>
+      <input type="hidden" name="intent" value="build_playoffs" />
+      <h3 class="pickem-admin__panel-title">Playoffs desde los grupos</h3>
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">Mapa de seeds (seed=plaza, una por línea)</span>
+        <textarea
+          class="pickem-admin__control"
+          name="seedMap"
+          rows="8"
+          required
+          set:text={seedText}
+        />
+      </label>
+      <p class="pickem-admin__help">
+        A1 es el 1º del grupo A. Los seeds más altos reciben bye si el número de equipos no es
+        potencia de 2 (con 12, del 1 al 4). Revisa el cruce en "Ver cuadro" y ajusta el mapa si el
+        oficial es otro. Las series empiezan en Bo5 y la final en Bo7: cámbialas en el cuadro.
+      </p>
+      <button type="submit" class="btn btn--primary btn--sm" disabled={!allClosed}>
+        {hasBracket ? "Rehacer playoffs" : "Crear playoffs desde los grupos"}
+      </button>
+      {!allClosed && <p class="pickem-admin__help">Falta la clasificación final de algún grupo.</p>}
+    </form>
+  )}
+</section>

@@ -286,3 +286,109 @@ describe("pickem event season", () => {
     expect(updateEventSeason).toHaveBeenCalledWith("event", 2028);
   });
 });
+
+describe("pickem group stage actions", () => {
+  const stageRepository = (overrides: Record<string, unknown> = {}) => ({
+    listStages: vi.fn().mockResolvedValue([
+      {
+        id: "g",
+        eventId: "event",
+        position: 0,
+        kind: "groups",
+        name: "Grupos",
+        startsAt: null,
+        bracketFormat: null,
+        zones: [],
+        seedMap: null,
+      },
+      {
+        id: "b",
+        eventId: "event",
+        position: 1,
+        kind: "bracket",
+        name: "Playoffs",
+        startsAt: null,
+        bracketFormat: "single_elim",
+        zones: [],
+        seedMap: null,
+      },
+    ]),
+    listGroups: vi.fn().mockResolvedValue([]),
+    createStages: vi.fn().mockResolvedValue(undefined),
+    replaceGroups: vi.fn().mockResolvedValue(undefined),
+    updateGroupStage: vi.fn(),
+    saveSeedMap: vi.fn(),
+    setGroupStandings: vi.fn(),
+    ...overrides,
+  });
+
+  function setupWithStages(stages = stageRepository()) {
+    const { repository } = setup();
+    const deps = {
+      getRepository: () => repository,
+      getStageRepository: () => stages as never,
+      createId: () => "id",
+    };
+    return {
+      repository,
+      stages,
+      createEvent: createPickemEventHandler(deps),
+      eventAction: createPickemEventActionHandler(deps),
+    };
+  }
+
+  it("creates the stages of a groups + playoffs event", async () => {
+    const { createEvent, stages } = setupWithStages();
+    await createEvent(
+      post({
+        name: "FIFAe",
+        slug: "fifae",
+        startsOn: "2027-01-11",
+        endsOn: "2027-01-12",
+        format: "single_elim",
+        season: "2027",
+        structure: "groups_bracket",
+      }),
+    );
+    const created = stages.createStages.mock.calls[0]![0] as { kind: string }[];
+    expect(created.map((stage) => stage.kind)).toEqual(["groups", "bracket"]);
+  });
+
+  it("refuses the classic bracket button on an event with groups", async () => {
+    const { eventAction, repository } = setupWithStages();
+    const response = await eventAction(post({ intent: "generate_bracket" }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=use_group_playoffs");
+    expect(repository.listTeams).not.toHaveBeenCalled();
+  });
+
+  it("does not delete a team that is already in a group", async () => {
+    const teamId = "0b6d5f0e-8f3b-4c43-9a55-6f2a3d8d5c11";
+    const { eventAction } = setupWithStages(
+      stageRepository({
+        listGroups: vi
+          .fn()
+          .mockResolvedValue([
+            {
+              id: "x",
+              stageId: "g",
+              name: "Grupo A",
+              position: 0,
+              teamIds: [teamId],
+              standings: null,
+            },
+          ]),
+      }),
+    );
+    const response = await eventAction(post({ intent: "delete_team", teamId }), "kickoff");
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=team_in_group");
+  });
+
+  it("reports an unreadable seed map", async () => {
+    const { eventAction } = setupWithStages();
+    const response = await eventAction(
+      post({ intent: "build_playoffs", seedMap: "1=first" }),
+      "kickoff",
+    );
+    expect(location(response)).toBe("/admin/pickem/kickoff?error=invalid_seed_map");
+  });
+});
