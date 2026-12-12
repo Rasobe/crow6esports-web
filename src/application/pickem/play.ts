@@ -1,5 +1,6 @@
 import type { PickemTeam } from "@/domain/pickem/pickem-event";
-import type { PickemSeries } from "@/domain/pickem/pickem-series";
+import { swissSeries, type PickemSeries } from "@/domain/pickem/pickem-series";
+import { swissPoolRecords, type SwissPoolRecord } from "@/domain/pickem/swiss";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import {
   rankLeaderboard,
@@ -32,7 +33,12 @@ export type PlayTeam = Pick<PickemTeam, "id" | "name" | "region" | "seed" | "log
 export type PlaySeries = Pick<
   PickemSeries,
   "id" | "side" | "round" | "bestOf" | "startsAt" | "status" | "scoreA" | "scoreB" | "winnerId"
-> & { teamAId: string; teamBId: string };
+> & {
+  teamAId: string;
+  teamBId: string;
+  /** Solo en el suizo: el balance con el que llegan los equipos a la serie. */
+  record: SwissPoolRecord | null;
+};
 
 export interface PlayView {
   event: { id: string; slug: string; name: string; status: string };
@@ -82,6 +88,7 @@ export async function getPlayView(
     (item): item is PickemSeries & { teamAId: string; teamBId: string } =>
       item.teamAId !== null && item.teamBId !== null,
   );
+  const swissRecords = swissPoolRecords(swissSeries(series));
   return {
     event: { id: event.id, slug: event.slug, name: event.name, status: event.status },
     teams: Object.fromEntries(
@@ -122,6 +129,7 @@ export async function getPlayView(
         winnerId,
         teamAId,
         teamBId,
+        record: swissRecords.get(id) ?? null,
       }),
     ),
     picks,

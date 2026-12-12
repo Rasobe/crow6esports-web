@@ -8,6 +8,7 @@ import {
   pairSwissRound,
   swissQualified,
   swissRoundBlocker,
+  swissPoolRecords,
   swissStandings,
 } from "./swiss";
 
@@ -201,5 +202,20 @@ describe("isValidSwissPairing", () => {
         standings,
       ),
     ).toBe(false);
+  });
+});
+
+describe("swissPoolRecords", () => {
+  it("gives each series the record its teams bring into the round", () => {
+    const { series } = runSwiss();
+    const records = swissPoolRecords(series);
+    const round1 = series.filter((item) => item.round === 1);
+    expect(round1.every((item) => records.get(item.id)?.wins === 0)).toBe(true);
+    const round3 = series.filter((item) => item.round === 3).map((item) => records.get(item.id));
+    expect(round3).toContainEqual({ wins: 2, losses: 0 });
+    expect(round3).toContainEqual({ wins: 1, losses: 1 });
+    expect(round3).toContainEqual({ wins: 0, losses: 2 });
+    const round5 = series.filter((item) => item.round === 5).map((item) => records.get(item.id));
+    expect(round5.every((record) => record?.wins === 2 && record.losses === 2)).toBe(true);
   });
 });

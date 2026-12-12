@@ -6,6 +6,7 @@ import { classNames } from "@/ui/shared/lib/class-names";
 import { MatchCard } from "./MatchCard";
 import { MatchDialog } from "./MatchDialog";
 import { roundLabel } from "./match-view";
+import { SwissBoard } from "./SwissBoard";
 import { useLiveBracket } from "./use-live-bracket";
 
 interface LiveBracketProps {
@@ -80,47 +81,60 @@ export function LiveBracket({ initial, messages, locale, poll = true }: LiveBrac
         </p>
       </div>
 
-      {bracket.sides.map(({ side, rounds }) => (
-        <section className="live-bracket__side" key={side} aria-labelledby={`bracket-${side}`}>
-          <h2 className="live-bracket__side-title" id={`bracket-${side}`}>
-            {t(`sides.${side}`)}
-          </h2>
-          <div
-            className="live-bracket__scroller"
-            // Con teclado también se tiene que poder desplazar el cuadro
-            tabIndex={0}
-            role="region"
-            aria-label={t("scroll", { side: t(`sides.${side}`) })}
-          >
-            <ol className="live-bracket__rounds">
-              {rounds.map((round, index) => (
-                <li
-                  className={classNames(
-                    "live-bracket__round",
-                    connector(round, rounds[index + 1]) &&
-                      `live-bracket__round--${connector(round, rounds[index + 1])}`,
-                  )}
-                  key={round.round}
-                >
-                  <h3 className="live-bracket__round-title">{roundLabel({ side, ...round }, t)}</h3>
-                  <ol className="live-bracket__matches">
-                    {round.series.map((series) => (
-                      <MatchCard
-                        key={series.id}
-                        series={series}
-                        teams={bracket.teams}
-                        locale={locale}
-                        t={t}
-                        onOpen={setOpenId}
-                      />
-                    ))}
-                  </ol>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      ))}
+      {bracket.sides.map(({ side, rounds }) =>
+        side === "swiss" ? (
+          <SwissBoard
+            key={side}
+            bracket={bracket}
+            rounds={rounds}
+            locale={locale}
+            t={t}
+            onOpen={setOpenId}
+          />
+        ) : (
+          <section className="live-bracket__side" key={side} aria-labelledby={`bracket-${side}`}>
+            <h2 className="live-bracket__side-title" id={`bracket-${side}`}>
+              {t(`sides.${side}`)}
+            </h2>
+            <div
+              className="live-bracket__scroller"
+              // Con teclado también se tiene que poder desplazar el cuadro
+              tabIndex={0}
+              role="region"
+              aria-label={t("scroll", { side: t(`sides.${side}`) })}
+            >
+              <ol className="live-bracket__rounds">
+                {rounds.map((round, index) => (
+                  <li
+                    className={classNames(
+                      "live-bracket__round",
+                      connector(round, rounds[index + 1]) &&
+                        `live-bracket__round--${connector(round, rounds[index + 1])}`,
+                    )}
+                    key={round.round}
+                  >
+                    <h3 className="live-bracket__round-title">
+                      {roundLabel({ side, ...round }, t)}
+                    </h3>
+                    <ol className="live-bracket__matches">
+                      {round.series.map((series) => (
+                        <MatchCard
+                          key={series.id}
+                          series={series}
+                          teams={bracket.teams}
+                          locale={locale}
+                          t={t}
+                          onOpen={setOpenId}
+                        />
+                      ))}
+                    </ol>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        ),
+      )}
 
       {open && (
         <MatchDialog

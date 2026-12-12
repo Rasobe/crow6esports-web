@@ -1,0 +1,133 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .swiss-board__table-wrap {
+    max-width: 34rem;
+    overflow-x: auto;
+  }
+
+  .swiss-board__table {
+    width: 100%;
+    font-size: var(--fs-sm);
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--space-2) var(--space-3);
+      text-align: left;
+      border-bottom: var(--line-subtle);
+    }
+
+    thead th {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    abbr {
+      text-decoration: none;
+    }
+  }
+
+  .swiss-board__caption {
+    padding-bottom: var(--space-3);
+    font-size: var(--fs-sm);
+    text-align: left;
+    color: var(--text-secondary);
+  }
+
+  .swiss-board__row {
+    border-left: 3px solid transparent;
+
+    &[data-status="advanced"] {
+      border-left-color: var(--success);
+    }
+
+    &[data-status="eliminated"] {
+      color: var(--text-muted);
+    }
+  }
+
+  .swiss-board__position {
+    width: 2.5rem;
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .swiss-board__team {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    font-weight: 700;
+  }
+
+  .swiss-board__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .swiss-board__status {
+    flex: none;
+    padding: 0 var(--space-1-5);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border: var(--line-subtle);
+
+    [data-status="advanced"] & {
+      color: var(--success);
+      border-color: currentcolor;
+    }
+  }
+
+  .swiss-board__record {
+    font-family: var(--ff-display);
+    font-size: var(--fs-base);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .swiss-board__diff {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-secondary);
+  }
+
+  // En el suizo no hay líneas entre rondas: las series de cada balance van seguidas
+  .swiss-board__round {
+    gap: var(--space-4);
+
+    .live-bracket__matches {
+      flex: none;
+    }
+
+    .live-bracket__slot {
+      flex: none;
+    }
+  }
+
+  .swiss-board__pool {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .swiss-board__pool-title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    font-variant-numeric: tabular-nums;
+    color: var(--brand);
+  }
+
+  @include below(sm) {
+    .swiss-board__diff {
+      display: none;
+    }
+  }
+}

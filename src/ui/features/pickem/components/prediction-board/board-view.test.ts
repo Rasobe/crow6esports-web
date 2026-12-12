@@ -17,6 +17,7 @@ const series = (overrides: Partial<PlaySeries>): PlaySeries => ({
   winnerId: null,
   teamAId: "alpha",
   teamBId: "beta",
+  record: null,
   ...overrides,
 });
 

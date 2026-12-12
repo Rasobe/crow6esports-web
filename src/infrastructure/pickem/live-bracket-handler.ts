@@ -1,9 +1,11 @@
 import { getLiveBracket } from "@/application/pickem/live-bracket";
+import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import { slugSchema } from "./pickem-admin-schemas";
 
 interface LiveBracketDeps {
   getRepository: () => PickemRepository;
+  getStageRepository?: () => PickemStageRepository;
 }
 
 /**
@@ -18,13 +20,13 @@ const json = (body: unknown, status: number, cacheControl: string) =>
     headers: { "Content-Type": "application/json", "Cache-Control": cacheControl },
   });
 
-export function createLiveBracketHandler({ getRepository }: LiveBracketDeps) {
+export function createLiveBracketHandler({ getRepository, getStageRepository }: LiveBracketDeps) {
   return async (rawSlug: string | undefined): Promise<Response> => {
     const slug = slugSchema.safeParse(rawSlug);
     if (!slug.success) return json({ error: "not_found" }, 404, "no-store");
 
     try {
-      const live = await getLiveBracket(getRepository(), slug.data);
+      const live = await getLiveBracket(getRepository(), slug.data, getStageRepository?.());
       return live
         ? json(live, 200, LIVE_CACHE_CONTROL)
         : json({ error: "not_found" }, 404, LIVE_CACHE_CONTROL);
