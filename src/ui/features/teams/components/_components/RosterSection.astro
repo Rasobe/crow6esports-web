@@ -1,0 +1,151 @@
+---
+import { bestDeclaredRank } from "@/domain/players/player-directory";
+import { discordAvatarSrc } from "@/domain/players/public-player";
+import { memberPermissions, type TeamMember, type TeamRole } from "@/domain/teams/team";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { playerPath } from "@/ui/shared/lib/player-path";
+
+interface Props {
+  id: string;
+  title: string;
+  count: string;
+  hint?: string;
+  members: TeamMember[];
+  teamId: string;
+  /** Null si quien mira no es del equipo. */
+  viewerRole: TeamRole | null;
+  viewerPublicId: string | null;
+}
+
+const { id, title, count, hint, members, teamId, viewerRole, viewerPublicId } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "teams");
+const tt = createTranslator(locale, "teams.team");
+const tp = createTranslator(locale, "players");
+
+interface MenuAction {
+  intent: string;
+  label: string;
+  confirm?: string;
+  danger?: boolean;
+}
+
+const rows = members.map((member) => {
+  const best = bestDeclaredRank(member.ranks);
+  const isSelf = member.publicId === viewerPublicId;
+  const can = memberPermissions(viewerRole, member, isSelf);
+  const name = member.displayName;
+  const actions: (MenuAction | false)[] = [
+    can.setManager &&
+      member.role === "member" && { intent: "make_manager", label: tt("make_manager") },
+    can.setManager &&
+      member.role === "manager" && { intent: "remove_manager", label: tt("remove_manager") },
+    can.setPlays &&
+      member.plays && {
+        intent: "make_staff",
+        label: isSelf ? tt("make_me_staff") : tt("make_staff"),
+      },
+    can.setPlays &&
+      !member.plays && {
+        intent: "make_player",
+        label: isSelf ? tt("make_me_player") : tt("make_player"),
+      },
+    can.transfer && {
+      intent: "transfer_captain",
+      label: tt("make_owner"),
+      confirm: tt("confirm_transfer", { name }),
+    },
+    can.remove && {
+      intent: "remove_member",
+      label: tt("remove"),
+      confirm: tt("confirm_remove", { name }),
+      danger: true,
+    },
+  ];
+  const allowed = actions.filter((action): action is MenuAction => action !== false);
+  return {
+    ...member,
+    href: localizePath(locale, playerPath(member.publicId)),
+    avatar: discordAvatarSrc(member.avatarUrl),
+    initial: name.trim().charAt(0).toUpperCase() || "?",
+    rankText: best ? `${rankLabel(tp, best.rank)} (${best.playlist})` : tt("no_rank"),
+    isSelf,
+    actions: allowed,
+  };
+});
+---
+
+<section class="team-roster" aria-labelledby={id}>
+  <header class="team-roster__head">
+    <h2 class="teams__heading" id={id}>
+      {title}
+    </h2>
+    <span class="team-roster__count">{count}</span>
+  </header>
+  {hint && <p class="teams-block__hint team-roster__hint">{hint}</p>}
+  <ul class="team-roster__list">
+    {rows.map((member) => (
+      <li class="team-member">
+        <a class="team-member__player" href={member.href}>
+          <span class="team-member__frame" aria-hidden="true">
+            {member.avatar ? (
+              <img
+                class="team-member__avatar"
+                src={member.avatar}
+                alt=""
+                width="40"
+                height="40"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+              />
+            ) : (
+              member.initial
+            )}
+          </span>
+          <span class="team-member__name">
+            {member.displayName}
+            {member.isSelf && <span class="team-member__self">{tt("you")}</span>}
+          </span>
+        </a>
+        <span class="team-member__role">
+          {member.role !== "member" && (
+            <span class:list={["team-role", member.role === "manager" && "team-role--manager"]}>
+              {t(member.role)}
+            </span>
+          )}
+        </span>
+        <span class="team-member__rank">{member.rankText}</span>
+        <span class="team-member__actions">
+          {member.actions.length > 0 && (
+            <details class="member-menu">
+              <summary class="member-menu__trigger">
+                {tt("manage")}
+                <span class="member-menu__sr">{member.displayName}</span>
+              </summary>
+              <div class="member-menu__panel">
+                {member.actions.map((action) => (
+                  <form method="post" action="/api/teams/action" data-confirm={action.confirm}>
+                    <input type="hidden" name="intent" value={action.intent} />
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="teamId" value={teamId} />
+                    <input type="hidden" name="publicId" value={member.publicId} />
+                    <button
+                      type="submit"
+                      class:list={[
+                        "member-menu__item",
+                        action.danger && "member-menu__item--danger",
+                      ]}
+                    >
+                      {action.label}
+                    </button>
+                  </form>
+                ))}
+              </div>
+            </details>
+          )}
+        </span>
+      </li>
+    ))}
+  </ul>
+</section>

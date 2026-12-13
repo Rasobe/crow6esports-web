@@ -157,7 +157,9 @@ const versusAi = (points: number, aiPoints: number) => {
                 <span class="player-team__name">
                   <b>{team.tag}</b> {team.name}
                 </span>
-                {team.isCaptain && <span class="player-team__role">{t("teams_captain")}</span>}
+                {team.role !== "member" && (
+                  <span class="player-team__role">{t(`teams_${team.role}`)}</span>
+                )}
               </a>
             </li>
           ))}

@@ -114,6 +114,7 @@
   --radius-pill: 9999px;
 
   /* Capas globales; las locales dentro de un componente usan 1 a 6 */
+  --z-dropdown: 30;
   --z-overlay: 40;
   --z-drawer: 45;
   --z-navbar: 50;

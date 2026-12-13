@@ -74,8 +74,10 @@ const membersText = (n: number) => (n === 1 ? t("members_one") : t("members", { 
                     </span>
                     <span class="team-row__meta">{membersText(team.members)}</span>
                   </span>
-                  <span class:list={["team-role", !team.isCaptain && "team-role--member"]}>
-                    {team.isCaptain ? t("captain") : t("member")}
+                  <span
+                    class:list={["team-role", team.role !== "owner" && `team-role--${team.role}`]}
+                  >
+                    {t(team.role)}
                   </span>
                 </a>
               </li>

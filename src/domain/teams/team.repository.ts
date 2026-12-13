@@ -1,10 +1,10 @@
-import type { MyTeam, Team, TeamDraft, TeamInvitePreview, TeamSummary } from "./team";
+import type { MyTeam, Team, TeamDraft, TeamInvitePreview, TeamRole, TeamSummary } from "./team";
 
 /** Lectura pública de equipos: no necesita sesión. */
 export interface TeamDirectory {
   findById(teamId: string): Promise<Team | null>;
   previewInvite(token: string): Promise<TeamInvitePreview | null>;
-  listForPlayer(publicId: string): Promise<(TeamSummary & { isCaptain: boolean })[]>;
+  listForPlayer(publicId: string): Promise<(TeamSummary & { role: TeamRole })[]>;
 }
 
 /**
@@ -22,6 +22,8 @@ export interface TeamAccount {
   leave(teamId: string): Promise<void>;
   removeMember(teamId: string, publicId: string): Promise<void>;
   transferCaptain(teamId: string, publicId: string): Promise<void>;
+  setManager(teamId: string, publicId: string, isManager: boolean): Promise<void>;
+  setPlays(teamId: string, publicId: string, plays: boolean): Promise<void>;
   remove(teamId: string): Promise<void>;
 }
 

@@ -1,5 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { isTeamError, TeamWriteError, type TeamSummary } from "@/domain/teams/team";
+import {
+  isTeamError,
+  isTeamRole,
+  TeamWriteError,
+  type TeamRole,
+  type TeamSummary,
+} from "@/domain/teams/team";
 import type { TeamAccount, TeamDirectory, TeamLogoFiles } from "@/domain/teams/team.repository";
 import { toDeclaredRanks, type RankRow } from "@/infrastructure/players/player-ranks";
 
@@ -18,10 +24,14 @@ interface RosterRow {
   public_id: string;
   display_name: string;
   avatar_url: string | null;
-  is_captain: boolean;
+  role: string;
+  plays: boolean;
   joined_at: string;
   ranks: RankRow[] | null;
 }
+
+// Un valor inesperado no da permisos: se trata como miembro raso
+const toRole = (raw: string): TeamRole => (isTeamRole(raw) ? raw : "member");
 
 const toSummary = (row: TeamRow): TeamSummary => ({
   id: row.id,
@@ -57,7 +67,8 @@ export function createSupabaseTeamDirectory(client: SupabaseClient): TeamDirecto
           publicId: row.public_id,
           displayName: row.display_name,
           avatarUrl: row.avatar_url,
-          isCaptain: row.is_captain,
+          role: toRole(row.role),
+          plays: row.plays,
           joinedAt: row.joined_at,
           ranks: toDeclaredRanks(row.ranks ?? []),
         })),
@@ -74,9 +85,9 @@ export function createSupabaseTeamDirectory(client: SupabaseClient): TeamDirecto
     async listForPlayer(publicId) {
       const { data, error } = await client.rpc("player_teams", { p_public_id: publicId });
       fail("read the player teams", error);
-      return ((data ?? []) as (TeamRow & { is_captain: boolean })[]).map((row) => ({
+      return ((data ?? []) as (TeamRow & { role: string })[]).map((row) => ({
         ...toSummary(row),
-        isCaptain: row.is_captain,
+        role: toRole(row.role),
       }));
     },
   };
@@ -92,13 +103,13 @@ export function createSupabaseTeamAccount(client: SupabaseClient): TeamAccount {
 
   return {
     async listMine() {
-      const rows = await call<(TeamRow & { is_captain: boolean; members: number })[]>(
+      const rows = await call<(TeamRow & { role: string; members: number })[]>(
         "read my teams",
         "my_teams",
       );
       return (rows ?? []).map((row) => ({
         ...toSummary(row),
-        isCaptain: row.is_captain,
+        role: toRole(row.role),
         members: row.members,
       }));
     },
@@ -130,6 +141,18 @@ export function createSupabaseTeamAccount(client: SupabaseClient): TeamAccount {
       call<void>("transfer the captaincy", "transfer_team_captain", {
         p_team_id: teamId,
         p_public_id: publicId,
+      }),
+    setManager: (teamId, publicId, isManager) =>
+      call<void>("change the manager", "set_team_manager", {
+        p_team_id: teamId,
+        p_public_id: publicId,
+        p_is_manager: isManager,
+      }),
+    setPlays: (teamId, publicId, plays) =>
+      call<void>("change the member role", "set_team_member_plays", {
+        p_team_id: teamId,
+        p_public_id: publicId,
+        p_plays: plays,
       }),
     remove: (teamId) => call<void>("delete the team", "delete_team", { p_team_id: teamId }),
   };

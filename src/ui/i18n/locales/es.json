@@ -1677,7 +1677,8 @@
       "teams_link": "Equipos"
     },
     "teams_title": "Equipos",
-    "teams_captain": "Capitán"
+    "teams_owner": "Dueño",
+    "teams_manager": "Manager"
   },
   "signin": {
     "seo": {
@@ -1704,12 +1705,11 @@
     "no_profile": "Para crear o unirte a un equipo necesitas tu perfil de jugador. Se crea al aceptar las bases del Pick'em; hazlo una vez y vuelve aquí.",
     "no_profile_link": "Crear mi perfil",
     "empty": "Todavía no estás en ningún equipo. Crea uno o pide a tu capitán el enlace de invitación.",
-    "captain": "Capitán",
     "member": "Miembro",
     "members": "{n} jugadores",
     "members_one": "1 jugador",
     "create_title": "Crear equipo",
-    "create_hint": "Quedarás como capitán: gestionas la plantilla y apuntas al equipo a los torneos.",
+    "create_hint": "Quedarás como dueño: gestionas la plantilla, nombras managers y apuntas al equipo a los torneos.",
     "name_label": "Nombre del equipo",
     "tag_label": "Tag",
     "tag_hint": "De 2 a 6 letras o números, como en el marcador del juego.",
@@ -1731,7 +1731,6 @@
       "logo_hint": "PNG, JPG o WebP. Se ajusta solo a un cuadrado.",
       "logo_upload": "Subir logo",
       "logo_change": "Cambiar logo",
-      "make_captain": "Hacer capitán",
       "remove": "Sacar del equipo",
       "leave": "Salir del equipo",
       "delete": "Borrar equipo",
@@ -1739,12 +1738,24 @@
       "delete_hint": "Se borra el equipo para todos. No se puede deshacer.",
       "confirm_delete": "¿Seguro que quieres borrar el equipo? No se puede deshacer.",
       "confirm_leave": "¿Seguro que quieres salir del equipo?",
-      "confirm_transfer": "¿Pasar la capitanía a {name}? Dejarás de gestionar el equipo.",
+      "confirm_transfer": "¿Hacer dueño a {name}? Tú seguirás en el equipo como manager si hay hueco.",
       "confirm_remove": "¿Sacar a {name} del equipo?",
       "joined": "Ya estás en el equipo.",
       "back": "Mis equipos",
       "logo_alt": "Logo de {name}",
-      "image_error": "No se pudo leer la imagen. Prueba con un PNG, JPG o WebP."
+      "image_error": "No se pudo leer la imagen. Prueba con un PNG, JPG o WebP.",
+      "players_title": "Jugadores",
+      "staff_title": "Staff",
+      "staff_hint": "No juegan: no ocupan plaza de jugador ni pueden salir en el roster de un torneo.",
+      "manage": "Gestionar",
+      "you": "Tú",
+      "make_manager": "Hacer manager",
+      "remove_manager": "Quitar manager",
+      "make_staff": "Pasar a staff",
+      "make_player": "Pasar a jugador",
+      "make_me_staff": "Pasarme a staff",
+      "make_me_player": "Pasarme a jugador",
+      "make_owner": "Hacer dueño"
     },
     "join": {
       "seo": {
@@ -1768,20 +1779,25 @@
     "errors": {
       "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
       "no_profile": "Antes necesitas tu perfil de jugador.",
-      "not_captain": "Solo el capitán puede hacer eso.",
       "name_taken": "Ya hay un equipo con ese nombre.",
-      "too_many_teams": "Puedes ser capitán de 5 equipos como mucho.",
+      "too_many_teams": "Puedes ser dueño de 5 equipos como mucho.",
       "too_many_memberships": "Puedes estar en 10 equipos como mucho.",
       "invalid_invite": "Esta invitación no vale. Pide un enlace nuevo a tu capitán.",
       "already_member": "Ya formas parte de este equipo.",
       "team_full": "El equipo ya tiene 8 jugadores, el máximo.",
-      "captain_cannot_leave": "El capitán no puede salir: pasa antes la capitanía o borra el equipo.",
+      "captain_cannot_leave": "El dueño no puede salir: pasa antes la propiedad o borra el equipo.",
       "invalid_member": "Ese jugador no está en el equipo.",
       "invalid_name": "El nombre debe tener entre 2 y 32 caracteres.",
       "invalid_tag": "El tag debe tener de 2 a 6 letras o números.",
       "invalid_logo": "No se ha podido usar esa imagen. Prueba con otra.",
       "not_found": "Ese equipo no existe.",
-      "failed": "No se ha podido hacer. Inténtalo otra vez."
-    }
+      "failed": "No se ha podido hacer. Inténtalo otra vez.",
+      "not_manager": "Solo el dueño o un manager pueden hacer eso.",
+      "not_owner": "Solo el dueño puede hacer eso.",
+      "too_many_managers": "Ya hay 2 managers, el máximo.",
+      "staff_full": "Ya hay 2 personas de staff, el máximo."
+    },
+    "owner": "Dueño",
+    "manager": "Manager"
   }
 }

@@ -1,7 +1,11 @@
 import type { DeclaredRank } from "@/domain/players/rl-profile";
 
-/** Titulares (hasta 3 en 3v3) más suplentes: de sobra para cualquier modalidad. */
+/** Jugadores: titulares (hasta 3 en 3v3) más suplentes, de sobra para cualquier modalidad. */
 export const TEAM_MAX_MEMBERS = 8;
+/** Staff que no juega (un coach, por ejemplo), aparte de los jugadores. */
+export const TEAM_MAX_STAFF = 2;
+/** Además del dueño. */
+export const TEAM_MAX_MANAGERS = 2;
 export const TEAM_NAME_MIN = 2;
 export const TEAM_NAME_MAX = 32;
 const TAG = /^[A-Z0-9]{2,6}$/;
@@ -15,8 +19,18 @@ export interface TeamSummary {
   logoUrl: string | null;
 }
 
+/** El dueño lo puede todo; un manager gestiona el equipo pero no lo borra ni lo traspasa. */
+export const TEAM_ROLES = ["owner", "manager", "member"] as const;
+export type TeamRole = (typeof TEAM_ROLES)[number];
+
+export const isTeamRole = (value: string): value is TeamRole =>
+  (TEAM_ROLES as readonly string[]).includes(value);
+
+/** Quien puede tocar plantilla, logo e invitación. */
+export const canManageTeam = (role: TeamRole | null) => role === "owner" || role === "manager";
+
 export interface MyTeam extends TeamSummary {
-  isCaptain: boolean;
+  role: TeamRole;
   members: number;
 }
 
@@ -24,7 +38,9 @@ export interface TeamMember {
   publicId: string;
   displayName: string;
   avatarUrl: string | null;
-  isCaptain: boolean;
+  role: TeamRole;
+  /** False si es staff: no ocupa plaza de jugador ni puede salir en un roster de torneo. */
+  plays: boolean;
   joinedAt: string;
   ranks: DeclaredRank[];
 }
@@ -48,7 +64,8 @@ export type TeamDraftError = "invalid_name" | "invalid_tag";
 export const TEAM_ERRORS = [
   "login_required",
   "no_profile",
-  "not_captain",
+  "not_manager",
+  "not_owner",
   "name_taken",
   "too_many_teams",
   "too_many_memberships",
@@ -57,6 +74,8 @@ export const TEAM_ERRORS = [
   "team_full",
   "captain_cannot_leave",
   "invalid_member",
+  "too_many_managers",
+  "staff_full",
 ] as const;
 export type TeamError = (typeof TEAM_ERRORS)[number];
 
@@ -91,4 +110,38 @@ export class TeamWriteError extends Error {
     super(code);
     this.name = "TeamWriteError";
   }
+}
+
+export interface RosterSplit {
+  players: TeamMember[];
+  staff: TeamMember[];
+}
+
+export const splitRoster = (members: readonly TeamMember[]): RosterSplit => ({
+  players: members.filter((member) => member.plays),
+  staff: members.filter((member) => !member.plays),
+});
+
+/** Lo que puede hacer `viewer` sobre `target`; las mismas reglas que aplica la base de datos. */
+export interface MemberPermissions {
+  setManager: boolean;
+  setPlays: boolean;
+  transfer: boolean;
+  remove: boolean;
+}
+
+export function memberPermissions(
+  viewer: TeamRole | null,
+  target: TeamMember,
+  isSelf: boolean,
+): MemberPermissions {
+  const isOwner = viewer === "owner";
+  const isManager = viewer === "manager";
+  const targetIsOwner = target.role === "owner";
+  return {
+    setManager: isOwner && !isSelf,
+    setPlays: isOwner || (isManager && !targetIsOwner),
+    transfer: isOwner && !isSelf,
+    remove: !isSelf && !targetIsOwner && (isOwner || (isManager && target.role === "member")),
+  };
 }

@@ -4,6 +4,8 @@ import {
   isTeamError,
   isTeamFull,
   isTeamId,
+  memberPermissions,
+  splitRoster,
   TEAM_MAX_MEMBERS,
   validateTeamDraft,
 } from "./team";
@@ -46,4 +48,77 @@ describe("identificadores", () => {
 it("un equipo está lleno al llegar al máximo", () => {
   expect(isTeamFull(TEAM_MAX_MEMBERS - 1)).toBe(false);
   expect(isTeamFull(TEAM_MAX_MEMBERS)).toBe(true);
+});
+
+describe("memberPermissions", () => {
+  const member = (role: "owner" | "manager" | "member", plays = true) => ({
+    publicId: role,
+    displayName: role,
+    avatarUrl: null,
+    role,
+    plays,
+    joinedAt: "",
+    ranks: [],
+  });
+
+  it("el dueño lo puede todo sobre los demás", () => {
+    expect(memberPermissions("owner", member("manager"), false)).toEqual({
+      setManager: true,
+      setPlays: true,
+      transfer: true,
+      remove: true,
+    });
+  });
+
+  it("el dueño solo cambia si juega o es staff sobre sí mismo", () => {
+    expect(memberPermissions("owner", member("owner"), true)).toEqual({
+      setManager: false,
+      setPlays: true,
+      transfer: false,
+      remove: false,
+    });
+  });
+
+  it("un manager gestiona a los miembros pero no toca al dueño ni a otros managers", () => {
+    expect(memberPermissions("manager", member("member"), false)).toMatchObject({
+      setPlays: true,
+      remove: true,
+      setManager: false,
+      transfer: false,
+    });
+    expect(memberPermissions("manager", member("owner"), false)).toMatchObject({
+      setPlays: false,
+      remove: false,
+    });
+    expect(memberPermissions("manager", member("manager"), false).remove).toBe(false);
+  });
+
+  it("un miembro no puede hacer nada", () => {
+    expect(Object.values(memberPermissions("member", member("member"), false))).not.toContain(true);
+  });
+});
+
+it("splitRoster separa jugadores y staff", () => {
+  const roster = splitRoster([
+    {
+      publicId: "a",
+      displayName: "A",
+      avatarUrl: null,
+      role: "owner",
+      plays: false,
+      joinedAt: "",
+      ranks: [],
+    },
+    {
+      publicId: "b",
+      displayName: "B",
+      avatarUrl: null,
+      role: "member",
+      plays: true,
+      joinedAt: "",
+      ranks: [],
+    },
+  ]);
+  expect(roster.players.map((item) => item.publicId)).toEqual(["b"]);
+  expect(roster.staff.map((item) => item.publicId)).toEqual(["a"]);
 });

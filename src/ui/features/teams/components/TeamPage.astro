@@ -3,21 +3,24 @@ import "./teams.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TeamPage as TeamPageData } from "@/application/teams/teams";
 import { LOGO_SIZE } from "@/domain/pickem/team-logo";
-import { bestDeclaredRank } from "@/domain/players/player-directory";
-import { discordAvatarSrc } from "@/domain/players/public-player";
-import { TEAM_NAME_MAX } from "@/domain/teams/team";
-import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import {
+  canManageTeam,
+  splitRoster,
+  TEAM_MAX_MEMBERS,
+  TEAM_MAX_STAFF,
+  TEAM_NAME_MAX,
+} from "@/domain/teams/team";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { TextField } from "@/ui/shared/components/text-field";
-import { playerPath } from "@/ui/shared/lib/player-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { teamPath, TEAMS_PATH } from "@/ui/shared/lib/team-path";
 import TeamMark from "./_components/TeamMark.astro";
+import RosterSection from "./_components/RosterSection.astro";
 import TeamNotice from "./_components/TeamNotice.astro";
 
 interface Props {
   page: TeamPageData;
-  /** URL absoluta de invitación; solo para el capitán. */
+  /** URL absoluta de invitación; solo para el dueño y los managers. */
   inviteUrl: string | null;
   saved: boolean;
   joined: boolean;
@@ -29,21 +32,12 @@ const { team, role } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "teams");
 const tt = createTranslator(locale, "teams.team");
-const tp = createTranslator(locale, "players");
-const isCaptain = role === "captain";
-const membersText =
-  team.members.length === 1 ? t("members_one") : t("members", { n: team.members.length });
-
-const members = team.members.map((member) => {
-  const best = bestDeclaredRank(member.ranks);
-  return {
-    ...member,
-    href: localizePath(locale, playerPath(member.publicId)),
-    avatar: discordAvatarSrc(member.avatarUrl),
-    initial: member.displayName.trim().charAt(0).toUpperCase() || "?",
-    rankText: best ? `${rankLabel(tp, best.rank)} (${best.playlist})` : tt("no_rank"),
-  };
-});
+const viewerRole = role === "guest" || role === "visitor" ? null : role;
+const isOwner = role === "owner";
+const manages = canManageTeam(viewerRole);
+const roster = splitRoster(team.members);
+const playersCount = roster.players.length;
+const membersText = playersCount === 1 ? t("members_one") : t("members", { n: playersCount });
 ---
 
 <div class="teams teams--team" data-team-page data-image-error={tt("image_error")}>
@@ -62,7 +56,7 @@ const members = team.members.map((member) => {
     </div>
   </header>
 
-  {isCaptain && inviteUrl && (
+  {manages && inviteUrl && (
     <section class="team-invite" aria-labelledby="team-invite-title">
       <h2 class="teams-block__title" id="team-invite-title">
         {tt("invite_title")}
@@ -91,69 +85,28 @@ const members = team.members.map((member) => {
     </section>
   )}
 
-  <section class="team-roster" aria-labelledby="team-roster-title">
-    <h2 class="teams__heading" id="team-roster-title">
-      {tt("roster")}
-    </h2>
-    <ul class="team-roster__list">
-      {members.map((member) => (
-        <li class="team-member">
-          <a class="team-member__player" href={member.href}>
-            <span class="team-member__frame" aria-hidden="true">
-              {member.avatar ? (
-                <img
-                  class="team-member__avatar"
-                  src={member.avatar}
-                  alt=""
-                  width="40"
-                  height="40"
-                  loading="lazy"
-                  referrerpolicy="no-referrer"
-                />
-              ) : (
-                member.initial
-              )}
-            </span>
-            <span class="team-member__name">{member.displayName}</span>
-          </a>
-          <span class:list={["team-role", !member.isCaptain && "team-role--member"]}>
-            {member.isCaptain ? t("captain") : t("member")}
-          </span>
-          <span class="team-member__rank">{member.rankText}</span>
-          {isCaptain && !member.isCaptain && (
-            <span class="team-member__actions">
-              <form
-                method="post"
-                action="/api/teams/action"
-                data-confirm={tt("confirm_transfer", { name: member.displayName })}
-              >
-                <input type="hidden" name="intent" value="transfer_captain" />
-                <input type="hidden" name="locale" value={locale} />
-                <input type="hidden" name="teamId" value={team.id} />
-                <input type="hidden" name="publicId" value={member.publicId} />
-                <button type="submit" class="team-link-button">
-                  {tt("make_captain")}
-                </button>
-              </form>
-              <form
-                method="post"
-                action="/api/teams/action"
-                data-confirm={tt("confirm_remove", { name: member.displayName })}
-              >
-                <input type="hidden" name="intent" value="remove_member" />
-                <input type="hidden" name="locale" value={locale} />
-                <input type="hidden" name="teamId" value={team.id} />
-                <input type="hidden" name="publicId" value={member.publicId} />
-                <button type="submit" class="team-link-button team-link-button--danger">
-                  {tt("remove")}
-                </button>
-              </form>
-            </span>
-          )}
-        </li>
-      ))}
-    </ul>
-  </section>
+  <RosterSection
+    id="team-players-title"
+    title={tt("players_title")}
+    count={`${roster.players.length} / ${TEAM_MAX_MEMBERS}`}
+    members={roster.players}
+    teamId={team.id}
+    viewerRole={viewerRole}
+    viewerPublicId={page.viewerPublicId}
+  />
+
+  {roster.staff.length > 0 && (
+    <RosterSection
+      id="team-staff-title"
+      title={tt("staff_title")}
+      count={`${roster.staff.length} / ${TEAM_MAX_STAFF}`}
+      hint={tt("staff_hint")}
+      members={roster.staff}
+      teamId={team.id}
+      viewerRole={viewerRole}
+      viewerPublicId={page.viewerPublicId}
+    />
+  )}
 
   {role === "guest" && (
     <a
@@ -165,7 +118,7 @@ const members = team.members.map((member) => {
     </a>
   )}
 
-  {isCaptain && (
+  {manages && (
     <section class="teams-block team-edit" aria-labelledby="team-edit-title">
       <h2 class="teams-block__title" id="team-edit-title">
         {tt("edit_title")}
@@ -225,7 +178,7 @@ const members = team.members.map((member) => {
     </section>
   )}
 
-  {isCaptain && (
+  {isOwner && (
     <section class="team-danger" aria-labelledby="team-danger-title">
       <h2 class="teams-block__title" id="team-danger-title">
         {tt("danger_title")}
@@ -242,7 +195,7 @@ const members = team.members.map((member) => {
     </section>
   )}
 
-  {role === "member" && (
+  {(role === "member" || role === "manager") && (
     <form method="post" action="/api/teams/action" data-confirm={tt("confirm_leave")}>
       <input type="hidden" name="intent" value="leave" />
       <input type="hidden" name="locale" value={locale} />

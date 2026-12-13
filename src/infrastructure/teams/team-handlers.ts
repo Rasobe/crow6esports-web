@@ -5,6 +5,7 @@ import {
   runMemberAction,
   updateTeam,
   uploadTeamLogo,
+  MEMBER_ACTIONS,
   type MemberAction,
   type TeamResult,
 } from "@/application/teams/teams";
@@ -19,13 +20,7 @@ import {
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 
 const TEAMS_PATH = `${ROUTES.players}/teams`;
-const MEMBER_ACTIONS = new Set<string>([
-  "leave",
-  "remove_member",
-  "transfer_captain",
-  "delete",
-  "new_invite",
-]);
+const MEMBER_ACTION_SET = new Set<string>(MEMBER_ACTIONS);
 // Tras estas acciones el equipo deja de existir o de ser del jugador: se vuelve a la lista
 const BACK_TO_LIST = new Set<string>(["leave", "delete"]);
 const MAX_LOGO_BODY = LOGO_MAX_BYTES + 4 * 1024;
@@ -70,7 +65,7 @@ export function createTeamActionHandler() {
           ? redirectTo(`${teamPath(locale, result.value)}?joined=1`)
           : outcome(joinPath(locale, token), result);
       }
-      if (MEMBER_ACTIONS.has(intent)) {
+      if (MEMBER_ACTION_SET.has(intent)) {
         const result = await runMemberAction(
           account,
           intent as MemberAction,
