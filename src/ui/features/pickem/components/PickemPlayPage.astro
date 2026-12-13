@@ -34,6 +34,7 @@ const me =
     : undefined;
 const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
 const playerCount = view?.leaderboard.filter((entry) => !entry.isAi).length ?? 0;
+import { signInHref } from "@/ui/shared/lib/sign-in";
 ---
 
 <PickemShell active="pickem" event={view ? { name: view.event.name } : null} lead={t("play.intro")}>
@@ -53,10 +54,7 @@ const playerCount = view?.leaderboard.filter((entry) => !entry.isAi).length ?? 0
           {t("play.guest.title")}
         </h2>
         <p class="pickem-play__text">{t("play.guest.text")}</p>
-        <a
-          class="btn btn--primary btn--md"
-          href={`/api/pickem/auth/discord?next=${encodeURIComponent(next)}`}
-        >
+        <a class="btn btn--primary btn--md" href={signInHref(locale, next)}>
           {t("play.guest.cta")}
         </a>
       </section>

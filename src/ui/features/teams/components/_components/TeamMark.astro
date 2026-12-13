@@ -1,0 +1,28 @@
+---
+import type { TeamSummary } from "@/domain/teams/team";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  team: Pick<TeamSummary, "name" | "tag" | "logoUrl">;
+  size?: "sm" | "md" | "lg" | "xl";
+}
+
+const { team, size = "md" } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "teams.team");
+---
+
+<span class:list={["team-mark", `team-mark--${size}`, !team.logoUrl && "team-mark--empty"]}>
+  {team.logoUrl ? (
+    <img
+      class="team-mark__image"
+      src={team.logoUrl}
+      alt={t("logo_alt", { name: team.name })}
+      width="256"
+      height="256"
+      loading="lazy"
+      decoding="async"
+    />
+  ) : (
+    <span aria-hidden="true">{team.tag.charAt(0)}</span>
+  )}
+</span>

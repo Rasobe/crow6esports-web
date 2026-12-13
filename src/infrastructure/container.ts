@@ -14,6 +14,7 @@ import {
   TRYOUT_EMAIL_TO,
 } from "astro:env/server";
 import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
+import type { TeamDirectory, TeamLogoFiles } from "@/domain/teams/team.repository";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -50,6 +51,11 @@ import { createSupabasePickemRepository } from "./pickem/pickem.supabase-reposit
 import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
 import { createSupabasePlayerAccountRepository } from "./players/player-account.supabase-repository";
 import { createSupabasePublicPlayerDirectory } from "./players/public-player.supabase-directory";
+import {
+  createSupabaseTeamAccount,
+  createSupabaseTeamDirectory,
+  createSupabaseTeamLogoFiles,
+} from "./teams/team.supabase-repository";
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
@@ -127,6 +133,7 @@ function createPlayerContext(request: Request, cookies: AstroCookies): PlayerCon
     auth,
     repositoryFor: (userId) => createSupabasePlayerRepository(client, userId),
     accountFor: (userId) => createSupabasePlayerAccountRepository(client, userId),
+    teamsFor: () => createSupabaseTeamAccount(client),
   };
 }
 
@@ -166,6 +173,12 @@ export const container = {
   },
   get leaderboardReader(): LeaderboardReader {
     return createSupabaseLeaderboardReader(resolveSupabaseClient());
+  },
+  get teamDirectory(): TeamDirectory {
+    return createSupabaseTeamDirectory(resolveSupabaseClient());
+  },
+  get teamLogoFiles(): TeamLogoFiles {
+    return createSupabaseTeamLogoFiles(resolveSupabaseClient());
   },
   get publicPlayerDirectory(): PublicPlayerDirectory {
     return createSupabasePublicPlayerDirectory(resolveSupabaseClient());

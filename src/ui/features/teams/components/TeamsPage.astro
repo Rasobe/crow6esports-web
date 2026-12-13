@@ -1,0 +1,119 @@
+---
+import "./teams.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ROUTES } from "@config/routes";
+import { TEAM_NAME_MAX, type MyTeam } from "@/domain/teams/team";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+import { TextField } from "@/ui/shared/components/text-field";
+import { signInHref } from "@/ui/shared/lib/sign-in";
+import { teamPath, TEAMS_PATH } from "@/ui/shared/lib/team-path";
+import TeamMark from "./_components/TeamMark.astro";
+import TeamNotice from "./_components/TeamNotice.astro";
+
+export type TeamsPageState =
+  { kind: "guest" } | { kind: "no_profile" } | { kind: "ready"; teams: MyTeam[] };
+
+interface Props {
+  state: TeamsPageState;
+  saved: boolean;
+  error: string | null;
+}
+
+const { state, saved, error } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "teams");
+const membersText = (n: number) => (n === 1 ? t("members_one") : t("members", { n }));
+---
+
+<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+
+<div class="teams">
+  <TeamNotice saved={saved} error={error} />
+
+  {state.kind === "guest" && (
+    <section class="teams-block">
+      <h2 class="teams-block__title">{t("guest_title")}</h2>
+      <p class="teams-block__text">{t("guest_text")}</p>
+      <a
+        class="btn btn--primary btn--md"
+        href={signInHref(locale, localizePath(locale, TEAMS_PATH))}
+        data-astro-reload
+      >
+        {t("sign_in")}
+      </a>
+    </section>
+  )}
+
+  {state.kind === "no_profile" && (
+    <section class="teams-block">
+      <p class="teams-block__text">{t("no_profile")}</p>
+      <a class="btn btn--primary btn--md" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
+        {t("no_profile_link")}
+      </a>
+    </section>
+  )}
+
+  {state.kind === "ready" && (
+    <div class="teams__layout">
+      <section aria-labelledby="my-teams-title">
+        <h2 class="teams__heading" id="my-teams-title">
+          {t("title")}
+        </h2>
+        {state.teams.length === 0 ? (
+          <p class="teams-block__text teams__empty">{t("empty")}</p>
+        ) : (
+          <ul class="teams__list">
+            {state.teams.map((team) => (
+              <li>
+                <a class="team-row" href={localizePath(locale, teamPath(team.id))}>
+                  <TeamMark team={team} size="md" />
+                  <span class="team-row__identity">
+                    <span class="team-row__name">
+                      <b>{team.tag}</b> {team.name}
+                    </span>
+                    <span class="team-row__meta">{membersText(team.members)}</span>
+                  </span>
+                  <span class:list={["team-role", !team.isCaptain && "team-role--member"]}>
+                    {team.isCaptain ? t("captain") : t("member")}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section class="teams-block teams-create" aria-labelledby="create-team-title">
+        <h2 class="teams-block__title" id="create-team-title">
+          {t("create_title")}
+        </h2>
+        <p class="teams-block__text">{t("create_hint")}</p>
+        <form class="teams-form" method="post" action="/api/teams/action">
+          <input type="hidden" name="intent" value="create" />
+          <input type="hidden" name="locale" value={locale} />
+          <TextField
+            label={t("name_label")}
+            name="name"
+            required
+            minLength={2}
+            maxLength={TEAM_NAME_MAX}
+          />
+          <TextField
+            label={t("tag_label")}
+            hint={t("tag_hint")}
+            name="tag"
+            required
+            minLength={2}
+            maxLength={6}
+            pattern="[A-Za-z0-9]{2,6}"
+            autoCapitalize="characters"
+          />
+          <button type="submit" class="btn btn--primary btn--md">
+            {t("create_button")}
+          </button>
+        </form>
+      </section>
+    </div>
+  )}
+</div>

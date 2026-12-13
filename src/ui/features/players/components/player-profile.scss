@@ -476,3 +476,75 @@
     background: var(--danger-bg);
   }
 }
+
+@layer components {
+  .sign-in__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+}
+
+@layer components {
+  .player-teams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .player-team {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+    color: inherit;
+    text-decoration: none;
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    transition: border-color var(--duration-fast) var(--ease-out);
+
+    &:hover {
+      border-color: var(--border-strong);
+    }
+  }
+
+  .player-team__mark {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    font-family: var(--ff-display);
+    color: var(--brand-fg);
+    background: var(--brand);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: var(--bg-raised);
+    }
+  }
+
+  .player-team__name {
+    font-family: var(--ff-ui);
+    color: var(--text-secondary);
+
+    b {
+      color: var(--text-primary);
+    }
+  }
+
+  .player-team__role {
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    color: var(--brand-fg);
+    background: var(--brand);
+  }
+}

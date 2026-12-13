@@ -1,0 +1,50 @@
+---
+import { getEditableProfile } from "@/application/players/edit-profile";
+import { getTeamPage } from "@/application/teams/teams";
+import { container } from "@/infrastructure/container";
+import { TeamPage } from "@/ui/features/teams/components";
+import { localizePath } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { teamJoinPath, teamPath } from "@/ui/shared/lib/team-path";
+
+const { locale } = Astro.locals;
+const teamId = Astro.params.id ?? "";
+const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const player = context ? await context.auth.getPlayer() : null;
+const profile =
+  context && player ? await getEditableProfile(context.accountFor(player.userId)) : null;
+
+let page: Awaited<ReturnType<typeof getTeamPage>> = null;
+try {
+  page = await getTeamPage(
+    container.teamDirectory,
+    context && player ? context.teamsFor() : null,
+    teamId,
+    profile?.publicId ?? null,
+  );
+} catch (error) {
+  console.error("Team page could not be loaded", error);
+}
+if (!page) return Astro.rewrite("/404");
+
+const inviteUrl = page.inviteToken
+  ? new URL(localizePath(locale, teamJoinPath(page.inviteToken)), Astro.url.origin).toString()
+  : null;
+const params = Astro.url.searchParams;
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<LocaleLayout
+  title={page.team.name}
+  description={`${page.team.tag} ${page.team.name}`}
+  path={teamPath(page.team.id)}
+  noindex
+>
+  <TeamPage
+    page={page}
+    inviteUrl={inviteUrl}
+    saved={params.get("saved") === "1"}
+    joined={params.get("joined") === "1"}
+    error={params.get("error")}
+  />
+</LocaleLayout>

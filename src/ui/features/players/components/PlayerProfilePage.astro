@@ -4,6 +4,8 @@ import "./player-profile.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerPage } from "@/application/players/get-player-page";
+import type { PlayerTeam } from "@/application/teams/teams";
+import { teamPath } from "@/ui/shared/lib/team-path";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
@@ -13,9 +15,10 @@ import RankBadge from "./rank-badge/RankBadge.astro";
 interface Props {
   page: PlayerPage;
   publicId: string;
+  teams?: PlayerTeam[];
 }
 
-const { page, publicId } = Astro.props;
+const { page, publicId, teams = [] } = Astro.props;
 const { player, pickem } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
@@ -135,6 +138,32 @@ const versusAi = (points: number, aiPoints: number) => {
   </header>
 
   <div class="player-body">
+    {teams.length > 0 && (
+      <section class="player-section" aria-labelledby="player-teams">
+        <h2 id="player-teams" class="player-section__title">
+          {t("teams_title")}
+        </h2>
+        <ul class="player-teams">
+          {teams.map((team) => (
+            <li>
+              <a class="player-team" href={localizePath(locale, teamPath(team.id))}>
+                <span class="player-team__mark" aria-hidden="true">
+                  {team.logoUrl ? (
+                    <img src={team.logoUrl} alt="" width="40" height="40" loading="lazy" />
+                  ) : (
+                    team.tag.charAt(0)
+                  )}
+                </span>
+                <span class="player-team__name">
+                  <b>{team.tag}</b> {team.name}
+                </span>
+                {team.isCaptain && <span class="player-team__role">{t("teams_captain")}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
     <section class="player-section" aria-labelledby="player-pickem">
       <h2 id="player-pickem" class="player-section__title">
         {t("pickem_title")}
