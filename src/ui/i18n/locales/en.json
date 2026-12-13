@@ -1677,7 +1677,8 @@
       "teams_link": "Teams"
     },
     "teams_title": "Teams",
-    "teams_captain": "Captain"
+    "teams_owner": "Owner",
+    "teams_manager": "Manager"
   },
   "signin": {
     "seo": {
@@ -1704,12 +1705,11 @@
     "no_profile": "You need a player profile to create or join a team. It is created when you accept the Pick'em rules; do it once and come back.",
     "no_profile_link": "Create my profile",
     "empty": "You are not on a team yet. Create one or ask your captain for the invite link.",
-    "captain": "Captain",
     "member": "Member",
     "members": "{n} players",
     "members_one": "1 player",
     "create_title": "Create a team",
-    "create_hint": "You will be the captain: you manage the roster and sign the team up for tournaments.",
+    "create_hint": "You will be the owner: you manage the roster, appoint managers and sign the team up for tournaments.",
     "name_label": "Team name",
     "tag_label": "Tag",
     "tag_hint": "2 to 6 letters or numbers, like on the in-game scoreboard.",
@@ -1731,7 +1731,6 @@
       "logo_hint": "PNG, JPG or WebP. It is fitted to a square automatically.",
       "logo_upload": "Upload logo",
       "logo_change": "Change logo",
-      "make_captain": "Make captain",
       "remove": "Remove from team",
       "leave": "Leave team",
       "delete": "Delete team",
@@ -1739,12 +1738,24 @@
       "delete_hint": "The team is deleted for everyone. This cannot be undone.",
       "confirm_delete": "Are you sure you want to delete the team? This cannot be undone.",
       "confirm_leave": "Are you sure you want to leave the team?",
-      "confirm_transfer": "Make {name} the captain? You will no longer manage the team.",
+      "confirm_transfer": "Make {name} the owner? You will stay on the team as a manager if there is room.",
       "confirm_remove": "Remove {name} from the team?",
       "joined": "You are on the team now.",
       "back": "My teams",
       "logo_alt": "{name} logo",
-      "image_error": "The image could not be read. Try a PNG, JPG or WebP."
+      "image_error": "The image could not be read. Try a PNG, JPG or WebP.",
+      "players_title": "Players",
+      "staff_title": "Staff",
+      "staff_hint": "They do not play: they do not take a player spot and cannot be on a tournament roster.",
+      "manage": "Manage",
+      "you": "You",
+      "make_manager": "Make manager",
+      "remove_manager": "Remove manager",
+      "make_staff": "Move to staff",
+      "make_player": "Move to players",
+      "make_me_staff": "Move me to staff",
+      "make_me_player": "Move me to players",
+      "make_owner": "Make owner"
     },
     "join": {
       "seo": {
@@ -1768,20 +1779,25 @@
     "errors": {
       "login_required": "Your session expired. Sign in again.",
       "no_profile": "You need a player profile first.",
-      "not_captain": "Only the captain can do that.",
       "name_taken": "There is already a team with that name.",
-      "too_many_teams": "You can captain 5 teams at most.",
+      "too_many_teams": "You can own 5 teams at most.",
       "too_many_memberships": "You can be on 10 teams at most.",
       "invalid_invite": "This invite is not valid. Ask your captain for a new link.",
       "already_member": "You are already on this team.",
       "team_full": "The team already has 8 players, the maximum.",
-      "captain_cannot_leave": "The captain cannot leave: hand over the captaincy or delete the team first.",
+      "captain_cannot_leave": "The owner cannot leave: hand over ownership or delete the team first.",
       "invalid_member": "That player is not on the team.",
       "invalid_name": "The name must be 2 to 32 characters long.",
       "invalid_tag": "The tag must be 2 to 6 letters or numbers.",
       "invalid_logo": "That image could not be used. Try another one.",
       "not_found": "That team does not exist.",
-      "failed": "That did not work. Try again."
-    }
+      "failed": "That did not work. Try again.",
+      "not_manager": "Only the owner or a manager can do that.",
+      "not_owner": "Only the owner can do that.",
+      "too_many_managers": "There are already 2 managers, the maximum.",
+      "staff_full": "There are already 2 staff members, the maximum."
+    },
+    "owner": "Owner",
+    "manager": "Manager"
   }
 }
