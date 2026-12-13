@@ -6,6 +6,8 @@ import { discordAvatarSrc } from "@/domain/players/public-player";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
 import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
+import { signInHref } from "@/ui/shared/lib/sign-in";
+import { TEAMS_PATH } from "@/ui/shared/lib/team-path";
 import { rankLabel } from "../lib/rank-label";
 import RankBadge from "./rank-badge/RankBadge.astro";
 
@@ -17,7 +19,7 @@ const { players } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const editPath = localizePath(locale, PLAYER_EDIT_PATH);
-const signInHref = `/api/pickem/auth/discord?next=${encodeURIComponent(editPath)}`;
+const signInLink = signInHref(locale, editPath);
 
 const cards = players.map((player) => ({
   ...player,
@@ -109,8 +111,11 @@ const cards = players.map((player) => ({
 
     <aside class="directory__cta">
       <p class="directory__cta-text">{t("directory.cta_text")}</p>
-      <a class="btn btn--primary btn--sm" href={signInHref} data-astro-reload>
+      <a class="btn btn--primary btn--sm" href={signInLink} data-astro-reload>
         {t("directory.cta_link")}
+      </a>
+      <a class="btn btn--ghost btn--sm" href={localizePath(locale, TEAMS_PATH)}>
+        {t("directory.teams_link")}
       </a>
     </aside>
   </div>

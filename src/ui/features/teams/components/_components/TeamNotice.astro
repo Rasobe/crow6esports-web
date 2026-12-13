@@ -1,0 +1,32 @@
+---
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  saved?: boolean;
+  /** Mensaje de éxito propio; si no, el genérico de guardado. */
+  savedText?: string;
+  error?: string | null;
+}
+
+const { saved = false, savedText, error = null } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "teams");
+const errorText = error ? t(`errors.${error}`) : null;
+// Un código desconocido no enseña la clave sin traducir
+const message =
+  errorText && errorText !== `teams.errors.${error}`
+    ? errorText
+    : error
+      ? t("errors.failed")
+      : null;
+---
+
+{saved && !message && (
+  <p class="teams-notice teams-notice--ok" role="status">
+    {savedText ?? t("saved")}
+  </p>
+)}
+{message && (
+  <p class="teams-notice teams-notice--error" role="alert">
+    {message}
+  </p>
+)}

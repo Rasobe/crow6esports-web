@@ -5,6 +5,7 @@ import { PlayerEditPage } from "@/ui/features/players/components";
 import type { PlayerEditState } from "@/ui/features/players/components/PlayerEditPage.astro";
 import { createTranslator } from "@/ui/i18n";
 import { LocaleLayout } from "@/ui/layouts";
+import { PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players.edit.seo");
@@ -22,6 +23,6 @@ const params = Astro.url.searchParams;
 Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
-<LocaleLayout title={t("title")} description={t("description")} path="/players/me" noindex>
+<LocaleLayout title={t("title")} description={t("description")} path={PLAYER_EDIT_PATH} noindex>
   <PlayerEditPage state={state} saved={params.get("saved") === "1"} error={params.get("error")} />
 </LocaleLayout>

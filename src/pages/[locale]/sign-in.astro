@@ -1,0 +1,14 @@
+---
+import { safeNext } from "@/infrastructure/pickem/play-handlers";
+import { SignInPage } from "@/ui/features/players/components";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { SIGN_IN_PATH } from "@/ui/shared/lib/sign-in";
+
+const t = createTranslator(Astro.locals.locale, "signin.seo");
+const next = safeNext(Astro.url.searchParams.get("next"));
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path={SIGN_IN_PATH} noindex>
+  <SignInPage next={next} />
+</LocaleLayout>

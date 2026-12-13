@@ -1,0 +1,207 @@
+# Torneos de Crow 6
+
+Estado: aprobado. Fase 1 (cuentas y equipos) en curso.
+
+Torneos de Rocket League organizados por Crow 6. Se comparten por enlace con los participantes. Cada partido tiene su sala, los resultados se reportan y validan, y hay soporte de admins en tiempo real. Este contexto es nuevo y está separado del Pick'em, aunque reutiliza su motor de brackets y su predictor de la IA.
+
+## 1. Alcance
+
+- **Juego:** solo Rocket League, en modalidades 1v1, 2v2 y 3v3 estándar.
+- **Formatos y tamaños:**
+
+| Formato            | Tamaños habituales              | Notas                                            |
+| ------------------ | ------------------------------- | ------------------------------------------------ |
+| Eliminación simple | 8 y 32                          | Byes si no es potencia de 2                      |
+| Doble eliminación  | 8, 16, 32 y abierto (hasta 256) | Gran final con reset opcional                    |
+| Suizo + playoffs   | 16, o 32 en 2 grupos de 16      | Reglas de la fase suiza actual (3/3 por defecto) |
+
+- **Fuera de alcance por ahora:** anunciar partidos del club, otros juegos y premios o pagos.
+
+## 2. Usuarios: equipos e inscripción
+
+### Cuentas
+
+- Se entra con **Discord**, como hoy, o con **Google** (nuevo).
+- Google lo ofrece Supabase. Hace falta crear un cliente OAuth en Google Cloud y activarlo en el panel de Supabase. Esa parte la hace el dueño del proyecto; el código cambia poco.
+- Para jugar hay que tener el perfil de jugador completo (nombre de RL, plataforma, rangos), que ya existe en `/community/me`.
+
+### Equipos (persistentes, del jugador)
+
+- Cualquier usuario crea un equipo con nombre, tag (hasta 6 caracteres) y logo, y queda como **capitán**.
+- **Invitación por enlace:** el capitán copia una URL (`/community/teams/join/<token>`) y la manda por Discord o WhatsApp. Quien la abre, entra con su cuenta y acepta.
+  - El token se puede regenerar para invalidar el anterior.
+  - Esto trae gente a la web, que es lo que se busca.
+- Roles: capitán (gestiona e inscribe) y miembro. El capitán puede pasar la capitanía.
+- Un equipo sirve para varios torneos; en cada inscripción se eligen los titulares y suplentes.
+- **1v1:** no hace falta equipo; el jugador se inscribe solo.
+
+### Inscripción a un torneo
+
+1. El capitán abre el enlace del torneo y pulsa "Inscribir equipo".
+2. Elige el equipo y el roster: titulares según la modalidad y hasta 2 suplentes.
+3. Validaciones:
+   - todos los jugadores tienen cuenta;
+   - nadie está en dos equipos del mismo torneo;
+   - el torneo no está lleno (si lo está, el equipo entra en **lista de espera**).
+4. La inscripción puede ser **automática** o **pendiente de aprobación** del admin; se elige por torneo.
+5. Al inscribirse se guarda una **copia** del nombre, tag, logo y roster. Así, cambiar el equipo después no altera un torneo ya empezado.
+
+## 3. Ciclo de vida del torneo
+
+`borrador → inscripción → check-in → en juego → terminado`
+
+- **Check-in general** (por ejemplo, 30 min antes):
+  - el capitán confirma que el equipo se presenta;
+  - al cerrarse, los que no lo hicieron quedan fuera y se llama a la lista de espera.
+- **Seeding:** propuesta automática según el **rango declarado** de los titulares en la modalidad del torneo (la media de niveles de rango). El admin puede reordenar a mano antes de generar.
+- **Generar bracket** con el constructor actual (`bracket-builder`). El suizo usa `swiss.ts`. Los huecos de un torneo que no es potencia de 2 son byes y el equipo pasa directo.
+- **Predicción de la IA:** al generar el bracket se pide una predicción completa a partir de los equipos y sus rangos. Se guarda **congelada**: se ve el campeón previsto y, al terminar, cuántos cruces acertó.
+
+## 4. Página pública del torneo
+
+- **URL:**
+  - privado: `/tournaments/<slug>-<código aleatorio>`, con `noindex`, sin listar y sin entrar en el sitemap;
+  - público: `/tournaments/<slug>`, listado en Torneos.
+- **Cabecera:** nombre, modalidad, formato, fecha, estado (con un indicador "En directo"), número de equipos, campeón previsto por la IA y "Mi próximo partido" si el usuario participa.
+- **Pestañas:** Bracket · Equipos · Normas · Directo (solo si hay retransmisión).
+- **Bracket en escritorio:**
+  - columnas por ronda y tarjetas de partido con seed, logo, tag, nombre, marcador y estado;
+  - el ganador resaltado y el perdedor atenuado;
+  - en doble eliminación, la parte superior y la inferior en dos bloques;
+  - en torneos grandes, botones de ronda para saltar y un "ir a mi partido".
+- **Bracket en móvil:**
+  - **ronda a ronda**, con pestañas deslizables (R1 · R2 · Cuartos · Semis · Final) y tarjetas a todo el ancho;
+  - no se intenta meter el cuadro entero en la pantalla.
+- **Equipos:** cada equipo con seed, logo, tag y jugadores, con su rango declarado y un enlace a su perfil de comunidad.
+- **Directo:** reproductor de Twitch o YouTube junto al bracket, que sigue actualizándose. Hay que ampliar la CSP para admitir `player.twitch.tv` (`youtube-nocookie.com` ya está permitido).
+- **Actualización:** consulta periódica, como el live bracket actual, y tiempo real en la fase 3.
+- Además, una vista **limpia para OBS** (`?overlay=1`) con solo el bracket y fondo transparente.
+
+## 5. Ficha del partido
+
+Se abre al tocar una tarjeta y tiene URL propia (`/tournaments/<slug>/m/<número>`) para poder compartirla.
+
+- **Para todos:** equipos con roster, formato (Bo3/Bo5/Bo7), ronda, hora, estado y marcador por partida.
+- **Para los dos equipos y los admins:**
+  - **Sala:**
+    - el nombre se genera como `C6-<CÓDIGO>-<Nº>` (por ejemplo, `C6-K7Q-M12`) y la contraseña con 6 caracteres sin ambigüedades (sin 0/O ni 1/l);
+    - el nombre es único dentro del torneo (con una restricción en la base de datos);
+    - los protege una política de acceso (RLS): nadie más puede leerlos;
+    - el admin puede regenerarlos.
+  - **Check-in del partido:** "Estamos en la sala". Con el primer check-in empieza a contar el tiempo de cortesía (10 min, configurable por torneo).
+  - **Reportar resultado:** marcador de cada partida y adjuntos opcionales (capturas de hasta 5 MB y `.replay` de hasta 10 MB).
+  - **Chat** del partido (fase 3).
+  - **"Llamar a un admin"**, con un motivo (no aparece el rival, desconexión, resultado en disputa, otro) y un texto opcional (fase 3).
+
+### Validación de resultados
+
+Las reglas se evalúan sin cron:
+
+- cada vez que alguien carga la ficha o actúa;
+- y en el `pickem-tick` existente (cada 15 min) como red de seguridad.
+
+| Caso                                                                  | Resultado                                                                                                                            |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Los dos capitanes reportan lo mismo                                   | **Confirmado**; se aplica con `applySeriesResult` y el ganador avanza                                                                |
+| Solo reporta uno                                                      | El rival tiene **15 min** (configurable) para confirmar o disputar; si no hace nada, se confirma                                     |
+| Los reportes no coinciden                                             | **Disputa**: se piden capturas y se crea un aviso para los admins                                                                    |
+| Un equipo hace check-in y el otro no aparece en el tiempo de cortesía | El presente pulsa **"Reclamar victoria"**; se aplica una victoria por incomparecencia y se avisa a los admins, que pueden revertirla |
+| Ninguno hace check-in                                                 | Aviso al admin tras el tiempo de cortesía, sin acción automática                                                                     |
+
+Toda acción automática queda registrada, y el admin puede deshacerla mientras no se haya jugado la serie siguiente (la regla `downstream_started` ya existe).
+
+## 6. Administración
+
+- **Lista de torneos:** crear, duplicar (para repetir un formato), archivar.
+- **Control del torneo** (la pantalla principal durante el evento):
+  - todos los partidos en una tabla con filtros por estado: esperando · en sala · jugando · reportado · **disputa** · terminado;
+  - con la ronda, los equipos, el tiempo transcurrido y alertas visuales (cortesía vencida, reporte pendiente);
+  - **acciones de un clic:** poner o corregir el resultado, dar la victoria, repetir el partido, regenerar la sala, cambiar un jugador del roster, descalificar o retirar a un equipo (sus partidos siguientes se dan como victoria al rival).
+- **Inscripciones:** aprobar o rechazar, lista de espera, check-in manual, seeding con arrastrar y soltar.
+- **Bandeja de avisos** en tiempo real:
+  - incluye llamadas de admin, disputas, victorias por incomparecencia aplicadas y partidos parados;
+  - estados: nuevo → atendido (con el admin que lo coge) → resuelto;
+  - los nuevos se notifican con un contador en el panel y también en un **canal de Discord del staff** por webhook (el anunciador de Discord ya existe).
+- **Registro de decisiones:** quién hizo qué, cuándo y por qué, consultable por partido.
+- **Normas:** una plantilla con lo estándar de Rocket League, editable por torneo:
+  - check-in y tiempo de cortesía;
+  - desconexión antes del primer gol: se reinicia la partida;
+  - desconexión después: se sigue jugando o se pausa, según lo que decida el torneo;
+  - suplentes;
+  - capturas obligatorias en disputa;
+  - conducta;
+  - la última palabra la tiene el admin.
+
+## 7. Seguimiento automático de resultados (investigación, al final)
+
+- No hay API oficial de Rocket League para partidas privadas.
+- La opción viable es **subir el replay** y analizarlo con la API de ballchasing.com, que devuelve marcador, jugadores e IDs de plataforma. Hay que investigar si se puede vincular el replay al partido de forma fiable: por el nombre de la sala si viene en los metadatos, o por los IDs de los jugadores.
+- Se descarta un plugin de BakkesMod porque solo funciona en PC y obliga a instalar algo.
+
+## 8. Técnica
+
+- **Capas:**
+  - `domain/tournaments`: reglas puras de inscripción, validación de reportes, tiempos, sala y seeding;
+  - `application/tournaments`: casos de uso;
+  - `infrastructure`: Supabase;
+  - `ui/features/tournaments`.
+- **Motor de brackets:** el constructor, el avance y el suizo viven hoy en `domain/pickem`. Propuesta: moverlos a un módulo compartido, `domain/brackets`, para que los usen los dos contextos. Es un cambio de carpetas y necesita tu visto bueno; la alternativa es importar desde `pickem` de momento.
+- **Tablas nuevas** (migración aditiva, la aplicas tú):
+  - `teams`, `team_members`, `team_invites`;
+  - `tournaments`, `tournament_entries` (con la copia del equipo y el roster), `tournament_matches`, `tournament_games`, `tournament_reports`, `tournament_evidence`;
+  - `tournament_messages`, `tournament_alerts`, `tournament_audit`.
+
+  Todas con RLS.
+
+- **Archivos:** un bucket privado de Supabase Storage para las pruebas, con URLs firmadas para los admins.
+- **Tiempo real:** Supabase Realtime para el chat, los avisos y el bracket. Obliga a ampliar la CSP (`connect-src wss://<proyecto>.supabase.co`) y a usar el cliente de Supabase en el navegador con la clave pública y RLS.
+- **Entornos:**
+  - la página se crea como `soon` en `config/pages.ts` y se prueba en el despliegue de `dev`;
+  - se publica cambiándola a `live`;
+  - hoy dev y prod comparten la base de datos de Supabase, así que los torneos de prueba son datos reales. Se recomienda un **proyecto de Supabase para dev**; es opcional.
+
+## 9. Fases (cada una, PR a dev, revisión y release a main)
+
+1. **Cuentas y equipos:** login con Google, equipos, invitación por enlace y roster.
+2. **Torneo básico:**
+   - el admin crea el torneo;
+   - inscripción, check-in, seeding y generación del bracket (los tres formatos);
+   - página pública con el bracket de escritorio y móvil, equipos, normas y directo;
+   - el admin pone los resultados;
+   - predicción de la IA.
+
+   Con esto ya se puede jugar un torneo de prueba.
+
+3. **Partidos:** sala, check-in del partido, reportes con validación, pruebas, victoria por incomparecencia y disputas.
+4. **Tiempo real:** chat, "llamar a un admin", bandeja de avisos, webhook de Discord y vista de OBS.
+5. **Investigación:** seguimiento con replays.
+
+## 10. Decisiones
+
+- **Login con Google:** el código está listo tras el interruptor `GOOGLE_SIGN_IN_ENABLED` (`config/auth.ts`). Se activa cuando el proveedor esté configurado en Supabase.
+- **Base de datos:** de momento se sigue con la de Supabase de siempre; los torneos de prueba son datos reales.
+- **Motor de brackets:** se mueve a `domain/brackets` en la fase 2, que es cuando lo usan los dos contextos.
+- **Gran final de doble eliminación:** con reset, configurable por torneo.
+
+## 11. Fase 1 implementada
+
+- **Tablas:** `teams`, `team_members` y `team_invites` (migración `20261218090000_add_teams.sql`), y el bucket `team-logos`.
+- **Lectura y escritura:**
+  - los equipos y sus miembros se leen en público;
+  - toda escritura pasa por funciones `security definer`, que comprueban capitán, límites y perfil;
+  - el token de invitación solo lo lee el capitán.
+- **Límites:**
+  - 8 jugadores por equipo;
+  - 5 equipos como capitán y 10 como miembro;
+  - nombre único sin distinguir mayúsculas;
+  - tag de 2 a 6 caracteres, letras o números.
+- **Páginas:**
+  - `/community/teams` (mis equipos y crear);
+  - `/community/teams/<id>` (equipo; el capitán además gestiona la plantilla, el logo y la invitación);
+  - `/community/teams/join/<token>` (aceptar la invitación);
+  - `/sign-in` (elegir Discord o Google).
+
+  Todas con `noindex`.
+
+- **Perfil público:** enseña los equipos del jugador.
+- **Requisito:** para crear un equipo o unirse hay que tener perfil global, que hoy se crea al aceptar las bases del Pick'em. En la fase 2 se valorará un alta propia de jugador de torneos.

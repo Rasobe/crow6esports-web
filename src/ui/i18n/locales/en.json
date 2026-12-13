@@ -27,7 +27,8 @@
     "account_edit": "Edit profile",
     "account_create": "Create my profile",
     "account_sign_out": "Sign out",
-    "players": "Community"
+    "players": "Community",
+    "account_teams": "My teams"
   },
   "home": {
     "seo": {
@@ -1672,7 +1673,115 @@
       "empty": "No players have a profile yet.",
       "cta_text": "Not listed yet? Sign in with Discord, add your ranks and your profile will show up here.",
       "cta_link": "Create my profile",
-      "count_one": "1 player"
+      "count_one": "1 player",
+      "teams_link": "Teams"
+    },
+    "teams_title": "Teams",
+    "teams_captain": "Captain"
+  },
+  "signin": {
+    "seo": {
+      "title": "Sign in",
+      "description": "Sign in to Crow 6 with Discord or Google."
+    },
+    "title": "Sign in",
+    "description": "With your account you play the Pick'em, get a player profile and create or join teams.",
+    "discord": "Sign in with Discord",
+    "google": "Sign in with Google",
+    "note": "Discord and Google are separate accounts: always use the same one so you keep your profile."
+  },
+  "teams": {
+    "seo": {
+      "title": "My teams",
+      "description": "Create your Rocket League team, invite your teammates with a link and get ready for Crow 6 tournaments."
+    },
+    "eyebrow": "Community",
+    "title": "My teams",
+    "description": "Create your team, invite your teammates with a link and sign up for Crow 6 tournaments.",
+    "guest_title": "Sign in to see your teams",
+    "guest_text": "Teams belong to your player account.",
+    "sign_in": "Sign in",
+    "no_profile": "You need a player profile to create or join a team. It is created when you accept the Pick'em rules; do it once and come back.",
+    "no_profile_link": "Create my profile",
+    "empty": "You are not on a team yet. Create one or ask your captain for the invite link.",
+    "captain": "Captain",
+    "member": "Member",
+    "members": "{n} players",
+    "members_one": "1 player",
+    "create_title": "Create a team",
+    "create_hint": "You will be the captain: you manage the roster and sign the team up for tournaments.",
+    "name_label": "Team name",
+    "tag_label": "Tag",
+    "tag_hint": "2 to 6 letters or numbers, like on the in-game scoreboard.",
+    "create_button": "Create team",
+    "view": "View team",
+    "team": {
+      "roster": "Roster",
+      "best_rank": "Best declared rank",
+      "no_rank": "No declared rank",
+      "invite_title": "Invite your teammates",
+      "invite_text": "Share this link on Discord or WhatsApp. Whoever opens it signs in and joins the team.",
+      "invite_copy": "Copy link",
+      "invite_copied": "Link copied",
+      "invite_new": "Create a new link",
+      "invite_new_hint": "The previous link stops working.",
+      "edit_title": "Team details",
+      "save": "Save",
+      "logo_label": "Logo",
+      "logo_hint": "PNG, JPG or WebP. It is fitted to a square automatically.",
+      "logo_upload": "Upload logo",
+      "logo_change": "Change logo",
+      "make_captain": "Make captain",
+      "remove": "Remove from team",
+      "leave": "Leave team",
+      "delete": "Delete team",
+      "danger_title": "Danger zone",
+      "delete_hint": "The team is deleted for everyone. This cannot be undone.",
+      "confirm_delete": "Are you sure you want to delete the team? This cannot be undone.",
+      "confirm_leave": "Are you sure you want to leave the team?",
+      "confirm_transfer": "Make {name} the captain? You will no longer manage the team.",
+      "confirm_remove": "Remove {name} from the team?",
+      "joined": "You are on the team now.",
+      "back": "My teams",
+      "logo_alt": "{name} logo",
+      "image_error": "The image could not be read. Try a PNG, JPG or WebP."
+    },
+    "join": {
+      "seo": {
+        "title": "Team invite",
+        "description": "You have been invited to a team in the Crow 6 community."
+      },
+      "eyebrow": "Team invite",
+      "title": "You are invited to join",
+      "accept": "Join {name}",
+      "guest": "Sign in with your Discord account and you will come back here to confirm.",
+      "already": "You are already on this team.",
+      "open_team": "View the team",
+      "invalid_title": "This invite is not valid",
+      "invalid_text": "The link does not exist or the captain changed it. Ask for a new one.",
+      "players": "Players",
+      "seats": "Open spots",
+      "sign_in_to_join": "Sign in to join",
+      "note": "You can leave the team whenever you want."
+    },
+    "saved": "Changes saved.",
+    "errors": {
+      "login_required": "Your session expired. Sign in again.",
+      "no_profile": "You need a player profile first.",
+      "not_captain": "Only the captain can do that.",
+      "name_taken": "There is already a team with that name.",
+      "too_many_teams": "You can captain 5 teams at most.",
+      "too_many_memberships": "You can be on 10 teams at most.",
+      "invalid_invite": "This invite is not valid. Ask your captain for a new link.",
+      "already_member": "You are already on this team.",
+      "team_full": "The team already has 8 players, the maximum.",
+      "captain_cannot_leave": "The captain cannot leave: hand over the captaincy or delete the team first.",
+      "invalid_member": "That player is not on the team.",
+      "invalid_name": "The name must be 2 to 32 characters long.",
+      "invalid_tag": "The tag must be 2 to 6 letters or numbers.",
+      "invalid_logo": "That image could not be used. Try another one.",
+      "not_found": "That team does not exist.",
+      "failed": "That did not work. Try again."
     }
   }
 }

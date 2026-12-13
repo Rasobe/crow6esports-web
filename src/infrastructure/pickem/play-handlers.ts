@@ -12,7 +12,9 @@ import type {
   PlayerAuth,
   PlayerRepository,
 } from "@/domain/pickem/player.repository";
+import type { SignInProvider } from "@/domain/pickem/player";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
+import type { TeamAccount } from "@/domain/teams/team.repository";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 
 /** Lo que el endpoint monta por petición: la sesión del jugador (null sin SUPABASE_ANON_KEY). */
@@ -21,6 +23,8 @@ export interface PlayerContext {
   repositoryFor: (userId: string) => PlayerRepository;
   /** La cuenta global del jugador, compartida por todas las funcionalidades. */
   accountFor: (userId: string) => PlayerAccountRepository;
+  /** Los equipos del jugador, con su sesión. */
+  teamsFor: () => TeamAccount;
 }
 
 export interface PlayDeps {
@@ -33,11 +37,14 @@ const DEFAULT_NEXT = "/es/pickem/play";
 const MAX_JSON_BYTES = 2 * 1024;
 
 /**
- * Solo se vuelve a la portada, a páginas del Pick'em o a la edición del perfil: un `next` ajeno no puede sacar
- * al usuario de la web.
+ * Solo se vuelve a la portada, a páginas del Pick'em, a la edición del perfil o a los equipos: un
+ * `next` ajeno no puede sacar al usuario de la web.
  */
+const SAFE_NEXT =
+  /^\/(es|en)(\/pickem(\/[a-z-]+)?|\/community\/me|\/community\/teams(\/[0-9a-f-]{36}|\/join\/[a-f0-9]{16})?)?$/;
+
 export function safeNext(raw: string | null | undefined): string {
-  return raw && /^\/(es|en)(\/pickem(\/[a-z-]+)?|\/community\/me)?$/.test(raw) ? raw : DEFAULT_NEXT;
+  return raw && SAFE_NEXT.test(raw) ? raw : DEFAULT_NEXT;
 }
 
 const redirect = (location: string) =>
@@ -51,14 +58,14 @@ const json = (body: unknown, status = 200) =>
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-export function createDiscordLoginHandler() {
+export function createSignInHandler(provider: SignInProvider) {
   return async (url: URL, context: PlayerContext | null): Promise<Response> => {
     const next = safeNext(url.searchParams.get("next"));
     if (!context) return redirect(withParam(next, "error", "login_unavailable"));
 
     const callback = new URL("/api/pickem/auth/callback", url.origin);
     callback.searchParams.set("next", next);
-    const target = await context.auth.discordSignInUrl(callback.toString());
+    const target = await context.auth.signInUrl(provider, callback.toString());
     return target ? redirect(target) : redirect(withParam(next, "error", "login_failed"));
   };
 }

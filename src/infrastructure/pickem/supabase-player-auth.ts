@@ -75,10 +75,12 @@ export function createSupabasePlayerSession({
       }
     },
 
-    async discordSignInUrl(callbackUrl) {
+    async signInUrl(provider, callbackUrl) {
+      // De Discord basta con el perfil; Google usa sus permisos por defecto (perfil y email)
+      const scopes = provider === "discord" ? "identify" : undefined;
       const { data, error } = await client.auth.signInWithOAuth({
-        provider: "discord",
-        options: { redirectTo: callbackUrl, scopes: "identify", skipBrowserRedirect: true },
+        provider,
+        options: { redirectTo: callbackUrl, scopes, skipBrowserRedirect: true },
       });
       return error ? null : data.url;
     },

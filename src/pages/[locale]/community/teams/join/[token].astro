@@ -1,0 +1,42 @@
+---
+import { getEditableProfile } from "@/application/players/edit-profile";
+import { listMyTeams, previewInvite } from "@/application/teams/teams";
+import { container } from "@/infrastructure/container";
+import { TeamJoinPage } from "@/ui/features/teams/components";
+import type { TeamJoinState } from "@/ui/features/teams/components/TeamJoinPage.astro";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { teamJoinPath } from "@/ui/shared/lib/team-path";
+
+const t = createTranslator(Astro.locals.locale, "teams.join.seo");
+const token = Astro.params.token ?? "";
+let preview: Awaited<ReturnType<typeof previewInvite>> = null;
+try {
+  preview = await previewInvite(container.teamDirectory, token);
+} catch (error) {
+  console.error("Team invite could not be read", error);
+}
+const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const player = context ? await context.auth.getPlayer() : null;
+
+let state: TeamJoinState = { kind: "guest" };
+if (context && player) {
+  const profile = await getEditableProfile(context.accountFor(player.userId));
+  if (!profile) state = { kind: "no_profile" };
+  else {
+    const mine = preview ? await listMyTeams(context.teamsFor()) : [];
+    state = { kind: "ready", alreadyMember: mine.some((team) => team.id === preview?.id) };
+  }
+}
+
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path={teamJoinPath(token)} noindex>
+  <TeamJoinPage
+    preview={preview}
+    token={token}
+    state={state}
+    error={Astro.url.searchParams.get("error")}
+  />
+</LocaleLayout>

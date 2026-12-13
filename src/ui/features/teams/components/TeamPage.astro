@@ -1,0 +1,310 @@
+---
+import "./teams.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { TeamPage as TeamPageData } from "@/application/teams/teams";
+import { LOGO_SIZE } from "@/domain/pickem/team-logo";
+import { bestDeclaredRank } from "@/domain/players/player-directory";
+import { discordAvatarSrc } from "@/domain/players/public-player";
+import { TEAM_NAME_MAX } from "@/domain/teams/team";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { TextField } from "@/ui/shared/components/text-field";
+import { playerPath } from "@/ui/shared/lib/player-path";
+import { signInHref } from "@/ui/shared/lib/sign-in";
+import { teamPath, TEAMS_PATH } from "@/ui/shared/lib/team-path";
+import TeamMark from "./_components/TeamMark.astro";
+import TeamNotice from "./_components/TeamNotice.astro";
+
+interface Props {
+  page: TeamPageData;
+  /** URL absoluta de invitación; solo para el capitán. */
+  inviteUrl: string | null;
+  saved: boolean;
+  joined: boolean;
+  error: string | null;
+}
+
+const { page, inviteUrl, saved, joined, error } = Astro.props;
+const { team, role } = page;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "teams");
+const tt = createTranslator(locale, "teams.team");
+const tp = createTranslator(locale, "players");
+const isCaptain = role === "captain";
+const membersText =
+  team.members.length === 1 ? t("members_one") : t("members", { n: team.members.length });
+
+const members = team.members.map((member) => {
+  const best = bestDeclaredRank(member.ranks);
+  return {
+    ...member,
+    href: localizePath(locale, playerPath(member.publicId)),
+    avatar: discordAvatarSrc(member.avatarUrl),
+    initial: member.displayName.trim().charAt(0).toUpperCase() || "?",
+    rankText: best ? `${rankLabel(tp, best.rank)} (${best.playlist})` : tt("no_rank"),
+  };
+});
+---
+
+<div class="teams teams--team" data-team-page data-image-error={tt("image_error")}>
+  <a class="teams__back" href={localizePath(locale, TEAMS_PATH)}>
+    {tt("back")}
+  </a>
+
+  <TeamNotice saved={saved || joined} savedText={joined ? tt("joined") : undefined} error={error} />
+
+  <header class="team-hero">
+    <TeamMark team={team} size="lg" />
+    <div class="team-hero__identity">
+      <p class="team-hero__tag">{team.tag}</p>
+      <h1 class="team-hero__name">{team.name}</h1>
+      <p class="team-hero__meta">{membersText}</p>
+    </div>
+  </header>
+
+  {isCaptain && inviteUrl && (
+    <section class="team-invite" aria-labelledby="team-invite-title">
+      <h2 class="teams-block__title" id="team-invite-title">
+        {tt("invite_title")}
+      </h2>
+      <p class="teams-block__text">{tt("invite_text")}</p>
+      <div class="team-invite__link">
+        <code class="team-invite__url">{inviteUrl}</code>
+        <button
+          type="button"
+          class="btn btn--primary btn--sm"
+          data-copy={inviteUrl}
+          data-copied={tt("invite_copied")}
+        >
+          {tt("invite_copy")}
+        </button>
+      </div>
+      <form class="team-invite__renew" method="post" action="/api/teams/action">
+        <input type="hidden" name="intent" value="new_invite" />
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="teamId" value={team.id} />
+        <button type="submit" class="team-link-button">
+          {tt("invite_new")}
+        </button>
+        <span class="teams-block__hint">{tt("invite_new_hint")}</span>
+      </form>
+    </section>
+  )}
+
+  <section class="team-roster" aria-labelledby="team-roster-title">
+    <h2 class="teams__heading" id="team-roster-title">
+      {tt("roster")}
+    </h2>
+    <ul class="team-roster__list">
+      {members.map((member) => (
+        <li class="team-member">
+          <a class="team-member__player" href={member.href}>
+            <span class="team-member__frame" aria-hidden="true">
+              {member.avatar ? (
+                <img
+                  class="team-member__avatar"
+                  src={member.avatar}
+                  alt=""
+                  width="40"
+                  height="40"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+              ) : (
+                member.initial
+              )}
+            </span>
+            <span class="team-member__name">{member.displayName}</span>
+          </a>
+          <span class:list={["team-role", !member.isCaptain && "team-role--member"]}>
+            {member.isCaptain ? t("captain") : t("member")}
+          </span>
+          <span class="team-member__rank">{member.rankText}</span>
+          {isCaptain && !member.isCaptain && (
+            <span class="team-member__actions">
+              <form
+                method="post"
+                action="/api/teams/action"
+                data-confirm={tt("confirm_transfer", { name: member.displayName })}
+              >
+                <input type="hidden" name="intent" value="transfer_captain" />
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="teamId" value={team.id} />
+                <input type="hidden" name="publicId" value={member.publicId} />
+                <button type="submit" class="team-link-button">
+                  {tt("make_captain")}
+                </button>
+              </form>
+              <form
+                method="post"
+                action="/api/teams/action"
+                data-confirm={tt("confirm_remove", { name: member.displayName })}
+              >
+                <input type="hidden" name="intent" value="remove_member" />
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="teamId" value={team.id} />
+                <input type="hidden" name="publicId" value={member.publicId} />
+                <button type="submit" class="team-link-button team-link-button--danger">
+                  {tt("remove")}
+                </button>
+              </form>
+            </span>
+          )}
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {role === "guest" && (
+    <a
+      class="btn btn--ghost btn--md"
+      href={signInHref(locale, localizePath(locale, teamPath(team.id)))}
+      data-astro-reload
+    >
+      {t("sign_in")}
+    </a>
+  )}
+
+  {isCaptain && (
+    <section class="teams-block team-edit" aria-labelledby="team-edit-title">
+      <h2 class="teams-block__title" id="team-edit-title">
+        {tt("edit_title")}
+      </h2>
+      <div class="team-edit__grid">
+        <form class="teams-form" method="post" action="/api/teams/action">
+          <input type="hidden" name="intent" value="update" />
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="teamId" value={team.id} />
+          <TextField
+            label={t("name_label")}
+            name="name"
+            required
+            minLength={2}
+            maxLength={TEAM_NAME_MAX}
+            defaultValue={team.name}
+          />
+          <TextField
+            label={t("tag_label")}
+            hint={t("tag_hint")}
+            name="tag"
+            required
+            minLength={2}
+            maxLength={6}
+            pattern="[A-Za-z0-9]{2,6}"
+            autoCapitalize="characters"
+            defaultValue={team.tag}
+          />
+          <button type="submit" class="btn btn--primary btn--md">
+            {tt("save")}
+          </button>
+        </form>
+
+        <form
+          class="team-logo-form"
+          method="post"
+          action="/api/teams/logo"
+          enctype="multipart/form-data"
+          data-logo-size={LOGO_SIZE}
+        >
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="teamId" value={team.id} />
+          <span class="team-logo-form__label">{tt("logo_label")}</span>
+          <TeamMark team={team} size="lg" />
+          <label class="btn btn--ghost btn--sm">
+            {team.logoUrl ? tt("logo_change") : tt("logo_upload")}
+            <input
+              class="team-logo-form__input"
+              type="file"
+              name="logo"
+              accept="image/png,image/jpeg,image/webp"
+            />
+          </label>
+          <span class="teams-block__hint">{tt("logo_hint")}</span>
+        </form>
+      </div>
+    </section>
+  )}
+
+  {isCaptain && (
+    <section class="team-danger" aria-labelledby="team-danger-title">
+      <h2 class="teams-block__title" id="team-danger-title">
+        {tt("danger_title")}
+      </h2>
+      <p class="teams-block__text">{tt("delete_hint")}</p>
+      <form method="post" action="/api/teams/action" data-confirm={tt("confirm_delete")}>
+        <input type="hidden" name="intent" value="delete" />
+        <input type="hidden" name="locale" value={locale} />
+        <input type="hidden" name="teamId" value={team.id} />
+        <button type="submit" class="btn btn--ghost btn--sm team-danger__button">
+          {tt("delete")}
+        </button>
+      </form>
+    </section>
+  )}
+
+  {role === "member" && (
+    <form method="post" action="/api/teams/action" data-confirm={tt("confirm_leave")}>
+      <input type="hidden" name="intent" value="leave" />
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="teamId" value={team.id} />
+      <button type="submit" class="btn btn--ghost btn--sm team-danger__button">
+        {tt("leave")}
+      </button>
+    </form>
+  )}
+</div>
+
+<script>
+  // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
+  async function toSquarePng(file: File, size: number): Promise<File> {
+    const image = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    const scale = size / Math.max(image.width, image.height);
+    const width = image.width * scale;
+    const height = image.height * scale;
+    canvas
+      .getContext("2d")!
+      .drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("The image could not be converted");
+    return new File([blob], "logo.png", { type: "image/png" });
+  }
+
+  document.addEventListener("change", async (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches(".team-logo-form__input")) return;
+    const form = input.closest<HTMLFormElement>("form[data-logo-size]");
+    const file = input.files?.[0];
+    if (!form || !file) return;
+    try {
+      const transfer = new DataTransfer();
+      transfer.items.add(await toSquarePng(file, Number(form.dataset.logoSize)));
+      input.files = transfer.files;
+      form.requestSubmit();
+    } catch {
+      input.value = "";
+      const page = input.closest<HTMLElement>("[data-team-page]");
+      window.alert(page?.dataset.imageError ?? "");
+    }
+  });
+
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.dataset.confirm) return;
+    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+  });
+
+  document.addEventListener("click", async (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-copy]");
+    if (!button) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy ?? "");
+      const original = button.textContent;
+      button.textContent = button.dataset.copied ?? original;
+      setTimeout(() => (button.textContent = original), 2000);
+    } catch {
+      // Sin permiso de portapapeles el enlace sigue visible para copiarlo a mano
+    }
+  });
+</script>

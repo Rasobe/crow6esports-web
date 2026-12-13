@@ -1,0 +1,598 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .teams {
+    @include container;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding-block: var(--space-10) var(--section-py);
+  }
+
+  .teams--narrow {
+    max-width: 48rem;
+  }
+
+  .teams--team {
+    max-width: 60rem;
+  }
+
+  .teams__back {
+    align-self: flex-start;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+    text-decoration: none;
+
+    &::before {
+      margin-right: var(--space-2);
+      content: "‹";
+    }
+
+    &:hover {
+      color: var(--brand);
+    }
+  }
+
+  .teams__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .teams__heading {
+    margin: 0 0 var(--space-4);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    color: var(--text-secondary);
+  }
+
+  .teams__empty {
+    padding: var(--space-6);
+    border: 1px dashed var(--border-soft);
+  }
+
+  .teams__list {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /* ---------- Avisos ---------- */
+  .teams-notice {
+    padding: var(--space-3) var(--space-4);
+    margin: 0;
+    font-size: var(--fs-sm);
+    border-left: 3px solid;
+  }
+
+  .teams-notice--ok {
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .teams-notice--error {
+    color: var(--danger-soft);
+    background: var(--danger-bg);
+  }
+
+  /* ---------- Bloques ---------- */
+  .teams-block {
+    padding: var(--space-6);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+  }
+
+  .teams-block__title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+
+  .teams-block__text {
+    margin: 0 0 var(--space-4);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .teams-block__hint {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .teams-form {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+
+    > :not(button) {
+      width: 100%;
+    }
+  }
+
+  /* ---------- Escudo ---------- */
+  .team-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    font-family: var(--ff-display);
+    color: var(--brand-fg);
+    background: var(--bg-raised);
+  }
+
+  .team-mark--empty {
+    background: var(--brand);
+  }
+
+  .team-mark--sm {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: var(--fs-sm);
+  }
+
+  .team-mark--md {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: var(--fs-lg);
+  }
+
+  .team-mark--xl {
+    width: 7.5rem;
+    height: 7.5rem;
+    font-size: 3rem;
+    border: var(--line-subtle);
+  }
+
+  .team-mark--lg {
+    width: clamp(4.5rem, 12vw, 6rem);
+    height: clamp(4.5rem, 12vw, 6rem);
+    font-size: var(--fs-2xl);
+  }
+
+  .team-mark__image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* ---------- Fila de equipo ---------- */
+  .team-row {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    color: inherit;
+    text-decoration: none;
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--border-soft);
+    transition:
+      border-color var(--duration-fast) var(--ease-out),
+      background var(--duration-fast) var(--ease-out);
+
+    &:hover {
+      background: var(--bg-raised);
+      border-left-color: var(--brand);
+    }
+  }
+
+  .team-row__identity {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .team-row__name {
+    overflow: hidden;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-base);
+    color: var(--text-secondary);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    b {
+      color: var(--text-primary);
+    }
+  }
+
+  .team-row__meta {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .team-role {
+    flex: none;
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    color: var(--brand-fg);
+    background: var(--brand);
+  }
+
+  .team-role--member {
+    color: var(--text-secondary);
+    background: var(--bg-raised);
+  }
+
+  /* ---------- Cabecera del equipo ---------- */
+  .team-hero {
+    display: flex;
+    gap: var(--space-5);
+    align-items: center;
+  }
+
+  .team-hero__identity {
+    min-width: 0;
+  }
+
+  .team-hero__tag {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  .team-hero__name {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: clamp(var(--fs-2xl), 6vw, 3.5rem);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .team-hero__meta {
+    margin: var(--space-1) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  /* ---------- Invitación ---------- */
+  .team-invite {
+    padding: var(--space-6);
+    background: var(--brand-wash);
+    border: var(--line-strong);
+  }
+
+  .team-invite__link {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    background: var(--bg-base);
+    border: var(--line-subtle);
+
+    @include below(sm) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+
+  .team-invite__url {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--fs-sm);
+    color: var(--text-primary);
+  }
+
+  .team-invite__renew {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    align-items: baseline;
+    margin-top: var(--space-3);
+  }
+
+  .team-link-button {
+    padding: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--brand);
+    cursor: pointer;
+    background: none;
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--brand-hover);
+    }
+  }
+
+  .team-link-button--danger {
+    color: var(--danger-soft);
+
+    &:hover {
+      color: var(--danger);
+    }
+  }
+
+  /* ---------- Plantilla ---------- */
+  .team-roster__list {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .team-member {
+    display: grid;
+    // Columnas fijas: las filas sin acciones (la del capitán) siguen alineadas con las demás
+    grid-template-columns: minmax(0, 1fr) 5.5rem minmax(0, 11rem) 13rem;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
+    padding: var(--space-3) 0;
+    border-top: var(--line-subtle);
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+  }
+
+  .team-member > .team-role {
+    justify-self: start;
+  }
+
+  .team-member__player {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover .team-member__name {
+      color: var(--brand);
+    }
+  }
+
+  .team-member__frame {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    font-family: var(--ff-display);
+    color: var(--brand-fg);
+    background: var(--brand);
+  }
+
+  .team-member__avatar {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .team-member__name {
+    overflow: hidden;
+    font-family: var(--ff-ui);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .team-member__rank {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+
+    @include below(md) {
+      grid-column: 1 / -1;
+      padding-left: calc(2.5rem + var(--space-3));
+    }
+  }
+
+  .team-member__actions {
+    display: flex;
+    gap: var(--space-4);
+    justify-content: flex-end;
+
+    @include below(md) {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+      padding-left: calc(2.5rem + var(--space-3));
+    }
+  }
+
+  /* ---------- Edición ---------- */
+  .team-edit__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-8);
+    margin-top: var(--space-4);
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .team-logo-form {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    align-content: start;
+  }
+
+  .team-logo-form__label {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .team-logo-form__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .team-logo-form label:focus-within {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Zona peligrosa ---------- */
+  .team-danger {
+    padding: var(--space-6);
+    border: 1px solid rgb(var(--danger-rgb) / 0.35);
+  }
+
+  .team-danger__button {
+    color: var(--danger-soft);
+    border-color: rgb(var(--danger-rgb) / 0.4);
+
+    &:hover {
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+  }
+
+  /* ---------- Invitación recibida ---------- */
+  .team-join {
+    @include container;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - var(--navbar-h));
+    padding-block: var(--space-12);
+    background: radial-gradient(ellipse at 50% 0%, rgb(var(--brand-rgb) / 0.08), transparent 60%);
+  }
+
+  .invite-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(100%, 30rem);
+    padding: var(--space-10) var(--space-8) var(--space-8);
+    text-align: center;
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-top: 2px solid var(--brand);
+
+    @include below(sm) {
+      padding: var(--space-8) var(--space-5) var(--space-6);
+    }
+
+    .teams-notice {
+      width: 100%;
+      margin-top: var(--space-6);
+      text-align: left;
+    }
+  }
+
+  .invite-card__label {
+    margin: 0 0 var(--space-6);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .invite-card__lead {
+    margin: var(--space-6) 0 var(--space-1);
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
+  .invite-card__name {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: clamp(var(--fs-2xl), 8vw, 2.75rem);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .invite-card__name--sm {
+    margin-bottom: var(--space-3);
+    font-size: var(--fs-2xl);
+  }
+
+  .invite-card__tag {
+    margin-top: var(--space-3);
+    padding: var(--space-1) var(--space-2-5);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-normal);
+    color: var(--brand);
+    border: var(--line);
+  }
+
+  .invite-card__facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    margin: var(--space-8) 0 0;
+    border-block: var(--line-subtle);
+
+    div {
+      padding: var(--space-4) 0;
+
+      & + div {
+        border-left: var(--line-subtle);
+      }
+    }
+
+    dt {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+    }
+
+    dd {
+      margin: var(--space-1) 0 0;
+      font-family: var(--ff-display);
+      font-size: var(--fs-2xl);
+      line-height: 1;
+
+      span {
+        margin-left: var(--space-1);
+        font-size: var(--fs-base);
+        color: var(--text-muted);
+      }
+    }
+  }
+
+  .invite-card__action {
+    display: grid;
+    gap: var(--space-3);
+    width: 100%;
+    margin-top: var(--space-6);
+
+    form {
+      display: grid;
+      gap: var(--space-3);
+    }
+  }
+
+  .invite-card__button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .invite-card__note {
+    margin: 0;
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+}
