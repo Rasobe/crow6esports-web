@@ -6,7 +6,7 @@ import type { PlayerAuth, PlayerRepository } from "@/domain/pickem/player.reposi
 import {
   createDeleteAccountHandler,
   createDiscordCallbackHandler,
-  createDiscordLoginHandler,
+  createSignInHandler,
   createGroupPredictionHandler,
   createPredictionHandler,
   createTermsHandler,
@@ -32,12 +32,17 @@ function context(overrides: Partial<PlayerAuth> = {}, repository: Partial<Player
   } as PlayerRepository;
   const auth: PlayerAuth = {
     getPlayer: vi.fn().mockResolvedValue(player),
-    discordSignInUrl: vi.fn().mockResolvedValue("https://discord.com/oauth2/authorize?x=1"),
+    signInUrl: vi.fn().mockResolvedValue("https://discord.com/oauth2/authorize?x=1"),
     completeSignIn: vi.fn().mockResolvedValue(true),
     signOut: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   };
-  const ctx: PlayerContext = { auth, repositoryFor: () => repo, accountFor: vi.fn() };
+  const ctx: PlayerContext = {
+    auth,
+    repositoryFor: () => repo,
+    accountFor: vi.fn(),
+    teamsFor: vi.fn(),
+  };
   return { ctx, auth, repo };
 }
 
@@ -65,6 +70,11 @@ describe("safeNext", () => {
     expect(safeNext("/es/admin")).toBe("/es/pickem/play");
     expect(safeNext("/en/community/me")).toBe("/en/community/me");
     expect(safeNext("/en")).toBe("/en");
+    expect(safeNext("/es/community/teams")).toBe("/es/community/teams");
+    expect(safeNext("/es/community/teams/join/aaaabbbbccccdddd")).toBe(
+      "/es/community/teams/join/aaaabbbbccccdddd",
+    );
+    expect(safeNext("/es/community/teams/join/evil")).toBe("/es/pickem/play");
     expect(safeNext("/es/players/abc123def0")).toBe("/es/pickem/play");
   });
 });
@@ -72,19 +82,20 @@ describe("safeNext", () => {
 describe("Discord login", () => {
   it("sends the player to Discord with a callback back to the site", async () => {
     const { ctx, auth } = context();
-    const response = await createDiscordLoginHandler()(
+    const response = await createSignInHandler("discord")(
       new URL(`${ORIGIN}/api/pickem/auth/discord?next=/en/pickem/play`),
       ctx,
     );
 
     expect(location(response)).toBe("https://discord.com/oauth2/authorize?x=1");
-    expect(auth.discordSignInUrl).toHaveBeenCalledWith(
+    expect(auth.signInUrl).toHaveBeenCalledWith(
+      "discord",
       `${ORIGIN}/api/pickem/auth/callback?next=%2Fen%2Fpickem%2Fplay`,
     );
   });
 
   it("explains when login is not configured", async () => {
-    const response = await createDiscordLoginHandler()(
+    const response = await createSignInHandler("discord")(
       new URL(`${ORIGIN}/api/pickem/auth/discord`),
       null,
     );

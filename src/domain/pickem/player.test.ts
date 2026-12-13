@@ -127,7 +127,9 @@ describe("displayNameFrom", () => {
 describe("isPickemOnlyAccount", () => {
   it("only deletes accounts that sign in with Discord alone", () => {
     expect(isPickemOnlyAccount(["discord"])).toBe(true);
+    expect(isPickemOnlyAccount(["discord", "google"])).toBe(true);
     expect(isPickemOnlyAccount(["email", "discord"])).toBe(false);
+    expect(isPickemOnlyAccount(["email", "google"])).toBe(false);
     expect(isPickemOnlyAccount([])).toBe(false);
   });
 });

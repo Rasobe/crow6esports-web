@@ -4,6 +4,7 @@ import type {
   PlayerIdentity,
   PlayerPick,
   PlayerProfile,
+  SignInProvider,
 } from "./player";
 import type { GroupPick } from "./pickem-stage";
 import type { EventResult } from "./player-history";
@@ -38,11 +39,11 @@ export interface PlayerAccountRemover {
   deleteAccount(userId: string): Promise<void>;
 }
 
-/** La sesión de Discord del jugador. */
+/** La sesión del jugador (Discord o Google). */
 export interface PlayerAuth {
   getPlayer(): Promise<PlayerIdentity | null>;
-  /** URL de autorización de Discord; null si no se ha podido iniciar. */
-  discordSignInUrl(callbackUrl: string): Promise<string | null>;
+  /** URL de autorización del proveedor; null si no se ha podido iniciar. */
+  signInUrl(provider: SignInProvider, callbackUrl: string): Promise<string | null>;
   completeSignIn(code: string): Promise<boolean>;
   signOut(): Promise<void>;
 }

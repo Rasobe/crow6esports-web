@@ -1,0 +1,35 @@
+---
+import "./player-profile.scss";
+import "@/ui/shared/components/button/button.scss";
+import { createTranslator } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+import { providerSignInHref } from "@/ui/shared/lib/sign-in";
+
+interface Props {
+  /** Ya validado y con el idioma. */
+  next: string;
+}
+
+const { next } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "signin");
+---
+
+<PageHeader title={t("title")} description={t("description")} />
+
+<div class="player-profile">
+  <section class="player-profile__block sign-in">
+    <div class="sign-in__options">
+      <a
+        class="btn btn--primary btn--md"
+        href={providerSignInHref("discord", next)}
+        data-astro-reload
+      >
+        {t("discord")}
+      </a>
+      <a class="btn btn--ghost btn--md" href={providerSignInHref("google", next)} data-astro-reload>
+        {t("google")}
+      </a>
+    </div>
+    <p class="player-profile__note">{t("note")}</p>
+  </section>
+</div>

@@ -9,6 +9,7 @@ import { PageHeader } from "@/ui/shared/components";
 import { SelectField } from "@/ui/shared/components/select-field";
 import { TextField } from "@/ui/shared/components/text-field";
 import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
+import { signInHref } from "@/ui/shared/lib/sign-in";
 import { rankLabel } from "../lib/rank-label";
 
 export type PlayerEditState =
@@ -56,10 +57,7 @@ const currentRank = (playlist: string) =>
     <section class="player-profile__block">
       <h2 class="player-profile__block-title">{te("login_title")}</h2>
       <p class="player-profile__note">{te("login_text")}</p>
-      <a
-        class="btn btn--primary btn--md player-profile__tracker"
-        href={`/api/pickem/auth/discord?next=${encodeURIComponent(next)}`}
-      >
+      <a class="btn btn--primary btn--md player-profile__tracker" href={signInHref(locale, next)}>
         {te("login_button")}
       </a>
     </section>

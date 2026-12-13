@@ -27,7 +27,8 @@
     "account_edit": "Editar perfil",
     "account_create": "Crear mi perfil",
     "account_sign_out": "Cerrar sesión",
-    "players": "Comunidad"
+    "players": "Comunidad",
+    "account_teams": "Mis equipos"
   },
   "home": {
     "seo": {
@@ -1672,7 +1673,112 @@
       "empty": "Todavía no hay jugadores con perfil.",
       "cta_text": "¿Aún no sales aquí? Entra con Discord, añade tus rangos y tu perfil aparecerá en la lista.",
       "cta_link": "Crear mi perfil",
-      "count_one": "1 jugador"
+      "count_one": "1 jugador",
+      "teams_link": "Equipos"
+    },
+    "teams_title": "Equipos",
+    "teams_captain": "Capitán"
+  },
+  "signin": {
+    "seo": {
+      "title": "Entrar",
+      "description": "Entra en Crow 6 con Discord o con Google."
+    },
+    "title": "Entrar",
+    "description": "Con tu cuenta juegas al Pick'em, tienes perfil de jugador y creas o te unes a equipos.",
+    "discord": "Entrar con Discord",
+    "google": "Entrar con Google",
+    "note": "Discord y Google son cuentas distintas: entra siempre con la misma para no perder tu perfil."
+  },
+  "teams": {
+    "seo": {
+      "title": "Mis equipos",
+      "description": "Crea tu equipo de Rocket League, invita a tus compañeros con un enlace y prepárate para los torneos de Crow 6."
+    },
+    "eyebrow": "Comunidad",
+    "title": "Mis equipos",
+    "description": "Crea tu equipo, invita a tus compañeros con un enlace y apúntate a los torneos de Crow 6.",
+    "guest_title": "Entra para ver tus equipos",
+    "guest_text": "Los equipos van unidos a tu cuenta de jugador.",
+    "sign_in": "Entrar",
+    "no_profile": "Para crear o unirte a un equipo necesitas tu perfil de jugador. Se crea al aceptar las bases del Pick'em; hazlo una vez y vuelve aquí.",
+    "no_profile_link": "Crear mi perfil",
+    "empty": "Todavía no estás en ningún equipo. Crea uno o pide a tu capitán el enlace de invitación.",
+    "captain": "Capitán",
+    "member": "Miembro",
+    "members": "{n} jugadores",
+    "members_one": "1 jugador",
+    "create_title": "Crear equipo",
+    "create_hint": "Quedarás como capitán: gestionas la plantilla y apuntas al equipo a los torneos.",
+    "name_label": "Nombre del equipo",
+    "tag_label": "Tag",
+    "tag_hint": "De 2 a 6 letras o números, como en el marcador del juego.",
+    "create_button": "Crear equipo",
+    "view": "Ver equipo",
+    "team": {
+      "roster": "Plantilla",
+      "best_rank": "Mejor rango declarado",
+      "no_rank": "Sin rango declarado",
+      "invite_title": "Invita a tus compañeros",
+      "invite_text": "Comparte este enlace por Discord o WhatsApp. Quien lo abra entra con su cuenta y se une al equipo.",
+      "invite_copy": "Copiar enlace",
+      "invite_copied": "Enlace copiado",
+      "invite_new": "Generar un enlace nuevo",
+      "invite_new_hint": "El enlace anterior deja de funcionar.",
+      "edit_title": "Datos del equipo",
+      "save": "Guardar",
+      "logo_label": "Logo",
+      "logo_hint": "PNG, JPG o WebP. Se ajusta solo a un cuadrado.",
+      "logo_upload": "Subir logo",
+      "logo_change": "Cambiar logo",
+      "make_captain": "Hacer capitán",
+      "remove": "Sacar del equipo",
+      "leave": "Salir del equipo",
+      "delete": "Borrar equipo",
+      "danger_title": "Zona peligrosa",
+      "delete_hint": "Se borra el equipo para todos. No se puede deshacer.",
+      "confirm_delete": "¿Seguro que quieres borrar el equipo? No se puede deshacer.",
+      "confirm_leave": "¿Seguro que quieres salir del equipo?",
+      "confirm_transfer": "¿Pasar la capitanía a {name}? Dejarás de gestionar el equipo.",
+      "confirm_remove": "¿Sacar a {name} del equipo?",
+      "joined": "Ya estás en el equipo.",
+      "back": "Mis equipos",
+      "logo_alt": "Logo de {name}",
+      "image_error": "No se pudo leer la imagen. Prueba con un PNG, JPG o WebP."
+    },
+    "join": {
+      "seo": {
+        "title": "Invitación a un equipo",
+        "description": "Te han invitado a un equipo de la comunidad de Crow 6."
+      },
+      "eyebrow": "Invitación",
+      "title": "Te han invitado a {name}",
+      "members": "Ahora mismo son {n} jugadores.",
+      "accept": "Unirme al equipo",
+      "guest": "Entra con tu cuenta para unirte.",
+      "already": "Ya formas parte de este equipo.",
+      "open_team": "Ver el equipo",
+      "invalid_title": "Esta invitación no vale",
+      "invalid_text": "El enlace no existe o el capitán lo ha cambiado. Pídele uno nuevo."
+    },
+    "saved": "Cambios guardados.",
+    "errors": {
+      "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
+      "no_profile": "Antes necesitas tu perfil de jugador.",
+      "not_captain": "Solo el capitán puede hacer eso.",
+      "name_taken": "Ya hay un equipo con ese nombre.",
+      "too_many_teams": "Puedes ser capitán de 5 equipos como mucho.",
+      "too_many_memberships": "Puedes estar en 10 equipos como mucho.",
+      "invalid_invite": "Esta invitación no vale. Pide un enlace nuevo a tu capitán.",
+      "already_member": "Ya formas parte de este equipo.",
+      "team_full": "El equipo ya tiene 8 jugadores, el máximo.",
+      "captain_cannot_leave": "El capitán no puede salir: pasa antes la capitanía o borra el equipo.",
+      "invalid_member": "Ese jugador no está en el equipo.",
+      "invalid_name": "El nombre debe tener entre 2 y 32 caracteres.",
+      "invalid_tag": "El tag debe tener de 2 a 6 letras o números.",
+      "invalid_logo": "No se ha podido usar esa imagen. Prueba con otra.",
+      "not_found": "Ese equipo no existe.",
+      "failed": "No se ha podido hacer. Inténtalo otra vez."
     }
   }
 }
