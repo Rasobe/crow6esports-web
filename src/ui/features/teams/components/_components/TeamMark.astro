@@ -4,7 +4,7 @@ import { createTranslator } from "@/ui/i18n";
 
 interface Props {
   team: Pick<TeamSummary, "name" | "tag" | "logoUrl">;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
 const { team, size = "md" } = Astro.props;

@@ -1751,15 +1751,18 @@
         "title": "Invitación a un equipo",
         "description": "Te han invitado a un equipo de la comunidad de Crow 6."
       },
-      "eyebrow": "Invitación",
-      "title": "Te han invitado a {name}",
-      "members": "Ahora mismo son {n} jugadores.",
-      "accept": "Unirme al equipo",
-      "guest": "Entra con tu cuenta para unirte.",
+      "eyebrow": "Invitación de equipo",
+      "title": "Te invitan a unirte a",
+      "accept": "Unirme a {name}",
+      "guest": "Entra con tu cuenta de Discord y vuelves aquí para confirmar.",
       "already": "Ya formas parte de este equipo.",
       "open_team": "Ver el equipo",
       "invalid_title": "Esta invitación no vale",
-      "invalid_text": "El enlace no existe o el capitán lo ha cambiado. Pídele uno nuevo."
+      "invalid_text": "El enlace no existe o el capitán lo ha cambiado. Pídele uno nuevo.",
+      "players": "Jugadores",
+      "seats": "Plazas libres",
+      "sign_in_to_join": "Entrar para unirme",
+      "note": "Podrás salir del equipo cuando quieras."
     },
     "saved": "Cambios guardados.",
     "errors": {

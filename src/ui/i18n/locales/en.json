@@ -1751,15 +1751,18 @@
         "title": "Team invite",
         "description": "You have been invited to a team in the Crow 6 community."
       },
-      "eyebrow": "Invite",
-      "title": "You are invited to {name}",
-      "members": "They have {n} players right now.",
-      "accept": "Join the team",
-      "guest": "Sign in with your account to join.",
+      "eyebrow": "Team invite",
+      "title": "You are invited to join",
+      "accept": "Join {name}",
+      "guest": "Sign in with your Discord account and you will come back here to confirm.",
       "already": "You are already on this team.",
       "open_team": "View the team",
       "invalid_title": "This invite is not valid",
-      "invalid_text": "The link does not exist or the captain changed it. Ask for a new one."
+      "invalid_text": "The link does not exist or the captain changed it. Ask for a new one.",
+      "players": "Players",
+      "seats": "Open spots",
+      "sign_in_to_join": "Sign in to join",
+      "note": "You can leave the team whenever you want."
     },
     "saved": "Changes saved.",
     "errors": {

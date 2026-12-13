@@ -2,7 +2,7 @@
 import "./teams.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
-import type { TeamInvitePreview } from "@/domain/teams/team";
+import { TEAM_MAX_MEMBERS, type TeamInvitePreview } from "@/domain/teams/team";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { teamJoinPath, teamPath } from "@/ui/shared/lib/team-path";
@@ -23,69 +23,94 @@ const { preview, token, state, error } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "teams");
 const tj = createTranslator(locale, "teams.join");
+const seats = preview ? Math.max(TEAM_MAX_MEMBERS - preview.members, 0) : 0;
 ---
 
-<div class="teams teams--narrow">
-  <TeamNotice error={error} />
-
+<div class="team-join">
   {preview ? (
-    <section class="team-join">
-      <p class="team-join__eyebrow">{tj("eyebrow")}</p>
-      <div class="team-hero">
-        <TeamMark team={preview} size="lg" />
-        <div class="team-hero__identity">
-          <p class="team-hero__tag">{preview.tag}</p>
-          <h1 class="team-hero__name">{tj("title", { name: preview.name })}</h1>
-          <p class="team-hero__meta">{tj("members", { n: preview.members })}</p>
+    <article class="invite-card" aria-labelledby="invite-team-name">
+      <p class="invite-card__label">{tj("eyebrow")}</p>
+
+      <TeamMark team={preview} size="xl" />
+
+      <p class="invite-card__lead">{tj("title")}</p>
+      <h1 class="invite-card__name" id="invite-team-name">
+        {preview.name}
+      </h1>
+      <span class="invite-card__tag">{preview.tag}</span>
+
+      <dl class="invite-card__facts">
+        <div>
+          <dt>{tj("players")}</dt>
+          <dd>
+            {preview.members}
+            <span>/ {TEAM_MAX_MEMBERS}</span>
+          </dd>
         </div>
+        <div>
+          <dt>{tj("seats")}</dt>
+          <dd>{seats}</dd>
+        </div>
+      </dl>
+
+      <TeamNotice error={error} />
+
+      <div class="invite-card__action">
+        {state.kind === "guest" && (
+          <>
+            <a
+              class="btn btn--primary btn--lg invite-card__button"
+              href={signInHref(locale, localizePath(locale, teamJoinPath(token)))}
+              data-astro-reload
+            >
+              {tj("sign_in_to_join")}
+            </a>
+            <p class="invite-card__note">{tj("guest")}</p>
+          </>
+        )}
+
+        {state.kind === "no_profile" && (
+          <>
+            <a
+              class="btn btn--primary btn--lg invite-card__button"
+              href={localizePath(locale, `${ROUTES.pickem}/play`)}
+            >
+              {t("no_profile_link")}
+            </a>
+            <p class="invite-card__note">{t("no_profile")}</p>
+          </>
+        )}
+
+        {state.kind === "ready" && state.alreadyMember && (
+          <>
+            <a
+              class="btn btn--ghost btn--lg invite-card__button"
+              href={localizePath(locale, teamPath(preview.id))}
+            >
+              {tj("open_team")}
+            </a>
+            <p class="invite-card__note">{tj("already")}</p>
+          </>
+        )}
+
+        {state.kind === "ready" && !state.alreadyMember && (
+          <form method="post" action="/api/teams/action">
+            <input type="hidden" name="intent" value="join" />
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="token" value={token} />
+            <button type="submit" class="btn btn--primary btn--lg invite-card__button">
+              {tj("accept", { name: preview.name })}
+            </button>
+            <p class="invite-card__note">{tj("note")}</p>
+          </form>
+        )}
       </div>
-
-      {state.kind === "guest" && (
-        <div class="team-join__action">
-          <p class="teams-block__text">{tj("guest")}</p>
-          <a
-            class="btn btn--primary btn--md"
-            href={signInHref(locale, localizePath(locale, teamJoinPath(token)))}
-            data-astro-reload
-          >
-            {t("sign_in")}
-          </a>
-        </div>
-      )}
-
-      {state.kind === "no_profile" && (
-        <div class="team-join__action">
-          <p class="teams-block__text">{t("no_profile")}</p>
-          <a class="btn btn--primary btn--md" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
-            {t("no_profile_link")}
-          </a>
-        </div>
-      )}
-
-      {state.kind === "ready" && state.alreadyMember && (
-        <div class="team-join__action">
-          <p class="teams-block__text">{tj("already")}</p>
-          <a class="btn btn--ghost btn--md" href={localizePath(locale, teamPath(preview.id))}>
-            {tj("open_team")}
-          </a>
-        </div>
-      )}
-
-      {state.kind === "ready" && !state.alreadyMember && (
-        <form class="team-join__action" method="post" action="/api/teams/action">
-          <input type="hidden" name="intent" value="join" />
-          <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="token" value={token} />
-          <button type="submit" class="btn btn--primary btn--lg">
-            {tj("accept")}
-          </button>
-        </form>
-      )}
-    </section>
+    </article>
   ) : (
-    <section class="teams-block">
-      <h1 class="teams-block__title">{tj("invalid_title")}</h1>
-      <p class="teams-block__text">{tj("invalid_text")}</p>
-    </section>
+    <article class="invite-card invite-card--invalid">
+      <p class="invite-card__label">{tj("eyebrow")}</p>
+      <h1 class="invite-card__name invite-card__name--sm">{tj("invalid_title")}</h1>
+      <p class="invite-card__note">{tj("invalid_text")}</p>
+    </article>
   )}
 </div>
