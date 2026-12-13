@@ -1,3 +1,4 @@
+export * from "./account-tabs";
 export * from "./analytics";
 export * from "./button";
 export * from "./chip-group-field";

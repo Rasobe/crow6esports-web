@@ -13,7 +13,8 @@ import {
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { TextField } from "@/ui/shared/components/text-field";
 import { signInHref } from "@/ui/shared/lib/sign-in";
-import { teamPath, TEAMS_PATH } from "@/ui/shared/lib/team-path";
+import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
+import { teamPath } from "@/ui/shared/lib/team-path";
 import TeamMark from "./_components/TeamMark.astro";
 import RosterSection from "./_components/RosterSection.astro";
 import TeamNotice from "./_components/TeamNotice.astro";
@@ -41,7 +42,7 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
 ---
 
 <div class="teams teams--team" data-team-page data-image-error={tt("image_error")}>
-  <a class="teams__back" href={localizePath(locale, TEAMS_PATH)}>
+  <a class="teams__back" href={localizePath(locale, ACCOUNT_TEAMS_PATH)}>
     {tt("back")}
   </a>
 
