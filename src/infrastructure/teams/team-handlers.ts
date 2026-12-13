@@ -19,16 +19,18 @@ import {
 } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 
-const TEAMS_PATH = `${ROUTES.players}/teams`;
+const COMMUNITY_TEAMS_PATH = `${ROUTES.players}/teams`;
+const ACCOUNT_TEAMS_PATH = "/account/teams";
 const MEMBER_ACTION_SET = new Set<string>(MEMBER_ACTIONS);
 // Tras estas acciones el equipo deja de existir o de ser del jugador: se vuelve a la lista
 const BACK_TO_LIST = new Set<string>(["leave", "delete"]);
 const MAX_LOGO_BODY = LOGO_MAX_BYTES + 4 * 1024;
 
 const localeOf = (raw: string | undefined) => (raw === "en" ? "en" : "es");
-const listPath = (locale: string) => `/${locale}${TEAMS_PATH}`;
-const teamPath = (locale: string, teamId: string) => `${listPath(locale)}/${teamId}`;
-const joinPath = (locale: string, token: string) => `${listPath(locale)}/join/${token}`;
+const listPath = (locale: string) => `/${locale}${ACCOUNT_TEAMS_PATH}`;
+const teamPath = (locale: string, teamId: string) => `/${locale}${COMMUNITY_TEAMS_PATH}/${teamId}`;
+const joinPath = (locale: string, token: string) =>
+  `/${locale}${COMMUNITY_TEAMS_PATH}/join/${token}`;
 
 const outcome = (path: string, result: TeamResult<unknown>, hash = "") =>
   redirectTo(result.ok ? `${path}?saved=1${hash}` : `${path}?error=${result.error}${hash}`);

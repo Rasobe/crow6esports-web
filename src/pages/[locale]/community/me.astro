@@ -1,28 +1,7 @@
 ---
-import { getEditableProfile } from "@/application/players/edit-profile";
-import { container } from "@/infrastructure/container";
-import { PlayerEditPage } from "@/ui/features/players/components";
-import type { PlayerEditState } from "@/ui/features/players/components/PlayerEditPage.astro";
-import { createTranslator } from "@/ui/i18n";
-import { LocaleLayout } from "@/ui/layouts";
-import { PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
+import { localizePath } from "@/ui/i18n";
+import { ACCOUNT_PATH } from "@/ui/shared/lib/account-path";
 
-const { locale } = Astro.locals;
-const t = createTranslator(locale, "players.edit.seo");
-const context = container.createPlayerContext(Astro.request, Astro.cookies);
-const player = context ? await context.auth.getPlayer() : null;
-
-let state: PlayerEditState = { kind: "guest" };
-if (context && player) {
-  const profile = await getEditableProfile(context.accountFor(player.userId));
-  state = profile ? { kind: "ready", profile } : { kind: "no_profile" };
-}
-
-const params = Astro.url.searchParams;
-// Depende de la sesión: nunca se guarda en caché compartida
-Astro.response.headers.set("Cache-Control", "private, no-store");
+// Antes vivía en la comunidad; ahora es parte de la cuenta
+return Astro.redirect(`${localizePath(Astro.locals.locale, ACCOUNT_PATH)}${Astro.url.search}`, 301);
 ---
-
-<LocaleLayout title={t("title")} description={t("description")} path={PLAYER_EDIT_PATH} noindex>
-  <PlayerEditPage state={state} saved={params.get("saved") === "1"} error={params.get("error")} />
-</LocaleLayout>

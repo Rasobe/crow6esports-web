@@ -58,7 +58,7 @@ describe("createTeamActionHandler", () => {
   it("pide entrar a quien no tiene sesión", async () => {
     const { ctx } = context({}, false);
     const response = await handle(form({ intent: "create", locale: "en" }), ctx);
-    expect(location(response)).toBe("/en/community/teams?error=login_required");
+    expect(location(response)).toBe("/en/account/teams?error=login_required");
   });
 
   it("al crear lleva a la página del equipo", async () => {
@@ -73,7 +73,7 @@ describe("createTeamActionHandler", () => {
       create: vi.fn().mockRejectedValue(new TeamWriteError("name_taken")),
     });
     const response = await handle(form({ intent: "create", name: "Kraken", tag: "KRK" }), ctx);
-    expect(location(response)).toBe("/es/community/teams?error=name_taken");
+    expect(location(response)).toBe("/es/account/teams?error=name_taken");
   });
 
   it("un fallo al unirse vuelve a la invitación", async () => {
@@ -91,7 +91,7 @@ describe("createTeamActionHandler", () => {
   it("al salir del equipo vuelve a la lista", async () => {
     const { ctx, teams } = context();
     const response = await handle(form({ intent: "leave", teamId: TEAM_ID }), ctx);
-    expect(location(response)).toBe("/es/community/teams?saved=1");
+    expect(location(response)).toBe("/es/account/teams?saved=1");
     expect(teams.leave).toHaveBeenCalledWith(TEAM_ID);
   });
 
