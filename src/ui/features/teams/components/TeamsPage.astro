@@ -4,10 +4,11 @@ import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import { TEAM_NAME_MAX, type MyTeam } from "@/domain/teams/team";
 import { createTranslator, localizePath } from "@/ui/i18n";
-import { PageHeader } from "@/ui/shared/components";
+import { AccountTabs, PageHeader } from "@/ui/shared/components";
 import { TextField } from "@/ui/shared/components/text-field";
 import { signInHref } from "@/ui/shared/lib/sign-in";
-import { teamPath, TEAMS_PATH } from "@/ui/shared/lib/team-path";
+import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
+import { teamPath } from "@/ui/shared/lib/team-path";
 import TeamMark from "./_components/TeamMark.astro";
 import TeamNotice from "./_components/TeamNotice.astro";
 
@@ -27,6 +28,7 @@ const membersText = (n: number) => (n === 1 ? t("members_one") : t("members", { 
 ---
 
 <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+<AccountTabs current="teams" />
 
 <div class="teams">
   <TeamNotice saved={saved} error={error} />
@@ -37,7 +39,7 @@ const membersText = (n: number) => (n === 1 ? t("members_one") : t("members", { 
       <p class="teams-block__text">{t("guest_text")}</p>
       <a
         class="btn btn--primary btn--md"
-        href={signInHref(locale, localizePath(locale, TEAMS_PATH))}
+        href={signInHref(locale, localizePath(locale, ACCOUNT_TEAMS_PATH))}
         data-astro-reload
       >
         {t("sign_in")}

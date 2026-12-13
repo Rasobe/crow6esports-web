@@ -1673,8 +1673,7 @@
       "empty": "No players have a profile yet.",
       "cta_text": "Not listed yet? Sign in with Discord, add your ranks and your profile will show up here.",
       "cta_link": "Create my profile",
-      "count_one": "1 player",
-      "teams_link": "Teams"
+      "count_one": "1 player"
     },
     "teams_title": "Teams",
     "teams_owner": "Owner",
@@ -1696,7 +1695,7 @@
       "title": "My teams",
       "description": "Create your Rocket League team, invite your teammates with a link and get ready for Crow 6 tournaments."
     },
-    "eyebrow": "Community",
+    "eyebrow": "Your account",
     "title": "My teams",
     "description": "Create your team, invite your teammates with a link and sign up for Crow 6 tournaments.",
     "guest_title": "Sign in to see your teams",
@@ -1799,5 +1798,10 @@
     },
     "owner": "Owner",
     "manager": "Manager"
+  },
+  "account": {
+    "tabs_aria": "Account sections",
+    "tab_profile": "Profile",
+    "tab_teams": "Teams"
   }
 }

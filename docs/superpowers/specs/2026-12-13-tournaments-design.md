@@ -23,7 +23,7 @@ Torneos de Rocket League organizados por Crow 6. Se comparten por enlace con los
 
 - Se entra con **Discord**, como hoy, o con **Google** (nuevo).
 - Google lo ofrece Supabase. Hace falta crear un cliente OAuth en Google Cloud y activarlo en el panel de Supabase. Esa parte la hace el dueño del proyecto; el código cambia poco.
-- Para jugar hay que tener el perfil de jugador completo (nombre de RL, plataforma, rangos), que ya existe en `/community/me`.
+- Para jugar hay que tener el perfil de jugador completo (nombre de RL, plataforma, rangos), que ya existe en `/account`.
 
 ### Equipos (persistentes, del jugador)
 
@@ -196,8 +196,8 @@ Toda acción automática queda registrada, y el admin puede deshacerla mientras 
   - nombre único sin distinguir mayúsculas;
   - tag de 2 a 6 caracteres, letras o números.
 - **Páginas:**
-  - `/community/teams` (mis equipos y crear);
-  - `/community/teams/<id>` (equipo; el capitán además gestiona la plantilla, el logo y la invitación);
+  - `/account/teams` (mis equipos y crear, dentro de la zona de la cuenta junto a `/account`, que edita el perfil);
+  - `/community/teams/<id>` (equipo; el dueño y los managers además gestionan la plantilla, el logo y la invitación);
   - `/community/teams/join/<token>` (aceptar la invitación);
   - `/sign-in` (elegir Discord o Google).
 

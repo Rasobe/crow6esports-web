@@ -1673,8 +1673,7 @@
       "empty": "Todavía no hay jugadores con perfil.",
       "cta_text": "¿Aún no sales aquí? Entra con Discord, añade tus rangos y tu perfil aparecerá en la lista.",
       "cta_link": "Crear mi perfil",
-      "count_one": "1 jugador",
-      "teams_link": "Equipos"
+      "count_one": "1 jugador"
     },
     "teams_title": "Equipos",
     "teams_owner": "Dueño",
@@ -1696,7 +1695,7 @@
       "title": "Mis equipos",
       "description": "Crea tu equipo de Rocket League, invita a tus compañeros con un enlace y prepárate para los torneos de Crow 6."
     },
-    "eyebrow": "Comunidad",
+    "eyebrow": "Tu cuenta",
     "title": "Mis equipos",
     "description": "Crea tu equipo, invita a tus compañeros con un enlace y apúntate a los torneos de Crow 6.",
     "guest_title": "Entra para ver tus equipos",
@@ -1799,5 +1798,10 @@
     },
     "owner": "Dueño",
     "manager": "Manager"
+  },
+  "account": {
+    "tabs_aria": "Secciones de tu cuenta",
+    "tab_profile": "Perfil",
+    "tab_teams": "Equipos"
   }
 }

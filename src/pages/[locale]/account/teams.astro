@@ -1,0 +1,37 @@
+---
+import { getEditableProfile } from "@/application/players/edit-profile";
+import { listMyTeams } from "@/application/teams/teams";
+import { container } from "@/infrastructure/container";
+import { TeamsPage } from "@/ui/features/teams/components";
+import type { TeamsPageState } from "@/ui/features/teams/components/TeamsPage.astro";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
+
+const t = createTranslator(Astro.locals.locale, "teams.seo");
+const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const player = context ? await context.auth.getPlayer() : null;
+
+let state: TeamsPageState = { kind: "guest" };
+if (context && player) {
+  const profile = await getEditableProfile(context.accountFor(player.userId));
+  if (!profile) state = { kind: "no_profile" };
+  else {
+    let teams: Awaited<ReturnType<typeof listMyTeams>> = [];
+    try {
+      teams = await listMyTeams(context.teamsFor());
+    } catch (error) {
+      console.error("Player teams could not be loaded", error);
+    }
+    state = { kind: "ready", teams };
+  }
+}
+
+const params = Astro.url.searchParams;
+// Depende de la sesión: nunca se guarda en caché compartida
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path={ACCOUNT_TEAMS_PATH} noindex>
+  <TeamsPage state={state} saved={params.get("saved") === "1"} error={params.get("error")} />
+</LocaleLayout>

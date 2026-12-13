@@ -68,9 +68,9 @@ describe("safeNext", () => {
     expect(safeNext("https://evil.example")).toBe("/es/pickem/play");
     expect(safeNext("//evil.example/es/pickem")).toBe("/es/pickem/play");
     expect(safeNext("/es/admin")).toBe("/es/pickem/play");
-    expect(safeNext("/en/community/me")).toBe("/en/community/me");
+    expect(safeNext("/en/account")).toBe("/en/account");
     expect(safeNext("/en")).toBe("/en");
-    expect(safeNext("/es/community/teams")).toBe("/es/community/teams");
+    expect(safeNext("/es/account/teams")).toBe("/es/account/teams");
     expect(safeNext("/es/community/teams/join/aaaabbbbccccdddd")).toBe(
       "/es/community/teams/join/aaaabbbbccccdddd",
     );

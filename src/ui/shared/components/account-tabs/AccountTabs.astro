@@ -1,0 +1,33 @@
+---
+import "./account-tabs.scss";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { ACCOUNT_PATH, ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
+
+interface Props {
+  current: "profile" | "teams";
+}
+
+const { current } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "account");
+const tabs = [
+  { key: "profile", label: t("tab_profile"), href: localizePath(locale, ACCOUNT_PATH) },
+  { key: "teams", label: t("tab_teams"), href: localizePath(locale, ACCOUNT_TEAMS_PATH) },
+] as const;
+---
+
+<nav class="account-tabs" aria-label={t("tabs_aria")}>
+  <ul class="account-tabs__list">
+    {tabs.map((tab) => (
+      <li>
+        <a
+          class="account-tabs__link"
+          href={tab.href}
+          aria-current={tab.key === current ? "page" : undefined}
+        >
+          {tab.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
