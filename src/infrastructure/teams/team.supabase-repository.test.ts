@@ -30,7 +30,7 @@ describe("createSupabaseTeamAccount", () => {
             name: "Kraken",
             tag: "KRK",
             logo_file: "x-1.png",
-            is_captain: true,
+            role: "owner",
             members: 3,
           },
         ],
@@ -42,7 +42,7 @@ describe("createSupabaseTeamAccount", () => {
         name: "Kraken",
         tag: "KRK",
         logoUrl: "/api/teams/logos/x-1.png",
-        isCaptain: true,
+        role: "owner",
         members: 3,
       },
     ]);

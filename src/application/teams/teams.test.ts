@@ -27,6 +27,8 @@ function fakeAccount(overrides: Partial<TeamAccount> = {}): TeamAccount {
     leave: vi.fn(async () => undefined),
     removeMember: vi.fn(async () => undefined),
     transferCaptain: vi.fn(async () => undefined),
+    setManager: vi.fn(async () => undefined),
+    setPlays: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
     ...overrides,
   };
@@ -42,7 +44,8 @@ const team: Team = {
       publicId: "mako01",
       displayName: "Mako",
       avatarUrl: null,
-      isCaptain: true,
+      role: "owner",
+      plays: true,
       joinedAt: "",
       ranks: [],
     },
@@ -50,7 +53,8 @@ const team: Team = {
       publicId: "tidal1",
       displayName: "Tidal",
       avatarUrl: null,
-      isCaptain: false,
+      role: "member",
+      plays: true,
       joinedAt: "",
       ranks: [],
     },
@@ -138,6 +142,14 @@ describe("joinTeam", () => {
   });
 });
 
+it("runMemberAction traduce los cambios de rol", async () => {
+  const account = fakeAccount();
+  await runMemberAction(account, "make_manager", TEAM_ID, "tidal1");
+  await runMemberAction(account, "make_staff", TEAM_ID, "tidal1");
+  expect(account.setManager).toHaveBeenCalledWith(TEAM_ID, "tidal1", true);
+  expect(account.setPlays).toHaveBeenCalledWith(TEAM_ID, "tidal1", false);
+});
+
 it("runMemberAction llama a la acción pedida", async () => {
   const account = fakeAccount();
   expect(await runMemberAction(account, "transfer_captain", TEAM_ID, "tidal1")).toEqual({
@@ -157,12 +169,12 @@ describe("uploadTeamLogo", () => {
     const store = files();
     const account = fakeAccount({
       listMine: async () => [
-        { id: TEAM_ID, name: "K", tag: "K1", logoUrl: null, isCaptain: false, members: 2 },
+        { id: TEAM_ID, name: "K", tag: "K1", logoUrl: null, role: "member", members: 2 },
       ],
     });
     expect(await uploadTeamLogo(account, store, TEAM_ID, png(), 1)).toEqual({
       ok: false,
-      error: "not_captain",
+      error: "not_manager",
     });
     expect(store.save).not.toHaveBeenCalled();
   });
@@ -171,7 +183,7 @@ describe("uploadTeamLogo", () => {
     const store = files();
     const account = fakeAccount({
       listMine: async () => [
-        { id: TEAM_ID, name: "K", tag: "K1", logoUrl: null, isCaptain: true, members: 2 },
+        { id: TEAM_ID, name: "K", tag: "K1", logoUrl: null, role: "owner", members: 2 },
       ],
     });
     expect((await uploadTeamLogo(account, store, TEAM_ID, png(), 7)).ok).toBe(true);
@@ -190,7 +202,7 @@ describe("uploadTeamLogo", () => {
 describe("getTeamPage", () => {
   it("el capitán ve el enlace de invitación", async () => {
     const page = await getTeamPage(directory, fakeAccount(), TEAM_ID, "mako01");
-    expect(page?.role).toBe("captain");
+    expect(page?.role).toBe("owner");
     expect(page?.inviteToken).toBe(INVITE);
   });
 

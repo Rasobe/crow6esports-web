@@ -27,17 +27,17 @@ Torneos de Rocket League organizados por Crow 6. Se comparten por enlace con los
 
 ### Equipos (persistentes, del jugador)
 
-- Cualquier usuario crea un equipo con nombre, tag (hasta 6 caracteres) y logo, y queda como **capitán**.
-- **Invitación por enlace:** el capitán copia una URL (`/community/teams/join/<token>`) y la manda por Discord o WhatsApp. Quien la abre, entra con su cuenta y acepta.
+- Cualquier usuario crea un equipo con nombre, tag (hasta 6 caracteres) y logo, y queda como **dueño**.
+- **Invitación por enlace:** el dueño o un manager copia una URL (`/community/teams/join/<token>`) y la manda por Discord o WhatsApp. Quien la abre, entra con su cuenta y acepta.
   - El token se puede regenerar para invalidar el anterior.
   - Esto trae gente a la web, que es lo que se busca.
-- Roles: capitán (gestiona e inscribe) y miembro. El capitán puede pasar la capitanía.
+- Roles (ver sección 12): dueño, hasta 2 managers y miembros. Cualquiera puede ser staff (no juega). El dueño puede traspasar el equipo.
 - Un equipo sirve para varios torneos; en cada inscripción se eligen los titulares y suplentes.
 - **1v1:** no hace falta equipo; el jugador se inscribe solo.
 
 ### Inscripción a un torneo
 
-1. El capitán abre el enlace del torneo y pulsa "Inscribir equipo".
+1. El dueño o un manager abre el enlace del torneo y pulsa "Inscribir equipo".
 2. Elige el equipo y el roster: titulares según la modalidad y hasta 2 suplentes.
 3. Validaciones:
    - todos los jugadores tienen cuenta;
@@ -205,3 +205,14 @@ Toda acción automática queda registrada, y el admin puede deshacerla mientras 
 
 - **Perfil público:** enseña los equipos del jugador.
 - **Requisito:** para crear un equipo o unirse hay que tener perfil global, que hoy se crea al aceptar las bases del Pick'em. En la fase 2 se valorará un alta propia de jugador de torneos.
+
+## 12. Roles de equipo
+
+Migración `20261219090000_add_team_roles.sql`: añade `is_manager` y `plays` a `team_members`.
+
+- **Dueño** (`captain_id`): lo puede todo. Es el único que borra el equipo, lo traspasa y nombra o quita managers.
+- **Manager** (hasta 2): gestiona plantilla, logo, invitación y, en la fase 2, las inscripciones. No puede borrar ni traspasar el equipo, ni sacar al dueño o a otro manager.
+- **Miembro:** solo puede salir del equipo.
+- **Staff:** cualquier miembro, dueño incluido, puede marcarse como staff (un coach, por ejemplo). No ocupa plaza de jugador y no puede entrar en el roster de un torneo. Máximo 2, aparte de los 8 jugadores.
+- **Al traspasar** el equipo, el nuevo dueño deja de ser manager y el antiguo pasa a manager si queda hueco.
+- **Titular o suplente** no se guarda en el equipo: se elige en cada inscripción.
