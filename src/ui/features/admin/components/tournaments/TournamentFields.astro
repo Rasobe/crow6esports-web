@@ -1,13 +1,16 @@
 ---
+import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
 import { APPROVAL_MODES, COURTESY_MINUTES, type Tournament } from "@/domain/tournaments/tournament";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { APPROVAL_LABELS } from "../../lib/tournament-labels";
 
 interface Props {
   tournament?: Tournament;
+  /** Para crear otro igual: todo menos la fecha. */
+  isCopy?: boolean;
 }
 
-const { tournament } = Astro.props;
+const { tournament, isCopy = false } = Astro.props;
 ---
 
 <label class="pickem-admin__field">
@@ -28,7 +31,7 @@ const { tournament } = Astro.props;
     type="datetime-local"
     name="startsAt"
     required
-    value={tournament && isoToMadridLocal(tournament.startsAt)}
+    value={tournament && !isCopy && isoToMadridLocal(tournament.startsAt)}
   />
 </label>
 <label class="pickem-admin__field">
@@ -84,6 +87,6 @@ const { tournament } = Astro.props;
     name="rules"
     rows="6"
     maxlength="20000"
-    set:text={tournament?.rules ?? ""}
+    set:text={tournament?.rules ?? DEFAULT_TOURNAMENT_RULES}
   />
 </label>

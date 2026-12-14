@@ -4,29 +4,42 @@ import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import { BEST_OF, BRACKET_FORMATS } from "@/domain/brackets/series";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
-import { TOURNAMENT_FORMATS } from "@/domain/tournaments/tournament";
+import { TOURNAMENT_FORMATS, type Tournament } from "@/domain/tournaments/tournament";
 import { TOURNAMENT_FORMAT_LABELS } from "../../lib/tournament-labels";
 import TournamentFields from "./TournamentFields.astro";
 
+interface Props {
+  /** Torneo del que copiar los datos. */
+  source?: Tournament;
+}
+
+const { source } = Astro.props;
+const swiss = source?.swiss;
+
 const bestOfFields = [
-  { name: "bestOf", label: "Partidos a", value: 5 },
-  { name: "bestOfFinal", label: "Final a", value: 7 },
+  { name: "bestOf", label: "Partidos a", value: source?.bestOf.upper ?? 5 },
+  { name: "bestOfFinal", label: "Final a", value: source?.bestOf.final ?? 7 },
 ];
 const swissFields = [
-  { name: "swissWins", label: "Victorias para pasar" },
-  { name: "swissLosses", label: "Derrotas para caer" },
+  { name: "swissWins", label: "Victorias para pasar", value: swiss?.wins ?? 3 },
+  { name: "swissLosses", label: "Derrotas para caer", value: swiss?.losses ?? 3 },
 ];
 ---
 
-<form class="pickem-admin__panel" method="post" action="/api/admin/tournaments">
-  <h2 class="pickem-admin__panel-title">Nuevo torneo</h2>
+<form id="nuevo" class="pickem-admin__panel" method="post" action="/api/admin/tournaments">
+  <h2 class="pickem-admin__panel-title">{source ? `Duplicar ${source.name}` : "Nuevo torneo"}</h2>
+  {source && (
+    <p class="pickem-admin__help">
+      Se copian los ajustes y las normas, no los equipos. Pon la fecha nueva.
+    </p>
+  )}
   <div class="pickem-admin__fields">
-    <TournamentFields />
+    <TournamentFields tournament={source} isCopy />
     <label class="pickem-admin__field">
       <span class="pickem-admin__label">Modalidad</span>
       <select class="pickem-admin__control" name="mode">
         {PLAYLISTS.map((mode) => (
-          <option value={mode} selected={mode === "3v3"}>
+          <option value={mode} selected={mode === (source?.mode ?? "3v3")}>
             {mode}
           </option>
         ))}
@@ -36,7 +49,9 @@ const swissFields = [
       <span class="pickem-admin__label">Formato</span>
       <select class="pickem-admin__control" name="format">
         {TOURNAMENT_FORMATS.map((format) => (
-          <option value={format}>{TOURNAMENT_FORMAT_LABELS[format]}</option>
+          <option value={format} selected={format === source?.format}>
+            {TOURNAMENT_FORMAT_LABELS[format]}
+          </option>
         ))}
       </select>
     </label>
@@ -61,7 +76,9 @@ const swissFields = [
         <span class="pickem-admin__label">Grupos</span>
         <select class="pickem-admin__control" name="swissGroups">
           <option value="1">1 grupo (hasta 16)</option>
-          <option value="2">2 grupos (hasta 32)</option>
+          <option value="2" selected={swiss?.groups === 2}>
+            2 grupos (hasta 32)
+          </option>
         </select>
       </label>
       {swissFields.map((field) => (
@@ -73,7 +90,7 @@ const swissFields = [
             name={field.name}
             min="1"
             max="5"
-            value="3"
+            value={field.value}
           />
         </label>
       ))}
@@ -81,7 +98,9 @@ const swissFields = [
         <span class="pickem-admin__label">Playoffs</span>
         <select class="pickem-admin__control" name="playoffFormat">
           {BRACKET_FORMATS.map((format) => (
-            <option value={format}>{TOURNAMENT_FORMAT_LABELS[format]}</option>
+            <option value={format} selected={format === swiss?.playoffFormat}>
+              {TOURNAMENT_FORMAT_LABELS[format]}
+            </option>
           ))}
         </select>
       </label>
@@ -89,11 +108,11 @@ const swissFields = [
   </fieldset>
 
   <label class="tournament-admin__check">
-    <input type="checkbox" name="isPrivate" checked />
+    <input type="checkbox" name="isPrivate" checked={source?.isPrivate ?? true} />
     Privado: solo lo ve quien tiene el enlace
   </label>
   <label class="tournament-admin__check">
-    <input type="checkbox" name="grandFinalReset" checked />
+    <input type="checkbox" name="grandFinalReset" checked={source?.grandFinalReset ?? true} />
     Doble eliminación: segunda final si gana quien viene del cuadro inferior
   </label>
   <p class="pickem-admin__help">
