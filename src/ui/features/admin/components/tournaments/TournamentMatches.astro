@@ -8,19 +8,22 @@ import { winsNeeded, type SeriesSide } from "@/domain/brackets/series";
 import { estimateStartTimes } from "@/domain/tournaments/match-schedule";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import { isPlayable } from "@/domain/tournaments/match-check-in";
+import { reportsOf, type MatchReport } from "@/domain/tournaments/match-report";
 import type { MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { formatWeekdayTime } from "@/ui/i18n";
 import { matchAlerts } from "../../lib/match-alerts";
 import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
+import MatchReports from "./MatchReports.astro";
 
 interface Props {
   detail: TournamentAdminDetail;
   rooms: ReadonlyMap<string, MatchRoom>;
+  reports: MatchReport[];
 }
 
-const { detail, rooms } = Astro.props;
+const { detail, rooms, reports } = Astro.props;
 const { tournament, entries, matches, groups } = detail;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const isLive = tournament.status === "live";
@@ -35,7 +38,13 @@ const timeOf = ({ id, startsAt, status }: TournamentMatch) => {
   return status === "finished" ? null : "Sin hora";
 };
 const alerts = isLive
-  ? matchAlerts(matches, numbers, nameOf, tournament.courtesyMinutes, new Date())
+  ? matchAlerts(matches, {
+      reports,
+      numbers,
+      nameOf,
+      courtesyMinutes: tournament.courtesyMinutes,
+      now: new Date(),
+    })
   : [];
 const groupLabel = (index: number) => (groups.length > 1 ? ` · Grupo ${"AB"[index]}` : "");
 
@@ -79,7 +88,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
 
   {alerts.length > 0 && (
     <div class="tournament-admin__alerts" role="status">
-      <p>Ha acabado la cortesía y falta alguien. Pon el resultado o cambia la hora:</p>
+      <p>Estos partidos te necesitan. Pon el resultado o cambia la hora:</p>
       <ul>
         {alerts.map(({ matchId, text }) => (
           <li>
@@ -141,6 +150,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               const canScore = isLive && Boolean(match.teamAId && match.teamBId);
               const number = numbers.get(match.id);
               const room = isLive && isPlayable(match) ? rooms.get(match.id) : undefined;
+              const reported = isLive && isPlayable(match) ? reportsOf(reports, match.id) : [];
               const ready = [
                 match.readyAAt && nameOf(match.teamAId),
                 match.readyBAt && nameOf(match.teamBId),
@@ -229,6 +239,13 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                       </button>
                     )}
                   </form>
+                  {reported.length > 0 && (
+                    <MatchReports
+                      action={action}
+                      reports={reported}
+                      names={{ a: nameA, b: nameB }}
+                    />
+                  )}
                 </li>
               );
             })}

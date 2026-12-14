@@ -98,6 +98,11 @@ const score = z
   .regex(/^[0-4]$/)
   .transform(Number);
 export const matchIdSchema = z.object({ matchId: z.uuid() });
+export const reportTargetSchema = z.object({
+  matchId: z.uuid(),
+  slot: z.enum(["a", "b"]),
+  reportedAt: z.string().min(1).max(40),
+});
 export const matchTimeSchema = z.object({ matchId: z.uuid(), startsAt: localDateTime });
 export const matchResultSchema = z.object({ matchId: z.uuid(), scoreA: score, scoreB: score });
 

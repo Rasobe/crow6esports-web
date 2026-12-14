@@ -5,6 +5,7 @@ import { createMatchActionHandler } from "@/infrastructure/tournaments/match-han
 const handleAction = createMatchActionHandler({
   getTournamentDirectory: () => container.tournamentDirectory,
   getRepository: () => container.tournamentAdminRepository,
+  getEvidenceFiles: () => container.evidenceFiles,
   now: () => new Date(),
 });
 

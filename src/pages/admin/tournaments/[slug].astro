@@ -1,4 +1,5 @@
 ---
+import { settleDueReports } from "@/application/tournaments/match-reports";
 import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import type { MatchRoom } from "@/domain/tournaments/match-room";
 import { container } from "@/infrastructure/container";
@@ -20,19 +21,30 @@ import { CopyLink } from "@/ui/shared/components";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
-const detail = slug.success
-  ? await getTournamentAdminDetail(container.tournamentAdminRepository, slug.data)
-  : null;
+const repository = container.tournamentAdminRepository;
+let detail = slug.success ? await getTournamentAdminDetail(repository, slug.data) : null;
+if (detail) {
+  try {
+    const { tournament, matches } = detail;
+    if (await settleDueReports(repository, tournament, matches, new Date())) {
+      detail = await getTournamentAdminDetail(repository, tournament.slug);
+    }
+  } catch (error) {
+    console.error("Due match reports could not be settled", error);
+  }
+}
 if (!detail) return Astro.redirect("/admin/tournaments");
 
 const { tournament, entries, matches } = detail;
-// Si fallan las salas, el resto del panel tiene que seguir funcionando
-const rooms = await container.tournamentAdminRepository
-  .listRooms(tournament.id)
-  .catch((error: unknown) => {
-    console.error("Match rooms could not be loaded", error);
-    return new Map<string, MatchRoom>();
-  });
+const reports = await repository.listReports(tournament.id).catch((error: unknown) => {
+  console.error("Match reports could not be loaded", error);
+  return [];
+});
+// Si fallan las salas o los resultados de los equipos, el resto del panel tiene que seguir funcionando
+const rooms = await repository.listRooms(tournament.id).catch((error: unknown) => {
+  console.error("Match rooms could not be loaded", error);
+  return new Map<string, MatchRoom>();
+});
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const saved = Astro.url.searchParams.get("saved") === "1";
 const publicUrl = new URL(
@@ -62,7 +74,7 @@ const summary = [
     </section>
   )}
   <TournamentControl detail={detail} />
-  {matches.length > 0 && <TournamentMatches detail={detail} rooms={rooms} />}
+  {matches.length > 0 && <TournamentMatches detail={detail} rooms={rooms} reports={reports} />}
   <TournamentEntries tournament={tournament} entries={entries} />
   <TournamentSettings tournament={tournament} />
 </AdminLayout>

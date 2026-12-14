@@ -1,0 +1,45 @@
+---
+import "./tournament-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import { seriesScore, type MatchReport } from "@/domain/tournaments/match-report";
+
+interface Props {
+  action: string;
+  reports: MatchReport[];
+  names: Record<"a" | "b", string>;
+}
+
+const { action, reports, names } = Astro.props;
+---
+
+<ul class="tournament-admin__reports">
+  {reports.map(({ matchId, slot, games, evidenceFile, reportedAt }) => {
+    const { scoreA, scoreB } = seriesScore(games);
+    return (
+      <li>
+        <span>
+          <strong>{names[slot]}</strong> dice: {names.a} {scoreA}-{scoreB} {names.b} (
+          {games.map(({ a, b }) => `${a}-${b}`).join(", ")})
+        </span>
+        {evidenceFile && (
+          <a
+            href={`/api/admin/tournaments/evidence/${evidenceFile}`}
+            target="_blank"
+            rel="noopener"
+          >
+            Ver captura
+          </a>
+        )}
+        <form method="post" action={action}>
+          <input type="hidden" name="intent" value="accept_report" />
+          <input type="hidden" name="matchId" value={matchId} />
+          <input type="hidden" name="slot" value={slot} />
+          <input type="hidden" name="reportedAt" value={reportedAt} />
+          <button type="submit" class="btn btn--ghost btn--sm">
+            Dar por bueno
+          </button>
+        </form>
+      </li>
+    );
+  })}
+</ul>

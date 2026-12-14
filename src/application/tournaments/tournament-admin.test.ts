@@ -108,6 +108,8 @@ beforeEach(() => {
     },
     saveAiPicks: async () => true,
     markReady: async () => {},
+    listReports: async () => [],
+    saveReport: async () => true,
     findRoom: async () => null,
     addRoom: async (_, room) => room,
     replaceRoom: async () => {},

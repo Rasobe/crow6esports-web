@@ -3,6 +3,7 @@ import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 import { createMatchActionHandler } from "./match-handlers";
+import { parseGames } from "./match-schemas";
 import { createRoomCode } from "./random-code";
 
 const ORIGIN = "https://crow6esports.com";
@@ -34,6 +35,7 @@ function setup(isSignedIn = true) {
         listMatches: async () => [match],
       }) as unknown as TournamentDirectory,
     getRepository: () => ({ markReady }) as unknown as TournamentAdminRepository,
+    getEvidenceFiles: () => ({ save: async () => {}, read: async () => null }),
     now: () => new Date("2027-01-10T18:00:00Z"),
   });
   const context = {
@@ -80,5 +82,18 @@ describe("createMatchActionHandler", () => {
 describe("createRoomCode", () => {
   it("no usa caracteres que se confunden al teclear", () => {
     expect(createRoomCode(500)).toMatch(/^[A-HJKMNP-Z2-9]{500}$/);
+  });
+});
+
+describe("parseGames", () => {
+  it("lee hasta la última partida jugada y no admite huecos", () => {
+    expect(parseGames({ a1: "2", b1: "1", a2: " 0 ", b2: "3", a3: "", b3: "" })).toEqual([
+      { a: 2, b: 1 },
+      { a: 0, b: 3 },
+    ]);
+    expect(parseGames({ a1: "2", b1: "1", a3: "1", b3: "0" })).toBeNull();
+    expect(parseGames({ a1: "2", b1: "" })).toBeNull();
+    expect(parseGames({ a1: "-2", b1: "1" })).toBeNull();
+    expect(parseGames({})).toBeNull();
   });
 });

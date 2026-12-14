@@ -1,4 +1,5 @@
 import { missingTeams } from "@/domain/tournaments/match-check-in";
+import { reportsOf, reportVerdict, type MatchReport } from "@/domain/tournaments/match-report";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 
 export interface MatchAlert {
@@ -6,20 +7,30 @@ export interface MatchAlert {
   text: string;
 }
 
-/** Los partidos en los que ha acabado la cortesía y falta alguien. */
+interface AlertContext {
+  reports: readonly MatchReport[];
+  numbers: ReadonlyMap<string, number>;
+  nameOf: (id: string | null) => string;
+  courtesyMinutes: number;
+  now: Date;
+}
+
+/** Los partidos que necesitan a un admin: en disputa, o sin alguien al acabar la cortesía. */
 export const matchAlerts = (
   matches: readonly TournamentMatch[],
-  numbers: ReadonlyMap<string, number>,
-  nameOf: (id: string | null) => string,
-  courtesyMinutes: number,
-  now: Date,
+  { reports, numbers, nameOf, courtesyMinutes, now }: AlertContext,
 ): MatchAlert[] =>
   matches.flatMap((match) => {
-    const missing = missingTeams(match, courtesyMinutes, now);
+    if (match.status === "finished") return [];
+    const alert = (text: string) => [
+      { matchId: match.id, text: `Partido ${numbers.get(match.id)}: ${text}.` },
+    ];
+    const verdict = reportVerdict(reportsOf(reports, match.id), now);
+    if (verdict.kind === "disputed") return alert("los resultados de los equipos no coinciden");
+    // Con un resultado puesto ya se ha jugado, aunque el rival no pulsara "Estamos listos"
+    const missing = verdict.kind === "none" && missingTeams(match, courtesyMinutes, now);
     if (!missing) return [];
-    const who =
-      missing === "both"
-        ? "no ha aparecido ninguno de los dos equipos"
-        : `falta ${nameOf(missing === "a" ? match.teamAId : match.teamBId)}`;
-    return [{ matchId: match.id, text: `Partido ${numbers.get(match.id)}: ${who}.` }];
+    return missing === "both"
+      ? alert("no ha aparecido ninguno de los dos equipos")
+      : alert(`falta ${nameOf(missing === "a" ? match.teamAId : match.teamBId)}`);
   });

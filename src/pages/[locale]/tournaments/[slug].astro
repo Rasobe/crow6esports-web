@@ -1,5 +1,6 @@
 ---
 import { getEditableProfile } from "@/application/players/edit-profile";
+import { settleDueReports } from "@/application/tournaments/match-reports";
 import { getTournamentPage, getTournamentPlayer } from "@/application/tournaments/tournaments";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
@@ -20,6 +21,18 @@ try {
   console.error("Tournament could not be loaded", error);
 }
 if (!page) return Astro.rewrite("/404");
+try {
+  const { tournament, matches } = page;
+  const repository = container.tournamentAdminRepository;
+  if (
+    tournament.status === "live" &&
+    (await settleDueReports(repository, tournament, matches, new Date()))
+  ) {
+    page = (await getTournamentPage(container.tournamentDirectory, tournament.slug)) ?? page;
+  }
+} catch (error) {
+  console.error("Due match reports could not be settled", error);
+}
 const { tournament } = page;
 
 const context = container.createPlayerContext(Astro.request, Astro.cookies);

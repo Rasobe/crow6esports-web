@@ -7,6 +7,7 @@ import {
   readyBlocker,
   type CheckInError,
 } from "@/domain/tournaments/match-check-in";
+import { reportsOf, type MatchReport } from "@/domain/tournaments/match-report";
 import { createMatchRoom, type MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
@@ -27,6 +28,7 @@ export interface MatchDesk {
   /** Los dos si quien mira está en ambos equipos. */
   seats: MatchSeat[];
   room: MatchRoom;
+  reports: MatchReport[];
 }
 
 type MatchPage = Pick<TournamentMatchPage, "tournament" | "match" | "number">;
@@ -62,7 +64,11 @@ export async function getMatchDesk(
 ): Promise<MatchDesk | null> {
   const seats = matchSeats(match, entries);
   if (seats.length === 0 || tournament.status !== "live" || !isPlayable(match)) return null;
-  return { seats, room: await openRoom(repository, { match, number }, randomCode) };
+  const [room, reports] = await Promise.all([
+    openRoom(repository, { match, number }, randomCode),
+    repository.listReports(tournament.id),
+  ]);
+  return { seats, room, reports: reportsOf(reports, match.id) };
 }
 
 const closed = { ok: false, error: "match_closed" } as const;
