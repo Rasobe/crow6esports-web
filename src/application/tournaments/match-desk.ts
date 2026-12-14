@@ -1,19 +1,12 @@
 import type { ResultError } from "@/domain/brackets/bracket-advance";
 import type { SeriesSlot } from "@/domain/brackets/series";
-import {
-  claimBlocker,
-  forfeitScore,
-  isPlayable,
-  readyBlocker,
-  type CheckInError,
-} from "@/domain/tournaments/match-check-in";
+import { isPlayable, readyBlocker, type CheckInError } from "@/domain/tournaments/match-check-in";
 import { reportsOf, type MatchReport } from "@/domain/tournaments/match-report";
 import { createMatchRoom, type MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { MyEntry } from "@/domain/tournaments/tournament.repository";
-import type { Tournament } from "@/domain/tournaments/tournament";
-import { changeMatches, settleMatch, type ChangeResult } from "./change-matches";
+import type { ChangeResult } from "./change-matches";
 import type { TournamentMatchPage } from "./tournaments";
 
 export type MatchActionError = CheckInError | ResultError | "not_in_match" | "not_manager" | "busy";
@@ -88,29 +81,4 @@ export async function markMatchReady(
   if (error) return { ok: false, error };
   await repository.markReady(match.id, seat.slot);
   return { ok: true };
-}
-
-/** El rival no ha aparecido en la cortesía: gana el equipo presente y avanza. */
-export async function claimMatch(
-  repository: TournamentAdminRepository,
-  tournament: Tournament,
-  matchId: string,
-  entries: readonly MyEntry[],
-  entryId: string,
-  now: Date,
-): Promise<ChangeResult<MatchActionError>> {
-  if (tournament.status !== "live") return closed;
-  return changeMatches<MatchActionError>(repository, tournament.id, (matches) => {
-    const match = matches.find((item) => item.id === matchId);
-    const seat = match && matchSeats(match, entries).find(({ entry }) => entry.id === entryId);
-    if (!match || !seat) return { ok: false, error: "not_in_match" };
-    if (!seat.entry.canManage) return { ok: false, error: "not_manager" };
-    const error = claimBlocker(match, seat.slot, tournament.courtesyMinutes, now);
-    if (error) return { ok: false, error };
-    return settleMatch(matches, matchId, forfeitScore(match, seat.slot), {
-      isForfeit: true,
-      startsAt: tournament.startsAt,
-      now,
-    });
-  });
 }

@@ -6,8 +6,7 @@ export const READY_WINDOW_MINUTES = 15;
 
 const MINUTE = 60_000;
 
-export type CheckInError =
-  "match_closed" | "ready_too_early" | "not_ready" | "rival_ready" | "courtesy_running";
+export type CheckInError = "match_closed" | "ready_too_early";
 
 type MatchState = Pick<
   TournamentMatch,
@@ -38,19 +37,19 @@ export function readyBlocker(match: MatchState, now: Date): CheckInError | null 
 }
 
 /**
- * Por qué no se puede reclamar la victoria; null si se puede: hay que estar listo, que el rival no
- * lo esté y que haya pasado la cortesía. Sin hora no hay cortesía que contar.
+ * Quién gana porque el rival no ha hecho el check-in: hay que haberlo hecho antes de acabar la
+ * cortesía. Si ninguno llegó a tiempo no gana nadie y lo decide un admin. Sin hora no hay plazo.
  */
-export function claimBlocker(
+export function forfeitWinner(
   match: MatchState,
-  slot: SeriesSlot,
   courtesyMinutes: number,
   now: Date,
-): CheckInError | null {
-  if (!isPlayable(match)) return "match_closed";
-  if (!readyAt(match, slot)) return "not_ready";
-  if (readyAt(match, slot === "a" ? "b" : "a")) return "rival_ready";
-  return isCourtesyOver(match, courtesyMinutes, now) ? null : "courtesy_running";
+): SeriesSlot | null {
+  const missing = missingTeams(match, courtesyMinutes, now);
+  if (!missing || missing === "both" || !match.startsAt) return null;
+  const winner = missing === "a" ? "b" : "a";
+  const limit = courtesyEnd(match.startsAt, courtesyMinutes).getTime();
+  return Date.parse(readyAt(match, winner)!) <= limit ? winner : null;
 }
 
 /** La victoria por incomparecencia cuenta como ganar sin ceder una partida. */

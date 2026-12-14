@@ -9,7 +9,7 @@ import { createRoomCode } from "./random-code";
 const ORIGIN = "https://crow6esports.com";
 const MINE = "0b6c2a52-6f0e-4a8e-9a36-8f8a0c1d2e3f";
 const RIVAL = "1b6c2a52-6f0e-4a8e-9a36-8f8a0c1d2e3f";
-const match = {
+const MATCH = {
   id: "m1",
   side: "final",
   round: 1,
@@ -19,22 +19,42 @@ const match = {
   teamAId: MINE,
   teamBId: RIVAL,
   startsAt: "2027-01-10T18:00:00Z",
-  readyAAt: null,
-  readyBAt: null,
+  readyAAt: null as string | null,
+  readyBAt: null as string | null,
   winnerId: null,
+  winnerTo: null,
+  loserTo: null,
+  bestOf: 5,
   aiWinnerId: null,
 };
 
-function setup(isSignedIn = true) {
+function setup(isSignedIn = true, match = MATCH) {
   const markReady = vi.fn();
+  let saved = match;
+  const repository = {
+    markReady,
+    listReports: async () => [],
+    matchesRevision: async () => 0,
+    listMatches: async () => [saved],
+    saveMatches: async (_: string, changed: (typeof match)[]) => {
+      saved = changed[0] ?? saved;
+      return true;
+    },
+  } as unknown as TournamentAdminRepository;
   const handle = createMatchActionHandler({
     getTournamentDirectory: () =>
       ({
-        findBySlug: async () => ({ id: "t", slug: "copa", status: "live", swiss: null }),
+        findBySlug: async () => ({
+          id: "t",
+          slug: "copa",
+          status: "live",
+          swiss: null,
+          courtesyMinutes: 10,
+        }),
         listEntries: async () => [],
-        listMatches: async () => [match],
+        listMatches: async () => [saved],
       }) as unknown as TournamentDirectory,
-    getRepository: () => ({ markReady }) as unknown as TournamentAdminRepository,
+    getRepository: () => repository,
     getEvidenceFiles: () => ({ save: async () => {}, read: async () => null }),
     now: () => new Date("2027-01-10T18:00:00Z"),
   });
@@ -64,6 +84,15 @@ describe("createMatchActionHandler", () => {
     expect(location(await setup(false).send({ intent: "ready" }))).toBe(
       "/es/tournaments/copa/m/1?error=login_required",
     );
+  });
+
+  it("quien llega tarde ya ha perdido, aunque tuviera la página abierta", async () => {
+    const late = { ...MATCH, startsAt: "2027-01-10T17:45:00Z", readyBAt: "2027-01-10T17:40:00Z" };
+    const { send, markReady } = setup(true, late);
+    expect(location(await send({ intent: "ready", entryId: MINE }))).toContain(
+      "error=match_closed",
+    );
+    expect(markReady).not.toHaveBeenCalled();
   });
 
   it("marca listo al equipo propio y nunca al rival", async () => {

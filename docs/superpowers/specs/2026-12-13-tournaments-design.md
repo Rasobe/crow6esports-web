@@ -100,13 +100,13 @@ Las reglas se evalúan sin cron:
 - cada vez que alguien carga la ficha o actúa;
 - y en el `pickem-tick` existente (cada 15 min) como red de seguridad.
 
-| Caso                                                                  | Resultado                                                                                                                            |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Los dos capitanes reportan lo mismo                                   | **Confirmado**; se aplica con `applySeriesResult` y el ganador avanza                                                                |
-| Solo reporta uno                                                      | El rival tiene **15 min** (configurable) para confirmar o disputar; si no hace nada, se confirma                                     |
-| Los reportes no coinciden                                             | **Disputa**: se piden capturas y se crea un aviso para los admins                                                                    |
-| Un equipo hace check-in y el otro no aparece en el tiempo de cortesía | El presente pulsa **"Reclamar victoria"**; se aplica una victoria por incomparecencia y se avisa a los admins, que pueden revertirla |
-| Ninguno hace check-in                                                 | Aviso al admin tras el tiempo de cortesía, sin acción automática                                                                     |
+| Caso                                                                  | Resultado                                                                                                                |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Los dos capitanes reportan lo mismo                                   | **Confirmado**; se aplica con `applySeriesResult` y el ganador avanza                                                    |
+| Solo reporta uno                                                      | El rival tiene **15 min** (configurable) para confirmar o disputar; si no hace nada, se confirma                         |
+| Los reportes no coinciden                                             | **Disputa**: se piden capturas y se crea un aviso para los admins                                                        |
+| Un equipo hace check-in y el otro no aparece en el tiempo de cortesía | Al acabar la cortesía, el presente gana por incomparecencia sin tener que hacer nada (ver 18); un admin puede corregirlo |
+| Ninguno hace check-in                                                 | Aviso al admin tras el tiempo de cortesía, sin acción automática                                                         |
 
 Toda acción automática queda registrada, y el admin puede deshacerla mientras no se haya jugado la serie siguiente (la regla `downstream_started` ya existe).
 
@@ -283,7 +283,8 @@ Migración `20261223090000_add_tournament_match_rooms.sql`.
 - **Sala:** se crea la primera vez que la abre uno de los dos equipos (`C6-K7Q-M12` y 6 caracteres). Está en una tabla aparte, sin acceso público. La ven los jugadores inscritos y quien gestiona el equipo. El admin la ve y la cambia en el panel. Si cambia el rival, se borra.
 - **"Estamos listos":** desde 15 minutos antes. Lo pulsa cualquiera del equipo. Si cambia la hora o el rival, hay que repetirlo.
 - **Cortesía:** cuenta desde la hora del partido, no desde el primer check-in. Se elige por torneo (de 5 a 60 minutos, 10 por defecto).
-- **"Reclamar victoria":** el dueño, un manager o, en 1v1, el jugador, si su equipo está listo, el rival no y ha acabado la cortesía. Cuenta como ganar sin ceder partidas. El admin puede corregirlo como cualquier resultado.
+- **Sin check-in a tiempo:** al acabar la cortesía, el equipo que falta pierde solo y el otro avanza, sin ceder partidas. Se cierra al abrir cualquier página del torneo o al intentar una acción. Si ninguno llegó a tiempo, lo decide un admin. El admin puede corregirlo como cualquier resultado.
+- **Hora del check-in:** se ve la de cada equipo en la página del partido y en el panel, también al terminar.
 - **Avisos en el panel:** partidos en los que ha acabado la cortesía y falta un equipo o los dos.
 - **Cambios a la vez:** cada guardado comprueba `matches_revision`; si otro ha cambiado los partidos, se vuelve a leer y a decidir.
 
