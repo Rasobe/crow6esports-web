@@ -1,4 +1,4 @@
-import { buildBracket } from "@/domain/pickem/bracket-builder";
+import { buildBracket } from "@/domain/brackets/bracket-builder";
 import type { PickemEvent } from "@/domain/pickem/pickem-event";
 import {
   DEFAULT_SWISS_RULES,

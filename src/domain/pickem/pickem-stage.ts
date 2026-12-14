@@ -1,3 +1,4 @@
+import type { SwissRules } from "@/domain/brackets/swiss";
 import type { EventFormat } from "./pickem-event";
 
 export const STAGE_KINDS = ["groups", "bracket", "swiss"] as const;
@@ -33,14 +34,7 @@ export interface PickemStage {
   swiss: SwissRules | null;
 }
 
-/** Victorias para pasar y derrotas para quedar fuera de una fase suiza. */
-export interface SwissRules {
-  wins: number;
-  losses: number;
-}
-
-/** El formato de las RLCS: pasa quien llega a 3 victorias, cae quien suma 3 derrotas. */
-export const DEFAULT_SWISS_RULES: SwissRules = { wins: 3, losses: 3 };
+export { DEFAULT_SWISS_RULES, type SwissRules } from "@/domain/brackets/swiss";
 
 export interface PickemGroup {
   id: string;

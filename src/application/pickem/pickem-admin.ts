@@ -1,15 +1,15 @@
 import type { AiPrediction } from "@/domain/pickem/ai-prediction";
 import { checkImport, type TournamentSource } from "@/domain/pickem/tournament-source";
 import { latestLogoByName } from "@/domain/pickem/team-logo";
-import { buildBracket } from "@/domain/pickem/bracket-builder";
-import { applySeriesResult, type ResultError } from "@/domain/pickem/bracket-advance";
+import { buildBracket } from "@/domain/brackets/bracket-builder";
+import { applySeriesResult, type ResultError } from "@/domain/brackets/bracket-advance";
 import {
   hasConsecutiveSeeds,
   type EventStatus,
   type PickemEvent,
   type PickemTeam,
 } from "@/domain/pickem/pickem-event";
-import { fixSeriesTeams, moveLoserDrop, type TeamFixError } from "@/domain/pickem/bracket-order";
+import { fixSeriesTeams, moveLoserDrop, type TeamFixError } from "@/domain/brackets/bracket-order";
 import type {
   BestOf,
   BracketSide,

@@ -1,5 +1,7 @@
-export const EVENT_FORMATS = ["single_elim", "double_elim"] as const;
-export type EventFormat = (typeof EVENT_FORMATS)[number];
+import { BRACKET_FORMATS, type BracketFormat } from "@/domain/brackets/series";
+
+export const EVENT_FORMATS = BRACKET_FORMATS;
+export type EventFormat = BracketFormat;
 
 export const EVENT_STATUSES = ["draft", "open", "live", "finished"] as const;
 export type EventStatus = (typeof EVENT_STATUSES)[number];

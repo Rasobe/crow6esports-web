@@ -145,7 +145,7 @@ Toda acción automática queda registrada, y el admin puede deshacerla mientras 
   - `application/tournaments`: casos de uso;
   - `infrastructure`: Supabase;
   - `ui/features/tournaments`.
-- **Motor de brackets:** el constructor, el avance y el suizo viven hoy en `domain/pickem`. Propuesta: moverlos a un módulo compartido, `domain/brackets`, para que los usen los dos contextos. Es un cambio de carpetas y necesita tu visto bueno; la alternativa es importar desde `pickem` de momento.
+- **Motor de brackets:** vive en `domain/brackets`, compartido por el Pick'em y los torneos: el modelo de serie (`series.ts`, con el tipo `Series` y `BracketFormat`), el constructor (`bracket-builder`), el avance (`bracket-advance`), la reordenación (`bracket-order`) y el suizo (`swiss`, con `SwissRules`). `domain/pickem` lo reexporta con sus nombres (`PickemSeries`, `EventFormat`) y conserva lo que es solo suyo, como el cierre de predicciones.
 - **Tablas nuevas** (migración aditiva, la aplicas tú):
   - `teams`, `team_members`, `team_invites`;
   - `tournaments`, `tournament_entries` (con la copia del equipo y el roster), `tournament_matches`, `tournament_games`, `tournament_reports`, `tournament_evidence`;
@@ -180,7 +180,7 @@ Toda acción automática queda registrada, y el admin puede deshacerla mientras 
 
 - **Login con Google:** el código está listo tras el interruptor `GOOGLE_SIGN_IN_ENABLED` (`config/auth.ts`). Se activa cuando el proveedor esté configurado en Supabase.
 - **Base de datos:** de momento se sigue con la de Supabase de siempre; los torneos de prueba son datos reales.
-- **Motor de brackets:** se mueve a `domain/brackets` en la fase 2, que es cuando lo usan los dos contextos.
+- **Motor de brackets:** movido a `domain/brackets` al empezar la fase 2. La dependencia va solo de `pickem` a `brackets`.
 - **Gran final de doble eliminación:** con reset, configurable por torneo.
 
 ## 11. Fase 1 implementada

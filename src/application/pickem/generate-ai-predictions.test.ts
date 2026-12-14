@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AiPredictor, RawAiPick } from "@/domain/pickem/ai-predictor";
-import { buildBracket } from "@/domain/pickem/bracket-builder";
+import { buildBracket } from "@/domain/brackets/bracket-builder";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import type { PickemSeries } from "@/domain/pickem/pickem-series";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";

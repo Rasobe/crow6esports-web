@@ -1,6 +1,6 @@
 import type { PickemTeam } from "@/domain/pickem/pickem-event";
 import { swissSeries, type PickemSeries } from "@/domain/pickem/pickem-series";
-import { swissPoolRecords, type SwissPoolRecord } from "@/domain/pickem/swiss";
+import { swissPoolRecords, type SwissPoolRecord } from "@/domain/brackets/swiss";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import {
   rankLeaderboard,

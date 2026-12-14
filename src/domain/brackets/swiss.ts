@@ -1,5 +1,13 @@
-import type { BestOf, PickemSeries } from "./pickem-series";
-import type { SwissRules } from "./pickem-stage";
+import type { BestOf, Series } from "./series";
+
+/** Victorias para pasar y derrotas para quedar fuera de una fase suiza. */
+export interface SwissRules {
+  wins: number;
+  losses: number;
+}
+
+/** El formato de las RLCS: pasa quien llega a 3 victorias, cae quien suma 3 derrotas. */
+export const DEFAULT_SWISS_RULES: SwissRules = { wins: 3, losses: 3 };
 
 export type SwissStatus = "alive" | "advanced" | "eliminated";
 
@@ -30,7 +38,7 @@ const compareRecords = (a: SwissRecord, b: SwissRecord) =>
 /** Balance de cada equipo con las series terminadas del suizo, ya ordenado como la tabla. */
 export function swissStandings(
   teams: readonly SeededTeam[],
-  series: readonly PickemSeries[],
+  series: readonly Series[],
   rules: SwissRules,
 ): SwissRecord[] {
   const records = new Map<string, SwissRecord>(
@@ -67,7 +75,7 @@ export function swissStandings(
 }
 
 /** Última ronda generada; 0 si todavía no hay ninguna. */
-export const lastSwissRound = (series: readonly PickemSeries[]) =>
+export const lastSwissRound = (series: readonly Series[]) =>
   series.reduce((last, item) => Math.max(last, item.round), 0);
 
 /** Clasificados en el orden de seed para playoffs. */
@@ -82,7 +90,7 @@ export type SwissRoundError =
  * vivo. Devuelve el motivo si no.
  */
 export function swissRoundBlocker(
-  series: readonly PickemSeries[],
+  series: readonly Series[],
   standings: readonly SwissRecord[],
 ): SwissRoundError | null {
   if (standings.length < 2) return "not_enough_teams";
@@ -153,7 +161,7 @@ export function buildSwissRound(
   round: number,
   pairs: readonly Pair[],
   options: { bestOf: BestOf; createId: () => string },
-): PickemSeries[] {
+): Series[] {
   return pairs.map(([teamAId, teamBId], position) => ({
     id: options.createId(),
     eventId,
@@ -200,7 +208,7 @@ export interface SwissPoolRecord {
  * Con qué balance llega cada serie del suizo a su ronda (el de sus dos equipos, que es el mismo
  * salvo cruces corregidos a mano: manda el equipo A). Solo cuentan las rondas anteriores.
  */
-export function swissPoolRecords(series: readonly PickemSeries[]): Map<string, SwissPoolRecord> {
+export function swissPoolRecords(series: readonly Series[]): Map<string, SwissPoolRecord> {
   const records = new Map<string, SwissPoolRecord>();
   const tally = new Map<string, SwissPoolRecord>();
   const rounds = [...new Set(series.map((item) => item.round))].sort((a, b) => a - b);

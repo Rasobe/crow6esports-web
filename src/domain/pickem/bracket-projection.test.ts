@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applySeriesResult } from "./bracket-advance";
-import { buildBracket } from "./bracket-builder";
+import { applySeriesResult } from "@/domain/brackets/bracket-advance";
+import { buildBracket } from "@/domain/brackets/bracket-builder";
 import { projectBracket } from "./bracket-projection";
 import type { PickemSeries } from "./pickem-series";
 
