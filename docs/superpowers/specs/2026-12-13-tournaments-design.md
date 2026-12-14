@@ -336,3 +336,8 @@ Migración `20261226090000_add_tournament_chat.sql`.
 - **En público:** sale como "Descalificado" en la lista de equipos y en la página del partido.
 - **Readmitir:** quita la marca, pero no los resultados: los corrige el admin si aún se puede.
 - **Base de datos:** `20261227090000_add_tournament_disqualification.sql` (`disqualified_at` en las inscripciones).
+
+## 24. Duplicar un torneo y plantilla de normas
+
+- **Duplicar:** enlace en la lista del panel. Rellena el formulario de "Nuevo torneo" con los ajustes y las normas del elegido, sin la fecha ni los equipos.
+- **Normas:** un torneo nuevo trae escritas las de `config/tournament-rules.ts`, que se editan antes o después de crearlo.
