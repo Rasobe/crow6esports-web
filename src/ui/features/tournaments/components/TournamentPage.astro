@@ -5,9 +5,9 @@ import {
   nextMatchOf,
   type TournamentPage as TournamentPageData,
 } from "@/application/tournaments/tournaments";
-import { numberMatches } from "@/domain/tournaments/match-number";
 import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
+import { createMatchContext, startText } from "../lib/match-view";
 import { streamEmbedUrl } from "../lib/stream-embed";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
@@ -44,11 +44,12 @@ const names = new Map(entries.map((entry) => [entry.id, entry.name]));
 const nameOf = (id: string | null) => (id && names.get(id)) || t("tbd");
 const mine = new Set(viewer.kind === "ready" ? viewer.player.entries.map(({ id }) => id) : []);
 const next = tournament.status === "live" ? nextMatchOf(matches, mine) : null;
-const nextNumber = next && numberMatches(matches).get(next.id);
+const context = createMatchContext(page, mine);
+const nextNumber = next && context.numbers.get(next.id);
 const nextHref = nextNumber
   ? localizePath(locale, tournamentMatchPath(tournament.slug, nextNumber))
   : undefined;
-const nextTime = next?.startsAt && formatWeekdayTime(locale, new Date(next.startsAt));
+const nextTime = next && startText(next, context, (date) => formatWeekdayTime(locale, date), t);
 const nextDetail = next && [nextTime, `Bo${next.bestOf}`].filter(Boolean).join(" · ");
 const embed = tournament.streamUrl && streamEmbedUrl(tournament.streamUrl, Astro.url.hostname);
 const facts = [

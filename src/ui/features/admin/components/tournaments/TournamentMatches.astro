@@ -5,11 +5,13 @@ import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import { winsNeeded, type SeriesSide } from "@/domain/brackets/series";
+import { estimateStartTimes } from "@/domain/tournaments/match-schedule";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import { isPlayable } from "@/domain/tournaments/match-check-in";
 import type { MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
+import { formatWeekdayTime } from "@/ui/i18n";
 import { matchAlerts } from "../../lib/match-alerts";
 import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
 
@@ -25,6 +27,13 @@ const isLive = tournament.status === "live";
 const numbers = numberMatches(matches);
 const names = new Map(entries.map((entry) => [entry.id, entry.name]));
 const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : "Por decidir");
+const estimates = isLive ? estimateStartTimes(matches, new Date()) : new Map<string, string>();
+const timeOf = ({ id, startsAt, status }: TournamentMatch) => {
+  if (startsAt) return formatWeekdayTime("es", new Date(startsAt));
+  const estimate = estimates.get(id);
+  if (estimate) return `aprox. ${formatWeekdayTime("es", new Date(estimate))}`;
+  return status === "finished" ? null : "Sin hora";
+};
 const alerts = isLive
   ? matchAlerts(matches, numbers, nameOf, tournament.courtesyMinutes, new Date())
   : [];
@@ -130,10 +139,18 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
             {round.items.map((match) => {
               const isBye = match.status === "finished" && !match.teamBId;
               const canScore = isLive && Boolean(match.teamAId && match.teamBId);
-              const room = rooms.get(match.id);
+              const number = numbers.get(match.id);
+              const room = isLive && isPlayable(match) ? rooms.get(match.id) : undefined;
               const ready = [
                 match.readyAAt && nameOf(match.teamAId),
                 match.readyBAt && nameOf(match.teamBId),
+              ].filter(Boolean);
+              const details = [
+                `Partido ${number}`,
+                !isBye && timeOf(match),
+                match.isForfeit && "Victoria por incomparecencia",
+                isPlayable(match) && ready.length > 0 && `Listos: ${ready.join(" y ")}`,
+                room && `Sala ${room.name}, contraseña ${room.password}`,
               ].filter(Boolean);
               const nameA = nameOf(match.teamAId);
               const nameB = isBye ? "Descansa" : nameOf(match.teamBId);
@@ -143,11 +160,38 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               ];
               return (
                 <li class="series-board__row" id={`partido-${match.id}`}>
-                  <p class="tournament-admin__number">
-                    Partido {numbers.get(match.id)}
-                    {match.isForfeit && " · Victoria por incomparecencia"}
-                    {isPlayable(match) && ready.length > 0 && ` · Listos: ${ready.join(" y ")}`}
-                  </p>
+                  <div class="tournament-admin__head">
+                    <p class="tournament-admin__number">{details.join(" · ")}</p>
+                    {isLive && match.status !== "finished" && (
+                      <details class="tournament-admin__edit">
+                        <summary aria-label={`Editar el partido ${number}`}>✎ Editar</summary>
+                        <form class="tournament-admin__time" method="post" action={action}>
+                          <input type="hidden" name="intent" value="match_time" />
+                          <input type="hidden" name="matchId" value={match.id} />
+                          <input
+                            class="pickem-admin__control"
+                            type="datetime-local"
+                            name="startsAt"
+                            required
+                            value={match.startsAt ? isoToMadridLocal(match.startsAt) : ""}
+                            aria-label={`Hora peninsular del partido ${number}`}
+                          />
+                          <button type="submit" class="btn btn--ghost btn--sm">
+                            Guardar hora
+                          </button>
+                        </form>
+                        {room && (
+                          <form class="tournament-admin__time" method="post" action={action}>
+                            <input type="hidden" name="intent" value="new_room" />
+                            <input type="hidden" name="matchId" value={match.id} />
+                            <button type="submit" class="btn btn--ghost btn--sm">
+                              Cambiar sala
+                            </button>
+                          </form>
+                        )}
+                      </details>
+                    )}
+                  </div>
                   <form class="tournament-admin__match" method="post" action={action}>
                     <input type="hidden" name="intent" value="result" />
                     <input type="hidden" name="matchId" value={match.id} />
@@ -185,35 +229,6 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                       </button>
                     )}
                   </form>
-                  {isLive && match.status !== "finished" && (
-                    <form class="tournament-admin__time" method="post" action={action}>
-                      <input type="hidden" name="intent" value="match_time" />
-                      <input type="hidden" name="matchId" value={match.id} />
-                      <input
-                        class="pickem-admin__input"
-                        type="datetime-local"
-                        name="startsAt"
-                        required
-                        value={match.startsAt ? isoToMadridLocal(match.startsAt) : ""}
-                        aria-label={`Hora peninsular del partido ${numbers.get(match.id)}`}
-                      />
-                      <button type="submit" class="btn btn--ghost btn--sm">
-                        Cambiar hora
-                      </button>
-                    </form>
-                  )}
-                  {isLive && isPlayable(match) && room && (
-                    <form class="tournament-admin__time" method="post" action={action}>
-                      <input type="hidden" name="intent" value="new_room" />
-                      <input type="hidden" name="matchId" value={match.id} />
-                      <span>
-                        Sala {room.name} · contraseña {room.password}
-                      </span>
-                      <button type="submit" class="btn btn--ghost btn--sm">
-                        Cambiar sala
-                      </button>
-                    </form>
-                  )}
                 </li>
               );
             })}

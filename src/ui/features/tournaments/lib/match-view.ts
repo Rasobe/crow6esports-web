@@ -1,6 +1,7 @@
 import { slotSources, type SlotSource } from "@/domain/brackets/bracket-path";
 import type { SeriesSlot } from "@/domain/brackets/series";
 import type { PublicEntry } from "@/domain/tournaments/entry";
+import { estimateStartTimes } from "@/domain/tournaments/match-schedule";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
@@ -15,10 +16,12 @@ export interface MatchContext {
   mine: ReadonlySet<string>;
   numbers: ReadonlyMap<string, number>;
   sources: ReadonlyMap<string, SlotSource>;
+  /** Hora aproximada de los que aún no la tienen. Vacío si el torneo no se está jugando. */
+  estimates: ReadonlyMap<string, string>;
 }
 
 interface MatchesPage {
-  tournament: Pick<Tournament, "slug" | "mode">;
+  tournament: Pick<Tournament, "slug" | "mode" | "status">;
   entries: readonly PublicEntry[];
   matches: readonly TournamentMatch[];
 }
@@ -33,7 +36,20 @@ export const createMatchContext = (
   mine,
   numbers: numberMatches(matches),
   sources: slotSources(matches),
+  estimates: tournament.status === "live" ? estimateStartTimes(matches, new Date()) : new Map(),
 });
+
+/** La hora del partido o, si aún no la tiene, la aproximada ("aprox. sáb, 18:45"). */
+export function startText(
+  match: Pick<TournamentMatch, "id" | "startsAt">,
+  { estimates }: Pick<MatchContext, "estimates">,
+  format: (date: Date) => string,
+  t: Translate,
+): string | null {
+  if (match.startsAt) return format(new Date(match.startsAt));
+  const estimate = estimates.get(match.id);
+  return estimate ? t("match.about", { time: format(new Date(estimate)) }) : null;
+}
 
 /** Suizo impar: una serie terminada sin rival es un descanso, no un partido. */
 export const isBye = (match: TournamentMatch): boolean =>

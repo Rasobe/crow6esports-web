@@ -1899,7 +1899,8 @@
         "claim_button": "Claim the win",
         "claim_confirm": "Claim the win for {name} because the opponent didn't show up?",
         "guest": "Playing this match? To see the lobby:"
-      }
+      },
+      "about": "approx. {time}"
     },
     "tbd": "TBD",
     "bye": "Bye",
