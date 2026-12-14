@@ -55,5 +55,43 @@ export const startersFor = (mode: Playlist): number => STARTERS[mode];
 /** En 1v1 se inscribe el jugador; en el resto, un equipo. */
 export const needsTeam = (mode: Playlist): boolean => mode !== "1v1";
 
-export const nextTournamentStatus = (status: TournamentStatus): TournamentStatus | null =>
-  TOURNAMENT_STATUSES[TOURNAMENT_STATUSES.indexOf(status) + 1] ?? null;
+/** Los cambios de estado que el admin hace a mano; a `live` se llega al generar los partidos. */
+const STATUS_CHANGES: Record<TournamentStatus, readonly TournamentStatus[]> = {
+  draft: ["registration"],
+  registration: ["check_in"],
+  check_in: ["registration"],
+  live: ["finished"],
+  finished: ["live"],
+};
+
+export const canChangeStatus = (from: TournamentStatus, to: TournamentStatus): boolean =>
+  STATUS_CHANGES[from].includes(to);
+
+export const MIN_CAPACITY = 4;
+const SWISS_GROUP_SIZE = 16;
+
+/** Plazas como máximo: 16 por grupo en suizo, 64 en eliminación simple y 256 en doble. */
+export function maxCapacity(format: TournamentFormat, swissGroups: number): number {
+  if (format === "swiss") return SWISS_GROUP_SIZE * swissGroups;
+  return format === "single_elim" ? 64 : 256;
+}
+
+/** Los datos del torneo que se pueden cambiar después de crearlo. */
+export type TournamentSettings = Pick<
+  Tournament,
+  "name" | "capacity" | "approval" | "startsAt" | "rules" | "streamUrl"
+>;
+
+export type NewTournament = Omit<Tournament, "id" | "status">;
+
+const SLUG_BASE_MAX = 60;
+
+/** "Copa de Ñu 2027" → "copa-de-nu-2027". */
+export const slugFromName = (name: string): string =>
+  name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .slice(0, SLUG_BASE_MAX)
+    .replace(/^-+|-+$/g, "") || "torneo";

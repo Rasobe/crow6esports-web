@@ -17,3 +17,10 @@ export {
   PickemTeams,
   TeamSheetPreview,
 } from "./pickem";
+export {
+  TournamentControl,
+  TournamentCreate,
+  TournamentEntries,
+  TournamentMatches,
+  TournamentSettings,
+} from "./tournaments";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { needsTeam, nextTournamentStatus, startersFor } from "./tournament";
+import { canChangeStatus, maxCapacity, needsTeam, slugFromName, startersFor } from "./tournament";
 
 describe("modalidades", () => {
   it("pide los titulares de cada modalidad y equipo salvo en 1v1", () => {
@@ -8,12 +8,28 @@ describe("modalidades", () => {
   });
 });
 
-describe("nextTournamentStatus", () => {
-  it("recorre el ciclo de vida y se detiene al terminar", () => {
-    expect(nextTournamentStatus("draft")).toBe("registration");
-    expect(nextTournamentStatus("registration")).toBe("check_in");
-    expect(nextTournamentStatus("check_in")).toBe("live");
-    expect(nextTournamentStatus("live")).toBe("finished");
-    expect(nextTournamentStatus("finished")).toBeNull();
+describe("canChangeStatus", () => {
+  it("permite avanzar y reabrir, pero no empezar a mano", () => {
+    expect(canChangeStatus("draft", "registration")).toBe(true);
+    expect(canChangeStatus("check_in", "registration")).toBe(true);
+    expect(canChangeStatus("finished", "live")).toBe(true);
+    expect(canChangeStatus("check_in", "live")).toBe(false);
+    expect(canChangeStatus("live", "registration")).toBe(false);
+  });
+});
+
+describe("maxCapacity", () => {
+  it("depende del formato y de los grupos del suizo", () => {
+    expect(maxCapacity("single_elim", 1)).toBe(64);
+    expect(maxCapacity("double_elim", 1)).toBe(256);
+    expect(maxCapacity("swiss", 2)).toBe(32);
+  });
+});
+
+describe("slugFromName", () => {
+  it("quita acentos y símbolos, y nunca queda vacío", () => {
+    expect(slugFromName("  Copa de Ñandú: ¡2027! ")).toBe("copa-de-nandu-2027");
+    expect(slugFromName("¡¡¡")).toBe("torneo");
+    expect(slugFromName("a".repeat(59) + " bc")).toBe("a".repeat(59));
   });
 });

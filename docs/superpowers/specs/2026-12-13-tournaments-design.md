@@ -228,3 +228,15 @@ Migración `20261220090000_add_tournaments.sql` y reglas puras en `domain/tourna
 - **Retirarse:** hasta que empieza el torneo. Lo hacen el dueño, un manager o, en 1v1, el propio jugador.
 - **Perfil:** para inscribirse basta con tener perfil. El rango de la modalidad no es obligatorio.
 - **Borrar un equipo** no borra sus inscripciones.
+
+## 14. Panel de torneos (fase 2)
+
+En `/admin/tournaments`: crear, inscripciones, check-in manual, seeding, generar partidos, rondas del suizo, playoffs, resultados, terminar y borrar.
+
+- **Empiezan** los aceptados con check-in. El resto no juega.
+- **Seeding:** media del rango de los titulares en la modalidad. El admin cambia los números a mano.
+- **Segunda final:** en doble eliminación con reset, solo se juega si la primera la gana quien viene del cuadro inferior.
+- **Suizo con equipos impares:** descansa el peor clasificado que no lo haya hecho y se lleva la victoria.
+- **Suizo con 2 grupos:** reparto en serpiente por seed. Los playoffs alternan a los clasificados de cada grupo.
+- **Corregir un resultado:** mientras no se haya generado ni jugado nada que dependa de él.
+- **Plazas:** de 4 a 64 en eliminación simple, hasta 256 en doble y 16 por grupo en suizo.
