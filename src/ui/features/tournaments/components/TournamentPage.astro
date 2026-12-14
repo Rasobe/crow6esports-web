@@ -24,7 +24,7 @@ interface Props {
 }
 
 const { page, viewer, tab, teamId, done, error } = Astro.props;
-const { tournament, entries, matches, champion } = page;
+const { tournament, entries, matches, champion, forecast } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
 const isSolo = tournament.mode === "1v1";
@@ -79,6 +79,15 @@ const facts = [
       <p class="tournament-highlight">
         <span class="tournament-highlight__label">{t("champion")}</span>
         <strong>{champion.name}</strong>
+      </p>
+    )}
+    {forecast && (
+      <p class="tournament-highlight tournament-highlight--quiet">
+        <span class="tournament-highlight__label">{t("forecast.label")}</span>
+        <strong>{forecast.champion.name}</strong>
+        {forecast.decided > 0 && (
+          <span>{t("forecast.hits", { hits: forecast.hits, total: forecast.decided })}</span>
+        )}
       </p>
     )}
     {next && (

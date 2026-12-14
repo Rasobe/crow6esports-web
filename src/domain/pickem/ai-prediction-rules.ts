@@ -1,11 +1,5 @@
 import type { AiPrediction } from "./ai-prediction";
-import type {
-  PlayedSeries,
-  PredictionSeries,
-  RawAiGroupPick,
-  RawAiPick,
-  SlotSource,
-} from "./ai-predictor";
+import type { PlayedSeries, PredictionSeries, RawAiGroupPick, RawAiPick } from "./ai-predictor";
 import type { EventStatus } from "./pickem-event";
 import { isSeriesLocked, winsNeeded, type PickemSeries, type SeriesSlot } from "./pickem-series";
 import {
@@ -15,6 +9,8 @@ import {
   type PickemGroup,
   type PickemStage,
 } from "./pickem-stage";
+
+export { toPredictionSeries } from "@/domain/brackets/bracket-path";
 
 export const REASON_MAX = 280;
 
@@ -84,52 +80,6 @@ export function playedSeries(series: readonly PickemSeries[]): PlayedSeries[] {
       scoreA: item.scoreA!,
       scoreB: item.scoreB!,
     }));
-}
-
-/** El cuadro en orden de juego y, para cada hueco vacío, la serie de la que sale su equipo. */
-export function toPredictionSeries(series: readonly PickemSeries[]): PredictionSeries[] {
-  const feeders = new Map<string, SlotSource>();
-  for (const item of series) {
-    if (item.winnerTo)
-      feeders.set(`${item.winnerTo.seriesId}:${item.winnerTo.slot}`, {
-        seriesId: item.id,
-        outcome: "winner",
-      });
-    if (item.loserTo)
-      feeders.set(`${item.loserTo.seriesId}:${item.loserTo.slot}`, {
-        seriesId: item.id,
-        outcome: "loser",
-      });
-  }
-
-  const slotOf = (item: PickemSeries, slot: SeriesSlot) => {
-    const teamId = slot === "a" ? item.teamAId : item.teamBId;
-    return teamId ? { teamId } : feeders.get(`${item.id}:${slot}`)!;
-  };
-
-  const byId = new Map(series.map((item) => [item.id, item]));
-  const ordered: PredictionSeries[] = [];
-  const visited = new Set<string>();
-  const visit = (item: PickemSeries) => {
-    if (visited.has(item.id)) return;
-    visited.add(item.id);
-    const slots = { a: slotOf(item, "a"), b: slotOf(item, "b") };
-    for (const source of Object.values(slots)) {
-      if ("seriesId" in source) visit(byId.get(source.seriesId)!);
-    }
-    ordered.push({ id: item.id, side: item.side, round: item.round, bestOf: item.bestOf, slots });
-  };
-
-  // Primero por lado y ronda, para que el orden se parezca al del calendario real; el suizo
-  // siempre se juega antes que el cuadro
-  const sideOrder = { swiss: -1, upper: 0, lower: 1, final: 2 } as const;
-  [...series]
-    .sort(
-      (a, b) =>
-        sideOrder[a.side] - sideOrder[b.side] || a.round - b.round || a.position - b.position,
-    )
-    .forEach(visit);
-  return ordered;
 }
 
 export type PickResolution =

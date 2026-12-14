@@ -3,6 +3,7 @@ import "../pickem/pickem-admin.scss";
 import "../pickem/pickem-event-actions.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TournamentAdminDetail } from "@/application/tournaments/tournament-admin";
+import { bracketForecast, canPredictBracket } from "@/domain/tournaments/bracket-prediction";
 import { isParticipant } from "@/domain/tournaments/entry";
 import { TOURNAMENT_STATUSES, type TournamentStatus } from "@/domain/tournaments/tournament";
 import { TOURNAMENT_STATUS_LABELS } from "../../lib/tournament-labels";
@@ -19,6 +20,10 @@ const accepted = entries.filter((entry) => entry.status === "accepted").length;
 const ready = entries.filter(isParticipant).length;
 const swissDone = groups.length > 0 && groups.every((group) => group.blocker === "swiss_finished");
 const hasPlayoffs = matches.some((match) => match.side !== "swiss");
+
+const forecast = bracketForecast(matches);
+const predicted = entries.find((entry) => entry.id === forecast?.championId);
+const canPredict = tournament.status === "live" && canPredictBracket(matches);
 
 interface Step {
   hint: string;
@@ -103,5 +108,24 @@ const step = steps[tournament.status]();
         </form>
       ))}
     </div>
+    {forecast && predicted && (
+      <p class="pickem-actions__hint">
+        La IA da como campeón a {predicted.name}. Aciertos: {forecast.hits} de {forecast.decided}.
+      </p>
+    )}
+    {canPredict && (
+      <div class="pickem-actions__now">
+        <p class="pickem-actions__hint">
+          La IA prepara su predicción al generar el cuadro y tarda un poco: recarga para verla. Si
+          no llega, pídela antes del primer resultado.
+        </p>
+        <form method="post" action={action}>
+          <input type="hidden" name="intent" value="predict" />
+          <button type="submit" class="btn btn--sm btn--ghost">
+            Pedir predicción
+          </button>
+        </form>
+      </div>
+    )}
   </div>
 </section>

@@ -26,4 +26,9 @@ export interface TournamentAdminRepository {
   addMatches(matches: readonly TournamentMatch[]): Promise<void>;
   saveMatches(matches: readonly TournamentMatch[]): Promise<void>;
   removeMatches(tournamentId: string): Promise<void>;
+  /**
+   * Guarda de una vez el ganador previsto de cada partido. False si ya había predicción o el
+   * cuadro ha empezado: no se puede rehacer.
+   */
+  saveAiPicks(tournamentId: string, picks: ReadonlyMap<string, string>): Promise<boolean>;
 }

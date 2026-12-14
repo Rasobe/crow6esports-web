@@ -118,6 +118,8 @@ export interface TournamentMatchRow {
   next_winner_slot: "a" | "b" | null;
   next_loser_match_id: string | null;
   next_loser_slot: "a" | "b" | null;
+  /** Solo se lee: lo escribe `save_tournament_ai_picks`. Falta si no está su migración. */
+  ai_winner_id?: string | null;
 }
 
 const toSlot = (seriesId: string | null, slot: "a" | "b" | null) =>
@@ -140,6 +142,7 @@ export const toMatch = (row: TournamentMatchRow): TournamentMatch => ({
   status: row.status as SeriesStatus,
   winnerTo: toSlot(row.next_winner_match_id, row.next_winner_slot),
   loserTo: toSlot(row.next_loser_match_id, row.next_loser_slot),
+  aiWinnerId: row.ai_winner_id ?? null,
 });
 
 export const toMatchRow = (match: TournamentMatch): TournamentMatchRow => ({
@@ -379,6 +382,15 @@ export function createSupabaseTournamentAdminRepository(
     async removeMatches(tournamentId) {
       const { error } = await client.from(MATCHES).delete().eq("tournament_id", tournamentId);
       fail("remove the tournament matches", error);
+    },
+
+    async saveAiPicks(tournamentId, picks) {
+      const { data, error } = await client.rpc("save_tournament_ai_picks", {
+        p_tournament_id: tournamentId,
+        p_picks: Object.fromEntries(picks),
+      });
+      fail("save the AI prediction", error);
+      return data as boolean;
     },
   };
 }
