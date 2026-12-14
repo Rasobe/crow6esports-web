@@ -3,6 +3,8 @@ import type { TournamentEntry } from "@/domain/tournaments/entry";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { NewTournament, Tournament } from "@/domain/tournaments/tournament";
+import { disqualifyEntry, readmitEntry } from "./disqualify";
+import { settleDueMatches } from "./settle-due-matches";
 import {
   changeTournamentStatus,
   createPlayoffs,
@@ -44,6 +46,7 @@ const entry = (index: number, overrides: Partial<TournamentEntry> = {}): Tournam
   status: "accepted",
   seed: null,
   checkedInAt: "2027-01-10T17:30:00.000Z",
+  disqualifiedAt: null,
   createdAt: `2027-01-01T00:00:${String(index).padStart(2, "0")}.000Z`,
   players: [],
   ...overrides,
@@ -88,6 +91,9 @@ beforeEach(() => {
     fillVacancies: async () => {},
     setCheckIn: async (id, checkedInAt) => {
       entries = entries.map((item) => (item.id === id ? { ...item, checkedInAt } : item));
+    },
+    setDisqualified: async (id, disqualifiedAt) => {
+      entries = entries.map((item) => (item.id === id ? { ...item, disqualifiedAt } : item));
     },
     saveSeeds: async (_, ids) => {
       entries = entries.map((item) => ({ ...item, seed: ids.indexOf(item.id) + 1 || null }));
@@ -387,5 +393,77 @@ describe("hora de los partidos", () => {
       ok: false,
       error: "already_played",
     });
+  });
+});
+
+describe("descalificar a un equipo", () => {
+  const NOW = new Date("2027-01-10T18:42:00.000Z");
+  const disqualify = (id: string) => disqualifyEntry(repository, current(), id, NOW);
+  const settle = () =>
+    settleDueMatches(repository, { tournament: current(), matches, entries }, NOW);
+  const openOf = (id: string) =>
+    matches.filter((m) => m.status === "pending" && [m.teamAId, m.teamBId].includes(id));
+
+  it("da sus partidos al rival, también el del cuadro inferior cuando llega rival", async () => {
+    await prepare({ format: "double_elim" }, 4);
+    await startTournament(repository, current(), createId);
+    expect(await disqualify("e1")).toEqual({ ok: true });
+    const opener = matches.find((m) => m.teamAId === "e1" && m.side === "upper")!;
+    expect(opener).toMatchObject({ scoreA: 0, scoreB: 3, winnerId: "e4", isForfeit: true });
+    // En el inferior aún espera al perdedor del otro partido
+    expect(openOf("e1")).toHaveLength(1);
+    expect(await settle()).toBe(false);
+    await playMatch(
+      matches.find((m) => m.side === "upper" && m.status === "pending")!,
+      "a",
+    );
+    expect(await settle()).toBe(true);
+    expect(openOf("e1")).toHaveLength(0);
+    await playReady();
+    expect(await champion()).toBe("e2");
+  });
+
+  it("cierra también la segunda final si lo era de las dos", async () => {
+    await prepare({ format: "double_elim" }, 4);
+    await startTournament(repository, current(), createId);
+    for (;;) {
+      const match = matches.find(
+        (m) => m.side !== "final" && m.status === "pending" && m.teamAId && m.teamBId,
+      );
+      if (!match) break;
+      await playMatch(match, "a");
+    }
+    const final = matches.find((m) => m.side === "final")!;
+    await disqualify(final.teamAId!);
+    expect(await champion()).toBe(final.teamBId);
+  });
+
+  it("en el suizo no se le vuelve a emparejar ni llega a los playoffs", async () => {
+    await prepare({ format: "swiss", swiss }, 8);
+    await startTournament(repository, current(), createId);
+    await playReady();
+    await disqualify("e1");
+    for (;;) {
+      const next = await generateNextRound(repository, current(), createId);
+      if (!next.ok) {
+        expect(next.error).toBe("swiss_finished");
+        break;
+      }
+      await playReady();
+    }
+    expect(await createPlayoffs(repository, current(), createId)).toMatchObject({ ok: true });
+    const later = matches.filter((m) => m.side !== "swiss" || m.round > 1);
+    expect(later.some((m) => m.teamAId === "e1" || m.teamBId === "e1")).toBe(false);
+  });
+
+  it("solo con el torneo en juego; readmitirlo no cambia los resultados", async () => {
+    await prepare({}, 4);
+    expect(await disqualify("e1")).toEqual({ ok: false, error: "wrong_status" });
+    await startTournament(repository, current(), createId);
+    expect(await disqualify("otro")).toEqual({ ok: false, error: "unknown_entry" });
+    await disqualify("e1");
+    expect(await readmitEntry(repository, current(), "e1")).toEqual({ ok: true });
+    expect(entries[0]!.disqualifiedAt).toBeNull();
+    expect(matches.filter((m) => m.isForfeit)).toHaveLength(1);
   });
 });

@@ -80,7 +80,7 @@ export function createMatchActionHandler(deps: Deps) {
       const repository = deps.getRepository();
       const now = deps.now();
       // Quien llega tarde no se salva por tener abierta la página de antes
-      if (await settleDueMatches(repository, page.tournament, page.matches, now)) {
+      if (await settleDueMatches(repository, page, now)) {
         page = (await getTournamentMatchPage(directory, slug, number)) ?? page;
       }
       const { tournament, match } = page;

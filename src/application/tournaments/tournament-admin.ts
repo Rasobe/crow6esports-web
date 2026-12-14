@@ -196,7 +196,9 @@ export async function startTournament(
 ): Promise<AdminResult> {
   if (tournament.status !== "check_in") return fail("wrong_status");
   const entries = await repository.listEntries(tournament);
-  const ordered = currentSeeding(entries.filter(isParticipant));
+  const ordered = currentSeeding(
+    entries.filter((entry) => isParticipant(entry) && !entry.disqualifiedAt),
+  );
   if (ordered.length < minParticipants(tournament)) return fail("not_enough_entries");
   const teams = ordered.map((entry, index) => ({ id: entry.id, seed: index + 1 }));
 

@@ -327,3 +327,12 @@ Migración `20261226090000_add_tournament_chat.sql`.
 - **Suizo:** la clasificación de los grupos hasta que se crean los playoffs; después, el cuadro.
 - **Cuadros grandes:** las primeras rondas con más de 8 partidos desaparecen al terminar, para que el resto se lea.
 - **Actualización:** cada 30 s. También cierra los partidos a los que se les ha pasado un plazo.
+
+## 23. Descalificar o retirar a un equipo
+
+- **Dónde:** en "Inscripciones" del panel, con el torneo en juego. Pide confirmación.
+- **Qué pasa:** sus partidos con rival se dan al rival sin jugar. Los que aún no lo tienen se cierran solos cuando llega. Lo ya jugado no cambia.
+- **Suizo:** queda eliminado: no se le vuelve a emparejar ni pasa a los playoffs.
+- **En público:** sale como "Descalificado" en la lista de equipos y en la página del partido.
+- **Readmitir:** quita la marca, pero no los resultados: los corrige el admin si aún se puede.
+- **Base de datos:** `20261227090000_add_tournament_disqualification.sql` (`disqualified_at` en las inscripciones).

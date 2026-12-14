@@ -3,6 +3,7 @@ import "../pickem/pickem-admin.scss";
 import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
+import { isParticipant } from "@/domain/tournaments/entry";
 import { currentSeeding } from "@/domain/tournaments/seeding";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { seedField } from "@/infrastructure/tournaments/tournament-admin-schemas";
@@ -19,6 +20,7 @@ const { tournament, entries } = Astro.props;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const t = createTranslator("es", "players");
 const isOpen = tournament.status === "registration" || tournament.status === "check_in";
+const hasActions = isOpen || tournament.status === "live";
 
 const accepted = currentSeeding(entries.filter((entry) => entry.status === "accepted"));
 const others = (["pending", "waitlisted", "rejected"] as const).flatMap((status) =>
@@ -31,7 +33,12 @@ const rows = [
 
 const ACCEPT = { intent: "accept_entry", label: "Aceptar" };
 const REJECT = { intent: "reject_entry", label: "Rechazar" };
-const actionsFor = ({ status, checkedInAt }: TournamentEntry) => {
+const DISQUALIFY = { intent: "disqualify", label: "Descalificar o retirar" };
+const READMIT = { intent: "readmit", label: "Readmitir" };
+const actionsFor = (entry: TournamentEntry) => {
+  const { status, checkedInAt, disqualifiedAt } = entry;
+  if (disqualifiedAt) return [READMIT];
+  if (!isOpen) return isParticipant(entry) ? [DISQUALIFY] : [];
   if (status === "rejected") return [ACCEPT];
   if (status !== "accepted") return [ACCEPT, REJECT];
   const checkIn = checkedInAt
@@ -61,7 +68,7 @@ const actionsFor = ({ status, checkedInAt }: TournamentEntry) => {
             <th scope="col">Equipo</th>
             <th scope="col">Jugadores</th>
             <th scope="col">Estado</th>
-            {isOpen && <th scope="col">Acciones</th>}
+            {hasActions && <th scope="col">Acciones</th>}
           </tr>
         </thead>
         <tbody>
@@ -107,10 +114,20 @@ const actionsFor = ({ status, checkedInAt }: TournamentEntry) => {
               <td>
                 {ENTRY_STATUS_LABELS[entry.status]}
                 {entry.checkedInAt && <span class="tournament-admin__ready">Check-in hecho</span>}
+                {entry.disqualifiedAt && <span class="tournament-admin__out">Descalificado</span>}
               </td>
-              {isOpen && (
+              {hasActions && (
                 <td>
-                  <form class="pickem-admin__inline" method="post" action={action}>
+                  <form
+                    class="pickem-admin__inline"
+                    method="post"
+                    action={action}
+                    data-confirm={
+                      !isOpen && !entry.disqualifiedAt
+                        ? `¿Descalificar o retirar a ${entry.name}? Sus partidos por jugar pasan a ser victoria del rival.`
+                        : undefined
+                    }
+                  >
                     <input type="hidden" name="entryId" value={entry.id} />
                     {actionsFor(entry).map(({ intent, label }) => (
                       <button
@@ -146,3 +163,7 @@ const actionsFor = ({ status, checkedInAt }: TournamentEntry) => {
     </form>
   )}
 </section>
+
+<script>
+  import "@/scripts/confirm-forms";
+</script>

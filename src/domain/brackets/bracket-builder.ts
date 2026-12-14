@@ -3,6 +3,8 @@ import type { BracketFormat, BestOf, BracketSide, Series, SeriesSlot } from "./s
 export interface BracketTeam {
   id: string;
   seed: number;
+  /** Descalificado: en el suizo no se le vuelve a emparejar ni se clasifica. */
+  isOut?: boolean;
 }
 
 export interface BracketOptions {
