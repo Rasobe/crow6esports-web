@@ -1,0 +1,149 @@
+import { isBracketSeries } from "@/domain/brackets/series";
+import { canManageTeam, isTeamId, type Team } from "@/domain/teams/team";
+import type { TeamAccount, TeamDirectory } from "@/domain/teams/team.repository";
+import { toBracketTeams, type PublicEntry } from "@/domain/tournaments/entry";
+import {
+  RegistrationWriteError,
+  validateRoster,
+  type EntryStatus,
+  type RegistrationError,
+  type RosterError,
+  type RosterSelection,
+} from "@/domain/tournaments/registration";
+import { needsTeam, type Tournament } from "@/domain/tournaments/tournament";
+import {
+  swissGroups,
+  tournamentChampion,
+  type SwissGroup,
+  type TournamentMatch,
+} from "@/domain/tournaments/tournament-bracket";
+import type {
+  MyEntry,
+  TournamentAccount,
+  TournamentDirectory,
+} from "@/domain/tournaments/tournament.repository";
+
+export interface TournamentPage {
+  tournament: Tournament;
+  entries: PublicEntry[];
+  matches: TournamentMatch[];
+  /** Vacío si el formato no es suizo o aún no ha empezado. */
+  groups: SwissGroup[];
+  champion: PublicEntry | null;
+}
+
+export const listPublicTournaments = (directory: TournamentDirectory): Promise<Tournament[]> =>
+  directory.listPublic();
+
+export async function getTournamentPage(
+  directory: TournamentDirectory,
+  slug: string,
+): Promise<TournamentPage | null> {
+  const tournament = await directory.findBySlug(slug);
+  if (!tournament) return null;
+  const [entries, matches] = await Promise.all([
+    directory.listEntries(slug),
+    directory.listMatches(slug),
+  ]);
+  const { swiss } = tournament;
+  const championId = tournamentChampion(matches);
+  return {
+    tournament,
+    entries,
+    // La segunda final solo existe si hay que jugarla
+    matches: matches.filter(
+      (match) =>
+        !isBracketSeries(match) || match.side !== "final" || match.round === 1 || match.teamAId,
+    ),
+    groups:
+      swiss && matches.length > 0 ? swissGroups({ swiss }, toBracketTeams(entries), matches) : [],
+    champion: entries.find((entry) => entry.id === championId) ?? null,
+  };
+}
+
+export interface TournamentPlayer {
+  entries: MyEntry[];
+  /** Los equipos que puede inscribir ahora, con su plantilla. */
+  teams: Team[];
+}
+
+/** Lo que el jugador que ha entrado tiene y puede hacer en el torneo. */
+export async function getTournamentPlayer(
+  account: TournamentAccount,
+  teamAccount: TeamAccount,
+  teamDirectory: TeamDirectory,
+  tournament: Pick<Tournament, "slug" | "mode" | "status">,
+): Promise<TournamentPlayer> {
+  const canRegister = tournament.status === "registration" && needsTeam(tournament.mode);
+  const [entries, mine] = await Promise.all([
+    account.myEntries(tournament.slug),
+    canRegister ? teamAccount.listMine() : [],
+  ]);
+  // La inscripción copia el nombre, que es único entre equipos
+  const registered = new Set(entries.map((entry) => entry.name));
+  const teams = await Promise.all(
+    mine
+      .filter((team) => canManageTeam(team.role) && !registered.has(team.name))
+      .map((team) => teamDirectory.findById(team.id)),
+  );
+  return { entries, teams: teams.filter((team) => team !== null) };
+}
+
+/** El primer partido sin terminar de alguna de esas inscripciones. */
+export const nextMatchOf = (
+  matches: readonly TournamentMatch[],
+  entryIds: ReadonlySet<string>,
+): TournamentMatch | null =>
+  matches.find(
+    (match) =>
+      match.status !== "finished" &&
+      [match.teamAId, match.teamBId].some((id) => id !== null && entryIds.has(id)),
+  ) ?? null;
+
+export type RegistrationResult<T = void> =
+  { ok: true; value: T } | { ok: false; error: RegistrationError | RosterError };
+
+/** Los rechazos conocidos de la base de datos se devuelven como resultado; el resto se propaga. */
+async function attempt<T>(action: () => Promise<T>): Promise<RegistrationResult<T>> {
+  try {
+    return { ok: true, value: await action() };
+  } catch (error) {
+    if (error instanceof RegistrationWriteError) return { ok: false, error: error.code };
+    throw error;
+  }
+}
+
+/** El roster se comprueba aquí para explicar qué falla; la base de datos lo vuelve a comprobar. */
+export async function registerTeam(
+  directory: TournamentDirectory,
+  account: TournamentAccount,
+  teamDirectory: TeamDirectory,
+  slug: string,
+  teamId: string,
+  roster: RosterSelection,
+): Promise<RegistrationResult<EntryStatus>> {
+  const [tournament, team] = await Promise.all([
+    directory.findBySlug(slug),
+    isTeamId(teamId) ? teamDirectory.findById(teamId) : null,
+  ]);
+  if (!tournament) return { ok: false, error: "tournament_not_found" };
+  if (!team) return { ok: false, error: "not_manager" };
+  const error = validateRoster(tournament.mode, roster, team.members);
+  if (error) return { ok: false, error };
+  return attempt(() => account.registerTeam(slug, teamId, roster));
+}
+
+export const registerSolo = (
+  account: TournamentAccount,
+  slug: string,
+): Promise<RegistrationResult<EntryStatus>> => attempt(() => account.registerSolo(slug));
+
+export const withdrawEntry = (
+  account: TournamentAccount,
+  entryId: string,
+): Promise<RegistrationResult> => attempt(() => account.withdraw(entryId));
+
+export const checkInEntry = (
+  account: TournamentAccount,
+  entryId: string,
+): Promise<RegistrationResult> => attempt(() => account.checkIn(entryId));

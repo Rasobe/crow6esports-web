@@ -122,52 +122,6 @@
     }
   }
 
-  /* ---------- Escudo ---------- */
-  .team-mark {
-    display: grid;
-    flex: none;
-    place-items: center;
-    overflow: hidden;
-    font-family: var(--ff-display);
-    color: var(--brand-fg);
-    background: var(--bg-raised);
-  }
-
-  .team-mark--empty {
-    background: var(--brand);
-  }
-
-  .team-mark--sm {
-    width: 1.75rem;
-    height: 1.75rem;
-    font-size: var(--fs-sm);
-  }
-
-  .team-mark--md {
-    width: 2.75rem;
-    height: 2.75rem;
-    font-size: var(--fs-lg);
-  }
-
-  .team-mark--xl {
-    width: 7.5rem;
-    height: 7.5rem;
-    font-size: 3rem;
-    border: var(--line-subtle);
-  }
-
-  .team-mark--lg {
-    width: clamp(4.5rem, 12vw, 6rem);
-    height: clamp(4.5rem, 12vw, 6rem);
-    font-size: var(--fs-2xl);
-  }
-
-  .team-mark__image {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
   /* ---------- Fila de equipo ---------- */
   .team-row {
     display: flex;
@@ -267,28 +221,6 @@
     padding: var(--space-6);
     background: var(--brand-wash);
     border: var(--line-strong);
-  }
-
-  .team-invite__link {
-    display: flex;
-    gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-    background: var(--bg-base);
-    border: var(--line-subtle);
-
-    @include below(sm) {
-      flex-direction: column;
-      align-items: stretch;
-    }
-  }
-
-  .team-invite__url {
-    min-width: 0;
-    overflow-wrap: anywhere;
-    font-size: var(--fs-sm);
-    color: var(--text-primary);
   }
 
   .team-invite__renew {

@@ -25,6 +25,7 @@ import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/player.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TeamLogoStore } from "@/domain/pickem/team-logo";
+import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
 import type { TryoutNotifier } from "@/domain/tryouts/tryout-notifier";
@@ -59,6 +60,10 @@ import {
 } from "./teams/team.supabase-repository";
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createSupabaseTournamentAdminRepository } from "./tournaments/tournament-admin.supabase-repository";
+import {
+  createSupabaseTournamentAccount,
+  createSupabaseTournamentDirectory,
+} from "./tournaments/tournament.supabase-repository";
 import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
@@ -136,6 +141,7 @@ function createPlayerContext(request: Request, cookies: AstroCookies): PlayerCon
     repositoryFor: (userId) => createSupabasePlayerRepository(client, userId),
     accountFor: (userId) => createSupabasePlayerAccountRepository(client, userId),
     teamsFor: () => createSupabaseTeamAccount(client),
+    tournamentsFor: () => createSupabaseTournamentAccount(client),
   };
 }
 
@@ -181,6 +187,9 @@ export const container = {
   },
   get teamLogoFiles(): TeamLogoFiles {
     return createSupabaseTeamLogoFiles(resolveSupabaseClient());
+  },
+  get tournamentDirectory(): TournamentDirectory {
+    return createSupabaseTournamentDirectory(resolveSupabaseClient());
   },
   get tournamentAdminRepository(): TournamentAdminRepository {
     return createSupabaseTournamentAdminRepository(resolveSupabaseClient());

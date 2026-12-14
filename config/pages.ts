@@ -19,6 +19,7 @@ const PAGE_STATUS: Record<PageKey, PageStatus> = {
   tryouts: "live",
   pickem: "live",
   players: "live",
+  tournaments: "live",
   privacy: "live",
 };
 

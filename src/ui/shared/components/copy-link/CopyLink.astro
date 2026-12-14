@@ -1,0 +1,41 @@
+---
+import "./copy-link.scss";
+import "../button/button.scss";
+
+interface Props {
+  url: string;
+  label: string;
+  /** Lo que dice el botón un momento después de copiar. */
+  copiedLabel: string;
+}
+
+const { url, label, copiedLabel } = Astro.props;
+---
+
+<div class="copy-link">
+  <code class="copy-link__url">{url}</code>
+  <button
+    type="button"
+    class="btn btn--primary btn--sm"
+    data-copy-link={url}
+    data-copied={copiedLabel}
+  >
+    {label}
+  </button>
+</div>
+
+<script>
+  // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
+  document.addEventListener("click", async (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-copy-link]");
+    if (!button) return;
+    try {
+      await navigator.clipboard.writeText(button.dataset.copyLink ?? "");
+      const original = button.textContent;
+      button.textContent = button.dataset.copied ?? original;
+      setTimeout(() => (button.textContent = original), 2000);
+    } catch {
+      // Sin permiso de portapapeles el enlace sigue visible para copiarlo a mano
+    }
+  });
+</script>

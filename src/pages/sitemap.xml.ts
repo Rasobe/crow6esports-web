@@ -22,9 +22,13 @@ export const GET: APIRoute = async () => {
     localizePath,
     groups: getSitemapGroups({
       locales: LOCALES,
-      // Jugadores lleva noindex como los perfiles: está en el menú pero no en el sitemap
+      // Jugadores lleva noindex como los perfiles: está en el menú pero no en el sitemap.
+      // Torneos tampoco sale: está vacía mientras todos sean privados
       liveRoutes: [...LIVE_ROUTES, ...LIVE_SUBROUTES].filter(
-        (route) => (hasMatches || route !== ROUTES.matches) && route !== ROUTES.players,
+        (route) =>
+          (hasMatches || route !== ROUTES.matches) &&
+          route !== ROUTES.players &&
+          route !== ROUTES.tournaments,
       ),
       newsRoute: ROUTES.news,
       homeRoute: ROUTES.home,

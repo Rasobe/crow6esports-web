@@ -1,0 +1,60 @@
+---
+import "../tournament-bracket.scss";
+import type { TournamentPage } from "@/application/tournaments/tournaments";
+import { createTranslator } from "@/ui/i18n";
+import { bracketSections, groupRounds } from "../../lib/bracket-view";
+import BracketRounds from "./BracketRounds.astro";
+import SwissTable from "./SwissTable.astro";
+
+interface Props {
+  page: TournamentPage;
+  /** Las inscripciones de quien mira, para resaltar sus partidos. */
+  mine: ReadonlySet<string>;
+}
+
+const { page, mine } = Astro.props;
+const { entries, matches, groups } = page;
+const t = createTranslator(Astro.locals.locale, "tournaments");
+const byId = new Map(entries.map((entry) => [entry.id, entry]));
+const sections = bracketSections(matches, t);
+
+const sectionTitle = (id: string) => {
+  if (sections.length > 1) return t(`bracket.${id}`);
+  return groups.length > 0 ? t("bracket.playoffs") : null;
+};
+const groupTitle = (index: number) =>
+  groups.length > 1 ? t("swiss.group", { letter: "AB".charAt(index) }) : t("swiss.title");
+---
+
+<div class="tournament-bracket">
+  {sections.map((section) => (
+    <BracketRounds
+      title={sectionTitle(section.id)}
+      rounds={section.rounds}
+      entries={byId}
+      mine={mine}
+    />
+  ))}
+
+  {groups.map((group) => (
+    <>
+      <SwissTable
+        title={groupTitle(group.index)}
+        standings={group.standings}
+        entries={byId}
+        mine={mine}
+      />
+      <BracketRounds
+        title={null}
+        rounds={groupRounds(group.matches).map((ofRound, index) => ({
+          id: `swiss-${group.index}-${index + 1}`,
+          title: t("rounds.n", { n: index + 1 }),
+          matches: ofRound,
+        }))}
+        entries={byId}
+        mine={mine}
+        isFlat
+      />
+    </>
+  ))}
+</div>

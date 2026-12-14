@@ -33,6 +33,14 @@ export type RegistrationError = (typeof REGISTRATION_ERRORS)[number];
 export const isRegistrationError = (value: string): value is RegistrationError =>
   (REGISTRATION_ERRORS as readonly string[]).includes(value);
 
+/** Escritura que la base de datos ha rechazado con un código conocido. */
+export class RegistrationWriteError extends Error {
+  constructor(readonly code: RegistrationError) {
+    super(code);
+    this.name = "RegistrationWriteError";
+  }
+}
+
 export type RosterError =
   "wrong_starters" | "too_many_substitutes" | "duplicated_player" | "not_a_member" | "is_staff";
 

@@ -1,0 +1,25 @@
+---
+import { ROUTES } from "@config/routes";
+import { listPublicTournaments } from "@/application/tournaments/tournaments";
+import { container } from "@/infrastructure/container";
+import { TournamentsPage } from "@/ui/features/tournaments/components";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+
+const t = createTranslator(Astro.locals.locale, "tournaments.seo");
+let tournaments: Awaited<ReturnType<typeof listPublicTournaments>> = [];
+try {
+  tournaments = await listPublicTournaments(container.tournamentDirectory);
+} catch (error) {
+  console.error("Tournaments could not be loaded", error);
+}
+---
+
+<LocaleLayout
+  title={t("title")}
+  description={t("description")}
+  path={ROUTES.tournaments}
+  noindex={tournaments.length === 0}
+>
+  <TournamentsPage tournaments={tournaments} />
+</LocaleLayout>

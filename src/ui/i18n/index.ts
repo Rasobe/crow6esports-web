@@ -82,6 +82,19 @@ export function formatShortDate(locale: Locale, date: Date): string {
   }).format(date);
 }
 
+/** Día y hora con la zona ("dom, 20 dic, 18:00 CET"): quien juega puede estar en otro país. */
+export function formatDateTime(locale: Locale, date: Date): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: SITE_TIME_ZONE,
+    timeZoneName: "short",
+  }).format(date);
+}
+
 export function formatDate(locale: Locale, date: Date): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: SITE_TIME_ZONE }).format(
     date,

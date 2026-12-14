@@ -1,0 +1,221 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .tournament-bracket {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+
+  .bracket-rounds__nav {
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .bracket-rounds__link {
+    flex: none;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    text-decoration: none;
+    border: 1px solid var(--border-soft);
+
+    &:hover {
+      color: var(--text-primary);
+      border-color: var(--brand);
+    }
+  }
+
+  .bracket-rounds__scroller {
+    // Sin posición, los textos de lector de pantalla escapan del recorte y ensanchan la página
+    position: relative;
+    padding-bottom: var(--space-3);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-color: var(--border-soft) transparent;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+
+    @include below(sm) {
+      scroll-snap-type: x mandatory;
+    }
+  }
+
+  .bracket-rounds__list {
+    display: flex;
+    gap: var(--space-6);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .bracket-round {
+    display: flex;
+    flex: 0 0 15rem;
+    flex-direction: column;
+    gap: var(--space-3);
+    scroll-snap-align: start;
+
+    // En móvil, una ronda por pantalla: se pasa con el dedo o con los botones
+    @include below(sm) {
+      flex-basis: 100%;
+    }
+  }
+
+  .bracket-round__title {
+    padding-bottom: var(--space-2);
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-muted);
+    border-bottom: var(--line);
+  }
+
+  .bracket-round__matches {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    justify-content: space-around;
+
+    @include below(sm) {
+      justify-content: flex-start;
+    }
+
+    .bracket-rounds__list--flat & {
+      justify-content: flex-start;
+    }
+  }
+
+  .match-card {
+    position: relative;
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    scroll-margin-top: calc(var(--navbar-h) + var(--space-10));
+
+    &:target {
+      border-color: var(--brand);
+    }
+  }
+
+  .match-card--mine {
+    border-left: 3px solid var(--brand);
+  }
+
+  .match-card__slot {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 1.5rem;
+    gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+    margin: 0;
+    font-size: var(--fs-md);
+
+    & + & {
+      border-top: var(--line-subtle);
+    }
+
+    &[data-result="won"] {
+      font-weight: 700;
+
+      .match-card__score {
+        color: var(--brand);
+      }
+    }
+
+    &[data-result="lost"] {
+      color: var(--text-muted);
+    }
+  }
+
+  .match-card__seed {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .match-card__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .match-card__name--empty {
+    color: var(--text-muted);
+  }
+
+  .match-card__score {
+    grid-column: 3;
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .match-card__format {
+    position: absolute;
+    top: 50%;
+    right: var(--space-10);
+    padding-inline: var(--space-1);
+    font-size: var(--fs-2xs);
+    color: var(--text-muted);
+    background: var(--bg-surface);
+    transform: translateY(-50%);
+  }
+
+  .match-card__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- Clasificación del suizo ---------- */
+  .swiss-table {
+    width: 100%;
+    max-width: 45rem;
+    font-size: var(--fs-md);
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--space-2) var(--space-3);
+      text-align: left;
+      border-bottom: var(--line-subtle);
+
+      @include below(sm) {
+        padding-inline: var(--space-1-5);
+        font-size: var(--fs-sm);
+      }
+    }
+
+    thead th {
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+    }
+
+    tbody th {
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    tr[data-status="advanced"] td:last-child {
+      color: var(--success);
+    }
+
+    tr[data-status="eliminated"] {
+      color: var(--text-muted);
+    }
+
+    tr[data-mine] th {
+      color: var(--brand);
+    }
+  }
+}

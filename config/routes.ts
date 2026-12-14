@@ -9,6 +9,7 @@ export const ROUTES = {
   tryouts: "/tryouts",
   pickem: "/pickem",
   players: "/community",
+  tournaments: "/tournaments",
   privacy: "/privacy",
 } as const;
 

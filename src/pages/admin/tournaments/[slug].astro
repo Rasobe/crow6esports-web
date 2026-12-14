@@ -13,7 +13,10 @@ import {
   TOURNAMENT_FORMAT_LABELS,
   tournamentErrorMessage,
 } from "@/ui/features/admin/lib/tournament-labels";
+import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { CopyLink } from "@/ui/shared/components";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
 const detail = slug.success
@@ -24,6 +27,10 @@ if (!detail) return Astro.redirect("/admin/tournaments");
 const { tournament, entries, matches } = detail;
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const saved = Astro.url.searchParams.get("saved") === "1";
+const publicUrl = new URL(
+  localizePath(DEFAULT_LOCALE, tournamentPath(tournament.slug)),
+  Astro.url.origin,
+).toString();
 const summary = [
   tournament.mode,
   TOURNAMENT_FORMAT_LABELS[tournament.format],
@@ -40,6 +47,12 @@ const summary = [
   {saved && <AdminNotice tone="success" message="Cambios guardados." />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
+  {tournament.status !== "draft" && (
+    <section aria-label="Enlace del torneo">
+      <p class="pickem-admin__help">Manda este enlace a los equipos para que se inscriban:</p>
+      <CopyLink url={publicUrl} label="Copiar enlace" copiedLabel="Enlace copiado" />
+    </section>
+  )}
   <TournamentControl detail={detail} />
   {matches.length > 0 && <TournamentMatches detail={detail} />}
   <TournamentEntries tournament={tournament} entries={entries} />

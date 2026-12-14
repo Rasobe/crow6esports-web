@@ -42,6 +42,7 @@ function context(overrides: Partial<PlayerAuth> = {}, repository: Partial<Player
     repositoryFor: () => repo,
     accountFor: vi.fn(),
     teamsFor: vi.fn(),
+    tournamentsFor: vi.fn(),
   };
   return { ctx, auth, repo };
 }
@@ -71,6 +72,8 @@ describe("safeNext", () => {
     expect(safeNext("/en/account")).toBe("/en/account");
     expect(safeNext("/en")).toBe("/en");
     expect(safeNext("/es/account/teams")).toBe("/es/account/teams");
+    expect(safeNext("/es/tournaments/copa-k7q2m9x1ab")).toBe("/es/tournaments/copa-k7q2m9x1ab");
+    expect(safeNext("/es/tournaments/../admin")).toBe("/es/pickem/play");
     expect(safeNext("/es/community/teams/join/aaaabbbbccccdddd")).toBe(
       "/es/community/teams/join/aaaabbbbccccdddd",
     );

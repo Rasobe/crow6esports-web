@@ -240,3 +240,13 @@ En `/admin/tournaments`: crear, inscripciones, check-in manual, seeding, generar
 - **Suizo con 2 grupos:** reparto en serpiente por seed. Los playoffs alternan a los clasificados de cada grupo.
 - **Corregir un resultado:** mientras no se haya generado ni jugado nada que dependa de él.
 - **Plazas:** de 4 a 64 en eliminación simple, hasta 256 en doble y 16 por grupo en suizo.
+
+## 15. Página pública e inscripción (fase 2)
+
+- **Invitar equipos:** al abrir la inscripción, el panel enseña el enlace del torneo con un botón para copiarlo.
+- **`/tournaments/<slug>`:** cabecera, inscripción y pestañas (cuadro, equipos, normas y directo). Con `noindex` si es privado.
+- **`/tournaments`:** lista de los públicos. La ruta está `live` porque `soon` taparía también los enlaces privados, pero no sale en el menú ni en el sitemap, y lleva `noindex` mientras esté vacía.
+- **Inscribirse:** el dueño o un manager elige titulares y suplentes; en 1v1, el propio jugador. Después puede retirarse y hacer el check-in.
+- **En móvil:** una ronda por pantalla, deslizando o con los botones de ronda.
+- **Actualización:** mientras se juega, la página se vuelve a pedir cada 30 s y solo cambian la cabecera y el cuadro.
+- **Directo:** reproductor de Twitch o YouTube; cualquier otro enlace se abre aparte.
