@@ -7,6 +7,7 @@ import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import {
   AdminNotice,
   TournamentControl,
+  TournamentDecisions,
   TournamentEntries,
   TournamentMatches,
   TournamentSettings,
@@ -55,8 +56,8 @@ const rosterOptions = await container.rosterChanges
     console.error("Roster candidates could not be loaded", error);
     return null;
   });
-const rosterChanges = await container.rosterChanges.list(tournament.id).catch((error: unknown) => {
-  console.error("Roster changes could not be loaded", error);
+const decisions = await container.decisionLog.list(tournament.id).catch((error: unknown) => {
+  console.error("Decisions could not be loaded", error);
   return [];
 });
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
@@ -117,13 +118,15 @@ const summary = [
   )}
   <TournamentControl detail={detail} />
   {matches.length > 0 && (
-    <TournamentMatches detail={detail} rooms={rooms} reports={reports} calls={calls} />
+    <TournamentMatches
+      detail={detail}
+      rooms={rooms}
+      reports={reports}
+      calls={calls}
+      decisions={decisions}
+    />
   )}
-  <TournamentEntries
-    tournament={tournament}
-    entries={entries}
-    rosterOptions={rosterOptions}
-    rosterChanges={rosterChanges}
-  />
+  <TournamentEntries tournament={tournament} entries={entries} rosterOptions={rosterOptions} />
+  <TournamentDecisions decisions={decisions} matches={matches} />
   <TournamentSettings tournament={tournament} />
 </AdminLayout>

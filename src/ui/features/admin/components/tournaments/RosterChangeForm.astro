@@ -1,13 +1,10 @@
 ---
 import type { TournamentEntry } from "@/domain/tournaments/entry";
-import {
-  hasRosterVacancy,
-  ROSTER_REASON,
-  type RosterCandidate,
-} from "@/domain/tournaments/roster-change";
+import { hasRosterVacancy, type RosterCandidate } from "@/domain/tournaments/roster-change";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { createTranslator, formatDate } from "@/ui/i18n";
+import ReasonField from "./ReasonField.astro";
 
 interface Props {
   tournament: Tournament;
@@ -75,17 +72,7 @@ const isPossible = candidates.length > 0 || canSwap;
           )}
         </select>
       </label>
-      <label class="pickem-admin__field">
-        <span class="pickem-admin__label">Motivo</span>
-        <input
-          class="pickem-admin__control"
-          name="reason"
-          required
-          minlength={ROSTER_REASON.min}
-          maxlength={ROSTER_REASON.max}
-          autocomplete="off"
-        />
-      </label>
+      <ReasonField />
       <button type="submit" class="btn btn--primary btn--sm">
         Hacer el cambio
       </button>

@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
+import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import type { RegistrationError } from "@/domain/tournaments/registration";
 import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { NewTournament, Tournament } from "@/domain/tournaments/tournament";
 import { createPrivateCode } from "./random-code";
 import {
@@ -39,6 +41,9 @@ const rosters = {
   change: vi.fn(async (): Promise<RegistrationError | null> => null),
 } as unknown as RosterChangeRepository;
 
+const decisions = { list: async () => [], add: vi.fn(async () => {}) } satisfies DecisionLog;
+const ADMIN = "admin@crow6.test";
+
 function setup(overrides: Partial<TournamentAdminRepository> = {}) {
   const repository = {
     create: vi.fn(async (data: NewTournament): Promise<Tournament> => ({
@@ -47,12 +52,15 @@ function setup(overrides: Partial<TournamentAdminRepository> = {}) {
       status: "draft",
     })),
     findBySlug: vi.fn(async () => null),
+    listEntries: async () => [],
+    listMatches: async () => [],
     ...overrides,
   } as unknown as TournamentAdminRepository;
   const deps = {
     getRepository: () => repository,
     getCalls: () => ({}) as AdminCallRepository,
     getRosters: () => rosters,
+    getDecisions: () => decisions,
     createId: () => "id",
     createCode: () => "a1b2c3d4e5",
     createRoomCode: (length: number) => "K".repeat(length),
@@ -60,10 +68,12 @@ function setup(overrides: Partial<TournamentAdminRepository> = {}) {
     getPredictor: (): BracketPredictor | null => null,
     runInBackground: vi.fn(),
   };
+  const act = createTournamentActionHandler(deps);
   return {
     repository,
     create: createTournamentHandler(deps),
-    act: createTournamentActionHandler(deps),
+    act: (request: Request, slug: string, admin: string | undefined = ADMIN) =>
+      act(request, slug, admin),
   };
 }
 const location = (response: Response) => response.headers.get("location");
@@ -153,6 +163,7 @@ describe("createTournamentActionHandler", () => {
       getRepository: () => repository,
       getCalls: () => ({}) as AdminCallRepository,
       getRosters: () => rosters,
+      getDecisions: () => decisions,
       createId: () => "id",
       createCode: () => "a1b2c3d4e5",
       createRoomCode: (length: number) => "K".repeat(length),
@@ -160,7 +171,7 @@ describe("createTournamentActionHandler", () => {
       getPredictor: () => ({ predict: () => new Promise(() => {}) }),
       runInBackground,
     });
-    expect(location(await act(post({ intent: "start" }), "copa"))).toContain("saved=1");
+    expect(location(await act(post({ intent: "start" }), "copa", ADMIN))).toContain("saved=1");
     expect(runInBackground).toHaveBeenCalledOnce();
   });
 
@@ -169,7 +180,9 @@ describe("createTournamentActionHandler", () => {
     const { act } = setup({
       findBySlug: async () => ({ ...live, mode: "2v2" }),
       listEntries: async () =>
-        [{ id: entryId, status: "accepted", disqualifiedAt: null }] as TournamentEntry[],
+        [
+          { id: entryId, status: "accepted", disqualifiedAt: null, players: [] as unknown },
+        ] as TournamentEntry[],
     });
     const change = (fields: Record<string, string>) =>
       act(
@@ -198,6 +211,122 @@ describe("createTournamentActionHandler", () => {
     });
     vi.mocked(rosters.change).mockResolvedValueOnce("player_taken");
     expect(await change({ playerOut: PLAYER })).toContain("error=player_taken");
+  });
+
+  describe("registro de decisiones", () => {
+    const entryId = "11111111-1111-4111-8111-111111111111";
+    const rivalId = "22222222-2222-4222-8222-222222222222";
+    const matchId = "33333333-3333-4333-8333-333333333333";
+
+    /** Un partido entre Kraken y Nova, con un repositorio que guarda de verdad. */
+    function match(score: [number, number] | null = null) {
+      decisions.add.mockClear();
+      let times = 0;
+      let entries = [entryId, rivalId].map((id, index) => ({
+        id,
+        name: index ? "Nova" : "Kraken",
+        status: "accepted",
+        checkedInAt: "x",
+        disqualifiedAt: null as string | null,
+        players: [],
+      }));
+      let matches = [
+        {
+          id: matchId,
+          side: "final",
+          round: 1,
+          groupIndex: 0,
+          position: 0,
+          bestOf: 5,
+          teamAId: entryId,
+          teamBId: rivalId,
+          scoreA: score?.[0] ?? null,
+          scoreB: score?.[1] ?? null,
+          winnerId: score ? entryId : null,
+          status: score ? "finished" : "pending",
+          isForfeit: false,
+          winnerTo: null,
+          loserTo: null,
+          startsAt: null,
+        } as TournamentMatch,
+      ];
+      const saveMatches = vi.fn(async (_: string, changed: readonly TournamentMatch[]) => {
+        matches = matches.map((item) => changed.find(({ id }) => id === item.id) ?? item);
+        return true;
+      });
+      return setup({
+        findBySlug: async () => ({ ...live, startsAt: "2027-01-10T18:00:00.000Z" }),
+        listEntries: async () => entries as unknown as TournamentEntry[],
+        listMatches: async () => matches,
+        matchesRevision: async () => 1,
+        saveMatches,
+        setDisqualified: async (id, at) => {
+          entries = entries.map((item) =>
+            item.id === id ? { ...item, disqualifiedAt: at && `${at}#${++times}` } : item,
+          );
+        },
+      });
+    }
+    const result = (extra: Record<string, string> = {}) =>
+      post({ intent: "result", matchId, scoreA: "1", scoreB: "3", ...extra });
+
+    it("apunta quién pone un resultado, con los nombres", async () => {
+      const { act } = match();
+      expect(location(await act(result(), "copa"))).toContain(`saved=1#partido-${matchId}`);
+      expect(decisions.add).toHaveBeenCalledExactlyOnceWith("t", {
+        matchId,
+        adminEmail: ADMIN,
+        action: "result",
+        summary: "Pone el resultado: Kraken 1-3 Nova",
+        reason: null,
+      });
+    });
+
+    it("corregir un resultado exige el motivo y guarda el anterior", async () => {
+      const { act, repository } = match([3, 0]);
+      expect(location(await act(result(), "copa"))).toContain("error=reason_required");
+      expect(repository.saveMatches).not.toHaveBeenCalled();
+      await act(result({ reason: " Marcador al revés " }), "copa");
+      expect(decisions.add).toHaveBeenCalledWith(
+        "t",
+        expect.objectContaining({
+          summary: "Corrige el resultado: Kraken 1-3 Nova (antes 3-0)",
+          reason: "Marcador al revés",
+        }),
+      );
+    });
+
+    it("descalificar exige el motivo, y repetirlo no se apunta dos veces", async () => {
+      const { act } = match();
+      const disqualify = (reason: string) =>
+        act(post({ intent: "disqualify", entryId, reason }), "copa").then(location);
+      expect(await disqualify("")).toContain("error=reason_required");
+      expect(await disqualify("Insultos")).toContain("saved=1");
+      expect(decisions.add).toHaveBeenCalledWith(
+        "t",
+        expect.objectContaining({ summary: "Descalifica o retira: Kraken", reason: "Insultos" }),
+      );
+      expect(await disqualify("Insultos")).toContain("saved=1");
+      expect(decisions.add).toHaveBeenCalledOnce();
+    });
+
+    it("apunta una descalificación aunque no se puedan cerrar sus partidos", async () => {
+      const { act, repository } = match();
+      vi.mocked(repository.saveMatches).mockResolvedValue(false);
+      const form = post({ intent: "disqualify", entryId, reason: "Insultos" });
+      expect(location(await act(form, "copa"))).toContain("error=busy");
+      expect(decisions.add).toHaveBeenCalledOnce();
+    });
+
+    it("sin admin no hace nada, y avisa si no se puede apuntar", async () => {
+      const { act, repository } = match();
+      expect((await act(result(), "copa", "")).status).toBe(403);
+      expect(repository.saveMatches).not.toHaveBeenCalled();
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+      decisions.add.mockRejectedValueOnce(new Error("sin tabla"));
+      expect(location(await act(result(), "copa"))).toContain("error=not_logged");
+      log.mockRestore();
+    });
   });
 
   it("no enseña un fallo interno", async () => {
