@@ -38,7 +38,8 @@ export interface DuePage {
 /**
  * Cierra los partidos a los que se les ha pasado un plazo: el check-in de un equipo o la respuesta
  * a un resultado. También los de los descalificados que acaban de tener rival. Se mira al abrir
- * cualquier página del torneo, antes de cada acción y cada 5 minutos (`tournament-tick`). True si ha cambiado algo y hay que volver a leer los partidos.
+ * cualquier página del torneo, antes de cada acción y cada 15 minutos (`/api/cron/tick`).
+ * True si ha cambiado algo y hay que volver a leer los partidos.
  */
 export async function settleDueMatches(
   repository: TournamentAdminRepository,
