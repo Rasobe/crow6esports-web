@@ -1,0 +1,99 @@
+---
+import type { TournamentEntry } from "@/domain/tournaments/entry";
+import {
+  hasRosterVacancy,
+  ROSTER_REASON,
+  type RosterCandidate,
+} from "@/domain/tournaments/roster-change";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { createTranslator, formatDate } from "@/ui/i18n";
+
+interface Props {
+  tournament: Tournament;
+  entry: TournamentEntry;
+  candidates: readonly RosterCandidate[];
+}
+
+const { tournament, entry, candidates } = Astro.props;
+const t = createTranslator("es", "players");
+const rankOf = (rank: string | null) => (rank ? rankLabel(t, rank) : "Sin rango");
+const known = entry.players.filter((player) => player.publicId);
+const substitutes = known.filter((player) => !player.isStarter);
+const hasVacancy = candidates.length > 0 && hasRosterVacancy(tournament.mode, entry.players);
+const canSwap = substitutes.length > 0 && known.some((player) => player.isStarter);
+const isPossible = candidates.length > 0 || canSwap;
+---
+
+<details class="tournament-admin__roster">
+  <summary>Cambiar jugador</summary>
+  {isPossible ? (
+    <form
+      method="post"
+      action={`/api/admin/tournaments/${tournament.slug}`}
+      data-confirm={
+        tournament.status === "live"
+          ? `¿Cambiar el roster de ${entry.name}? El torneo está en juego y el rival verá el cambio en el chat.`
+          : undefined
+      }
+    >
+      <input type="hidden" name="intent" value="change_roster" />
+      <input type="hidden" name="entryId" value={entry.id} />
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">Sale</span>
+        <select class="pickem-admin__control" name="playerOut">
+          {known.map((player) => (
+            <option value={player.publicId}>
+              {player.displayName} · {player.isStarter ? "Titular" : "Suplente"}
+            </option>
+          ))}
+          {hasVacancy && <option value="">Nadie: ocupa un hueco libre</option>}
+        </select>
+      </label>
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">Entra</span>
+        <select class="pickem-admin__control" name="playerIn" required>
+          <option value="">Elige un jugador</option>
+          {canSwap && (
+            <optgroup label="Suplentes: se cambia con el titular">
+              {substitutes.map((player) => (
+                <option value={player.publicId}>
+                  {player.displayName} · {rankOf(player.rank)}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          {candidates.length > 0 && (
+            <optgroup label="Resto del equipo">
+              {candidates.map((player) => (
+                <option value={player.publicId}>
+                  {player.displayName} · {rankOf(player.rank)} · en el equipo desde el{" "}
+                  {formatDate("es", new Date(player.joinedAt))}
+                </option>
+              ))}
+            </optgroup>
+          )}
+        </select>
+      </label>
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">Motivo</span>
+        <input
+          class="pickem-admin__control"
+          name="reason"
+          required
+          minlength={ROSTER_REASON.min}
+          maxlength={ROSTER_REASON.max}
+          autocomplete="off"
+        />
+      </label>
+      <button type="submit" class="btn btn--primary btn--sm">
+        Hacer el cambio
+      </button>
+    </form>
+  ) : (
+    <p class="pickem-admin__help">
+      No hay nadie disponible: quien entre tiene que ser miembro del equipo, jugar y no estar ni
+      haber estado con otro equipo en este torneo.
+    </p>
+  )}
+</details>

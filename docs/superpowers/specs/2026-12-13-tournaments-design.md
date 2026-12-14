@@ -341,3 +341,16 @@ Migración `20261226090000_add_tournament_chat.sql`.
 
 - **Duplicar:** enlace en la lista del panel. Rellena el formulario de "Nuevo torneo" con los ajustes y las normas del elegido, sin la fecha ni los equipos.
 - **Normas:** un torneo nuevo trae escritas las de `config/tournament-rules.ts`, que se editan antes o después de crearlo.
+
+## 25. Cambiar un jugador del roster
+
+- **Quién:** solo un admin, en "Inscripciones" del panel, desde la inscripción hasta que termina el torneo. En 1v1 no hay cambios.
+- **Qué se puede hacer:** que entre un miembro del equipo por otro jugador, que ocupe un hueco libre, o que un suplente pase a titular.
+- **Contra las trampas:**
+  - quien entra tiene que ser miembro del equipo y jugar (no staff);
+  - no puede estar con otro equipo del torneo, ni haber salido de otro con el torneo en juego;
+  - el panel enseña su rango y desde cuándo está en el equipo;
+  - el motivo es obligatorio y cada cambio queda apuntado;
+  - el rival lo ve en el chat de los partidos por jugar.
+- **Sala:** si sale un jugador y aún no ha hecho nadie el check-in del partido, se crea una sala nueva, porque conoce la contraseña. Si ya están entrando, la puede renovar el admin.
+- **Base de datos:** `20261228090000_add_tournament_roster_changes.sql`. Todo se comprueba ahí con el torneo bloqueado, así que dos cambios a la vez o un formulario viejo no estropean el roster.

@@ -27,6 +27,7 @@ import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/pl
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TeamLogoStore } from "@/domain/pickem/team-logo";
 import type { AdminCallRepository, StaffNotifier } from "@/domain/tournaments/admin-call";
+import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
@@ -65,6 +66,7 @@ import {
 } from "./teams/team.supabase-repository";
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createSupabaseAdminCallRepository } from "./tournaments/admin-call.supabase-repository";
+import { createSupabaseRosterChangeRepository } from "./tournaments/roster-change.supabase-repository";
 import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
 import {
   createSupabaseAdminChat,
@@ -209,6 +211,9 @@ export const container = {
   },
   get adminChat(): MatchChat {
     return createSupabaseAdminChat(resolveSupabaseClient());
+  },
+  get rosterChanges(): RosterChangeRepository {
+    return createSupabaseRosterChangeRepository(resolveSupabaseClient());
   },
   get adminCalls(): AdminCallRepository {
     return createSupabaseAdminCallRepository(resolveSupabaseClient());
