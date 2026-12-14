@@ -14,6 +14,7 @@ import {
   recordMatchResult,
   saveSeeding,
   setEntryCheckIn,
+  setMatchTime,
   startTournament,
   undoStart,
 } from "./tournament-admin";
@@ -335,5 +336,43 @@ describe("undoStart y deleteTournament", () => {
     });
     expect(await deleteTournament(repository, tournament, "Copa Crow")).toMatchObject({ ok: true });
     expect(tournaments).toEqual([]);
+  });
+});
+
+describe("hora de los partidos", () => {
+  const LATE = new Date("2027-01-10T18:42:00.000Z");
+  const final = () => matches.find((match) => match.side === "final")!;
+
+  it("la primera ronda va a la hora del torneo y las demás al conocerse los equipos", async () => {
+    await prepare({}, 4);
+    await startTournament(repository, current(), createId, new Date("2027-01-10T17:50:00.000Z"));
+    const openers = matches.filter((match) => match.side === "upper");
+    expect(openers.map((match) => match.startsAt)).toEqual([draft.startsAt, draft.startsAt]);
+    expect(final().startsAt).toBeNull();
+
+    const win = { scoreA: 3, scoreB: 0 };
+    await recordMatchResult(repository, current(), openers[0]!.id, win, LATE);
+    expect(final().startsAt).toBeNull();
+    await recordMatchResult(repository, current(), openers[1]!.id, win, LATE);
+    // 10 minutos de margen, redondeado a 5
+    expect(final().startsAt).toBe("2027-01-10T18:55:00.000Z");
+  });
+
+  it("respeta la hora puesta por un admin y no la cambia en uno ya jugado", async () => {
+    await prepare({}, 4);
+    await startTournament(repository, current(), createId);
+    const chosen = "2027-01-10T20:00:00.000Z";
+    expect(await setMatchTime(repository, current(), final().id, chosen)).toMatchObject({
+      ok: true,
+    });
+    for (const { id } of matches.filter((match) => match.side === "upper")) {
+      await recordMatchResult(repository, current(), id, { scoreA: 3, scoreB: 0 }, LATE);
+    }
+    expect(final().startsAt).toBe(chosen);
+    const played = matches.find((match) => match.side === "upper")!;
+    expect(await setMatchTime(repository, current(), played.id, chosen)).toEqual({
+      ok: false,
+      error: "already_played",
+    });
   });
 });

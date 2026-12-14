@@ -15,6 +15,12 @@
     scrollbar-width: none;
   }
 
+  .bracket-rounds__nav--narrow {
+    @include above(lg) {
+      display: none;
+    }
+  }
+
   .bracket-rounds__link {
     flex: none;
     padding: var(--space-2) var(--space-3);
@@ -48,8 +54,12 @@
   }
 
   .bracket-rounds__list {
+    --round-gap: var(--space-10);
+    --match-h: 7rem;
+    --row-h: 8rem;
+
     display: flex;
-    gap: var(--space-6);
+    gap: var(--round-gap);
     padding: 0;
     margin: 0;
     list-style: none;
@@ -57,14 +67,16 @@
 
   .bracket-round {
     display: flex;
-    flex: 0 0 15rem;
+    flex: 1 0 15rem;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-4);
+    max-width: 24rem;
     scroll-snap-align: start;
 
     // En móvil, una ronda por pantalla: se pasa con el dedo o con los botones
     @include below(sm) {
-      flex-basis: 100%;
+      flex: 0 0 100%;
+      max-width: none;
     }
   }
 
@@ -80,47 +92,102 @@
 
   .bracket-round__matches {
     display: flex;
-    flex: 1;
     flex-direction: column;
     gap: var(--space-3);
-    justify-content: space-around;
+  }
 
-    @include below(sm) {
-      justify-content: flex-start;
+  // El árbol: cada partido a la altura que le toca y unido con el siguiente
+  @include above(sm) {
+    .bracket-rounds__list--tree .bracket-round__matches {
+      position: relative;
+      display: block;
+      height: calc(var(--rows) * var(--row-h));
     }
 
-    .bracket-rounds__list--flat & {
-      justify-content: flex-start;
+    .bracket-rounds__list--tree .bracket-round__match {
+      position: absolute;
+      top: calc(var(--row) * var(--row-h));
+      width: 100%;
+      height: var(--match-h);
+
+      &[data-fed]::before,
+      &[data-link]::after {
+        position: absolute;
+        top: 50%;
+        width: calc(var(--round-gap) / 2);
+        pointer-events: none;
+        content: "";
+        border: 0 solid var(--border-soft);
+        border-top-width: 1px;
+      }
+
+      &[data-fed]::before {
+        right: 100%;
+      }
+
+      &[data-link]::after {
+        left: 100%;
+        height: calc(var(--drop) * var(--row-h));
+      }
+
+      &[data-link="down"]::after {
+        border-right-width: 1px;
+      }
+
+      &[data-link="up"]::after {
+        top: auto;
+        bottom: 50%;
+        border-width: 0 1px 1px 0;
+      }
+    }
+
+    .bracket-rounds__list--tree .match-card {
+      height: 100%;
     }
   }
 
   .match-card {
     position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    color: var(--text-primary);
+    text-decoration: none;
     background: var(--bg-surface);
     border: var(--line-subtle);
-    scroll-margin-top: calc(var(--navbar-h) + var(--space-10));
-
-    &:target {
-      border-color: var(--brand);
-    }
   }
 
+  a.match-card:hover {
+    border-color: var(--brand);
+  }
+
+  a.match-card:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  // Sombra y no borde: los nombres quedan alineados con los de las demás
   .match-card--mine {
-    border-left: 3px solid var(--brand);
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+
+  .match-card__meta {
+    display: flex;
+    gap: var(--space-2);
+    justify-content: space-between;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
   }
 
   .match-card__slot {
-    display: grid;
-    grid-template-columns: 1.5rem minmax(0, 1fr) 1.5rem;
+    display: flex;
     gap: var(--space-2);
     align-items: center;
-    padding: var(--space-2) var(--space-3);
-    margin: 0;
+    min-height: 2.5rem;
+    padding: var(--space-1) var(--space-3);
     font-size: var(--fs-md);
-
-    & + & {
-      border-top: var(--line-subtle);
-    }
+    border-top: var(--line-subtle);
 
     &[data-result="won"] {
       font-weight: 700;
@@ -135,37 +202,36 @@
     }
   }
 
+  .match-card__logo {
+    display: flex;
+    flex: none;
+  }
+
   .match-card__seed {
+    flex: none;
+    width: 1.25rem;
     font-size: var(--fs-xs);
     color: var(--text-muted);
   }
 
   .match-card__name {
+    flex: 1;
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .match-card__name--empty {
+    font-size: var(--fs-sm);
     color: var(--text-muted);
   }
 
   .match-card__score {
-    grid-column: 3;
+    flex: none;
     font-family: var(--ff-ui);
     font-weight: 700;
     text-align: right;
-  }
-
-  .match-card__format {
-    position: absolute;
-    top: 50%;
-    right: var(--space-10);
-    padding-inline: var(--space-1);
-    font-size: var(--fs-2xs);
-    color: var(--text-muted);
-    background: var(--bg-surface);
-    transform: translateY(-50%);
   }
 
   .match-card__sr {

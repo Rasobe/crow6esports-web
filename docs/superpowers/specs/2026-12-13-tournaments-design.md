@@ -268,3 +268,9 @@ Migración `20261221090000_add_player_tournaments.sql`: solo añade `my_tourname
 - **`/account/tournaments`:** todo en lo que está inscrito el jugador, aunque lo apuntara su capitán: estado, titular o suplente, check-in y próximo partido.
 - **Aviso:** si tiene un check-in pendiente, sale un punto en el menú de la cuenta.
 - **Perfil público:** torneos públicos ya empezados en los que hizo el check-in. Los privados no salen nunca.
+
+## 17. Página del partido (fase 3, paso 1)
+
+- **`/tournaments/<slug>/m/<número>`:** equipos, roster, ronda, hora, cortesía, marcador y a dónde va cada equipo después. Se abre desde las tarjetas del cuadro. El número sale del orden del cuadro y no cambia.
+- **Hora:** la primera ronda, a la del torneo. Las demás, 10 minutos después de conocerse los dos equipos, redondeado a 5. El admin puede cambiar la de cualquier partido sin jugar.
+- **Cortesía:** 10 minutos desde la hora del partido. De momento es informativa; "Reclamar victoria" llega con la sala.

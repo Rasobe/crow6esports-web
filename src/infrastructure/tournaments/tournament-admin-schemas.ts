@@ -90,6 +90,7 @@ const score = z
   .string()
   .regex(/^[0-4]$/)
   .transform(Number);
+export const matchTimeSchema = z.object({ matchId: z.uuid(), startsAt: localDateTime });
 export const matchResultSchema = z.object({ matchId: z.uuid(), scoreA: score, scoreB: score });
 
 const SEED_PREFIX = "seed:";

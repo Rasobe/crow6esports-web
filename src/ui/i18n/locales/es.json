@@ -1864,6 +1864,24 @@
       "hits": "Cruces acertados: {hits} de {total}"
     },
     "next_match": "Tu próximo partido",
+    "match": {
+      "title": "Partido {n}",
+      "winner_of": "Ganador del partido {n}",
+      "loser_of": "Perdedor del partido {n}",
+      "round": "Ronda",
+      "best_of": "Al mejor de {n}",
+      "no_time": "Hora por confirmar",
+      "courtesy": "Cortesía",
+      "courtesy_until": "{n} min, hasta {time}",
+      "winner_goes": "El ganador pasa al",
+      "loser_goes": "El perdedor baja al",
+      "ai_pick": "La IA da como ganador a {name}.",
+      "status": {
+        "waiting": "Esperando rivales",
+        "ready": "Por jugar",
+        "finished": "Terminado"
+      }
+    },
     "tbd": "Por decidir",
     "bye": "Descansa",
     "winner": "Ganador",
