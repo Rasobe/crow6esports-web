@@ -1,0 +1,72 @@
+---
+import { getEditableProfile } from "@/application/players/edit-profile";
+import { getTournamentPage, getTournamentPlayer } from "@/application/tournaments/tournaments";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { TournamentPage } from "@/ui/features/tournaments/components";
+import type { TournamentViewer } from "@/ui/features/tournaments/components/_components/RegistrationPanel.astro";
+import { createTranslator, formatDateTime } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments");
+const slug = slugSchema.safeParse(Astro.params.slug);
+
+let page: Awaited<ReturnType<typeof getTournamentPage>> = null;
+try {
+  if (slug.success) page = await getTournamentPage(container.tournamentDirectory, slug.data);
+} catch (error) {
+  console.error("Tournament could not be loaded", error);
+}
+if (!page) return Astro.rewrite("/404");
+const { tournament } = page;
+
+const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const player = context ? await context.auth.getPlayer() : null;
+let viewer: TournamentViewer = { kind: "guest" };
+if (context && player) {
+  try {
+    const profile = await getEditableProfile(context.accountFor(player.userId));
+    viewer = profile
+      ? {
+          kind: "ready",
+          player: await getTournamentPlayer(
+            context.tournamentsFor(),
+            context.teamsFor(),
+            container.teamDirectory,
+            tournament,
+          ),
+        }
+      : { kind: "no_profile" };
+  } catch (error) {
+    console.error("Tournament entries could not be loaded", error);
+    viewer = { kind: "unavailable" };
+  }
+}
+
+const params = Astro.url.searchParams;
+const description = [
+  tournament.mode,
+  t(`formats.${tournament.format}`),
+  formatDateTime(locale, new Date(tournament.startsAt)),
+].join(" · ");
+// Depende de la sesión: nunca se guarda en caché compartida
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<LocaleLayout
+  title={tournament.name}
+  description={description}
+  path={tournamentPath(tournament.slug)}
+  noindex={tournament.isPrivate}
+>
+  <TournamentPage
+    page={page}
+    viewer={viewer}
+    tab={params.get("tab")}
+    teamId={params.get("team")}
+    done={params.get("done")}
+    error={params.get("error")}
+  />
+</LocaleLayout>

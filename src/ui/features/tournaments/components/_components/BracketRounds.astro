@@ -1,0 +1,46 @@
+---
+import type { PublicEntry } from "@/domain/tournaments/entry";
+import { createTranslator } from "@/ui/i18n";
+import type { RoundView } from "../../lib/bracket-view";
+import MatchCard from "./MatchCard.astro";
+
+interface Props {
+  title: string | null;
+  rounds: RoundView[];
+  entries: ReadonlyMap<string, PublicEntry>;
+  mine: ReadonlySet<string>;
+  /** Suizo: las rondas no alimentan a las siguientes, así que las series van arriba. */
+  isFlat?: boolean;
+}
+
+const { title, rounds, entries, mine, isFlat = false } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments");
+const label = title ?? t("tabs.bracket");
+---
+
+<section class="bracket-rounds" aria-label={label}>
+  {title && <h2 class="tournament-section-title">{title}</h2>}
+  {rounds.length > 1 && (
+    <nav class="bracket-rounds__nav" aria-label={t("bracket.rounds_label", { name: label })}>
+      {rounds.map((round) => (
+        <a class="bracket-rounds__link" href={`#round-${round.id}`} data-round-link>
+          {round.title}
+        </a>
+      ))}
+    </nav>
+  )}
+  <div class="bracket-rounds__scroller" data-scroller tabindex="0" role="group" aria-label={label}>
+    <ol class:list={["bracket-rounds__list", isFlat && "bracket-rounds__list--flat"]}>
+      {rounds.map((round) => (
+        <li class="bracket-round" id={`round-${round.id}`}>
+          <h3 class="bracket-round__title">{round.title}</h3>
+          <div class="bracket-round__matches">
+            {round.matches.map((match) => (
+              <MatchCard match={match} entries={entries} mine={mine} />
+            ))}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

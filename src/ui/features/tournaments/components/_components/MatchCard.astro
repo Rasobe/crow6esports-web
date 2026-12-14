@@ -1,0 +1,43 @@
+---
+import type { PublicEntry } from "@/domain/tournaments/entry";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  match: TournamentMatch;
+  entries: ReadonlyMap<string, PublicEntry>;
+  mine: ReadonlySet<string>;
+}
+
+const { match, entries, mine } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments");
+const isFinished = match.status === "finished";
+// Suizo impar: una serie terminada sin rival es un descanso
+const emptyText = isFinished ? t("bye") : t("tbd");
+const isMine = [match.teamAId, match.teamBId].some((id) => id !== null && mine.has(id));
+const slots = [
+  { id: match.teamAId, score: match.scoreA },
+  { id: match.teamBId, score: match.scoreB },
+].map(({ id, score }) => ({
+  entry: id ? entries.get(id) : undefined,
+  score,
+  result: isFinished && id ? (id === match.winnerId ? "won" : "lost") : undefined,
+}));
+---
+
+<article class:list={["match-card", isMine && "match-card--mine"]} id={`match-${match.id}`}>
+  {slots.map(({ entry, score, result }) => (
+    <p class="match-card__slot" data-result={result}>
+      <span class="match-card__seed">{entry?.seed}</span>
+      <span
+        class:list={["match-card__name", !entry && "match-card__name--empty"]}
+        title={entry?.name}
+      >
+        {entry?.name ?? emptyText}
+      </span>
+      {result === "won" && <span class="match-card__sr">{t("winner")}</span>}
+      <span class="match-card__score">{score}</span>
+    </p>
+  ))}
+  <span class="match-card__format">Bo{match.bestOf}</span>
+</article>

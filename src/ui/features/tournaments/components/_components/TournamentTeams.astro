@@ -1,0 +1,71 @@
+---
+import type { PublicEntry } from "@/domain/tournaments/entry";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { TeamMark } from "@/ui/shared/components";
+import { playerPath } from "@/ui/shared/lib/player-path";
+
+interface Props {
+  tournament: Tournament;
+  entries: PublicEntry[];
+}
+
+const { tournament, entries } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments");
+const tp = createTranslator(locale, "players");
+const isSolo = tournament.mode === "1v1";
+const groups = [
+  { title: null, entries: entries.filter((entry) => entry.status === "accepted") },
+  { title: t("waitlist"), entries: entries.filter((entry) => entry.status === "waitlisted") },
+].filter((group) => group.entries.length > 0);
+const detailOf = (player: PublicEntry["players"][number]) =>
+  [!player.isStarter && t("register.roles.substitute"), player.rank && rankLabel(tp, player.rank)]
+    .filter(Boolean)
+    .join(" · ");
+---
+
+{entries.length === 0 && (
+  <p class="tournaments__empty">{isSolo ? t("no_players") : t("no_teams")}</p>
+)}
+
+{groups.map((group) => (
+  <section class="tournament-teams">
+    {group.title && <h2 class="tournament-section-title">{group.title}</h2>}
+    <ul class="tournament-teams__list">
+      {group.entries.map((entry) => (
+        <li class="tournament-team">
+          <div class="tournament-team__head">
+            {!isSolo && (
+              <TeamMark
+                team={{ name: entry.name, tag: entry.tag ?? entry.name, logoUrl: entry.logoUrl }}
+                size="md"
+              />
+            )}
+            <span class="tournament-team__name">
+              {entry.tag && <b>{entry.tag}</b>} {entry.name}
+            </span>
+            {entry.seed !== null && (
+              <span class="tournament-team__seed">{t("seed", { n: entry.seed })}</span>
+            )}
+          </div>
+          <ul class="tournament-team__players">
+            {entry.players.map((player) => (
+              <li>
+                {player.publicId ? (
+                  <a href={localizePath(locale, playerPath(player.publicId))}>
+                    {player.displayName}
+                  </a>
+                ) : (
+                  <span>{player.displayName}</span>
+                )}
+                <span class="tournament-team__rank">{detailOf(player)}</span>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </section>
+))}

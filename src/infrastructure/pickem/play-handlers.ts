@@ -15,6 +15,7 @@ import type {
 import type { SignInProvider } from "@/domain/pickem/player";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
 import type { TeamAccount } from "@/domain/teams/team.repository";
+import type { TournamentAccount } from "@/domain/tournaments/tournament.repository";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 
 /** Lo que el endpoint monta por petición: la sesión del jugador (null sin SUPABASE_ANON_KEY). */
@@ -25,6 +26,8 @@ export interface PlayerContext {
   accountFor: (userId: string) => PlayerAccountRepository;
   /** Los equipos del jugador, con su sesión. */
   teamsFor: () => TeamAccount;
+  /** Sus inscripciones en torneos, con su sesión. */
+  tournamentsFor: () => TournamentAccount;
 }
 
 export interface PlayDeps {
@@ -37,11 +40,11 @@ const DEFAULT_NEXT = "/es/pickem/play";
 const MAX_JSON_BYTES = 2 * 1024;
 
 /**
- * Solo se vuelve a la portada, a páginas del Pick'em, a la edición del perfil o a los equipos: un
- * `next` ajeno no puede sacar al usuario de la web.
+ * Solo se vuelve a la portada, a páginas del Pick'em, a la edición del perfil, a los equipos o a
+ * los torneos: un `next` ajeno no puede sacar al usuario de la web.
  */
 const SAFE_NEXT =
-  /^\/(es|en)(\/pickem(\/[a-z-]+)?|\/account(\/teams)?|\/community\/teams(\/[0-9a-f-]{36}|\/join\/[a-f0-9]{16})?)?$/;
+  /^\/(es|en)(\/pickem(\/[a-z-]+)?|\/account(\/teams)?|\/tournaments(\/[a-z0-9-]{1,80})?|\/community\/teams(\/[0-9a-f-]{36}|\/join\/[a-f0-9]{16})?)?$/;
 
 export function safeNext(raw: string | null | undefined): string {
   return raw && SAFE_NEXT.test(raw) ? raw : DEFAULT_NEXT;

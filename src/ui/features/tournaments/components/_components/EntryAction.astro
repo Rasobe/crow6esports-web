@@ -1,0 +1,23 @@
+---
+interface Props {
+  intent: "register_solo" | "withdraw" | "check_in";
+  slug: string;
+  label: string;
+  entryId?: string;
+  /** Pregunta antes de enviar. */
+  confirm?: string;
+  variant?: "primary" | "ghost";
+}
+
+const { intent, slug, label, entryId, confirm, variant = "primary" } = Astro.props;
+---
+
+<form method="post" action="/api/tournaments/action" data-confirm={confirm}>
+  <input type="hidden" name="intent" value={intent} />
+  <input type="hidden" name="locale" value={Astro.locals.locale} />
+  <input type="hidden" name="slug" value={slug} />
+  {entryId && <input type="hidden" name="entryId" value={entryId} />}
+  <button type="submit" class:list={["btn", `btn--${variant}`, entryId ? "btn--sm" : "btn--md"]}>
+    {label}
+  </button>
+</form>

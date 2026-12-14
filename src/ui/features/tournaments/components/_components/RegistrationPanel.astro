@@ -1,0 +1,151 @@
+---
+import { ROUTES } from "@config/routes";
+import type { TournamentPlayer } from "@/application/tournaments/tournaments";
+import { canWithdraw } from "@/domain/tournaments/registration";
+import { needsTeam, startersFor, type Tournament } from "@/domain/tournaments/tournament";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
+import { signInHref } from "@/ui/shared/lib/sign-in";
+import { teamPath } from "@/ui/shared/lib/team-path";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import EntryAction from "./EntryAction.astro";
+import RosterForm from "./RosterForm.astro";
+
+export type TournamentViewer =
+  | { kind: "guest" }
+  | { kind: "no_profile" }
+  | { kind: "ready"; player: TournamentPlayer }
+  /** No se han podido leer sus datos: no se ofrece nada que luego falle. */
+  | { kind: "unavailable" };
+
+interface Props {
+  tournament: Tournament;
+  viewer: TournamentViewer;
+  teamId: string | null;
+  isFull: boolean;
+  /** Abre ya el formulario: al volver con un error o al elegir otro equipo. */
+  open: boolean;
+}
+
+const { tournament, viewer, teamId, isFull, open } = Astro.props;
+const { slug, status, mode } = tournament;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.register");
+const ts = createTranslator(locale, "tournaments.entry_status");
+
+const withTeam = needsTeam(mode);
+const starters = startersFor(mode);
+const isOpen = status === "registration";
+const isCheckIn = status === "check_in";
+const { entries, teams } = viewer.kind === "ready" ? viewer.player : { entries: [], teams: [] };
+const eligible = teams.filter((team) => team.members.filter((m) => m.plays).length >= starters);
+const selected = eligible.find((team) => team.id === teamId) ?? eligible[0];
+const shortTeam = selected ? undefined : teams[0];
+
+const canRegister = isOpen && viewer.kind === "ready" && (withTeam || entries.length === 0);
+const isVisible =
+  entries.length > 0 ||
+  (isOpen && viewer.kind !== "unavailable") ||
+  (isCheckIn && viewer.kind === "guest");
+const title = entries.length > 0 ? t("mine") : isOpen ? t("title") : t("check_in_title");
+const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") : t("guest_solo");
+---
+
+{isVisible && (
+  <section class="tournament-register" aria-labelledby="register-title">
+    <h2 class="tournament-register__title" id="register-title">
+      {title}
+    </h2>
+
+    {entries.map((entry) => (
+      <div class="tournament-entry">
+        <span class="tournament-entry__name">{entry.name}</span>
+        <span class="tournament-entry__status" data-status={entry.status}>
+          {ts(entry.status)}
+        </span>
+        {entry.checkedInAt && (
+          <span class="tournament-entry__status" data-status="accepted">
+            {t("checked_in")}
+          </span>
+        )}
+        {entry.canManage && (
+          <div class="tournament-entry__actions">
+            {isCheckIn && entry.status === "accepted" && !entry.checkedInAt && (
+              <EntryAction intent="check_in" slug={slug} entryId={entry.id} label={t("check_in")} />
+            )}
+            {canWithdraw(tournament, entry.status) && (
+              <EntryAction
+                intent="withdraw"
+                slug={slug}
+                entryId={entry.id}
+                label={t("withdraw")}
+                confirm={t("confirm_withdraw", { name: entry.name })}
+                variant="ghost"
+              />
+            )}
+          </div>
+        )}
+      </div>
+    ))}
+    {isOpen && entries.some((entry) => entry.status === "accepted") && (
+      <p class="tournament-register__text">{t("check_in_later")}</p>
+    )}
+
+    {viewer.kind === "guest" && (
+      <>
+        <p class="tournament-register__text">{guestText}</p>
+        <a
+          class="btn btn--primary btn--md"
+          href={signInHref(locale, localizePath(locale, tournamentPath(slug)))}
+          data-astro-reload
+        >
+          {t("sign_in")}
+        </a>
+      </>
+    )}
+
+    {viewer.kind === "no_profile" && (
+      <>
+        <p class="tournament-register__text">{t("no_profile")}</p>
+        <a class="btn btn--primary btn--md" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
+          {t("create_profile")}
+        </a>
+      </>
+    )}
+
+    {canRegister && isFull && (!withTeam || selected) && (
+      <p class="tournament-register__text">{t("full")}</p>
+    )}
+
+    {canRegister && !withTeam && (
+      <EntryAction intent="register_solo" slug={slug} label={t("solo_button")} />
+    )}
+
+    {canRegister && selected && (
+      <details class="tournament-register__details" open={open}>
+        <summary class="btn btn--primary btn--md">{t("team_button")}</summary>
+        <RosterForm tournament={tournament} teams={eligible} team={selected} />
+      </details>
+    )}
+
+    {canRegister && shortTeam && (
+      <>
+        <p class="tournament-register__text">
+          {t("short_team", { name: shortTeam.name, n: starters })}
+        </p>
+        <a class="btn btn--primary btn--md" href={localizePath(locale, teamPath(shortTeam.id))}>
+          {t("invite_players")}
+        </a>
+      </>
+    )}
+
+    {canRegister && withTeam && teams.length === 0 && entries.length === 0 && (
+      <>
+        <p class="tournament-register__text">{t("no_team")}</p>
+        <a class="btn btn--primary btn--md" href={localizePath(locale, ACCOUNT_TEAMS_PATH)}>
+          {t("create_team")}
+        </a>
+      </>
+    )}
+  </section>
+)}

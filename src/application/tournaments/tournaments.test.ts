@@ -1,0 +1,155 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Team, TeamMember } from "@/domain/teams/team";
+import type { TeamAccount, TeamDirectory } from "@/domain/teams/team.repository";
+import { RegistrationWriteError } from "@/domain/tournaments/registration";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { buildTournamentBracket } from "@/domain/tournaments/tournament-bracket";
+import type {
+  TournamentAccount,
+  TournamentDirectory,
+} from "@/domain/tournaments/tournament.repository";
+import { getTournamentPage, getTournamentPlayer, nextMatchOf, registerTeam } from "./tournaments";
+
+const TEAM_ID = "0b6c2a52-6f0e-4a8e-9a36-8f8a0c1d2e3f";
+const tournament: Tournament = {
+  id: "t",
+  slug: "copa",
+  name: "Copa",
+  mode: "2v2",
+  format: "double_elim",
+  capacity: 8,
+  isPrivate: false,
+  approval: "auto",
+  status: "registration",
+  startsAt: "2027-01-10T17:00:00Z",
+  rules: "",
+  streamUrl: null,
+  bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
+  grandFinalReset: true,
+  swiss: null,
+};
+
+const member = (publicId: string, plays = true): TeamMember => ({
+  publicId,
+  displayName: publicId,
+  avatarUrl: null,
+  role: "member",
+  plays,
+  joinedAt: "2027-01-01T00:00:00Z",
+  ranks: [],
+});
+const team: Team = {
+  id: TEAM_ID,
+  name: "Kraken",
+  tag: "KRK",
+  logoUrl: null,
+  members: [member("ana"), member("leo"), member("coach", false)],
+};
+
+let nextId = 0;
+const matches = buildTournamentBracket(
+  tournament,
+  "double_elim",
+  ["a", "b", "c", "d"].map((id, index) => ({ id, seed: index + 1 })),
+  () => `m${++nextId}`,
+);
+
+const directory = (found: Tournament | null = tournament) =>
+  ({
+    findBySlug: async () => found,
+    listEntries: async () => [],
+    listMatches: async () => matches,
+  }) as unknown as TournamentDirectory;
+const teams = { findById: async () => team } as unknown as TeamDirectory;
+const account = (overrides: Partial<TournamentAccount> = {}) =>
+  ({
+    myEntries: async () => [],
+    registerTeam: vi.fn().mockResolvedValue("accepted"),
+    ...overrides,
+  }) as unknown as TournamentAccount;
+
+describe("getTournamentPage", () => {
+  it("devuelve null si el torneo no existe", async () => {
+    expect(await getTournamentPage(directory(null), "copa")).toBeNull();
+  });
+
+  it("no enseña la segunda final mientras no haya que jugarla", async () => {
+    const page = await getTournamentPage(directory(), "copa");
+    expect(matches.filter((match) => match.side === "final")).toHaveLength(2);
+    expect(page?.matches.filter((match) => match.side === "final")).toHaveLength(1);
+  });
+});
+
+describe("getTournamentPlayer", () => {
+  const mine = [
+    { ...team, role: "manager", members: 3 },
+    { ...team, id: "otro", name: "Otro", role: "member", members: 3 },
+  ];
+  const teamAccount = { listMine: async () => mine } as unknown as TeamAccount;
+
+  it("solo ofrece los equipos que gestiona", async () => {
+    const player = await getTournamentPlayer(account(), teamAccount, teams, tournament);
+    expect(player.teams).toEqual([team]);
+  });
+
+  it("no ofrece un equipo ya inscrito ni con la inscripción cerrada", async () => {
+    const entry = {
+      id: "e",
+      name: "Kraken",
+      status: "accepted",
+      checkedInAt: null,
+      canManage: true,
+    };
+    const registered = account({ myEntries: async () => [entry as never] });
+    expect((await getTournamentPlayer(registered, teamAccount, teams, tournament)).teams).toEqual(
+      [],
+    );
+    const closed = { ...tournament, status: "live" as const };
+    expect((await getTournamentPlayer(account(), teamAccount, teams, closed)).teams).toEqual([]);
+  });
+});
+
+describe("nextMatchOf", () => {
+  it("encuentra el primer partido sin terminar de mis inscripciones", () => {
+    expect(nextMatchOf(matches, new Set(["b"]))?.side).toBe("upper");
+    expect(nextMatchOf(matches, new Set())).toBeNull();
+    const finished = matches.map((match) => ({ ...match, status: "finished" as const }));
+    expect(nextMatchOf(finished, new Set(["b"]))).toBeNull();
+  });
+});
+
+describe("registerTeam", () => {
+  const roster = { starters: ["ana", "leo"], substitutes: [] };
+  const register = (target: TournamentAccount, selection = roster, id = TEAM_ID) =>
+    registerTeam(directory(), target, teams, "copa", id, selection);
+
+  it("inscribe con el roster elegido", async () => {
+    const target = account();
+    expect(await register(target)).toEqual({ ok: true, value: "accepted" });
+    expect(target.registerTeam).toHaveBeenCalledWith("copa", TEAM_ID, roster);
+  });
+
+  it("explica qué falla en el roster sin llegar a escribir", async () => {
+    const target = account();
+    expect(await register(target, { starters: ["ana"], substitutes: [] })).toEqual({
+      ok: false,
+      error: "wrong_starters",
+    });
+    expect(await register(target, { starters: ["ana", "coach"], substitutes: [] })).toEqual({
+      ok: false,
+      error: "is_staff",
+    });
+    expect(await register(target, roster, "x")).toEqual({ ok: false, error: "not_manager" });
+    expect(target.registerTeam).not.toHaveBeenCalled();
+  });
+
+  it("devuelve los rechazos conocidos y propaga los demás fallos", async () => {
+    const taken = vi.fn().mockRejectedValue(new RegistrationWriteError("player_taken"));
+    expect(await register(account({ registerTeam: taken }))).toEqual({
+      ok: false,
+      error: "player_taken",
+    });
+    const boom = vi.fn().mockRejectedValue(new Error("boom"));
+    await expect(register(account({ registerTeam: boom }))).rejects.toThrow("boom");
+  });
+});

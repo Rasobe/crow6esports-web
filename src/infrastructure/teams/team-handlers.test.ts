@@ -33,6 +33,7 @@ function context(account: Partial<TeamAccount> = {}, signedIn = true) {
     repositoryFor: vi.fn(),
     accountFor: vi.fn(),
     teamsFor: () => teams,
+    tournamentsFor: vi.fn(),
   };
   return { ctx, teams };
 }

@@ -1,3 +1,4 @@
+import type { BracketTeam } from "@/domain/brackets/bracket-builder";
 import type { EntryStatus } from "./registration";
 
 export interface EntryPlayer {
@@ -22,6 +23,18 @@ export interface TournamentEntry {
   players: EntryPlayer[];
 }
 
+/** Lo que se enseña en la página del torneo. */
+export type PublicEntry = Omit<TournamentEntry, "createdAt">;
+
 /** Quien juega: aceptado y con el check-in hecho. */
 export const isParticipant = (entry: Pick<TournamentEntry, "status" | "checkedInAt">): boolean =>
   entry.status === "accepted" && entry.checkedInAt !== null;
+
+/** Los participantes con su seed, en orden, como los espera el motor de cuadros. */
+export const toBracketTeams = (
+  entries: readonly Pick<TournamentEntry, "id" | "status" | "checkedInAt" | "seed">[],
+): BracketTeam[] =>
+  entries
+    .filter((entry) => isParticipant(entry) && entry.seed !== null)
+    .map((entry) => ({ id: entry.id, seed: entry.seed! }))
+    .sort((a, b) => a.seed - b.seed);

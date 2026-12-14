@@ -1,0 +1,43 @@
+---
+import type { SwissRecord } from "@/domain/brackets/swiss";
+import type { PublicEntry } from "@/domain/tournaments/entry";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  title: string;
+  standings: SwissRecord[];
+  entries: ReadonlyMap<string, PublicEntry>;
+  mine: ReadonlySet<string>;
+}
+
+const { title, standings, entries, mine } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments.swiss");
+---
+
+<section aria-label={title}>
+  <h2 class="tournament-section-title">{title}</h2>
+  <table class="swiss-table">
+    <thead>
+      <tr>
+        <th scope="col">#</th>
+        <th scope="col">{t("team")}</th>
+        <th scope="col">{t("record")}</th>
+        <th scope="col">{t("diff")}</th>
+        <th scope="col">{t("status")}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {standings.map((record, index) => (
+        <tr data-status={record.status} data-mine={mine.has(record.teamId) ? "" : undefined}>
+          <td>{index + 1}</td>
+          <th scope="row">{entries.get(record.teamId)?.name}</th>
+          <td>
+            {record.wins}-{record.losses}
+          </td>
+          <td>{record.gameDiff > 0 ? `+${record.gameDiff}` : record.gameDiff}</td>
+          <td>{t(record.status)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</section>
