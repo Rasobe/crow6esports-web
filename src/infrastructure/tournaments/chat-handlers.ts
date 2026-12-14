@@ -15,7 +15,7 @@ const sendSchema = z.object({
   body: z.string().trim().min(1).max(CHAT_MESSAGE_MAX),
 });
 
-const STATUS = { not_in_match: 403, too_fast: 429 } as const;
+const STATUS = { login_required: 401, not_in_match: 403, too_fast: 429 } as const;
 
 async function respond(work: () => Promise<Response>): Promise<Response> {
   try {

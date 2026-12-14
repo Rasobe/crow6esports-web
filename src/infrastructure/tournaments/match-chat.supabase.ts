@@ -23,7 +23,11 @@ const toMessage = (row: MessageRow, isMine: boolean): ChatMessage => ({
   isMine,
 });
 
-function check(action: string, error: { message: string } | null): void {
+/** Postgres: sin permiso. Las funciones del chat solo están cerradas a quien no tiene sesión. */
+const PERMISSION_DENIED = "42501";
+
+function check(action: string, error: { message: string; code?: string } | null): void {
+  if (error?.code === PERMISSION_DENIED) throw new ChatError("login_required");
   if (error && isChatError(error.message)) throw new ChatError(error.message);
   if (error) throw new Error(`Could not ${action}: ${error.message}`);
 }

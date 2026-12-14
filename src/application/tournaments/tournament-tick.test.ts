@@ -82,6 +82,14 @@ describe("runTournamentTick", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
+  it("si falla un aviso, manda los demás", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    matches = [matches[0]!, { ...matches[0]!, id: "otro", position: 1 }];
+    notify.mockRejectedValueOnce(new Error("Discord caído"));
+    expect(await tick(10)).toEqual({ settled: [], notified: 1, failed: [] });
+    expect(notify).toHaveBeenCalledTimes(2);
+  });
+
   it("si un torneo falla, sigue con los demás", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     reports = [report("a", 20)];

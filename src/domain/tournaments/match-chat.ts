@@ -18,7 +18,7 @@ export interface MatchChat {
   send(matchId: string, body: string): Promise<void>;
 }
 
-const CHAT_ERRORS = ["not_in_match", "too_fast"] as const;
+const CHAT_ERRORS = ["login_required", "not_in_match", "too_fast"] as const;
 export type ChatErrorCode = (typeof CHAT_ERRORS)[number];
 
 export const isChatError = (code: string): code is ChatErrorCode =>
