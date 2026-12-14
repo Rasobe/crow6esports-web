@@ -1,3 +1,8 @@
+import type { SeriesSlot } from "@/domain/brackets/series";
+
+/** El primer equipo del cruce crea siempre la sala y el otro se une. */
+export const ROOM_HOST: SeriesSlot = "a";
+
 /** La partida privada de Rocket League donde se juega un partido. */
 export interface MatchRoom {
   name: string;
