@@ -8,6 +8,7 @@ import {
 import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
 import { createMatchContext, startText } from "../lib/match-view";
+import { rulesBlocks } from "../lib/rules-view";
 import { streamEmbedUrl } from "../lib/stream-embed";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
@@ -67,7 +68,11 @@ const facts = [
 ];
 ---
 
-<tournament-page class="tournament" data-live={String(tournament.status === "live")}>
+<tournament-page
+  class="tournament"
+  data-scale="large"
+  data-live={String(tournament.status === "live")}
+>
   <div class="tournament__head" data-live-region="head">
     <header class="tournament-hero">
       <span class="tournament-status" data-status={tournament.status}>
@@ -158,7 +163,16 @@ const facts = [
     </section>
   )}
 
-  {current === "rules" && <div class="tournament-rules">{tournament.rules}</div>}
+  {current === "rules" && (
+    <div class="tournament-rules">
+      {rulesBlocks(tournament.rules).map(({ title, text }) => (
+        <section class="tournament-rules__block">
+          {title && <h2 class="tournament-rules__title">{title}</h2>}
+          <p class="tournament-rules__text">{text}</p>
+        </section>
+      ))}
+    </div>
+  )}
   {current === "teams" && <TournamentTeams tournament={tournament} entries={entries} />}
   {(current === "bracket" || current === "stream") && matches.length > 0 && (
     <div data-live-region="bracket">

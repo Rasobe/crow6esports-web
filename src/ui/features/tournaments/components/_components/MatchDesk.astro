@@ -10,6 +10,7 @@ import { ROOM_HOST } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
+import { CopyLink } from "@/ui/shared/components";
 import MatchAction from "./MatchAction.astro";
 import MatchResult from "./MatchResult.astro";
 
@@ -35,6 +36,10 @@ const guest = names[ROOM_HOST === "a" ? "b" : "a"];
 // Quien lleva los dos equipos no es ni anfitrión ni invitado
 const ownSlot = desk.seats.length === 1 ? desk.seats[0]!.slot : null;
 const role = ownSlot === null ? "both" : ownSlot === ROOM_HOST ? "host" : "guest";
+const room = [
+  { label: t("name"), value: desk.room.name },
+  { label: t("password"), value: desk.room.password },
+];
 const hasReports = desk.reports.length > 0;
 const seats = desk.seats.map(({ slot, entry }) => {
   const isReady = readyAt(match, slot) !== null;
@@ -56,20 +61,22 @@ const seats = desk.seats.map(({ slot, entry }) => {
 ---
 
 <section class="match-desk" aria-labelledby="match-desk-title">
-  <h2 class="match-desk__title" id="match-desk-title">
-    {t(`role.${role}.title`, { host })}
-  </h2>
-  <dl class="match-desk__room">
-    <div>
-      <dt>{t("name")}</dt>
-      <dd>{desk.room.name}</dd>
-    </div>
-    <div>
-      <dt>{t("password")}</dt>
-      <dd>{desk.room.password}</dd>
-    </div>
-  </dl>
-  <p class="match-desk__text">{t(`role.${role}.how`, { host, guest })}</p>
+  <div class="match-desk__how">
+    <h2 class="match-desk__title" id="match-desk-title">
+      {t(`role.${role}.title`, { host })}
+    </h2>
+    <p class="match-desk__text">{t(`role.${role}.how`, { host, guest })}</p>
+    <dl class="match-desk__room">
+      {room.map(({ label, value }) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>
+            <CopyLink url={value} label={t("copy")} copiedLabel={t("copied")} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
 
   {seats.map(({ seat, isReady, text, canReady }) => (
     <div class="match-desk__seat">

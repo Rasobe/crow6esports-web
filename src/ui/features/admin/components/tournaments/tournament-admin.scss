@@ -80,12 +80,119 @@
     }
   }
 
-  // En su propia línea, debajo del marcador
-  .tournament-admin__reason {
-    grid-column: 1 / -1;
-    order: 1;
-    justify-self: center;
-    width: min(100%, 24rem);
+  .tournament-admin__fix {
+    justify-self: end;
+
+    > summary {
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    // Abierto pasa a su propia línea, debajo del marcador
+    &[open] {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: min(100%, 28rem);
+    }
+  }
+
+  .tournament-admin__fix-form {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    margin-top: var(--space-3);
+  }
+
+  .tournament-admin__nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+
+    a {
+      padding: var(--space-2) var(--space-4);
+      font-family: var(--ff-ui);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border: 1px solid var(--border-soft);
+
+      &:hover,
+      &:focus-visible {
+        color: var(--text-primary);
+        border-color: var(--brand);
+      }
+    }
+  }
+
+  // De un vistazo: qué partido espera al admin y cuál está cerrado
+  .tournament-admin__row {
+    padding-block: var(--space-3);
+    border-left: 4px solid var(--border-soft);
+
+    &[data-state="alert"] {
+      background: var(--brand-wash);
+      border-left-color: var(--warning);
+    }
+
+    &[data-state="finished"] {
+      border-left-color: var(--success);
+    }
+
+    .series-board__team {
+      font-size: var(--fs-lg);
+      line-height: 1.3;
+      text-transform: none;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      @include below(sm) {
+        font-size: var(--fs-md);
+      }
+    }
+
+    .series-board__score-input {
+      width: 3.5rem;
+      height: 3.25rem;
+      font-size: var(--fs-xl);
+    }
+  }
+
+  // En móvil no caben cinco columnas: cada inscripción es una ficha
+  .tournament-admin__entries {
+    @include below(md) {
+      &,
+      tbody {
+        display: block;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--space-3) var(--space-4);
+        align-items: center;
+        padding: var(--space-4);
+        border-bottom: var(--line);
+      }
+
+      th,
+      td {
+        padding: 0;
+        border: 0;
+      }
+
+      td:nth-child(n + 3) {
+        grid-column: 1 / -1;
+      }
+    }
   }
 
   .tournament-admin__log {
@@ -181,7 +288,17 @@
   }
 
   .tournament-admin__number {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    align-items: baseline;
     margin: 0;
+
+    strong {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-md);
+      color: var(--brand);
+    }
   }
 
   .tournament-admin__edit {
@@ -236,7 +353,7 @@
 
   .tournament-admin__reports {
     display: grid;
-    gap: var(--space-2);
+    gap: var(--space-3);
     padding: 0 var(--space-4) var(--space-4);
     margin: 0;
     font-size: var(--fs-sm);
@@ -257,7 +374,7 @@
 
   .tournament-admin__match {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 3rem 7rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 3rem 9rem;
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-2) var(--space-4);

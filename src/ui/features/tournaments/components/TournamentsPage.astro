@@ -1,9 +1,10 @@
 ---
 import "./tournaments.scss";
 import type { Tournament } from "@/domain/tournaments/tournament";
-import { createTranslator, formatDateTime, localizePath } from "@/ui/i18n";
+import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import RowDate from "./_components/RowDate.astro";
 
 interface Props {
   tournaments: Tournament[];
@@ -16,7 +17,7 @@ const t = createTranslator(locale, "tournaments");
 
 <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
 
-<div class="tournaments">
+<div class="tournaments" data-scale="large">
   {tournaments.length === 0 ? (
     <p class="tournaments__empty">{t("empty")}</p>
   ) : (
@@ -24,13 +25,12 @@ const t = createTranslator(locale, "tournaments");
       {tournaments.map((tournament) => (
         <li>
           <a class="tournament-row" href={localizePath(locale, tournamentPath(tournament.slug))}>
+            <RowDate startsAt={tournament.startsAt} />
             <span class="tournament-row__identity">
               <span class="tournament-row__name">{tournament.name}</span>
               <span class="tournament-row__meta">
                 {tournament.mode} · {t(`formats.${tournament.format}`)} ·{" "}
-                <time datetime={tournament.startsAt}>
-                  {formatDateTime(locale, new Date(tournament.startsAt))}
-                </time>
+                {formatWeekdayTime(locale, new Date(tournament.startsAt))}
               </span>
             </span>
             <span class="tournament-status" data-status={tournament.status}>

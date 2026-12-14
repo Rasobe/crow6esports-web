@@ -13,7 +13,7 @@
 
   .match-page__status {
     justify-self: start;
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1-5) var(--space-3);
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     font-weight: 700;
@@ -70,12 +70,14 @@
 
   .match-versus__name {
     margin: 0;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-xl);
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
     overflow-wrap: anywhere;
 
     @include below(sm) {
-      font-size: var(--fs-md);
+      font-size: var(--fs-lg);
     }
   }
 
@@ -124,7 +126,7 @@
     gap: var(--space-3);
     margin: 0;
     font-family: var(--ff-display);
-    font-size: var(--fs-h2);
+    font-size: var(--fs-h1);
     line-height: var(--leading-display);
     color: var(--text-muted);
 
@@ -203,10 +205,10 @@
   }
 
   .match-result__goals {
-    width: 4.5rem;
-    min-height: 2.75rem;
+    width: 5rem;
+    min-height: 3.25rem;
     font-family: var(--ff-ui);
-    font-size: var(--fs-lg);
+    font-size: var(--fs-xl);
     color: var(--text-primary);
     text-align: center;
     color-scheme: dark;
@@ -265,41 +267,63 @@
     color: var(--text-secondary);
   }
 
+  // En pantallas anchas, la sala a un lado y lo que hay que hacer al otro
   .match-desk {
     display: grid;
-    gap: var(--space-5);
-    padding: var(--space-6);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6) var(--space-10);
+    align-items: start;
+    padding: var(--space-8);
     background: var(--brand-wash);
-    border-left: 3px solid var(--brand);
+    border-left: 4px solid var(--brand);
+
+    @include above(lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
 
     @include below(sm) {
       padding: var(--space-4);
     }
   }
 
+  .match-desk__how {
+    display: grid;
+    gap: var(--space-4);
+  }
+
   .match-desk__title {
     margin: 0;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-lg);
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
   }
 
   .match-desk__room {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4) var(--space-10);
+    display: grid;
+    gap: var(--space-3);
     margin: 0;
+
+    .copy-link {
+      flex-direction: row;
+      align-items: center;
+    }
 
     dt {
       font-size: var(--fs-sm);
       color: var(--text-muted);
     }
 
-    // Un toque lo selecciona entero para copiarlo
     dd {
-      margin: 0;
+      margin: var(--space-1) 0 0;
+    }
+
+    // Un toque lo selecciona entero para copiarlo
+    .copy-link__url {
       font-family: var(--ff-ui);
-      font-size: var(--fs-xl);
+      font-size: var(--fs-2xl);
       font-weight: 700;
+      line-height: 1.2;
       user-select: all;
     }
   }
@@ -317,8 +341,23 @@
     gap: var(--space-4);
     align-items: center;
     justify-content: space-between;
-    padding-top: var(--space-4);
-    border-top: var(--line);
+
+    // Apilado, o con dos equipos a la vez, hace falta separarlos
+    @include below(lg) {
+      padding-top: var(--space-5);
+      border-top: var(--line);
+    }
+
+    & + & {
+      grid-column: 1 / -1;
+      padding-top: var(--space-5);
+      border-top: var(--line);
+    }
+
+    strong {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xl);
+    }
   }
 
   .match-desk__status {
@@ -348,7 +387,8 @@
   .match-rosters__title {
     margin: 0;
     font-family: var(--ff-ui);
-    font-size: var(--fs-md);
+    font-size: var(--fs-xl);
+    font-weight: 700;
     overflow-wrap: anywhere;
   }
 }
