@@ -74,6 +74,10 @@ const ERROR_MESSAGES: Record<string, string> = {
     "Marcador no válido: el ganador llega justo a las partidas necesarias (3 en un Bo5).",
   downstream_started:
     "No se puede corregir: ya se ha generado o jugado algo que depende de este partido.",
+  ai_not_configured: "Falta ANTHROPIC_API_KEY en las variables de entorno.",
+  ai_locked: "El cuadro ya tiene predicción o algún resultado: no se puede rehacer.",
+  ai_failed: "La IA no ha respondido o no se ha podido guardar su predicción. Inténtalo otra vez.",
+  ai_invalid: "La predicción de la IA no cuadraba con el cuadro. Inténtalo otra vez.",
   confirm_name: "Escribe el nombre exacto del torneo para borrarlo.",
 };
 

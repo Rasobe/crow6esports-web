@@ -1859,6 +1859,10 @@
       "stream": "Directo"
     },
     "champion": "Campeón",
+    "forecast": {
+      "label": "Campeón previsto por la IA",
+      "hits": "Cruces acertados: {hits} de {total}"
+    },
     "next_match": "Tu próximo partido",
     "tbd": "Por decidir",
     "bye": "Descansa",

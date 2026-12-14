@@ -99,6 +99,7 @@ beforeEach(() => {
     removeMatches: async () => {
       matches = [];
     },
+    saveAiPicks: async () => true,
   };
 });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { NewTournament, Tournament } from "@/domain/tournaments/tournament";
 import { createPrivateCode } from "./private-code";
@@ -44,6 +45,8 @@ function setup(overrides: Partial<TournamentAdminRepository> = {}) {
     createId: () => "id",
     createCode: () => "a1b2c3d4e5",
     now: () => new Date(0),
+    getPredictor: (): BracketPredictor | null => null,
+    runInBackground: vi.fn(),
   };
   return {
     repository,
@@ -103,6 +106,49 @@ describe("createTournamentActionHandler", () => {
     ).toContain("error=invalid_score");
   });
 
+  it("avisa si se pide la predicción sin la IA configurada", async () => {
+    const { act } = setup({ findBySlug: async () => live });
+    expect(location(await act(post({ intent: "predict" }), "copa"))).toContain(
+      "error=ai_not_configured",
+    );
+  });
+
+  it("empieza el torneo sin esperar a la predicción", async () => {
+    const entries = [1, 2].map((seed) => ({
+      id: `e${seed}`,
+      status: "accepted",
+      checkedInAt: "2027-01-10T17:30:00.000Z",
+      seed,
+      players: [],
+    }));
+    const runInBackground = vi.fn();
+    const repository = {
+      findBySlug: async () => ({
+        ...live,
+        status: "check_in",
+        format: "single_elim",
+        bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
+        swiss: null,
+      }),
+      listEntries: async () => entries,
+      listMatches: async () => [],
+      saveSeeds: vi.fn(),
+      removeMatches: vi.fn(),
+      addMatches: vi.fn(),
+      updateStatus: vi.fn(),
+    } as unknown as TournamentAdminRepository;
+    const act = createTournamentActionHandler({
+      getRepository: () => repository,
+      createId: () => "id",
+      createCode: () => "a1b2c3d4e5",
+      now: () => new Date(0),
+      getPredictor: () => ({ predict: () => new Promise(() => {}) }),
+      runInBackground,
+    });
+    expect(location(await act(post({ intent: "start" }), "copa"))).toContain("saved=1");
+    expect(runInBackground).toHaveBeenCalledOnce();
+  });
+
   it("no enseña un fallo interno", async () => {
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     const { act } = setup({
@@ -142,6 +188,7 @@ describe("esquemas y filas", () => {
         status: "finished",
         winnerTo: { seriesId: "n", slot: "b" },
         loserTo: null,
+        aiWinnerId: null,
       }),
     });
     expect(match).toMatchObject({ groupIndex: 1, winnerTo: { seriesId: "n", slot: "b" } });

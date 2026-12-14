@@ -171,6 +171,11 @@
     }
   }
 
+  .tournament-highlight--quiet {
+    background: var(--bg-surface);
+    border-left-color: var(--border-soft);
+  }
+
   .tournament-highlight__label {
     font-size: var(--fs-sm);
     color: var(--brand);
