@@ -31,7 +31,7 @@ export function matchEscalation(
   return { reason: "no_show", since: courtesyEnd(match.startsAt, courtesyMinutes) };
 }
 
-export const TICK_MINUTES = 5;
+export const TICK_MINUTES = 15;
 
 /**
  * Si venció en el turno anterior de la tarea programada. Los turnos van por reloj y no se solapan,

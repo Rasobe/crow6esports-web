@@ -9,14 +9,9 @@
       "path": "/api/cron/pickem-morning",
       "requestMethod": "GET"
     },
-    "pickem-tick": {
+    "tick": {
       "schedule": "*/15 * * * *",
-      "path": "/api/cron/pickem-tick",
-      "requestMethod": "GET"
-    },
-    "tournament-tick": {
-      "schedule": "*/5 * * * *",
-      "path": "/api/cron/tournament-tick",
+      "path": "/api/cron/tick",
       "requestMethod": "GET"
     }
   },

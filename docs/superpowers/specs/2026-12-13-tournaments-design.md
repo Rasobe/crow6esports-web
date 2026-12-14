@@ -98,7 +98,7 @@ Se abre al tocar una tarjeta y tiene URL propia (`/tournaments/<slug>/m/<número
 Las reglas se evalúan sin cron:
 
 - cada vez que alguien carga la ficha o actúa;
-- y en el `pickem-tick` existente (cada 15 min) como red de seguridad.
+- y en la tarea `tick` (cada 15 min) como red de seguridad.
 
 | Caso                                                                  | Resultado                                                                                                                |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -369,9 +369,10 @@ Migración `20261226090000_add_tournament_chat.sql`.
 
 ## 27. Revisión de los plazos
 
-- **Qué hace:** `/api/cron/tournament-tick`, cada 5 minutos, cierra en los torneos en juego lo que haya vencido (incomparecencias y resultados sin respuesta) aunque nadie abra la web.
+- **Qué hace:** `/api/cron/tick`, cada 15 minutos, cierra en los torneos en juego lo que haya vencido (incomparecencias y resultados sin respuesta) aunque nadie abra la web.
 - **Avisa al staff en Discord** de lo que no puede decidir: un conflicto sin resolver al acabar el plazo o un partido sin nadie al acabar la cortesía.
-- **Una sola vez:** cada plazo cae en un único turno de 5 minutos por reloj, así que no hace falta guardar qué se ha avisado. Si Vercel se salta un turno, ese aviso no sale en Discord, pero sigue en el panel.
+- **Una sola vez:** cada plazo cae en un único turno de 15 minutos por reloj, así que no hace falta guardar qué se ha avisado. Si Vercel se salta un turno, ese aviso no sale en Discord, pero sigue en el panel.
+- **Por qué cada 15:** es lo máximo del plan Hobby de Vercel (con menos, rechaza el despliegue), que además puede retrasar cada turno hasta 15 minutos y corta a las 5.000 ejecuciones al mes. Por eso Pick'em y torneos comparten tarea. Al abrir cualquier página del torneo los plazos se cierran al momento.
 
 ## 28. Equipos de prueba
 
