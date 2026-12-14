@@ -7,6 +7,7 @@ import {
   dropNoShows,
   generateNextRound,
   recordMatchResult,
+  renewMatchRoom,
   reviewEntry,
   saveSeeding,
   setEntryCheckIn,
@@ -28,6 +29,7 @@ import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import {
   createTournamentSchema,
   entryIdSchema,
+  matchIdSchema,
   matchResultSchema,
   matchTimeSchema,
   parseSeedPositions,
@@ -40,6 +42,8 @@ export interface TournamentAdminDeps {
   createId: () => string;
   /** 10 caracteres [a-z0-9] que no se pueden adivinar: protege el enlace de un torneo privado. */
   createCode: () => string;
+  /** Letras y números fáciles de teclear, para las salas. */
+  createRoomCode: (length: number) => string;
   now: () => Date;
   /** Null si la IA no está configurada. */
   getPredictor: () => BracketPredictor | null;
@@ -215,6 +219,13 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
         if (!parsed.success) return back(page, INVALID, "#partidos");
         const { matchId, startsAt } = parsed.data;
         const result = await setMatchTime(repository, tournament, matchId, startsAt);
+        return back(page, result, `#partido-${matchId}`);
+      }
+      if (fields.intent === "new_room") {
+        const parsed = matchIdSchema.safeParse(fields);
+        if (!parsed.success) return back(page, INVALID, "#partidos");
+        const { matchId } = parsed.data;
+        const result = await renewMatchRoom(repository, tournament, matchId, deps.createRoomCode);
         return back(page, result, `#partido-${matchId}`);
       }
       const outcome = await runAction(fields, tournament, deps);

@@ -1,4 +1,6 @@
+import type { SeriesSlot } from "@/domain/brackets/series";
 import type { TournamentEntry } from "./entry";
+import type { MatchRoom } from "./match-room";
 import type { RegistrationError } from "./registration";
 import type { TournamentMatch } from "./tournament-bracket";
 import type { NewTournament, Tournament, TournamentSettings, TournamentStatus } from "./tournament";
@@ -24,11 +26,26 @@ export interface TournamentAdminRepository {
 
   listMatches(tournamentId: string): Promise<TournamentMatch[]>;
   addMatches(matches: readonly TournamentMatch[]): Promise<void>;
-  saveMatches(matches: readonly TournamentMatch[]): Promise<void>;
+  /** Sube con cada cambio en los partidos. Se lee antes que ellos. */
+  matchesRevision(tournamentId: string): Promise<number>;
+  /** False, sin guardar nada, si los partidos han cambiado desde esa revisión. */
+  saveMatches(
+    tournamentId: string,
+    matches: readonly TournamentMatch[],
+    revision: number,
+  ): Promise<boolean>;
   removeMatches(tournamentId: string): Promise<void>;
   /**
    * Guarda de una vez el ganador previsto de cada partido. False si ya había predicción o el
    * cuadro ha empezado: no se puede rehacer.
    */
   saveAiPicks(tournamentId: string, picks: ReadonlyMap<string, string>): Promise<boolean>;
+
+  markReady(matchId: string, slot: SeriesSlot): Promise<void>;
+  findRoom(matchId: string): Promise<MatchRoom | null>;
+  /** Si ya había sala, la deja como estaba. Devuelve la que vale. */
+  addRoom(match: Pick<TournamentMatch, "id" | "eventId">, room: MatchRoom): Promise<MatchRoom>;
+  replaceRoom(match: Pick<TournamentMatch, "id" | "eventId">, room: MatchRoom): Promise<void>;
+  /** Las salas ya creadas, por id de partido. */
+  listRooms(tournamentId: string): Promise<Map<string, MatchRoom>>;
 }

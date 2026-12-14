@@ -1,0 +1,92 @@
+---
+import type { MatchDesk } from "@/application/tournaments/match-desk";
+import {
+  claimBlocker,
+  courtesyEnd,
+  readyAt,
+  readyBlocker,
+  readyOpensAt,
+} from "@/domain/tournaments/match-check-in";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
+import MatchAction from "./MatchAction.astro";
+
+interface Props {
+  tournament: Tournament;
+  match: TournamentMatch;
+  number: number;
+  desk: MatchDesk;
+  /** El equipo que crea la sala. */
+  hostName: string;
+}
+
+const { tournament, match, number, desk, hostName } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.match.desk");
+const now = new Date();
+const target = { slug: tournament.slug, number };
+const time = (date: Date) => formatWeekdayTime(locale, date);
+
+const seats = desk.seats.map(({ slot, entry }) => {
+  const isReady = readyAt(match, slot) !== null;
+  const isRivalReady = readyAt(match, slot === "a" ? "b" : "a") !== null;
+  const claim = claimBlocker(match, slot, tournament.courtesyMinutes, now);
+  let text = t("ready_hint");
+  if (isReady && isRivalReady) text = t("both_ready");
+  else if (isReady && claim === null) text = t(entry.canManage ? "can_claim" : "ask_claim");
+  else if (isReady && match.startsAt) {
+    const end = courtesyEnd(match.startsAt, tournament.courtesyMinutes);
+    text = t("waiting_until", { time: time(end) });
+  } else if (isReady) text = t("waiting");
+  else if (readyBlocker(match, now) === "ready_too_early") {
+    text = t("opens_at", { time: time(readyOpensAt(match.startsAt!)) });
+  }
+  return {
+    entry,
+    isReady,
+    text,
+    canReady: !isReady && readyBlocker(match, now) === null,
+    canClaim: entry.canManage && claim === null,
+  };
+});
+---
+
+<section class="match-desk" aria-labelledby="match-desk-title">
+  <h2 class="match-desk__title" id="match-desk-title">
+    {t("title")}
+  </h2>
+  <dl class="match-desk__room">
+    <div>
+      <dt>{t("name")}</dt>
+      <dd>{desk.room.name}</dd>
+    </div>
+    <div>
+      <dt>{t("password")}</dt>
+      <dd>{desk.room.password}</dd>
+    </div>
+  </dl>
+  <p class="match-desk__text">{t("how", { name: hostName })}</p>
+
+  {seats.map(({ entry, isReady, text, canReady, canClaim }) => (
+    <div class="match-desk__seat">
+      <p class="match-desk__status">
+        <strong>{entry.name}</strong>
+        {isReady && <span class="match-desk__ready">{t("ready")}</span>}
+        <span class="match-desk__text">{text}</span>
+      </p>
+      {canReady && (
+        <MatchAction intent="ready" {...target} entryId={entry.id} label={t("ready_button")} />
+      )}
+      {canClaim && (
+        <MatchAction
+          intent="claim"
+          {...target}
+          entryId={entry.id}
+          label={t("claim_button")}
+          confirm={t("claim_confirm", { name: entry.name })}
+        />
+      )}
+    </div>
+  ))}
+</section>

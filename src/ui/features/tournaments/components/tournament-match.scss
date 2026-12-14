@@ -54,6 +54,7 @@
   .match-versus__team {
     display: grid;
     gap: var(--space-2);
+    align-self: start;
     justify-items: center;
     text-align: center;
 
@@ -90,6 +91,12 @@
     color: var(--text-muted);
   }
 
+  .match-versus__ready {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--success);
+  }
+
   .match-versus__winner {
     font-weight: 700;
     color: var(--brand);
@@ -113,6 +120,85 @@
       gap: var(--space-2);
       font-size: var(--fs-2xl);
     }
+  }
+
+  .match-page__guest {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .match-desk {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    background: var(--brand-wash);
+    border-left: 3px solid var(--brand);
+
+    @include below(sm) {
+      padding: var(--space-4);
+    }
+  }
+
+  .match-desk__title {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+  }
+
+  .match-desk__room {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-10);
+    margin: 0;
+
+    dt {
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+    }
+
+    // Un toque lo selecciona entero para copiarlo
+    dd {
+      margin: 0;
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xl);
+      font-weight: 700;
+      user-select: all;
+    }
+  }
+
+  .match-desk__text {
+    max-width: 65ch;
+    margin: 0;
+    font-size: var(--fs-md);
+    color: var(--text-secondary);
+  }
+
+  .match-desk__seat {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-4);
+    border-top: var(--line);
+  }
+
+  .match-desk__status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+    margin: 0;
+    overflow-wrap: anywhere;
+
+    .match-desk__text {
+      flex-basis: 100%;
+    }
+  }
+
+  .match-desk__ready {
+    font-size: var(--fs-sm);
+    color: var(--success);
   }
 
   .match-rosters {

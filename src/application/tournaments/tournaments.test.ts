@@ -33,6 +33,7 @@ const tournament: Tournament = {
   startsAt: "2027-01-10T17:00:00Z",
   rules: "",
   streamUrl: null,
+  courtesyMinutes: 10,
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: true,
   swiss: null,

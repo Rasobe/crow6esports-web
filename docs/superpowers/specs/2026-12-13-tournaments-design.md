@@ -273,4 +273,15 @@ Migración `20261221090000_add_player_tournaments.sql`: solo añade `my_tourname
 
 - **`/tournaments/<slug>/m/<número>`:** equipos, roster, ronda, hora, cortesía, marcador y a dónde va cada equipo después. Se abre desde las tarjetas del cuadro. El número sale del orden del cuadro y no cambia.
 - **Hora:** la primera ronda, a la del torneo. Las demás, 10 minutos después de conocerse los dos equipos, redondeado a 5. El admin puede cambiar la de cualquier partido sin jugar.
-- **Cortesía:** 10 minutos desde la hora del partido. De momento es informativa; "Reclamar victoria" llega con la sala.
+- **Cortesía:** 10 minutos desde la hora del partido.
+
+## 18. Sala y check-in del partido (fase 3, paso 2)
+
+Migración `20261223090000_add_tournament_match_rooms.sql`.
+
+- **Sala:** se crea la primera vez que la abre uno de los dos equipos (`C6-K7Q-M12` y 6 caracteres). Está en una tabla aparte, sin acceso público. La ven los jugadores inscritos y quien gestiona el equipo. El admin la ve y la cambia en el panel. Si cambia el rival, se borra.
+- **"Estamos listos":** desde 15 minutos antes. Lo pulsa cualquiera del equipo. Si cambia la hora o el rival, hay que repetirlo.
+- **Cortesía:** cuenta desde la hora del partido, no desde el primer check-in. Se elige por torneo (de 5 a 60 minutos, 10 por defecto).
+- **"Reclamar victoria":** el dueño, un manager o, en 1v1, el jugador, si su equipo está listo, el rival no y ha acabado la cortesía. Cuenta como ganar sin ceder partidas. El admin puede corregirlo como cualquier resultado.
+- **Avisos en el panel:** partidos en los que ha acabado la cortesía y falta un equipo o los dos.
+- **Cambios a la vez:** cada guardado comprueba `matches_revision`; si otro ha cambiado los partidos, se vuelve a leer y a decidir.
