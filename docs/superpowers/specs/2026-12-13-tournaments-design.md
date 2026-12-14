@@ -319,3 +319,11 @@ Migración `20261226090000_add_tournament_chat.sql`.
 - **Cuándo:** desde que se conocen los dos equipos y mientras el torneo esté en juego, también con el partido cerrado. Si cambia el rival, se borra.
 - **Límites:** 500 caracteres por mensaje y 5 mensajes cada 10 segundos.
 - **Sin Supabase Realtime:** pide los mensajes nuevos cada 5 segundos, solo con la pestaña a la vista (y en el panel, con el chat desplegado). Evita abrir la CSP y llevar el cliente de Supabase al navegador.
+
+## 22. Cuadro para OBS (fase 4, paso 3)
+
+- **`/tournaments/<slug>/overlay`:** solo el cuadro, con fondo transparente, escalado para llenar la fuente de navegador. El enlace está en el panel ("Cuadro para OBS").
+- **Doble eliminación:** `?view=upper` o `?view=lower` enseñan solo ese cuadro, más grande.
+- **Suizo:** la clasificación de los grupos hasta que se crean los playoffs; después, el cuadro.
+- **Cuadros grandes:** las primeras rondas con más de 8 partidos desaparecen al terminar, para que el resto se lea.
+- **Actualización:** cada 30 s. También cierra los partidos a los que se les ha pasado un plazo.

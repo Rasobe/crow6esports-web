@@ -18,7 +18,7 @@ import {
 import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
 import { AdminLayout } from "@/ui/layouts";
 import { CopyLink } from "@/ui/shared/components";
-import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { tournamentOverlayPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
 const repository = container.tournamentAdminRepository;
@@ -55,6 +55,19 @@ const publicUrl = new URL(
   localizePath(DEFAULT_LOCALE, tournamentPath(tournament.slug)),
   Astro.url.origin,
 ).toString();
+const overlayUrl = new URL(
+  localizePath(DEFAULT_LOCALE, tournamentOverlayPath(tournament.slug)),
+  Astro.url.origin,
+).toString();
+const overlays = [
+  { label: "Cuadro entero", url: overlayUrl },
+  ...(matches.some((match) => match.side === "lower")
+    ? [
+        { label: "Solo el superior", url: `${overlayUrl}?view=upper` },
+        { label: "Solo el inferior", url: `${overlayUrl}?view=lower` },
+      ]
+    : []),
+];
 const summary = [
   tournament.mode,
   TOURNAMENT_FORMAT_LABELS[tournament.format],
@@ -76,6 +89,21 @@ const summary = [
       <p class="pickem-admin__help">Manda este enlace a los equipos para que se inscriban:</p>
       <CopyLink url={publicUrl} label="Copiar enlace" copiedLabel="Enlace copiado" />
     </section>
+  )}
+  {matches.length > 0 && (
+    <details class="tournament-admin__overlay">
+      <summary>Cuadro para OBS</summary>
+      <p class="pickem-admin__help">
+        Añade el enlace en OBS como fuente de navegador de 1920 × 1080. Tiene el fondo transparente
+        y se actualiza solo.
+      </p>
+      {overlays.map(({ label, url }) => (
+        <>
+          <p class="pickem-admin__help">{label}:</p>
+          <CopyLink url={url} label="Copiar enlace" copiedLabel="Enlace copiado" />
+        </>
+      ))}
+    </details>
   )}
   <TournamentControl detail={detail} />
   {matches.length > 0 && (
