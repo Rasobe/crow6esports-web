@@ -1,7 +1,7 @@
 import type { PublicEntry } from "./entry";
 import type { EntryStatus, RosterSelection } from "./registration";
 import type { TournamentMatch } from "./tournament-bracket";
-import type { Tournament } from "./tournament";
+import type { Tournament, TournamentStatus } from "./tournament";
 
 /** Lectura pública de torneos: sin sesión y sin borradores. */
 export interface TournamentDirectory {
@@ -11,6 +11,26 @@ export interface TournamentDirectory {
   /** Solo aceptados y lista de espera. */
   listEntries(slug: string): Promise<PublicEntry[]>;
   listMatches(slug: string): Promise<TournamentMatch[]>;
+  /** Los torneos públicos ya empezados en los que juega o ha jugado. */
+  listForPlayer(publicId: string): Promise<PlayedTournament[]>;
+}
+
+type TournamentSummary = Pick<Tournament, "slug" | "name" | "mode" | "startsAt"> & {
+  status: TournamentStatus;
+};
+
+export interface PlayedTournament extends TournamentSummary {
+  entryName: string;
+  isStarter: boolean;
+}
+
+/** Un torneo en el que está inscrito quien ha entrado, aunque lo apuntara su capitán. */
+export interface MyTournament extends TournamentSummary {
+  entry: MyEntry;
+  /** Null si gestiona el equipo pero no juega. */
+  isStarter: boolean | null;
+  /** Null si no le queda partido; `rival` es null mientras no se sepa. */
+  nextMatch: { rival: string | null } | null;
 }
 
 /** Una inscripción del jugador que ha entrado: la gestiona o juega en ella. */
@@ -27,6 +47,7 @@ export interface MyEntry {
  * comprueba la base de datos y los rechazos llegan como `RegistrationWriteError`.
  */
 export interface TournamentAccount {
+  myTournaments(): Promise<MyTournament[]>;
   myEntries(slug: string): Promise<MyEntry[]>;
   registerTeam(slug: string, teamId: string, roster: RosterSelection): Promise<EntryStatus>;
   registerSolo(slug: string): Promise<EntryStatus>;

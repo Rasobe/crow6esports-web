@@ -1,15 +1,35 @@
-import { ROUTES } from "./routes";
+import { ROUTES, type Route } from "./routes";
+
+export interface NavLink {
+  href: Route;
+  labelKey: string;
+}
+
+/** Un enlace o un desplegable con varios; el grupo no tiene página propia. */
+export type NavItem = NavLink | { labelKey: string; children: readonly NavLink[] };
+
+const MAIN_NAV: readonly NavItem[] = [
+  { href: ROUTES.team, labelKey: "team" },
+  { href: ROUTES.news, labelKey: "news" },
+  {
+    labelKey: "community",
+    children: [
+      { href: ROUTES.tournaments, labelKey: "tournaments" },
+      { href: ROUTES.pickem, labelKey: "pickem" },
+      { href: ROUTES.players, labelKey: "players" },
+    ],
+  },
+  { href: ROUTES.coaching, labelKey: "coaching" },
+  { href: ROUTES.aboutUs, labelKey: "about_us" },
+];
 
 export const navigationConfig = {
   // Partidos y Tienda quedan fuera del menú hasta que tengan contenido; sus URLs siguen activas
-  mainNav: [
-    { href: ROUTES.team, labelKey: "team" },
-    { href: ROUTES.news, labelKey: "news" },
-    { href: ROUTES.pickem, labelKey: "pickem" },
-    { href: ROUTES.players, labelKey: "players" },
-    { href: ROUTES.coaching, labelKey: "coaching" },
-    { href: ROUTES.aboutUs, labelKey: "about_us" },
-  ],
-} as const;
+  mainNav: MAIN_NAV,
+  /** Las mismas páginas sin agrupar, para el pie y la 404. */
+  links: MAIN_NAV.flatMap((item): readonly NavLink[] =>
+    "children" in item ? item.children : [item],
+  ),
+};
 
 export type NavigationConfig = typeof navigationConfig;

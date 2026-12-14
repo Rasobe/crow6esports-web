@@ -1,0 +1,92 @@
+---
+import "./nav-group.scss";
+import type { MenuLink } from "../menu-item";
+
+interface Props {
+  label: string;
+  links: readonly MenuLink[];
+}
+
+const { label, links } = Astro.props;
+const isActive = links.some((link) => link.isActive);
+const panelId = "nav-group-panel";
+---
+
+<nav-group class="nav-group">
+  <button
+    type="button"
+    class:list={["navbar__link", "nav-group__trigger", { "navbar__link--active": isActive }]}
+    aria-expanded="false"
+    aria-controls={panelId}
+  >
+    {label}
+    <svg class="nav-group__arrow" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+      <path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+    </svg>
+  </button>
+
+  <ul class="nav-group__panel" id={panelId} hidden>
+    {links.map((link) => (
+      <li>
+        <a
+          class:list={["nav-group__link", { "nav-group__link--active": link.isActive }]}
+          href={link.href}
+          aria-current={link.isActive ? "page" : undefined}
+        >
+          {link.label}
+          <span class="nav-group__hint">{link.hint}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav-group>
+
+<script>
+  class NavGroup extends HTMLElement {
+    private trigger = this.querySelector<HTMLButtonElement>(".nav-group__trigger")!;
+    private panel = this.querySelector<HTMLElement>(".nav-group__panel")!;
+    private controller = new AbortController();
+
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      this.trigger.addEventListener("click", () => this.toggle(Boolean(this.panel.hidden)), {
+        signal,
+      });
+      this.addEventListener(
+        "focusout",
+        ({ relatedTarget }) => {
+          if (relatedTarget && !this.contains(relatedTarget as Node)) this.toggle(false);
+        },
+        { signal },
+      );
+      document.addEventListener(
+        "click",
+        ({ target }) => {
+          if (!this.contains(target as Node)) this.toggle(false);
+        },
+        { signal },
+      );
+      document.addEventListener(
+        "keydown",
+        ({ key }) => {
+          if (key !== "Escape" || this.panel.hidden) return;
+          this.toggle(false);
+          this.trigger.focus();
+        },
+        { signal },
+      );
+    }
+
+    disconnectedCallback() {
+      this.controller.abort();
+    }
+
+    private toggle(open: boolean) {
+      this.panel.hidden = !open;
+      this.trigger.setAttribute("aria-expanded", String(open));
+    }
+  }
+
+  if (!customElements.get("nav-group")) customElements.define("nav-group", NavGroup);
+</script>

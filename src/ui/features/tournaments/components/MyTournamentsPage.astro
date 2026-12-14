@@ -1,0 +1,76 @@
+---
+import "./tournaments.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ROUTES } from "@config/routes";
+import type { MyTournaments } from "@/application/tournaments/tournaments";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { AccountTabs, PageHeader } from "@/ui/shared/components";
+import { ACCOUNT_TOURNAMENTS_PATH } from "@/ui/shared/lib/account-path";
+import { signInHref } from "@/ui/shared/lib/sign-in";
+import MyTournamentRow from "./_components/MyTournamentRow.astro";
+
+export type MyTournamentsState =
+  { kind: "guest" } | { kind: "unavailable" } | { kind: "ready"; tournaments: MyTournaments };
+
+interface Props {
+  state: MyTournamentsState;
+}
+
+const { state } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.mine");
+const sections =
+  state.kind === "ready"
+    ? [
+        { title: t("active"), items: state.tournaments.active },
+        { title: t("finished"), items: state.tournaments.finished },
+      ].filter(({ items }) => items.length > 0)
+    : [];
+---
+
+<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+<AccountTabs current="tournaments" />
+
+<div class="tournaments">
+  {state.kind === "guest" && (
+    <section class="tournament-register">
+      <h2 class="tournament-register__title">{t("guest_title")}</h2>
+      <p class="tournament-register__text">{t("guest_text")}</p>
+      <a
+        class="btn btn--primary btn--md"
+        href={signInHref(locale, localizePath(locale, ACCOUNT_TOURNAMENTS_PATH))}
+        data-astro-reload
+      >
+        {t("sign_in")}
+      </a>
+    </section>
+  )}
+
+  {state.kind === "unavailable" && (
+    <p class="tournament-notice tournament-notice--error" role="alert">
+      {t("unavailable")}
+    </p>
+  )}
+
+  {state.kind === "ready" && sections.length === 0 && (
+    <section class="tournament-register">
+      <p class="tournament-register__text">{t("empty")}</p>
+      <a class="btn btn--primary btn--md" href={localizePath(locale, ROUTES.tournaments)}>
+        {t("browse")}
+      </a>
+    </section>
+  )}
+
+  {sections.map(({ title, items }) => (
+    <section>
+      <h2 class="tournament-section-title">{title}</h2>
+      <ul class="tournaments__list">
+        {items.map((tournament) => (
+          <li>
+            <MyTournamentRow tournament={tournament} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</div>

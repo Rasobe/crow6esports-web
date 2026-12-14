@@ -1,8 +1,10 @@
 import { isBracketSeries } from "@/domain/brackets/series";
+import { isPublicId } from "@/domain/players/public-player";
 import { canManageTeam, isTeamId, type Team } from "@/domain/teams/team";
 import type { TeamAccount, TeamDirectory } from "@/domain/teams/team.repository";
 import { toBracketTeams, type PublicEntry } from "@/domain/tournaments/entry";
 import {
+  needsCheckIn,
   RegistrationWriteError,
   validateRoster,
   type EntryStatus,
@@ -19,6 +21,8 @@ import {
 } from "@/domain/tournaments/tournament-bracket";
 import type {
   MyEntry,
+  MyTournament,
+  PlayedTournament,
   TournamentAccount,
   TournamentDirectory,
 } from "@/domain/tournaments/tournament.repository";
@@ -88,6 +92,33 @@ export async function getTournamentPlayer(
   );
   return { entries, teams: teams.filter((team) => team !== null) };
 }
+
+export interface MyTournaments {
+  /** Por jugar o en juego, el más cercano primero. */
+  active: MyTournament[];
+  /** Terminados, el más reciente primero. */
+  finished: MyTournament[];
+}
+
+export async function getMyTournaments(account: TournamentAccount): Promise<MyTournaments> {
+  const all = (await account.myTournaments()).toSorted((a, b) =>
+    a.startsAt.localeCompare(b.startsAt),
+  );
+  return {
+    active: all.filter((item) => item.status !== "finished"),
+    finished: all.filter((item) => item.status === "finished").reverse(),
+  };
+}
+
+/** Cuántos check-in tiene pendientes, para el aviso del menú de cuenta. */
+export const countPendingCheckIns = async (account: TournamentAccount): Promise<number> =>
+  (await account.myTournaments()).filter(({ status, entry }) => needsCheckIn(status, entry)).length;
+
+export const listPlayerTournaments = (
+  directory: TournamentDirectory,
+  publicId: string,
+): Promise<PlayedTournament[]> =>
+  isPublicId(publicId) ? directory.listForPlayer(publicId) : Promise.resolve([]);
 
 /** El primer partido sin terminar de alguna de esas inscripciones. */
 export const nextMatchOf = (

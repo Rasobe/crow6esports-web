@@ -51,7 +51,9 @@
     z-index: var(--z-drawer);
     background: var(--bg-surface);
     border-bottom: var(--line);
+    max-height: calc(100dvh - var(--navbar-h));
     padding: var(--space-6);
+    overflow-y: auto;
     transform: translateY(-8px);
     opacity: 0;
     visibility: hidden;
@@ -93,6 +95,18 @@
     transition:
       color var(--duration-base) var(--ease-standard),
       border-color var(--duration-base) var(--ease-standard);
+  }
+
+  .mobile-menu__group {
+    padding: var(--space-4) 0 var(--space-1) var(--space-4);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .mobile-menu__link--nested {
+    padding-left: var(--space-8);
   }
 
   .mobile-menu__link:hover {

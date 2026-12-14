@@ -245,8 +245,17 @@ En `/admin/tournaments`: crear, inscripciones, check-in manual, seeding, generar
 
 - **Invitar equipos:** al abrir la inscripción, el panel enseña el enlace del torneo con un botón para copiarlo.
 - **`/tournaments/<slug>`:** cabecera, inscripción y pestañas (cuadro, equipos, normas y directo). Con `noindex` si es privado.
-- **`/tournaments`:** lista de los públicos. La ruta está `live` porque `soon` taparía también los enlaces privados, pero no sale en el menú ni en el sitemap, y lleva `noindex` mientras esté vacía.
+- **`/tournaments`:** lista de los públicos. La ruta está `live` porque `soon` taparía también los enlaces privados, pero no sale en el sitemap y lleva `noindex` mientras esté vacía.
 - **Inscribirse:** el dueño o un manager elige titulares y suplentes; en 1v1, el propio jugador. Después puede retirarse y hacer el check-in.
 - **En móvil:** una ronda por pantalla, deslizando o con los botones de ronda.
 - **Actualización:** mientras se juega, la página se vuelve a pedir cada 30 s y solo cambian la cabecera y el cuadro.
 - **Directo:** reproductor de Twitch o YouTube; cualquier otro enlace se abre aparte.
+
+## 16. Comunidad y "Mis torneos"
+
+Migración `20261221090000_add_player_tournaments.sql`: solo añade `my_tournaments` y `player_tournaments`.
+
+- **Menú:** "Comunidad" se despliega en Torneos, Predicciones (el Pick'em) y Jugadores. En móvil salen ya abiertos. Ligas y eventos se añadirán cuando existan.
+- **`/account/tournaments`:** todo en lo que está inscrito el jugador, aunque lo apuntara su capitán: estado, titular o suplente, check-in y próximo partido.
+- **Aviso:** si tiene un check-in pendiente, sale un punto en el menú de la cuenta.
+- **Perfil público:** torneos públicos ya empezados en los que hizo el check-in. Los privados no salen nunca.

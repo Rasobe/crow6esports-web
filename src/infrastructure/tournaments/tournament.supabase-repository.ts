@@ -5,6 +5,8 @@ import {
   RegistrationWriteError,
   type EntryStatus,
 } from "@/domain/tournaments/registration";
+import type { Playlist } from "@/domain/players/rl-profile";
+import type { TournamentStatus } from "@/domain/tournaments/tournament";
 import type {
   TournamentAccount,
   TournamentDirectory,
@@ -41,6 +43,35 @@ interface MyEntryRow {
   can_manage: boolean;
 }
 
+interface SummaryRow {
+  slug: string;
+  name: string;
+  mode: string;
+  tournament_status: string;
+  starts_at: string;
+}
+
+type PlayedTournamentRow = SummaryRow & { entry_name: string; is_starter: boolean };
+
+interface MyTournamentRow extends SummaryRow {
+  entry_id: string;
+  entry_name: string;
+  entry_status: string;
+  checked_in_at: string | null;
+  can_manage: boolean;
+  is_starter: boolean | null;
+  has_next_match: boolean;
+  next_rival: string | null;
+}
+
+const toSummary = (row: SummaryRow) => ({
+  slug: row.slug,
+  name: row.name,
+  mode: row.mode as Playlist,
+  status: row.tournament_status as TournamentStatus,
+  startsAt: row.starts_at,
+});
+
 const toEntry = (row: PublicEntryRow): PublicEntry => ({
   id: row.id,
   name: row.name,
@@ -75,12 +106,16 @@ export function createSupabaseTournamentDirectory(client: SupabaseClient): Tourn
       (await read<PublicEntryRow>("tournament_public_entries", { p_slug: slug })).map(toEntry),
     listMatches: async (slug) =>
       (await read<TournamentMatchRow>("tournament_public_matches", { p_slug: slug })).map(toMatch),
+    listForPlayer: async (publicId) =>
+      (await read<PlayedTournamentRow>("player_tournaments", { p_public_id: publicId })).map(
+        (row) => ({ ...toSummary(row), entryName: row.entry_name, isStarter: row.is_starter }),
+      ),
   };
 }
 
 /** Con el cliente de la sesión del jugador: los permisos los aplica la base de datos. */
 export function createSupabaseTournamentAccount(client: SupabaseClient): TournamentAccount {
-  const call = async <T>(fn: string, args: Record<string, unknown>): Promise<T> => {
+  const call = async <T>(fn: string, args: Record<string, unknown> = {}): Promise<T> => {
     const { data, error } = await client.rpc(fn, args);
     if (error && isRegistrationError(error.message))
       throw new RegistrationWriteError(error.message);
@@ -89,6 +124,21 @@ export function createSupabaseTournamentAccount(client: SupabaseClient): Tournam
   };
 
   return {
+    async myTournaments() {
+      const rows = await call<MyTournamentRow[] | null>("my_tournaments");
+      return (rows ?? []).map((row) => ({
+        ...toSummary(row),
+        entry: {
+          id: row.entry_id,
+          name: row.entry_name,
+          status: row.entry_status as EntryStatus,
+          checkedInAt: row.checked_in_at,
+          canManage: row.can_manage,
+        },
+        isStarter: row.is_starter,
+        nextMatch: row.has_next_match ? { rival: row.next_rival } : null,
+      }));
+    },
     async myEntries(slug) {
       const rows = await call<MyEntryRow[] | null>("my_tournament_entries", { p_slug: slug });
       return (rows ?? []).map((row) => ({

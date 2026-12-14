@@ -1,5 +1,6 @@
 import { updateProfileDetails } from "@/application/players/edit-profile";
 import { getPlayerSession } from "@/application/players/player-session";
+import { countPendingCheckIns } from "@/application/tournaments/tournaments";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
@@ -44,6 +45,7 @@ export function createPlayerSessionHandler() {
       const session = await getPlayerSession(
         player,
         context && player ? context.accountFor(player.userId) : null,
+        async () => (context ? countPendingCheckIns(context.tournamentsFor()) : 0),
       );
       return new Response(JSON.stringify(session), { headers });
     } catch (error) {

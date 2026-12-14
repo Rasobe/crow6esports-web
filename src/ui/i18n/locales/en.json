@@ -20,15 +20,25 @@
     "menu_open_aria": "Open menu",
     "skip_to_content": "Skip to content",
     "menu_close_aria": "Close menu",
-    "pickem": "Pick'em",
+    "pickem": "Predictions",
     "account_sign_in": "Sign in",
     "account_menu_aria": "Your account",
     "account_profile": "My profile",
     "account_edit": "Edit profile",
     "account_create": "Create my profile",
     "account_sign_out": "Sign out",
-    "players": "Community",
-    "account_teams": "My teams"
+    "players": "Players",
+    "account_teams": "My teams",
+    "community": "Community",
+    "tournaments": "Tournaments",
+    "hints": {
+      "tournaments": "Sign up your team and follow the bracket",
+      "pickem": "Take on the AI in the RLCS",
+      "players": "Community profiles and teams"
+    },
+    "account_tournaments": "My tournaments",
+    "account_check_in": "Check-in",
+    "account_check_in_aria": "Your account: you have a pending check-in"
   },
   "home": {
     "seo": {
@@ -914,8 +924,9 @@
       "store": "Store",
       "coaching": "Coaching",
       "about_us": "About us",
-      "pickem": "Pick'em",
-      "players": "Community"
+      "pickem": "Predictions",
+      "players": "Players",
+      "tournaments": "Tournaments"
     },
     "contact": {
       "title": "Contact"
@@ -1677,7 +1688,10 @@
     },
     "teams_title": "Teams",
     "teams_owner": "Owner",
-    "teams_manager": "Manager"
+    "teams_manager": "Manager",
+    "tournaments_title": "Tournaments played",
+    "tournaments_substitute": "Substitute",
+    "tournaments_live": "Live"
   },
   "signin": {
     "seo": {
@@ -1802,7 +1816,8 @@
   "account": {
     "tabs_aria": "Account sections",
     "tab_profile": "Profile",
-    "tab_teams": "Teams"
+    "tab_teams": "Teams",
+    "tab_tournaments": "Tournaments"
   },
   "tournaments": {
     "seo": {
@@ -1939,6 +1954,29 @@
       "not_a_member": "One of the selected players is no longer on the team.",
       "is_staff": "Staff cannot play.",
       "failed": "That did not work. Try again."
+    },
+    "mine": {
+      "seo": {
+        "title": "My tournaments",
+        "description": "Your entries in Crow 6 tournaments: status, check-in and next match."
+      },
+      "eyebrow": "Your account",
+      "title": "My tournaments",
+      "description": "Everything you are registered for, even if your captain signed you up.",
+      "guest_title": "Sign in to see your tournaments",
+      "guest_text": "Entries are linked to your player account.",
+      "sign_in": "Sign in",
+      "empty": "You are not registered for any tournament.",
+      "browse": "See tournaments",
+      "active": "Upcoming and live",
+      "finished": "Finished",
+      "unavailable": "We could not load your tournaments. Try again in a while.",
+      "not_playing": "You manage the team, you do not play",
+      "check_in_do": "Check-in is missing: open it and confirm.",
+      "check_in_wait": "Check-in is missing: the owner or a manager has to do it.",
+      "checked_in": "Checked in",
+      "next": "Next match: against {name}",
+      "next_tbd": "Next match: opponent TBD"
     }
   }
 }

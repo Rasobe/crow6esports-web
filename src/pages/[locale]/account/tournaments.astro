@@ -1,0 +1,35 @@
+---
+import { getMyTournaments } from "@/application/tournaments/tournaments";
+import { container } from "@/infrastructure/container";
+import { MyTournamentsPage } from "@/ui/features/tournaments/components";
+import type { MyTournamentsState } from "@/ui/features/tournaments/components/MyTournamentsPage.astro";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { ACCOUNT_TOURNAMENTS_PATH } from "@/ui/shared/lib/account-path";
+
+const t = createTranslator(Astro.locals.locale, "tournaments.mine.seo");
+const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const player = context ? await context.auth.getPlayer() : null;
+
+let state: MyTournamentsState = { kind: "guest" };
+if (context && player) {
+  try {
+    state = { kind: "ready", tournaments: await getMyTournaments(context.tournamentsFor()) };
+  } catch (error) {
+    console.error("Player tournaments could not be loaded", error);
+    state = { kind: "unavailable" };
+  }
+}
+
+// Depende de la sesión: nunca se guarda en caché compartida
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<LocaleLayout
+  title={t("title")}
+  description={t("description")}
+  path={ACCOUNT_TOURNAMENTS_PATH}
+  noindex
+>
+  <MyTournamentsPage state={state} />
+</LocaleLayout>

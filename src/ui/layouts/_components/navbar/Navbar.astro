@@ -1,12 +1,14 @@
 ---
 import "./navbar.scss";
-import { navigationConfig } from "@config/navigation";
+import { navigationConfig, type NavLink } from "@config/navigation";
 import { ROUTES } from "@config/routes";
 import { Button } from "@/ui/shared/components";
 import { createTranslator, localizePath, stripLocale, type Locale } from "@/ui/i18n";
 import { AccountMenu } from "./_components/account-menu";
 import { LocaleSwitcher } from "./_components/locale-switcher";
+import type { MenuItem } from "./_components/menu-item";
 import { MobileMenu } from "./_components/mobile-menu";
+import { NavGroup } from "./_components/nav-group";
 
 interface Props {
   localePaths?: Partial<Record<Locale, string>>;
@@ -18,10 +20,22 @@ const t = createTranslator(locale, "nav");
 const tSite = createTranslator(locale, "site");
 const currentPath = stripLocale(Astro.originPathname);
 
-const links = navigationConfig.mainNav.map(({ href, labelKey }) => ({
-  href,
+const toLink = ({ href, labelKey }: NavLink) => ({
+  href: localizePath(locale, href),
   label: t(labelKey),
-}));
+  isActive: currentPath.startsWith(href),
+});
+const items: MenuItem[] = navigationConfig.mainNav.map((item) =>
+  "children" in item
+    ? {
+        label: t(item.labelKey),
+        children: item.children.map((child) => ({
+          ...toLink(child),
+          hint: t(`hints.${child.labelKey}`),
+        })),
+      }
+    : toLink(item),
+);
 ---
 
 <header class="navbar">
@@ -37,20 +51,21 @@ const links = navigationConfig.mainNav.map(({ href, labelKey }) => ({
     </a>
 
     <ul class="navbar__links">
-      {links.map(({ href, label }) => {
-        const isActive = currentPath.startsWith(href);
-        return (
-          <li>
+      {items.map((item) => (
+        <li>
+          {"children" in item ? (
+            <NavGroup label={item.label} links={item.children} />
+          ) : (
             <a
-              href={localizePath(locale, href)}
-              class:list={["navbar__link", { "navbar__link--active": isActive }]}
-              aria-current={isActive ? "page" : undefined}
+              href={item.href}
+              class:list={["navbar__link", { "navbar__link--active": item.isActive }]}
+              aria-current={item.isActive ? "page" : undefined}
             >
-              {label}
+              {item.label}
             </a>
-          </li>
-        );
-      })}
+          )}
+        </li>
+      ))}
     </ul>
 
     <div class="navbar__actions">
@@ -59,7 +74,7 @@ const links = navigationConfig.mainNav.map(({ href, labelKey }) => ({
       <Button variant="primary" size="sm" href={ROUTES.tryouts} class="navbar__cta">
         {t("join")}
       </Button>
-      <MobileMenu links={links} />
+      <MobileMenu items={items} />
     </div>
   </nav>
 </header>
