@@ -42,7 +42,7 @@
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
     background: var(--bg-surface);
-    border: var(--line-subtle);
+    border: 1px solid var(--border-soft);
     cursor: pointer;
     transition:
       border-color var(--duration-base) var(--ease-standard),

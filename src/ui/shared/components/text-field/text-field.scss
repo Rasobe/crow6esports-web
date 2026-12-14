@@ -47,7 +47,7 @@
   .text-field__input {
     width: 100%;
     background: var(--bg-surface);
-    border: var(--line-subtle);
+    border: 1px solid var(--border-soft);
     color: var(--text-primary);
     font-family: var(--ff-body);
     font-size: var(--fs-body);
@@ -62,7 +62,7 @@
     }
 
     &:hover:not(:disabled) {
-      border-color: var(--border-soft);
+      border-color: var(--border-hover);
     }
 
     &:focus {

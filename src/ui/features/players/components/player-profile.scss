@@ -43,7 +43,7 @@
     width: clamp(6.5rem, 16vw, 10rem);
     aspect-ratio: 1;
     overflow: hidden;
-    background: var(--brand);
+    background: var(--bg-raised);
     border: 3px solid var(--brand);
   }
 
@@ -57,7 +57,7 @@
     font-family: var(--ff-display);
     font-size: clamp(3rem, 8vw, 5rem);
     line-height: 1;
-    color: var(--brand-fg);
+    color: var(--brand);
   }
 
   .player-hero__identity {
@@ -142,7 +142,7 @@
 
   .player-ranks__playlist {
     font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     font-weight: 700;
     letter-spacing: var(--tracking-normal);
     color: var(--brand);
@@ -166,7 +166,7 @@
   .player-section {
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: var(--space-5);
   }
 
   .player-section__title {
@@ -174,7 +174,8 @@
     font-family: var(--ff-display);
     font-size: var(--fs-2xl);
     font-weight: 400;
-    letter-spacing: var(--tracking-tight);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
   }
 
   .player-empty {
@@ -409,33 +410,75 @@
 
   .player-profile__note {
     margin: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
+    font-size: var(--fs-base);
+    line-height: 1.6;
+    color: var(--text-secondary);
   }
 
   .player-profile__tracker {
     align-self: flex-start;
   }
 
-  .player-profile__links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-5);
+  .player-panel {
+    padding: var(--space-8);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+
+    @include below(sm) {
+      padding: var(--space-5);
+    }
   }
 
-  .player-profile__link {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-base);
-    font-weight: 700;
+  .player-edit__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .player-identity {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: flex-start;
+    border-top: 4px solid var(--brand);
+
+    .player-profile__block-title {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .player-identity__frame {
+    display: grid;
+    place-items: center;
+    width: 7rem;
+    height: 7rem;
+    overflow: hidden;
+    font-family: var(--ff-display);
+    font-size: 3rem;
     color: var(--brand);
+    background: var(--bg-raised);
+    border: 2px solid var(--border-strong);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .player-edit__save {
+    align-self: flex-start;
   }
 
   .player-edit {
     display: flex;
     flex-direction: column;
     gap: var(--space-6);
-    max-width: 48rem;
   }
 
   .player-edit__ranks {
@@ -448,7 +491,7 @@
   }
 
   .player-edit__legend {
-    margin-bottom: var(--space-2);
+    margin: 0 0 var(--space-2);
     font-family: var(--ff-ui);
     font-size: var(--fs-xl);
     font-weight: 700;
@@ -463,7 +506,7 @@
   .player-edit__notice {
     margin: 0;
     padding: var(--space-3) var(--space-4);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     border-left: 3px solid currentColor;
   }
 
@@ -479,18 +522,21 @@
 }
 
 @layer components {
+  .sign-in {
+    width: min(100%, 34rem);
+    border-top: 4px solid var(--brand);
+  }
+
   .sign-in__options {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: var(--space-3);
-    margin-bottom: var(--space-4);
   }
 }
 
 @layer components {
   .player-teams {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
     gap: var(--space-3);
     padding: 0;
     margin: 0;
@@ -499,9 +545,9 @@
 
   .player-team {
     display: flex;
-    gap: var(--space-3);
+    gap: var(--space-4);
     align-items: center;
-    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+    padding: var(--space-4);
     color: inherit;
     text-decoration: none;
     background: var(--bg-surface);
@@ -527,7 +573,7 @@
     gap: var(--space-1) var(--space-4);
     align-items: baseline;
     justify-content: space-between;
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-4) var(--space-5);
     color: inherit;
     text-decoration: none;
     background: var(--bg-surface);
@@ -540,46 +586,39 @@
 
   .player-tournament__name {
     font-family: var(--ff-ui);
+    font-size: var(--fs-xl);
     font-weight: 700;
     overflow-wrap: anywhere;
   }
 
   .player-tournament__meta {
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
-  }
-
-  .player-team__mark {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    overflow: hidden;
-    font-family: var(--ff-display);
-    color: var(--brand-fg);
-    background: var(--brand);
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      background: var(--bg-raised);
-    }
+    font-size: var(--fs-base);
+    color: var(--text-secondary);
   }
 
   .player-team__name {
-    font-family: var(--ff-ui);
-    color: var(--text-secondary);
+    display: grid;
+    flex: 1;
+    gap: var(--space-1);
+    min-width: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
 
-    b {
-      color: var(--text-primary);
+    small {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--brand);
     }
   }
 
   .player-team__role {
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-3);
     font-family: var(--ff-ui);
-    font-size: var(--fs-2xs);
+    font-size: var(--fs-sm);
     font-weight: 700;
     color: var(--brand-fg);
     background: var(--brand);

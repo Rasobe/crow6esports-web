@@ -1621,7 +1621,7 @@
     "season": "Season {season}",
     "rank_value": "#{rank} of {players}",
     "vs_ai_tie": "Tie",
-    "back": "Back to the leaderboard",
+    "back": "See all players",
     "rl_title": "Rocket League",
     "tracker_link": "View on RL Tracker",
     "external": "{label} (opens in a new tab)",
@@ -1664,7 +1664,9 @@
         "no_profile": "You need to accept the Pick'em rules first.",
         "login_required": "Your session expired. Sign in with Discord again.",
         "failed": "Could not save. Please try again."
-      }
+      },
+      "identity_hint": "Your name and picture come from the account you sign in with.",
+      "form_title": "Your game details"
     },
     "edit_link": "Edit profile",
     "ranks_declared": "Ranks reported by the player, updated on {date}.",
@@ -1768,7 +1770,10 @@
       "make_player": "Move to players",
       "make_me_staff": "Move me to staff",
       "make_me_player": "Move me to players",
-      "make_owner": "Make owner"
+      "make_owner": "Make owner",
+      "your_role_owner": "You own this team",
+      "your_role_manager": "You are a manager",
+      "your_role_member": "You are on this team"
     },
     "join": {
       "seo": {
@@ -1811,7 +1816,9 @@
       "staff_full": "There are already 2 staff members, the maximum."
     },
     "owner": "Owner",
-    "manager": "Manager"
+    "manager": "Manager",
+    "people_one": "1 member",
+    "people": "{n} members"
   },
   "account": {
     "tabs_aria": "Account sections",
