@@ -1883,10 +1883,22 @@
       },
       "forfeit": "Gana: el rival no apareció",
       "desk": {
-        "title": "Vuestra sala",
+        "role": {
+          "host": {
+            "title": "Creáis vosotros la sala",
+            "how": "Cread en Rocket League una partida privada, región Europa, con este nombre y esta contraseña. Después se une {guest}."
+          },
+          "guest": {
+            "title": "Os unís a la sala de {host}",
+            "how": "Cuando {host} la haya creado, uníos en Rocket League a la partida privada con este nombre y esta contraseña."
+          },
+          "both": {
+            "title": "La sala la crea {host}",
+            "how": "Partida privada en Rocket League, región Europa. {guest} se une con estos datos."
+          }
+        },
         "name": "Nombre",
         "password": "Contraseña",
-        "how": "Partida privada en Rocket League, región Europa. La crea {name} y el otro equipo entra con estos datos.",
         "ready": "En la sala",
         "ready_button": "Estamos listos",
         "ready_hint": "Cuando estéis en la sala, pulsa el botón.",
@@ -1920,7 +1932,9 @@
         "evidence_sent": "Captura enviada.",
         "send": "Enviar resultado"
       },
-      "checked_in": "Check-in: {time}"
+      "checked_in": "Check-in: {time}",
+      "creates_room": "Crea la sala",
+      "joins_room": "Se une a la sala"
     },
     "tbd": "Por decidir",
     "bye": "Descansa",

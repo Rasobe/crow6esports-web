@@ -91,6 +91,21 @@
     color: var(--text-muted);
   }
 
+  .match-versus__role {
+    padding: var(--space-1) var(--space-3);
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-soft);
+
+    &[data-host="true"] {
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+  }
+
   .match-versus__ready {
     margin: 0;
     font-size: var(--fs-sm);

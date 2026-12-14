@@ -1883,10 +1883,22 @@
       },
       "forfeit": "Wins: the opponent didn't show up",
       "desk": {
-        "title": "Your lobby",
+        "role": {
+          "host": {
+            "title": "You create the lobby",
+            "how": "In Rocket League, create a private match in the Europe region with this name and password. {guest} joins afterwards."
+          },
+          "guest": {
+            "title": "You join the lobby of {host}",
+            "how": "Once {host} has created it, join the private match in Rocket League with this name and password."
+          },
+          "both": {
+            "title": "{host} creates the lobby",
+            "how": "Private match in Rocket League, Europe region. {guest} joins with these details."
+          }
+        },
         "name": "Name",
         "password": "Password",
-        "how": "Private match in Rocket League, Europe region. {name} creates it and the other team joins with these details.",
         "ready": "In the lobby",
         "ready_button": "We're ready",
         "ready_hint": "Once you're in the lobby, press the button.",
@@ -1920,7 +1932,9 @@
         "evidence_sent": "Screenshot sent.",
         "send": "Send result"
       },
-      "checked_in": "Check-in: {time}"
+      "checked_in": "Check-in: {time}",
+      "creates_room": "Creates the lobby",
+      "joins_room": "Joins the lobby"
     },
     "tbd": "TBD",
     "bye": "Bye",
