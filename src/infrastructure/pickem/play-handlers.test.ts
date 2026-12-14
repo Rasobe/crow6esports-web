@@ -72,6 +72,7 @@ describe("safeNext", () => {
     expect(safeNext("/en/account")).toBe("/en/account");
     expect(safeNext("/en")).toBe("/en");
     expect(safeNext("/es/account/teams")).toBe("/es/account/teams");
+    expect(safeNext("/es/account/tournaments")).toBe("/es/account/tournaments");
     expect(safeNext("/es/tournaments/copa-k7q2m9x1ab")).toBe("/es/tournaments/copa-k7q2m9x1ab");
     expect(safeNext("/es/tournaments/../admin")).toBe("/es/pickem/play");
     expect(safeNext("/es/community/teams/join/aaaabbbbccccdddd")).toBe(

@@ -85,6 +85,13 @@ export const canRegisterTeam = (
 ): boolean =>
   tournament.status === "registration" && needsTeam(tournament.mode) && canManageTeam(role);
 
+/** Aceptado, con el check-in abierto y sin hacerlo: si no lo hace, no juega. */
+export const needsCheckIn = (
+  tournamentStatus: Tournament["status"],
+  entry: { status: EntryStatus; checkedInAt: string | null },
+): boolean =>
+  tournamentStatus === "check_in" && entry.status === "accepted" && entry.checkedInAt === null;
+
 /** Retirarse es posible hasta que empieza el torneo; después decide el admin. */
 export const canWithdraw = (
   tournament: Pick<Tournament, "status">,
