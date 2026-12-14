@@ -57,7 +57,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   unknown_entry: "Esa inscripción ya no existe.",
   not_accepted: "Solo hacen check-in los equipos aceptados.",
   tournament_full: "No quedan plazas: deja fuera a alguien o amplía las plazas.",
-  player_taken: "Algún jugador de ese equipo ya juega el torneo con otro.",
+  player_taken: "Ese jugador, o alguno de ese equipo, ya juega o ha jugado este torneo con otro.",
+  invalid_roster:
+    "Ese cambio no se puede hacer: el roster ha cambiado o ese jugador ya no está disponible. Míralo otra vez.",
   not_enough_entries:
     "No hay bastantes equipos: 2 en eliminación simple, 4 en doble y 4 por grupo en suizo.",
   no_champion: "Aún no hay campeón: falta el resultado de la final.",

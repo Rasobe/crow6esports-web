@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
+import type { TournamentEntry } from "@/domain/tournaments/entry";
+import type { RegistrationError } from "@/domain/tournaments/registration";
+import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { NewTournament, Tournament } from "@/domain/tournaments/tournament";
 import { createPrivateCode } from "./random-code";
@@ -11,6 +14,7 @@ import {
 import { createTournamentSchema } from "./tournament-admin-schemas";
 import { toMatch, toMatchRow } from "./tournament-admin.supabase-repository";
 
+const PLAYER = "abc123def0";
 const ORIGIN = "https://crow6.test";
 const form = {
   name: " Copa  Crow ",
@@ -31,6 +35,10 @@ const post = (fields: Record<string, string>, origin = ORIGIN) =>
     body: new URLSearchParams(fields),
   });
 
+const rosters = {
+  change: vi.fn(async (): Promise<RegistrationError | null> => null),
+} as unknown as RosterChangeRepository;
+
 function setup(overrides: Partial<TournamentAdminRepository> = {}) {
   const repository = {
     create: vi.fn(async (data: NewTournament): Promise<Tournament> => ({
@@ -44,6 +52,7 @@ function setup(overrides: Partial<TournamentAdminRepository> = {}) {
   const deps = {
     getRepository: () => repository,
     getCalls: () => ({}) as AdminCallRepository,
+    getRosters: () => rosters,
     createId: () => "id",
     createCode: () => "a1b2c3d4e5",
     createRoomCode: (length: number) => "K".repeat(length),
@@ -143,6 +152,7 @@ describe("createTournamentActionHandler", () => {
     const act = createTournamentActionHandler({
       getRepository: () => repository,
       getCalls: () => ({}) as AdminCallRepository,
+      getRosters: () => rosters,
       createId: () => "id",
       createCode: () => "a1b2c3d4e5",
       createRoomCode: (length: number) => "K".repeat(length),
@@ -152,6 +162,42 @@ describe("createTournamentActionHandler", () => {
     });
     expect(location(await act(post({ intent: "start" }), "copa"))).toContain("saved=1");
     expect(runInBackground).toHaveBeenCalledOnce();
+  });
+
+  it("cambia un jugador solo de una inscripción de ese torneo y con motivo", async () => {
+    const entryId = "11111111-1111-4111-8111-111111111111";
+    const { act } = setup({
+      findBySlug: async () => ({ ...live, mode: "2v2" }),
+      listEntries: async () =>
+        [{ id: entryId, status: "accepted", disqualifiedAt: null }] as TournamentEntry[],
+    });
+    const change = (fields: Record<string, string>) =>
+      act(
+        post({
+          intent: "change_roster",
+          entryId,
+          playerOut: "",
+          playerIn: PLAYER,
+          reason: "Se ha ido",
+          ...fields,
+        }),
+        "copa",
+      ).then(location);
+    const other = "22222222-2222-4222-8222-222222222222";
+    expect(await change({ entryId: other })).toContain("error=unknown_entry");
+    expect(await change({ reason: "  x  " })).toContain("error=invalid");
+    expect(await change({ playerIn: "" })).toContain("error=invalid");
+    expect(rosters.change).not.toHaveBeenCalled();
+
+    expect(await change({})).toContain("saved=1#inscripciones");
+    expect(rosters.change).toHaveBeenCalledWith({
+      entryId,
+      playerOut: null,
+      playerIn: PLAYER,
+      reason: "Se ha ido",
+    });
+    vi.mocked(rosters.change).mockResolvedValueOnce("player_taken");
+    expect(await change({ playerOut: PLAYER })).toContain("error=player_taken");
   });
 
   it("no enseña un fallo interno", async () => {

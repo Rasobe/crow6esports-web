@@ -4,19 +4,28 @@ import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { isParticipant } from "@/domain/tournaments/entry";
+import {
+  canChangeRoster,
+  type RosterCandidate,
+  type RosterChange,
+} from "@/domain/tournaments/roster-change";
 import { currentSeeding } from "@/domain/tournaments/seeding";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { seedField } from "@/infrastructure/tournaments/tournament-admin-schemas";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
-import { createTranslator } from "@/ui/i18n";
+import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
 import { ENTRY_STATUS_LABELS } from "../../lib/tournament-labels";
+import RosterChangeForm from "./RosterChangeForm.astro";
 
 interface Props {
   tournament: Tournament;
   entries: readonly TournamentEntry[];
+  /** Quién puede entrar en cada inscripción; null si no se puede saber. */
+  rosterOptions: ReadonlyMap<string, RosterCandidate[]> | null;
+  rosterChanges: readonly RosterChange[];
 }
 
-const { tournament, entries } = Astro.props;
+const { tournament, entries, rosterOptions, rosterChanges } = Astro.props;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const t = createTranslator("es", "players");
 const isOpen = tournament.status === "registration" || tournament.status === "check_in";
@@ -30,6 +39,13 @@ const rows = [
   ...accepted.map((entry, index) => ({ entry, position: index + 1 })),
   ...others.map((entry) => ({ entry, position: null })),
 ];
+
+const names = new Map(entries.map((entry) => [entry.id, entry.name]));
+const changeText = ({ kind, nameIn, nameOut }: RosterChange) => {
+  if (kind === "add") return `entra ${nameIn}`;
+  if (kind === "role") return `${nameIn} pasa a titular y ${nameOut} a suplente`;
+  return `entra ${nameIn} por ${nameOut}`;
+};
 
 const ACCEPT = { intent: "accept_entry", label: "Aceptar" };
 const REJECT = { intent: "reject_entry", label: "Rechazar" };
@@ -140,6 +156,13 @@ const actionsFor = (entry: TournamentEntry) => {
                       </button>
                     ))}
                   </form>
+                  {rosterOptions && canChangeRoster(tournament, entry) && (
+                    <RosterChangeForm
+                      tournament={tournament}
+                      entry={entry}
+                      candidates={rosterOptions.get(entry.id) ?? []}
+                    />
+                  )}
                 </td>
               )}
             </tr>
@@ -147,6 +170,22 @@ const actionsFor = (entry: TournamentEntry) => {
         </tbody>
       </table>
     </div>
+  )}
+
+  {rosterChanges.length > 0 && (
+    <details class="tournament-admin__roster">
+      <summary>Cambios de jugadores ({rosterChanges.length})</summary>
+      <ul>
+        {rosterChanges.map((change) => (
+          <li>
+            <b>{names.get(change.entryId)}</b>: {changeText(change)}. Motivo: {change.reason}
+            <span class="tournament-admin__muted">
+              {formatWeekdayTime("es", new Date(change.createdAt))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </details>
   )}
 
   {isOpen && accepted.length > 1 && (
