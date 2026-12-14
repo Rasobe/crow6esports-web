@@ -1880,6 +1880,25 @@
         "waiting": "Esperando rivales",
         "ready": "Por jugar",
         "finished": "Terminado"
+      },
+      "forfeit": "Gana: el rival no apareció",
+      "desk": {
+        "title": "Vuestra sala",
+        "name": "Nombre",
+        "password": "Contraseña",
+        "how": "Partida privada en Rocket League, región Europa. La crea {name} y el otro equipo entra con estos datos.",
+        "ready": "En la sala",
+        "ready_button": "Estamos listos",
+        "ready_hint": "Cuando estéis en la sala, pulsa el botón.",
+        "opens_at": "Podréis decir que estáis listos a partir de: {time}.",
+        "waiting": "Esperando al rival.",
+        "waiting_until": "Esperando al rival. Si no aparece, podréis reclamar la victoria a partir de: {time}.",
+        "both_ready": "Los dos equipos están listos. ¡A jugar!",
+        "can_claim": "El rival no ha aparecido a tiempo: podéis reclamar la victoria.",
+        "ask_claim": "El rival no ha aparecido a tiempo: el dueño o un manager puede reclamar la victoria.",
+        "claim_button": "Reclamar victoria",
+        "claim_confirm": "¿Reclamar la victoria de {name} porque el rival no ha aparecido?",
+        "guest": "¿Juegas este partido? Para ver la sala:"
       }
     },
     "tbd": "Por decidir",
@@ -1955,7 +1974,9 @@
       "pending": "Inscripción enviada. Falta que la apruebe un admin.",
       "waitlisted": "El torneo está lleno: estáis en la lista de espera.",
       "withdrawn": "Inscripción retirada.",
-      "checked_in": "Check-in hecho. ¡Suerte!"
+      "checked_in": "Check-in hecho. ¡Suerte!",
+      "ready": "Anotado: estáis listos.",
+      "claimed": "Victoria por incomparecencia. Un admin puede revisarla."
     },
     "errors": {
       "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
@@ -1975,7 +1996,15 @@
       "duplicated_player": "Hay un jugador repetido.",
       "not_a_member": "Alguno de los elegidos ya no está en el equipo.",
       "is_staff": "El staff no puede jugar.",
-      "failed": "No se ha podido hacer. Inténtalo de nuevo."
+      "failed": "No se ha podido hacer. Inténtalo de nuevo.",
+      "match_closed": "Este partido no está abierto ahora mismo.",
+      "ready_too_early": "Todavía es pronto: se abre 15 minutos antes de la hora.",
+      "not_ready": "Antes tenéis que decir que estáis listos.",
+      "rival_ready": "El rival ya está en la sala: no se puede reclamar.",
+      "courtesy_running": "Aún no ha acabado el tiempo de cortesía.",
+      "not_in_match": "No juegas este partido.",
+      "busy": "Otro cambio se ha guardado a la vez. Inténtalo de nuevo.",
+      "downstream_started": "Ya hay un partido jugado que depende de este. Avisa a un admin."
     },
     "mine": {
       "seo": {

@@ -19,13 +19,25 @@ export interface TournamentMatch extends Series {
   groupIndex: number;
   /** A quién daba la IA como ganador; null si no hay predicción. */
   aiWinnerId: string | null;
+  /** Cuándo dijo cada equipo que está en la sala; null si no lo ha hecho. */
+  readyAAt: string | null;
+  readyBAt: string | null;
+  /** Ganado porque el rival no apareció. */
+  isForfeit: boolean;
 }
 
 type BracketRules = Pick<Tournament, "id" | "bestOf" | "grandFinalReset">;
 type SwissTournament = BracketRules & { swiss: NonNullable<Tournament["swiss"]> };
 
 const inGroup = (series: readonly Series[], groupIndex: number): TournamentMatch[] =>
-  series.map((item) => ({ ...item, groupIndex, aiWinnerId: null }));
+  series.map((item) => ({
+    ...item,
+    groupIndex,
+    aiWinnerId: null,
+    readyAAt: null,
+    readyBAt: null,
+    isForfeit: false,
+  }));
 
 /**
  * El cuadro completo. En doble eliminación con reset hay una segunda final, sin equipos hasta

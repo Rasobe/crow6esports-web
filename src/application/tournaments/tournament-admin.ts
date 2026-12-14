@@ -3,11 +3,13 @@ import type { SeriesScore } from "@/domain/brackets/series";
 import type { SwissRoundError } from "@/domain/brackets/swiss";
 import { isParticipant, toBracketTeams, type TournamentEntry } from "@/domain/tournaments/entry";
 import type { RegistrationError } from "@/domain/tournaments/registration";
+import { isPlayable } from "@/domain/tournaments/match-check-in";
+import { numberMatches } from "@/domain/tournaments/match-number";
+import { createMatchRoom } from "@/domain/tournaments/match-room";
 import { scheduleMatches } from "@/domain/tournaments/match-schedule";
 import { currentSeeding, proposeSeeding } from "@/domain/tournaments/seeding";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import {
-  applyTournamentResult,
   buildNextSwissRound,
   buildTournamentBracket,
   minParticipants,
@@ -27,6 +29,7 @@ import {
   type TournamentSettings,
   type TournamentStatus,
 } from "@/domain/tournaments/tournament";
+import { changeMatches, settleMatch, type ChangeResult } from "./change-matches";
 
 export type TournamentAdminError =
   | ResultError
@@ -43,6 +46,7 @@ export type TournamentAdminError =
   | "swiss_unfinished"
   | "swiss_pairing_failed"
   | "already_played"
+  | "busy"
   | "confirm_name";
 
 export type AdminResult<T = void> =
@@ -50,6 +54,8 @@ export type AdminResult<T = void> =
 
 const ok = <T>(value: T): AdminResult<T> => ({ ok: true, value });
 const done: AdminResult = { ok: true, value: undefined };
+const toAdminResult = (result: ChangeResult<TournamentAdminError>): AdminResult =>
+  result.ok ? done : result;
 const fail = (error: TournamentAdminError): AdminResult<never> => ({ ok: false, error });
 
 type Repository = TournamentAdminRepository;
@@ -285,11 +291,10 @@ export async function recordMatchResult(
   now = new Date(),
 ): Promise<AdminResult> {
   if (tournament.status !== "live") return fail("wrong_status");
-  const matches = await repository.listMatches(tournament.id);
-  const result = applyTournamentResult(matches, matchId, score);
-  if (!result.ok) return result;
-  await repository.saveMatches(scheduleMatches(result.changed, matches, tournament.startsAt, now));
-  return done;
+  const result = await changeMatches<TournamentAdminError>(repository, tournament.id, (matches) =>
+    settleMatch(matches, matchId, score, { isForfeit: false, startsAt: tournament.startsAt, now }),
+  );
+  return toAdminResult(result);
 }
 
 /** Cambia la hora de un partido sin jugar, aunque aún no tenga a sus dos equipos. */
@@ -300,11 +305,29 @@ export async function setMatchTime(
   startsAt: string,
 ): Promise<AdminResult> {
   if (tournament.status !== "live") return fail("wrong_status");
+  const result = await changeMatches<TournamentAdminError>(repository, tournament.id, (matches) => {
+    const match = matches.find((item) => item.id === matchId);
+    if (!match) return { ok: false, error: "not_found" };
+    if (match.status === "finished") return { ok: false, error: "already_played" };
+    return { ok: true, changed: [{ ...match, startsAt }] };
+  });
+  return toAdminResult(result);
+}
+
+/** Cambia el nombre y la contraseña de la sala de un partido sin jugar. */
+export async function renewMatchRoom(
+  repository: Repository,
+  tournament: Tournament,
+  matchId: string,
+  randomCode: (length: number) => string,
+): Promise<AdminResult> {
+  if (tournament.status !== "live") return fail("wrong_status");
   const matches = await repository.listMatches(tournament.id);
   const match = matches.find((item) => item.id === matchId);
   if (!match) return fail("not_found");
-  if (match.status === "finished") return fail("already_played");
-  await repository.saveMatches([{ ...match, startsAt }]);
+  if (!isPlayable(match)) return fail("teams_missing");
+  const number = numberMatches(matches).get(matchId)!;
+  await repository.replaceRoom(match, createMatchRoom(number, randomCode));
   return done;
 }
 

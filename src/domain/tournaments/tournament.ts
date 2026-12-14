@@ -40,6 +40,8 @@ export interface Tournament {
   startsAt: string;
   rules: string;
   streamUrl: string | null;
+  /** Lo que se espera a un equipo desde la hora del partido. */
+  courtesyMinutes: number;
   bestOf: Record<BracketSide | "swiss", BestOf>;
   /** Solo cuenta en doble eliminación. */
   grandFinalReset: boolean;
@@ -67,6 +69,8 @@ const STATUS_CHANGES: Record<TournamentStatus, readonly TournamentStatus[]> = {
 export const canChangeStatus = (from: TournamentStatus, to: TournamentStatus): boolean =>
   STATUS_CHANGES[from].includes(to);
 
+export const COURTESY_MINUTES = { min: 5, max: 60, default: 10 } as const;
+
 export const MIN_CAPACITY = 4;
 const SWISS_GROUP_SIZE = 16;
 
@@ -79,7 +83,7 @@ export function maxCapacity(format: TournamentFormat, swissGroups: number): numb
 /** Los datos del torneo que se pueden cambiar después de crearlo. */
 export type TournamentSettings = Pick<
   Tournament,
-  "name" | "capacity" | "approval" | "startsAt" | "rules" | "streamUrl"
+  "name" | "capacity" | "approval" | "startsAt" | "rules" | "streamUrl" | "courtesyMinutes"
 >;
 
 export type NewTournament = Omit<Tournament, "id" | "status">;

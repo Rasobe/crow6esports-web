@@ -1,0 +1,24 @@
+---
+interface Props {
+  intent: "ready" | "claim";
+  slug: string;
+  number: number;
+  entryId: string;
+  label: string;
+  /** Pregunta antes de enviar. */
+  confirm?: string;
+}
+
+const { intent, slug, number, entryId, label, confirm } = Astro.props;
+---
+
+<form method="post" action="/api/tournaments/match" data-confirm={confirm}>
+  <input type="hidden" name="intent" value={intent} />
+  <input type="hidden" name="locale" value={Astro.locals.locale} />
+  <input type="hidden" name="slug" value={slug} />
+  <input type="hidden" name="number" value={number} />
+  <input type="hidden" name="entryId" value={entryId} />
+  <button type="submit" class="btn btn--primary btn--md">
+    {label}
+  </button>
+</form>

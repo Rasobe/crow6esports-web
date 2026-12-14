@@ -6,20 +6,28 @@ import "@/ui/shared/components/button/button.scss";
 import type { TournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import { winsNeeded, type SeriesSide } from "@/domain/brackets/series";
 import { numberMatches } from "@/domain/tournaments/match-number";
+import { isPlayable } from "@/domain/tournaments/match-check-in";
+import type { MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
+import { matchAlerts } from "../../lib/match-alerts";
 import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
 
 interface Props {
   detail: TournamentAdminDetail;
+  rooms: ReadonlyMap<string, MatchRoom>;
 }
 
-const { tournament, entries, matches, groups } = Astro.props.detail;
+const { detail, rooms } = Astro.props;
+const { tournament, entries, matches, groups } = detail;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const isLive = tournament.status === "live";
 const numbers = numberMatches(matches);
 const names = new Map(entries.map((entry) => [entry.id, entry.name]));
 const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : "Por decidir");
+const alerts = isLive
+  ? matchAlerts(matches, numbers, nameOf, tournament.courtesyMinutes, new Date())
+  : [];
 const groupLabel = (index: number) => (groups.length > 1 ? ` · Grupo ${"AB"[index]}` : "");
 
 const roundLabel = (side: SeriesSide, round: number, groupIndex: number) => {
@@ -59,6 +67,19 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
     Partidos
     <span class="pickem-admin__count">{matches.length}</span>
   </h2>
+
+  {alerts.length > 0 && (
+    <div class="tournament-admin__alerts" role="status">
+      <p>Ha acabado la cortesía y falta alguien. Pon el resultado o cambia la hora:</p>
+      <ul>
+        {alerts.map(({ matchId, text }) => (
+          <li>
+            <a href={`#partido-${matchId}`}>{text}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
 
   {groups.map((group) => (
     <details class="series-board__round">
@@ -109,6 +130,11 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
             {round.items.map((match) => {
               const isBye = match.status === "finished" && !match.teamBId;
               const canScore = isLive && Boolean(match.teamAId && match.teamBId);
+              const room = rooms.get(match.id);
+              const ready = [
+                match.readyAAt && nameOf(match.teamAId),
+                match.readyBAt && nameOf(match.teamBId),
+              ].filter(Boolean);
               const nameA = nameOf(match.teamAId);
               const nameB = isBye ? "Descansa" : nameOf(match.teamBId);
               const scores = [
@@ -117,7 +143,11 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               ];
               return (
                 <li class="series-board__row" id={`partido-${match.id}`}>
-                  <p class="tournament-admin__number">Partido {numbers.get(match.id)}</p>
+                  <p class="tournament-admin__number">
+                    Partido {numbers.get(match.id)}
+                    {match.isForfeit && " · Victoria por incomparecencia"}
+                    {isPlayable(match) && ready.length > 0 && ` · Listos: ${ready.join(" y ")}`}
+                  </p>
                   <form class="tournament-admin__match" method="post" action={action}>
                     <input type="hidden" name="intent" value="result" />
                     <input type="hidden" name="matchId" value={match.id} />
@@ -169,6 +199,18 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                       />
                       <button type="submit" class="btn btn--ghost btn--sm">
                         Cambiar hora
+                      </button>
+                    </form>
+                  )}
+                  {isLive && isPlayable(match) && room && (
+                    <form class="tournament-admin__time" method="post" action={action}>
+                      <input type="hidden" name="intent" value="new_room" />
+                      <input type="hidden" name="matchId" value={match.id} />
+                      <span>
+                        Sala {room.name} · contraseña {room.password}
+                      </span>
+                      <button type="submit" class="btn btn--ghost btn--sm">
+                        Cambiar sala
                       </button>
                     </form>
                   )}

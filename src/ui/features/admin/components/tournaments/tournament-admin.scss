@@ -44,6 +44,24 @@
     color: var(--success);
   }
 
+  .tournament-admin__alerts {
+    padding: var(--space-4);
+    margin-bottom: var(--space-4);
+    font-size: var(--fs-md);
+    color: var(--warning);
+    background: var(--warning-bg);
+    border-left: 3px solid var(--warning);
+
+    p,
+    ul {
+      margin: 0;
+    }
+
+    a {
+      color: inherit;
+    }
+  }
+
   .tournament-admin__number {
     padding: var(--space-3) var(--space-4) 0;
     margin: 0;

@@ -1,13 +1,14 @@
 import { waitUntil } from "@vercel/functions";
 import type { APIRoute } from "astro";
 import { container } from "@/infrastructure/container";
-import { createPrivateCode } from "@/infrastructure/tournaments/private-code";
+import { createPrivateCode, createRoomCode } from "@/infrastructure/tournaments/random-code";
 import { createTournamentActionHandler } from "@/infrastructure/tournaments/tournament-admin-handlers";
 
 const handleAction = createTournamentActionHandler({
   getRepository: () => container.tournamentAdminRepository,
   createId: () => crypto.randomUUID(),
   createCode: createPrivateCode,
+  createRoomCode,
   now: () => new Date(),
   getPredictor: () => container.bracketPredictor,
   runInBackground: waitUntil,

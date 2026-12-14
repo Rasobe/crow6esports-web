@@ -1,8 +1,5 @@
 import type { TournamentMatch } from "./tournament-bracket";
 
-/** Lo que se espera a un equipo desde la hora del partido. */
-export const COURTESY_MINUTES = 10;
-
 const MINUTE = 60_000;
 /** Margen para entrar en la sala desde que se conocen los dos equipos. */
 const NOTICE_MINUTES = 10;
@@ -43,6 +40,3 @@ export function scheduleMatches(
       : { ...match, startsAt: nextStartTime(tournamentStart, now) };
   });
 }
-
-export const courtesyEnd = (startsAt: string): Date =>
-  new Date(Date.parse(startsAt) + COURTESY_MINUTES * MINUTE);

@@ -1880,6 +1880,25 @@
         "waiting": "Waiting for teams",
         "ready": "Up next",
         "finished": "Finished"
+      },
+      "forfeit": "Wins: the opponent didn't show up",
+      "desk": {
+        "title": "Your lobby",
+        "name": "Name",
+        "password": "Password",
+        "how": "Private match in Rocket League, Europe region. {name} creates it and the other team joins with these details.",
+        "ready": "In the lobby",
+        "ready_button": "We're ready",
+        "ready_hint": "Once you're in the lobby, press the button.",
+        "opens_at": "You can say you're ready from {time}.",
+        "waiting": "Waiting for your opponent.",
+        "waiting_until": "Waiting for your opponent. If they don't show up, you can claim the win from {time}.",
+        "both_ready": "Both teams are ready. Play!",
+        "can_claim": "Your opponent didn't show up in time: you can claim the win.",
+        "ask_claim": "Your opponent didn't show up in time: the owner or a manager can claim the win.",
+        "claim_button": "Claim the win",
+        "claim_confirm": "Claim the win for {name} because the opponent didn't show up?",
+        "guest": "Playing this match? To see the lobby:"
       }
     },
     "tbd": "TBD",
@@ -1955,7 +1974,9 @@
       "pending": "Registration sent. An admin has to approve it.",
       "waitlisted": "The tournament is full: you are on the waitlist.",
       "withdrawn": "Entry withdrawn.",
-      "checked_in": "Checked in. Good luck!"
+      "checked_in": "Checked in. Good luck!",
+      "ready": "Noted: you're ready.",
+      "claimed": "Win by no-show. An admin can review it."
     },
     "errors": {
       "login_required": "Your session expired. Sign in again.",
@@ -1975,7 +1996,15 @@
       "duplicated_player": "A player is repeated.",
       "not_a_member": "One of the selected players is no longer on the team.",
       "is_staff": "Staff cannot play.",
-      "failed": "That did not work. Try again."
+      "failed": "That did not work. Try again.",
+      "match_closed": "This match isn't open right now.",
+      "ready_too_early": "Too early: it opens 15 minutes before the start time.",
+      "not_ready": "First you have to say you're ready.",
+      "rival_ready": "Your opponent is already in the lobby: you can't claim the win.",
+      "courtesy_running": "The grace period isn't over yet.",
+      "not_in_match": "You're not playing this match.",
+      "busy": "Another change was saved at the same time. Try again.",
+      "downstream_started": "A match that depends on this one has been played. Tell an admin."
     },
     "mine": {
       "seo": {

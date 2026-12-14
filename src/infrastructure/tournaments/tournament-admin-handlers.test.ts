@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { NewTournament, Tournament } from "@/domain/tournaments/tournament";
-import { createPrivateCode } from "./private-code";
+import { createPrivateCode } from "./random-code";
 import {
   createTournamentActionHandler,
   createTournamentHandler,
@@ -44,6 +44,7 @@ function setup(overrides: Partial<TournamentAdminRepository> = {}) {
     getRepository: () => repository,
     createId: () => "id",
     createCode: () => "a1b2c3d4e5",
+    createRoomCode: (length: number) => "K".repeat(length),
     now: () => new Date(0),
     getPredictor: (): BracketPredictor | null => null,
     runInBackground: vi.fn(),
@@ -141,6 +142,7 @@ describe("createTournamentActionHandler", () => {
       getRepository: () => repository,
       createId: () => "id",
       createCode: () => "a1b2c3d4e5",
+      createRoomCode: (length: number) => "K".repeat(length),
       now: () => new Date(0),
       getPredictor: () => ({ predict: () => new Promise(() => {}) }),
       runInBackground,
@@ -189,6 +191,9 @@ describe("esquemas y filas", () => {
         winnerTo: { seriesId: "n", slot: "b" },
         loserTo: null,
         aiWinnerId: null,
+        readyAAt: null,
+        readyBAt: null,
+        isForfeit: false,
       }),
     });
     expect(match).toMatchObject({ groupIndex: 1, winnerTo: { seriesId: "n", slot: "b" } });

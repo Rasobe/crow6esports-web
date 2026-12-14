@@ -3,20 +3,23 @@ import type { BestOf, BracketFormat, SeriesSide, SeriesStatus } from "@/domain/b
 import type { Playlist } from "@/domain/players/rl-profile";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { isRegistrationError, type EntryStatus } from "@/domain/tournaments/registration";
+import type { MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
-import type {
-  ApprovalMode,
-  NewTournament,
-  Tournament,
-  TournamentFormat,
-  TournamentStatus,
+import {
+  COURTESY_MINUTES,
+  type ApprovalMode,
+  type NewTournament,
+  type Tournament,
+  type TournamentFormat,
+  type TournamentStatus,
 } from "@/domain/tournaments/tournament";
 import { teamLogoPath } from "@/infrastructure/teams/team.supabase-repository";
 
 const TOURNAMENTS = "tournaments";
 const ENTRIES = "tournament_entries";
 const MATCHES = "tournament_matches";
+const ROOMS = "tournament_rooms";
 const UNIQUE_VIOLATION = "23505";
 /** Los ids van en la URL de la consulta: en lotes para no pasarse de largo. */
 const ID_BATCH = 100;
@@ -34,6 +37,8 @@ export interface TournamentRow {
   starts_at: string;
   rules: string;
   stream_url: string | null;
+  /** Falta si no está su migración. */
+  courtesy_minutes?: number;
   best_of_upper: number;
   best_of_lower: number;
   best_of_final: number;
@@ -59,6 +64,7 @@ export const toTournament = (row: TournamentRow): Tournament => ({
   startsAt: row.starts_at,
   rules: row.rules,
   streamUrl: row.stream_url,
+  courtesyMinutes: row.courtesy_minutes ?? COURTESY_MINUTES.default,
   bestOf: {
     upper: row.best_of_upper as BestOf,
     lower: row.best_of_lower as BestOf,
@@ -88,6 +94,7 @@ const toNewRow = (tournament: NewTournament): Omit<TournamentRow, "id" | "status
   starts_at: tournament.startsAt,
   rules: tournament.rules,
   stream_url: tournament.streamUrl,
+  courtesy_minutes: tournament.courtesyMinutes,
   best_of_upper: tournament.bestOf.upper,
   best_of_lower: tournament.bestOf.lower,
   best_of_final: tournament.bestOf.final,
@@ -120,6 +127,10 @@ export interface TournamentMatchRow {
   next_loser_slot: "a" | "b" | null;
   /** Solo se lee: lo escribe `save_tournament_ai_picks`. Falta si no está su migración. */
   ai_winner_id?: string | null;
+  /** Solo se leen: los escribe `mark_tournament_match_ready`. */
+  ready_a_at?: string | null;
+  ready_b_at?: string | null;
+  is_forfeit?: boolean;
 }
 
 const toSlot = (seriesId: string | null, slot: "a" | "b" | null) =>
@@ -143,6 +154,9 @@ export const toMatch = (row: TournamentMatchRow): TournamentMatch => ({
   winnerTo: toSlot(row.next_winner_match_id, row.next_winner_slot),
   loserTo: toSlot(row.next_loser_match_id, row.next_loser_slot),
   aiWinnerId: row.ai_winner_id ?? null,
+  readyAAt: row.ready_a_at ?? null,
+  readyBAt: row.ready_b_at ?? null,
+  isForfeit: row.is_forfeit ?? false,
 });
 
 export const toMatchRow = (match: TournamentMatch): TournamentMatchRow => ({
@@ -164,6 +178,7 @@ export const toMatchRow = (match: TournamentMatch): TournamentMatchRow => ({
   next_winner_slot: match.winnerTo?.slot ?? null,
   next_loser_match_id: match.loserTo?.seriesId ?? null,
   next_loser_slot: match.loserTo?.slot ?? null,
+  is_forfeit: match.isForfeit,
 });
 
 interface EntryRow {
@@ -214,7 +229,26 @@ async function readPlayers(client: SupabaseClient, userIds: readonly string[], m
   return { publicIds, ranks };
 }
 
-/** Con la clave de servicio: solo para el panel, que ya ha comprobado que entra un admin. */
+const toRoomRow = (match: Pick<TournamentMatch, "id" | "eventId">, room: MatchRoom) => ({
+  match_id: match.id,
+  tournament_id: match.eventId,
+  ...room,
+});
+
+async function readRoom(client: SupabaseClient, matchId: string): Promise<MatchRoom | null> {
+  const { data, error } = await client
+    .from(ROOMS)
+    .select("name, password")
+    .eq("match_id", matchId)
+    .maybeSingle();
+  fail("read the match room", error);
+  return data;
+}
+
+/**
+ * Con la clave de servicio: para el panel, que ya ha comprobado que entra un admin, y para las
+ * acciones de un partido, que comprueban antes de qué equipo es el jugador.
+ */
 export function createSupabaseTournamentAdminRepository(
   client: SupabaseClient,
 ): TournamentAdminRepository {
@@ -259,6 +293,7 @@ export function createSupabaseTournamentAdminRepository(
           starts_at: settings.startsAt,
           rules: settings.rules,
           stream_url: settings.streamUrl,
+          courtesy_minutes: settings.courtesyMinutes,
         })
         .eq("id", tournamentId);
       fail("update the tournament", error);
@@ -374,9 +409,24 @@ export function createSupabaseTournamentAdminRepository(
       fail("add the tournament matches", error);
     },
 
-    async saveMatches(matches) {
-      const { error } = await client.from(MATCHES).upsert(matches.map(toMatchRow));
+    async matchesRevision(tournamentId) {
+      const { data, error } = await client
+        .from(TOURNAMENTS)
+        .select("matches_revision")
+        .eq("id", tournamentId)
+        .single();
+      fail("read the matches revision", error);
+      return (data as { matches_revision: number }).matches_revision;
+    },
+
+    async saveMatches(tournamentId, matches, revision) {
+      const { data, error } = await client.rpc("save_tournament_matches", {
+        p_tournament_id: tournamentId,
+        p_revision: revision,
+        p_matches: matches.map(toMatchRow),
+      });
       fail("save the tournament matches", error);
+      return data as boolean;
     },
 
     async removeMatches(tournamentId) {
@@ -391,6 +441,44 @@ export function createSupabaseTournamentAdminRepository(
       });
       fail("save the AI prediction", error);
       return data as boolean;
+    },
+
+    async markReady(matchId, slot) {
+      const { error } = await client.rpc("mark_tournament_match_ready", {
+        p_match_id: matchId,
+        p_slot: slot,
+      });
+      fail("mark the team as ready", error);
+    },
+
+    findRoom: (matchId) => readRoom(client, matchId),
+
+    async addRoom(match, room) {
+      const { error } = await client
+        .from(ROOMS)
+        .upsert(toRoomRow(match, room), { onConflict: "match_id", ignoreDuplicates: true });
+      fail("add the match room", error);
+      // Los dos equipos pueden entrar a la vez: vale la que se guardó primero
+      return (await readRoom(client, match.id)) ?? room;
+    },
+
+    async replaceRoom(match, room) {
+      const { error } = await client.from(ROOMS).upsert(toRoomRow(match, room));
+      fail("replace the match room", error);
+    },
+
+    async listRooms(tournamentId) {
+      const { data, error } = await client
+        .from(ROOMS)
+        .select("match_id, name, password")
+        .eq("tournament_id", tournamentId);
+      fail("list the match rooms", error);
+      return new Map(
+        (data as (MatchRoom & { match_id: string })[]).map(({ match_id, name, password }) => [
+          match_id,
+          { name, password },
+        ]),
+      );
     },
   };
 }
