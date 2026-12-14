@@ -9,9 +9,10 @@ interface Props {
   confirm?: string;
   /** Al dar por bueno un resultado: cuál es el que se está viendo. */
   reportedAt?: string;
+  isSecondary?: boolean;
 }
 
-const { intent, slug, number, entryId, label, confirm, reportedAt } = Astro.props;
+const { intent, slug, number, entryId, label, confirm, reportedAt, isSecondary } = Astro.props;
 ---
 
 <form method="post" action="/api/tournaments/match" data-confirm={confirm}>
@@ -21,7 +22,7 @@ const { intent, slug, number, entryId, label, confirm, reportedAt } = Astro.prop
   <input type="hidden" name="number" value={number} />
   <input type="hidden" name="entryId" value={entryId} />
   {reportedAt && <input type="hidden" name="reportedAt" value={reportedAt} />}
-  <button type="submit" class="btn btn--primary btn--md">
+  <button type="submit" class:list={["btn btn--md", isSecondary ? "btn--ghost" : "btn--primary"]}>
     {label}
   </button>
 </form>

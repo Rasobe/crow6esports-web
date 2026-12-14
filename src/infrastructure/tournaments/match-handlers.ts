@@ -12,7 +12,7 @@ import type { TournamentDirectory } from "@/domain/tournaments/tournament.reposi
 import { isSameOriginStrict, jsonError, redirectTo } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 import { adminCallSchema, matchTargetSchema, parseGames } from "./match-schemas";
-import { callMessage, disputeMessage } from "./staff-messages";
+import { callMessage, conflictMessage, disputeMessage } from "./staff-messages";
 
 interface Deps {
   getTournamentDirectory: () => TournamentDirectory;
@@ -121,10 +121,14 @@ export function createMatchActionHandler(deps: Deps) {
               report,
               now,
             );
-            if (result.ok && result.outcome === "disputed") {
+            if (!result.ok) return result;
+            // El fin del plazo no avisa solo (no hay tareas programadas): se cuenta ya con la hora
+            if (result.news?.kind === "conflict") {
+              notifyStaff(conflictMessage(current, result.news.until, origin));
+            } else if (result.news) {
               notifyStaff(disputeMessage(current, origin));
             }
-            return result.ok ? { ok: true, done: `report_${result.outcome}` } : result;
+            return { ok: true, done: `report_${result.outcome}` };
           }
           case "confirm_report": {
             const result = await confirmReport(repository, seat, fields.reportedAt ?? "", now);

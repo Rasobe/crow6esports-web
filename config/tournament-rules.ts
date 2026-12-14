@@ -14,7 +14,7 @@ SUPLENTES
 Solo juegan los jugadores inscritos. Titulares y suplentes se cambian entre partida y partida. Para que entre alguien que no está inscrito, llamad a un admin.
 
 RESULTADOS
-Al terminar, cada equipo pone el resultado en la página del partido. Haced captura del marcador de cada partida: si los resultados no coinciden, es obligatoria.
+Al terminar, cada equipo pone el resultado en la página del partido. Haced captura del marcador de cada partida: si los resultados no coinciden, es obligatoria. Si aun así seguís sin estar de acuerdo, decide un admin.
 
 CONDUCTA
 No se permiten insultos, trampas ni cuentas prestadas. Pueden suponer la descalificación.

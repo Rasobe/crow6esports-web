@@ -35,5 +35,19 @@ export const callMessage = (
     panelLink(page, origin),
   ].join("\n");
 
+/** `<t:…:t>`: Discord enseña la hora en la zona de cada uno. */
+export const conflictMessage = (page: Page, until: Date, origin: string): string =>
+  [
+    "⚠️ **Los resultados no coinciden**",
+    matchLine(page),
+    `Los equipos tienen hasta las <t:${Math.floor(until.getTime() / 1000)}:t> para corregirlo o adjuntar captura. Si sigue abierto, decide un admin.`,
+    panelLink(page, origin),
+  ].join("\n");
+
 export const disputeMessage = (page: Page, origin: string): string =>
-  ["⚠️ **Los resultados no coinciden**", matchLine(page), panelLink(page, origin)].join("\n");
+  [
+    "🆘 **Hay que decidir un resultado**",
+    matchLine(page),
+    "Los dos equipos mantienen el suyo.",
+    panelLink(page, origin),
+  ].join("\n");

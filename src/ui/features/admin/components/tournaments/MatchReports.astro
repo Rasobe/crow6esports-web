@@ -1,7 +1,8 @@
 ---
 import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
-import { seriesScore, type MatchReport } from "@/domain/tournaments/match-report";
+import { reportVerdict, seriesScore, type MatchReport } from "@/domain/tournaments/match-report";
+import { formatTime } from "@/ui/i18n";
 
 interface Props {
   action: string;
@@ -10,8 +11,15 @@ interface Props {
 }
 
 const { action, reports, names } = Astro.props;
+const verdict = reportVerdict(reports, new Date());
 ---
 
+{verdict.kind === "conflict" && (
+  <p class="tournament-admin__muted">
+    No coinciden. Los equipos tienen hasta las {formatTime("es", verdict.until)} para corregirlo o
+    adjuntar captura.
+  </p>
+)}
 <ul class="tournament-admin__reports">
   {reports.map(({ matchId, slot, games, evidenceFile, reportedAt }) => {
     const { scoreA, scoreB } = seriesScore(games);
@@ -21,7 +29,7 @@ const { action, reports, names } = Astro.props;
           <strong>{names[slot]}</strong> dice: {names.a} {scoreA}-{scoreB} {names.b} (
           {games.map(({ a, b }) => `${a}-${b}`).join(", ")})
         </span>
-        {evidenceFile && (
+        {evidenceFile ? (
           <a
             href={`/api/admin/tournaments/evidence/${evidenceFile}`}
             target="_blank"
@@ -29,6 +37,8 @@ const { action, reports, names } = Astro.props;
           >
             Ver captura
           </a>
+        ) : (
+          <span class="tournament-admin__muted">Sin captura</span>
         )}
         <form method="post" action={action}>
           <input type="hidden" name="intent" value="accept_report" />

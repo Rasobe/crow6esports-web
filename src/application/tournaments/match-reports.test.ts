@@ -80,7 +80,8 @@ beforeEach(() => {
         matchId,
         slot,
         games: [...games],
-        evidenceFile,
+        evidenceFile:
+          evidenceFile ?? reports.find((item) => item.slot === slot)?.evidenceFile ?? null,
         reportedAt: clock.toISOString(),
       };
       reports = [...reports.filter((item) => item.slot !== slot), saved];
@@ -100,7 +101,11 @@ describe("resultados de los equipos", () => {
 
   it("si no coinciden, espera a un admin, que elige uno", async () => {
     await submit("e1", A_WINS, 30);
-    expect(await submit("e4", B_WINS, 32)).toEqual({ ok: true, outcome: "disputed" });
+    expect(await submit("e4", B_WINS, 32)).toEqual({
+      ok: true,
+      outcome: "conflict",
+      news: { kind: "conflict", until: minute(60) },
+    });
     expect(
       await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(300)),
     ).toBe(false);
@@ -114,6 +119,32 @@ describe("resultados de los equipos", () => {
     expect(await accept("otro")).toEqual({ ok: false, error: "report_changed" });
     expect(await accept(minute(32).toISOString())).toEqual({ ok: true });
     expect(first().winnerId).toBe("e4");
+  });
+
+  it("en conflicto hay que adjuntar captura, y con las dos decide un admin", async () => {
+    const image = new Uint8Array([0xff, 0xd8, 0xff]);
+    await submit("e1", A_WINS, 30);
+    await submit("e4", B_WINS, 32);
+    expect(await submit("e1", A_WINS, 33)).toEqual({ ok: false, error: "evidence_required" });
+    expect(await submit("e1", A_WINS, 34, image)).toEqual({ ok: true, outcome: "conflict" });
+    expect(await submit("e4", B_WINS, 35, image)).toEqual({
+      ok: true,
+      outcome: "disputed",
+      news: { kind: "disputed" },
+    });
+    // Reenviarlo no vuelve a avisar al staff
+    expect(await submit("e4", B_WINS, 36)).toEqual({ ok: true, outcome: "disputed" });
+  });
+
+  it("en conflicto se puede aceptar el del rival", async () => {
+    await submit("e1", A_WINS, 30);
+    await submit("e4", B_WINS, 32);
+    clock = minute(33);
+    expect(await confirmReport(repository, target("e4"), minute(30).toISOString(), clock)).toEqual({
+      ok: true,
+      outcome: "settled",
+    });
+    expect(first().winnerId).toBe("e1");
   });
 
   it("en disputa, corregir el propio hasta que coincida lo cierra", async () => {

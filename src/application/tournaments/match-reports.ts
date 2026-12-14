@@ -7,6 +7,8 @@ import {
 } from "@/domain/tournaments/match-evidence";
 import {
   areValidGames,
+  conflictDeadline,
+  needsEvidence,
   reportBlocker,
   reportsOf,
   reportVerdict,
@@ -22,10 +24,24 @@ import { changeMatches, settleMatch, type ChangeResult } from "./change-matches"
 import { matchSeats, type MatchActionError } from "./match-desk";
 
 export type ReportError =
-  MatchActionError | "not_started" | "invalid_games" | "invalid_evidence" | "report_changed";
+  | MatchActionError
+  | "not_started"
+  | "invalid_games"
+  | "invalid_evidence"
+  | "evidence_required"
+  | "report_changed";
+
+type OpenOutcome = "waiting" | "conflict" | "disputed";
 
 export type ReportResult =
-  { ok: true; outcome: "waiting" | "disputed" | "settled" } | { ok: false; error: ReportError };
+  { ok: true; outcome: OpenOutcome | "settled" } | { ok: false; error: ReportError };
+
+/** Un conflicto o una disputa que no estaba antes de este envío: hay que contárselo al staff. */
+export type ReportNews = { kind: "conflict"; until: Date } | { kind: "disputed" };
+
+export type SubmitResult =
+  | Extract<ReportResult, { ok: false }>
+  | (Extract<ReportResult, { ok: true }> & { news?: ReportNews });
 
 interface Target {
   tournament: Tournament;
@@ -42,7 +58,7 @@ export async function settleReported(
   matchId: string,
   now: Date,
 ): Promise<ReportResult> {
-  const result = await changeMatches<ReportError | "waiting" | "disputed">(
+  const result = await changeMatches<ReportError | OpenOutcome>(
     repository,
     tournament.id,
     async (matches) => {
@@ -65,7 +81,7 @@ export async function settleReported(
   );
   if (result.ok) return { ok: true, outcome: "settled" };
   const { error } = result;
-  return error === "waiting" || error === "disputed"
+  return error === "waiting" || error === "conflict" || error === "disputed"
     ? { ok: true, outcome: error }
     : { ok: false, error };
 }
@@ -88,11 +104,18 @@ export async function submitReport(
   target: Target,
   { games, evidence }: { games: readonly GameScore[]; evidence: Uint8Array | null },
   now: Date,
-): Promise<ReportResult> {
+): Promise<SubmitResult> {
   const { tournament, match } = target;
   const seat = findSeat(target, now);
   if (!seat.ok) return seat;
   if (!areValidGames(match.bestOf, games)) return { ok: false, error: "invalid_games" };
+
+  const before = reportsOf(await repository.listReports(tournament.id), match.id);
+  const mine = before.find((report) => report.slot === seat.slot);
+  const rival = before.find((report) => report.slot !== seat.slot);
+  if (!evidence && needsEvidence(games, mine, rival)) {
+    return { ok: false, error: "evidence_required" };
+  }
 
   let evidenceFile: string | null = null;
   if (evidence) {
@@ -103,7 +126,13 @@ export async function submitReport(
   }
   const isSaved = await repository.saveReport(match.id, seat.slot, games, evidenceFile);
   if (!isSaved) return { ok: false, error: "match_closed" };
-  return settleReported(repository, tournament, match.id, now);
+  const result = await settleReported(repository, tournament, match.id, now);
+  if (!result.ok || !rival || result.outcome === reportVerdict(before, now).kind) return result;
+  if (result.outcome === "disputed") return { ...result, news: { kind: "disputed" } };
+  // El del rival es ahora el más antiguo de los dos
+  return result.outcome === "conflict"
+    ? { ...result, news: { kind: "conflict", until: conflictDeadline(rival) } }
+    : result;
 }
 
 /** Da por bueno el resultado del rival, siempre que siga siendo el que se enseñó. */

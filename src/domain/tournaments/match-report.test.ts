@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { evidenceFileName, evidenceType, isEvidenceFileName } from "./match-evidence";
 import {
   areValidGames,
+  needsEvidence,
   reportBlocker,
   reportVerdict,
   type GameScore,
@@ -49,9 +50,37 @@ describe("reportVerdict", () => {
     expect(reportVerdict([same, mine], at("19:05"))).toEqual({ kind: "settled", report: mine });
   });
 
-  it("una disputa no se cierra sola aunque pase el tiempo", () => {
-    const other = report("b", "19:05", games("2-1", "0-3", "3-0", "1-0"));
-    expect(reportVerdict([report("a", "19:00", WIN), other], at("23:00")).kind).toBe("disputed");
+  const other = report("b", "19:05", games("2-1", "0-3", "3-0", "1-0"));
+  const proof = { evidenceFile: "x.jpg" };
+
+  it("si no coinciden, los equipos tienen un plazo antes de que decida un admin", () => {
+    const both = [report("a", "19:00", WIN), other];
+    expect(reportVerdict(both, at("19:29"))).toEqual({ kind: "conflict", until: at("19:30") });
+    expect(reportVerdict(both, at("19:30")).kind).toBe("disputed");
+    expect(reportVerdict(both, at("23:00")).kind).toBe("disputed");
+  });
+
+  it("con las dos capturas pasa ya al admin; con una, no", () => {
+    const mine = { ...report("a", "19:00", WIN), ...proof };
+    expect(reportVerdict([mine, other], at("19:06")).kind).toBe("conflict");
+    expect(reportVerdict([mine, { ...other, ...proof }], at("19:06")).kind).toBe("disputed");
+  });
+
+  it("reenviar el propio no alarga el plazo del otro", () => {
+    const again = report("a", "19:34", WIN);
+    expect(reportVerdict([again, other], at("19:34"))).toEqual({
+      kind: "conflict",
+      until: at("19:35"),
+    });
+  });
+
+  it("la captura solo es obligatoria para mantener un resultado distinto", () => {
+    const mine = report("a", "19:00", WIN);
+    expect(needsEvidence(WIN, undefined, other)).toBe(false);
+    expect(needsEvidence(WIN, mine, undefined)).toBe(false);
+    expect(needsEvidence(WIN, mine, other)).toBe(true);
+    expect(needsEvidence(other.games, mine, other)).toBe(false);
+    expect(needsEvidence(WIN, { ...mine, ...proof }, other)).toBe(false);
   });
 });
 

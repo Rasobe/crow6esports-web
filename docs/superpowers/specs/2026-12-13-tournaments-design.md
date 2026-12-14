@@ -297,7 +297,9 @@ Migración `20261224090000_add_tournament_reports.sql`.
 - **Qué se pone:** los goles de cada partida y, si se quiere, una captura. La captura se reduce en el navegador y solo la ve el admin.
 - **El rival:** confirma o pone el suyo. Se compara el marcador de la serie, no los goles de cada partida. Si coincide, el ganador avanza.
 - **Sin respuesta:** a los 15 minutos se da por bueno. No hay tarea programada: se cierra cuando alguien abre el torneo, el partido o el panel.
-- **Disputa:** sale como aviso en el panel, con los dos resultados y sus capturas. El admin da por bueno uno o pone otro. También se cierra si un equipo corrige el suyo y coincide.
+- **Conflicto:** si no coinciden, primero lo intentan arreglar los equipos: aceptar el del rival, corregir el propio o mantenerlo con una captura, que entonces es obligatoria. Tienen hasta 30 minutos después del resultado más antiguo de los dos (siempre quedan al menos 15); reenviar el propio no lo alarga.
+- **Disputa:** con las dos capturas, o al acabar ese plazo, pasa a un admin: sale como aviso en el panel, con los dos resultados y sus capturas. Da por bueno uno o pone otro. También se cierra si un equipo corrige el suyo y coincide.
+- **Discord del staff:** un aviso al empezar el conflicto, con la hora límite, y otro si los dos adjuntan captura. Al acabar el plazo no hay aviso, solo sale en el panel.
 - **Cambios:** si cambia el rival o la hora, los resultados enviados se borran. El admin puede corregir un partido terminado con las mismas reglas de siempre.
 - **Qué se ve:** al terminar, la página del partido enseña el marcador de cada partida.
 
