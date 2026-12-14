@@ -1,0 +1,60 @@
+---
+import "./tournaments.scss";
+import "./tournament-bracket.scss";
+import "./tournament-overlay.scss";
+import type { TournamentPage } from "@/application/tournaments/tournaments";
+import { createTranslator } from "@/ui/i18n";
+import { bracketSections } from "../lib/bracket-view";
+import { createMatchContext } from "../lib/match-view";
+import { visibleSections } from "../lib/overlay-view";
+import BracketRounds from "./_components/BracketRounds.astro";
+import SwissTable from "./_components/SwissTable.astro";
+
+interface Props {
+  page: TournamentPage;
+  /** `upper` o `lower`, para enseñar solo uno de los dos cuadros. */
+  view: string | null;
+}
+
+const { page, view } = Astro.props;
+const { tournament, matches, groups } = page;
+const t = createTranslator(Astro.locals.locale, "tournaments");
+const context = createMatchContext(page);
+const sections = visibleSections(bracketSections(matches, t), view);
+const isDouble = matches.some((match) => match.side === "lower");
+const groupTitle = (index: number) =>
+  groups.length > 1 ? t("swiss.group", { letter: "AB".charAt(index) }) : t("swiss.title");
+---
+
+{/* Se refresca también antes de empezar: OBS suele estar listo antes que el cuadro */}
+<tournament-page data-live={String(tournament.status !== "finished")}>
+  <bracket-overlay class="bracket-overlay">
+    <div class="bracket-overlay__content" data-live-region="overlay">
+      {sections.map((section) => (
+        <BracketRounds
+          title={isDouble ? t(`bracket.${section.id}`) : null}
+          rounds={section.rounds}
+          context={context}
+        />
+      ))}
+      {/* Con el cuadro final ya creado, la clasificación del suizo sobra */}
+      {sections.length === 0 && groups.length > 0 && (
+        <div class="bracket-overlay__groups">
+          {groups.map((group) => (
+            <SwissTable
+              title={groupTitle(group.index)}
+              standings={group.standings}
+              entries={context.entries}
+              mine={context.mine}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  </bracket-overlay>
+</tournament-page>
+
+<script>
+  import "../lib/bracket-overlay";
+  import "../lib/tournament-live";
+</script>

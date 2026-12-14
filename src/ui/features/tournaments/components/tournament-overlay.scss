@@ -1,0 +1,55 @@
+@use "styles/layers";
+@layer components {
+  .bracket-overlay {
+    position: fixed;
+    inset: var(--space-6);
+
+    // Sobre el vídeo, las líneas del cuadro necesitan más contraste
+    --border-soft: rgb(var(--white-rgb) / 0.5);
+  }
+
+  .bracket-overlay__content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: grid;
+    gap: var(--space-8);
+    width: max-content;
+    transform-origin: 0 0;
+
+    .bracket-rounds__nav {
+      display: none;
+    }
+
+    .bracket-rounds__scroller {
+      padding: 0;
+      overflow: visible;
+    }
+
+    .bracket-round {
+      flex: 0 0 18rem;
+    }
+
+    .tournament-section-title,
+    .bracket-round__title {
+      padding: var(--space-2) var(--space-3);
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
+    .tournament-section-title {
+      width: fit-content;
+    }
+  }
+
+  .bracket-overlay__groups {
+    display: flex;
+    gap: var(--space-8);
+    align-items: start;
+
+    .swiss-table {
+      width: 34rem;
+      background: var(--bg-surface);
+    }
+  }
+}

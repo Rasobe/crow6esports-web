@@ -1,7 +1,7 @@
 ---
 import { getMatchHelp } from "@/application/tournaments/admin-calls";
 import { getMatchDesk, matchSeats } from "@/application/tournaments/match-desk";
-import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
+import { loadSettled } from "@/application/tournaments/load-settled";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { canCallAdmin } from "@/domain/tournaments/admin-call";
 import { container } from "@/infrastructure/container";
@@ -19,26 +19,16 @@ let page: Awaited<ReturnType<typeof getTournamentMatchPage>> = null;
 try {
   if (target.success) {
     const { slug, number } = target.data;
-    page = await getTournamentMatchPage(container.tournamentDirectory, slug, number);
+    page = await loadSettled(
+      () => getTournamentMatchPage(container.tournamentDirectory, slug, number),
+      () => container.tournamentAdminRepository,
+      new Date(),
+    );
   }
 } catch (error) {
   console.error("Tournament match could not be loaded", error);
 }
 if (!page) return Astro.rewrite("/404");
-try {
-  const { tournament, matches } = page;
-  const repository = container.tournamentAdminRepository;
-  if (
-    tournament.status === "live" &&
-    (await settleDueMatches(repository, tournament, matches, new Date()))
-  ) {
-    page =
-      (await getTournamentMatchPage(container.tournamentDirectory, tournament.slug, page.number)) ??
-      page;
-  }
-} catch (error) {
-  console.error("Due matches could not be settled", error);
-}
 
 const { tournament, match, entries, number } = page;
 
