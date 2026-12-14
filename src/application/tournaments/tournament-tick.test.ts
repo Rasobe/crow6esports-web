@@ -64,21 +64,21 @@ describe("runTournamentTick", () => {
   });
 
   it("avisa una sola vez si no aparece ninguno", async () => {
-    for (let at = 0; at <= 60; at += 5) await tick(at);
+    for (let at = 0; at <= 90; at += 15) await tick(at);
     expect(notify).toHaveBeenCalledOnce();
     expect(notify).toHaveBeenCalledWith(expect.objectContaining({ reason: "no_show", number: 1 }));
   });
 
   it("avisa una sola vez al acabar el plazo de un conflicto, aunque la tarea se retrase", async () => {
     reports = [report("a", 21), report("b", 25)];
-    for (let at = 25; at <= 90; at += 5) await tick(at + 2);
+    for (let at = 30; at <= 120; at += 15) await tick(at + (at % 2 ? 14 : 1));
     expect(notify).toHaveBeenCalledOnce();
     expect(notify).toHaveBeenCalledWith(expect.objectContaining({ reason: "conflict" }));
   });
 
   it("con las dos capturas no repite el aviso", async () => {
     reports = [report("a", 21, "a.jpg"), report("b", 25, "b.jpg")];
-    for (let at = 25; at <= 90; at += 5) await tick(at);
+    for (let at = 30; at <= 120; at += 15) await tick(at);
     expect(notify).not.toHaveBeenCalled();
   });
 
@@ -86,7 +86,7 @@ describe("runTournamentTick", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     matches = [matches[0]!, { ...matches[0]!, id: "otro", position: 1 }];
     notify.mockRejectedValueOnce(new Error("Discord caído"));
-    expect(await tick(10)).toEqual({ settled: [], notified: 1, failed: [] });
+    expect(await tick(15)).toEqual({ settled: [], notified: 1, failed: [] });
     expect(notify).toHaveBeenCalledTimes(2);
   });
 

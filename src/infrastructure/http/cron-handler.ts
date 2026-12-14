@@ -26,3 +26,23 @@ export function createCronHandler(
     }
   };
 }
+
+/** Lanza varios trabajos en la misma tarea: si uno falla, los demás terminan igual. */
+export async function runJobs(
+  jobs: Record<string, () => Promise<unknown>>,
+): Promise<Record<string, unknown>> {
+  const names = Object.keys(jobs);
+  const results = await Promise.allSettled(names.map(async (name) => jobs[name]!()));
+  const failed = names.filter((name, index) => {
+    const result = results[index]!;
+    if (result.status === "rejected") console.error(`The ${name} job failed`, result.reason);
+    return result.status === "rejected";
+  });
+  if (failed.length > 0) throw new Error(`Failed jobs: ${failed.join(", ")}`);
+  return Object.fromEntries(
+    results.map((result, index) => [
+      names[index]!,
+      result.status === "fulfilled" ? result.value : null,
+    ]),
+  );
+}
