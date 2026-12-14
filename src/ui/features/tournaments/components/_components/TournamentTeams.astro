@@ -1,10 +1,9 @@
 ---
 import type { PublicEntry } from "@/domain/tournaments/entry";
 import type { Tournament } from "@/domain/tournaments/tournament";
-import { rankLabel } from "@/ui/features/players/lib/rank-label";
-import { createTranslator, localizePath } from "@/ui/i18n";
+import { createTranslator } from "@/ui/i18n";
 import { TeamMark } from "@/ui/shared/components";
-import { playerPath } from "@/ui/shared/lib/player-path";
+import EntryRoster from "./EntryRoster.astro";
 
 interface Props {
   tournament: Tournament;
@@ -12,18 +11,12 @@ interface Props {
 }
 
 const { tournament, entries } = Astro.props;
-const { locale } = Astro.locals;
-const t = createTranslator(locale, "tournaments");
-const tp = createTranslator(locale, "players");
+const t = createTranslator(Astro.locals.locale, "tournaments");
 const isSolo = tournament.mode === "1v1";
 const groups = [
   { title: null, entries: entries.filter((entry) => entry.status === "accepted") },
   { title: t("waitlist"), entries: entries.filter((entry) => entry.status === "waitlisted") },
 ].filter((group) => group.entries.length > 0);
-const detailOf = (player: PublicEntry["players"][number]) =>
-  [!player.isStarter && t("register.roles.substitute"), player.rank && rankLabel(tp, player.rank)]
-    .filter(Boolean)
-    .join(" · ");
 ---
 
 {entries.length === 0 && (
@@ -50,20 +43,7 @@ const detailOf = (player: PublicEntry["players"][number]) =>
               <span class="tournament-team__seed">{t("seed", { n: entry.seed })}</span>
             )}
           </div>
-          <ul class="tournament-team__players">
-            {entry.players.map((player) => (
-              <li>
-                {player.publicId ? (
-                  <a href={localizePath(locale, playerPath(player.publicId))}>
-                    {player.displayName}
-                  </a>
-                ) : (
-                  <span>{player.displayName}</span>
-                )}
-                <span class="tournament-team__rank">{detailOf(player)}</span>
-              </li>
-            ))}
-          </ul>
+          <EntryRoster players={entry.players} />
         </li>
       ))}
     </ul>

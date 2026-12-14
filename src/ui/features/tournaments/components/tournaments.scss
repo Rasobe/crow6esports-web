@@ -152,6 +152,16 @@
     }
   }
 
+  .tournament__highlights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
+    gap: var(--space-3);
+  }
+
+  a.tournament-highlight:hover {
+    background: var(--bg-raised);
+  }
+
   .tournament-highlight {
     display: flex;
     flex-wrap: wrap;

@@ -1,6 +1,7 @@
 ---
 import { ROUTES } from "@config/routes";
 import type { TournamentPlayer } from "@/application/tournaments/tournaments";
+import { isParticipant } from "@/domain/tournaments/entry";
 import { canWithdraw } from "@/domain/tournaments/registration";
 import { needsTeam, startersFor, type Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, localizePath } from "@/ui/i18n";
@@ -37,7 +38,9 @@ const withTeam = needsTeam(mode);
 const starters = startersFor(mode);
 const isOpen = status === "registration";
 const isCheckIn = status === "check_in";
-const { entries, teams } = viewer.kind === "ready" ? viewer.player : { entries: [], teams: [] };
+const { teams, ...player } = viewer.kind === "ready" ? viewer.player : { entries: [], teams: [] };
+// Empezado el torneo, quien juega ya ve su próximo partido: solo se avisa a quien no entró
+const entries = player.entries.filter((entry) => isOpen || isCheckIn || !isParticipant(entry));
 const eligible = teams.filter((team) => team.members.filter((m) => m.plays).length >= starters);
 const selected = eligible.find((team) => team.id === teamId) ?? eligible[0];
 const shortTeam = selected ? undefined : teams[0];

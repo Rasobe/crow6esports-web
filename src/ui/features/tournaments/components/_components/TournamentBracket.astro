@@ -3,6 +3,7 @@ import "../tournament-bracket.scss";
 import type { TournamentPage } from "@/application/tournaments/tournaments";
 import { createTranslator } from "@/ui/i18n";
 import { bracketSections, groupRounds } from "../../lib/bracket-view";
+import { createMatchContext } from "../../lib/match-view";
 import BracketRounds from "./BracketRounds.astro";
 import SwissTable from "./SwissTable.astro";
 
@@ -13,9 +14,9 @@ interface Props {
 }
 
 const { page, mine } = Astro.props;
-const { entries, matches, groups } = page;
+const { matches, groups } = page;
 const t = createTranslator(Astro.locals.locale, "tournaments");
-const byId = new Map(entries.map((entry) => [entry.id, entry]));
+const context = createMatchContext(page, mine);
 const sections = bracketSections(matches, t);
 
 const sectionTitle = (id: string) => {
@@ -28,12 +29,7 @@ const groupTitle = (index: number) =>
 
 <div class="tournament-bracket">
   {sections.map((section) => (
-    <BracketRounds
-      title={sectionTitle(section.id)}
-      rounds={section.rounds}
-      entries={byId}
-      mine={mine}
-    />
+    <BracketRounds title={sectionTitle(section.id)} rounds={section.rounds} context={context} />
   ))}
 
   {groups.map((group) => (
@@ -41,7 +37,7 @@ const groupTitle = (index: number) =>
       <SwissTable
         title={groupTitle(group.index)}
         standings={group.standings}
-        entries={byId}
+        entries={context.entries}
         mine={mine}
       />
       <BracketRounds
@@ -51,8 +47,7 @@ const groupTitle = (index: number) =>
           title: t("rounds.n", { n: index + 1 }),
           matches: ofRound,
         }))}
-        entries={byId}
-        mine={mine}
+        context={context}
         isFlat
       />
     </>

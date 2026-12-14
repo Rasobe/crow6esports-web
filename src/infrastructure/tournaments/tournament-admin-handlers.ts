@@ -10,6 +10,7 @@ import {
   reviewEntry,
   saveSeeding,
   setEntryCheckIn,
+  setMatchTime,
   startTournament,
   undoStart,
   updateTournamentSettings,
@@ -28,6 +29,7 @@ import {
   createTournamentSchema,
   entryIdSchema,
   matchResultSchema,
+  matchTimeSchema,
   parseSeedPositions,
   statusChangeSchema,
   tournamentSettingsSchema,
@@ -145,7 +147,7 @@ async function runAction(
     case "propose_seeds":
       return saveSeeding(repository, tournament, null);
     case "start": {
-      const result = await startTournament(repository, tournament, deps.createId);
+      const result = await startTournament(repository, tournament, deps.createId, deps.now());
       // El suizo no tiene cuadro hasta los playoffs
       if (result.ok && tournament.format !== "swiss") predictInBackground(tournament, deps);
       return result;
@@ -153,9 +155,9 @@ async function runAction(
     case "undo_start":
       return undoStart(repository, tournament);
     case "next_round":
-      return generateNextRound(repository, tournament, deps.createId);
+      return generateNextRound(repository, tournament, deps.createId, deps.now());
     case "create_playoffs": {
-      const result = await createPlayoffs(repository, tournament, deps.createId);
+      const result = await createPlayoffs(repository, tournament, deps.createId, deps.now());
       if (result.ok) predictInBackground(tournament, deps);
       return result;
     }
@@ -205,7 +207,14 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
         const parsed = matchResultSchema.safeParse(fields);
         if (!parsed.success) return back(page, { ok: false, error: "invalid_score" }, "#partidos");
         const { matchId, ...score } = parsed.data;
-        const result = await recordMatchResult(repository, tournament, matchId, score);
+        const result = await recordMatchResult(repository, tournament, matchId, score, deps.now());
+        return back(page, result, `#partido-${matchId}`);
+      }
+      if (fields.intent === "match_time") {
+        const parsed = matchTimeSchema.safeParse(fields);
+        if (!parsed.success) return back(page, INVALID, "#partidos");
+        const { matchId, startsAt } = parsed.data;
+        const result = await setMatchTime(repository, tournament, matchId, startsAt);
         return back(page, result, `#partido-${matchId}`);
       }
       const outcome = await runAction(fields, tournament, deps);

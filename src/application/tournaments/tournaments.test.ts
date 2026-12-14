@@ -12,6 +12,7 @@ import type {
 import {
   countPendingCheckIns,
   getMyTournaments,
+  getTournamentMatchPage,
   getTournamentPage,
   getTournamentPlayer,
   nextMatchOf,
@@ -187,5 +188,16 @@ describe("registerTeam", () => {
     });
     const boom = vi.fn().mockRejectedValue(new Error("boom"));
     await expect(register(account({ registerTeam: boom }))).rejects.toThrow("boom");
+  });
+});
+
+describe("getTournamentMatchPage", () => {
+  it("encuentra el partido por su número y no inventa los que no hay", async () => {
+    const page = await getTournamentMatchPage(directory(), "copa", 1);
+    expect(page?.match).toMatchObject({ side: "upper", round: 1, position: 0 });
+    // La segunda final no tiene página mientras no haya que jugarla
+    expect(await getTournamentMatchPage(directory(), "copa", matches.length)).toBeNull();
+    expect(await getTournamentMatchPage(directory(), "copa", 99)).toBeNull();
+    expect(await getTournamentMatchPage(directory(null), "copa", 1)).toBeNull();
   });
 });

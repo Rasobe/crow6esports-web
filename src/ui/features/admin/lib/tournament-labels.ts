@@ -68,6 +68,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   swiss_finished: "El suizo ha terminado: crea los playoffs.",
   swiss_unfinished: "Los playoffs se crean cuando termina el suizo.",
   swiss_pairing_failed: "No se ha podido emparejar la ronda.",
+  already_played: "Ese partido ya se ha jugado: no se puede cambiar su hora.",
   not_found: "Ese partido ya no existe.",
   teams_missing: "Ese partido todavía no tiene a sus dos equipos.",
   invalid_score:
