@@ -17,13 +17,15 @@ import type { Tournament } from "./tournament";
 export interface TournamentMatch extends Series {
   /** Grupo del suizo (0 o 1); el cuadro usa siempre el 0. */
   groupIndex: number;
+  /** A quién daba la IA como ganador; null si no hay predicción. */
+  aiWinnerId: string | null;
 }
 
 type BracketRules = Pick<Tournament, "id" | "bestOf" | "grandFinalReset">;
 type SwissTournament = BracketRules & { swiss: NonNullable<Tournament["swiss"]> };
 
 const inGroup = (series: readonly Series[], groupIndex: number): TournamentMatch[] =>
-  series.map((item) => ({ ...item, groupIndex }));
+  series.map((item) => ({ ...item, groupIndex, aiWinnerId: null }));
 
 /**
  * El cuadro completo. En doble eliminación con reset hay una segunda final, sin equipos hasta
@@ -83,8 +85,8 @@ export function applyTournamentResult(
 
   const result = applySeriesResult(matches, matchId, score);
   if (!result.ok) return result;
-  const groupOf = new Map(matches.map((item) => [item.id, item.groupIndex]));
-  const changed = result.changed.map((item) => ({ ...item, groupIndex: groupOf.get(item.id)! }));
+  const byId = new Map(matches.map((item) => [item.id, item]));
+  const changed = result.changed.map((item) => ({ ...byId.get(item.id)!, ...item }));
 
   const { first, reset } = finals(matches);
   if (!reset || matchId !== first?.id) return { ok: true, changed };

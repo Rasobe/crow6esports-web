@@ -2,6 +2,7 @@ import { isBracketSeries } from "@/domain/brackets/series";
 import { isPublicId } from "@/domain/players/public-player";
 import { canManageTeam, isTeamId, type Team } from "@/domain/teams/team";
 import type { TeamAccount, TeamDirectory } from "@/domain/teams/team.repository";
+import { bracketForecast, type BracketForecast } from "@/domain/tournaments/bracket-prediction";
 import { toBracketTeams, type PublicEntry } from "@/domain/tournaments/entry";
 import {
   needsCheckIn,
@@ -34,6 +35,8 @@ export interface TournamentPage {
   /** Vacío si el formato no es suizo o aún no ha empezado. */
   groups: SwissGroup[];
   champion: PublicEntry | null;
+  /** Lo que predijo la IA; null si no hay predicción. */
+  forecast: (BracketForecast & { champion: PublicEntry }) | null;
 }
 
 export const listPublicTournaments = (directory: TournamentDirectory): Promise<Tournament[]> =>
@@ -51,6 +54,8 @@ export async function getTournamentPage(
   ]);
   const { swiss } = tournament;
   const championId = tournamentChampion(matches);
+  const forecast = bracketForecast(matches);
+  const predicted = entries.find((entry) => entry.id === forecast?.championId);
   return {
     tournament,
     entries,
@@ -62,6 +67,7 @@ export async function getTournamentPage(
     groups:
       swiss && matches.length > 0 ? swissGroups({ swiss }, toBracketTeams(entries), matches) : [],
     champion: entries.find((entry) => entry.id === championId) ?? null,
+    forecast: forecast && predicted ? { ...forecast, champion: predicted } : null,
   };
 }
 

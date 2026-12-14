@@ -1859,6 +1859,10 @@
       "stream": "Stream"
     },
     "champion": "Champion",
+    "forecast": {
+      "label": "AI predicted champion",
+      "hits": "Matches called right: {hits} of {total}"
+    },
     "next_match": "Your next match",
     "tbd": "TBD",
     "bye": "Bye",

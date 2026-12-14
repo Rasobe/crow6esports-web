@@ -248,6 +248,15 @@ En `/admin/tournaments`: crear, inscripciones, check-in manual, seeding, generar
 - **`/tournaments`:** lista de los públicos. La ruta está `live` porque `soon` taparía también los enlaces privados, pero no sale en el sitemap y lleva `noindex` mientras esté vacía.
 - **Inscribirse:** el dueño o un manager elige titulares y suplentes; en 1v1, el propio jugador. Después puede retirarse y hacer el check-in.
 - **En móvil:** una ronda por pantalla, deslizando o con los botones de ronda.
+
+## 16. Predicción de la IA (fase 2)
+
+Migración `20261222090000_add_tournament_ai_picks.sql`: el ganador previsto se guarda en cada partido.
+
+- **Cuándo:** al generar el cuadro, en segundo plano. En un suizo, al crear los playoffs. El torneo empieza aunque la IA falle, y el panel permite pedirla a mano hasta el primer resultado.
+- **Con qué:** seed, rangos declarados de los titulares y, en los playoffs, los resultados del suizo. No se le mandan nombres.
+- **Congelada:** la base de datos rechaza una segunda predicción. Solo desaparece al volver al check-in, que borra los partidos.
+- **Qué se ve:** el campeón previsto y cuántos cruces lleva acertados. Con segunda final, la final cuenta para quien gana el torneo.
 - **Actualización:** mientras se juega, la página se vuelve a pedir cada 30 s y solo cambian la cabecera y el cuadro.
 - **Directo:** reproductor de Twitch o YouTube; cualquier otro enlace se abre aparte.
 

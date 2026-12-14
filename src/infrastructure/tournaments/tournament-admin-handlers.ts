@@ -1,3 +1,4 @@
+import { predictBracket } from "@/application/tournaments/predict-bracket";
 import {
   changeTournamentStatus,
   createPlayoffs,
@@ -13,6 +14,7 @@ import {
   undoStart,
   updateTournamentSettings,
 } from "@/application/tournaments/tournament-admin";
+import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import {
@@ -37,6 +39,10 @@ export interface TournamentAdminDeps {
   /** 10 caracteres [a-z0-9] que no se pueden adivinar: protege el enlace de un torneo privado. */
   createCode: () => string;
   now: () => Date;
+  /** Null si la IA no está configurada. */
+  getPredictor: () => BracketPredictor | null;
+  /** Deja un trabajo en marcha después de responder. */
+  runInBackground: (work: Promise<unknown>) => void;
 }
 
 export const TOURNAMENTS_ADMIN_PAGE = "/admin/tournaments";
@@ -55,7 +61,10 @@ async function readPanelForm(request: Request): Promise<Fields | Response> {
   return (await readFormFields(request)) ?? redirectTo(`${TOURNAMENTS_ADMIN_PAGE}?error=invalid`);
 }
 
-export function createTournamentHandler({ getRepository, createCode }: TournamentAdminDeps) {
+export function createTournamentHandler({
+  getRepository,
+  createCode,
+}: Pick<TournamentAdminDeps, "getRepository" | "createCode">) {
   return async (request: Request): Promise<Response> => {
     const fields = await readPanelForm(request);
     if (fields instanceof Response) return fields;
@@ -94,6 +103,17 @@ async function runEntryAction(
   }
 }
 
+/** La IA puede tardar minutos y no debe frenar el torneo: si falla, se pide otra vez a mano. */
+function predictInBackground(tournament: Tournament, deps: TournamentAdminDeps): void {
+  const predictor = deps.getPredictor();
+  if (!predictor) return;
+  deps.runInBackground(
+    predictBracket(deps.getRepository(), predictor, tournament).catch((error: unknown) =>
+      console.error("The AI bracket prediction could not start", error),
+    ),
+  );
+}
+
 async function runAction(
   fields: Fields,
   tournament: Tournament,
@@ -124,14 +144,27 @@ async function runAction(
       return saveSeeding(repository, tournament, parseSeedPositions(fields));
     case "propose_seeds":
       return saveSeeding(repository, tournament, null);
-    case "start":
-      return startTournament(repository, tournament, deps.createId);
+    case "start": {
+      const result = await startTournament(repository, tournament, deps.createId);
+      // El suizo no tiene cuadro hasta los playoffs
+      if (result.ok && tournament.format !== "swiss") predictInBackground(tournament, deps);
+      return result;
+    }
     case "undo_start":
       return undoStart(repository, tournament);
     case "next_round":
       return generateNextRound(repository, tournament, deps.createId);
-    case "create_playoffs":
-      return createPlayoffs(repository, tournament, deps.createId);
+    case "create_playoffs": {
+      const result = await createPlayoffs(repository, tournament, deps.createId);
+      if (result.ok) predictInBackground(tournament, deps);
+      return result;
+    }
+    case "predict": {
+      const predictor = deps.getPredictor();
+      return predictor
+        ? predictBracket(repository, predictor, tournament)
+        : { ok: false, error: "ai_not_configured" };
+    }
     default:
       return INVALID;
   }

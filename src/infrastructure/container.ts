@@ -25,6 +25,7 @@ import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/player.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TeamLogoStore } from "@/domain/pickem/team-logo";
+import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
@@ -59,6 +60,7 @@ import {
   createSupabaseTeamLogoFiles,
 } from "./teams/team.supabase-repository";
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
+import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
 import { createSupabaseTournamentAdminRepository } from "./tournaments/tournament-admin.supabase-repository";
 import {
   createSupabaseTournamentAccount,
@@ -209,6 +211,10 @@ export const container = {
   },
   get aiPredictor(): AiPredictor | null {
     return resolveAiPredictor();
+  },
+  /** Null sin ANTHROPIC_API_KEY: el torneo se juega igual, sin predicción. */
+  get bracketPredictor(): BracketPredictor | null {
+    return ANTHROPIC_API_KEY ? createClaudeBracketPredictor({ apiKey: ANTHROPIC_API_KEY }) : null;
   },
   get automationLog(): AutomationLog {
     return createSupabaseAutomationLog(resolveSupabaseClient());
