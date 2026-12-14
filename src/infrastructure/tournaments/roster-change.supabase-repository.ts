@@ -1,10 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { isRegistrationError } from "@/domain/tournaments/registration";
-import type {
-  RosterCandidate,
-  RosterChange,
-  RosterChangeRepository,
-} from "@/domain/tournaments/roster-change";
+import type { RosterCandidate, RosterChangeRepository } from "@/domain/tournaments/roster-change";
 
 interface CandidateRow {
   entry_id: string;
@@ -12,16 +8,6 @@ interface CandidateRow {
   display_name: string;
   rank: string | null;
   joined_at: string;
-}
-
-interface ChangeRow {
-  id: number;
-  entry_id: string;
-  kind: string;
-  out_name: string | null;
-  in_name: string;
-  reason: string;
-  created_at: string;
 }
 
 function fail(action: string, error: { message: string } | null): void {
@@ -49,25 +35,6 @@ export function createSupabaseRosterChangeRepository(
         candidates.set(row.entry_id, [...(candidates.get(row.entry_id) ?? []), candidate]);
       }
       return candidates;
-    },
-
-    async list(tournamentId) {
-      const { data, error } = await client
-        .from("tournament_roster_changes")
-        .select("id, entry_id, kind, out_name, in_name, reason, created_at")
-        .eq("tournament_id", tournamentId)
-        .order("id", { ascending: false });
-      fail("list the roster changes", error);
-      return (data as ChangeRow[]).map((row) => ({
-        id: row.id,
-        entryId: row.entry_id,
-        // Los valores posibles los garantiza la restricción de la tabla
-        kind: row.kind as RosterChange["kind"],
-        nameOut: row.out_name,
-        nameIn: row.in_name,
-        reason: row.reason,
-        createdAt: row.created_at,
-      }));
     },
 
     async change({ entryId, playerOut, playerIn, reason }) {

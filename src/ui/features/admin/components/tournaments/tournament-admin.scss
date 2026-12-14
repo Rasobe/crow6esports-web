@@ -71,9 +71,45 @@
     .pickem-admin__field {
       width: 100%;
     }
+  }
+
+  // En su propia línea, debajo del marcador
+  .tournament-admin__reason {
+    grid-column: 1 / -1;
+    order: 1;
+    justify-self: center;
+    width: min(100%, 24rem);
+  }
+
+  .tournament-admin__log {
+    padding: 0 var(--space-5) var(--space-5);
+  }
+
+  .tournament-admin__decisions {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    margin: var(--space-3) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    list-style: none;
 
     li {
+      padding-left: var(--space-3);
+      border-left: var(--line-subtle);
       overflow-wrap: anywhere;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    a {
+      color: var(--brand);
+    }
+
+    .tournament-admin__by {
+      color: var(--text-muted);
     }
   }
 

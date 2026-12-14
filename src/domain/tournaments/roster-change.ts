@@ -2,8 +2,6 @@ import type { EntryPlayer, TournamentEntry } from "./entry";
 import { MAX_SUBSTITUTES, type RegistrationError } from "./registration";
 import { needsTeam, startersFor, type Tournament } from "./tournament";
 
-export const ROSTER_REASON = { min: 3, max: 200 } as const;
-
 /** Miembro del equipo que puede entrar: juega y no está ni ha estado con otro en el torneo. */
 export interface RosterCandidate {
   publicId: string;
@@ -21,22 +19,9 @@ export interface RosterChangeRequest {
   reason: string;
 }
 
-/** Un cambio ya hecho. */
-export interface RosterChange {
-  id: number;
-  entryId: string;
-  kind: "replace" | "add" | "role";
-  nameOut: string | null;
-  nameIn: string;
-  reason: string;
-  createdAt: string;
-}
-
 export interface RosterChangeRepository {
   /** Quién puede entrar en cada inscripción, por su id. */
   listCandidates(tournamentId: string): Promise<Map<string, RosterCandidate[]>>;
-  /** Del más reciente al más antiguo. */
-  list(tournamentId: string): Promise<RosterChange[]>;
   /** Devuelve el motivo si la base de datos lo rechaza. */
   change(request: RosterChangeRequest): Promise<RegistrationError | null>;
 }

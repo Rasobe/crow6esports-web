@@ -7,6 +7,7 @@ import { createTournamentActionHandler } from "@/infrastructure/tournaments/tour
 const handleAction = createTournamentActionHandler({
   getRepository: () => container.tournamentAdminRepository,
   getCalls: () => container.adminCalls,
+  getDecisions: () => container.decisionLog,
   getRosters: () => container.rosterChanges,
   createId: () => crypto.randomUUID(),
   createCode: createPrivateCode,
@@ -16,7 +17,8 @@ const handleAction = createTournamentActionHandler({
   runInBackground: waitUntil,
 });
 
-export const POST: APIRoute = ({ request, params }) => handleAction(request, params.slug);
+export const POST: APIRoute = ({ request, params, locals }) =>
+  handleAction(request, params.slug, locals.adminEmail);
 
 export const ALL: APIRoute = () =>
   new Response(null, { status: 405, headers: { Allow: "POST", "Cache-Control": "no-store" } });

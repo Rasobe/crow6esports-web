@@ -1,0 +1,37 @@
+---
+import "./tournament-admin.scss";
+import type { Decision } from "@/domain/tournaments/decision";
+import { formatDateTime } from "@/ui/i18n";
+
+interface Props {
+  decisions: readonly Decision[];
+  /** Número de cada partido, para enlazarlo. Sin él, la lista ya es de un partido. */
+  numbers?: ReadonlyMap<string, number>;
+}
+
+const { decisions, numbers } = Astro.props;
+---
+
+<ol class="tournament-admin__decisions">
+  {decisions.map(({ summary, reason, adminEmail, createdAt, matchId }) => {
+    const number = matchId ? numbers?.get(matchId) : undefined;
+    return (
+      <li>
+        <p>
+          {number && (
+            <>
+              <a href={`#partido-${matchId}`}>Partido {number}</a>
+              {" · "}
+            </>
+          )}
+          {summary}
+        </p>
+        {reason && <p>Motivo: {reason}</p>}
+        <p class="tournament-admin__by">
+          {adminEmail} ·{" "}
+          <time datetime={createdAt}>{formatDateTime("es", new Date(createdAt))}</time>
+        </p>
+      </li>
+    );
+  })}
+</ol>
