@@ -28,6 +28,7 @@ import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TeamLogoStore } from "@/domain/pickem/team-logo";
 import type { AdminCallRepository, StaffNotifier } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
+import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
@@ -65,6 +66,10 @@ import {
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createSupabaseAdminCallRepository } from "./tournaments/admin-call.supabase-repository";
 import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
+import {
+  createSupabaseAdminChat,
+  createSupabasePlayerChat,
+} from "./tournaments/match-chat.supabase";
 import { createSupabaseEvidenceFiles } from "./tournaments/evidence.supabase-files";
 import { createSupabaseTournamentAdminRepository } from "./tournaments/tournament-admin.supabase-repository";
 import {
@@ -149,6 +154,7 @@ function createPlayerContext(request: Request, cookies: AstroCookies): PlayerCon
     accountFor: (userId) => createSupabasePlayerAccountRepository(client, userId),
     teamsFor: () => createSupabaseTeamAccount(client),
     tournamentsFor: () => createSupabaseTournamentAccount(client),
+    chatFor: () => createSupabasePlayerChat(client),
   };
 }
 
@@ -200,6 +206,9 @@ export const container = {
   },
   get tournamentAdminRepository(): TournamentAdminRepository {
     return createSupabaseTournamentAdminRepository(resolveSupabaseClient());
+  },
+  get adminChat(): MatchChat {
+    return createSupabaseAdminChat(resolveSupabaseClient());
   },
   get adminCalls(): AdminCallRepository {
     return createSupabaseAdminCallRepository(resolveSupabaseClient());

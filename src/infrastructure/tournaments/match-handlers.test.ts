@@ -68,6 +68,7 @@ function setup(isSignedIn = true, match = MATCH) {
   });
   const context = {
     auth: { getPlayer: async () => (isSignedIn ? { userId: "u" } : null) },
+    chatFor: vi.fn(),
     tournamentsFor: () => ({ myEntries: async () => [{ id: MINE, canManage: true }] }),
   } as unknown as PlayerContext;
   const send = async (fields: Record<string, string>, origin = ORIGIN) =>

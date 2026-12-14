@@ -1,0 +1,59 @@
+---
+import "./match-chat.scss";
+import "@/ui/shared/components/button/button.scss";
+import { CHAT_MESSAGE_MAX } from "@/domain/tournaments/match-chat";
+import { createTranslator, type Locale } from "@/ui/i18n";
+
+interface Props {
+  matchId: string;
+  names: Record<"a" | "b", string>;
+  locale: Locale;
+  /** En el panel escribe como admin y no lleva título: ya lo tiene el desplegable. */
+  isAdmin?: boolean;
+}
+
+const { matchId, names, locale, isAdmin = false } = Astro.props;
+const t = createTranslator(locale, "tournaments.match.chat");
+---
+
+<match-chat
+  class="match-chat"
+  hidden
+  data-endpoint={isAdmin ? "/api/admin/tournaments/chat" : "/api/tournaments/chat"}
+  data-match={matchId}
+  data-team-a={names.a}
+  data-team-b={names.b}
+  data-too-fast={t("too_fast")}
+  data-failed={t("failed")}
+>
+  {!isAdmin && (
+    <div>
+      <h2 class="match-chat__title">{t("title")}</h2>
+      <p class="match-chat__hint">{t("hint")}</p>
+    </div>
+  )}
+  <p class="match-chat__hint" data-empty>
+    {t("empty")}
+  </p>
+  <ol class="match-chat__list" role="log" aria-label={t("title")} tabindex="0"></ol>
+  <form class="match-chat__form">
+    <input
+      class="match-chat__input"
+      type="text"
+      name="body"
+      maxlength={CHAT_MESSAGE_MAX}
+      autocomplete="off"
+      required
+      placeholder={t("placeholder")}
+      aria-label={t("placeholder")}
+    />
+    <button type="submit" class="btn btn--primary btn--md">
+      {t("send")}
+    </button>
+  </form>
+  <p class="match-chat__error" role="alert"></p>
+</match-chat>
+
+<script>
+  import "../lib/match-chat";
+</script>

@@ -19,6 +19,7 @@ import { signInHref } from "@/ui/shared/lib/sign-in";
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { matchRoundTitle } from "../lib/bracket-view";
 import { createMatchContext, slotView, startText } from "../lib/match-view";
+import MatchChat from "./MatchChat.astro";
 import EntryRoster from "./_components/EntryRoster.astro";
 import MatchDesk from "./_components/MatchDesk.astro";
 import MatchHelp from "./_components/MatchHelp.astro";
@@ -30,12 +31,13 @@ interface Props {
   desk: MatchDeskData | null;
   /** Null si no puede llamar a un admin. */
   help: MatchHelpData | null;
+  canChat: boolean;
   isSignedIn: boolean;
   done: string | null;
   error: string | null;
 }
 
-const { page, desk, help, isSignedIn, done, error } = Astro.props;
+const { page, desk, help, canChat, isSignedIn, done, error } = Astro.props;
 const { tournament, matches, match, number } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
@@ -88,112 +90,125 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
 
   <TournamentNotice done={done} error={error} />
 
-  <div class="match-page" data-live-region="match">
-    <header class="tournament-hero">
-      <span class="match-page__status" data-status={status}>
-        {t(`match.status.${status}`)}
-      </span>
-      <h1 class="tournament-hero__name">{t("match.title", { n: number })}</h1>
-      <dl class="tournament-hero__facts">
-        {facts.map(({ label, value }) => (
-          <div>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
-    </header>
+  <div class="match-page">
+    <div class="match-page" data-live-region="match">
+      <header class="tournament-hero">
+        <span class="match-page__status" data-status={status}>
+          {t(`match.status.${status}`)}
+        </span>
+        <h1 class="tournament-hero__name">{t("match.title", { n: number })}</h1>
+        <dl class="tournament-hero__facts">
+          {facts.map(({ label, value }) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </header>
 
-    <div class="match-versus">
-      {slots.map(({ entry, name, result, checkedInAt, isHost }, index) => (
-        <section
-          class="match-versus__team"
-          data-side={index === 0 ? "a" : "b"}
-          data-result={result}
-        >
-          {entry && !context.isSolo && (
-            <TeamMark
-              team={{ name: entry.name, tag: entry.tag ?? entry.name, logoUrl: entry.logoUrl }}
-              size="lg"
-            />
+      <div class="match-versus">
+        {slots.map(({ entry, name, result, checkedInAt, isHost }, index) => (
+          <section
+            class="match-versus__team"
+            data-side={index === 0 ? "a" : "b"}
+            data-result={result}
+          >
+            {entry && !context.isSolo && (
+              <TeamMark
+                team={{ name: entry.name, tag: entry.tag ?? entry.name, logoUrl: entry.logoUrl }}
+                size="lg"
+              />
+            )}
+            <h2 class:list={["match-versus__name", !entry && "match-versus__name--empty"]}>
+              {name}
+            </h2>
+            {entry && entry.seed !== null && (
+              <p class="match-versus__detail">{t("seed", { n: entry.seed })}</p>
+            )}
+            {canPlay && (
+              <p class="match-versus__role" data-host={String(isHost)}>
+                {t(isHost ? "match.creates_room" : "match.joins_room")}
+              </p>
+            )}
+            {result === "won" && (
+              <p class="match-versus__winner">{t(match.isForfeit ? "match.forfeit" : "winner")}</p>
+            )}
+            {checkedInAt && (
+              <p class="match-versus__ready">
+                {t("match.checked_in", { time: formatTime(locale, new Date(checkedInAt)) })}
+              </p>
+            )}
+          </section>
+        ))}
+        <p class="match-versus__score">
+          {isFinished ? (
+            <>
+              <span data-result={slots[0]!.result}>{match.scoreA}</span>
+              <span aria-hidden="true">-</span>
+              <span data-result={slots[1]!.result}>{match.scoreB}</span>
+            </>
+          ) : (
+            "vs"
           )}
-          <h2 class:list={["match-versus__name", !entry && "match-versus__name--empty"]}>{name}</h2>
-          {entry && entry.seed !== null && (
-            <p class="match-versus__detail">{t("seed", { n: entry.seed })}</p>
-          )}
-          {canPlay && (
-            <p class="match-versus__role" data-host={String(isHost)}>
-              {t(isHost ? "match.creates_room" : "match.joins_room")}
-            </p>
-          )}
-          {result === "won" && (
-            <p class="match-versus__winner">{t(match.isForfeit ? "match.forfeit" : "winner")}</p>
-          )}
-          {checkedInAt && (
-            <p class="match-versus__ready">
-              {t("match.checked_in", { time: formatTime(locale, new Date(checkedInAt)) })}
-            </p>
-          )}
-        </section>
-      ))}
-      <p class="match-versus__score">
-        {isFinished ? (
-          <>
-            <span data-result={slots[0]!.result}>{match.scoreA}</span>
-            <span aria-hidden="true">-</span>
-            <span data-result={slots[1]!.result}>{match.scoreB}</span>
-          </>
-        ) : (
-          "vs"
-        )}
-      </p>
+        </p>
+      </div>
+
+      {isFinished && match.games && (
+        <ol class="match-games" aria-label={t("match.games")}>
+          {match.games.map(({ a, b }, index) => (
+            <li>
+              <span class="match-games__label">{t("match.game", { n: index + 1 })}</span>
+              {a}-{b}
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {desk && (
+        <MatchDesk
+          tournament={tournament}
+          match={match}
+          number={number}
+          desk={desk}
+          names={{ a: slots[0]!.name, b: slots[1]!.name }}
+        />
+      )}
+      {help && <MatchHelp target={{ slug: tournament.slug, number }} help={help} />}
+      {!isSignedIn && canPlay && tournament.status === "live" && (
+        <p class="match-page__guest">
+          {t("match.desk.guest")}{" "}
+          <a class="tournament-link" href={signInHref(locale, matchHref)} data-astro-reload>
+            {t("register.sign_in")}
+          </a>
+        </p>
+      )}
+
+      {(exits.length > 0 || predicted) && (
+        <ul class="match-page__notes">
+          {predicted && <li>{t("match.ai_pick", { name: predicted.name })}</li>}
+          {exits.map(({ text, next }) => (
+            <li>
+              {text}{" "}
+              <a
+                class="tournament-link"
+                href={localizePath(locale, tournamentMatchPath(tournament.slug, next))}
+              >
+                {t("match.title", { n: next })}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
 
-    {isFinished && match.games && (
-      <ol class="match-games" aria-label={t("match.games")}>
-        {match.games.map(({ a, b }, index) => (
-          <li>
-            <span class="match-games__label">{t("match.game", { n: index + 1 })}</span>
-            {a}-{b}
-          </li>
-        ))}
-      </ol>
-    )}
-
-    {desk && (
-      <MatchDesk
-        tournament={tournament}
-        match={match}
-        number={number}
-        desk={desk}
+    {/* Fuera de la zona viva: al refrescarla se perdería lo que se está escribiendo */}
+    {canChat && (
+      <MatchChat
+        matchId={match.id}
         names={{ a: slots[0]!.name, b: slots[1]!.name }}
+        locale={locale}
       />
-    )}
-    {help && <MatchHelp target={{ slug: tournament.slug, number }} help={help} />}
-    {!isSignedIn && canPlay && tournament.status === "live" && (
-      <p class="match-page__guest">
-        {t("match.desk.guest")}{" "}
-        <a class="tournament-link" href={signInHref(locale, matchHref)} data-astro-reload>
-          {t("register.sign_in")}
-        </a>
-      </p>
-    )}
-
-    {(exits.length > 0 || predicted) && (
-      <ul class="match-page__notes">
-        {predicted && <li>{t("match.ai_pick", { name: predicted.name })}</li>}
-        {exits.map(({ text, next }) => (
-          <li>
-            {text}{" "}
-            <a
-              class="tournament-link"
-              href={localizePath(locale, tournamentMatchPath(tournament.slug, next))}
-            >
-              {t("match.title", { n: next })}
-            </a>
-          </li>
-        ))}
-      </ul>
     )}
 
     {!context.isSolo && rosters.length > 0 && (
