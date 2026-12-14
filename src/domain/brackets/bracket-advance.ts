@@ -1,9 +1,8 @@
-import { isValidScore, type PickemSeries, type SeriesScore, type SlotRef } from "./pickem-series";
+import { isValidScore, type Series, type SeriesScore, type SlotRef } from "./series";
 
 export type ResultError = "not_found" | "teams_missing" | "invalid_score" | "downstream_started";
 
-export type ResultOutcome =
-  { ok: true; changed: PickemSeries[] } | { ok: false; error: ResultError };
+export type ResultOutcome = { ok: true; changed: Series[] } | { ok: false; error: ResultError };
 
 const slotKey = (slot: SlotRef["slot"]) => (slot === "a" ? "teamAId" : "teamBId");
 
@@ -12,7 +11,7 @@ const slotKey = (slot: SlotRef["slot"]) => (slot === "a" ? "teamAId" : "teamBId"
  * Se puede corregir un resultado mientras las series a las que llegó no hayan empezado.
  */
 export function applySeriesResult(
-  allSeries: readonly PickemSeries[],
+  allSeries: readonly Series[],
   seriesId: string,
   score: SeriesScore,
 ): ResultOutcome {
@@ -31,7 +30,7 @@ export function applySeriesResult(
     { ref: series.loserTo, teamId: loserId },
   ].filter((placement): placement is { ref: SlotRef; teamId: string } => placement.ref !== null);
 
-  const moved: PickemSeries[] = [];
+  const moved: Series[] = [];
   for (const { ref, teamId } of placements) {
     const target = byId.get(ref.seriesId);
     if (!target) return { ok: false, error: "not_found" };
@@ -40,7 +39,7 @@ export function applySeriesResult(
     moved.push({ ...target, [slotKey(ref.slot)]: teamId });
   }
 
-  const closed: PickemSeries = {
+  const closed: Series = {
     ...series,
     scoreA: score.scoreA,
     scoreB: score.scoreB,

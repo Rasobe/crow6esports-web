@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { PickemSeries } from "./pickem-series";
-import { DEFAULT_SWISS_RULES } from "./pickem-stage";
+import type { Series } from "./series";
 import {
+  DEFAULT_SWISS_RULES,
   buildSwissRound,
   isValidSwissPairing,
   lastSwissRound,
@@ -19,7 +19,7 @@ let nextId = 0;
 const createId = () => `s${++nextId}`;
 
 /** Juega una ronda: gana el mejor seed 3-1, salvo que `upsets` diga lo contrario. */
-function play(round: PickemSeries[], upsets: ReadonlySet<string> = new Set()): PickemSeries[] {
+function play(round: Series[], upsets: ReadonlySet<string> = new Set()): Series[] {
   return round.map((item) => {
     const favourite = seedOf(item.teamAId!) < seedOf(item.teamBId!) ? item.teamAId! : item.teamBId!;
     const underdog = favourite === item.teamAId ? item.teamBId! : item.teamAId!;
@@ -36,7 +36,7 @@ function play(round: PickemSeries[], upsets: ReadonlySet<string> = new Set()): P
 }
 
 function runSwiss() {
-  let series: PickemSeries[] = [];
+  let series: Series[] = [];
   for (;;) {
     const standings = swissStandings(teams, series, DEFAULT_SWISS_RULES);
     if (swissRoundBlocker(series, standings)) return { series, standings };
@@ -128,7 +128,7 @@ describe("swissStandings", () => {
       ],
       { bestOf: 5, createId },
     );
-    const played: PickemSeries[] = [
+    const played: Series[] = [
       { ...round[0], status: "finished", winnerId: "t1", scoreA: 3, scoreB: 2 },
       { ...round[1], status: "finished", winnerId: "t4", scoreA: 0, scoreB: 3 },
     ];

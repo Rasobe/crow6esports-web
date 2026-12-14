@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { AiPrediction } from "@/domain/pickem/ai-prediction";
-import { applySeriesResult } from "@/domain/pickem/bracket-advance";
-import { buildBracket } from "@/domain/pickem/bracket-builder";
+import { applySeriesResult } from "@/domain/brackets/bracket-advance";
+import { buildBracket } from "@/domain/brackets/bracket-builder";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import type { PickemSeries } from "@/domain/pickem/pickem-series";
 import { DEFAULT_SWISS_RULES } from "@/domain/pickem/pickem-stage";
-import { buildSwissRound } from "@/domain/pickem/swiss";
+import { buildSwissRound } from "@/domain/brackets/swiss";
 import { buildLiveBracket, pickFeaturedEvent } from "./live-bracket";
 
 const event = (overrides: Partial<PickemEvent>): PickemEvent => ({

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { applySeriesResult } from "./bracket-advance";
-import type { PickemSeries } from "./pickem-series";
+import type { Series } from "./series";
 
-const series = (overrides: Partial<PickemSeries> & Pick<PickemSeries, "id">): PickemSeries => ({
+const series = (overrides: Partial<Series> & Pick<Series, "id">): Series => ({
   eventId: "event",
   side: "upper",
   round: 1,
@@ -31,7 +31,7 @@ const next = series({ id: "next", round: 2, teamAId: "gamma" });
 const lower = series({ id: "lower", side: "lower" });
 const bracket = [opener, next, lower];
 
-const byId = (list: readonly PickemSeries[], id: string) => list.find((item) => item.id === id);
+const byId = (list: readonly Series[], id: string) => list.find((item) => item.id === id);
 
 describe("applySeriesResult", () => {
   it("closes the series and moves winner and loser on", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { bracketSeries, swissSeries, type PickemSeries } from "./pickem-series";
+import { bracketSeries, swissSeries, type Series } from "./series";
 
-const series = (id: string, side: PickemSeries["side"]): PickemSeries => ({
+const series = (id: string, side: Series["side"]): Series => ({
   id,
   eventId: "e",
   side,

@@ -1,4 +1,4 @@
-import { seedOrder } from "./bracket-builder";
+import { seedOrder } from "@/domain/brackets/bracket-builder";
 
 /** Tamaños del modo libre: potencias de 2, sin byes, para que el cuadro se lea de un vistazo. */
 export const FREE_SIZES = [4, 8, 16] as const;
