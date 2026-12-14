@@ -296,10 +296,10 @@ Migración `20261224090000_add_tournament_reports.sql`.
 - **Quién y cuándo:** el dueño, un manager o, en 1v1, el jugador. Desde la hora del partido, o antes si los dos equipos están listos.
 - **Qué se pone:** los goles de cada partida y, si se quiere, una captura. La captura se reduce en el navegador y solo la ve el admin.
 - **El rival:** confirma o pone el suyo. Se compara el marcador de la serie, no los goles de cada partida. Si coincide, el ganador avanza.
-- **Sin respuesta:** a los 15 minutos se da por bueno. No hay tarea programada: se cierra cuando alguien abre el torneo, el partido o el panel.
+- **Sin respuesta:** a los 15 minutos se da por bueno. Se cierra cuando alguien abre el torneo, el partido o el panel y, si no, en la revisión de cada 5 minutos (ver 27).
 - **Conflicto:** si no coinciden, primero lo intentan arreglar los equipos: aceptar el del rival, corregir el propio o mantenerlo con una captura, que entonces es obligatoria. Tienen hasta 30 minutos después del resultado más antiguo de los dos (siempre quedan al menos 15); reenviar el propio no lo alarga.
 - **Disputa:** con las dos capturas, o al acabar ese plazo, pasa a un admin: sale como aviso en el panel, con los dos resultados y sus capturas. Da por bueno uno o pone otro. También se cierra si un equipo corrige el suyo y coincide.
-- **Discord del staff:** un aviso al empezar el conflicto, con la hora límite, y otro si los dos adjuntan captura. Al acabar el plazo no hay aviso, solo sale en el panel.
+- **Discord del staff:** un aviso al empezar el conflicto, con la hora límite, y otro si los dos adjuntan captura. Si se acaba el plazo, avisa la revisión (ver 27).
 - **Cambios:** si cambia el rival o la hora, los resultados enviados se borran. El admin puede corregir un partido terminado con las mismas reglas de siempre.
 - **Qué se ve:** al terminar, la página del partido enseña el marcador de cada partida.
 
@@ -366,3 +366,15 @@ Migración `20261226090000_add_tournament_chat.sql`.
 - **Qué no se apunta:** lo que hace la web sola (incomparecencias y resultados que coinciden), los mensajes del chat y la predicción de la IA.
 - **Si falla:** el cambio se queda hecho y el panel avisa de que no se ha apuntado.
 - **Base de datos:** `20261229090000_add_tournament_decisions.sql`.
+
+## 27. Revisión de los plazos
+
+- **Qué hace:** `/api/cron/tournament-tick`, cada 5 minutos, cierra en los torneos en juego lo que haya vencido (incomparecencias y resultados sin respuesta) aunque nadie abra la web.
+- **Avisa al staff en Discord** de lo que no puede decidir: un conflicto sin resolver al acabar el plazo o un partido sin nadie al acabar la cortesía.
+- **Una sola vez:** cada plazo cae en un único turno de 5 minutos por reloj, así que no hace falta guardar qué se ha avisado. Si Vercel se salta un turno, ese aviso no sale en Discord, pero sigue en el panel.
+
+## 28. Equipos de prueba
+
+- **Para qué:** probar un torneo entero sin gente. El panel añade los que se pidan, con el check-in hecho.
+- **Solo en torneos privados** y antes de empezar, hasta llenar las plazas. Quedan apuntados en el registro de decisiones.
+- **Qué son:** inscripciones sin equipo ni jugadores. No hacen el check-in de cada partido ni ponen resultados: eso lo hace el admin desde el panel.

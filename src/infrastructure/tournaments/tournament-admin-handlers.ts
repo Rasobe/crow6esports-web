@@ -3,6 +3,7 @@ import { changeRoster } from "@/application/tournaments/change-roster";
 import { disqualifyEntry, readmitEntry } from "@/application/tournaments/disqualify";
 import { acceptReport } from "@/application/tournaments/match-reports";
 import {
+  addTestEntries,
   changeTournamentStatus,
   createPlayoffs,
   createTournament,
@@ -45,6 +46,7 @@ import {
   reportTargetSchema,
   rosterChangeSchema,
   statusChangeSchema,
+  testEntriesSchema,
   tournamentSettingsSchema,
 } from "./tournament-admin-schemas";
 
@@ -170,6 +172,12 @@ async function runAction(
         ? changeRoster(repository, deps.getRosters(), tournament, parsed.data)
         : INVALID;
     }
+    case "add_test_entries": {
+      const parsed = testEntriesSchema.safeParse(fields);
+      return parsed.success
+        ? addTestEntries(repository, tournament, parsed.data.count, deps.now())
+        : INVALID;
+    }
     case "drop_no_shows":
       return dropNoShows(repository, tournament);
     case "save_seeds":
@@ -204,6 +212,7 @@ async function runAction(
 
 /** Vuelve a la parte de la página donde se pulsó. */
 const ANCHORS: Record<string, string> = {
+  add_test_entries: "#inscripciones",
   accept_entry: "#inscripciones",
   reject_entry: "#inscripciones",
   check_in: "#inscripciones",

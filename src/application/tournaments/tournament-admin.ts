@@ -36,6 +36,7 @@ export type TournamentAdminError =
   | RegistrationError
   | SwissRoundError
   | "invalid_capacity"
+  | "not_private"
   | "slug_taken"
   | "wrong_status"
   | "unknown_entry"
@@ -134,6 +135,30 @@ export async function reviewEntry(
   if (!(await findEntry(repository, tournament, entryId))) return fail("unknown_entry");
   const error = await repository.reviewEntry(entryId, accept);
   return error ? fail(error) : done;
+}
+
+const TEST_NAME = /^Equipo de prueba (\d+)$/;
+
+/** Para probar un torneo sin gente: solo en uno privado, sin pasarse de las plazas libres. */
+export async function addTestEntries(
+  repository: Repository,
+  tournament: Tournament,
+  count: number,
+  now: Date,
+): Promise<AdminResult> {
+  if (!tournament.isPrivate) return fail("not_private");
+  if (!isOpen(tournament)) return fail("wrong_status");
+  const entries = await repository.listEntries(tournament);
+  const free = tournament.capacity - entries.filter((entry) => entry.status === "accepted").length;
+  if (free <= 0) return fail("tournament_full");
+  // Siguen la numeración aunque se haya dejado fuera a alguno
+  const last = Math.max(0, ...entries.map(({ name }) => Number(TEST_NAME.exec(name)?.[1] ?? 0)));
+  const names = Array.from(
+    { length: Math.min(count, free) },
+    (_, index) => `Equipo de prueba ${last + index + 1}`,
+  );
+  await repository.addTestEntries(tournament.id, names, now.toISOString());
+  return done;
 }
 
 export async function setEntryCheckIn(

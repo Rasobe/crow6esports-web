@@ -1,4 +1,5 @@
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
+import type { EscalationReason } from "@/domain/tournaments/match-escalation";
 import type { CallReason } from "@/domain/tournaments/admin-call";
 
 /** Lo que lee el staff, en el panel y en Discord. */
@@ -7,6 +8,11 @@ export const CALL_REASON_LABELS: Record<CallReason, string> = {
   disconnect: "Desconexión o problema técnico",
   dispute: "Resultado en disputa",
   other: "Otro motivo",
+};
+
+const ESCALATION_TEXT: Record<EscalationReason, string> = {
+  conflict: "Se ha acabado el plazo y los resultados siguen sin coincidir.",
+  no_show: "Ha acabado la cortesía y no ha hecho el check-in ningún equipo a tiempo.",
 };
 
 type Page = Pick<TournamentMatchPage, "tournament" | "match" | "number" | "entries">;
@@ -49,5 +55,14 @@ export const disputeMessage = (page: Page, origin: string): string =>
     "🆘 **Hay que decidir un resultado**",
     matchLine(page),
     "Los dos equipos mantienen el suyo.",
+    panelLink(page, origin),
+  ].join("\n");
+
+/** Se ha pasado un plazo y la web no puede decidir sola. */
+export const escalationMessage = (page: Page, reason: EscalationReason, origin: string): string =>
+  [
+    "🆘 **Un partido necesita a un admin**",
+    matchLine(page),
+    ESCALATION_TEXT[reason],
     panelLink(page, origin),
   ].join("\n");

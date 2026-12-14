@@ -28,6 +28,8 @@ const localDateTime = z
     return z.NEVER;
   });
 
+export const testEntriesSchema = z.object({ count: z.coerce.number().int().min(1).max(256) });
+
 const settingsFields = {
   name: z
     .string()

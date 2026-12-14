@@ -17,6 +17,12 @@ export interface TournamentAdminRepository {
   remove(tournamentId: string): Promise<void>;
 
   listEntries(tournament: Pick<Tournament, "id" | "mode">): Promise<TournamentEntry[]>;
+  /** Aceptadas, con el check-in hecho y sin jugadores. */
+  addTestEntries(
+    tournamentId: string,
+    names: readonly string[],
+    checkedInAt: string,
+  ): Promise<void>;
   /** Devuelve el motivo si la base de datos lo rechaza. */
   reviewEntry(entryId: string, accept: boolean): Promise<RegistrationError | null>;
   /** Sube a la lista de espera si quedan plazas y la aprobación es automática. */
