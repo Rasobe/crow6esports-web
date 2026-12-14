@@ -5,12 +5,14 @@ interface Props {
   eyebrow?: string;
   title: string;
   description?: string;
+  /** Cabecera baja para páginas de gestión, donde importa llegar pronto al contenido. */
+  compact?: boolean;
 }
 
-const { eyebrow, title, description } = Astro.props;
+const { eyebrow, title, description, compact = false } = Astro.props;
 ---
 
-<header class="page-header">
+<header class:list={["page-header", compact && "page-header--compact"]} data-scale="large">
   <span class="page-header__slash" aria-hidden="true"></span>
   <span class="page-header__watermark" aria-hidden="true">
     {title}

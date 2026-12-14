@@ -149,7 +149,10 @@
 /* Escala grande: páginas que se miran mientras se juega, a menudo desde lejos o en el móvil.
    Cambia también lo que hay dentro (botones, logos de equipo) sin tocar cada componente. */
 [data-scale="large"] {
-  --fs-2xs: 0.8125rem;
+  --text-secondary: rgb(var(--white-rgb) / 0.85);
+  --text-muted: rgb(var(--white-rgb) / 0.68);
+
+  --fs-2xs: 0.875rem;
   --fs-xs: 0.875rem;
   --fs-sm: 0.9375rem;
   --fs-md: 1rem;

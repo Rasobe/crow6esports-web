@@ -43,7 +43,7 @@
     position: relative;
     display: flex;
     background: var(--bg-surface);
-    border: var(--line-subtle);
+    border: 1px solid var(--border-soft);
     transition:
       border-color var(--duration-base) var(--ease-standard),
       background var(--duration-base) var(--ease-standard);

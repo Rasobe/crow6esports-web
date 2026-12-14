@@ -6,16 +6,8 @@
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: var(--space-8);
+    gap: var(--space-10);
     padding-block: var(--space-10) var(--section-py);
-  }
-
-  .teams--narrow {
-    max-width: 48rem;
-  }
-
-  .teams--team {
-    max-width: 60rem;
   }
 
   .teams__back {
@@ -49,10 +41,11 @@
 
   .teams__heading {
     margin: 0 0 var(--space-4);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-md);
-    font-weight: 700;
-    color: var(--text-secondary);
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    text-transform: uppercase;
   }
 
   .teams__empty {
@@ -72,7 +65,7 @@
   .teams-notice {
     padding: var(--space-3) var(--space-4);
     margin: 0;
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     border-left: 3px solid;
   }
 
@@ -96,13 +89,13 @@
   .teams-block__title {
     margin: 0 0 var(--space-2);
     font-family: var(--ff-ui);
-    font-size: var(--fs-lg);
+    font-size: var(--fs-xl);
     font-weight: 700;
   }
 
   .teams-block__text {
     margin: 0 0 var(--space-4);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     line-height: 1.6;
     color: var(--text-secondary);
   }
@@ -127,12 +120,12 @@
     display: flex;
     gap: var(--space-4);
     align-items: center;
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-5);
     color: inherit;
     text-decoration: none;
     background: var(--bg-surface);
     border: var(--line-subtle);
-    border-left: 3px solid var(--border-soft);
+    border-left: 4px solid var(--border-soft);
     transition:
       border-color var(--duration-fast) var(--ease-out),
       background var(--duration-fast) var(--ease-out);
@@ -146,32 +139,32 @@
   .team-row__identity {
     display: grid;
     flex: 1;
+    gap: var(--space-1);
     min-width: 0;
   }
 
   .team-row__name {
-    overflow: hidden;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-base);
-    color: var(--text-secondary);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-
-    b {
-      color: var(--text-primary);
-    }
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
   }
 
   .team-row__meta {
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--text-muted);
+
+    b {
+      color: var(--brand);
+    }
   }
 
   .team-role {
     flex: none;
-    padding: var(--space-1) var(--space-2);
+    padding: var(--space-1) var(--space-3);
     font-family: var(--ff-ui);
-    font-size: var(--fs-2xs);
+    font-size: var(--fs-sm);
     font-weight: 700;
     color: var(--brand-fg);
     background: var(--brand);
@@ -185,35 +178,56 @@
   /* ---------- Cabecera del equipo ---------- */
   .team-hero {
     display: flex;
-    gap: var(--space-5);
+    gap: var(--space-6);
     align-items: center;
+    padding: var(--space-8);
+    background:
+      linear-gradient(105deg, transparent 72%, var(--brand-tint) 72% 88%, transparent 88%),
+      linear-gradient(var(--border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px) 0 0 / 48px 48px,
+      var(--bg-surface);
+    border: var(--line);
+    border-top: 4px solid var(--brand);
+
+    @include below(sm) {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-4);
+      padding: var(--space-5);
+    }
   }
 
   .team-hero__identity {
     min-width: 0;
   }
 
-  .team-hero__tag {
-    margin: 0;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    color: var(--brand);
-  }
-
   .team-hero__name {
     margin: 0;
     font-family: var(--ff-display);
-    font-size: clamp(var(--fs-2xl), 6vw, 3.5rem);
+    font-size: var(--fs-h2);
     line-height: var(--leading-display);
     text-transform: uppercase;
     overflow-wrap: anywhere;
   }
 
   .team-hero__meta {
-    margin: var(--space-1) 0 0;
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    align-items: baseline;
+    margin: var(--space-3) 0 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    color: var(--text-secondary);
+
+    b {
+      color: var(--brand);
+    }
+  }
+
+  .team-hero__you {
+    font-weight: 700;
+    color: var(--text-primary);
   }
 
   /* ---------- Invitación ---------- */
@@ -269,8 +283,8 @@
 
   .team-roster__count {
     font-family: var(--ff-display);
-    font-size: var(--fs-lg);
-    color: var(--text-muted);
+    font-size: var(--fs-xl);
+    color: var(--text-secondary);
   }
 
   .team-roster__hint {
@@ -288,14 +302,20 @@
   .team-member {
     display: grid;
     // Columnas fijas: las filas sin menú siguen alineadas con las demás
-    grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 12rem) 7rem;
+    grid-template-columns: minmax(0, 1fr) 7rem minmax(0, 17rem) 8.5rem;
     gap: var(--space-3) var(--space-4);
     align-items: center;
-    padding: var(--space-3) 0;
-    border-top: var(--line-subtle);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+
+    & + & {
+      border-top: 0;
+    }
 
     @include below(md) {
       grid-template-columns: minmax(0, 1fr) auto;
+      padding: var(--space-4);
     }
   }
 
@@ -316,12 +336,14 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
+    width: 3.25rem;
+    height: 3.25rem;
     overflow: hidden;
     font-family: var(--ff-display);
-    color: var(--brand-fg);
-    background: var(--brand);
+    font-size: var(--fs-xl);
+    color: var(--brand);
+    background: var(--bg-raised);
+    box-shadow: inset 0 0 0 1px var(--border-strong);
   }
 
   .team-member__avatar {
@@ -331,16 +353,15 @@
   }
 
   .team-member__name {
-    overflow: hidden;
     font-family: var(--ff-ui);
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    overflow-wrap: anywhere;
   }
 
   .team-member__self {
     margin-left: var(--space-2);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 400;
     color: var(--text-muted);
   }
@@ -350,12 +371,14 @@
   }
 
   .team-member__rank {
-    font-size: var(--fs-xs);
-    color: var(--text-muted);
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--fs-base);
+    color: var(--text-secondary);
 
     @include below(md) {
       grid-column: 1 / 2;
-      padding-left: calc(2.5rem + var(--space-3));
     }
   }
 
@@ -375,14 +398,16 @@
   }
 
   .member-menu__trigger {
-    padding: var(--space-1-5) var(--space-3);
+    display: block;
+    padding: var(--space-2-5) var(--space-4);
     font-family: var(--ff-ui);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 700;
-    color: var(--text-secondary);
+    color: var(--text-primary);
+    white-space: nowrap;
     list-style: none;
     cursor: pointer;
-    border: var(--line-subtle);
+    border: 1px solid var(--border-soft);
     transition:
       color var(--duration-fast) var(--ease-out),
       border-color var(--duration-fast) var(--ease-out);
@@ -427,9 +452,9 @@
 
   .member-menu__item {
     width: 100%;
-    padding: var(--space-2) var(--space-4);
+    padding: var(--space-3) var(--space-4);
     font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     color: var(--text-secondary);
     text-align: left;
     cursor: pointer;
@@ -497,7 +522,7 @@
     border: 1px solid rgb(var(--danger-rgb) / 0.35);
   }
 
-  .team-danger__button {
+  .btn.team-danger__button {
     color: var(--danger-soft);
     border-color: rgb(var(--danger-rgb) / 0.4);
 
@@ -522,7 +547,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: min(100%, 30rem);
+    width: min(100%, 34rem);
     padding: var(--space-10) var(--space-8) var(--space-8);
     text-align: center;
     background: var(--bg-surface);
@@ -543,21 +568,21 @@
   .invite-card__label {
     margin: 0 0 var(--space-6);
     font-family: var(--ff-ui);
-    font-size: var(--fs-xs);
-    font-weight: 600;
-    color: var(--text-muted);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    color: var(--brand);
   }
 
   .invite-card__lead {
     margin: var(--space-6) 0 var(--space-1);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-lg);
     color: var(--text-secondary);
   }
 
   .invite-card__name {
     margin: 0;
     font-family: var(--ff-display);
-    font-size: clamp(var(--fs-2xl), 8vw, 2.75rem);
+    font-size: clamp(var(--fs-2xl), 8vw, 3.5rem);
     line-height: var(--leading-display);
     text-transform: uppercase;
     overflow-wrap: anywhere;
@@ -572,7 +597,7 @@
     margin-top: var(--space-3);
     padding: var(--space-1) var(--space-2-5);
     font-family: var(--ff-ui);
-    font-size: var(--fs-xs);
+    font-size: var(--fs-base);
     font-weight: 700;
     letter-spacing: var(--tracking-normal);
     color: var(--brand);
@@ -596,7 +621,7 @@
 
     dt {
       font-family: var(--ff-ui);
-      font-size: var(--fs-xs);
+      font-size: var(--fs-base);
       color: var(--text-muted);
     }
 
@@ -633,7 +658,7 @@
 
   .invite-card__note {
     margin: 0;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     line-height: 1.6;
     color: var(--text-muted);
   }
