@@ -145,7 +145,7 @@ const tNav = createTranslator(locale, "footer.nav");
     <nav class="not-found__links" aria-label={t("links_label")} data-hero style="--hero-step: 5">
       <span class="not-found__links-label">{t("links_label")}</span>
       <ul class="not-found__grid">
-        {navigationConfig.mainNav.map(({ href, labelKey }) => (
+        {navigationConfig.links.map(({ href, labelKey }) => (
           <li class="not-found__item">
             <a class="not-found__link" href={localizePath(locale, href)}>
               <span>{tNav(labelKey)}</span>

@@ -1,21 +1,18 @@
 ---
 import "./mobile-menu.scss";
-import { createTranslator, localizePath, stripLocale } from "@/ui/i18n";
+import { createTranslator, localizePath } from "@/ui/i18n";
 import { ROUTES } from "@config/routes";
-
-interface NavLink {
-  href: string;
-  label: string;
-}
+import type { MenuItem } from "../menu-item";
 
 interface Props {
-  links: readonly NavLink[];
+  items: readonly MenuItem[];
 }
 
-const { links } = Astro.props;
+const { items } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "nav");
-const currentPath = stripLocale(Astro.originPathname);
+// En móvil los grupos salen ya abiertos: un toque menos
+const groups = items.map((item) => ("children" in item ? item : { label: null, children: [item] }));
 ---
 
 <mobile-menu>
@@ -62,20 +59,28 @@ const currentPath = stripLocale(Astro.originPathname);
   <div id="mobile-menu" class="mobile-menu__drawer">
     <nav aria-label={t("menu_aria")}>
       <ul class="mobile-menu__links">
-        {links.map(({ href, label }) => {
-          const isActive = currentPath.startsWith(href);
-          return (
-            <li>
-              <a
-                href={localizePath(locale, href)}
-                class:list={["mobile-menu__link", { "mobile-menu__link--active": isActive }]}
-                aria-current={isActive ? "page" : undefined}
-              >
-                {label}
-              </a>
-            </li>
-          );
-        })}
+        {groups.map(({ label, children }) => (
+          <>
+            {label && <li class="mobile-menu__group">{label}</li>}
+            {children.map((link) => (
+              <li>
+                <a
+                  href={link.href}
+                  class:list={[
+                    "mobile-menu__link",
+                    {
+                      "mobile-menu__link--active": link.isActive,
+                      "mobile-menu__link--nested": label,
+                    },
+                  ]}
+                  aria-current={link.isActive ? "page" : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </>
+        ))}
       </ul>
 
       <a href={localizePath(locale, ROUTES.tryouts)} class="mobile-menu__cta">

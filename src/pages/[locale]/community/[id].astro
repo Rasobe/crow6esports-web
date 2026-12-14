@@ -1,6 +1,8 @@
 ---
 import { getPlayerPage } from "@/application/players/get-player-page";
 import { listPlayerTeams, type PlayerTeam } from "@/application/teams/teams";
+import { listPlayerTournaments } from "@/application/tournaments/tournaments";
+import type { PlayedTournament } from "@/domain/tournaments/tournament.repository";
 import { container } from "@/infrastructure/container";
 import { PlayerProfilePage } from "@/ui/features/players/components";
 import { createTranslator } from "@/ui/i18n";
@@ -20,6 +22,13 @@ try {
 } catch (error) {
   console.error("Player profile could not be loaded", error);
 }
+let tournaments: PlayedTournament[] = [];
+try {
+  tournaments = await listPlayerTournaments(container.tournamentDirectory, id);
+} catch (error) {
+  // Sin ellos el perfil sigue sirviendo
+  console.error("Player tournaments could not be loaded", error);
+}
 if (!page) return Astro.rewrite("/404");
 
 const t = createTranslator(locale, "players.seo");
@@ -32,5 +41,5 @@ const name = page.player.displayName;
   path={playerPath(id)}
   noindex
 >
-  <PlayerProfilePage page={page} publicId={id} teams={teams} />
+  <PlayerProfilePage page={page} publicId={id} teams={teams} tournaments={tournaments} />
 </LocaleLayout>

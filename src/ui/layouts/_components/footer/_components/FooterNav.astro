@@ -10,7 +10,7 @@ const t = createTranslator(locale, "footer");
   <span class="footer__title">{t("nav.title")}</span>
 
   <ul class="footer__list">
-    {navigationConfig.mainNav.map(({ href, labelKey }) => (
+    {navigationConfig.links.map(({ href, labelKey }) => (
       <li>
         <a href={localizePath(locale, href)} class="footer__nav-link">
           {t(`nav.${labelKey}`)}

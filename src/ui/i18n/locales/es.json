@@ -20,15 +20,25 @@
     "menu_open_aria": "Abrir menú",
     "skip_to_content": "Saltar al contenido",
     "menu_close_aria": "Cerrar menú",
-    "pickem": "Reta a la IA",
+    "pickem": "Predicciones",
     "account_sign_in": "Entrar",
     "account_menu_aria": "Tu cuenta",
     "account_profile": "Mi perfil",
     "account_edit": "Editar perfil",
     "account_create": "Crear mi perfil",
     "account_sign_out": "Cerrar sesión",
-    "players": "Comunidad",
-    "account_teams": "Mis equipos"
+    "players": "Jugadores",
+    "account_teams": "Mis equipos",
+    "community": "Comunidad",
+    "tournaments": "Torneos",
+    "hints": {
+      "tournaments": "Apunta a tu equipo y sigue el cuadro",
+      "pickem": "Reta a la IA en la RLCS",
+      "players": "Perfiles y equipos de la comunidad"
+    },
+    "account_tournaments": "Mis torneos",
+    "account_check_in": "Check-in",
+    "account_check_in_aria": "Tu cuenta: tienes un check-in pendiente"
   },
   "home": {
     "seo": {
@@ -914,8 +924,9 @@
       "store": "Tienda",
       "coaching": "Coaching",
       "about_us": "Sobre nosotros",
-      "pickem": "Reta a la IA",
-      "players": "Comunidad"
+      "pickem": "Predicciones",
+      "players": "Jugadores",
+      "tournaments": "Torneos"
     },
     "contact": {
       "title": "Contacto"
@@ -1677,7 +1688,10 @@
     },
     "teams_title": "Equipos",
     "teams_owner": "Dueño",
-    "teams_manager": "Manager"
+    "teams_manager": "Manager",
+    "tournaments_title": "Torneos jugados",
+    "tournaments_substitute": "Suplente",
+    "tournaments_live": "En juego"
   },
   "signin": {
     "seo": {
@@ -1802,7 +1816,8 @@
   "account": {
     "tabs_aria": "Secciones de tu cuenta",
     "tab_profile": "Perfil",
-    "tab_teams": "Equipos"
+    "tab_teams": "Equipos",
+    "tab_tournaments": "Torneos"
   },
   "tournaments": {
     "seo": {
@@ -1939,6 +1954,29 @@
       "not_a_member": "Alguno de los elegidos ya no está en el equipo.",
       "is_staff": "El staff no puede jugar.",
       "failed": "No se ha podido hacer. Inténtalo de nuevo."
+    },
+    "mine": {
+      "seo": {
+        "title": "Mis torneos",
+        "description": "Tus inscripciones en los torneos de Crow 6: estado, check-in y próximo partido."
+      },
+      "eyebrow": "Tu cuenta",
+      "title": "Mis torneos",
+      "description": "Todo en lo que estás inscrito, aunque te haya apuntado tu capitán.",
+      "guest_title": "Entra para ver tus torneos",
+      "guest_text": "Las inscripciones van unidas a tu cuenta de jugador.",
+      "sign_in": "Entrar",
+      "empty": "No estás inscrito en ningún torneo.",
+      "browse": "Ver torneos",
+      "active": "Próximos y en juego",
+      "finished": "Terminados",
+      "unavailable": "No hemos podido cargar tus torneos. Vuelve a intentarlo en un rato.",
+      "not_playing": "Gestionas el equipo, no juegas",
+      "check_in_do": "Falta el check-in: entra y confírmalo.",
+      "check_in_wait": "Falta el check-in: tiene que hacerlo el dueño o un manager.",
+      "checked_in": "Check-in hecho",
+      "next": "Próximo partido: contra {name}",
+      "next_tbd": "Próximo partido: rival por decidir"
     }
   }
 }

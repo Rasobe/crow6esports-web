@@ -5,10 +5,18 @@ import { RegistrationWriteError } from "@/domain/tournaments/registration";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { buildTournamentBracket } from "@/domain/tournaments/tournament-bracket";
 import type {
+  MyTournament,
   TournamentAccount,
   TournamentDirectory,
 } from "@/domain/tournaments/tournament.repository";
-import { getTournamentPage, getTournamentPlayer, nextMatchOf, registerTeam } from "./tournaments";
+import {
+  countPendingCheckIns,
+  getMyTournaments,
+  getTournamentPage,
+  getTournamentPlayer,
+  nextMatchOf,
+  registerTeam,
+} from "./tournaments";
 
 const TEAM_ID = "0b6c2a52-6f0e-4a8e-9a36-8f8a0c1d2e3f";
 const tournament: Tournament = {
@@ -106,6 +114,34 @@ describe("getTournamentPlayer", () => {
     );
     const closed = { ...tournament, status: "live" as const };
     expect((await getTournamentPlayer(account(), teamAccount, teams, closed)).teams).toEqual([]);
+  });
+});
+
+describe("getMyTournaments y countPendingCheckIns", () => {
+  const item = (
+    slug: string,
+    status: string,
+    startsAt: string,
+    checkedInAt: string | null = null,
+  ) => ({ slug, status, startsAt, entry: { status: "accepted", checkedInAt } }) as MyTournament;
+  const mine = account({
+    myTournaments: async () => [
+      item("lejano", "registration", "2027-03-01"),
+      item("pendiente", "check_in", "2027-02-01"),
+      item("hecho", "check_in", "2027-02-02", "2027-02-02"),
+      item("viejo", "finished", "2026-01-01"),
+      item("reciente", "finished", "2026-12-01"),
+    ],
+  });
+
+  it("separa los terminados y ordena por cercanía", async () => {
+    const { active, finished } = await getMyTournaments(mine);
+    expect(active.map(({ slug }) => slug)).toEqual(["pendiente", "hecho", "lejano"]);
+    expect(finished.map(({ slug }) => slug)).toEqual(["reciente", "viejo"]);
+  });
+
+  it("solo cuenta los check-in abiertos y sin hacer", async () => {
+    expect(await countPendingCheckIns(mine)).toBe(1);
   });
 });
 

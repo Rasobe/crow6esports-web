@@ -1,10 +1,14 @@
 ---
 import "./account-tabs.scss";
 import { createTranslator, localizePath } from "@/ui/i18n";
-import { ACCOUNT_PATH, ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
+import {
+  ACCOUNT_PATH,
+  ACCOUNT_TEAMS_PATH,
+  ACCOUNT_TOURNAMENTS_PATH,
+} from "@/ui/shared/lib/account-path";
 
 interface Props {
-  current: "profile" | "teams";
+  current: "profile" | "teams" | "tournaments";
 }
 
 const { current } = Astro.props;
@@ -13,6 +17,11 @@ const t = createTranslator(locale, "account");
 const tabs = [
   { key: "profile", label: t("tab_profile"), href: localizePath(locale, ACCOUNT_PATH) },
   { key: "teams", label: t("tab_teams"), href: localizePath(locale, ACCOUNT_TEAMS_PATH) },
+  {
+    key: "tournaments",
+    label: t("tab_tournaments"),
+    href: localizePath(locale, ACCOUNT_TOURNAMENTS_PATH),
+  },
 ] as const;
 ---
 

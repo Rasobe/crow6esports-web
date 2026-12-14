@@ -1,0 +1,61 @@
+---
+import { needsCheckIn } from "@/domain/tournaments/registration";
+import type { MyTournament } from "@/domain/tournaments/tournament.repository";
+import { createTranslator, formatDateTime, localizePath } from "@/ui/i18n";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+
+interface Props {
+  tournament: MyTournament;
+}
+
+const { tournament } = Astro.props;
+const { entry, isStarter, nextMatch, status } = tournament;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments");
+const tm = createTranslator(locale, "tournaments.mine");
+
+const role =
+  isStarter === null
+    ? tm("not_playing")
+    : t(`register.roles.${isStarter ? "starter" : "substitute"}`);
+const details = [
+  tournament.mode,
+  // En 1v1 la inscripción es el propio jugador
+  ...(tournament.mode === "1v1" ? [] : [entry.name, role]),
+  formatDateTime(locale, new Date(tournament.startsAt)),
+].join(" · ");
+const isMissingCheckIn = needsCheckIn(status, entry);
+
+function progress(): string | null {
+  if (isMissingCheckIn) return entry.canManage ? tm("check_in_do") : tm("check_in_wait");
+  if (status === "check_in" && entry.checkedInAt) return tm("checked_in");
+  if (!nextMatch) return null;
+  return nextMatch.rival ? tm("next", { name: nextMatch.rival }) : tm("next_tbd");
+}
+const progressText = progress();
+---
+
+<a class="tournament-row" href={localizePath(locale, tournamentPath(tournament.slug))}>
+  <span class="tournament-row__identity">
+    <span class="tournament-row__name">{tournament.name}</span>
+    <span class="tournament-row__meta">{details}</span>
+    {progressText && (
+      <span
+        class:list={[
+          "tournament-row__progress",
+          isMissingCheckIn && "tournament-row__progress--due",
+        ]}
+      >
+        {progressText}
+      </span>
+    )}
+  </span>
+  <span class="tournament-row__badges">
+    <span class="tournament-entry__status" data-status={entry.status}>
+      {t(`entry_status.${entry.status}`)}
+    </span>
+    <span class="tournament-status" data-status={status}>
+      {t(`status.${status}`)}
+    </span>
+  </span>
+</a>
