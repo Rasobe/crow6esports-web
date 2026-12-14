@@ -281,6 +281,7 @@ Migración `20261221090000_add_player_tournaments.sql`: solo añade `my_tourname
 Migración `20261223090000_add_tournament_match_rooms.sql`.
 
 - **Sala:** se crea la primera vez que la abre uno de los dos equipos (`C6-K7Q-M12` y 6 caracteres). Está en una tabla aparte, sin acceso público. La ven los jugadores inscritos y quien gestiona el equipo. El admin la ve y la cambia en el panel. Si cambia el rival, se borra.
+- **Quién la crea:** siempre el primer equipo del cruce; el otro se une. Se ve bajo cada equipo, en la sala de cada uno y en el panel.
 - **"Estamos listos":** desde 15 minutos antes. Lo pulsa cualquiera del equipo. Si cambia la hora o el rival, hay que repetirlo.
 - **Cortesía:** cuenta desde la hora del partido, no desde el primer check-in. Se elige por torneo (de 5 a 60 minutos, 10 por defecto).
 - **Sin check-in a tiempo:** al acabar la cortesía, el equipo que falta pierde solo y el otro avanza, sin ceder partidas. Se cierra al abrir cualquier página del torneo o al intentar una acción. Si ninguno llegó a tiempo, lo decide un admin. El admin puede corregirlo como cualquier resultado.

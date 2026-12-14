@@ -5,6 +5,7 @@ import "@/ui/shared/components/button/button.scss";
 import type { MatchDesk as MatchDeskData } from "@/application/tournaments/match-desk";
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
 import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
+import { ROOM_HOST } from "@/domain/tournaments/match-room";
 import {
   createTranslator,
   formatDateTime,
@@ -42,6 +43,7 @@ const status = isFinished ? "finished" : canPlay ? "ready" : "waiting";
 const slots = (["a", "b"] as const).map((slot) => ({
   ...slotView(match, slot, context, t),
   checkedInAt: readyAt(match, slot),
+  isHost: slot === ROOM_HOST,
 }));
 const predicted = slots.find(({ entry }) => entry && entry.id === match.aiWinnerId);
 const rosters = slots.flatMap(({ entry }) => (entry && entry.players.length > 0 ? entry : []));
@@ -99,7 +101,7 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
     </header>
 
     <div class="match-versus">
-      {slots.map(({ entry, name, result, checkedInAt }, index) => (
+      {slots.map(({ entry, name, result, checkedInAt, isHost }, index) => (
         <section
           class="match-versus__team"
           data-side={index === 0 ? "a" : "b"}
@@ -114,6 +116,11 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
           <h2 class:list={["match-versus__name", !entry && "match-versus__name--empty"]}>{name}</h2>
           {entry && entry.seed !== null && (
             <p class="match-versus__detail">{t("seed", { n: entry.seed })}</p>
+          )}
+          {canPlay && (
+            <p class="match-versus__role" data-host={String(isHost)}>
+              {t(isHost ? "match.creates_room" : "match.joins_room")}
+            </p>
           )}
           {result === "won" && (
             <p class="match-versus__winner">{t(match.isForfeit ? "match.forfeit" : "winner")}</p>

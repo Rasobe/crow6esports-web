@@ -6,6 +6,7 @@ import {
   readyBlocker,
   readyOpensAt,
 } from "@/domain/tournaments/match-check-in";
+import { ROOM_HOST } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
@@ -17,7 +18,6 @@ interface Props {
   match: TournamentMatch;
   number: number;
   desk: MatchDesk;
-  /** El primero es el que crea la sala. */
   names: Record<"a" | "b", string>;
 }
 
@@ -30,6 +30,11 @@ const time = (date: Date) => formatWeekdayTime(locale, date);
 
 const limit = match.startsAt && courtesyEnd(match.startsAt, tournament.courtesyMinutes);
 const isCourtesyOver = Boolean(limit && now >= limit);
+const host = names[ROOM_HOST];
+const guest = names[ROOM_HOST === "a" ? "b" : "a"];
+// Quien lleva los dos equipos no es ni anfitrión ni invitado
+const ownSlot = desk.seats.length === 1 ? desk.seats[0]!.slot : null;
+const role = ownSlot === null ? "both" : ownSlot === ROOM_HOST ? "host" : "guest";
 const hasReports = desk.reports.length > 0;
 const seats = desk.seats.map(({ slot, entry }) => {
   const isReady = readyAt(match, slot) !== null;
@@ -52,7 +57,7 @@ const seats = desk.seats.map(({ slot, entry }) => {
 
 <section class="match-desk" aria-labelledby="match-desk-title">
   <h2 class="match-desk__title" id="match-desk-title">
-    {t("title")}
+    {t(`role.${role}.title`, { host })}
   </h2>
   <dl class="match-desk__room">
     <div>
@@ -64,7 +69,7 @@ const seats = desk.seats.map(({ slot, entry }) => {
       <dd>{desk.room.password}</dd>
     </div>
   </dl>
-  <p class="match-desk__text">{t("how", { name: names.a })}</p>
+  <p class="match-desk__text">{t(`role.${role}.how`, { host, guest })}</p>
 
   {seats.map(({ seat, isReady, text, canReady }) => (
     <div class="match-desk__seat">

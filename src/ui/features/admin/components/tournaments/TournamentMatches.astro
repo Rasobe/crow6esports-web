@@ -9,7 +9,7 @@ import { estimateStartTimes } from "@/domain/tournaments/match-schedule";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import { isPlayable } from "@/domain/tournaments/match-check-in";
 import { reportsOf, type MatchReport } from "@/domain/tournaments/match-report";
-import type { MatchRoom } from "@/domain/tournaments/match-room";
+import { ROOM_HOST, type MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { formatTime, formatWeekdayTime } from "@/ui/i18n";
@@ -165,7 +165,8 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                 !isBye && timeOf(match),
                 match.isForfeit && "Victoria por incomparecencia",
                 checkInText(match),
-                room && `Sala ${room.name}, contraseña ${room.password}`,
+                room &&
+                  `Sala ${room.name}, contraseña ${room.password} (la crea ${nameOf(ROOM_HOST === "a" ? match.teamAId : match.teamBId)})`,
               ].filter(Boolean);
               const nameA = nameOf(match.teamAId);
               const nameB = isBye ? "Descansa" : nameOf(match.teamBId);
