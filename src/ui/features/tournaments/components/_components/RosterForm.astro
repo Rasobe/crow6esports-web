@@ -1,0 +1,65 @@
+---
+import type { Team } from "@/domain/teams/team";
+import { MAX_SUBSTITUTES } from "@/domain/tournaments/registration";
+import { startersFor, type Tournament } from "@/domain/tournaments/tournament";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  tournament: Tournament;
+  teams: Team[];
+  team: Team;
+}
+
+const { tournament, teams, team } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.register");
+const starters = startersFor(tournament.mode);
+const players = team.members.filter((member) => member.plays);
+const ROLES = ["starter", "substitute", ""] as const;
+---
+
+{teams.length > 1 && (
+  <nav class="roster-form__teams" aria-label={t("choose_team")}>
+    {teams.map((item) => (
+      <a
+        class="roster-form__team"
+        href={`?team=${item.id}`}
+        aria-current={item.id === team.id ? "true" : undefined}
+      >
+        {item.name}
+      </a>
+    ))}
+  </nav>
+)}
+
+<form class="roster-form" method="post" action="/api/tournaments/action">
+  <input type="hidden" name="intent" value="register_team" />
+  <input type="hidden" name="locale" value={locale} />
+  <input type="hidden" name="slug" value={tournament.slug} />
+  <input type="hidden" name="teamId" value={team.id} />
+
+  <p class="tournament-register__text">{t("roster_hint", { n: starters, max: MAX_SUBSTITUTES })}</p>
+
+  {players.map((player, index) => (
+    <fieldset class="roster-form__player">
+      <legend class="roster-form__name">{player.displayName}</legend>
+      <div class="roster-form__roles">
+        {ROLES.map((role) => (
+          <label class="roster-form__role">
+            <input
+              type="radio"
+              name={`player_${player.publicId}`}
+              value={role}
+              checked={role === (index < starters ? "starter" : "")}
+            />
+            <span>{t(`roles.${role || "out"}`)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+
+  <button type="submit" class="btn btn--primary btn--md">
+    {t("submit", { name: team.name })}
+  </button>
+</form>

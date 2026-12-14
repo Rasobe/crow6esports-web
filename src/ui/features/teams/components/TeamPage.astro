@@ -11,11 +11,11 @@ import {
   TEAM_NAME_MAX,
 } from "@/domain/teams/team";
 import { createTranslator, localizePath } from "@/ui/i18n";
+import { CopyLink, TeamMark } from "@/ui/shared/components";
 import { TextField } from "@/ui/shared/components/text-field";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
 import { teamPath } from "@/ui/shared/lib/team-path";
-import TeamMark from "./_components/TeamMark.astro";
 import RosterSection from "./_components/RosterSection.astro";
 import TeamNotice from "./_components/TeamNotice.astro";
 
@@ -63,17 +63,7 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
         {tt("invite_title")}
       </h2>
       <p class="teams-block__text">{tt("invite_text")}</p>
-      <div class="team-invite__link">
-        <code class="team-invite__url">{inviteUrl}</code>
-        <button
-          type="button"
-          class="btn btn--primary btn--sm"
-          data-copy={inviteUrl}
-          data-copied={tt("invite_copied")}
-        >
-          {tt("invite_copy")}
-        </button>
-      </div>
+      <CopyLink url={inviteUrl} label={tt("invite_copy")} copiedLabel={tt("invite_copied")} />
       <form class="team-invite__renew" method="post" action="/api/teams/action">
         <input type="hidden" name="intent" value="new_invite" />
         <input type="hidden" name="locale" value={locale} />
@@ -209,6 +199,8 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
 </div>
 
 <script>
+  import "@/scripts/confirm-forms";
+
   // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
   async function toSquarePng(file: File, size: number): Promise<File> {
     const image = await createImageBitmap(file);
@@ -240,25 +232,6 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
       input.value = "";
       const page = input.closest<HTMLElement>("[data-team-page]");
       window.alert(page?.dataset.imageError ?? "");
-    }
-  });
-
-  document.addEventListener("submit", (event) => {
-    const form = event.target;
-    if (!(form instanceof HTMLFormElement) || !form.dataset.confirm) return;
-    if (!window.confirm(form.dataset.confirm)) event.preventDefault();
-  });
-
-  document.addEventListener("click", async (event) => {
-    const button = (event.target as Element | null)?.closest<HTMLButtonElement>("[data-copy]");
-    if (!button) return;
-    try {
-      await navigator.clipboard.writeText(button.dataset.copy ?? "");
-      const original = button.textContent;
-      button.textContent = button.dataset.copied ?? original;
-      setTimeout(() => (button.textContent = original), 2000);
-    } catch {
-      // Sin permiso de portapapeles el enlace sigue visible para copiarlo a mano
     }
   });
 </script>

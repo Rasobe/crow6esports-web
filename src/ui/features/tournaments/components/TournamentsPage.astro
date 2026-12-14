@@ -1,0 +1,44 @@
+---
+import "./tournaments.scss";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { createTranslator, formatDateTime, localizePath } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+
+interface Props {
+  tournaments: Tournament[];
+}
+
+const { tournaments } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments");
+---
+
+<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+
+<div class="tournaments">
+  {tournaments.length === 0 ? (
+    <p class="tournaments__empty">{t("empty")}</p>
+  ) : (
+    <ul class="tournaments__list">
+      {tournaments.map((tournament) => (
+        <li>
+          <a class="tournament-row" href={localizePath(locale, tournamentPath(tournament.slug))}>
+            <span class="tournament-row__identity">
+              <span class="tournament-row__name">{tournament.name}</span>
+              <span class="tournament-row__meta">
+                {tournament.mode} · {t(`formats.${tournament.format}`)} ·{" "}
+                <time datetime={tournament.startsAt}>
+                  {formatDateTime(locale, new Date(tournament.startsAt))}
+                </time>
+              </span>
+            </span>
+            <span class="tournament-status" data-status={tournament.status}>
+              {t(`status.${tournament.status}`)}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

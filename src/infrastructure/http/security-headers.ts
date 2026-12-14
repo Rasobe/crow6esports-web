@@ -18,13 +18,16 @@ const DISCORD_AVATAR_HOSTS = "https://cdn.discordapp.com";
 // Solo la web pública carga la analítica; el panel de Keystatic no la necesita
 const ANALYTICS_HOSTS = AHREFS_ANALYTICS.origin;
 
+// Vídeos de la web y retransmisiones de los torneos
+const VIDEO_HOSTS = "https://www.youtube-nocookie.com https://player.twitch.tv";
+
 const VERCEL_DEV_SCRIPT_HOSTS = "https://cdn.vercel-insights.com https://va.vercel-scripts.com";
 
 /**
  * Content Security Policy. Scripts and styles allow 'unsafe-inline' because the hydration
  * script of the islands, the motion bootstrap and the `<ClientRouter />` transitions run
  * inline, and Astro's built-in hashed CSP does not support the ClientRouter. Everything
- * else is locked to the site itself plus the YouTube player.
+ * else is locked to the site itself plus the YouTube and Twitch players.
  *
  * The public site also allows `data:` scripts: when a page navigated to with
  * `<ClientRouter />` ends in an inline module script, Astro appends an empty
@@ -49,7 +52,7 @@ function contentSecurityPolicy(isDev: boolean, panel: boolean): string {
     panel
       ? `connect-src 'self' ${KEYSTATIC_CONNECT_HOSTS}`
       : `connect-src 'self' ${ANALYTICS_HOSTS}${devHosts}`,
-    "frame-src https://www.youtube-nocookie.com",
+    `frame-src ${VIDEO_HOSTS}`,
     "object-src 'none'",
     "base-uri 'self'",
     panel ? `form-action 'self' ${KEYSTATIC_FORM_HOSTS}` : "form-action 'self'",

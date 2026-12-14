@@ -1,0 +1,218 @@
+---
+import "./tournaments.scss";
+import "@/ui/shared/components/button/button.scss";
+import {
+  nextMatchOf,
+  type TournamentPage as TournamentPageData,
+} from "@/application/tournaments/tournaments";
+import { createTranslator, formatDateTime } from "@/ui/i18n";
+import { streamEmbedUrl } from "../lib/stream-embed";
+import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
+import TournamentBracket from "./_components/TournamentBracket.astro";
+import TournamentNotice from "./_components/TournamentNotice.astro";
+import TournamentTeams from "./_components/TournamentTeams.astro";
+
+interface Props {
+  page: TournamentPageData;
+  viewer: TournamentViewer;
+  /** Pestaña pedida en la URL; si no existe se abre la primera. */
+  tab: string | null;
+  /** Equipo elegido para inscribir, si el jugador gestiona varios. */
+  teamId: string | null;
+  done: string | null;
+  error: string | null;
+}
+
+const { page, viewer, tab, teamId, done, error } = Astro.props;
+const { tournament, entries, matches, champion } = page;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments");
+const isSolo = tournament.mode === "1v1";
+
+const tabs = [
+  matches.length > 0 && "bracket",
+  "teams",
+  tournament.rules && "rules",
+  tournament.streamUrl && "stream",
+].filter((item): item is string => Boolean(item));
+const current = tab && tabs.includes(tab) ? tab : tabs[0]!;
+
+const accepted = entries.filter((entry) => entry.status === "accepted").length;
+const names = new Map(entries.map((entry) => [entry.id, entry.name]));
+const nameOf = (id: string | null) => (id && names.get(id)) || t("tbd");
+const mine = new Set(viewer.kind === "ready" ? viewer.player.entries.map(({ id }) => id) : []);
+const next = tournament.status === "live" ? nextMatchOf(matches, mine) : null;
+const embed = tournament.streamUrl && streamEmbedUrl(tournament.streamUrl, Astro.url.hostname);
+const facts = [
+  { label: t("facts.mode"), value: tournament.mode },
+  { label: t("facts.format"), value: t(`formats.${tournament.format}`) },
+  {
+    label: t("facts.date"),
+    value: formatDateTime(locale, new Date(tournament.startsAt)),
+    datetime: tournament.startsAt,
+  },
+  {
+    label: isSolo ? t("tabs.players") : t("tabs.teams"),
+    value: `${accepted} / ${tournament.capacity}`,
+  },
+];
+---
+
+<tournament-page class="tournament" data-live={String(tournament.status === "live")}>
+  <div class="tournament__head" data-live-region="head">
+    <header class="tournament-hero">
+      <span class="tournament-status" data-status={tournament.status}>
+        {t(`status.${tournament.status}`)}
+      </span>
+      <h1 class="tournament-hero__name">{tournament.name}</h1>
+      <dl class="tournament-hero__facts">
+        {facts.map(({ label, value, datetime }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{datetime ? <time datetime={datetime}>{value}</time> : value}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+
+    {champion && (
+      <p class="tournament-highlight">
+        <span class="tournament-highlight__label">{t("champion")}</span>
+        <strong>{champion.name}</strong>
+      </p>
+    )}
+    {next && (
+      <a class="tournament-highlight" href={`?tab=bracket#match-${next.id}`} data-astro-reload>
+        <span class="tournament-highlight__label">{t("next_match")}</span>
+        <strong>
+          {nameOf(next.teamAId)} vs {nameOf(next.teamBId)}
+        </strong>
+        <span>Bo{next.bestOf}</span>
+      </a>
+    )}
+  </div>
+
+  <TournamentNotice done={done} error={error} />
+  <RegistrationPanel
+    tournament={tournament}
+    viewer={viewer}
+    teamId={teamId}
+    isFull={accepted >= tournament.capacity}
+    open={Boolean(error || teamId)}
+  />
+
+  <nav class="tournament-tabs" aria-label={t("tabs.label")}>
+    {tabs.map((item) => (
+      <a
+        class="tournament-tabs__link"
+        href={`?tab=${item}`}
+        aria-current={item === current ? "page" : undefined}
+      >
+        {t(`tabs.${item === "teams" && isSolo ? "players" : item}`)}
+      </a>
+    ))}
+  </nav>
+
+  {current === "stream" && tournament.streamUrl && (
+    <section class="tournament-stream" aria-label={t("tabs.stream")}>
+      {embed && (
+        <iframe
+          class="tournament-stream__player"
+          src={embed}
+          title={t("stream_title", { name: tournament.name })}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          referrerpolicy="strict-origin-when-cross-origin"
+          allowfullscreen
+        />
+      )}
+      <a
+        class="tournament-link"
+        href={tournament.streamUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t("stream_open")}
+      </a>
+    </section>
+  )}
+
+  {current === "rules" && <div class="tournament-rules">{tournament.rules}</div>}
+  {current === "teams" && <TournamentTeams tournament={tournament} entries={entries} />}
+  {(current === "bracket" || current === "stream") && matches.length > 0 && (
+    <div data-live-region="bracket">
+      <TournamentBracket page={page} mine={mine} />
+    </div>
+  )}
+</tournament-page>
+
+<script>
+  import "@/scripts/confirm-forms";
+
+  const REFRESH_MS = 30_000;
+
+  /** Mientras se juega, vuelve a pedir la página y cambia solo la cabecera y el cuadro. */
+  class TournamentPageElement extends HTMLElement {
+    private timer = 0;
+    private controller = new AbortController();
+
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      this.addEventListener("click", (event) => this.goToRound(event), { signal });
+      if (this.dataset.live === "true") {
+        this.timer = window.setInterval(() => void this.refresh(signal), REFRESH_MS);
+      }
+    }
+
+    disconnectedCallback() {
+      this.controller.abort();
+      window.clearInterval(this.timer);
+    }
+
+    /** Mueve solo el cuadro: el ancla nativa movería también la página. */
+    private goToRound(event: MouseEvent) {
+      const link = (event.target as Element).closest<HTMLAnchorElement>("[data-round-link]");
+      const round = link && document.getElementById(link.hash.slice(1));
+      const scroller = round?.closest<HTMLElement>("[data-scroller]");
+      if (!round || !scroller) return;
+      event.preventDefault();
+      const left =
+        round.getBoundingClientRect().left -
+        scroller.getBoundingClientRect().left +
+        scroller.scrollLeft;
+      const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scroller.scrollTo({ left, behavior: isStill ? "auto" : "smooth" });
+    }
+
+    private async refresh(signal: AbortSignal) {
+      if (document.hidden) return;
+      try {
+        const response = await fetch(window.location.href, { signal });
+        if (!response.ok) return;
+        const fresh = new DOMParser()
+          .parseFromString(await response.text(), "text/html")
+          .querySelector<HTMLElement>("tournament-page");
+        if (!fresh) return;
+        for (const region of this.querySelectorAll<HTMLElement>("[data-live-region]")) {
+          const update = fresh.querySelector(`[data-live-region="${region.dataset.liveRegion}"]`);
+          if (update && update.innerHTML !== region.innerHTML) this.replaceRegion(region, update);
+        }
+        if (fresh.dataset.live !== "true") window.clearInterval(this.timer);
+      } catch {
+        // Sin conexión o al salir de la página: se vuelve a intentar en la siguiente vuelta
+      }
+    }
+
+    private replaceRegion(region: HTMLElement, update: Element) {
+      const positions = [...region.querySelectorAll("[data-scroller]")].map((el) => el.scrollLeft);
+      region.replaceChildren(...update.childNodes);
+      region.querySelectorAll("[data-scroller]").forEach((el, index) => {
+        el.scrollLeft = positions[index] ?? 0;
+      });
+    }
+  }
+
+  if (!customElements.get("tournament-page")) {
+    customElements.define("tournament-page", TournamentPageElement);
+  }
+</script>

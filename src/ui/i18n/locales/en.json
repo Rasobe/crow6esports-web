@@ -1803,5 +1803,142 @@
     "tabs_aria": "Account sections",
     "tab_profile": "Profile",
     "tab_teams": "Teams"
+  },
+  "tournaments": {
+    "seo": {
+      "title": "Rocket League tournaments: 1v1, 2v2 and 3v3",
+      "description": "Rocket League tournaments run by Crow 6: sign up your team or play solo, follow the live bracket and check the teams and the rules."
+    },
+    "eyebrow": "Compete with Crow 6",
+    "title": "Tournaments",
+    "description": "Sign up your team, check in and follow the bracket match by match.",
+    "empty": "There are no public tournaments right now. If you were invited to one, open the link you were sent.",
+    "formats": {
+      "single_elim": "Single elimination",
+      "double_elim": "Double elimination",
+      "swiss": "Swiss + playoffs"
+    },
+    "status": {
+      "registration": "Registration open",
+      "check_in": "Check-in",
+      "live": "Live",
+      "finished": "Finished"
+    },
+    "entry_status": {
+      "pending": "Waiting for approval",
+      "accepted": "In",
+      "waitlisted": "On the waitlist",
+      "rejected": "Out of the tournament"
+    },
+    "facts": {
+      "mode": "Mode",
+      "format": "Format",
+      "date": "Starts"
+    },
+    "tabs": {
+      "label": "Tournament sections",
+      "bracket": "Bracket",
+      "teams": "Teams",
+      "players": "Players",
+      "rules": "Rules",
+      "stream": "Stream"
+    },
+    "champion": "Champion",
+    "next_match": "Your next match",
+    "tbd": "TBD",
+    "bye": "Bye",
+    "winner": "Winner",
+    "seed": "Seed {n}",
+    "waitlist": "Waitlist",
+    "no_teams": "No teams have signed up yet.",
+    "no_players": "No players have signed up yet.",
+    "stream_title": "{name} stream",
+    "stream_open": "Open the stream in a new tab",
+    "bracket": {
+      "upper": "Upper bracket",
+      "lower": "Lower bracket",
+      "playoffs": "Playoffs",
+      "rounds_label": "Rounds: {name}"
+    },
+    "rounds": {
+      "n": "Round {n}",
+      "final": "Final",
+      "semifinals": "Semifinals",
+      "quarterfinals": "Quarterfinals",
+      "round_of_16": "Round of 16",
+      "upper_final": "Upper final",
+      "lower_final": "Lower final",
+      "grand_final": "Grand final",
+      "reset": "Second final"
+    },
+    "swiss": {
+      "title": "Swiss stage",
+      "group": "Group {letter}",
+      "team": "Team",
+      "record": "W-L",
+      "diff": "Diff.",
+      "status": "Status",
+      "alive": "Playing",
+      "advanced": "Qualified",
+      "eliminated": "Eliminated"
+    },
+    "register": {
+      "title": "Registration",
+      "mine": "Your entry",
+      "check_in_title": "Check-in",
+      "guest_team": "Sign in to register your team. The owner or a manager does it.",
+      "guest_solo": "Sign in to register.",
+      "guest_check_in": "If your team is in, sign in to confirm you will show up.",
+      "sign_in": "Sign in",
+      "no_profile": "You need a player profile to play. It is created when you accept the Pick'em rules; do it once and come back to this link.",
+      "create_profile": "Create my profile",
+      "full": "There are no spots left: you will join the waitlist.",
+      "solo_button": "Sign me up",
+      "team_button": "Register team",
+      "choose_team": "Choose the team",
+      "roster_hint": "Pick {n} starters and up to {max} substitutes.",
+      "roles": {
+        "starter": "Starter",
+        "substitute": "Substitute",
+        "out": "Not playing"
+      },
+      "submit": "Register {name}",
+      "short_team": "{name} needs at least {n} players to register. Invite them with the team link.",
+      "invite_players": "Invite players",
+      "no_team": "You need to be the owner or a manager of a team to register. Create it, invite your teammates and come back to this link.",
+      "create_team": "Create team",
+      "check_in": "Check in",
+      "checked_in": "Checked in",
+      "check_in_later": "Check-in opens before the start: come back to this page to confirm, or you will not play.",
+      "withdraw": "Withdraw",
+      "confirm_withdraw": "Withdraw {name} from the tournament?"
+    },
+    "done": {
+      "accepted": "Registration confirmed: you are in.",
+      "pending": "Registration sent. An admin has to approve it.",
+      "waitlisted": "The tournament is full: you are on the waitlist.",
+      "withdrawn": "Entry withdrawn.",
+      "checked_in": "Checked in. Good luck!"
+    },
+    "errors": {
+      "login_required": "Your session expired. Sign in again.",
+      "no_profile": "You need a player profile first.",
+      "not_manager": "Only the team owner or a manager can do that.",
+      "tournament_not_found": "This tournament does not exist.",
+      "registration_closed": "Too late: that period is closed.",
+      "team_required": "This tournament is played in teams.",
+      "already_registered": "There is already an entry in this tournament.",
+      "invalid_roster": "Check the selected players: one of them is not valid.",
+      "player_taken": "One of the selected players is already on another team in this tournament.",
+      "entry_rejected": "An admin has left that entry out of the tournament.",
+      "not_accepted": "Only teams that are in can check in.",
+      "tournament_full": "There are no spots left.",
+      "wrong_starters": "Pick exactly the number of starters the mode needs.",
+      "too_many_substitutes": "Too many substitutes: 2 at most.",
+      "duplicated_player": "A player is repeated.",
+      "not_a_member": "One of the selected players is no longer on the team.",
+      "is_staff": "Staff cannot play.",
+      "failed": "That did not work. Try again."
+    }
   }
 }

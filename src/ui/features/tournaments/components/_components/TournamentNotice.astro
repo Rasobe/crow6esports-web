@@ -1,0 +1,26 @@
+---
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  done: string | null;
+  error: string | null;
+}
+
+const { done, error } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments");
+const DONE = ["accepted", "pending", "waitlisted", "withdrawn", "checked_in"];
+// Un código desconocido no enseña la clave sin traducir
+const errorKey = `errors.${error}`;
+const errorText = t(errorKey) === `tournaments.${errorKey}` ? t("errors.failed") : t(errorKey);
+---
+
+{error && (
+  <p class="tournament-notice tournament-notice--error" role="alert">
+    {errorText}
+  </p>
+)}
+{!error && done && DONE.includes(done) && (
+  <p class="tournament-notice tournament-notice--ok" role="status">
+    {t(`done.${done}`)}
+  </p>
+)}

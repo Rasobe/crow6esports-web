@@ -1,8 +1,7 @@
 import type { ResultError } from "@/domain/brackets/bracket-advance";
-import type { BracketTeam } from "@/domain/brackets/bracket-builder";
 import type { SeriesScore } from "@/domain/brackets/series";
 import type { SwissRoundError } from "@/domain/brackets/swiss";
-import { isParticipant, type TournamentEntry } from "@/domain/tournaments/entry";
+import { isParticipant, toBracketTeams, type TournamentEntry } from "@/domain/tournaments/entry";
 import type { RegistrationError } from "@/domain/tournaments/registration";
 import { currentSeeding, proposeSeeding } from "@/domain/tournaments/seeding";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
@@ -180,12 +179,6 @@ export async function saveSeeding(
   return done;
 }
 
-const toTeams = (entries: readonly TournamentEntry[]): BracketTeam[] =>
-  entries
-    .filter((entry) => isParticipant(entry) && entry.seed !== null)
-    .map((entry) => ({ id: entry.id, seed: entry.seed! }))
-    .sort((a, b) => a.seed - b.seed);
-
 /** Genera el cuadro o la primera ronda del suizo con quien hizo check-in, y empieza el torneo. */
 export async function startTournament(
   repository: Repository,
@@ -245,7 +238,12 @@ export async function generateNextRound(
     repository.listEntries(tournament),
     repository.listMatches(tournament.id),
   ]);
-  const round = buildNextSwissRound({ ...tournament, swiss }, toTeams(entries), matches, createId);
+  const round = buildNextSwissRound(
+    { ...tournament, swiss },
+    toBracketTeams(entries),
+    matches,
+    createId,
+  );
   if (!round.ok) return round;
   await repository.addMatches(round.matches);
   return done;
@@ -264,7 +262,7 @@ export async function createPlayoffs(
     repository.listMatches(tournament.id),
   ]);
   if (matches.some((match) => match.side !== "swiss")) return fail("wrong_status");
-  const seeds = swissPlayoffSeeds(swissGroups({ swiss }, toTeams(entries), matches));
+  const seeds = swissPlayoffSeeds(swissGroups({ swiss }, toBracketTeams(entries), matches));
   if (!seeds) return fail("swiss_unfinished");
   if (seeds.length < (swiss.playoffFormat === "double_elim" ? 4 : 2)) {
     return fail("not_enough_entries");
@@ -313,7 +311,8 @@ export async function getTournamentAdminDetail(
     tournament,
     entries,
     matches,
-    groups: swiss && matches.length > 0 ? swissGroups({ swiss }, toTeams(entries), matches) : [],
+    groups:
+      swiss && matches.length > 0 ? swissGroups({ swiss }, toBracketTeams(entries), matches) : [],
     champion: entries.find((entry) => entry.id === championId) ?? null,
   };
 }

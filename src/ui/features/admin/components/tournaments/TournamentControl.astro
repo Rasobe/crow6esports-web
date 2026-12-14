@@ -51,7 +51,7 @@ function liveStep(): Step {
 
 const steps: Record<TournamentStatus, () => Step> = {
   draft: () => ({
-    hint: "Nadie lo ve todavía.",
+    hint: "Nadie lo ve todavía. Al abrir la inscripción tendrás el enlace para los equipos.",
     buttons: [{ label: "Abrir inscripción", intent: "status", status: "registration" }],
   }),
   registration: () => ({

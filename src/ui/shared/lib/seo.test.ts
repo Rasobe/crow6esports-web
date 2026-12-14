@@ -36,6 +36,7 @@ const PAGES = [
   { namespace: "pickem", absolute: false },
   { namespace: "privacy", absolute: false },
   { namespace: "pickem.ranking", absolute: false },
+  { namespace: "tournaments", absolute: false },
 ] as const;
 
 const PARAMS = { year: CLUB.foundedYear, city: CLUB.location.city, years: 6, price: "40 €" };
