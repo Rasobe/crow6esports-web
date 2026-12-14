@@ -356,6 +356,18 @@ export function createSupabaseTournamentAdminRepository(
       }));
     },
 
+    async addTestEntries(tournamentId, names, checkedInAt) {
+      const { error } = await client.from(ENTRIES).insert(
+        names.map((name) => ({
+          tournament_id: tournamentId,
+          name,
+          status: "accepted",
+          checked_in_at: checkedInAt,
+        })),
+      );
+      fail("add the test entries", error);
+    },
+
     async reviewEntry(entryId, accept) {
       const { error } = await client.rpc("review_tournament_entry", {
         p_entry_id: entryId,

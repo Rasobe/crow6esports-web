@@ -1,5 +1,3 @@
-import type { AutomationReport } from "@/application/pickem/automation";
-
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -12,7 +10,8 @@ const json = (status: number, body: unknown) =>
  */
 export function createCronHandler(
   getSecret: () => string | undefined,
-  job: () => Promise<AutomationReport>,
+  /** Lo que devuelve queda en el registro de Vercel. */
+  job: () => Promise<unknown>,
 ) {
   return async (request: Request): Promise<Response> => {
     const secret = getSecret();
@@ -22,7 +21,7 @@ export function createCronHandler(
     try {
       return json(200, await job());
     } catch (error) {
-      console.error("Pick'em automation failed", error);
+      console.error("Scheduled job failed", error);
       return json(500, { error: "failed" });
     }
   };

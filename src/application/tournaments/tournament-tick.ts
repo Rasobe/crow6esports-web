@@ -1,0 +1,81 @@
+import type { TournamentEntry } from "@/domain/tournaments/entry";
+import { isPlayable } from "@/domain/tournaments/match-check-in";
+import {
+  isNewSince,
+  matchEscalation,
+  type EscalationReason,
+} from "@/domain/tournaments/match-escalation";
+import { numberMatches } from "@/domain/tournaments/match-number";
+import { reportsOf } from "@/domain/tournaments/match-report";
+import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { settleDueMatches } from "./settle-due-matches";
+
+export interface EscalatedMatch {
+  tournament: Tournament;
+  entries: TournamentEntry[];
+  match: TournamentMatch;
+  number: number;
+  reason: EscalationReason;
+}
+
+export interface TournamentTickDeps {
+  repository: TournamentAdminRepository;
+  notify: (escalated: EscalatedMatch) => Promise<void>;
+}
+
+export interface TournamentTickReport {
+  settled: string[];
+  notified: number;
+  failed: string[];
+}
+
+async function tickTournament(
+  { repository, notify }: TournamentTickDeps,
+  tournament: Tournament,
+  now: Date,
+) {
+  const entries = await repository.listEntries(tournament);
+  let matches = await repository.listMatches(tournament.id);
+  const hasChanged = await settleDueMatches(repository, { tournament, matches, entries }, now);
+  if (hasChanged) matches = await repository.listMatches(tournament.id);
+
+  const reports = await repository.listReports(tournament.id);
+  const numbers = numberMatches(matches);
+  let notified = 0;
+  for (const match of matches.filter(isPlayable)) {
+    const escalation = matchEscalation(
+      match,
+      reportsOf(reports, match.id),
+      tournament.courtesyMinutes,
+      now,
+    );
+    if (!escalation || !isNewSince(escalation.since, now)) continue;
+    const { reason } = escalation;
+    await notify({ tournament, entries, match, number: numbers.get(match.id)!, reason });
+    notified++;
+  }
+  return { hasChanged, notified };
+}
+
+/** Cierra los plazos vencidos aunque nadie abra la web y avisa al staff de lo que no puede cerrar. */
+export async function runTournamentTick(
+  deps: TournamentTickDeps,
+  now: Date,
+): Promise<TournamentTickReport> {
+  const report: TournamentTickReport = { settled: [], notified: 0, failed: [] };
+  const live = (await deps.repository.list()).filter(({ status }) => status === "live");
+  for (const tournament of live) {
+    try {
+      const { hasChanged, notified } = await tickTournament(deps, tournament, now);
+      if (hasChanged) report.settled.push(tournament.slug);
+      report.notified += notified;
+    } catch (error) {
+      // Un torneo con problemas no puede dejar sin revisar a los demás
+      console.error(`The tick of tournament ${tournament.slug} failed`, error);
+      report.failed.push(tournament.slug);
+    }
+  }
+  return report;
+}
