@@ -1,0 +1,23 @@
+/** Normas con las que nace un torneo nuevo. Cada torneo guarda las suyas y se pueden editar. */
+export const DEFAULT_TOURNAMENT_RULES = `CHECK-IN
+Antes del torneo, el dueño o un mánager del equipo hace el check-in. Quien no lo haga se queda fuera.
+En cada partido, los dos equipos confirman que están listos en la página del partido. Si un equipo no lo hace antes de que acabe la cortesía, pierde el partido.
+
+SALA
+La página del partido indica qué equipo crea la sala y cuál se une, con el nombre y la contraseña.
+
+DESCONEXIONES
+Si alguien se desconecta antes del primer gol, se reinicia la partida.
+Si pasa después del primer gol, se sigue jugando.
+
+SUPLENTES
+Solo juegan los jugadores inscritos. Los cambios se hacen entre partida y partida.
+
+RESULTADOS
+Al terminar, cada equipo pone el resultado en la página del partido. Haced captura del marcador de cada partida: si los resultados no coinciden, es obligatoria.
+
+CONDUCTA
+No se permiten insultos, trampas ni cuentas prestadas. Pueden suponer la descalificación.
+
+ADMINISTRACIÓN
+Ante cualquier problema, llamad a un admin desde la página del partido. Su decisión es definitiva.`;
