@@ -1,0 +1,338 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import type { TournamentEntry } from "@/domain/tournaments/entry";
+import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import type { NewTournament, Tournament } from "@/domain/tournaments/tournament";
+import {
+  changeTournamentStatus,
+  createPlayoffs,
+  createTournament,
+  deleteTournament,
+  dropNoShows,
+  generateNextRound,
+  getTournamentAdminDetail,
+  recordMatchResult,
+  saveSeeding,
+  setEntryCheckIn,
+  startTournament,
+  undoStart,
+} from "./tournament-admin";
+
+const draft: Omit<NewTournament, "slug"> = {
+  name: "Copa Crow",
+  mode: "3v3",
+  format: "single_elim",
+  capacity: 16,
+  isPrivate: false,
+  approval: "auto",
+  startsAt: "2027-01-10T18:00:00.000Z",
+  rules: "",
+  streamUrl: null,
+  bestOf: { upper: 5, lower: 5, swiss: 5, final: 7 },
+  grandFinalReset: true,
+  swiss: null,
+};
+const swiss = { groups: 1, wins: 3, losses: 3, playoffFormat: "single_elim" } as const;
+
+const entry = (index: number, overrides: Partial<TournamentEntry> = {}): TournamentEntry => ({
+  id: `e${index}`,
+  name: `Equipo ${index}`,
+  tag: null,
+  logoUrl: null,
+  status: "accepted",
+  seed: null,
+  checkedInAt: "2027-01-10T17:30:00.000Z",
+  createdAt: `2027-01-01T00:00:${String(index).padStart(2, "0")}.000Z`,
+  players: [],
+  ...overrides,
+});
+
+let entries: TournamentEntry[];
+let matches: TournamentMatch[];
+let tournaments: Tournament[];
+let nextId: number;
+let repository: TournamentAdminRepository;
+const createId = () => `m${nextId++}`;
+
+beforeEach(() => {
+  entries = [];
+  matches = [];
+  tournaments = [];
+  nextId = 1;
+  repository = {
+    list: async () => tournaments,
+    findBySlug: async (slug) => tournaments.find((item) => item.slug === slug) ?? null,
+    create: async (data) => {
+      if (tournaments.some((item) => item.slug === data.slug)) return null;
+      const created: Tournament = { ...data, id: `t${tournaments.length}`, status: "draft" };
+      tournaments.push(created);
+      return created;
+    },
+    updateSettings: async () => {},
+    updateStatus: async (id, status) => {
+      tournaments = tournaments.map((item) => (item.id === id ? { ...item, status } : item));
+    },
+    remove: async (id) => {
+      tournaments = tournaments.filter((item) => item.id !== id);
+    },
+    listEntries: async () => entries,
+    reviewEntry: async (id, accept) => {
+      const status = accept ? "accepted" : "rejected";
+      entries = entries.map((item) => (item.id === id ? { ...item, status } : item));
+      return null;
+    },
+    fillVacancies: async () => {},
+    setCheckIn: async (id, checkedInAt) => {
+      entries = entries.map((item) => (item.id === id ? { ...item, checkedInAt } : item));
+    },
+    saveSeeds: async (_, ids) => {
+      entries = entries.map((item) => ({ ...item, seed: ids.indexOf(item.id) + 1 || null }));
+    },
+    listMatches: async () => matches,
+    addMatches: async (added) => {
+      matches = [...matches, ...added];
+    },
+    saveMatches: async (changed) => {
+      const byId = new Map(changed.map((item) => [item.id, item]));
+      matches = matches.map((item) => byId.get(item.id) ?? item);
+    },
+    removeMatches: async () => {
+      matches = [];
+    },
+  };
+});
+
+async function prepare(overrides: Partial<Tournament>, count: number): Promise<Tournament> {
+  const tournament: Tournament = {
+    ...draft,
+    id: "t0",
+    slug: "copa",
+    status: "check_in",
+    ...overrides,
+  };
+  tournaments = [tournament];
+  entries = Array.from({ length: count }, (_, index) => entry(index + 1));
+  return tournament;
+}
+const current = () => tournaments[0]!;
+const seedOf = (id: string | null) => entries.find((item) => item.id === id)?.seed ?? Infinity;
+
+const playMatch = (match: TournamentMatch, winner: "a" | "b") => {
+  const wins = (match.bestOf + 1) / 2;
+  const score = winner === "a" ? { scoreA: wins, scoreB: 0 } : { scoreA: 0, scoreB: wins };
+  return recordMatchResult(repository, current(), match.id, score);
+};
+
+/** Juega todo lo que se pueda jugar; gana siempre el mejor seed. */
+async function playReady() {
+  for (;;) {
+    const match = matches.find((item) => item.status === "pending" && item.teamAId && item.teamBId);
+    if (!match) return;
+    const winner = seedOf(match.teamAId) < seedOf(match.teamBId) ? "a" : "b";
+    expect(await playMatch(match, winner)).toMatchObject({ ok: true });
+  }
+}
+const champion = async () => (await getTournamentAdminDetail(repository, "copa"))?.champion?.id;
+
+describe("createTournament", () => {
+  it("pone el código en el enlace solo si es privado o el nombre se repite", async () => {
+    const create = (isPrivate: boolean) =>
+      createTournament(repository, { ...draft, isPrivate }, () => "a1b2c3d4e5");
+    expect(await create(false)).toMatchObject({ value: { slug: "copa-crow" } });
+    expect(await create(true)).toMatchObject({ value: { slug: "copa-crow-a1b2c3d4e5" } });
+    expect(await create(false)).toEqual({ ok: false, error: "slug_taken" });
+  });
+
+  it("rechaza plazas que no caben en el formato", async () => {
+    const data = { ...draft, format: "swiss", swiss, capacity: 32 } as const;
+    expect(await createTournament(repository, data, () => "x")).toEqual({
+      ok: false,
+      error: "invalid_capacity",
+    });
+  });
+});
+
+describe("torneo completo", () => {
+  it.each([4, 5, 8, 13, 32])("eliminación simple con %i equipos", async (count) => {
+    await prepare({}, count);
+    expect(await startTournament(repository, current(), createId)).toMatchObject({ ok: true });
+    expect(matches).toHaveLength(count - 1);
+    await playReady();
+    expect(await champion()).toBe("e1");
+    expect(await changeTournamentStatus(repository, current(), "finished")).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it.each([4, 6, 16, 33])("doble eliminación con %i equipos, sin segunda final", async (count) => {
+    await prepare({ format: "double_elim", capacity: 64 }, count);
+    await startTournament(repository, current(), createId);
+    expect(matches).toHaveLength(2 * count - 1);
+    await playReady();
+    expect(await champion()).toBe("e1");
+    expect(
+      matches.find((match) => match.side === "final" && match.round === 2)?.teamAId,
+    ).toBeNull();
+  });
+
+  it.each([
+    { count: 16, groups: 1 },
+    { count: 9, groups: 1 },
+    { count: 32, groups: 2 },
+    { count: 21, groups: 2 },
+  ] as const)("suizo con $count equipos en $groups grupo(s)", async ({ count, groups }) => {
+    await prepare({ format: "swiss", capacity: 32, swiss: { ...swiss, groups } }, count);
+    await startTournament(repository, current(), createId);
+    expect(await createPlayoffs(repository, current(), createId)).toEqual({
+      ok: false,
+      error: "swiss_unfinished",
+    });
+    for (let round = 0; round < 20; round++) {
+      await playReady();
+      const next = await generateNextRound(repository, current(), createId);
+      if (next.ok) continue;
+      expect(next.error).toBe("swiss_finished");
+      break;
+    }
+    expect(await createPlayoffs(repository, current(), createId)).toMatchObject({ ok: true });
+    const first = matches.filter((match) => match.side === "upper" && match.round === 1);
+    expect(first.length).toBeGreaterThan(0);
+    await playReady();
+    expect(await champion()).toBe("e1");
+  });
+});
+
+describe("segunda final", () => {
+  async function reachGrandFinal() {
+    await prepare({ format: "double_elim" }, 4);
+    await startTournament(repository, current(), createId);
+    for (;;) {
+      const match = matches.find(
+        (item) =>
+          item.side !== "final" && item.status === "pending" && item.teamAId && item.teamBId,
+      );
+      if (!match) break;
+      await playMatch(match, "a");
+    }
+  }
+  const final = (round: number) =>
+    matches.find((match) => match.side === "final" && match.round === round)!;
+
+  it("se juega si la primera la gana quien viene del cuadro inferior", async () => {
+    await reachGrandFinal();
+    await playMatch(final(1), "b");
+    expect(await champion()).toBeUndefined();
+    expect(final(2)).toMatchObject({ teamAId: final(1).teamAId, teamBId: final(1).teamBId });
+    expect(await changeTournamentStatus(repository, current(), "finished")).toEqual({
+      ok: false,
+      error: "no_champion",
+    });
+    await playMatch(final(2), "a");
+    expect(await champion()).toBe(final(1).teamAId);
+    expect(await playMatch(final(1), "a")).toEqual({ ok: false, error: "downstream_started" });
+  });
+
+  it("se vacía si se corrige la primera", async () => {
+    await reachGrandFinal();
+    await playMatch(final(1), "b");
+    await playMatch(final(1), "a");
+    expect(final(2)).toMatchObject({ teamAId: null, teamBId: null });
+    expect(await champion()).toBe(final(1).teamAId);
+  });
+});
+
+describe("correcciones en el suizo", () => {
+  it("no deja cambiar un resultado con la ronda siguiente ya generada", async () => {
+    await prepare({ format: "swiss", swiss }, 8);
+    await startTournament(repository, current(), createId);
+    await playReady();
+    const [first] = matches;
+    expect(await playMatch(first!, "b")).toMatchObject({ ok: true });
+    await generateNextRound(repository, current(), createId);
+    expect(await playMatch(first!, "a")).toEqual({ ok: false, error: "downstream_started" });
+  });
+});
+
+describe("check-in y seeding", () => {
+  it("solo juegan los aceptados con check-in, con los seeds seguidos", async () => {
+    await prepare({}, 5);
+    entries[1] = entry(2, { checkedInAt: null });
+    entries[4] = entry(5, { status: "waitlisted" });
+    await startTournament(repository, current(), createId);
+    const playing = entries.filter((item) => item.seed !== null);
+    expect(playing.map((item) => [item.id, item.seed])).toEqual([
+      ["e1", 1],
+      ["e3", 2],
+      ["e4", 3],
+    ]);
+  });
+
+  it("no empieza sin equipos suficientes ni fuera del check-in", async () => {
+    await prepare({ format: "double_elim" }, 3);
+    expect(await startTournament(repository, current(), createId)).toEqual({
+      ok: false,
+      error: "not_enough_entries",
+    });
+    await prepare({ status: "registration" }, 8);
+    expect(await startTournament(repository, current(), createId)).toEqual({
+      ok: false,
+      error: "wrong_status",
+    });
+  });
+
+  it("ordena por el rango medio de los titulares y admite el orden del admin", async () => {
+    await prepare({}, 3);
+    const player = (rank: string | null, isStarter = true) => ({
+      publicId: null,
+      displayName: "x",
+      isStarter,
+      rank,
+    });
+    entries[1] = entry(2, { players: [player("gold_1"), player("supersonic_legend", false)] });
+    entries[2] = entry(3, { players: [player("champion_1"), player(null)] });
+    await saveSeeding(repository, current(), null);
+    expect(entries.map((item) => item.seed)).toEqual([3, 2, 1]);
+    await saveSeeding(
+      repository,
+      current(),
+      new Map([
+        ["e1", 1.5],
+        ["e2", 2],
+        ["e3", 1],
+      ]),
+    );
+    expect(entries.map((item) => item.seed)).toEqual([2, 3, 1]);
+  });
+
+  it("quita a los ausentes y solo hacen check-in los aceptados", async () => {
+    await prepare({}, 2);
+    entries[0] = entry(1, { checkedInAt: null });
+    await dropNoShows(repository, current());
+    expect(entries.map((item) => item.status)).toEqual(["rejected", "accepted"]);
+    expect(await setEntryCheckIn(repository, current(), "e1", true, new Date())).toEqual({
+      ok: false,
+      error: "not_accepted",
+    });
+  });
+});
+
+describe("undoStart y deleteTournament", () => {
+  it("vuelve al check-in solo si no hay resultados", async () => {
+    await prepare({}, 4);
+    await startTournament(repository, current(), createId);
+    expect(await undoStart(repository, current())).toMatchObject({ ok: true });
+    expect([current().status, matches.length]).toEqual(["check_in", 0]);
+    await startTournament(repository, current(), createId);
+    await playMatch(matches[0]!, "a");
+    expect(await undoStart(repository, current())).toEqual({ ok: false, error: "matches_played" });
+  });
+
+  it("pide el nombre exacto para borrar", async () => {
+    const tournament = await prepare({}, 0);
+    expect(await deleteTournament(repository, tournament, "copa crow")).toMatchObject({
+      ok: false,
+    });
+    expect(await deleteTournament(repository, tournament, "Copa Crow")).toMatchObject({ ok: true });
+    expect(tournaments).toEqual([]);
+  });
+});

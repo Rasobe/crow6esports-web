@@ -3,7 +3,7 @@ import "./admin-header.scss";
 import "@/ui/shared/components/button/button.scss";
 
 interface Props {
-  current?: "overview" | "tryouts" | "coaching" | "pickem";
+  current?: "overview" | "tryouts" | "coaching" | "pickem" | "tournaments";
   email?: string;
 }
 
@@ -14,6 +14,7 @@ const links = [
   { key: "tryouts", href: "/admin/tryouts", label: "Tryouts" },
   { key: "coaching", href: "/admin/coaching", label: "Coaching" },
   { key: "pickem", href: "/admin/pickem", label: "Pick'em" },
+  { key: "tournaments", href: "/admin/tournaments", label: "Torneos" },
 ] as const;
 ---
 

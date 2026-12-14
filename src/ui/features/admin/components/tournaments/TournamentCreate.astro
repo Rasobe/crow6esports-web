@@ -1,0 +1,106 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./tournament-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import { BEST_OF, BRACKET_FORMATS } from "@/domain/brackets/series";
+import { PLAYLISTS } from "@/domain/players/rl-profile";
+import { TOURNAMENT_FORMATS } from "@/domain/tournaments/tournament";
+import { TOURNAMENT_FORMAT_LABELS } from "../../lib/tournament-labels";
+import TournamentFields from "./TournamentFields.astro";
+
+const bestOfFields = [
+  { name: "bestOf", label: "Partidos a", value: 5 },
+  { name: "bestOfFinal", label: "Final a", value: 7 },
+];
+const swissFields = [
+  { name: "swissWins", label: "Victorias para pasar" },
+  { name: "swissLosses", label: "Derrotas para caer" },
+];
+---
+
+<form class="pickem-admin__panel" method="post" action="/api/admin/tournaments">
+  <h2 class="pickem-admin__panel-title">Nuevo torneo</h2>
+  <div class="pickem-admin__fields">
+    <TournamentFields />
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">Modalidad</span>
+      <select class="pickem-admin__control" name="mode">
+        {PLAYLISTS.map((mode) => (
+          <option value={mode} selected={mode === "3v3"}>
+            {mode}
+          </option>
+        ))}
+      </select>
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">Formato</span>
+      <select class="pickem-admin__control" name="format">
+        {TOURNAMENT_FORMATS.map((format) => (
+          <option value={format}>{TOURNAMENT_FORMAT_LABELS[format]}</option>
+        ))}
+      </select>
+    </label>
+    {bestOfFields.map((field) => (
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">{field.label}</span>
+        <select class="pickem-admin__control" name={field.name}>
+          {BEST_OF.map((bestOf) => (
+            <option value={bestOf} selected={bestOf === field.value}>
+              Bo{bestOf}
+            </option>
+          ))}
+        </select>
+      </label>
+    ))}
+  </div>
+
+  <fieldset class="tournament-admin__swiss">
+    <legend class="pickem-admin__label">Solo para el suizo</legend>
+    <div class="pickem-admin__fields">
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">Grupos</span>
+        <select class="pickem-admin__control" name="swissGroups">
+          <option value="1">1 grupo (hasta 16)</option>
+          <option value="2">2 grupos (hasta 32)</option>
+        </select>
+      </label>
+      {swissFields.map((field) => (
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">{field.label}</span>
+          <input
+            class="pickem-admin__control"
+            type="number"
+            name={field.name}
+            min="1"
+            max="5"
+            value="3"
+          />
+        </label>
+      ))}
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">Playoffs</span>
+        <select class="pickem-admin__control" name="playoffFormat">
+          {BRACKET_FORMATS.map((format) => (
+            <option value={format}>{TOURNAMENT_FORMAT_LABELS[format]}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+  </fieldset>
+
+  <label class="tournament-admin__check">
+    <input type="checkbox" name="isPrivate" checked />
+    Privado: solo lo ve quien tiene el enlace
+  </label>
+  <label class="tournament-admin__check">
+    <input type="checkbox" name="grandFinalReset" checked />
+    Doble eliminación: segunda final si gana quien viene del cuadro inferior
+  </label>
+  <p class="pickem-admin__help">
+    La modalidad, el formato y la privacidad no se pueden cambiar después. El torneo se crea en
+    borrador.
+  </p>
+  <button type="submit" class="btn btn--primary btn--md">
+    Crear torneo
+  </button>
+</form>

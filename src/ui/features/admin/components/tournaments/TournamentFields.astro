@@ -1,0 +1,77 @@
+---
+import { APPROVAL_MODES, type Tournament } from "@/domain/tournaments/tournament";
+import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
+import { APPROVAL_LABELS } from "../../lib/tournament-labels";
+
+interface Props {
+  tournament?: Tournament;
+}
+
+const { tournament } = Astro.props;
+---
+
+<label class="pickem-admin__field">
+  <span class="pickem-admin__label">Nombre</span>
+  <input
+    class="pickem-admin__control"
+    name="name"
+    required
+    minlength="3"
+    maxlength="80"
+    value={tournament?.name}
+  />
+</label>
+<label class="pickem-admin__field">
+  <span class="pickem-admin__label">Empieza (hora peninsular)</span>
+  <input
+    class="pickem-admin__control"
+    type="datetime-local"
+    name="startsAt"
+    required
+    value={tournament && isoToMadridLocal(tournament.startsAt)}
+  />
+</label>
+<label class="pickem-admin__field">
+  <span class="pickem-admin__label">Plazas</span>
+  <input
+    class="pickem-admin__control"
+    type="number"
+    name="capacity"
+    required
+    min="4"
+    max="256"
+    value={tournament?.capacity ?? 16}
+  />
+</label>
+<label class="pickem-admin__field">
+  <span class="pickem-admin__label">Aprobación</span>
+  <select class="pickem-admin__control" name="approval">
+    {APPROVAL_MODES.map((mode) => (
+      <option value={mode} selected={mode === tournament?.approval}>
+        {APPROVAL_LABELS[mode]}
+      </option>
+    ))}
+  </select>
+</label>
+<label class="pickem-admin__field pickem-admin__field--wide">
+  <span class="pickem-admin__label">Directo (Twitch o YouTube, opcional)</span>
+  <input
+    class="pickem-admin__control"
+    type="url"
+    name="streamUrl"
+    maxlength="500"
+    pattern="https://.*"
+    placeholder="https://www.twitch.tv/..."
+    value={tournament?.streamUrl ?? ""}
+  />
+</label>
+<label class="pickem-admin__field pickem-admin__field--wide">
+  <span class="pickem-admin__label">Normas</span>
+  <textarea
+    class="pickem-admin__control"
+    name="rules"
+    rows="6"
+    maxlength="20000"
+    set:text={tournament?.rules ?? ""}
+  />
+</label>
