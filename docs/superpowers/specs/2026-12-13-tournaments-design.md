@@ -310,3 +310,12 @@ Migración `20261225090000_add_tournament_admin_calls.sql`.
 - **En el panel:** salen encima de los partidos y se actualizan solas cada 30 s, igual que los avisos. "Lo atiendo" se lo dice al equipo; "Resuelto" la cierra.
 - **En Discord:** con `DISCORD_STAFF_WEBHOOK_URL`, las llamadas y las disputas se publican también en el canal del staff. Sin ella se quedan en el panel. Si Discord falla, el equipo no lo nota.
 - **No frena nada:** los plazos del check-in y de los resultados siguen contando.
+
+## 21. Chat del partido (fase 4, paso 2)
+
+Migración `20261226090000_add_tournament_chat.sql`.
+
+- **Quién:** los jugadores y gestores de los dos equipos, y los admins desde el panel ("Chat del partido", en cada partido). Nadie más lo lee: lo comprueba la base de datos con la sesión de cada uno.
+- **Cuándo:** desde que se conocen los dos equipos y mientras el torneo esté en juego, también con el partido cerrado. Si cambia el rival, se borra.
+- **Límites:** 500 caracteres por mensaje y 5 mensajes cada 10 segundos.
+- **Sin Supabase Realtime:** pide los mensajes nuevos cada 5 segundos, solo con la pestaña a la vista (y en el panel, con el chat desplegado). Evita abrir la CSP y llevar el cliente de Supabase al navegador.

@@ -1,8 +1,9 @@
 ---
 import { getMatchHelp } from "@/application/tournaments/admin-calls";
-import { getMatchDesk } from "@/application/tournaments/match-desk";
+import { getMatchDesk, matchSeats } from "@/application/tournaments/match-desk";
 import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
+import { canCallAdmin } from "@/domain/tournaments/admin-call";
 import { container } from "@/infrastructure/container";
 import { matchTargetSchema } from "@/infrastructure/tournaments/match-schemas";
 import { createRoomCode } from "@/infrastructure/tournaments/random-code";
@@ -43,6 +44,7 @@ const { tournament, match, entries, number } = page;
 
 const context = container.createPlayerContext(Astro.request, Astro.cookies);
 const player = context ? await context.auth.getPlayer() : null;
+let canChat = false;
 let help: Awaited<ReturnType<typeof getMatchHelp>> = null;
 let desk: Awaited<ReturnType<typeof getMatchDesk>> = null;
 if (context && player) {
@@ -53,6 +55,7 @@ if (context && player) {
       console.error("Own entries could not be loaded", error);
       return [];
     });
+  canChat = canCallAdmin(tournament, match) && matchSeats(match, mine).length > 0;
   // Cada parte por separado: si falla una, el resto del partido se puede ver igual
   [desk, help] = await Promise.all([
     getMatchDesk(container.tournamentAdminRepository, page, mine, createRoomCode).catch(
@@ -84,6 +87,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     page={page}
     desk={desk}
     help={help}
+    canChat={canChat}
     isSignedIn={player !== null}
     done={params.get("done")}
     error={params.get("error")}

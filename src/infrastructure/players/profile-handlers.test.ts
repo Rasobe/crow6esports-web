@@ -26,6 +26,7 @@ function setup(loggedIn = true) {
     repositoryFor: vi.fn(),
     accountFor: () => account,
     teamsFor: vi.fn(),
+    chatFor: vi.fn(),
     tournamentsFor: vi.fn(),
   } as unknown as PlayerContext;
   return { account, context, handle: createProfileDetailsHandler() };

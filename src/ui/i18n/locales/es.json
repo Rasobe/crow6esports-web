@@ -1948,6 +1948,15 @@
         "send": "Llamar",
         "called": "Habéis llamado a un admin. Lo verá en cuanto pueda.",
         "taken": "Un admin está con vuestra llamada."
+      },
+      "chat": {
+        "title": "Chat del partido",
+        "hint": "Lo leen los dos equipos y los admins.",
+        "empty": "Aún no hay mensajes.",
+        "placeholder": "Escribe un mensaje",
+        "send": "Enviar",
+        "too_fast": "Vas muy rápido: espera unos segundos.",
+        "failed": "No se ha enviado. Inténtalo otra vez."
       }
     },
     "tbd": "Por decidir",

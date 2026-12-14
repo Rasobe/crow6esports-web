@@ -1948,6 +1948,15 @@
         "send": "Call",
         "called": "You've called an admin. They'll look at it as soon as they can.",
         "taken": "An admin is looking at your call."
+      },
+      "chat": {
+        "title": "Match chat",
+        "hint": "Both teams and the admins can read it.",
+        "empty": "No messages yet.",
+        "placeholder": "Write a message",
+        "send": "Send",
+        "too_fast": "Too fast: wait a few seconds.",
+        "failed": "It wasn't sent. Try again."
       }
     },
     "tbd": "TBD",

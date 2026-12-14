@@ -29,6 +29,7 @@ function setup(overrides: Partial<TournamentAccount> = {}, isSignedIn = true) {
   };
   const context = {
     auth: { getPlayer: async () => (isSignedIn ? { userId: "u" } : null) },
+    chatFor: vi.fn(),
     tournamentsFor: () => account,
   } as unknown as PlayerContext;
   return { account, context };
