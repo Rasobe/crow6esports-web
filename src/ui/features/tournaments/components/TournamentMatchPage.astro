@@ -10,7 +10,7 @@ import { TeamMark } from "@/ui/shared/components";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { matchRoundTitle } from "../lib/bracket-view";
-import { createMatchContext, slotView } from "../lib/match-view";
+import { createMatchContext, slotView, startText } from "../lib/match-view";
 import EntryRoster from "./_components/EntryRoster.astro";
 import MatchDesk from "./_components/MatchDesk.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
@@ -45,7 +45,8 @@ const facts = [
   { label: t("facts.format"), value: t("match.best_of", { n: match.bestOf }) },
   {
     label: t("facts.date"),
-    value: match.startsAt ? formatDateTime(locale, new Date(match.startsAt)) : t("match.no_time"),
+    value:
+      startText(match, context, (date) => formatDateTime(locale, date), t) ?? t("match.no_time"),
   },
 ];
 if (match.startsAt && !isFinished) {

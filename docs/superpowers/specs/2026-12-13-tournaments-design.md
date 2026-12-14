@@ -273,6 +273,7 @@ Migración `20261221090000_add_player_tournaments.sql`: solo añade `my_tourname
 
 - **`/tournaments/<slug>/m/<número>`:** equipos, roster, ronda, hora, cortesía, marcador y a dónde va cada equipo después. Se abre desde las tarjetas del cuadro. El número sale del orden del cuadro y no cambia.
 - **Hora:** la primera ronda, a la del torneo. Las demás, 10 minutos después de conocerse los dos equipos, redondeado a 5. El admin puede cambiar la de cualquier partido sin jugar.
+- **Hora aproximada:** mientras falta un equipo se enseña "aprox.", contando 25 minutos por Bo3, 40 por Bo5 y 55 por Bo7. No se guarda: se recalcula al ver la página.
 - **Cortesía:** 10 minutos desde la hora del partido.
 
 ## 18. Sala y check-in del partido (fase 3, paso 2)
