@@ -1,4 +1,5 @@
 import { predictBracket } from "@/application/tournaments/predict-bracket";
+import { changeRoster } from "@/application/tournaments/change-roster";
 import { disqualifyEntry, readmitEntry } from "@/application/tournaments/disqualify";
 import { acceptReport } from "@/application/tournaments/match-reports";
 import {
@@ -20,6 +21,7 @@ import {
 } from "@/application/tournaments/tournament-admin";
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
+import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import {
@@ -38,6 +40,7 @@ import {
   matchTimeSchema,
   parseSeedPositions,
   reportTargetSchema,
+  rosterChangeSchema,
   statusChangeSchema,
   tournamentSettingsSchema,
 } from "./tournament-admin-schemas";
@@ -45,6 +48,7 @@ import {
 export interface TournamentAdminDeps {
   getRepository: () => TournamentAdminRepository;
   getCalls: () => AdminCallRepository;
+  getRosters: () => RosterChangeRepository;
   createId: () => string;
   /** 10 caracteres [a-z0-9] que no se pueden adivinar: protege el enlace de un torneo privado. */
   createCode: () => string;
@@ -156,6 +160,12 @@ async function runAction(
     case "disqualify":
     case "readmit":
       return runEntryAction(fields, tournament, deps);
+    case "change_roster": {
+      const parsed = rosterChangeSchema.safeParse(fields);
+      return parsed.success
+        ? changeRoster(repository, deps.getRosters(), tournament, parsed.data)
+        : INVALID;
+    }
     case "drop_no_shows":
       return dropNoShows(repository, tournament);
     case "save_seeds":
@@ -194,6 +204,7 @@ const ANCHORS: Record<string, string> = {
   reject_entry: "#inscripciones",
   check_in: "#inscripciones",
   undo_check_in: "#inscripciones",
+  change_roster: "#inscripciones",
   disqualify: "#inscripciones",
   readmit: "#inscripciones",
   drop_no_shows: "#inscripciones",

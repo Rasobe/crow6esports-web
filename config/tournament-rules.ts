@@ -11,7 +11,7 @@ Si alguien se desconecta antes del primer gol, se reinicia la partida.
 Si pasa después del primer gol, se sigue jugando.
 
 SUPLENTES
-Solo juegan los jugadores inscritos. Los cambios se hacen entre partida y partida.
+Solo juegan los jugadores inscritos. Titulares y suplentes se cambian entre partida y partida. Para que entre alguien que no está inscrito, llamad a un admin.
 
 RESULTADOS
 Al terminar, cada equipo pone el resultado en la página del partido. Haced captura del marcador de cada partida: si los resultados no coinciden, es obligatoria.

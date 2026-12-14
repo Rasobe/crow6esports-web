@@ -48,6 +48,17 @@ const calls = await container.adminCalls.listOpen(tournament.id).catch((error: u
   console.error("Admin calls could not be loaded", error);
   return [];
 });
+// Sin ellos no se ofrece cambiar jugadores
+const rosterOptions = await container.rosterChanges
+  .listCandidates(tournament.id)
+  .catch((error: unknown) => {
+    console.error("Roster candidates could not be loaded", error);
+    return null;
+  });
+const rosterChanges = await container.rosterChanges.list(tournament.id).catch((error: unknown) => {
+  console.error("Roster changes could not be loaded", error);
+  return [];
+});
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const saved = Astro.url.searchParams.get("saved") === "1";
 const publicUrl = new URL(
@@ -108,6 +119,11 @@ const summary = [
   {matches.length > 0 && (
     <TournamentMatches detail={detail} rooms={rooms} reports={reports} calls={calls} />
   )}
-  <TournamentEntries tournament={tournament} entries={entries} />
+  <TournamentEntries
+    tournament={tournament}
+    entries={entries}
+    rosterOptions={rosterOptions}
+    rosterChanges={rosterChanges}
+  />
   <TournamentSettings tournament={tournament} />
 </AdminLayout>
