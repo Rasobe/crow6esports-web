@@ -216,3 +216,15 @@ Migración `20261219090000_add_team_roles.sql`: añade `is_manager` y `plays` a 
 - **Staff:** cualquier miembro, dueño incluido, puede marcarse como staff (un coach, por ejemplo). No ocupa plaza de jugador y no puede entrar en el roster de un torneo. Máximo 2, aparte de los 8 jugadores.
 - **Al traspasar** el equipo, el nuevo dueño deja de ser manager y el antiguo pasa a manager si queda hueco.
 - **Titular o suplente** no se guarda en el equipo: se elige en cada inscripción.
+
+## 13. Base de datos de torneos (fase 2)
+
+Migración `20261220090000_add_tournaments.sql` y reglas puras en `domain/tournaments`.
+
+- **Tablas:** `tournaments`, `tournament_entries` (con la copia de nombre, tag y logo), `tournament_entry_players` (el roster) y `tournament_matches`. Están cerradas: se leen y se escriben solo con funciones, y el panel usa la clave de servicio.
+- **Torneo privado:** no sale en `public_tournaments` y su slug acaba en un código de 10 caracteres. Quien tiene el enlace lo ve.
+- **Plazas:** solo ocupan plaza las inscripciones aceptadas. Con el torneo lleno se entra en lista de espera. Si queda un hueco y la aprobación es automática, sube el primero; si es manual, decide el admin.
+- **Rechazadas:** la inscripción se conserva para que el equipo no la repita, pero sus jugadores quedan libres para ir con otro.
+- **Retirarse:** hasta que empieza el torneo. Lo hacen el dueño, un manager o, en 1v1, el propio jugador.
+- **Perfil:** para inscribirse basta con tener perfil. El rango de la modalidad no es obligatorio.
+- **Borrar un equipo** no borra sus inscripciones.
