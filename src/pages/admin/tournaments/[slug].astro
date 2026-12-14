@@ -79,6 +79,12 @@ const overlays = [
       ]
     : []),
 ];
+const sections = [
+  ...(matches.length > 0 ? [{ id: "partidos", label: "Partidos" }] : []),
+  { id: "inscripciones", label: "Inscripciones" },
+  { id: "decisiones", label: "Decisiones" },
+  { id: "ajustes", label: "Ajustes" },
+];
 const summary = [
   tournament.mode,
   TOURNAMENT_FORMAT_LABELS[tournament.format],
@@ -87,46 +93,53 @@ const summary = [
 ---
 
 <AdminLayout title={tournament.name} current="tournaments">
-  <a class="admin__back" href="/admin/tournaments">
-    Volver a torneos
-  </a>
-  <h1 class="admin__title">{tournament.name}</h1>
-  <p class="pickem-admin__help">{summary}</p>
-  {saved && <AdminNotice tone="success" message="Cambios guardados." />}
-  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  <div data-scale="large">
+    <a class="admin__back" href="/admin/tournaments">
+      Volver a torneos
+    </a>
+    <h1 class="admin__title">{tournament.name}</h1>
+    <p class="pickem-admin__help">{summary}</p>
+    {saved && <AdminNotice tone="success" message="Cambios guardados." />}
+    {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
-  {tournament.status !== "draft" && (
-    <section aria-label="Enlace del torneo">
-      <p class="pickem-admin__help">Manda este enlace a los equipos para que se inscriban:</p>
-      <CopyLink url={publicUrl} label="Copiar enlace" copiedLabel="Enlace copiado" />
-    </section>
-  )}
-  {matches.length > 0 && (
-    <details class="tournament-admin__overlay">
-      <summary>Cuadro para OBS</summary>
-      <p class="pickem-admin__help">
-        Añade el enlace en OBS como fuente de navegador de 1920 × 1080. Tiene el fondo transparente
-        y se actualiza solo.
-      </p>
-      {overlays.map(({ label, url }) => (
-        <>
-          <p class="pickem-admin__help">{label}:</p>
-          <CopyLink url={url} label="Copiar enlace" copiedLabel="Enlace copiado" />
-        </>
+    {tournament.status !== "draft" && (
+      <section aria-label="Enlace del torneo">
+        <p class="pickem-admin__help">Manda este enlace a los equipos para que se inscriban:</p>
+        <CopyLink url={publicUrl} label="Copiar enlace" copiedLabel="Enlace copiado" />
+      </section>
+    )}
+    {matches.length > 0 && (
+      <details class="tournament-admin__overlay">
+        <summary>Cuadro para OBS</summary>
+        <p class="pickem-admin__help">
+          Añade el enlace en OBS como fuente de navegador de 1920 × 1080. Tiene el fondo
+          transparente y se actualiza solo.
+        </p>
+        {overlays.map(({ label, url }) => (
+          <>
+            <p class="pickem-admin__help">{label}:</p>
+            <CopyLink url={url} label="Copiar enlace" copiedLabel="Enlace copiado" />
+          </>
+        ))}
+      </details>
+    )}
+    <TournamentControl detail={detail} />
+    <nav class="tournament-admin__nav" aria-label="Secciones del torneo">
+      {sections.map(({ id, label }) => (
+        <a href={`#${id}`}>{label}</a>
       ))}
-    </details>
-  )}
-  <TournamentControl detail={detail} />
-  {matches.length > 0 && (
-    <TournamentMatches
-      detail={detail}
-      rooms={rooms}
-      reports={reports}
-      calls={calls}
-      decisions={decisions}
-    />
-  )}
-  <TournamentEntries tournament={tournament} entries={entries} rosterOptions={rosterOptions} />
-  <TournamentDecisions decisions={decisions} matches={matches} />
-  <TournamentSettings tournament={tournament} />
+    </nav>
+    {matches.length > 0 && (
+      <TournamentMatches
+        detail={detail}
+        rooms={rooms}
+        reports={reports}
+        calls={calls}
+        decisions={decisions}
+      />
+    )}
+    <TournamentEntries tournament={tournament} entries={entries} rosterOptions={rosterOptions} />
+    <TournamentDecisions decisions={decisions} matches={matches} />
+    <TournamentSettings tournament={tournament} />
+  </div>
 </AdminLayout>

@@ -1,0 +1,13 @@
+---
+import { formatShortDate } from "@/ui/i18n";
+
+interface Props {
+  startsAt: string;
+}
+
+const { startsAt } = Astro.props;
+---
+
+<time class="tournament-row__date" datetime={startsAt}>
+  {formatShortDate(Astro.locals.locale, new Date(startsAt))}
+</time>

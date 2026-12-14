@@ -146,6 +146,22 @@
   );
 }
 
+/* Escala grande: páginas que se miran mientras se juega, a menudo desde lejos o en el móvil.
+   Cambia también lo que hay dentro (botones, logos de equipo) sin tocar cada componente. */
+[data-scale="large"] {
+  --fs-2xs: 0.8125rem;
+  --fs-xs: 0.875rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1rem;
+  --fs-body: 1.0625rem;
+  --fs-base: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2.125rem;
+
+  font-size: var(--fs-base);
+}
+
 /* Los tokens que cambian por viewport se redefinen aquí, no en cada componente */
 @media (max-width: 40rem) {
   :root {

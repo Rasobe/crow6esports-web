@@ -1,8 +1,9 @@
 ---
 import { needsCheckIn } from "@/domain/tournaments/registration";
 import type { MyTournament } from "@/domain/tournaments/tournament.repository";
-import { createTranslator, formatDateTime, localizePath } from "@/ui/i18n";
+import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import RowDate from "./RowDate.astro";
 
 interface Props {
   tournament: MyTournament;
@@ -22,7 +23,7 @@ const details = [
   tournament.mode,
   // En 1v1 la inscripción es el propio jugador
   ...(tournament.mode === "1v1" ? [] : [entry.name, role]),
-  formatDateTime(locale, new Date(tournament.startsAt)),
+  formatWeekdayTime(locale, new Date(tournament.startsAt)),
 ].join(" · ");
 const isMissingCheckIn = needsCheckIn(status, entry);
 
@@ -36,6 +37,7 @@ const progressText = progress();
 ---
 
 <a class="tournament-row" href={localizePath(locale, tournamentPath(tournament.slug))}>
+  <RowDate startsAt={tournament.startsAt} />
   <span class="tournament-row__identity">
     <span class="tournament-row__name">{tournament.name}</span>
     <span class="tournament-row__meta">{details}</span>

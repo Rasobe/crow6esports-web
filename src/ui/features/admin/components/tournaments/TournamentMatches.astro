@@ -53,6 +53,9 @@ const alerts = isLive
       now: new Date(),
     })
   : [];
+const alertIds = new Set([...alerts, ...calls].map(({ matchId }) => matchId));
+const stateOf = ({ id, status }: TournamentMatch) =>
+  status === "finished" ? "finished" : alertIds.has(id) ? "alert" : undefined;
 /** "Check-in: Crow 6 17:52, Nova sin hacer"; null si aún no lo ha hecho nadie. */
 const checkInText = ({ teamAId, teamBId, readyAAt, readyBAt }: TournamentMatch) => {
   if (!readyAAt && !readyBAt) return null;
@@ -176,7 +179,6 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               const reported = isLive && isPlayable(match) ? reportsOf(reports, match.id) : [];
               const decided = decisions.filter((decision) => decision.matchId === match.id);
               const details = [
-                `Partido ${number}`,
                 !isBye && timeOf(match),
                 match.isForfeit && "Victoria sin jugar",
                 checkInText(match),
@@ -190,9 +192,18 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                 { name: "scoreB", value: match.scoreB, team: nameB },
               ];
               return (
-                <li class="series-board__row" id={`partido-${match.id}`}>
+                <li
+                  class="series-board__row tournament-admin__row"
+                  id={`partido-${match.id}`}
+                  data-state={stateOf(match)}
+                >
                   <div class="tournament-admin__head">
-                    <p class="tournament-admin__number">{details.join(" · ")}</p>
+                    <p class="tournament-admin__number">
+                      <strong>Partido {number}</strong>
+                      {details.map((detail) => (
+                        <span>{detail}</span>
+                      ))}
+                    </p>
                     {isLive && match.status !== "finished" && (
                       <details class="tournament-admin__edit">
                         <summary aria-label={`Editar el partido ${number}`}>✎ Editar</summary>
@@ -255,20 +266,29 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                     </span>
                     <span class="tournament-admin__muted">Bo{match.bestOf}</span>
                     {canScore && match.status === "finished" && (
-                      <input
-                        class="pickem-admin__control tournament-admin__reason"
-                        name="reason"
-                        required
-                        minlength={REASON_LENGTH.min}
-                        maxlength={REASON_LENGTH.max}
-                        autocomplete="off"
-                        placeholder="Motivo de la corrección"
-                        aria-label={`Motivo para corregir el partido ${number}`}
-                      />
+                      <details class="tournament-admin__fix">
+                        <summary class="btn btn--ghost btn--sm">Corregir</summary>
+                        <div class="tournament-admin__fix-form">
+                          <p class="pickem-admin__help">Cambia el marcador y explica por qué.</p>
+                          <input
+                            class="pickem-admin__control"
+                            name="reason"
+                            required
+                            minlength={REASON_LENGTH.min}
+                            maxlength={REASON_LENGTH.max}
+                            autocomplete="off"
+                            placeholder="Motivo de la corrección"
+                            aria-label={`Motivo para corregir el partido ${number}`}
+                          />
+                          <button type="submit" class="btn btn--primary btn--sm">
+                            Guardar corrección
+                          </button>
+                        </div>
+                      </details>
                     )}
-                    {canScore && (
-                      <button type="submit" class="btn btn--ghost btn--sm">
-                        {match.status === "finished" ? "Corregir" : "Guardar"}
+                    {canScore && match.status !== "finished" && (
+                      <button type="submit" class="btn btn--primary btn--sm">
+                        Guardar
                       </button>
                     )}
                   </form>
