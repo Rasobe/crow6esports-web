@@ -1,21 +1,29 @@
 import { ROUTES } from "@config/routes";
+import { callAdmin } from "@/application/tournaments/admin-calls";
 import { markMatchReady } from "@/application/tournaments/match-desk";
 import { confirmReport, submitReport } from "@/application/tournaments/match-reports";
 import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { isTeamId } from "@/domain/teams/team";
+import type { AdminCallRepository, StaffNotifier } from "@/domain/tournaments/admin-call";
 import { EVIDENCE_MAX_BYTES, type EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import { isSameOriginStrict, jsonError, redirectTo } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
-import { matchTargetSchema, parseGames } from "./match-schemas";
+import { adminCallSchema, matchTargetSchema, parseGames } from "./match-schemas";
+import { callMessage, disputeMessage } from "./staff-messages";
 
 interface Deps {
   getTournamentDirectory: () => TournamentDirectory;
   /** Con la clave de servicio: aquí se comprueba antes quién es y qué equipo lleva. */
   getRepository: () => TournamentAdminRepository;
   getEvidenceFiles: () => EvidenceFiles;
+  getCalls: () => AdminCallRepository;
+  /** Null si no hay canal del staff configurado. */
+  getStaffNotifier: () => StaffNotifier | null;
+  /** Deja un trabajo en marcha después de responder. */
+  runInBackground: (work: Promise<unknown>) => void;
   now: () => Date;
 }
 
@@ -78,6 +86,17 @@ export function createMatchActionHandler(deps: Deps) {
       const { tournament, match } = page;
       const seat = { tournament, match, entries, entryId };
 
+      // El aviso sobra si ya está en el panel: que falle Discord no puede frenar al equipo
+      const notifyStaff = (message: string) => {
+        const sent = deps.getStaffNotifier()?.publish(message);
+        if (!sent) return;
+        deps.runInBackground(
+          sent.catch((error: unknown) => console.error("Staff could not be notified", error)),
+        );
+      };
+      const { origin } = new URL(request.url);
+      const current = { ...page, tournament, match };
+
       const act = async (): Promise<Outcome> => {
         switch (fields.intent) {
           case "ready": {
@@ -102,11 +121,22 @@ export function createMatchActionHandler(deps: Deps) {
               report,
               now,
             );
+            if (result.ok && result.outcome === "disputed") {
+              notifyStaff(disputeMessage(current, origin));
+            }
             return result.ok ? { ok: true, done: `report_${result.outcome}` } : result;
           }
           case "confirm_report": {
             const result = await confirmReport(repository, seat, fields.reportedAt ?? "", now);
             return result.ok ? { ok: true, done: `report_${result.outcome}` } : result;
+          }
+          case "call_admin": {
+            const call = adminCallSchema.safeParse(fields);
+            if (!call.success) return { ok: false, error: "failed" };
+            const result = await callAdmin(deps.getCalls(), seat, call.data);
+            if (!result.ok) return result;
+            notifyStaff(callMessage(current, { entryId, ...call.data }, origin));
+            return { ok: true, done: "admin_called" };
           }
           default:
             return { ok: false, error: "failed" };

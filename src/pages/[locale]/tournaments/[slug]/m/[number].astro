@@ -1,4 +1,5 @@
 ---
+import { getMatchHelp } from "@/application/tournaments/admin-calls";
 import { getMatchDesk } from "@/application/tournaments/match-desk";
 import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
@@ -42,15 +43,29 @@ const { tournament, match, entries, number } = page;
 
 const context = container.createPlayerContext(Astro.request, Astro.cookies);
 const player = context ? await context.auth.getPlayer() : null;
+let help: Awaited<ReturnType<typeof getMatchHelp>> = null;
 let desk: Awaited<ReturnType<typeof getMatchDesk>> = null;
 if (context && player) {
-  try {
-    const mine = await context.tournamentsFor().myEntries(tournament.slug);
-    desk = await getMatchDesk(container.tournamentAdminRepository, page, mine, createRoomCode);
-  } catch (error) {
-    // Sin la sala, el resto del partido se puede ver igual
-    console.error("Match room could not be loaded", error);
-  }
+  const mine = await context
+    .tournamentsFor()
+    .myEntries(tournament.slug)
+    .catch((error: unknown) => {
+      console.error("Own entries could not be loaded", error);
+      return [];
+    });
+  // Cada parte por separado: si falla una, el resto del partido se puede ver igual
+  [desk, help] = await Promise.all([
+    getMatchDesk(container.tournamentAdminRepository, page, mine, createRoomCode).catch(
+      (error: unknown) => {
+        console.error("Match room could not be loaded", error);
+        return null;
+      },
+    ),
+    getMatchHelp(container.adminCalls, tournament, match, mine).catch((error: unknown) => {
+      console.error("Admin calls could not be loaded", error);
+      return null;
+    }),
+  ]);
 }
 const params = Astro.url.searchParams;
 const names = [match.teamAId, match.teamBId].map(
@@ -68,6 +83,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   <TournamentMatchPage
     page={page}
     desk={desk}
+    help={help}
     isSignedIn={player !== null}
     done={params.get("done")}
     error={params.get("error")}

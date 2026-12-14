@@ -300,3 +300,13 @@ Migración `20261224090000_add_tournament_reports.sql`.
 - **Disputa:** sale como aviso en el panel, con los dos resultados y sus capturas. El admin da por bueno uno o pone otro. También se cierra si un equipo corrige el suyo y coincide.
 - **Cambios:** si cambia el rival o la hora, los resultados enviados se borran. El admin puede corregir un partido terminado con las mismas reglas de siempre.
 - **Qué se ve:** al terminar, la página del partido enseña el marcador de cada partida.
+
+## 20. Llamar a un admin (fase 4, paso 1)
+
+Migración `20261225090000_add_tournament_admin_calls.sql`.
+
+- **Quién y cuándo:** cualquiera de los dos equipos, mientras el torneo esté en juego, también con el partido cerrado (para protestar una incomparecencia). Elige un motivo y puede añadir hasta 300 caracteres.
+- **Una abierta por equipo y partido:** hasta que un admin la resuelve no se puede abrir otra.
+- **En el panel:** salen encima de los partidos y se actualizan solas cada 30 s, igual que los avisos. "Lo atiendo" se lo dice al equipo; "Resuelto" la cierra.
+- **En Discord:** con `DISCORD_STAFF_WEBHOOK_URL`, las llamadas y las disputas se publican también en el canal del staff. Sin ella se quedan en el panel. Si Discord falla, el equipo no lo nota.
+- **No frena nada:** los plazos del check-in y de los resultados siguen contando.

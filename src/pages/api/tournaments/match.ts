@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions";
 import type { APIRoute } from "astro";
 import { container } from "@/infrastructure/container";
 import { createMatchActionHandler } from "@/infrastructure/tournaments/match-handlers";
@@ -6,6 +7,9 @@ const handleAction = createMatchActionHandler({
   getTournamentDirectory: () => container.tournamentDirectory,
   getRepository: () => container.tournamentAdminRepository,
   getEvidenceFiles: () => container.evidenceFiles,
+  getCalls: () => container.adminCalls,
+  getStaffNotifier: () => container.staffNotifier,
+  runInBackground: waitUntil,
   now: () => new Date(),
 });
 

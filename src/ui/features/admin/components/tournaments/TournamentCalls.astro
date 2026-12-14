@@ -1,0 +1,44 @@
+---
+import "./tournament-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { AdminCall } from "@/domain/tournaments/admin-call";
+import { CALL_REASON_LABELS } from "@/infrastructure/tournaments/staff-messages";
+import { formatWeekdayTime } from "@/ui/i18n";
+
+interface Props {
+  action: string;
+  calls: AdminCall[];
+  numbers: ReadonlyMap<string, number>;
+  nameOf: (id: string) => string;
+}
+
+const { action, calls, numbers, nameOf } = Astro.props;
+---
+
+<ul class="tournament-admin__calls">
+  {calls.map(({ id, matchId, entryId, reason, message, createdAt, takenAt }) => (
+    <li>
+      <p>
+        <strong>{nameOf(entryId)}</strong> llama a un admin ·{" "}
+        <a href={`#partido-${matchId}`}>Partido {numbers.get(matchId)}</a> ·{" "}
+        {formatWeekdayTime("es", new Date(createdAt))}
+        {takenAt && " · Atendiendo"}
+      </p>
+      <p>
+        {CALL_REASON_LABELS[reason]}
+        {message && `: ${message}`}
+      </p>
+      <form method="post" action={action}>
+        <input type="hidden" name="callId" value={id} />
+        {!takenAt && (
+          <button type="submit" name="intent" value="take_call" class="btn btn--ghost btn--sm">
+            Lo atiendo
+          </button>
+        )}
+        <button type="submit" name="intent" value="resolve_call" class="btn btn--ghost btn--sm">
+          Resuelto
+        </button>
+      </form>
+    </li>
+  ))}
+</ul>
