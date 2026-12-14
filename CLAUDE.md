@@ -33,7 +33,7 @@ ui ─────────────┐
 infrastructure ─┘
 ```
 
-- `src/domain/<contexto>/` — modelos, reglas puras y puertos (`*.repository.ts`). Sin imports de Astro ni librerías.
+- `src/domain/<contexto>/` — modelos, reglas puras y puertos (`*.repository.ts`). Sin imports de Astro ni librerías. `domain/brackets` es el motor de cuadros compartido (series, eliminación simple y doble, suizo): lo usan Pick'em y torneos, y no importa de ningún contexto.
 - `src/application/<contexto>/` — casos de uso; reciben el repositorio como argumento. Solo importan domain.
 - `src/infrastructure/` — adaptadores (JSON de `content/`, content collections) y `container.ts` como composition root.
 - `src/ui/` — componentes `.astro`, layouts e i18n. Obtienen datos con casos de uso + `container`.

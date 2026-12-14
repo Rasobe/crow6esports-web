@@ -1,5 +1,4 @@
-import type { EventFormat } from "./pickem-event";
-import type { BestOf, BracketSide, PickemSeries, SeriesSlot } from "./pickem-series";
+import type { BracketFormat, BestOf, BracketSide, Series, SeriesSlot } from "./series";
 
 export interface BracketTeam {
   id: string;
@@ -7,7 +6,7 @@ export interface BracketTeam {
 }
 
 export interface BracketOptions {
-  format: EventFormat;
+  format: BracketFormat;
   bestOf: Record<BracketSide, BestOf>;
   createId: () => string;
 }
@@ -105,7 +104,7 @@ function lowerTemplates(size: number): Template[] {
   return templates;
 }
 
-function bracketTemplates(teams: readonly BracketTeam[], format: EventFormat): Template[] {
+function bracketTemplates(teams: readonly BracketTeam[], format: BracketFormat): Template[] {
   const size = nextPowerOfTwo(teams.length);
   const upper = upperTemplates(teams, size);
   const upperFinal = upper.at(-1)!;
@@ -167,7 +166,7 @@ function createResolver(templates: readonly Template[]) {
 }
 
 /** Rondas y posiciones seguidas tras quitar las series con bye: la primera ronda real es la 1. */
-function compactRounds(series: PickemSeries[]): void {
+function compactRounds(series: Series[]): void {
   for (const side of ["upper", "lower", "final"] as const) {
     const ofSide = series.filter((item) => item.side === side);
     const rounds = [...new Set(ofSide.map((item) => item.round))].sort((a, b) => a - b);
@@ -188,7 +187,7 @@ export function buildBracket(
   eventId: string,
   teams: readonly BracketTeam[],
   { format, bestOf, createId }: BracketOptions,
-): PickemSeries[] {
+): Series[] {
   const minTeams = format === "double_elim" ? 4 : 2;
   if (teams.length < minTeams) throw new Error(`A ${format} bracket needs ${minTeams} teams`);
 
@@ -199,7 +198,7 @@ export function buildBracket(
     .filter(({ slots }) => slots.every((slot) => slot.kind !== "bye"));
 
   const ids = new Map(real.map(({ template }) => [template.key, createId()]));
-  const series: PickemSeries[] = real.map(({ template }) => ({
+  const series: Series[] = real.map(({ template }) => ({
     id: ids.get(template.key)!,
     eventId,
     side: template.side,

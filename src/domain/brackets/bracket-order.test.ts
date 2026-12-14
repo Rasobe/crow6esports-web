@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildBracket } from "./bracket-builder";
 import { dropSource, fixSeriesTeams, moveLoserDrop } from "./bracket-order";
-import type { PickemSeries } from "./pickem-series";
+import type { Series } from "./series";
 
 const teams = Array.from({ length: 8 }, (_, index) => ({ id: `t${index + 1}`, seed: index + 1 }));
 
-function bracket(): PickemSeries[] {
+function bracket(): Series[] {
   let next = 0;
   return buildBracket("event", teams, {
     format: "double_elim",
@@ -15,7 +15,7 @@ function bracket(): PickemSeries[] {
 }
 
 /** Las dos semifinales del upper y el hueco del lower donde cae cada perdedor. */
-function semis(series: PickemSeries[]) {
+function semis(series: Series[]) {
   const [first, second] = series.filter((item) => item.side === "upper" && item.round === 2);
   return { first: first!, second: second! };
 }

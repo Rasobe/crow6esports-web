@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { applySeriesResult } from "./bracket-advance";
 import { buildBracket, seedOrder, type BracketOptions } from "./bracket-builder";
-import type { EventFormat } from "./pickem-event";
-import { winsNeeded, type PickemSeries } from "./pickem-series";
+import { type BracketFormat, winsNeeded, type Series } from "./series";
 
 const teamsOf = (count: number) =>
   Array.from({ length: count }, (_, index) => ({ id: `t${index + 1}`, seed: index + 1 }));
 
-const optionsFor = (format: EventFormat): BracketOptions => {
+const optionsFor = (format: BracketFormat): BracketOptions => {
   let next = 0;
   return {
     format,
@@ -16,10 +15,10 @@ const optionsFor = (format: EventFormat): BracketOptions => {
   };
 };
 
-const build = (count: number, format: EventFormat = "double_elim") =>
+const build = (count: number, format: BracketFormat = "double_elim") =>
   buildBracket("event", teamsOf(count), optionsFor(format));
 
-const countBy = (series: readonly PickemSeries[], side: PickemSeries["side"]) =>
+const countBy = (series: readonly Series[], side: Series["side"]) =>
   series
     .filter((item) => item.side === side)
     .reduce<Record<number, number>>((rounds, item) => {
@@ -28,10 +27,7 @@ const countBy = (series: readonly PickemSeries[], side: PickemSeries["side"]) =>
     }, {});
 
 /** Juega el cuadro entero: en cada serie gana quien decide `pickWinner`. */
-function playOut(
-  initial: readonly PickemSeries[],
-  pickWinner: (series: PickemSeries) => "a" | "b",
-): PickemSeries[] {
+function playOut(initial: readonly Series[], pickWinner: (series: Series) => "a" | "b"): Series[] {
   let series = [...initial];
   for (;;) {
     const ready = series.find((item) => item.status === "pending" && item.teamAId && item.teamBId);
@@ -46,7 +42,7 @@ function playOut(
   }
 }
 
-function lossesPerTeam(series: readonly PickemSeries[]): Map<string, number> {
+function lossesPerTeam(series: readonly Series[]): Map<string, number> {
   const losses = new Map<string, number>();
   for (const item of series) {
     if (item.status !== "finished") continue;

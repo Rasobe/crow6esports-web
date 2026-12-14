@@ -6,7 +6,7 @@ import {
   toPredictionSeries,
 } from "./ai-prediction-rules";
 import type { PredictionSeries, RawAiPick } from "./ai-predictor";
-import { buildBracket } from "./bracket-builder";
+import { buildBracket } from "@/domain/brackets/bracket-builder";
 import { winsNeeded, type PickemSeries } from "./pickem-series";
 
 const teams = Array.from({ length: 8 }, (_, index) => ({ id: `t${index + 1}`, seed: index + 1 }));

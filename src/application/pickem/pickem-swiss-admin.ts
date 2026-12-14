@@ -1,4 +1,4 @@
-import { buildBracket } from "@/domain/pickem/bracket-builder";
+import { buildBracket } from "@/domain/brackets/bracket-builder";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import {
   bracketSeries,
@@ -19,7 +19,7 @@ import {
   swissStandings,
   type SwissRecord,
   type SwissRoundError,
-} from "@/domain/pickem/swiss";
+} from "@/domain/brackets/swiss";
 import { DEFAULT_BEST_OF } from "./pickem-admin";
 
 /** Las rondas del suizo empiezan en Bo5, como en las RLCS; se cambia serie a serie. */

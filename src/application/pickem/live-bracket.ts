@@ -15,7 +15,7 @@ import {
   swissStandings,
   type SwissPoolRecord,
   type SwissRecord,
-} from "@/domain/pickem/swiss";
+} from "@/domain/brackets/swiss";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import {
   aggregateCommunity,
