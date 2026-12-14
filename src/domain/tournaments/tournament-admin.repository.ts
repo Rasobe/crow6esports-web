@@ -22,6 +22,8 @@ export interface TournamentAdminRepository {
   /** Sube a la lista de espera si quedan plazas y la aprobación es automática. */
   fillVacancies(tournamentId: string): Promise<void>;
   setCheckIn(entryId: string, checkedInAt: string | null): Promise<void>;
+  /** Null para readmitirlo. */
+  setDisqualified(entryId: string, disqualifiedAt: string | null): Promise<void>;
   /** El primero de la lista es el seed 1; quien no está se queda sin seed. */
   saveSeeds(tournamentId: string, entryIds: readonly string[]): Promise<void>;
 

@@ -1,12 +1,11 @@
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
-import { settleDueMatches } from "./settle-due-matches";
-import type { TournamentPage } from "./tournaments";
+import { settleDueMatches, type DuePage } from "./settle-due-matches";
 
 /**
  * Carga una página del torneo después de cerrar los partidos a los que se les ha pasado un plazo.
  * Si cerrarlos falla, la página se enseña tal como estaba.
  */
-export async function loadSettled<T extends Pick<TournamentPage, "tournament" | "matches">>(
+export async function loadSettled<T extends DuePage>(
   load: () => Promise<T | null>,
   getRepository: () => TournamentAdminRepository,
   now: Date,
@@ -14,7 +13,7 @@ export async function loadSettled<T extends Pick<TournamentPage, "tournament" | 
   const page = await load();
   if (!page) return null;
   try {
-    if (await settleDueMatches(getRepository(), page.tournament, page.matches, now)) {
+    if (await settleDueMatches(getRepository(), page, now)) {
       return (await load()) ?? page;
     }
   } catch (error) {

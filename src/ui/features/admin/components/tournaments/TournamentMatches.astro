@@ -174,7 +174,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               const details = [
                 `Partido ${number}`,
                 !isBye && timeOf(match),
-                match.isForfeit && "Victoria por incomparecencia",
+                match.isForfeit && "Victoria sin jugar",
                 checkInText(match),
                 room &&
                   `Sala ${room.name}, contraseña ${room.password} (la crea ${nameOf(ROOM_HOST === "a" ? match.teamAId : match.teamBId)})`,

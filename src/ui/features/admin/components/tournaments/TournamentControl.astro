@@ -17,7 +17,7 @@ const action = `/api/admin/tournaments/${tournament.slug}`;
 const current = TOURNAMENT_STATUSES.indexOf(tournament.status);
 
 const accepted = entries.filter((entry) => entry.status === "accepted").length;
-const ready = entries.filter(isParticipant).length;
+const ready = entries.filter((entry) => isParticipant(entry) && !entry.disqualifiedAt).length;
 const swissDone = groups.length > 0 && groups.every((group) => group.blocker === "swiss_finished");
 const hasPlayoffs = matches.some((match) => match.side !== "swiss");
 

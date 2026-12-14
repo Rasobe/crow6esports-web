@@ -1882,6 +1882,7 @@
         "finished": "Finished"
       },
       "forfeit": "Wins: the opponent didn't show up",
+      "disqualified": "Wins: the opponent is disqualified",
       "desk": {
         "role": {
           "host": {
@@ -1964,6 +1965,7 @@
     "winner": "Winner",
     "seed": "Seed {n}",
     "waitlist": "Waitlist",
+    "disqualified": "Disqualified",
     "no_teams": "No teams have signed up yet.",
     "no_players": "No players have signed up yet.",
     "stream_title": "{name} stream",

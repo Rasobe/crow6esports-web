@@ -44,6 +44,12 @@
     color: var(--success);
   }
 
+  .tournament-admin__out {
+    display: block;
+    font-size: var(--fs-sm);
+    color: var(--danger-soft);
+  }
+
   .tournament-admin__calls {
     display: grid;
     gap: var(--space-3);

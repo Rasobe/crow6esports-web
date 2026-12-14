@@ -27,6 +27,8 @@ interface PublicEntryRow {
   status: string;
   seed: number | null;
   checked_in_at: string | null;
+  /** Falta si no está su migración. */
+  disqualified_at?: string | null;
   players: {
     public_id: string | null;
     display_name: string;
@@ -80,6 +82,7 @@ const toEntry = (row: PublicEntryRow): PublicEntry => ({
   status: row.status as EntryStatus,
   seed: row.seed,
   checkedInAt: row.checked_in_at,
+  disqualifiedAt: row.disqualified_at ?? null,
   players: row.players.map((player) => ({
     publicId: player.public_id,
     displayName: player.display_name,

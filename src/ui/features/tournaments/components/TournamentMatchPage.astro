@@ -51,6 +51,10 @@ const slots = (["a", "b"] as const).map((slot) => ({
   checkedInAt: readyAt(match, slot),
   isHost: slot === ROOM_HOST,
 }));
+const hasDisqualified = slots.some(({ entry }) => entry?.disqualifiedAt);
+const winnerText = !match.isForfeit
+  ? t("winner")
+  : t(hasDisqualified ? "match.disqualified" : "match.forfeit");
 const predicted = slots.find(({ entry }) => entry && entry.id === match.aiWinnerId);
 const rosters = slots.flatMap(({ entry }) => (entry && entry.players.length > 0 ? entry : []));
 
@@ -131,9 +135,7 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
                 {t(isHost ? "match.creates_room" : "match.joins_room")}
               </p>
             )}
-            {result === "won" && (
-              <p class="match-versus__winner">{t(match.isForfeit ? "match.forfeit" : "winner")}</p>
-            )}
+            {result === "won" && <p class="match-versus__winner">{winnerText}</p>}
             {checkedInAt && (
               <p class="match-versus__ready">
                 {t("match.checked_in", { time: formatTime(locale, new Date(checkedInAt)) })}

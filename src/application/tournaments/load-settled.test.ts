@@ -6,6 +6,7 @@ import { loadSettled } from "./load-settled";
 
 const page = {
   tournament: { id: "t", status: "live" } as Tournament,
+  entries: [],
   matches: [{ id: "m", teamAId: "a", teamBId: "b", status: "pending" } as TournamentMatch],
 };
 

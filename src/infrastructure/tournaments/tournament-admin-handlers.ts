@@ -1,4 +1,5 @@
 import { predictBracket } from "@/application/tournaments/predict-bracket";
+import { disqualifyEntry, readmitEntry } from "@/application/tournaments/disqualify";
 import { acceptReport } from "@/application/tournaments/match-reports";
 import {
   changeTournamentStatus,
@@ -109,6 +110,10 @@ async function runEntryAction(
       return reviewEntry(repository, tournament, entryId, false);
     case "check_in":
       return setEntryCheckIn(repository, tournament, entryId, true, now());
+    case "disqualify":
+      return disqualifyEntry(repository, tournament, entryId, now());
+    case "readmit":
+      return readmitEntry(repository, tournament, entryId);
     default:
       return setEntryCheckIn(repository, tournament, entryId, false, now());
   }
@@ -148,6 +153,8 @@ async function runAction(
     case "reject_entry":
     case "check_in":
     case "undo_check_in":
+    case "disqualify":
+    case "readmit":
       return runEntryAction(fields, tournament, deps);
     case "drop_no_shows":
       return dropNoShows(repository, tournament);
@@ -187,6 +194,8 @@ const ANCHORS: Record<string, string> = {
   reject_entry: "#inscripciones",
   check_in: "#inscripciones",
   undo_check_in: "#inscripciones",
+  disqualify: "#inscripciones",
+  readmit: "#inscripciones",
   drop_no_shows: "#inscripciones",
   save_seeds: "#inscripciones",
   propose_seeds: "#inscripciones",

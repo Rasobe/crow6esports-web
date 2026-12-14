@@ -1882,6 +1882,7 @@
         "finished": "Terminado"
       },
       "forfeit": "Gana: el rival no apareció",
+      "disqualified": "Gana: el rival está descalificado",
       "desk": {
         "role": {
           "host": {
@@ -1964,6 +1965,7 @@
     "winner": "Ganador",
     "seed": "Seed {n}",
     "waitlist": "Lista de espera",
+    "disqualified": "Descalificado",
     "no_teams": "Todavía no hay equipos apuntados.",
     "no_players": "Todavía no hay jugadores apuntados.",
     "stream_title": "Retransmisión de {name}",
