@@ -25,6 +25,11 @@ export interface MatchReport {
 
 /** Lo que tiene el rival para contestar antes de que el resultado se dé por bueno. */
 export const ANSWER_MINUTES = 15;
+/**
+ * Lo que tienen para arreglar un conflicto, desde el más antiguo de los dos resultados. El rival ha
+ * contestado en los primeros 15 minutos, así que siempre quedan al menos otros 15.
+ */
+export const CONFLICT_MINUTES = 30;
 export const MAX_GOALS = 99;
 
 export const seriesScore = (games: readonly GameScore[]): SeriesScore => ({
@@ -59,10 +64,30 @@ export function reportBlocker(
 export const answerDeadline = ({ reportedAt }: Pick<MatchReport, "reportedAt">): Date =>
   new Date(Date.parse(reportedAt) + ANSWER_MINUTES * 60_000);
 
+/** Cuenta desde el más antiguo: reenviar el propio una y otra vez no retrasa la decisión. */
+export const conflictDeadline = (oldest: Pick<MatchReport, "reportedAt">): Date =>
+  new Date(Date.parse(oldest.reportedAt) + CONFLICT_MINUTES * 60_000);
+
 export type ReportVerdict =
-  | { kind: "none" | "waiting" | "disputed" }
+  | { kind: "none" | "waiting" }
+  /** No coinciden: los equipos aún pueden corregirlo o adjuntar su captura. */
+  | { kind: "conflict"; until: Date }
+  /** Con las dos capturas, o sin más plazo, decide un admin. */
+  | { kind: "disputed" }
   /** Vale ese resultado: coinciden, o el rival no ha contestado a tiempo. */
   | { kind: "settled"; report: MatchReport };
+
+const isSameScore = (one: readonly GameScore[], other: readonly GameScore[]): boolean => {
+  const [a, b] = [seriesScore(one), seriesScore(other)];
+  return a.scoreA === b.scoreA && a.scoreB === b.scoreB;
+};
+
+/** Con los dos resultados puestos, mantener uno distinto al del rival exige una captura. */
+export const needsEvidence = (
+  games: readonly GameScore[],
+  mine: Pick<MatchReport, "evidenceFile"> | undefined,
+  rival: Pick<MatchReport, "games"> | undefined,
+): boolean => Boolean(mine && rival && !mine.evidenceFile && !isSameScore(games, rival.games));
 
 /** Solo cuenta quién gana cada serie y por cuánto: un gol mal apuntado no abre una disputa. */
 export function reportVerdict(reports: readonly MatchReport[], now: Date): ReportVerdict {
@@ -71,10 +96,10 @@ export function reportVerdict(reports: readonly MatchReport[], now: Date): Repor
   if (!second) {
     return now >= answerDeadline(first) ? { kind: "settled", report: first } : { kind: "waiting" };
   }
-  const [one, other] = [seriesScore(first.games), seriesScore(second.games)];
-  return one.scoreA === other.scoreA && one.scoreB === other.scoreB
-    ? { kind: "settled", report: first }
-    : { kind: "disputed" };
+  if (isSameScore(first.games, second.games)) return { kind: "settled", report: first };
+  const until = conflictDeadline(first);
+  const hasAllEvidence = Boolean(first.evidenceFile && second.evidenceFile);
+  return hasAllEvidence || now >= until ? { kind: "disputed" } : { kind: "conflict", until };
 }
 
 export const reportsOf = (reports: readonly MatchReport[], matchId: string): MatchReport[] =>

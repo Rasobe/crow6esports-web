@@ -26,7 +26,7 @@ export const matchAlerts = (
       { matchId: match.id, text: `Partido ${numbers.get(match.id)}: ${text}.` },
     ];
     const verdict = reportVerdict(reportsOf(reports, match.id), now);
-    if (verdict.kind === "disputed") return alert("los resultados de los equipos no coinciden");
+    if (verdict.kind === "disputed") return alert("los resultados no coinciden, decide tú");
     // Con un resultado puesto ya se ha jugado, aunque el rival no pulsara "Estamos listos"
     const missing = verdict.kind === "none" && missingTeams(match, courtesyMinutes, now);
     if (!missing) return [];

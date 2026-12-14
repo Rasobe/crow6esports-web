@@ -4,6 +4,7 @@ import {
   answerDeadline,
   MAX_GOALS,
   reportBlocker,
+  reportVerdict,
   seriesScore,
   type MatchReport,
 } from "@/domain/tournaments/match-report";
@@ -33,22 +34,35 @@ const summary = ({ games }: MatchReport) => {
   const { scoreA, scoreB } = seriesScore(games);
   return `${names.a} ${score(scoreA, scoreB)} ${names.b} (${games.map(({ a, b }) => score(a, b)).join(", ")})`;
 };
+const verdict = reportVerdict(reports, new Date());
+/** No coinciden y este equipo aún no ha enviado su captura. */
+const lacksEvidence = Boolean(mine && rival && !mine.evidenceFile);
 const deadline = (report: MatchReport) => formatWeekdayTime(locale, answerDeadline(report));
 
 let lines = [t("hint")];
 if (mine && rival) {
   lines = [
-    t("disputed"),
+    t(verdict.kind === "conflict" ? "conflict" : "disputed"),
     t("mine", { result: summary(mine) }),
     t("rival", { result: summary(rival) }),
   ];
+  if (verdict.kind === "conflict") {
+    const time = formatWeekdayTime(locale, verdict.until);
+    lines.push(t(lacksEvidence ? "conflict_evidence" : "conflict_waiting", { time }));
+  }
 } else if (mine) {
   lines = [t("mine", { result: summary(mine) }), t("waiting", { time: deadline(mine) })];
 } else if (rival) {
   lines = [t("rival", { result: summary(rival) }), t("answer", { time: deadline(rival) })];
 }
 if (mine?.evidenceFile) lines.push(t("evidence_sent"));
-const formLabel = mine ? t("edit") : rival ? t("disagree") : t("open");
+const formLabel = lacksEvidence
+  ? t("add_evidence")
+  : mine
+    ? t("edit")
+    : rival
+      ? t("disagree")
+      : t("open");
 const rows = Array.from({ length: match.bestOf }, (_, index) => ({
   n: index + 1,
   game: mine?.games[index],
@@ -63,13 +77,15 @@ const isOpen = reportBlocker(match, new Date()) === null;
     ))}
     {!entry.canManage && <p class="match-desk__text">{t("managers")}</p>}
 
-    {entry.canManage && rival && !mine && (
+    {entry.canManage && rival && (
       <MatchAction
         intent="confirm_report"
         {...target}
         entryId={entry.id}
         reportedAt={rival.reportedAt}
-        label={t("confirm")}
+        label={t(mine ? "accept_rival" : "confirm")}
+        confirm={mine && t("confirm_rival")}
+        isSecondary={Boolean(mine)}
       />
     )}
     {entry.canManage && (
@@ -121,7 +137,7 @@ const isOpen = reportBlocker(match, new Date()) === null;
             </tbody>
           </table>
           <label class="match-result__evidence">
-            <span>{t("evidence")}</span>
+            <span>{t(lacksEvidence ? "evidence_required" : "evidence")}</span>
             <input type="file" name="evidence" accept="image/*" data-evidence />
           </label>
           <button type="submit" class="btn btn--primary btn--md">
