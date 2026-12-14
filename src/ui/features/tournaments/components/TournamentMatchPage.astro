@@ -2,6 +2,7 @@
 import "./tournaments.scss";
 import "./tournament-match.scss";
 import "@/ui/shared/components/button/button.scss";
+import type { MatchHelp as MatchHelpData } from "@/application/tournaments/admin-calls";
 import type { MatchDesk as MatchDeskData } from "@/application/tournaments/match-desk";
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
 import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
@@ -20,18 +21,21 @@ import { matchRoundTitle } from "../lib/bracket-view";
 import { createMatchContext, slotView, startText } from "../lib/match-view";
 import EntryRoster from "./_components/EntryRoster.astro";
 import MatchDesk from "./_components/MatchDesk.astro";
+import MatchHelp from "./_components/MatchHelp.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 
 interface Props {
   page: TournamentMatchPage;
   /** Sala y acciones; null si quien mira no es de ninguno de los dos equipos. */
   desk: MatchDeskData | null;
+  /** Null si no puede llamar a un admin. */
+  help: MatchHelpData | null;
   isSignedIn: boolean;
   done: string | null;
   error: string | null;
 }
 
-const { page, desk, isSignedIn, done, error } = Astro.props;
+const { page, desk, help, isSignedIn, done, error } = Astro.props;
 const { tournament, matches, match, number } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
@@ -165,6 +169,7 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
         names={{ a: slots[0]!.name, b: slots[1]!.name }}
       />
     )}
+    {help && <MatchHelp target={{ slug: tournament.slug, number }} help={help} />}
     {!isSignedIn && canPlay && tournament.status === "live" && (
       <p class="match-page__guest">
         {t("match.desk.guest")}{" "}

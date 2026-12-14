@@ -1934,7 +1934,21 @@
       },
       "checked_in": "Check-in: {time}",
       "creates_room": "Creates the lobby",
-      "joins_room": "Joins the lobby"
+      "joins_room": "Joins the lobby",
+      "help": {
+        "open": "Call an admin",
+        "reason": "What's going on?",
+        "reasons": {
+          "rival_missing": "Our opponent isn't showing up",
+          "disconnect": "Disconnection or technical problem",
+          "dispute": "We don't agree with the result",
+          "other": "Something else"
+        },
+        "message": "Tell us in a few words (optional)",
+        "send": "Call",
+        "called": "You've called an admin. They'll look at it as soon as they can.",
+        "taken": "An admin is looking at your call."
+      }
     },
     "tbd": "TBD",
     "bye": "Bye",
@@ -2013,7 +2027,8 @@
       "ready": "Noted: you're ready.",
       "report_waiting": "Result sent. Your opponent still has to confirm it.",
       "report_disputed": "Result sent, but it doesn't match your opponent's. An admin will decide.",
-      "report_settled": "Result confirmed. Good game!"
+      "report_settled": "Result confirmed. Good game!",
+      "admin_called": "Your call has been sent to the admins."
     },
     "errors": {
       "login_required": "Your session expired. Sign in again.",
@@ -2042,7 +2057,8 @@
       "not_started": "You can't enter the result yet: the match hasn't started.",
       "invalid_games": "Check the games: no draws, no gaps, and only until one team wins.",
       "invalid_evidence": "The screenshot isn't valid: it must be an image of 4 MB at most.",
-      "report_changed": "Your opponent changed their result. Check it again."
+      "report_changed": "Your opponent changed their result. Check it again.",
+      "already_called": "You've already called an admin for this match."
     },
     "mine": {
       "seo": {

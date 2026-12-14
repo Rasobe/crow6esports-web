@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CALL_MESSAGE_MAX, CALL_REASONS } from "@/domain/tournaments/admin-call";
 import type { GameScore } from "@/domain/tournaments/match-report";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 
@@ -9,6 +10,16 @@ export const matchNumberSchema = z
   .transform(Number);
 
 export const matchTargetSchema = z.object({ slug: slugSchema, number: matchNumberSchema });
+
+export const adminCallSchema = z.object({
+  reason: z.enum(CALL_REASONS),
+  // El navegador cuenta cada salto de línea como uno y lo envía como dos
+  message: z
+    .string()
+    .default("")
+    .transform((value) => value.trim().replace(/\s+/g, " "))
+    .pipe(z.string().max(CALL_MESSAGE_MAX)),
+});
 
 const MAX_GAMES = 7;
 const goals = z

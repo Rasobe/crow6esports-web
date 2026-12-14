@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
@@ -30,6 +31,9 @@ const MATCH = {
 
 function setup(isSignedIn = true, match = MATCH) {
   const markReady = vi.fn();
+  const publish = vi.fn(async () => {
+    throw new Error("Discord caído");
+  });
   let saved = match;
   const repository = {
     markReady,
@@ -46,6 +50,7 @@ function setup(isSignedIn = true, match = MATCH) {
       ({
         findBySlug: async () => ({
           id: "t",
+          name: "Copa",
           slug: "copa",
           status: "live",
           swiss: null,
@@ -56,6 +61,9 @@ function setup(isSignedIn = true, match = MATCH) {
       }) as unknown as TournamentDirectory,
     getRepository: () => repository,
     getEvidenceFiles: () => ({ save: async () => {}, read: async () => null }),
+    getCalls: () => ({ add: async () => true }) as unknown as AdminCallRepository,
+    getStaffNotifier: () => ({ publish }),
+    runInBackground: () => {},
     now: () => new Date("2027-01-10T18:00:00Z"),
   });
   const context = {
@@ -71,7 +79,7 @@ function setup(isSignedIn = true, match = MATCH) {
       }),
       context,
     );
-  return { markReady, send };
+  return { markReady, publish, send };
 }
 const location = (response: Response) => response.headers.get("location");
 
@@ -93,6 +101,15 @@ describe("createMatchActionHandler", () => {
       "error=match_closed",
     );
     expect(markReady).not.toHaveBeenCalled();
+  });
+
+  it("llama a un admin y avisa al staff, aunque Discord falle", async () => {
+    const { send, publish } = setup();
+    const call = { intent: "call_admin", entryId: MINE, reason: "other", message: " hola " };
+    expect(location(await send(call))).toContain("done=admin_called");
+    expect(publish).toHaveBeenCalledOnce();
+    expect(location(await send({ ...call, reason: "x" }))).toContain("error=failed");
+    expect(location(await send({ ...call, message: "a".repeat(301) }))).toContain("error=failed");
   });
 
   it("marca listo al equipo propio y nunca al rival", async () => {
