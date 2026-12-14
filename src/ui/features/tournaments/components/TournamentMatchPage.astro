@@ -1,0 +1,143 @@
+---
+import "./tournaments.scss";
+import "./tournament-match.scss";
+import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
+import { COURTESY_MINUTES, courtesyEnd } from "@/domain/tournaments/match-schedule";
+import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } from "@/ui/i18n";
+import { TeamMark } from "@/ui/shared/components";
+import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { matchRoundTitle } from "../lib/bracket-view";
+import { createMatchContext, slotView } from "../lib/match-view";
+import EntryRoster from "./_components/EntryRoster.astro";
+
+interface Props {
+  page: TournamentMatchPage;
+}
+
+const { page } = Astro.props;
+const { tournament, matches, match, number } = page;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments");
+const context = createMatchContext(page);
+
+const isFinished = match.status === "finished";
+const isReady = match.teamAId !== null && match.teamBId !== null;
+const status = isFinished ? "finished" : isReady ? "ready" : "waiting";
+const slots = (["a", "b"] as const).map((slot) => slotView(match, slot, context, t));
+const predicted = slots.find(({ entry }) => entry && entry.id === match.aiWinnerId);
+const rosters = slots.flatMap(({ entry }) => (entry && entry.players.length > 0 ? entry : []));
+
+const facts = [
+  { label: t("match.round"), value: matchRoundTitle(match, matches, t) },
+  { label: t("facts.format"), value: t("match.best_of", { n: match.bestOf }) },
+  {
+    label: t("facts.date"),
+    value: match.startsAt ? formatDateTime(locale, new Date(match.startsAt)) : t("match.no_time"),
+  },
+];
+if (match.startsAt && !isFinished) {
+  const time = formatWeekdayTime(locale, courtesyEnd(match.startsAt));
+  facts.push({
+    label: t("match.courtesy"),
+    value: t("match.courtesy_until", { n: COURTESY_MINUTES, time }),
+  });
+}
+
+/** A dónde va cada equipo al terminar. */
+const exits = [
+  { ref: match.winnerTo, text: t("match.winner_goes") },
+  { ref: match.loserTo, text: t("match.loser_goes") },
+].flatMap(({ ref, text }) => {
+  const next = ref && context.numbers.get(ref.seriesId);
+  return next ? { text, next } : [];
+});
+const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=bracket`;
+---
+
+<tournament-page class="tournament" data-live={String(tournament.status === "live")}>
+  <a class="tournament-link match-page__back" href={backHref}>
+    ← {tournament.name}
+  </a>
+
+  <div class="match-page" data-live-region="match">
+    <header class="tournament-hero">
+      <span class="match-page__status" data-status={status}>
+        {t(`match.status.${status}`)}
+      </span>
+      <h1 class="tournament-hero__name">{t("match.title", { n: number })}</h1>
+      <dl class="tournament-hero__facts">
+        {facts.map(({ label, value }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+
+    <div class="match-versus">
+      {slots.map(({ entry, name, result }, index) => (
+        <section
+          class="match-versus__team"
+          data-side={index === 0 ? "a" : "b"}
+          data-result={result}
+        >
+          {entry && !context.isSolo && (
+            <TeamMark
+              team={{ name: entry.name, tag: entry.tag ?? entry.name, logoUrl: entry.logoUrl }}
+              size="lg"
+            />
+          )}
+          <h2 class:list={["match-versus__name", !entry && "match-versus__name--empty"]}>{name}</h2>
+          {entry && entry.seed !== null && (
+            <p class="match-versus__detail">{t("seed", { n: entry.seed })}</p>
+          )}
+          {result === "won" && <p class="match-versus__winner">{t("winner")}</p>}
+        </section>
+      ))}
+      <p class="match-versus__score">
+        {isFinished ? (
+          <>
+            <span data-result={slots[0]!.result}>{match.scoreA}</span>
+            <span aria-hidden="true">-</span>
+            <span data-result={slots[1]!.result}>{match.scoreB}</span>
+          </>
+        ) : (
+          "vs"
+        )}
+      </p>
+    </div>
+
+    {(exits.length > 0 || predicted) && (
+      <ul class="match-page__notes">
+        {predicted && <li>{t("match.ai_pick", { name: predicted.name })}</li>}
+        {exits.map(({ text, next }) => (
+          <li>
+            {text}{" "}
+            <a
+              class="tournament-link"
+              href={localizePath(locale, tournamentMatchPath(tournament.slug, next))}
+            >
+              {t("match.title", { n: next })}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {!context.isSolo && rosters.length > 0 && (
+      <div class="match-rosters">
+        {rosters.map((entry) => (
+          <section class="tournament-team">
+            <h2 class="match-rosters__title">{entry.name}</h2>
+            <EntryRoster players={entry.players} />
+          </section>
+        ))}
+      </div>
+    )}
+  </div>
+</tournament-page>
+
+<script>
+  import "../lib/tournament-live";
+</script>

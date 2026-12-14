@@ -1,43 +1,51 @@
 ---
-import type { PublicEntry } from "@/domain/tournaments/entry";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
-import { createTranslator } from "@/ui/i18n";
+import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
+import { TeamMark } from "@/ui/shared/components";
+import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
+import { isBye, slotView, type MatchContext } from "../../lib/match-view";
 
 interface Props {
   match: TournamentMatch;
-  entries: ReadonlyMap<string, PublicEntry>;
-  mine: ReadonlySet<string>;
+  context: MatchContext;
 }
 
-const { match, entries, mine } = Astro.props;
-const t = createTranslator(Astro.locals.locale, "tournaments");
-const isFinished = match.status === "finished";
-// Suizo impar: una serie terminada sin rival es un descanso
-const emptyText = isFinished ? t("bye") : t("tbd");
-const isMine = [match.teamAId, match.teamBId].some((id) => id !== null && mine.has(id));
-const slots = [
-  { id: match.teamAId, score: match.scoreA },
-  { id: match.teamBId, score: match.scoreB },
-].map(({ id, score }) => ({
-  entry: id ? entries.get(id) : undefined,
-  score,
-  result: isFinished && id ? (id === match.winnerId ? "won" : "lost") : undefined,
-}));
+const { match, context } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments");
+const number = context.numbers.get(match.id)!;
+const isMine = [match.teamAId, match.teamBId].some((id) => id !== null && context.mine.has(id));
+const slots = (["a", "b"] as const).map((slot) => slotView(match, slot, context, t));
+const hasPage = !isBye(match);
+const Tag = hasPage ? "a" : "div";
+const href = hasPage ? localizePath(locale, tournamentMatchPath(context.slug, number)) : undefined;
+const time =
+  match.startsAt && match.status !== "finished"
+    ? formatWeekdayTime(locale, new Date(match.startsAt))
+    : null;
 ---
 
-<article class:list={["match-card", isMine && "match-card--mine"]} id={`match-${match.id}`}>
-  {slots.map(({ entry, score, result }) => (
-    <p class="match-card__slot" data-result={result}>
-      <span class="match-card__seed">{entry?.seed}</span>
-      <span
-        class:list={["match-card__name", !entry && "match-card__name--empty"]}
-        title={entry?.name}
-      >
-        {entry?.name ?? emptyText}
+<Tag class:list={["match-card", isMine && "match-card--mine"]} href={href}>
+  <span class="match-card__meta">
+    <span>{t("match.title", { n: number })}</span>
+    <span>{[time, `Bo${match.bestOf}`].filter(Boolean).join(" · ")}</span>
+  </span>
+  {slots.map(({ entry, name, score, result }) => (
+    <span class="match-card__slot" data-result={result}>
+      {entry && <span class="match-card__seed">{entry.seed}</span>}
+      {entry && !context.isSolo && (
+        <span class="match-card__logo" aria-hidden="true">
+          <TeamMark
+            team={{ name: entry.name, tag: entry.tag ?? entry.name, logoUrl: entry.logoUrl }}
+            size="sm"
+          />
+        </span>
+      )}
+      <span class:list={["match-card__name", !entry && "match-card__name--empty"]} title={name}>
+        {name}
       </span>
       {result === "won" && <span class="match-card__sr">{t("winner")}</span>}
       <span class="match-card__score">{score}</span>
-    </p>
+    </span>
   ))}
-  <span class="match-card__format">Bo{match.bestOf}</span>
-</article>
+</Tag>

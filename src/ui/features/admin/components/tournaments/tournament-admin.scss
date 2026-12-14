@@ -44,6 +44,25 @@
     color: var(--success);
   }
 
+  .tournament-admin__number {
+    padding: var(--space-3) var(--space-4) 0;
+    margin: 0;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .tournament-admin__time {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    padding: 0 var(--space-4) var(--space-3);
+
+    input {
+      width: auto;
+    }
+  }
+
   .tournament-admin__match {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 3rem 7rem;

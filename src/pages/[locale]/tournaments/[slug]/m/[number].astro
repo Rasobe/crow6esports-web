@@ -1,0 +1,38 @@
+---
+import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { TournamentMatchPage } from "@/ui/features/tournaments/components";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
+
+const t = createTranslator(Astro.locals.locale, "tournaments");
+const slug = slugSchema.safeParse(Astro.params.slug);
+const number = /^[1-9]\d{0,3}$/.test(Astro.params.number ?? "") ? Number(Astro.params.number) : 0;
+
+let page: Awaited<ReturnType<typeof getTournamentMatchPage>> = null;
+try {
+  if (slug.success && number > 0) {
+    page = await getTournamentMatchPage(container.tournamentDirectory, slug.data, number);
+  }
+} catch (error) {
+  console.error("Tournament match could not be loaded", error);
+}
+if (!page) return Astro.rewrite("/404");
+
+const { tournament, match, entries } = page;
+const names = [match.teamAId, match.teamBId].map(
+  (id) => entries.find((entry) => entry.id === id)?.name ?? t("tbd"),
+);
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<LocaleLayout
+  title={`${t("match.title", { n: number })} · ${tournament.name}`}
+  description={names.join(" vs ")}
+  path={tournamentMatchPath(tournament.slug, number)}
+  noindex
+>
+  <TournamentMatchPage page={page} />
+</LocaleLayout>

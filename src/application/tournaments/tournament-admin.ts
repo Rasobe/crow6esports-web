@@ -3,6 +3,7 @@ import type { SeriesScore } from "@/domain/brackets/series";
 import type { SwissRoundError } from "@/domain/brackets/swiss";
 import { isParticipant, toBracketTeams, type TournamentEntry } from "@/domain/tournaments/entry";
 import type { RegistrationError } from "@/domain/tournaments/registration";
+import { scheduleMatches } from "@/domain/tournaments/match-schedule";
 import { currentSeeding, proposeSeeding } from "@/domain/tournaments/seeding";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import {
@@ -41,6 +42,7 @@ export type TournamentAdminError =
   | "not_swiss"
   | "swiss_unfinished"
   | "swiss_pairing_failed"
+  | "already_played"
   | "confirm_name";
 
 export type AdminResult<T = void> =
@@ -184,6 +186,7 @@ export async function startTournament(
   repository: Repository,
   tournament: Tournament,
   createId: () => string,
+  now = new Date(),
 ): Promise<AdminResult> {
   if (tournament.status !== "check_in") return fail("wrong_status");
   const entries = await repository.listEntries(tournament);
@@ -208,7 +211,7 @@ export async function startTournament(
   );
   // Por si un intento anterior se quedó a medias antes de cambiar el estado
   await repository.removeMatches(tournament.id);
-  await repository.addMatches(matches);
+  await repository.addMatches(scheduleMatches(matches, [], tournament.startsAt, now));
   await repository.updateStatus(tournament.id, "live");
   return done;
 }
@@ -230,6 +233,7 @@ export async function generateNextRound(
   repository: Repository,
   tournament: Tournament,
   createId: () => string,
+  now = new Date(),
 ): Promise<AdminResult> {
   if (tournament.status !== "live") return fail("wrong_status");
   const { swiss } = tournament;
@@ -245,7 +249,7 @@ export async function generateNextRound(
     createId,
   );
   if (!round.ok) return round;
-  await repository.addMatches(round.matches);
+  await repository.addMatches(scheduleMatches(round.matches, [], tournament.startsAt, now));
   return done;
 }
 
@@ -253,6 +257,7 @@ export async function createPlayoffs(
   repository: Repository,
   tournament: Tournament,
   createId: () => string,
+  now = new Date(),
 ): Promise<AdminResult> {
   if (tournament.status !== "live") return fail("wrong_status");
   const { swiss } = tournament;
@@ -267,9 +272,8 @@ export async function createPlayoffs(
   if (seeds.length < (swiss.playoffFormat === "double_elim" ? 4 : 2)) {
     return fail("not_enough_entries");
   }
-  await repository.addMatches(
-    buildTournamentBracket(tournament, swiss.playoffFormat, seeds, createId),
-  );
+  const bracket = buildTournamentBracket(tournament, swiss.playoffFormat, seeds, createId);
+  await repository.addMatches(scheduleMatches(bracket, [], tournament.startsAt, now));
   return done;
 }
 
@@ -278,11 +282,29 @@ export async function recordMatchResult(
   tournament: Tournament,
   matchId: string,
   score: SeriesScore,
+  now = new Date(),
 ): Promise<AdminResult> {
   if (tournament.status !== "live") return fail("wrong_status");
-  const result = applyTournamentResult(await repository.listMatches(tournament.id), matchId, score);
+  const matches = await repository.listMatches(tournament.id);
+  const result = applyTournamentResult(matches, matchId, score);
   if (!result.ok) return result;
-  await repository.saveMatches(result.changed);
+  await repository.saveMatches(scheduleMatches(result.changed, matches, tournament.startsAt, now));
+  return done;
+}
+
+/** Cambia la hora de un partido sin jugar, aunque aún no tenga a sus dos equipos. */
+export async function setMatchTime(
+  repository: Repository,
+  tournament: Tournament,
+  matchId: string,
+  startsAt: string,
+): Promise<AdminResult> {
+  if (tournament.status !== "live") return fail("wrong_status");
+  const matches = await repository.listMatches(tournament.id);
+  const match = matches.find((item) => item.id === matchId);
+  if (!match) return fail("not_found");
+  if (match.status === "finished") return fail("already_played");
+  await repository.saveMatches([{ ...match, startsAt }]);
   return done;
 }
 

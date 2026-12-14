@@ -15,21 +15,21 @@ export interface PredictionSeries {
   slots: Record<SeriesSlot, { teamId: string } | SlotSource>;
 }
 
+/** De dónde sale cada hueco que alimenta otra serie, por `<id de la serie>:<hueco>`. */
+export function slotSources(series: readonly Series[]): Map<string, SlotSource> {
+  const sources = new Map<string, SlotSource>();
+  for (const { id, winnerTo, loserTo } of series) {
+    if (winnerTo)
+      sources.set(`${winnerTo.seriesId}:${winnerTo.slot}`, { seriesId: id, outcome: "winner" });
+    if (loserTo)
+      sources.set(`${loserTo.seriesId}:${loserTo.slot}`, { seriesId: id, outcome: "loser" });
+  }
+  return sources;
+}
+
 /** El cuadro en orden de juego y, para cada hueco vacío, la serie de la que sale su equipo. */
 export function toPredictionSeries(series: readonly Series[]): PredictionSeries[] {
-  const feeders = new Map<string, SlotSource>();
-  for (const item of series) {
-    if (item.winnerTo)
-      feeders.set(`${item.winnerTo.seriesId}:${item.winnerTo.slot}`, {
-        seriesId: item.id,
-        outcome: "winner",
-      });
-    if (item.loserTo)
-      feeders.set(`${item.loserTo.seriesId}:${item.loserTo.slot}`, {
-        seriesId: item.id,
-        outcome: "loser",
-      });
-  }
+  const feeders = slotSources(series);
 
   const slotOf = (item: Series, slot: SeriesSlot) => {
     const teamId = slot === "a" ? item.teamAId : item.teamBId;

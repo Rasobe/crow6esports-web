@@ -1864,6 +1864,24 @@
       "hits": "Matches called right: {hits} of {total}"
     },
     "next_match": "Your next match",
+    "match": {
+      "title": "Match {n}",
+      "winner_of": "Winner of match {n}",
+      "loser_of": "Loser of match {n}",
+      "round": "Round",
+      "best_of": "Best of {n}",
+      "no_time": "Time to be confirmed",
+      "courtesy": "Grace period",
+      "courtesy_until": "{n} min, until {time}",
+      "winner_goes": "The winner moves on to",
+      "loser_goes": "The loser drops to",
+      "ai_pick": "The AI picks {name} to win.",
+      "status": {
+        "waiting": "Waiting for teams",
+        "ready": "Up next",
+        "finished": "Finished"
+      }
+    },
     "tbd": "TBD",
     "bye": "Bye",
     "winner": "Winner",

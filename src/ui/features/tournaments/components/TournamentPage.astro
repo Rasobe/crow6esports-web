@@ -5,7 +5,9 @@ import {
   nextMatchOf,
   type TournamentPage as TournamentPageData,
 } from "@/application/tournaments/tournaments";
-import { createTranslator, formatDateTime } from "@/ui/i18n";
+import { numberMatches } from "@/domain/tournaments/match-number";
+import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } from "@/ui/i18n";
+import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
 import { streamEmbedUrl } from "../lib/stream-embed";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
@@ -42,6 +44,12 @@ const names = new Map(entries.map((entry) => [entry.id, entry.name]));
 const nameOf = (id: string | null) => (id && names.get(id)) || t("tbd");
 const mine = new Set(viewer.kind === "ready" ? viewer.player.entries.map(({ id }) => id) : []);
 const next = tournament.status === "live" ? nextMatchOf(matches, mine) : null;
+const nextNumber = next && numberMatches(matches).get(next.id);
+const nextHref = nextNumber
+  ? localizePath(locale, tournamentMatchPath(tournament.slug, nextNumber))
+  : undefined;
+const nextTime = next?.startsAt && formatWeekdayTime(locale, new Date(next.startsAt));
+const nextDetail = next && [nextTime, `Bo${next.bestOf}`].filter(Boolean).join(" · ");
 const embed = tournament.streamUrl && streamEmbedUrl(tournament.streamUrl, Astro.url.hostname);
 const facts = [
   { label: t("facts.mode"), value: tournament.mode },
@@ -75,29 +83,33 @@ const facts = [
       </dl>
     </header>
 
-    {champion && (
-      <p class="tournament-highlight">
-        <span class="tournament-highlight__label">{t("champion")}</span>
-        <strong>{champion.name}</strong>
-      </p>
-    )}
-    {forecast && (
-      <p class="tournament-highlight tournament-highlight--quiet">
-        <span class="tournament-highlight__label">{t("forecast.label")}</span>
-        <strong>{forecast.champion.name}</strong>
-        {forecast.decided > 0 && (
-          <span>{t("forecast.hits", { hits: forecast.hits, total: forecast.decided })}</span>
+    {(champion || next || forecast) && (
+      <div class="tournament__highlights">
+        {champion && (
+          <p class="tournament-highlight">
+            <span class="tournament-highlight__label">{t("champion")}</span>
+            <strong>{champion.name}</strong>
+          </p>
         )}
-      </p>
-    )}
-    {next && (
-      <a class="tournament-highlight" href={`?tab=bracket#match-${next.id}`} data-astro-reload>
-        <span class="tournament-highlight__label">{t("next_match")}</span>
-        <strong>
-          {nameOf(next.teamAId)} vs {nameOf(next.teamBId)}
-        </strong>
-        <span>Bo{next.bestOf}</span>
-      </a>
+        {next && (
+          <a class="tournament-highlight" href={nextHref}>
+            <span class="tournament-highlight__label">{t("next_match")}</span>
+            <strong>
+              {nameOf(next.teamAId)} vs {nameOf(next.teamBId)}
+            </strong>
+            <span>{nextDetail}</span>
+          </a>
+        )}
+        {forecast && (
+          <p class="tournament-highlight tournament-highlight--quiet">
+            <span class="tournament-highlight__label">{t("forecast.label")}</span>
+            <strong>{forecast.champion.name}</strong>
+            {forecast.decided > 0 && (
+              <span>{t("forecast.hits", { hits: forecast.hits, total: forecast.decided })}</span>
+            )}
+          </p>
+        )}
+      </div>
     )}
   </div>
 
@@ -156,72 +168,5 @@ const facts = [
 
 <script>
   import "@/scripts/confirm-forms";
-
-  const REFRESH_MS = 30_000;
-
-  /** Mientras se juega, vuelve a pedir la página y cambia solo la cabecera y el cuadro. */
-  class TournamentPageElement extends HTMLElement {
-    private timer = 0;
-    private controller = new AbortController();
-
-    connectedCallback() {
-      this.controller = new AbortController();
-      const { signal } = this.controller;
-      this.addEventListener("click", (event) => this.goToRound(event), { signal });
-      if (this.dataset.live === "true") {
-        this.timer = window.setInterval(() => void this.refresh(signal), REFRESH_MS);
-      }
-    }
-
-    disconnectedCallback() {
-      this.controller.abort();
-      window.clearInterval(this.timer);
-    }
-
-    /** Mueve solo el cuadro: el ancla nativa movería también la página. */
-    private goToRound(event: MouseEvent) {
-      const link = (event.target as Element).closest<HTMLAnchorElement>("[data-round-link]");
-      const round = link && document.getElementById(link.hash.slice(1));
-      const scroller = round?.closest<HTMLElement>("[data-scroller]");
-      if (!round || !scroller) return;
-      event.preventDefault();
-      const left =
-        round.getBoundingClientRect().left -
-        scroller.getBoundingClientRect().left +
-        scroller.scrollLeft;
-      const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      scroller.scrollTo({ left, behavior: isStill ? "auto" : "smooth" });
-    }
-
-    private async refresh(signal: AbortSignal) {
-      if (document.hidden) return;
-      try {
-        const response = await fetch(window.location.href, { signal });
-        if (!response.ok) return;
-        const fresh = new DOMParser()
-          .parseFromString(await response.text(), "text/html")
-          .querySelector<HTMLElement>("tournament-page");
-        if (!fresh) return;
-        for (const region of this.querySelectorAll<HTMLElement>("[data-live-region]")) {
-          const update = fresh.querySelector(`[data-live-region="${region.dataset.liveRegion}"]`);
-          if (update && update.innerHTML !== region.innerHTML) this.replaceRegion(region, update);
-        }
-        if (fresh.dataset.live !== "true") window.clearInterval(this.timer);
-      } catch {
-        // Sin conexión o al salir de la página: se vuelve a intentar en la siguiente vuelta
-      }
-    }
-
-    private replaceRegion(region: HTMLElement, update: Element) {
-      const positions = [...region.querySelectorAll("[data-scroller]")].map((el) => el.scrollLeft);
-      region.replaceChildren(...update.childNodes);
-      region.querySelectorAll("[data-scroller]").forEach((el, index) => {
-        el.scrollLeft = positions[index] ?? 0;
-      });
-    }
-  }
-
-  if (!customElements.get("tournament-page")) {
-    customElements.define("tournament-page", TournamentPageElement);
-  }
+  import "../lib/tournament-live";
 </script>

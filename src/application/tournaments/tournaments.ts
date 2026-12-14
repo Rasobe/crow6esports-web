@@ -4,6 +4,7 @@ import { canManageTeam, isTeamId, type Team } from "@/domain/teams/team";
 import type { TeamAccount, TeamDirectory } from "@/domain/teams/team.repository";
 import { bracketForecast, type BracketForecast } from "@/domain/tournaments/bracket-prediction";
 import { toBracketTeams, type PublicEntry } from "@/domain/tournaments/entry";
+import { numberMatches } from "@/domain/tournaments/match-number";
 import {
   needsCheckIn,
   RegistrationWriteError,
@@ -69,6 +70,26 @@ export async function getTournamentPage(
     champion: entries.find((entry) => entry.id === championId) ?? null,
     forecast: forecast && predicted ? { ...forecast, champion: predicted } : null,
   };
+}
+
+export interface TournamentMatchPage extends TournamentPage {
+  match: TournamentMatch;
+  /** El que lleva en la URL, desde 1. */
+  number: number;
+}
+
+/** La página de un partido. Un descanso del suizo no tiene. */
+export async function getTournamentMatchPage(
+  directory: TournamentDirectory,
+  slug: string,
+  number: number,
+): Promise<TournamentMatchPage | null> {
+  const page = await getTournamentPage(directory, slug);
+  if (!page) return null;
+  const numbers = numberMatches(page.matches);
+  const match = page.matches.find((item) => numbers.get(item.id) === number);
+  if (!match || (match.status === "finished" && !match.teamBId)) return null;
+  return { ...page, match, number };
 }
 
 export interface TournamentPlayer {

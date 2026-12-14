@@ -1,27 +1,47 @@
 ---
-import type { PublicEntry } from "@/domain/tournaments/entry";
 import { createTranslator } from "@/ui/i18n";
-import type { RoundView } from "../../lib/bracket-view";
+import { layoutRounds, type RoundView } from "../../lib/bracket-view";
+import type { MatchContext } from "../../lib/match-view";
 import MatchCard from "./MatchCard.astro";
 
 interface Props {
   title: string | null;
   rounds: RoundView[];
-  entries: ReadonlyMap<string, PublicEntry>;
-  mine: ReadonlySet<string>;
-  /** Suizo: las rondas no alimentan a las siguientes, así que las series van arriba. */
+  context: MatchContext;
+  /** Suizo: las rondas no alimentan a las siguientes, así que no hay líneas entre ellas. */
   isFlat?: boolean;
 }
 
-const { title, rounds, entries, mine, isFlat = false } = Astro.props;
+/** Con más rondas no caben todas en escritorio y hacen falta los botones para saltar. */
+const ROUNDS_THAT_FIT = 4;
+
+const { title, rounds, context, isFlat = false } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "tournaments");
 const label = title ?? t("tabs.bracket");
+const layout = isFlat ? null : layoutRounds(rounds);
+
+const linkOf = (drop: number) => (drop === 0 ? "straight" : drop > 0 ? "down" : "up");
+const placeOf = (id: string) => {
+  const place = layout?.places.get(id);
+  if (!place) return {};
+  return {
+    style: `--row: ${place.row}; --drop: ${Math.abs(place.drop ?? 0)}`,
+    "data-link": place.drop === null ? undefined : linkOf(place.drop),
+    "data-fed": place.isFed ? "" : undefined,
+  };
+};
 ---
 
 <section class="bracket-rounds" aria-label={label}>
   {title && <h2 class="tournament-section-title">{title}</h2>}
   {rounds.length > 1 && (
-    <nav class="bracket-rounds__nav" aria-label={t("bracket.rounds_label", { name: label })}>
+    <nav
+      class:list={[
+        "bracket-rounds__nav",
+        rounds.length <= ROUNDS_THAT_FIT && "bracket-rounds__nav--narrow",
+      ]}
+      aria-label={t("bracket.rounds_label", { name: label })}
+    >
       {rounds.map((round) => (
         <a class="bracket-rounds__link" href={`#round-${round.id}`} data-round-link>
           {round.title}
@@ -30,13 +50,18 @@ const label = title ?? t("tabs.bracket");
     </nav>
   )}
   <div class="bracket-rounds__scroller" data-scroller tabindex="0" role="group" aria-label={label}>
-    <ol class:list={["bracket-rounds__list", isFlat && "bracket-rounds__list--flat"]}>
+    <ol
+      class:list={["bracket-rounds__list", layout && "bracket-rounds__list--tree"]}
+      style={layout ? `--rows: ${layout.rows}` : undefined}
+    >
       {rounds.map((round) => (
         <li class="bracket-round" id={`round-${round.id}`}>
           <h3 class="bracket-round__title">{round.title}</h3>
           <div class="bracket-round__matches">
             {round.matches.map((match) => (
-              <MatchCard match={match} entries={entries} mine={mine} />
+              <div class="bracket-round__match" {...placeOf(match.id)}>
+                <MatchCard match={match} context={context} />
+              </div>
             ))}
           </div>
         </li>
