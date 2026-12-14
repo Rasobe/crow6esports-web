@@ -31,7 +31,7 @@ const { tournament, isCopy = false } = Astro.props;
     type="datetime-local"
     name="startsAt"
     required
-    value={tournament && !isCopy && isoToMadridLocal(tournament.startsAt)}
+    value={tournament && !isCopy ? isoToMadridLocal(tournament.startsAt) : undefined}
   />
 </label>
 <label class="pickem-admin__field">
