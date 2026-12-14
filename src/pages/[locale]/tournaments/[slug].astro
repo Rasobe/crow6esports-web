@@ -1,6 +1,6 @@
 ---
 import { getEditableProfile } from "@/application/players/edit-profile";
-import { settleDueReports } from "@/application/tournaments/match-reports";
+import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentPage, getTournamentPlayer } from "@/application/tournaments/tournaments";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
@@ -26,12 +26,12 @@ try {
   const repository = container.tournamentAdminRepository;
   if (
     tournament.status === "live" &&
-    (await settleDueReports(repository, tournament, matches, new Date()))
+    (await settleDueMatches(repository, tournament, matches, new Date()))
   ) {
     page = (await getTournamentPage(container.tournamentDirectory, tournament.slug)) ?? page;
   }
 } catch (error) {
-  console.error("Due match reports could not be settled", error);
+  console.error("Due matches could not be settled", error);
 }
 const { tournament } = page;
 

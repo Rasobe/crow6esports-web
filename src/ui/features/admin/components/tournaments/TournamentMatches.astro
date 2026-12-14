@@ -12,7 +12,7 @@ import { reportsOf, type MatchReport } from "@/domain/tournaments/match-report";
 import type { MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
-import { formatWeekdayTime } from "@/ui/i18n";
+import { formatTime, formatWeekdayTime } from "@/ui/i18n";
 import { matchAlerts } from "../../lib/match-alerts";
 import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
 import MatchReports from "./MatchReports.astro";
@@ -46,6 +46,15 @@ const alerts = isLive
       now: new Date(),
     })
   : [];
+/** "Check-in: Crow 6 17:52, Nova sin hacer"; null si aún no lo ha hecho nadie. */
+const checkInText = ({ teamAId, teamBId, readyAAt, readyBAt }: TournamentMatch) => {
+  if (!readyAAt && !readyBAt) return null;
+  const teams = [
+    { id: teamAId, at: readyAAt },
+    { id: teamBId, at: readyBAt },
+  ].map(({ id, at }) => `${nameOf(id)} ${at ? formatTime("es", new Date(at)) : "sin hacer"}`);
+  return `Check-in: ${teams.join(", ")}`;
+};
 const groupLabel = (index: number) => (groups.length > 1 ? ` · Grupo ${"AB"[index]}` : "");
 
 const roundLabel = (side: SeriesSide, round: number, groupIndex: number) => {
@@ -151,15 +160,11 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               const number = numbers.get(match.id);
               const room = isLive && isPlayable(match) ? rooms.get(match.id) : undefined;
               const reported = isLive && isPlayable(match) ? reportsOf(reports, match.id) : [];
-              const ready = [
-                match.readyAAt && nameOf(match.teamAId),
-                match.readyBAt && nameOf(match.teamBId),
-              ].filter(Boolean);
               const details = [
                 `Partido ${number}`,
                 !isBye && timeOf(match),
                 match.isForfeit && "Victoria por incomparecencia",
-                isPlayable(match) && ready.length > 0 && `Listos: ${ready.join(" y ")}`,
+                checkInText(match),
                 room && `Sala ${room.name}, contraseña ${room.password}`,
               ].filter(Boolean);
               const nameA = nameOf(match.teamAId);

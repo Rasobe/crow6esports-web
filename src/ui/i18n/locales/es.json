@@ -1892,13 +1892,11 @@
         "ready_hint": "Cuando estéis en la sala, pulsa el botón.",
         "opens_at": "Podréis decir que estáis listos a partir de: {time}.",
         "waiting": "Esperando al rival.",
-        "waiting_until": "Esperando al rival. Si no aparece, podréis reclamar la victoria a partir de: {time}.",
+        "waiting_until": "Esperando al rival. Si no hace el check-in, ganáis el partido a esta hora: {time}.",
         "both_ready": "Los dos equipos están listos. ¡A jugar!",
-        "can_claim": "El rival no ha aparecido a tiempo: podéis reclamar la victoria.",
-        "ask_claim": "El rival no ha aparecido a tiempo: el dueño o un manager puede reclamar la victoria.",
-        "claim_button": "Reclamar victoria",
-        "claim_confirm": "¿Reclamar la victoria de {name} porque el rival no ha aparecido?",
-        "guest": "¿Juegas este partido? Para ver la sala:"
+        "guest": "¿Juegas este partido? Para ver la sala:",
+        "ready_limit": "Cuando estéis en la sala, pulsa el botón. Hora límite: {time}. Si no, perdéis el partido.",
+        "admin_decides": "Se ha pasado la hora límite y falta el rival: lo decidirá un admin."
       },
       "about": "aprox. {time}",
       "games": "Marcador de cada partida",
@@ -1921,7 +1919,8 @@
         "evidence": "Captura del marcador (opcional)",
         "evidence_sent": "Captura enviada.",
         "send": "Enviar resultado"
-      }
+      },
+      "checked_in": "Check-in: {time}"
     },
     "tbd": "Por decidir",
     "bye": "Descansa",
@@ -1998,7 +1997,6 @@
       "withdrawn": "Inscripción retirada.",
       "checked_in": "Check-in hecho. ¡Suerte!",
       "ready": "Anotado: estáis listos.",
-      "claimed": "Victoria por incomparecencia. Un admin puede revisarla.",
       "report_waiting": "Resultado enviado. Falta que el rival lo confirme.",
       "report_disputed": "Resultado enviado, pero no coincide con el del rival. Lo decidirá un admin.",
       "report_settled": "Resultado confirmado. ¡Buen partido!"
@@ -2024,9 +2022,6 @@
       "failed": "No se ha podido hacer. Inténtalo de nuevo.",
       "match_closed": "Este partido no está abierto ahora mismo.",
       "ready_too_early": "Todavía es pronto: se abre 15 minutos antes de la hora.",
-      "not_ready": "Antes tenéis que decir que estáis listos.",
-      "rival_ready": "El rival ya está en la sala: no se puede reclamar.",
-      "courtesy_running": "Aún no ha acabado el tiempo de cortesía.",
       "not_in_match": "No juegas este partido.",
       "busy": "Otro cambio se ha guardado a la vez. Inténtalo de nuevo.",
       "downstream_started": "Ya hay un partido jugado que depende de este. Avisa a un admin.",

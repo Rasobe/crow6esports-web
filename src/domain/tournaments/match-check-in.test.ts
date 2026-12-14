@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { claimBlocker, forfeitScore, missingTeams, readyBlocker } from "./match-check-in";
+import { forfeitWinner, forfeitScore, missingTeams, readyBlocker } from "./match-check-in";
 import { createMatchRoom } from "./match-room";
 
 const match = {
@@ -23,21 +23,25 @@ describe("readyBlocker", () => {
   });
 });
 
-describe("claimBlocker", () => {
+describe("forfeitWinner", () => {
   const present = { ...match, readyAAt: READY };
 
-  it("solo gana quien está listo, sin rival y pasada la cortesía", () => {
-    expect(claimBlocker(present, "a", 10, at("18:09"))).toBe("courtesy_running");
-    expect(claimBlocker(present, "a", 10, at("18:10"))).toBeNull();
-    expect(claimBlocker(present, "a", 15, at("18:10"))).toBe("courtesy_running");
-    expect(claimBlocker(present, "b", 10, at("18:10"))).toBe("not_ready");
-    expect(claimBlocker({ ...present, readyBAt: READY }, "a", 10, at("18:10"))).toBe("rival_ready");
+  it("gana el que llegó a tiempo, pasada la cortesía y sin rival", () => {
+    expect(forfeitWinner(present, 10, at("18:09"))).toBeNull();
+    expect(forfeitWinner(present, 10, at("18:10"))).toBe("a");
+    expect(forfeitWinner({ ...match, readyBAt: READY }, 10, at("18:10"))).toBe("b");
+    expect(forfeitWinner(present, 15, at("18:10"))).toBeNull();
+    expect(forfeitWinner({ ...present, readyBAt: READY }, 10, at("18:10"))).toBeNull();
   });
 
-  it("sin hora no hay cortesía que contar", () => {
-    expect(claimBlocker({ ...present, startsAt: null }, "a", 10, at("23:00"))).toBe(
-      "courtesy_running",
-    );
+  it("si ninguno llegó a tiempo no gana el primero en aparecer", () => {
+    expect(forfeitWinner(match, 10, at("18:10"))).toBeNull();
+    const late = { ...match, readyAAt: "2027-01-10T18:12:00.000Z" };
+    expect(forfeitWinner(late, 10, at("18:13"))).toBeNull();
+  });
+
+  it("sin hora no hay plazo", () => {
+    expect(forfeitWinner({ ...present, startsAt: null }, 10, at("23:00"))).toBeNull();
   });
 });
 

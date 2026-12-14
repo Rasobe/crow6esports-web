@@ -1,6 +1,7 @@
 import { ROUTES } from "@config/routes";
-import { claimMatch, markMatchReady } from "@/application/tournaments/match-desk";
+import { markMatchReady } from "@/application/tournaments/match-desk";
 import { confirmReport, submitReport } from "@/application/tournaments/match-reports";
+import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { isTeamId } from "@/domain/teams/team";
 import { EVIDENCE_MAX_BYTES, type EvidenceFiles } from "@/domain/tournaments/match-evidence";
@@ -60,34 +61,34 @@ export function createMatchActionHandler(deps: Deps) {
     try {
       const player = await context?.auth.getPlayer();
       if (!context || !player) return fail("login_required");
-      const page = await getTournamentMatchPage(deps.getTournamentDirectory(), slug, number);
+      const directory = deps.getTournamentDirectory();
+      let page = await getTournamentMatchPage(directory, slug, number);
       if (!page) return redirectTo(listPath);
 
       const entryId = fields.entryId ?? "";
       if (!isTeamId(entryId)) return fail("failed");
       // Los permisos salen de su sesión, nunca del formulario
       const entries = await context.tournamentsFor().myEntries(slug);
-      const { tournament, match } = page;
       const repository = deps.getRepository();
       const now = deps.now();
+      // Quien llega tarde no se salva por tener abierta la página de antes
+      if (await settleDueMatches(repository, page.tournament, page.matches, now)) {
+        page = (await getTournamentMatchPage(directory, slug, number)) ?? page;
+      }
+      const { tournament, match } = page;
       const seat = { tournament, match, entries, entryId };
 
       const act = async (): Promise<Outcome> => {
         switch (fields.intent) {
           case "ready": {
-            const result = await markMatchReady(repository, page, entries, entryId, now);
-            return result.ok ? { ok: true, done: "ready" } : result;
-          }
-          case "claim": {
-            const result = await claimMatch(
+            const result = await markMatchReady(
               repository,
-              tournament,
-              match.id,
+              { tournament, match },
               entries,
               entryId,
               now,
             );
-            return result.ok ? { ok: true, done: "claimed" } : result;
+            return result.ok ? { ok: true, done: "ready" } : result;
           }
           case "report": {
             const games = parseGames(fields);

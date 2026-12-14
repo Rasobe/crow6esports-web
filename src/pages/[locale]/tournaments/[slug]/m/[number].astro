@@ -1,6 +1,6 @@
 ---
 import { getMatchDesk } from "@/application/tournaments/match-desk";
-import { settleDueReports } from "@/application/tournaments/match-reports";
+import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { container } from "@/infrastructure/container";
 import { matchTargetSchema } from "@/infrastructure/tournaments/match-schemas";
@@ -28,14 +28,14 @@ try {
   const repository = container.tournamentAdminRepository;
   if (
     tournament.status === "live" &&
-    (await settleDueReports(repository, tournament, matches, new Date()))
+    (await settleDueMatches(repository, tournament, matches, new Date()))
   ) {
     page =
       (await getTournamentMatchPage(container.tournamentDirectory, tournament.slug, page.number)) ??
       page;
   }
 } catch (error) {
-  console.error("Due match reports could not be settled", error);
+  console.error("Due matches could not be settled", error);
 }
 
 const { tournament, match, entries, number } = page;

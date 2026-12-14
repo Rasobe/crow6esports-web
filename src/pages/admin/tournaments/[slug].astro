@@ -1,5 +1,5 @@
 ---
-import { settleDueReports } from "@/application/tournaments/match-reports";
+import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import type { MatchRoom } from "@/domain/tournaments/match-room";
 import { container } from "@/infrastructure/container";
@@ -26,11 +26,11 @@ let detail = slug.success ? await getTournamentAdminDetail(repository, slug.data
 if (detail) {
   try {
     const { tournament, matches } = detail;
-    if (await settleDueReports(repository, tournament, matches, new Date())) {
+    if (await settleDueMatches(repository, tournament, matches, new Date())) {
       detail = await getTournamentAdminDetail(repository, tournament.slug);
     }
   } catch (error) {
-    console.error("Due match reports could not be settled", error);
+    console.error("Due matches could not be settled", error);
   }
 }
 if (!detail) return Astro.redirect("/admin/tournaments");
