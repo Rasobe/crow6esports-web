@@ -98,6 +98,7 @@ const score = z
   .regex(/^[0-4]$/)
   .transform(Number);
 export const matchIdSchema = z.object({ matchId: z.uuid() });
+export const callIdSchema = z.object({ callId: z.uuid() });
 export const reportTargetSchema = z.object({
   matchId: z.uuid(),
   slot: z.enum(["a", "b"]),

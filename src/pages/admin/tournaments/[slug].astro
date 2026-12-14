@@ -45,6 +45,10 @@ const rooms = await repository.listRooms(tournament.id).catch((error: unknown) =
   console.error("Match rooms could not be loaded", error);
   return new Map<string, MatchRoom>();
 });
+const calls = await container.adminCalls.listOpen(tournament.id).catch((error: unknown) => {
+  console.error("Admin calls could not be loaded", error);
+  return [];
+});
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const saved = Astro.url.searchParams.get("saved") === "1";
 const publicUrl = new URL(
@@ -74,7 +78,9 @@ const summary = [
     </section>
   )}
   <TournamentControl detail={detail} />
-  {matches.length > 0 && <TournamentMatches detail={detail} rooms={rooms} reports={reports} />}
+  {matches.length > 0 && (
+    <TournamentMatches detail={detail} rooms={rooms} reports={reports} calls={calls} />
+  )}
   <TournamentEntries tournament={tournament} entries={entries} />
   <TournamentSettings tournament={tournament} />
 </AdminLayout>

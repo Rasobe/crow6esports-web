@@ -1934,7 +1934,21 @@
       },
       "checked_in": "Check-in: {time}",
       "creates_room": "Crea la sala",
-      "joins_room": "Se une a la sala"
+      "joins_room": "Se une a la sala",
+      "help": {
+        "open": "Llamar a un admin",
+        "reason": "¿Qué pasa?",
+        "reasons": {
+          "rival_missing": "El rival no aparece",
+          "disconnect": "Desconexión o problema técnico",
+          "dispute": "No estamos de acuerdo con el resultado",
+          "other": "Otro motivo"
+        },
+        "message": "Cuéntalo en pocas palabras (opcional)",
+        "send": "Llamar",
+        "called": "Habéis llamado a un admin. Lo verá en cuanto pueda.",
+        "taken": "Un admin está con vuestra llamada."
+      }
     },
     "tbd": "Por decidir",
     "bye": "Descansa",
@@ -2013,7 +2027,8 @@
       "ready": "Anotado: estáis listos.",
       "report_waiting": "Resultado enviado. Falta que el rival lo confirme.",
       "report_disputed": "Resultado enviado, pero no coincide con el del rival. Lo decidirá un admin.",
-      "report_settled": "Resultado confirmado. ¡Buen partido!"
+      "report_settled": "Resultado confirmado. ¡Buen partido!",
+      "admin_called": "Hemos avisado a los admins."
     },
     "errors": {
       "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
@@ -2042,7 +2057,8 @@
       "not_started": "Aún no se puede poner el resultado: el partido no ha empezado.",
       "invalid_games": "Revisa las partidas: sin empates, sin huecos y solo hasta que un equipo gane.",
       "invalid_evidence": "La captura no es válida: tiene que ser una imagen de 4 MB como máximo.",
-      "report_changed": "El rival ha cambiado su resultado. Revísalo otra vez."
+      "report_changed": "El rival ha cambiado su resultado. Revísalo otra vez.",
+      "already_called": "Ya habéis llamado a un admin para este partido."
     },
     "mine": {
       "seo": {

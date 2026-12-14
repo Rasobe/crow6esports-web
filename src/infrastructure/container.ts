@@ -3,6 +3,7 @@ import {
   ANTHROPIC_API_KEY,
   CRON_SECRET,
   DISCORD_PICKEM_WEBHOOK_URL,
+  DISCORD_STAFF_WEBHOOK_URL,
   KEYSTATIC_GITHUB_CLIENT_ID,
   KEYSTATIC_GITHUB_CLIENT_SECRET,
   KEYSTATIC_SECRET,
@@ -25,6 +26,7 @@ import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/player.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TeamLogoStore } from "@/domain/pickem/team-logo";
+import type { AdminCallRepository, StaffNotifier } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
@@ -61,6 +63,7 @@ import {
   createSupabaseTeamLogoFiles,
 } from "./teams/team.supabase-repository";
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
+import { createSupabaseAdminCallRepository } from "./tournaments/admin-call.supabase-repository";
 import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
 import { createSupabaseEvidenceFiles } from "./tournaments/evidence.supabase-files";
 import { createSupabaseTournamentAdminRepository } from "./tournaments/tournament-admin.supabase-repository";
@@ -197,6 +200,15 @@ export const container = {
   },
   get tournamentAdminRepository(): TournamentAdminRepository {
     return createSupabaseTournamentAdminRepository(resolveSupabaseClient());
+  },
+  get adminCalls(): AdminCallRepository {
+    return createSupabaseAdminCallRepository(resolveSupabaseClient());
+  },
+  /** Null sin DISCORD_STAFF_WEBHOOK_URL: los avisos se quedan en el panel. */
+  get staffNotifier(): StaffNotifier | null {
+    return DISCORD_STAFF_WEBHOOK_URL
+      ? createDiscordWebhookAnnouncer(DISCORD_STAFF_WEBHOOK_URL)
+      : null;
   },
   get evidenceFiles(): EvidenceFiles {
     return createSupabaseEvidenceFiles(resolveSupabaseClient());

@@ -17,6 +17,7 @@ import {
   undoStart,
   updateTournamentSettings,
 } from "@/application/tournaments/tournament-admin";
+import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
@@ -28,6 +29,7 @@ import {
 } from "@/infrastructure/admin/admin-request";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import {
+  callIdSchema,
   createTournamentSchema,
   entryIdSchema,
   matchIdSchema,
@@ -41,6 +43,7 @@ import {
 
 export interface TournamentAdminDeps {
   getRepository: () => TournamentAdminRepository;
+  getCalls: () => AdminCallRepository;
   createId: () => string;
   /** 10 caracteres [a-z0-9] que no se pueden adivinar: protege el enlace de un torneo privado. */
   createCode: () => string;
@@ -228,6 +231,16 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
         if (!parsed.success) return back(page, INVALID, "#partidos");
         const result = await acceptReport(repository, tournament, parsed.data, deps.now());
         return back(page, result, `#partido-${parsed.data.matchId}`);
+      }
+      if (fields.intent === "take_call" || fields.intent === "resolve_call") {
+        const parsed = callIdSchema.safeParse(fields);
+        if (!parsed.success) return back(page, INVALID, "#partidos");
+        const calls = deps.getCalls();
+        const { callId } = parsed.data;
+        await (fields.intent === "take_call"
+          ? calls.take(tournament.id, callId)
+          : calls.resolve(tournament.id, callId));
+        return back(page, { ok: true }, "#partidos");
       }
       if (fields.intent === "new_room") {
         const parsed = matchIdSchema.safeParse(fields);

@@ -6,6 +6,7 @@ import "@/ui/shared/components/button/button.scss";
 import type { TournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import { winsNeeded, type SeriesSide } from "@/domain/brackets/series";
 import { estimateStartTimes } from "@/domain/tournaments/match-schedule";
+import type { AdminCall } from "@/domain/tournaments/admin-call";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import { isPlayable } from "@/domain/tournaments/match-check-in";
 import { reportsOf, type MatchReport } from "@/domain/tournaments/match-report";
@@ -16,14 +17,16 @@ import { formatTime, formatWeekdayTime } from "@/ui/i18n";
 import { matchAlerts } from "../../lib/match-alerts";
 import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
 import MatchReports from "./MatchReports.astro";
+import TournamentCalls from "./TournamentCalls.astro";
 
 interface Props {
   detail: TournamentAdminDetail;
   rooms: ReadonlyMap<string, MatchRoom>;
   reports: MatchReport[];
+  calls: AdminCall[];
 }
 
-const { detail, rooms, reports } = Astro.props;
+const { detail, rooms, reports, calls } = Astro.props;
 const { tournament, entries, matches, groups } = detail;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const isLive = tournament.status === "live";
@@ -95,18 +98,25 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
     <span class="pickem-admin__count">{matches.length}</span>
   </h2>
 
-  {alerts.length > 0 && (
-    <div class="tournament-admin__alerts" role="status">
-      <p>Estos partidos te necesitan. Pon el resultado o cambia la hora:</p>
-      <ul>
-        {alerts.map(({ matchId, text }) => (
-          <li>
-            <a href={`#partido-${matchId}`}>{text}</a>
-          </li>
-        ))}
-      </ul>
+  <tournament-page data-live={String(isLive)}>
+    <div data-live-region="alerts">
+      {calls.length > 0 && (
+        <TournamentCalls action={action} calls={calls} numbers={numbers} nameOf={nameOf} />
+      )}
+      {alerts.length > 0 && (
+        <div class="tournament-admin__alerts" role="status">
+          <p>Estos partidos te necesitan. Pon el resultado o cambia la hora:</p>
+          <ul>
+            {alerts.map(({ matchId, text }) => (
+              <li>
+                <a href={`#partido-${matchId}`}>{text}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
-  )}
+  </tournament-page>
 
   {groups.map((group) => (
     <details class="series-board__round">
@@ -261,3 +271,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
     </div>
   ))}
 </section>
+
+<script>
+  import "@/ui/features/tournaments/lib/tournament-live";
+</script>

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { NewTournament, Tournament } from "@/domain/tournaments/tournament";
@@ -42,6 +43,7 @@ function setup(overrides: Partial<TournamentAdminRepository> = {}) {
   } as unknown as TournamentAdminRepository;
   const deps = {
     getRepository: () => repository,
+    getCalls: () => ({}) as AdminCallRepository,
     createId: () => "id",
     createCode: () => "a1b2c3d4e5",
     createRoomCode: (length: number) => "K".repeat(length),
@@ -140,6 +142,7 @@ describe("createTournamentActionHandler", () => {
     } as unknown as TournamentAdminRepository;
     const act = createTournamentActionHandler({
       getRepository: () => repository,
+      getCalls: () => ({}) as AdminCallRepository,
       createId: () => "id",
       createCode: () => "a1b2c3d4e5",
       createRoomCode: (length: number) => "K".repeat(length),
