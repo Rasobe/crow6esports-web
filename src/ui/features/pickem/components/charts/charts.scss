@@ -129,14 +129,14 @@
 
     text {
       font-family: var(--ff-ui);
-      font-size: 12px;
+      font-size: var(--fs-2xs);
       fill: var(--text-muted);
     }
   }
 
   .chart__axis-label {
     font-family: var(--ff-ui);
-    font-size: 12px;
+    font-size: var(--fs-2xs);
     fill: var(--text-muted);
   }
 
@@ -368,7 +368,7 @@
     // El SVG se encoge con la pantalla: el texto de dentro necesita más tamaño para leerse
     .chart__grid text,
     .chart__axis-label {
-      font-size: 26px;
+      font-size: 33px;
     }
 
     .story__grid {

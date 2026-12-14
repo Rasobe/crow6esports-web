@@ -29,7 +29,7 @@ const membersText = (n: number) => (n === 1 ? t("people_one") : t("people", { n 
 <PageHeader compact eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
 <AccountTabs current="teams" />
 
-<div class="teams" data-scale="large">
+<div class="teams">
   <TeamNotice saved={saved} error={error} />
 
   {state.kind === "guest" && (

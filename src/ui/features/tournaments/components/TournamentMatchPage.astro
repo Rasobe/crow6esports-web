@@ -87,11 +87,7 @@ const matchHref = localizePath(locale, tournamentMatchPath(tournament.slug, numb
 const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=bracket`;
 ---
 
-<tournament-page
-  class="tournament"
-  data-scale="large"
-  data-live={String(tournament.status === "live")}
->
+<tournament-page class="tournament" data-live={String(tournament.status === "live")}>
   <a class="tournament-link match-page__back" href={backHref}>
     ← {tournament.name}
   </a>

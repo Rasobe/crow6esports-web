@@ -11,6 +11,7 @@
 
   .player-links__group {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-3);
   }
@@ -19,13 +20,14 @@
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     font-weight: 700;
-    letter-spacing: var(--tracking-widest);
+    letter-spacing: var(--tracking-normal);
     text-transform: uppercase;
     color: var(--text-muted);
   }
 
   .player-links__list {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-1);
     margin: 0;
     padding: 0;
@@ -77,7 +79,7 @@
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     font-weight: 700;
-    letter-spacing: var(--tracking-widest);
+    letter-spacing: var(--tracking-normal);
     text-transform: uppercase;
     color: var(--brand);
     text-decoration: underline;

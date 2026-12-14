@@ -63,10 +63,16 @@
     padding: var(--space-1);
     background: var(--bg-base);
     border: var(--line-subtle);
+
+    @include below(sm) {
+      display: flex;
+      align-self: stretch;
+    }
   }
 
   .coaching-plans__tab {
-    min-width: 9rem;
+    flex: 1;
+    min-width: min(9rem, 40%);
     min-height: 2.75rem;
     padding: var(--space-2) var(--space-6);
     font-family: var(--ff-ui);

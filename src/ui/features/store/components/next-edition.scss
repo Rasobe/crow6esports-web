@@ -137,11 +137,11 @@
   .next-edition__tab-label {
     position: absolute;
     inset: auto 0 0;
-    padding: var(--space-1-5) var(--space-2);
+    padding: var(--space-1-5) 0;
     font-family: var(--ff-ui);
     font-size: var(--fs-xs);
     font-weight: 700;
-    letter-spacing: var(--tracking-widest);
+    letter-spacing: 0;
     text-align: center;
     text-transform: uppercase;
     color: var(--text-secondary);
