@@ -1900,7 +1900,28 @@
         "claim_confirm": "Claim the win for {name} because the opponent didn't show up?",
         "guest": "Playing this match? To see the lobby:"
       },
-      "about": "approx. {time}"
+      "about": "approx. {time}",
+      "games": "Score of each game",
+      "game": "Game {n}",
+      "report": {
+        "hint": "When you finish, enter the score of each game.",
+        "open": "Enter result",
+        "edit": "Edit our result",
+        "disagree": "That's not right",
+        "confirm": "That's right",
+        "mine": "Your result: {result}.",
+        "rival": "Your opponent entered: {result}.",
+        "waiting": "Your opponent still has to confirm it. With no answer, it will stand at {time}.",
+        "answer": "Confirm it or enter yours. With no answer, it will stand at {time}.",
+        "disputed": "The results don't match: an admin will decide. If you made a mistake, edit it; if not, add a screenshot.",
+        "managers": "The owner or a manager of the team enters the result.",
+        "form_hint": "Goals in each game. Leave blank any that weren't played.",
+        "game": "Game",
+        "goals": "Goals by {name} in game {n}",
+        "evidence": "Screenshot of the score (optional)",
+        "evidence_sent": "Screenshot sent.",
+        "send": "Send result"
+      }
     },
     "tbd": "TBD",
     "bye": "Bye",
@@ -1977,7 +1998,10 @@
       "withdrawn": "Entry withdrawn.",
       "checked_in": "Checked in. Good luck!",
       "ready": "Noted: you're ready.",
-      "claimed": "Win by no-show. An admin can review it."
+      "claimed": "Win by no-show. An admin can review it.",
+      "report_waiting": "Result sent. Your opponent still has to confirm it.",
+      "report_disputed": "Result sent, but it doesn't match your opponent's. An admin will decide.",
+      "report_settled": "Result confirmed. Good game!"
     },
     "errors": {
       "login_required": "Your session expired. Sign in again.",
@@ -2005,7 +2029,11 @@
       "courtesy_running": "The grace period isn't over yet.",
       "not_in_match": "You're not playing this match.",
       "busy": "Another change was saved at the same time. Try again.",
-      "downstream_started": "A match that depends on this one has been played. Tell an admin."
+      "downstream_started": "A match that depends on this one has been played. Tell an admin.",
+      "not_started": "You can't enter the result yet: the match hasn't started.",
+      "invalid_games": "Check the games: no draws, no gaps, and only until one team wins.",
+      "invalid_evidence": "The screenshot isn't valid: it must be an image of 4 MB at most.",
+      "report_changed": "Your opponent changed their result. Check it again."
     },
     "mine": {
       "seo": {

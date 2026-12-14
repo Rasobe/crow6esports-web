@@ -11,6 +11,7 @@ import {
   type SwissRecord,
   type SwissRoundError,
 } from "@/domain/brackets/swiss";
+import type { GameScore } from "./match-report";
 import type { Tournament } from "./tournament";
 
 /** Una serie del torneo; `eventId` es el torneo y los equipos son inscripciones. */
@@ -24,6 +25,8 @@ export interface TournamentMatch extends Series {
   readyBAt: string | null;
   /** Ganado porque el rival no apareció. */
   isForfeit: boolean;
+  /** Marcador de cada partida; null si el resultado lo puso un admin. */
+  games: GameScore[] | null;
 }
 
 type BracketRules = Pick<Tournament, "id" | "bestOf" | "grandFinalReset">;
@@ -37,6 +40,7 @@ const inGroup = (series: readonly Series[], groupIndex: number): TournamentMatch
     readyAAt: null,
     readyBAt: null,
     isForfeit: false,
+    games: null,
   }));
 
 /**

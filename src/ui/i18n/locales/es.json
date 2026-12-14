@@ -1900,7 +1900,28 @@
         "claim_confirm": "¿Reclamar la victoria de {name} porque el rival no ha aparecido?",
         "guest": "¿Juegas este partido? Para ver la sala:"
       },
-      "about": "aprox. {time}"
+      "about": "aprox. {time}",
+      "games": "Marcador de cada partida",
+      "game": "Partida {n}",
+      "report": {
+        "hint": "Al terminar, poned el marcador de cada partida.",
+        "open": "Meter resultado",
+        "edit": "Corregir nuestro resultado",
+        "disagree": "No es correcto",
+        "confirm": "Es correcto",
+        "mine": "Vuestro resultado: {result}.",
+        "rival": "El rival ha puesto: {result}.",
+        "waiting": "Falta que el rival lo confirme. Si no contesta, se dará por bueno a esta hora: {time}.",
+        "answer": "Confirmadlo o poned el vuestro. Si no contestáis, se dará por bueno a esta hora: {time}.",
+        "disputed": "Los resultados no coinciden: lo decidirá un admin. Si os habéis equivocado, corregidlo; si no, añadid una captura.",
+        "managers": "El resultado lo pone el dueño o un manager del equipo.",
+        "form_hint": "Goles de cada partida. Dejad en blanco las que no se hayan jugado.",
+        "game": "Partida",
+        "goals": "Goles de {name} en la partida {n}",
+        "evidence": "Captura del marcador (opcional)",
+        "evidence_sent": "Captura enviada.",
+        "send": "Enviar resultado"
+      }
     },
     "tbd": "Por decidir",
     "bye": "Descansa",
@@ -1977,7 +1998,10 @@
       "withdrawn": "Inscripción retirada.",
       "checked_in": "Check-in hecho. ¡Suerte!",
       "ready": "Anotado: estáis listos.",
-      "claimed": "Victoria por incomparecencia. Un admin puede revisarla."
+      "claimed": "Victoria por incomparecencia. Un admin puede revisarla.",
+      "report_waiting": "Resultado enviado. Falta que el rival lo confirme.",
+      "report_disputed": "Resultado enviado, pero no coincide con el del rival. Lo decidirá un admin.",
+      "report_settled": "Resultado confirmado. ¡Buen partido!"
     },
     "errors": {
       "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
@@ -2005,7 +2029,11 @@
       "courtesy_running": "Aún no ha acabado el tiempo de cortesía.",
       "not_in_match": "No juegas este partido.",
       "busy": "Otro cambio se ha guardado a la vez. Inténtalo de nuevo.",
-      "downstream_started": "Ya hay un partido jugado que depende de este. Avisa a un admin."
+      "downstream_started": "Ya hay un partido jugado que depende de este. Avisa a un admin.",
+      "not_started": "Aún no se puede poner el resultado: el partido no ha empezado.",
+      "invalid_games": "Revisa las partidas: sin empates, sin huecos y solo hasta que un equipo gane.",
+      "invalid_evidence": "La captura no es válida: tiene que ser una imagen de 4 MB como máximo.",
+      "report_changed": "El rival ha cambiado su resultado. Revísalo otra vez."
     },
     "mine": {
       "seo": {

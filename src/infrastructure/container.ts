@@ -26,6 +26,7 @@ import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/pl
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TeamLogoStore } from "@/domain/pickem/team-logo";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
+import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
@@ -61,6 +62,7 @@ import {
 } from "./teams/team.supabase-repository";
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
+import { createSupabaseEvidenceFiles } from "./tournaments/evidence.supabase-files";
 import { createSupabaseTournamentAdminRepository } from "./tournaments/tournament-admin.supabase-repository";
 import {
   createSupabaseTournamentAccount,
@@ -195,6 +197,9 @@ export const container = {
   },
   get tournamentAdminRepository(): TournamentAdminRepository {
     return createSupabaseTournamentAdminRepository(resolveSupabaseClient());
+  },
+  get evidenceFiles(): EvidenceFiles {
+    return createSupabaseEvidenceFiles(resolveSupabaseClient());
   },
   get publicPlayerDirectory(): PublicPlayerDirectory {
     return createSupabasePublicPlayerDirectory(resolveSupabaseClient());

@@ -194,6 +194,7 @@ describe("esquemas y filas", () => {
         readyAAt: null,
         readyBAt: null,
         isForfeit: false,
+        games: null,
       }),
     });
     expect(match).toMatchObject({ groupIndex: 1, winnerTo: { seriesId: "n", slot: "b" } });

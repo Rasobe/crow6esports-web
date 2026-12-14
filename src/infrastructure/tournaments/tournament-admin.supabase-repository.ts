@@ -3,6 +3,7 @@ import type { BestOf, BracketFormat, SeriesSide, SeriesStatus } from "@/domain/b
 import type { Playlist } from "@/domain/players/rl-profile";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { isRegistrationError, type EntryStatus } from "@/domain/tournaments/registration";
+import type { GameScore, MatchReport } from "@/domain/tournaments/match-report";
 import type { MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
@@ -20,6 +21,7 @@ const TOURNAMENTS = "tournaments";
 const ENTRIES = "tournament_entries";
 const MATCHES = "tournament_matches";
 const ROOMS = "tournament_rooms";
+const REPORTS = "tournament_reports";
 const UNIQUE_VIOLATION = "23505";
 /** Los ids van en la URL de la consulta: en lotes para no pasarse de largo. */
 const ID_BATCH = 100;
@@ -131,6 +133,7 @@ export interface TournamentMatchRow {
   ready_a_at?: string | null;
   ready_b_at?: string | null;
   is_forfeit?: boolean;
+  games?: GameScore[] | null;
 }
 
 const toSlot = (seriesId: string | null, slot: "a" | "b" | null) =>
@@ -157,6 +160,7 @@ export const toMatch = (row: TournamentMatchRow): TournamentMatch => ({
   readyAAt: row.ready_a_at ?? null,
   readyBAt: row.ready_b_at ?? null,
   isForfeit: row.is_forfeit ?? false,
+  games: row.games ?? null,
 });
 
 export const toMatchRow = (match: TournamentMatch): TournamentMatchRow => ({
@@ -227,6 +231,14 @@ async function readPlayers(client: SupabaseClient, userIds: readonly string[], m
     }),
   );
   return { publicIds, ranks };
+}
+
+interface ReportRow {
+  match_id: string;
+  slot: MatchReport["slot"];
+  games: GameScore[];
+  evidence_file: string | null;
+  reported_at: string;
 }
 
 const toRoomRow = (match: Pick<TournamentMatch, "id" | "eventId">, room: MatchRoom) => ({
@@ -423,7 +435,7 @@ export function createSupabaseTournamentAdminRepository(
       const { data, error } = await client.rpc("save_tournament_matches", {
         p_tournament_id: tournamentId,
         p_revision: revision,
-        p_matches: matches.map(toMatchRow),
+        p_matches: matches.map((match) => ({ ...toMatchRow(match), games: match.games })),
       });
       fail("save the tournament matches", error);
       return data as boolean;
@@ -465,6 +477,32 @@ export function createSupabaseTournamentAdminRepository(
     async replaceRoom(match, room) {
       const { error } = await client.from(ROOMS).upsert(toRoomRow(match, room));
       fail("replace the match room", error);
+    },
+
+    async listReports(tournamentId) {
+      const { data, error } = await client
+        .from(REPORTS)
+        .select("match_id, slot, games, evidence_file, reported_at")
+        .eq("tournament_id", tournamentId);
+      fail("list the match reports", error);
+      return (data as ReportRow[]).map((row) => ({
+        matchId: row.match_id,
+        slot: row.slot,
+        games: row.games,
+        evidenceFile: row.evidence_file,
+        reportedAt: row.reported_at,
+      }));
+    },
+
+    async saveReport(matchId, slot, games, evidenceFile) {
+      const { data, error } = await client.rpc("save_tournament_report", {
+        p_match_id: matchId,
+        p_slot: slot,
+        p_games: games,
+        p_evidence_file: evidenceFile,
+      });
+      fail("save the match report", error);
+      return data as boolean;
     },
 
     async listRooms(tournamentId) {

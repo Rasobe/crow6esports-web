@@ -56,6 +56,7 @@ beforeEach(() => {
       matches = matches.map((match) => changed.find((item) => item.id === match.id) ?? match);
       return true;
     }),
+    listReports: async () => [],
     markReady: vi.fn(async () => {}),
     findRoom: async () => room,
     addRoom: vi.fn(async (_, created: MatchRoom) => (room ??= created)),

@@ -1,30 +1,55 @@
 import { ROUTES } from "@config/routes";
 import { claimMatch, markMatchReady } from "@/application/tournaments/match-desk";
+import { confirmReport, submitReport } from "@/application/tournaments/match-reports";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { isTeamId } from "@/domain/teams/team";
+import { EVIDENCE_MAX_BYTES, type EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
-import {
-  isSameOriginStrict,
-  jsonError,
-  readFormFields,
-  redirectTo,
-} from "@/infrastructure/admin/admin-request";
+import { isSameOriginStrict, jsonError, redirectTo } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
-import { matchTargetSchema } from "./match-schemas";
+import { matchTargetSchema, parseGames } from "./match-schemas";
 
 interface Deps {
   getTournamentDirectory: () => TournamentDirectory;
   /** Con la clave de servicio: aquí se comprueba antes quién es y qué equipo lleva. */
   getRepository: () => TournamentAdminRepository;
+  getEvidenceFiles: () => EvidenceFiles;
   now: () => Date;
 }
 
-/** "Estamos listos" y "Reclamar victoria", desde la página del partido. */
-export function createMatchActionHandler({ getTournamentDirectory, getRepository, now }: Deps) {
+/** La captura más los campos del formulario. */
+const MAX_BODY = EVIDENCE_MAX_BYTES + 64 * 1024;
+
+interface MatchForm {
+  fields: Record<string, string>;
+  evidence: Blob | null;
+}
+
+async function readMatchForm(request: Request): Promise<MatchForm> {
+  const empty: MatchForm = { fields: {}, evidence: null };
+  if (Number(request.headers.get("content-length")) > MAX_BODY) return empty;
+  try {
+    const form = await request.formData();
+    const fields: Record<string, string> = {};
+    for (const [name, value] of form) {
+      if (typeof value === "string") fields[name] = value;
+    }
+    const file = form.get("evidence");
+    // Sin elegir captura, el navegador manda un fichero vacío
+    return { fields, evidence: file instanceof Blob && file.size > 0 ? file : null };
+  } catch {
+    return empty;
+  }
+}
+
+type Outcome = { ok: true; done: string } | { ok: false; error: string };
+
+/** Lo que hacen los equipos desde la página del partido. */
+export function createMatchActionHandler(deps: Deps) {
   return async (request: Request, context: PlayerContext | null): Promise<Response> => {
     if (!isSameOriginStrict(request)) return jsonError("forbidden", 403);
-    const fields = (await readFormFields(request)) ?? {};
+    const { fields, evidence } = await readMatchForm(request);
     const listPath = `/${fields.locale === "en" ? "en" : "es"}${ROUTES.tournaments}`;
     const target = matchTargetSchema.safeParse(fields);
     if (!target.success) return redirectTo(listPath);
@@ -35,34 +60,59 @@ export function createMatchActionHandler({ getTournamentDirectory, getRepository
     try {
       const player = await context?.auth.getPlayer();
       if (!context || !player) return fail("login_required");
-      const page = await getTournamentMatchPage(getTournamentDirectory(), slug, number);
+      const page = await getTournamentMatchPage(deps.getTournamentDirectory(), slug, number);
       if (!page) return redirectTo(listPath);
 
       const entryId = fields.entryId ?? "";
       if (!isTeamId(entryId)) return fail("failed");
       // Los permisos salen de su sesión, nunca del formulario
       const entries = await context.tournamentsFor().myEntries(slug);
-      const repository = getRepository();
-      switch (fields.intent) {
-        case "ready": {
-          const result = await markMatchReady(repository, page, entries, entryId, now());
-          return result.ok ? redirectTo(`${path}?done=ready`) : fail(result.error);
+      const { tournament, match } = page;
+      const repository = deps.getRepository();
+      const now = deps.now();
+      const seat = { tournament, match, entries, entryId };
+
+      const act = async (): Promise<Outcome> => {
+        switch (fields.intent) {
+          case "ready": {
+            const result = await markMatchReady(repository, page, entries, entryId, now);
+            return result.ok ? { ok: true, done: "ready" } : result;
+          }
+          case "claim": {
+            const result = await claimMatch(
+              repository,
+              tournament,
+              match.id,
+              entries,
+              entryId,
+              now,
+            );
+            return result.ok ? { ok: true, done: "claimed" } : result;
+          }
+          case "report": {
+            const games = parseGames(fields);
+            if (!games) return { ok: false, error: "invalid_games" };
+            const bytes = evidence && new Uint8Array(await evidence.arrayBuffer());
+            const report = { games, evidence: bytes };
+            const result = await submitReport(
+              repository,
+              deps.getEvidenceFiles(),
+              seat,
+              report,
+              now,
+            );
+            return result.ok ? { ok: true, done: `report_${result.outcome}` } : result;
+          }
+          case "confirm_report": {
+            const result = await confirmReport(repository, seat, fields.reportedAt ?? "", now);
+            return result.ok ? { ok: true, done: `report_${result.outcome}` } : result;
+          }
+          default:
+            return { ok: false, error: "failed" };
         }
-        case "claim": {
-          const { tournament, match } = page;
-          const result = await claimMatch(
-            repository,
-            tournament,
-            match.id,
-            entries,
-            entryId,
-            now(),
-          );
-          return result.ok ? redirectTo(`${path}?done=claimed`) : fail(result.error);
-        }
-        default:
-          return fail("failed");
-      }
+      };
+      const outcome = await act();
+      return outcome.ok ? redirectTo(`${path}?done=${outcome.done}`) : fail(outcome.error);
     } catch (error) {
       console.error("Tournament match action failed", error);
       return fail("failed");

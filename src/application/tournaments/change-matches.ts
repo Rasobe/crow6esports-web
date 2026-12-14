@@ -1,5 +1,6 @@
 import type { ResultError } from "@/domain/brackets/bracket-advance";
 import type { SeriesScore } from "@/domain/brackets/series";
+import type { GameScore } from "@/domain/tournaments/match-report";
 import { scheduleMatches } from "@/domain/tournaments/match-schedule";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import {
@@ -18,16 +19,22 @@ const MAX_ATTEMPTS = 5;
 export async function changeMatches<E>(
   repository: TournamentAdminRepository,
   tournamentId: string,
-  decide: (matches: TournamentMatch[]) => Change<E>,
+  decide: (matches: TournamentMatch[]) => Change<E> | Promise<Change<E>>,
 ): Promise<ChangeResult<E>> {
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     // La revisión, antes que los partidos: al revés, un cambio entre las dos lecturas no se vería
     const revision = await repository.matchesRevision(tournamentId);
-    const change = decide(await repository.listMatches(tournamentId));
+    const change = await decide(await repository.listMatches(tournamentId));
     if (!change.ok) return change;
     if (await repository.saveMatches(tournamentId, change.changed, revision)) return { ok: true };
   }
   return { ok: false, error: "busy" };
+}
+
+interface SettleOptions extends Pick<Tournament, "startsAt"> {
+  now: Date;
+  isForfeit?: boolean;
+  games?: GameScore[] | null;
 }
 
 /** Cierra un partido, mueve a los dos equipos y pone hora a los cruces que se completen. */
@@ -35,12 +42,12 @@ export function settleMatch(
   matches: readonly TournamentMatch[],
   matchId: string,
   score: SeriesScore,
-  { isForfeit, startsAt, now }: { isForfeit: boolean; now: Date } & Pick<Tournament, "startsAt">,
+  { startsAt, now, isForfeit = false, games = null }: SettleOptions,
 ): Change<ResultError> {
   const result = applyTournamentResult(matches, matchId, score);
   if (!result.ok) return result;
   const changed = result.changed.map((match) =>
-    match.id === matchId ? { ...match, isForfeit } : match,
+    match.id === matchId ? { ...match, isForfeit, games } : match,
   );
   return { ok: true, changed: scheduleMatches(changed, matches, startsAt, now) };
 }
