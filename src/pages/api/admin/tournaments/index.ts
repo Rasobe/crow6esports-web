@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { container } from "@/infrastructure/container";
-import { createPrivateCode } from "@/infrastructure/tournaments/private-code";
+import { createPrivateCode } from "@/infrastructure/tournaments/random-code";
 import { createTournamentHandler } from "@/infrastructure/tournaments/tournament-admin-handlers";
 
 const handleCreate = createTournamentHandler({

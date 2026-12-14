@@ -1,5 +1,6 @@
 ---
 import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
+import type { MatchRoom } from "@/domain/tournaments/match-room";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import {
@@ -25,6 +26,13 @@ const detail = slug.success
 if (!detail) return Astro.redirect("/admin/tournaments");
 
 const { tournament, entries, matches } = detail;
+// Si fallan las salas, el resto del panel tiene que seguir funcionando
+const rooms = await container.tournamentAdminRepository
+  .listRooms(tournament.id)
+  .catch((error: unknown) => {
+    console.error("Match rooms could not be loaded", error);
+    return new Map<string, MatchRoom>();
+  });
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const saved = Astro.url.searchParams.get("saved") === "1";
 const publicUrl = new URL(
@@ -54,7 +62,7 @@ const summary = [
     </section>
   )}
   <TournamentControl detail={detail} />
-  {matches.length > 0 && <TournamentMatches detail={detail} />}
+  {matches.length > 0 && <TournamentMatches detail={detail} rooms={rooms} />}
   <TournamentEntries tournament={tournament} entries={entries} />
   <TournamentSettings tournament={tournament} />
 </AdminLayout>

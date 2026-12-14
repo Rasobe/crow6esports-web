@@ -1,29 +1,42 @@
 ---
 import "./tournaments.scss";
 import "./tournament-match.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { MatchDesk as MatchDeskData } from "@/application/tournaments/match-desk";
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
-import { COURTESY_MINUTES, courtesyEnd } from "@/domain/tournaments/match-schedule";
+import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
 import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { TeamMark } from "@/ui/shared/components";
+import { signInHref } from "@/ui/shared/lib/sign-in";
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { matchRoundTitle } from "../lib/bracket-view";
 import { createMatchContext, slotView } from "../lib/match-view";
 import EntryRoster from "./_components/EntryRoster.astro";
+import MatchDesk from "./_components/MatchDesk.astro";
+import TournamentNotice from "./_components/TournamentNotice.astro";
 
 interface Props {
   page: TournamentMatchPage;
+  /** Sala y acciones; null si quien mira no es de ninguno de los dos equipos. */
+  desk: MatchDeskData | null;
+  isSignedIn: boolean;
+  done: string | null;
+  error: string | null;
 }
 
-const { page } = Astro.props;
+const { page, desk, isSignedIn, done, error } = Astro.props;
 const { tournament, matches, match, number } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
 const context = createMatchContext(page);
 
 const isFinished = match.status === "finished";
-const isReady = match.teamAId !== null && match.teamBId !== null;
-const status = isFinished ? "finished" : isReady ? "ready" : "waiting";
-const slots = (["a", "b"] as const).map((slot) => slotView(match, slot, context, t));
+const canPlay = isPlayable(match);
+const status = isFinished ? "finished" : canPlay ? "ready" : "waiting";
+const slots = (["a", "b"] as const).map((slot) => ({
+  ...slotView(match, slot, context, t),
+  isReady: canPlay && readyAt(match, slot) !== null,
+}));
 const predicted = slots.find(({ entry }) => entry && entry.id === match.aiWinnerId);
 const rosters = slots.flatMap(({ entry }) => (entry && entry.players.length > 0 ? entry : []));
 
@@ -36,10 +49,10 @@ const facts = [
   },
 ];
 if (match.startsAt && !isFinished) {
-  const time = formatWeekdayTime(locale, courtesyEnd(match.startsAt));
+  const time = formatWeekdayTime(locale, courtesyEnd(match.startsAt, tournament.courtesyMinutes));
   facts.push({
     label: t("match.courtesy"),
-    value: t("match.courtesy_until", { n: COURTESY_MINUTES, time }),
+    value: t("match.courtesy_until", { n: tournament.courtesyMinutes, time }),
   });
 }
 
@@ -51,6 +64,7 @@ const exits = [
   const next = ref && context.numbers.get(ref.seriesId);
   return next ? { text, next } : [];
 });
+const matchHref = localizePath(locale, tournamentMatchPath(tournament.slug, number));
 const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=bracket`;
 ---
 
@@ -58,6 +72,8 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
   <a class="tournament-link match-page__back" href={backHref}>
     ← {tournament.name}
   </a>
+
+  <TournamentNotice done={done} error={error} />
 
   <div class="match-page" data-live-region="match">
     <header class="tournament-hero">
@@ -76,7 +92,7 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
     </header>
 
     <div class="match-versus">
-      {slots.map(({ entry, name, result }, index) => (
+      {slots.map(({ entry, name, result, isReady }, index) => (
         <section
           class="match-versus__team"
           data-side={index === 0 ? "a" : "b"}
@@ -92,7 +108,10 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
           {entry && entry.seed !== null && (
             <p class="match-versus__detail">{t("seed", { n: entry.seed })}</p>
           )}
-          {result === "won" && <p class="match-versus__winner">{t("winner")}</p>}
+          {result === "won" && (
+            <p class="match-versus__winner">{t(match.isForfeit ? "match.forfeit" : "winner")}</p>
+          )}
+          {isReady && <p class="match-versus__ready">{t("match.desk.ready")}</p>}
         </section>
       ))}
       <p class="match-versus__score">
@@ -107,6 +126,24 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
         )}
       </p>
     </div>
+
+    {desk && (
+      <MatchDesk
+        tournament={tournament}
+        match={match}
+        number={number}
+        desk={desk}
+        hostName={slots[0]!.name}
+      />
+    )}
+    {!isSignedIn && canPlay && tournament.status === "live" && (
+      <p class="match-page__guest">
+        {t("match.desk.guest")}{" "}
+        <a class="tournament-link" href={signInHref(locale, matchHref)} data-astro-reload>
+          {t("register.sign_in")}
+        </a>
+      </p>
+    )}
 
     {(exits.length > 0 || predicted) && (
       <ul class="match-page__notes">
@@ -139,5 +176,6 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
 </tournament-page>
 
 <script>
+  import "@/scripts/confirm-forms";
   import "../lib/tournament-live";
 </script>

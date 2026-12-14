@@ -1,5 +1,5 @@
 ---
-import { APPROVAL_MODES, type Tournament } from "@/domain/tournaments/tournament";
+import { APPROVAL_MODES, COURTESY_MINUTES, type Tournament } from "@/domain/tournaments/tournament";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { APPROVAL_LABELS } from "../../lib/tournament-labels";
 
@@ -41,6 +41,18 @@ const { tournament } = Astro.props;
     min="4"
     max="256"
     value={tournament?.capacity ?? 16}
+  />
+</label>
+<label class="pickem-admin__field">
+  <span class="pickem-admin__label">Minutos de cortesía</span>
+  <input
+    class="pickem-admin__control"
+    type="number"
+    name="courtesyMinutes"
+    required
+    min={COURTESY_MINUTES.min}
+    max={COURTESY_MINUTES.max}
+    value={tournament?.courtesyMinutes ?? COURTESY_MINUTES.default}
   />
 </label>
 <label class="pickem-admin__field">

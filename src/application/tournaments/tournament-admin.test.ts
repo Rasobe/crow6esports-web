@@ -29,6 +29,7 @@ const draft: Omit<NewTournament, "slug"> = {
   startsAt: "2027-01-10T18:00:00.000Z",
   rules: "",
   streamUrl: null,
+  courtesyMinutes: 10,
   bestOf: { upper: 5, lower: 5, swiss: 5, final: 7 },
   grandFinalReset: true,
   swiss: null,
@@ -52,6 +53,7 @@ let entries: TournamentEntry[];
 let matches: TournamentMatch[];
 let tournaments: Tournament[];
 let nextId: number;
+let revision: number;
 let repository: TournamentAdminRepository;
 const createId = () => `m${nextId++}`;
 
@@ -60,6 +62,7 @@ beforeEach(() => {
   matches = [];
   tournaments = [];
   nextId = 1;
+  revision = 0;
   repository = {
     list: async () => tournaments,
     findBySlug: async (slug) => tournaments.find((item) => item.slug === slug) ?? null,
@@ -93,14 +96,22 @@ beforeEach(() => {
     addMatches: async (added) => {
       matches = [...matches, ...added];
     },
-    saveMatches: async (changed) => {
+    matchesRevision: async () => revision,
+    saveMatches: async (_, changed, expected) => {
+      if (expected !== revision++) return false;
       const byId = new Map(changed.map((item) => [item.id, item]));
       matches = matches.map((item) => byId.get(item.id) ?? item);
+      return true;
     },
     removeMatches: async () => {
       matches = [];
     },
     saveAiPicks: async () => true,
+    markReady: async () => {},
+    findRoom: async () => null,
+    addRoom: async (_, room) => room,
+    replaceRoom: async () => {},
+    listRooms: async () => new Map(),
   };
 });
 

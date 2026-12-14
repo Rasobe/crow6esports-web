@@ -3,6 +3,7 @@ import { BRACKET_FORMATS } from "@/domain/brackets/series";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import {
   APPROVAL_MODES,
+  COURTESY_MINUTES,
   TOURNAMENT_FORMATS,
   TOURNAMENT_STATUSES,
 } from "@/domain/tournaments/tournament";
@@ -33,6 +34,12 @@ const settingsFields = {
   capacity: z.coerce.number().int(),
   approval: z.enum(APPROVAL_MODES),
   startsAt: localDateTime,
+  courtesyMinutes: z.coerce
+    .number()
+    .int()
+    .min(COURTESY_MINUTES.min)
+    .max(COURTESY_MINUTES.max)
+    .default(COURTESY_MINUTES.default),
   rules: z.string().trim().max(20000).default(""),
   streamUrl: z
     .string()
@@ -90,6 +97,7 @@ const score = z
   .string()
   .regex(/^[0-4]$/)
   .transform(Number);
+export const matchIdSchema = z.object({ matchId: z.uuid() });
 export const matchTimeSchema = z.object({ matchId: z.uuid(), startsAt: localDateTime });
 export const matchResultSchema = z.object({ matchId: z.uuid(), scoreA: score, scoreB: score });
 
