@@ -23,7 +23,7 @@
 
   .bracket-rounds__link {
     flex: none;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-4);
     font-size: var(--fs-sm);
     color: var(--text-secondary);
     text-decoration: none;
@@ -65,6 +65,28 @@
     list-style: none;
   }
 
+  // En la página, más grande que en el cuadro de OBS, que se escala solo
+  .tournament .bracket-rounds__list {
+    --match-h: 9rem;
+    --row-h: 10.25rem;
+
+    .bracket-round {
+      flex-basis: 18rem;
+      max-width: 28rem;
+
+      @include below(sm) {
+        flex-basis: 100%;
+        max-width: none;
+      }
+    }
+
+    .match-card__slot {
+      gap: var(--space-3);
+      min-height: 3.25rem;
+      font-size: var(--fs-base);
+    }
+  }
+
   .bracket-round {
     display: flex;
     flex: 1 0 15rem;
@@ -84,10 +106,10 @@
     padding-bottom: var(--space-2);
     margin: 0;
     font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-lg);
     font-weight: 700;
-    color: var(--text-muted);
-    border-bottom: var(--line);
+    color: var(--text-primary);
+    border-bottom: 2px solid var(--border-strong);
   }
 
   .bracket-round__matches {
@@ -230,6 +252,7 @@
   .match-card__score {
     flex: none;
     font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
     font-weight: 700;
     text-align: right;
   }

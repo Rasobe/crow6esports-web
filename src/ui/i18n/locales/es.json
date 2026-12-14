@@ -1902,6 +1902,8 @@
         "password": "Contraseña",
         "ready": "En la sala",
         "ready_button": "Estamos listos",
+        "copy": "Copiar",
+        "copied": "Copiado",
         "ready_hint": "Cuando estéis en la sala, pulsa el botón.",
         "opens_at": "Podréis decir que estáis listos a partir de: {time}.",
         "waiting": "Esperando al rival.",

@@ -1902,6 +1902,8 @@
         "password": "Password",
         "ready": "In the lobby",
         "ready_button": "We're ready",
+        "copy": "Copy",
+        "copied": "Copied",
         "ready_hint": "Once you're in the lobby, press the button.",
         "opens_at": "You can say you're ready from {time}.",
         "waiting": "Waiting for your opponent.",

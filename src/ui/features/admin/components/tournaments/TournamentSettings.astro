@@ -13,7 +13,7 @@ const { tournament } = Astro.props;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 ---
 
-<section class="pickem-admin__section" aria-label="Ajustes">
+<section class="pickem-admin__section" id="ajustes" aria-label="Ajustes">
   <details class="pickem-actions__settings">
     <summary class="pickem-actions__summary">Ajustes</summary>
     <form class="pickem-admin__panel" method="post" action={action}>
