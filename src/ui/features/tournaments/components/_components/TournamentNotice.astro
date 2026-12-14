@@ -27,12 +27,12 @@ const errorText = t(errorKey) === `tournaments.${errorKey}` ? t("errors.failed")
 ---
 
 {error && (
-  <p class="tournament-notice tournament-notice--error" role="alert">
+  <p class="tournament-notice tournament-notice--error" role="alert" data-outcome>
     {errorText}
   </p>
 )}
 {!error && done && DONE.includes(done) && (
-  <p class="tournament-notice tournament-notice--ok" role="status">
+  <p class="tournament-notice tournament-notice--ok" role="status" data-outcome>
     {t(`done.${done}`)}
   </p>
 )}

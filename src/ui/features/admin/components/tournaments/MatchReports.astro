@@ -15,7 +15,7 @@ const verdict = reportVerdict(reports, new Date());
 ---
 
 {verdict.kind === "conflict" && (
-  <p class="tournament-admin__muted">
+  <p class="tournament-admin__muted tournament-admin__conflict">
     No coinciden. Los equipos tienen hasta las {formatTime("es", verdict.until)} para corregirlo o
     adjuntar captura.
   </p>
