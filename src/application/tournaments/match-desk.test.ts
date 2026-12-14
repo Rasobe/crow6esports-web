@@ -7,7 +7,7 @@ import {
 } from "@/domain/tournaments/tournament-bracket";
 import type { MyEntry } from "@/domain/tournaments/tournament.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
-import { claimMatch, getMatchDesk, markMatchReady } from "./match-desk";
+import { getMatchDesk, markMatchReady } from "./match-desk";
 
 const START = "2027-01-10T18:00:00.000Z";
 const LATE = new Date("2027-01-10T18:10:00.000Z");
@@ -34,7 +34,6 @@ let revision: number;
 let room: MatchRoom | null;
 let repository: TournamentAdminRepository;
 const first = () => matches[0]!;
-const final = () => matches.find((match) => match.side === "final")!;
 const page = () => ({ tournament, match: first(), number: 1 });
 
 beforeEach(() => {
@@ -88,47 +87,5 @@ describe("markMatchReady", () => {
       ok: false,
       error: "not_in_match",
     });
-  });
-});
-
-describe("claimMatch", () => {
-  const claim = (entries: MyEntry[], entryId = "e1") =>
-    claimMatch(repository, tournament, first().id, entries, entryId, LATE);
-  const ready = () => {
-    matches = matches.map((match, index) => (index === 0 ? { ...match, readyAAt: START } : match));
-  };
-
-  it("cierra el partido y pasa a la final", async () => {
-    ready();
-    expect(await claim([mine("e1")])).toEqual({ ok: true });
-    expect(first()).toMatchObject({ scoreA: 3, scoreB: 0, winnerId: "e1", isForfeit: true });
-    expect([final().teamAId, final().teamBId]).toContain("e1");
-  });
-
-  it("solo la reclama quien gestiona el equipo presente", async () => {
-    expect(await claim([mine("e1")])).toMatchObject({ error: "not_ready" });
-    ready();
-    expect(await claim([mine("e1", false)])).toMatchObject({ error: "not_manager" });
-    expect(await claim([mine("e2")], "e2")).toMatchObject({ error: "not_in_match" });
-    expect(first().status).toBe("pending");
-  });
-
-  it("si el rival llega mientras se guarda, vuelve a mirar y no la da", async () => {
-    ready();
-    const save = repository.saveMatches;
-    repository.saveMatches = async (...args) => {
-      matches = matches.map((match, index) =>
-        index === 0 ? { ...match, readyBAt: START } : match,
-      );
-      revision++;
-      return save(...args);
-    };
-    expect(await claim([mine("e1")])).toMatchObject({ error: "rival_ready" });
-  });
-
-  it("se rinde si los partidos no dejan de cambiar", async () => {
-    ready();
-    repository.saveMatches = async () => false;
-    expect(await claim([mine("e1")])).toMatchObject({ error: "busy" });
   });
 });

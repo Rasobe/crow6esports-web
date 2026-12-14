@@ -36,7 +36,7 @@ interface Target {
 }
 
 /** Cierra el partido si los dos resultados coinciden o ha vencido el plazo del rival. */
-async function settleReported(
+export async function settleReported(
   repository: TournamentAdminRepository,
   tournament: Tournament,
   matchId: string,
@@ -122,28 +122,6 @@ export async function confirmReport(
   const isSaved = await repository.saveReport(match.id, seat.slot, rival.games, null);
   if (!isSaved) return { ok: false, error: "match_closed" };
   return settleReported(repository, tournament, match.id, now);
-}
-
-/**
- * Cierra los partidos cuyo plazo ha vencido. No hay tarea programada: se mira al abrir cualquier
- * página del torneo. True si ha cambiado algo y hay que volver a leer los partidos.
- */
-export async function settleDueReports(
-  repository: TournamentAdminRepository,
-  tournament: Tournament,
-  matches: readonly TournamentMatch[],
-  now: Date,
-): Promise<boolean> {
-  const open = matches.filter(isPlayable);
-  if (tournament.status !== "live" || open.length === 0) return false;
-  const reports = await repository.listReports(tournament.id);
-  let hasChanged = false;
-  for (const { id } of open) {
-    if (reportVerdict(reportsOf(reports, id), now).kind !== "settled") continue;
-    const result = await settleReported(repository, tournament, id, now);
-    hasChanged ||= result.ok && result.outcome === "settled";
-  }
-  return hasChanged;
 }
 
 /** Un admin resuelve la disputa dando por bueno el resultado de uno de los dos. */

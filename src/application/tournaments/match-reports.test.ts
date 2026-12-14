@@ -8,7 +8,8 @@ import {
 } from "@/domain/tournaments/tournament-bracket";
 import type { MyEntry } from "@/domain/tournaments/tournament.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
-import { acceptReport, confirmReport, settleDueReports, submitReport } from "./match-reports";
+import { acceptReport, confirmReport, submitReport } from "./match-reports";
+import { settleDueMatches } from "./settle-due-matches";
 
 const START = "2027-01-10T18:00:00.000Z";
 const minute = (value: number) => new Date(Date.parse(START) + value * 60_000);
@@ -100,7 +101,7 @@ describe("resultados de los equipos", () => {
   it("si no coinciden, espera a un admin, que elige uno", async () => {
     await submit("e1", A_WINS, 30);
     expect(await submit("e4", B_WINS, 32)).toEqual({ ok: true, outcome: "disputed" });
-    expect(await settleDueReports(repository, tournament, matches, minute(300))).toBe(false);
+    expect(await settleDueMatches(repository, tournament, matches, minute(300))).toBe(false);
     const accept = (reportedAt: string) =>
       acceptReport(
         repository,
@@ -122,8 +123,8 @@ describe("resultados de los equipos", () => {
   it("sin respuesta en 15 minutos se da por bueno, y corregirlo reinicia el plazo", async () => {
     await submit("e1", B_WINS, 30);
     await submit("e1", A_WINS, 40);
-    expect(await settleDueReports(repository, tournament, matches, minute(50))).toBe(false);
-    expect(await settleDueReports(repository, tournament, matches, minute(55))).toBe(true);
+    expect(await settleDueMatches(repository, tournament, matches, minute(50))).toBe(false);
+    expect(await settleDueMatches(repository, tournament, matches, minute(55))).toBe(true);
     expect(first().winnerId).toBe("e1");
   });
 
@@ -155,5 +156,49 @@ describe("resultados de los equipos", () => {
     await submit("e1", A_WINS, 30, new Uint8Array([0xff, 0xd8, 0xff]));
     expect(files.save).toHaveBeenCalledOnce();
     expect(reports[0]!.evidenceFile).toMatch(/^m1-a-\d+\.jpg$/);
+  });
+});
+
+describe("check-in fuera de plazo", () => {
+  const ready = (slot: "readyAAt" | "readyBAt", at: number) => {
+    matches = matches.map((match, index) =>
+      index === 0 ? { ...match, [slot]: minute(at).toISOString() } : match,
+    );
+  };
+  const settle = (at: number) => settleDueMatches(repository, tournament, matches, minute(at));
+
+  it("el que falta pierde solo y el otro avanza", async () => {
+    ready("readyAAt", -5);
+    expect(await settle(9)).toBe(false);
+    expect(await settle(10)).toBe(true);
+    expect(first()).toMatchObject({ scoreA: 3, scoreB: 0, winnerId: "e1", isForfeit: true });
+    expect([final().teamAId, final().teamBId]).toContain("e1");
+  });
+
+  it("si faltan los dos, no cierra nada", async () => {
+    expect(await settle(30)).toBe(false);
+    ready("readyAAt", 31);
+    expect(await settle(32)).toBe(false);
+  });
+
+  it("si el rival llega mientras se guarda, vuelve a mirar y no lo elimina", async () => {
+    ready("readyAAt", -5);
+    const seen = matches;
+    const save = repository.saveMatches;
+    repository.saveMatches = async (...args) => {
+      if (!first().readyBAt) {
+        ready("readyBAt", 10);
+        revision++;
+      }
+      return save(...args);
+    };
+    expect(await settleDueMatches(repository, tournament, seen, minute(10))).toBe(false);
+    expect(first().status).toBe("pending");
+  });
+
+  it("con un resultado puesto ya no cuenta la cortesía", async () => {
+    ready("readyAAt", -5);
+    await submit("e1", A_WINS, 5);
+    expect(await settle(12)).toBe(false);
   });
 });
