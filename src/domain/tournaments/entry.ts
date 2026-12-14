@@ -19,6 +19,8 @@ export interface TournamentEntry {
   status: EntryStatus;
   seed: number | null;
   checkedInAt: string | null;
+  /** Cuándo lo echó o lo retiró un admin con el torneo en juego; null si sigue. */
+  disqualifiedAt: string | null;
   createdAt: string;
   players: EntryPlayer[];
 }
@@ -32,9 +34,12 @@ export const isParticipant = (entry: Pick<TournamentEntry, "status" | "checkedIn
 
 /** Los participantes con su seed, en orden, como los espera el motor de cuadros. */
 export const toBracketTeams = (
-  entries: readonly Pick<TournamentEntry, "id" | "status" | "checkedInAt" | "seed">[],
+  entries: readonly Pick<
+    TournamentEntry,
+    "id" | "status" | "checkedInAt" | "seed" | "disqualifiedAt"
+  >[],
 ): BracketTeam[] =>
   entries
     .filter((entry) => isParticipant(entry) && entry.seed !== null)
-    .map((entry) => ({ id: entry.id, seed: entry.seed! }))
+    .map((entry) => ({ id: entry.id, seed: entry.seed!, isOut: Boolean(entry.disqualifiedAt) }))
     .sort((a, b) => a.seed - b.seed);

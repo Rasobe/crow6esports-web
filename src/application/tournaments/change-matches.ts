@@ -11,7 +11,7 @@ import type { Tournament } from "@/domain/tournaments/tournament";
 
 export type ChangeResult<E> = { ok: true } | { ok: false; error: E | "busy" };
 
-type Change<E> = { ok: true; changed: TournamentMatch[] } | { ok: false; error: E };
+export type Change<E> = { ok: true; changed: TournamentMatch[] } | { ok: false; error: E };
 
 const MAX_ATTEMPTS = 5;
 
@@ -26,6 +26,7 @@ export async function changeMatches<E>(
     const revision = await repository.matchesRevision(tournamentId);
     const change = await decide(await repository.listMatches(tournamentId));
     if (!change.ok) return change;
+    if (change.changed.length === 0) return { ok: true };
     if (await repository.saveMatches(tournamentId, change.changed, revision)) return { ok: true };
   }
   return { ok: false, error: "busy" };

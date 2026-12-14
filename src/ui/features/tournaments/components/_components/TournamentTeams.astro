@@ -39,6 +39,7 @@ const groups = [
             <span class="tournament-team__name">
               {entry.tag && <b>{entry.tag}</b>} {entry.name}
             </span>
+            {entry.disqualifiedAt && <span class="tournament-team__out">{t("disqualified")}</span>}
             {entry.seed !== null && (
               <span class="tournament-team__seed">{t("seed", { n: entry.seed })}</span>
             )}

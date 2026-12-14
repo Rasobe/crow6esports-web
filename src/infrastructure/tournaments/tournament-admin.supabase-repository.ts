@@ -193,6 +193,8 @@ interface EntryRow {
   status: string;
   seed: number | null;
   checked_in_at: string | null;
+  /** Falta si no está su migración. */
+  disqualified_at?: string | null;
   created_at: string;
   tournament_entry_players: {
     user_id: string;
@@ -324,9 +326,7 @@ export function createSupabaseTournamentAdminRepository(
     async listEntries({ id, mode }) {
       const { data, error } = await client
         .from(ENTRIES)
-        .select(
-          "id, name, tag, logo_file, status, seed, checked_in_at, created_at, tournament_entry_players(user_id, display_name, is_starter, position)",
-        )
+        .select("*, tournament_entry_players(user_id, display_name, is_starter, position)")
         .eq("tournament_id", id)
         .order("created_at");
       fail("list the tournament entries", error);
@@ -343,6 +343,7 @@ export function createSupabaseTournamentAdminRepository(
         status: row.status as EntryStatus,
         seed: row.seed,
         checkedInAt: row.checked_in_at,
+        disqualifiedAt: row.disqualified_at ?? null,
         createdAt: row.created_at,
         players: row.tournament_entry_players
           .sort((a, b) => a.position - b.position)
@@ -378,6 +379,14 @@ export function createSupabaseTournamentAdminRepository(
         .update({ checked_in_at: checkedInAt })
         .eq("id", entryId);
       fail("update the check-in", error);
+    },
+
+    async setDisqualified(entryId, disqualifiedAt) {
+      const { error } = await client
+        .from(ENTRIES)
+        .update({ disqualified_at: disqualifiedAt })
+        .eq("id", entryId);
+      fail("update the disqualification", error);
     },
 
     async saveSeeds(tournamentId, entryIds) {

@@ -101,7 +101,9 @@ describe("resultados de los equipos", () => {
   it("si no coinciden, espera a un admin, que elige uno", async () => {
     await submit("e1", A_WINS, 30);
     expect(await submit("e4", B_WINS, 32)).toEqual({ ok: true, outcome: "disputed" });
-    expect(await settleDueMatches(repository, tournament, matches, minute(300))).toBe(false);
+    expect(
+      await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(300)),
+    ).toBe(false);
     const accept = (reportedAt: string) =>
       acceptReport(
         repository,
@@ -123,8 +125,12 @@ describe("resultados de los equipos", () => {
   it("sin respuesta en 15 minutos se da por bueno, y corregirlo reinicia el plazo", async () => {
     await submit("e1", B_WINS, 30);
     await submit("e1", A_WINS, 40);
-    expect(await settleDueMatches(repository, tournament, matches, minute(50))).toBe(false);
-    expect(await settleDueMatches(repository, tournament, matches, minute(55))).toBe(true);
+    expect(
+      await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(50)),
+    ).toBe(false);
+    expect(
+      await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(55)),
+    ).toBe(true);
     expect(first().winnerId).toBe("e1");
   });
 
@@ -165,7 +171,8 @@ describe("check-in fuera de plazo", () => {
       index === 0 ? { ...match, [slot]: minute(at).toISOString() } : match,
     );
   };
-  const settle = (at: number) => settleDueMatches(repository, tournament, matches, minute(at));
+  const settle = (at: number) =>
+    settleDueMatches(repository, { tournament, matches, entries: [] }, minute(at));
 
   it("el que falta pierde solo y el otro avanza", async () => {
     ready("readyAAt", -5);
@@ -192,7 +199,9 @@ describe("check-in fuera de plazo", () => {
       }
       return save(...args);
     };
-    expect(await settleDueMatches(repository, tournament, seen, minute(10))).toBe(false);
+    expect(
+      await settleDueMatches(repository, { tournament, matches: seen, entries: [] }, minute(10)),
+    ).toBe(false);
     expect(first().status).toBe("pending");
   });
 

@@ -23,7 +23,7 @@ export interface SwissRecord {
   status: SwissStatus;
 }
 
-type SeededTeam = { id: string; seed: number };
+type SeededTeam = { id: string; seed: number; isOut?: boolean };
 
 const statusOf = (wins: number, losses: number, rules: SwissRules): SwissStatus =>
   wins >= rules.wins ? "advanced" : losses >= rules.losses ? "eliminated" : "alive";
@@ -55,6 +55,7 @@ export function swissStandings(
       },
     ]),
   );
+  const out = new Set(teams.filter((team) => team.isOut).map((team) => team.id));
   const played = [...series].sort((a, b) => a.round - b.round || a.position - b.position);
   for (const item of played) {
     const a = item.teamAId ? records.get(item.teamAId) : undefined;
@@ -72,7 +73,12 @@ export function swissStandings(
     b.gameDiff += item.scoreB - item.scoreA;
   }
   return [...records.values()]
-    .map((record) => ({ ...record, status: statusOf(record.wins, record.losses, rules) }))
+    .map((record) => ({
+      ...record,
+      status: out.has(record.teamId)
+        ? ("eliminated" as const)
+        : statusOf(record.wins, record.losses, rules),
+    }))
     .sort(compareRecords);
 }
 

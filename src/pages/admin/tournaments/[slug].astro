@@ -25,9 +25,8 @@ const repository = container.tournamentAdminRepository;
 let detail = slug.success ? await getTournamentAdminDetail(repository, slug.data) : null;
 if (detail) {
   try {
-    const { tournament, matches } = detail;
-    if (await settleDueMatches(repository, tournament, matches, new Date())) {
-      detail = await getTournamentAdminDetail(repository, tournament.slug);
+    if (await settleDueMatches(repository, detail, new Date())) {
+      detail = await getTournamentAdminDetail(repository, detail.tournament.slug);
     }
   } catch (error) {
     console.error("Due matches could not be settled", error);
