@@ -99,6 +99,20 @@
     border-left: 2px solid var(--brand);
   }
 
+  .page-header--compact {
+    min-height: 0;
+    padding: var(--space-8) 0;
+
+    .page-header__title {
+      max-width: none;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+    }
+
+    .page-header__inner {
+      gap: var(--space-3);
+    }
+  }
+
   @include below(sm) {
     .page-header {
       min-height: 12rem;

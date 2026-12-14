@@ -1621,7 +1621,7 @@
     "season": "Temporada {season}",
     "rank_value": "{rank}º de {players}",
     "vs_ai_tie": "Empate",
-    "back": "Volver al ranking",
+    "back": "Ver todos los jugadores",
     "rl_title": "Rocket League",
     "tracker_link": "Ver en RL Tracker",
     "external": "{label} (se abre en una pestaña nueva)",
@@ -1664,7 +1664,9 @@
         "no_profile": "Antes tienes que aceptar las bases del Pick'em.",
         "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
         "failed": "No se ha podido guardar. Inténtalo otra vez."
-      }
+      },
+      "identity_hint": "El nombre y la foto vienen de la cuenta con la que entras.",
+      "form_title": "Tus datos de juego"
     },
     "edit_link": "Editar perfil",
     "ranks_declared": "Rangos declarados por el jugador, actualizados el {date}.",
@@ -1768,7 +1770,10 @@
       "make_player": "Pasar a jugador",
       "make_me_staff": "Pasarme a staff",
       "make_me_player": "Pasarme a jugador",
-      "make_owner": "Hacer dueño"
+      "make_owner": "Hacer dueño",
+      "your_role_owner": "Eres el dueño",
+      "your_role_manager": "Eres manager",
+      "your_role_member": "Estás en el equipo"
     },
     "join": {
       "seo": {
@@ -1811,7 +1816,9 @@
       "staff_full": "Ya hay 2 personas de staff, el máximo."
     },
     "owner": "Dueño",
-    "manager": "Manager"
+    "manager": "Manager",
+    "people_one": "1 miembro",
+    "people": "{n} miembros"
   },
   "account": {
     "tabs_aria": "Secciones de tu cuenta",

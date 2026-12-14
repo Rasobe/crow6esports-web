@@ -10,6 +10,8 @@ interface Props {
 
 const { team, size = "md" } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "teams.team");
+// Sin logo se ven varias letras del tag: con una sola, muchos equipos parecen el mismo
+const initials = team.tag.slice(0, size === "sm" ? 2 : 3);
 ---
 
 <span class:list={["team-mark", `team-mark--${size}`, !team.logoUrl && "team-mark--empty"]}>
@@ -24,6 +26,6 @@ const t = createTranslator(Astro.locals.locale, "teams.team");
       decoding="async"
     />
   ) : (
-    <span aria-hidden="true">{team.tag.charAt(0)}</span>
+    <span aria-hidden="true">{initials}</span>
   )}
 </span>

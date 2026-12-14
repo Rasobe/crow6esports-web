@@ -41,7 +41,7 @@ const playersCount = roster.players.length;
 const membersText = playersCount === 1 ? t("members_one") : t("members", { n: playersCount });
 ---
 
-<div class="teams teams--team" data-team-page data-image-error={tt("image_error")}>
+<div class="teams" data-scale="large" data-team-page data-image-error={tt("image_error")}>
   <a class="teams__back" href={localizePath(locale, ACCOUNT_TEAMS_PATH)}>
     {tt("back")}
   </a>
@@ -49,11 +49,14 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
   <TeamNotice saved={saved || joined} savedText={joined ? tt("joined") : undefined} error={error} />
 
   <header class="team-hero">
-    <TeamMark team={team} size="lg" />
+    <TeamMark team={team} size="xl" />
     <div class="team-hero__identity">
-      <p class="team-hero__tag">{team.tag}</p>
       <h1 class="team-hero__name">{team.name}</h1>
-      <p class="team-hero__meta">{membersText}</p>
+      <p class="team-hero__meta">
+        <b>{team.tag}</b>
+        <span>{membersText}</span>
+        {viewerRole && <span class="team-hero__you">{tt(`your_role_${viewerRole}`)}</span>}
+      </p>
     </div>
   </header>
 

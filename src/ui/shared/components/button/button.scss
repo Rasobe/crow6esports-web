@@ -76,7 +76,7 @@
   // Borde blanco semitransparente, para fondos oscuros
   .btn--ghost {
     background: transparent;
-    color: rgb(var(--white-rgb) / 0.6);
+    color: var(--text-secondary);
     border-color: var(--border-soft);
 
     &:hover {

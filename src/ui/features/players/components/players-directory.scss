@@ -30,9 +30,8 @@
 
   .directory__search-label {
     font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
+    font-size: var(--fs-base);
     font-weight: 700;
-    color: var(--text-secondary);
   }
 
   .directory__search-input {
@@ -40,7 +39,7 @@
     font: inherit;
     color: var(--text-primary);
     background: var(--bg-surface);
-    border: var(--line);
+    border: 1px solid var(--border-soft);
     border-radius: 0;
 
     &:focus-visible {
@@ -52,13 +51,15 @@
   .directory__count {
     margin: 0;
     font-family: var(--ff-ui);
-    color: var(--text-muted);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
   }
 
   .directory__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
     gap: var(--space-4);
     margin: 0;
     padding: 0;
@@ -95,11 +96,11 @@
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 4rem;
+    width: 4.5rem;
     aspect-ratio: 1;
     overflow: hidden;
-    background: var(--brand);
-    border: 2px solid var(--brand);
+    background: var(--bg-raised);
+    border: 2px solid var(--border-strong);
   }
 
   .player-tile__avatar {
@@ -112,7 +113,7 @@
     font-family: var(--ff-display);
     font-size: var(--fs-2xl);
     line-height: 1;
-    color: var(--brand-fg);
+    color: var(--brand);
   }
 
   .player-tile__body {

@@ -2,6 +2,7 @@
 import { bestDeclaredRank } from "@/domain/players/player-directory";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { memberPermissions, type TeamMember, type TeamRole } from "@/domain/teams/team";
+import RankBadge from "@/ui/features/players/components/rank-badge/RankBadge.astro";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { playerPath } from "@/ui/shared/lib/player-path";
@@ -69,6 +70,7 @@ const rows = members.map((member) => {
     href: localizePath(locale, playerPath(member.publicId)),
     avatar: discordAvatarSrc(member.avatarUrl),
     initial: name.trim().charAt(0).toUpperCase() || "?",
+    best,
     rankText: best ? `${rankLabel(tp, best.rank)} (${best.playlist})` : tt("no_rank"),
     isSelf,
     actions: allowed,
@@ -94,8 +96,8 @@ const rows = members.map((member) => {
                 class="team-member__avatar"
                 src={member.avatar}
                 alt=""
-                width="40"
-                height="40"
+                width="52"
+                height="52"
                 loading="lazy"
                 referrerpolicy="no-referrer"
               />
@@ -115,7 +117,10 @@ const rows = members.map((member) => {
             </span>
           )}
         </span>
-        <span class="team-member__rank">{member.rankText}</span>
+        <span class="team-member__rank">
+          {member.best && <RankBadge rank={member.best.rank} />}
+          {member.rankText}
+        </span>
         <span class="team-member__actions">
           {member.actions.length > 0 && (
             <details class="member-menu">

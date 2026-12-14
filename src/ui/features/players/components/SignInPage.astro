@@ -14,19 +14,23 @@ const { next } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "signin");
 ---
 
-<PageHeader title={t("title")} description={t("description")} />
+<PageHeader compact title={t("title")} description={t("description")} />
 
-<div class="player-account">
-  <section class="player-profile__block sign-in">
+<div class="player-account" data-scale="large">
+  <section class="player-profile__block player-panel sign-in">
     <div class="sign-in__options">
       <a
-        class="btn btn--primary btn--md"
+        class="btn btn--primary btn--lg"
         href={providerSignInHref("discord", next)}
         data-astro-reload
       >
         {t("discord")}
       </a>
-      <a class="btn btn--ghost btn--md" href={providerSignInHref("google", next)} data-astro-reload>
+      <a
+        class="btn btn--outline btn--lg"
+        href={providerSignInHref("google", next)}
+        data-astro-reload
+      >
         {t("google")}
       </a>
     </div>

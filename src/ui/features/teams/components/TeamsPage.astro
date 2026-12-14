@@ -23,13 +23,13 @@ interface Props {
 const { state, saved, error } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "teams");
-const membersText = (n: number) => (n === 1 ? t("members_one") : t("members", { n }));
+const membersText = (n: number) => (n === 1 ? t("people_one") : t("people", { n }));
 ---
 
-<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+<PageHeader compact eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
 <AccountTabs current="teams" />
 
-<div class="teams">
+<div class="teams" data-scale="large">
   <TeamNotice saved={saved} error={error} />
 
   {state.kind === "guest" && (
@@ -68,12 +68,12 @@ const membersText = (n: number) => (n === 1 ? t("members_one") : t("members", { 
             {state.teams.map((team) => (
               <li>
                 <a class="team-row" href={localizePath(locale, teamPath(team.id))}>
-                  <TeamMark team={team} size="md" />
+                  <TeamMark team={team} size="lg" />
                   <span class="team-row__identity">
-                    <span class="team-row__name">
-                      <b>{team.tag}</b> {team.name}
+                    <span class="team-row__name">{team.name}</span>
+                    <span class="team-row__meta">
+                      <b>{team.tag}</b> · {membersText(team.members)}
                     </span>
-                    <span class="team-row__meta">{membersText(team.members)}</span>
                   </span>
                   <span
                     class:list={["team-role", team.role !== "owner" && `team-role--${team.role}`]}

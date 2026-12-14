@@ -6,6 +6,7 @@ import { ROUTES } from "@config/routes";
 import type { PlayerPage } from "@/application/players/get-player-page";
 import type { PlayedTournament } from "@/domain/tournaments/tournament.repository";
 import type { PlayerTeam } from "@/application/teams/teams";
+import { TeamMark } from "@/ui/shared/components";
 import { teamPath } from "@/ui/shared/lib/team-path";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { discordAvatarSrc } from "@/domain/players/public-player";
@@ -68,7 +69,7 @@ const versusAi = (points: number, aiPoints: number) => {
 };
 ---
 
-<article class="player" data-public-id={publicId}>
+<article class="player" data-scale="large" data-public-id={publicId}>
   <header class="player-hero">
     <span class="player-hero__slash" aria-hidden="true"></span>
     <div class="player-hero__inner">
@@ -97,7 +98,7 @@ const versusAi = (points: number, aiPoints: number) => {
         <div class="player-hero__actions">
           {player.trackerUrl && (
             <a
-              class="btn btn--ghost btn--sm"
+              class="btn btn--outline btn--md"
               href={player.trackerUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
@@ -107,7 +108,7 @@ const versusAi = (points: number, aiPoints: number) => {
             </a>
           )}
           <a
-            class="btn btn--primary btn--sm"
+            class="btn btn--primary btn--md"
             href={localizePath(locale, PLAYER_EDIT_PATH)}
             data-owner-only
             hidden
@@ -150,15 +151,10 @@ const versusAi = (points: number, aiPoints: number) => {
           {teams.map((team) => (
             <li>
               <a class="player-team" href={localizePath(locale, teamPath(team.id))}>
-                <span class="player-team__mark" aria-hidden="true">
-                  {team.logoUrl ? (
-                    <img src={team.logoUrl} alt="" width="40" height="40" loading="lazy" />
-                  ) : (
-                    team.tag.charAt(0)
-                  )}
-                </span>
+                <TeamMark team={team} size="lg" />
                 <span class="player-team__name">
-                  <b>{team.tag}</b> {team.name}
+                  {team.name}
+                  <small>{team.tag}</small>
                 </span>
                 {team.role !== "member" && (
                   <span class="player-team__role">{t(`teams_${team.role}`)}</span>
@@ -208,7 +204,7 @@ const versusAi = (points: number, aiPoints: number) => {
       {!pickem || !summary ? (
         <div class="player-empty">
           <p class="player-empty__text">{t("pickem_empty")}</p>
-          <a class="btn btn--primary btn--sm" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
+          <a class="btn btn--primary btn--md" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
             {t("pickem_link")}
           </a>
         </div>
@@ -279,7 +275,7 @@ const versusAi = (points: number, aiPoints: number) => {
       )}
     </section>
 
-    <a class="player-body__back" href={localizePath(locale, `${ROUTES.pickem}/ranking`)}>
+    <a class="player-body__back" href={localizePath(locale, ROUTES.players)}>
       {t("back")}
     </a>
   </div>
