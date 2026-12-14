@@ -13,6 +13,11 @@
       "schedule": "*/15 * * * *",
       "path": "/api/cron/pickem-tick",
       "requestMethod": "GET"
+    },
+    "tournament-tick": {
+      "schedule": "*/5 * * * *",
+      "path": "/api/cron/tournament-tick",
+      "requestMethod": "GET"
     }
   },
   "redirects": [

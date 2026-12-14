@@ -2,7 +2,7 @@ import { siteConfig } from "@config/site";
 import type { APIRoute } from "astro";
 import { runTickAutomation } from "@/application/pickem/automation";
 import { container } from "@/infrastructure/container";
-import { createCronHandler } from "@/infrastructure/pickem/cron-handler";
+import { createCronHandler } from "@/infrastructure/http/cron-handler";
 
 const handle = createCronHandler(
   () => container.cronSecret,

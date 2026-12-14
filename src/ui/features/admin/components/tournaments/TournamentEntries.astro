@@ -28,6 +28,7 @@ const isOpen = tournament.status === "registration" || tournament.status === "ch
 const hasActions = isOpen || tournament.status === "live";
 
 const accepted = currentSeeding(entries.filter((entry) => entry.status === "accepted"));
+const free = tournament.capacity - accepted.length;
 const others = (["pending", "waitlisted", "rejected"] as const).flatMap((status) =>
   entries.filter((entry) => entry.status === status),
 );
@@ -166,6 +167,31 @@ const actionsFor = (entry: TournamentEntry) => {
         </tbody>
       </table>
     </div>
+  )}
+
+  {isOpen && tournament.isPrivate && free > 0 && (
+    <form class="pickem-admin__toolbar" method="post" action={action}>
+      <input type="hidden" name="intent" value="add_test_entries" />
+      <label class="tournament-admin__test">
+        Equipos de prueba
+        <input
+          class="pickem-admin__control tournament-admin__seed"
+          type="number"
+          name="count"
+          min="1"
+          max={free}
+          value={free}
+          required
+        />
+      </label>
+      <button type="submit" class="btn btn--ghost btn--sm">
+        Añadir
+      </button>
+      <p class="pickem-admin__help">
+        Para probar el torneo sin gente. Entran con el check-in hecho y solo se puede en torneos
+        privados.
+      </p>
+    </form>
   )}
 
   {isOpen && accepted.length > 1 && (

@@ -20,6 +20,13 @@
     width: 5rem;
   }
 
+  .tournament-admin__test {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    color: var(--text-secondary);
+  }
+
   .tournament-admin__tag {
     margin-right: var(--space-2);
     font-family: var(--ff-ui);

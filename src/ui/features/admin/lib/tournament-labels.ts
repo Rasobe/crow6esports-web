@@ -58,6 +58,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   tournament_not_found: "El torneo no existe o está en borrador.",
   unknown_entry: "Esa inscripción ya no existe.",
   not_accepted: "Solo hacen check-in los equipos aceptados.",
+  not_private: "Los equipos de prueba solo se pueden añadir a un torneo privado.",
   tournament_full: "No quedan plazas: deja fuera a alguien o amplía las plazas.",
   player_taken: "Ese jugador, o alguno de ese equipo, ya juega o ha jugado este torneo con otro.",
   invalid_roster:

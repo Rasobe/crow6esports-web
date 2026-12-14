@@ -6,6 +6,7 @@ import type { NewTournament, Tournament } from "@/domain/tournaments/tournament"
 import { disqualifyEntry, readmitEntry } from "./disqualify";
 import { settleDueMatches } from "./settle-due-matches";
 import {
+  addTestEntries,
   changeTournamentStatus,
   createPlayoffs,
   createTournament,
@@ -83,6 +84,12 @@ beforeEach(() => {
       tournaments = tournaments.filter((item) => item.id !== id);
     },
     listEntries: async () => entries,
+    addTestEntries: async (_, names, checkedInAt) => {
+      const added = names.map((name, index) =>
+        entry(entries.length + index + 1, { name, checkedInAt }),
+      );
+      entries = [...entries, ...added];
+    },
     reviewEntry: async (id, accept) => {
       const status = accept ? "accepted" : "rejected";
       entries = entries.map((item) => (item.id === id ? { ...item, status } : item));
@@ -465,5 +472,42 @@ describe("descalificar a un equipo", () => {
     expect(await readmitEntry(repository, current(), "e1")).toEqual({ ok: true });
     expect(entries[0]!.disqualifiedAt).toBeNull();
     expect(matches.filter((m) => m.isForfeit)).toHaveLength(1);
+  });
+});
+
+describe("addTestEntries", () => {
+  const now = new Date("2027-01-10T17:00:00.000Z");
+  const open = {
+    ...draft,
+    id: "t",
+    slug: "copa",
+    status: "check_in",
+    isPrivate: true,
+    capacity: 4,
+  } as Tournament;
+
+  it("llena las plazas libres y con ellos se puede empezar", async () => {
+    entries = [entry(1)];
+    await addTestEntries(repository, open, 2, now);
+    expect(await addTestEntries(repository, open, 50, now)).toMatchObject({ ok: true });
+    expect(entries.map(({ name }) => name)).toEqual([
+      "Equipo 1",
+      "Equipo de prueba 1",
+      "Equipo de prueba 2",
+      "Equipo de prueba 3",
+    ]);
+    expect(await addTestEntries(repository, open, 1, now)).toMatchObject({
+      error: "tournament_full",
+    });
+    expect(await saveSeeding(repository, open, null)).toMatchObject({ ok: true });
+    expect(await startTournament(repository, open, createId)).toMatchObject({ ok: true });
+  });
+
+  it("nunca en un torneo público ni con el torneo empezado", async () => {
+    const add = (changes: Partial<Tournament>) =>
+      addTestEntries(repository, { ...open, ...changes }, 1, now);
+    expect(await add({ isPrivate: false })).toMatchObject({ error: "not_private" });
+    expect(await add({ status: "live" })).toMatchObject({ error: "wrong_status" });
+    expect(entries).toEqual([]);
   });
 });

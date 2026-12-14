@@ -135,6 +135,10 @@ export function describeDecision(
           : null,
       );
     }
+    case "add_test_entries": {
+      const added = after.entries.length - before.entries.length;
+      return general(added > 0 ? `Añade ${added} equipos de prueba` : null);
+    }
     case "change_roster": {
       const playerName = (list: readonly TournamentEntry[], publicId: string | undefined) =>
         list
