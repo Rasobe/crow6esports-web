@@ -351,6 +351,11 @@
     }
   }
 
+  .tournament-admin__conflict {
+    padding: 0 var(--space-4);
+    margin: var(--space-2) 0;
+  }
+
   .tournament-admin__reports {
     display: grid;
     gap: var(--space-3);

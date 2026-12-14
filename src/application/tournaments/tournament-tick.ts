@@ -53,8 +53,13 @@ async function tickTournament(
     );
     if (!escalation || !isNewSince(escalation.since, now)) continue;
     const { reason } = escalation;
-    await notify({ tournament, entries, match, number: numbers.get(match.id)!, reason });
-    notified++;
+    try {
+      await notify({ tournament, entries, match, number: numbers.get(match.id)!, reason });
+      notified++;
+    } catch (error) {
+      // El partido ya sale en el panel: un aviso fallido no puede dejar sin avisar de los demás
+      console.error(`The staff notice of match ${match.id} failed`, error);
+    }
   }
   return { hasChanged, notified };
 }
