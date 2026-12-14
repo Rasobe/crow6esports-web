@@ -292,7 +292,7 @@ export async function recordMatchResult(
 ): Promise<AdminResult> {
   if (tournament.status !== "live") return fail("wrong_status");
   const result = await changeMatches<TournamentAdminError>(repository, tournament.id, (matches) =>
-    settleMatch(matches, matchId, score, { isForfeit: false, startsAt: tournament.startsAt, now }),
+    settleMatch(matches, matchId, score, { startsAt: tournament.startsAt, now }),
   );
   return toAdminResult(result);
 }

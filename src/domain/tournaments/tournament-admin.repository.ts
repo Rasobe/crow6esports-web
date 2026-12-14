@@ -1,5 +1,6 @@
 import type { SeriesSlot } from "@/domain/brackets/series";
 import type { TournamentEntry } from "./entry";
+import type { GameScore, MatchReport } from "./match-report";
 import type { MatchRoom } from "./match-room";
 import type { RegistrationError } from "./registration";
 import type { TournamentMatch } from "./tournament-bracket";
@@ -46,6 +47,15 @@ export interface TournamentAdminRepository {
   /** Si ya había sala, la deja como estaba. Devuelve la que vale. */
   addRoom(match: Pick<TournamentMatch, "id" | "eventId">, room: MatchRoom): Promise<MatchRoom>;
   replaceRoom(match: Pick<TournamentMatch, "id" | "eventId">, room: MatchRoom): Promise<void>;
+  /** Los resultados que han puesto los equipos, también los de partidos ya cerrados. */
+  listReports(tournamentId: string): Promise<MatchReport[]>;
+  /** Sin captura nueva conserva la anterior. False si el partido ya está cerrado. */
+  saveReport(
+    matchId: string,
+    slot: SeriesSlot,
+    games: readonly GameScore[],
+    evidenceFile: string | null,
+  ): Promise<boolean>;
   /** Las salas ya creadas, por id de partido. */
   listRooms(tournamentId: string): Promise<Map<string, MatchRoom>>;
 }

@@ -122,6 +122,99 @@
     }
   }
 
+  .match-games {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+      padding: var(--space-2) var(--space-4);
+      font-family: var(--ff-ui);
+      font-weight: 700;
+      text-align: center;
+      background: var(--bg-surface);
+      border: var(--line-subtle);
+    }
+  }
+
+  .match-games__label {
+    display: block;
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  .match-result {
+    display: grid;
+    flex-basis: 100%;
+    gap: var(--space-3);
+    justify-items: start;
+  }
+
+  .match-result__details {
+    width: 100%;
+
+    > summary {
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+  }
+
+  .match-result__form {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    margin-top: var(--space-4);
+  }
+
+  .match-result__games {
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--space-1) var(--space-4) var(--space-1) 0;
+      font-size: var(--fs-sm);
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .match-result__goals {
+    width: 4.5rem;
+    min-height: 2.75rem;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    color: var(--text-primary);
+    text-align: center;
+    color-scheme: dark;
+    background: var(--bg-base);
+    border: 1px solid var(--border-soft);
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .match-result__evidence {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 100%;
+    font-size: var(--fs-md);
+    color: var(--text-secondary);
+
+    input {
+      max-width: 100%;
+    }
+  }
+
   .match-page__guest {
     margin: 0;
     color: var(--text-secondary);

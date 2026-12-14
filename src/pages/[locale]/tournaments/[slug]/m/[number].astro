@@ -1,5 +1,6 @@
 ---
 import { getMatchDesk } from "@/application/tournaments/match-desk";
+import { settleDueReports } from "@/application/tournaments/match-reports";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { container } from "@/infrastructure/container";
 import { matchTargetSchema } from "@/infrastructure/tournaments/match-schemas";
@@ -22,6 +23,20 @@ try {
   console.error("Tournament match could not be loaded", error);
 }
 if (!page) return Astro.rewrite("/404");
+try {
+  const { tournament, matches } = page;
+  const repository = container.tournamentAdminRepository;
+  if (
+    tournament.status === "live" &&
+    (await settleDueReports(repository, tournament, matches, new Date()))
+  ) {
+    page =
+      (await getTournamentMatchPage(container.tournamentDirectory, tournament.slug, page.number)) ??
+      page;
+  }
+} catch (error) {
+  console.error("Due match reports could not be settled", error);
+}
 
 const { tournament, match, entries, number } = page;
 

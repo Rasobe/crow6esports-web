@@ -11,23 +11,25 @@ import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
 import MatchAction from "./MatchAction.astro";
+import MatchResult from "./MatchResult.astro";
 
 interface Props {
   tournament: Tournament;
   match: TournamentMatch;
   number: number;
   desk: MatchDesk;
-  /** El equipo que crea la sala. */
-  hostName: string;
+  /** El primero es el que crea la sala. */
+  names: Record<"a" | "b", string>;
 }
 
-const { tournament, match, number, desk, hostName } = Astro.props;
+const { tournament, match, number, desk, names } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.match.desk");
 const now = new Date();
 const target = { slug: tournament.slug, number };
 const time = (date: Date) => formatWeekdayTime(locale, date);
 
+const hasReports = desk.reports.length > 0;
 const seats = desk.seats.map(({ slot, entry }) => {
   const isReady = readyAt(match, slot) !== null;
   const isRivalReady = readyAt(match, slot === "a" ? "b" : "a") !== null;
@@ -43,7 +45,7 @@ const seats = desk.seats.map(({ slot, entry }) => {
     text = t("opens_at", { time: time(readyOpensAt(match.startsAt!)) });
   }
   return {
-    entry,
+    seat: { slot, entry },
     isReady,
     text,
     canReady: !isReady && readyBlocker(match, now) === null,
@@ -66,27 +68,28 @@ const seats = desk.seats.map(({ slot, entry }) => {
       <dd>{desk.room.password}</dd>
     </div>
   </dl>
-  <p class="match-desk__text">{t("how", { name: hostName })}</p>
+  <p class="match-desk__text">{t("how", { name: names.a })}</p>
 
-  {seats.map(({ entry, isReady, text, canReady, canClaim }) => (
+  {seats.map(({ seat, isReady, text, canReady, canClaim }) => (
     <div class="match-desk__seat">
       <p class="match-desk__status">
-        <strong>{entry.name}</strong>
+        <strong>{seat.entry.name}</strong>
         {isReady && <span class="match-desk__ready">{t("ready")}</span>}
-        <span class="match-desk__text">{text}</span>
+        {!hasReports && <span class="match-desk__text">{text}</span>}
       </p>
       {canReady && (
-        <MatchAction intent="ready" {...target} entryId={entry.id} label={t("ready_button")} />
+        <MatchAction intent="ready" {...target} entryId={seat.entry.id} label={t("ready_button")} />
       )}
       {canClaim && (
         <MatchAction
           intent="claim"
           {...target}
-          entryId={entry.id}
+          entryId={seat.entry.id}
           label={t("claim_button")}
-          confirm={t("claim_confirm", { name: entry.name })}
+          confirm={t("claim_confirm", { name: seat.entry.name })}
         />
       )}
+      <MatchResult match={match} target={target} seat={seat} reports={desk.reports} names={names} />
     </div>
   ))}
 </section>

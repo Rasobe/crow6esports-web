@@ -1,4 +1,5 @@
 import { predictBracket } from "@/application/tournaments/predict-bracket";
+import { acceptReport } from "@/application/tournaments/match-reports";
 import {
   changeTournamentStatus,
   createPlayoffs,
@@ -33,6 +34,7 @@ import {
   matchResultSchema,
   matchTimeSchema,
   parseSeedPositions,
+  reportTargetSchema,
   statusChangeSchema,
   tournamentSettingsSchema,
 } from "./tournament-admin-schemas";
@@ -220,6 +222,12 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
         const { matchId, startsAt } = parsed.data;
         const result = await setMatchTime(repository, tournament, matchId, startsAt);
         return back(page, result, `#partido-${matchId}`);
+      }
+      if (fields.intent === "accept_report") {
+        const parsed = reportTargetSchema.safeParse(fields);
+        if (!parsed.success) return back(page, INVALID, "#partidos");
+        const result = await acceptReport(repository, tournament, parsed.data, deps.now());
+        return back(page, result, `#partido-${parsed.data.matchId}`);
       }
       if (fields.intent === "new_room") {
         const parsed = matchIdSchema.safeParse(fields);

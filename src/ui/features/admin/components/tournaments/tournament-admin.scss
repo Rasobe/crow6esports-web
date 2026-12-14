@@ -109,6 +109,27 @@
     }
   }
 
+  .tournament-admin__reports {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0 var(--space-4) var(--space-4);
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    list-style: none;
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2) var(--space-4);
+      align-items: center;
+    }
+
+    a {
+      color: var(--brand);
+    }
+  }
+
   .tournament-admin__match {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 3rem 7rem;

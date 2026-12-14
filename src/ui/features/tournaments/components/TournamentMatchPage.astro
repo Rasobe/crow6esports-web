@@ -128,13 +128,24 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
       </p>
     </div>
 
+    {isFinished && match.games && (
+      <ol class="match-games" aria-label={t("match.games")}>
+        {match.games.map(({ a, b }, index) => (
+          <li>
+            <span class="match-games__label">{t("match.game", { n: index + 1 })}</span>
+            {a}-{b}
+          </li>
+        ))}
+      </ol>
+    )}
+
     {desk && (
       <MatchDesk
         tournament={tournament}
         match={match}
         number={number}
         desk={desk}
-        hostName={slots[0]!.name}
+        names={{ a: slots[0]!.name, b: slots[1]!.name }}
       />
     )}
     {!isSignedIn && canPlay && tournament.status === "live" && (
@@ -178,5 +189,6 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
 
 <script>
   import "@/scripts/confirm-forms";
+  import "../lib/evidence-upload";
   import "../lib/tournament-live";
 </script>

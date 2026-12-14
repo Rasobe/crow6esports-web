@@ -286,3 +286,15 @@ Migración `20261223090000_add_tournament_match_rooms.sql`.
 - **"Reclamar victoria":** el dueño, un manager o, en 1v1, el jugador, si su equipo está listo, el rival no y ha acabado la cortesía. Cuenta como ganar sin ceder partidas. El admin puede corregirlo como cualquier resultado.
 - **Avisos en el panel:** partidos en los que ha acabado la cortesía y falta un equipo o los dos.
 - **Cambios a la vez:** cada guardado comprueba `matches_revision`; si otro ha cambiado los partidos, se vuelve a leer y a decidir.
+
+## 19. Resultados de los equipos (fase 3, paso 3)
+
+Migración `20261224090000_add_tournament_reports.sql`.
+
+- **Quién y cuándo:** el dueño, un manager o, en 1v1, el jugador. Desde la hora del partido, o antes si los dos equipos están listos.
+- **Qué se pone:** los goles de cada partida y, si se quiere, una captura. La captura se reduce en el navegador y solo la ve el admin.
+- **El rival:** confirma o pone el suyo. Se compara el marcador de la serie, no los goles de cada partida. Si coincide, el ganador avanza.
+- **Sin respuesta:** a los 15 minutos se da por bueno. No hay tarea programada: se cierra cuando alguien abre el torneo, el partido o el panel.
+- **Disputa:** sale como aviso en el panel, con los dos resultados y sus capturas. El admin da por bueno uno o pone otro. También se cierra si un equipo corrige el suyo y coincide.
+- **Cambios:** si cambia el rival o la hora, los resultados enviados se borran. El admin puede corregir un partido terminado con las mismas reglas de siempre.
+- **Qué se ve:** al terminar, la página del partido enseña el marcador de cada partida.

@@ -1,0 +1,134 @@
+---
+import type { MatchSeat } from "@/application/tournaments/match-desk";
+import {
+  answerDeadline,
+  MAX_GOALS,
+  reportBlocker,
+  seriesScore,
+  type MatchReport,
+} from "@/domain/tournaments/match-report";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
+import MatchAction from "./MatchAction.astro";
+
+interface Props {
+  match: TournamentMatch;
+  target: { slug: string; number: number };
+  seat: MatchSeat;
+  reports: MatchReport[];
+  names: Record<"a" | "b", string>;
+}
+
+const { match, target, seat, reports, names } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.match.report");
+const { entry, slot } = seat;
+const mine = reports.find((report) => report.slot === slot);
+const rival = reports.find((report) => report.slot !== slot);
+
+/** Sin salto de línea dentro de un marcador. */
+const score = (a: number, b: number) => `${a}\u2060-\u2060${b}`;
+/** "Crow 6 3-1 Nova (2-1, 0-3, 4-2, 1-0)" */
+const summary = ({ games }: MatchReport) => {
+  const { scoreA, scoreB } = seriesScore(games);
+  return `${names.a} ${score(scoreA, scoreB)} ${names.b} (${games.map(({ a, b }) => score(a, b)).join(", ")})`;
+};
+const deadline = (report: MatchReport) => formatWeekdayTime(locale, answerDeadline(report));
+
+let lines = [t("hint")];
+if (mine && rival) {
+  lines = [
+    t("disputed"),
+    t("mine", { result: summary(mine) }),
+    t("rival", { result: summary(rival) }),
+  ];
+} else if (mine) {
+  lines = [t("mine", { result: summary(mine) }), t("waiting", { time: deadline(mine) })];
+} else if (rival) {
+  lines = [t("rival", { result: summary(rival) }), t("answer", { time: deadline(rival) })];
+}
+if (mine?.evidenceFile) lines.push(t("evidence_sent"));
+const formLabel = mine ? t("edit") : rival ? t("disagree") : t("open");
+const rows = Array.from({ length: match.bestOf }, (_, index) => ({
+  n: index + 1,
+  game: mine?.games[index],
+}));
+const isOpen = reportBlocker(match, new Date()) === null;
+---
+
+{isOpen && (
+  <div class="match-result">
+    {lines.map((line) => (
+      <p class="match-desk__text">{line}</p>
+    ))}
+    {!entry.canManage && <p class="match-desk__text">{t("managers")}</p>}
+
+    {entry.canManage && rival && !mine && (
+      <MatchAction
+        intent="confirm_report"
+        {...target}
+        entryId={entry.id}
+        reportedAt={rival.reportedAt}
+        label={t("confirm")}
+      />
+    )}
+    {entry.canManage && (
+      <details class="match-result__details">
+        <summary class:list={["btn btn--md", mine || rival ? "btn--ghost" : "btn--primary"]}>
+          {formLabel}
+        </summary>
+        <form
+          class="match-result__form"
+          method="post"
+          action="/api/tournaments/match"
+          enctype="multipart/form-data"
+        >
+          <input type="hidden" name="intent" value="report" />
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="slug" value={target.slug} />
+          <input type="hidden" name="number" value={target.number} />
+          <input type="hidden" name="entryId" value={entry.id} />
+          <p class="match-desk__text">{t("form_hint")}</p>
+          <table class="match-result__games">
+            <thead>
+              <tr>
+                <th scope="col">{t("game")}</th>
+                <th scope="col">{names.a}</th>
+                <th scope="col">{names.b}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ n, game }) => (
+                <tr>
+                  <th scope="row">{n}</th>
+                  {(["a", "b"] as const).map((side) => (
+                    <td>
+                      <input
+                        class="match-result__goals"
+                        type="number"
+                        name={`${side}${n}`}
+                        min="0"
+                        max={MAX_GOALS}
+                        inputmode="numeric"
+                        value={game?.[side]}
+                        required={n <= (match.bestOf + 1) / 2}
+                        aria-label={t("goals", { name: names[side], n })}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <label class="match-result__evidence">
+            <span>{t("evidence")}</span>
+            <input type="file" name="evidence" accept="image/*" data-evidence />
+          </label>
+          <button type="submit" class="btn btn--primary btn--md">
+            {t("send")}
+          </button>
+        </form>
+      </details>
+    )}
+  </div>
+)}

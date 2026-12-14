@@ -1,15 +1,17 @@
 ---
 interface Props {
-  intent: "ready" | "claim";
+  intent: "ready" | "claim" | "confirm_report";
   slug: string;
   number: number;
   entryId: string;
   label: string;
   /** Pregunta antes de enviar. */
   confirm?: string;
+  /** Al dar por bueno un resultado: cuál es el que se está viendo. */
+  reportedAt?: string;
 }
 
-const { intent, slug, number, entryId, label, confirm } = Astro.props;
+const { intent, slug, number, entryId, label, confirm, reportedAt } = Astro.props;
 ---
 
 <form method="post" action="/api/tournaments/match" data-confirm={confirm}>
@@ -18,6 +20,7 @@ const { intent, slug, number, entryId, label, confirm } = Astro.props;
   <input type="hidden" name="slug" value={slug} />
   <input type="hidden" name="number" value={number} />
   <input type="hidden" name="entryId" value={entryId} />
+  {reportedAt && <input type="hidden" name="reportedAt" value={reportedAt} />}
   <button type="submit" class="btn btn--primary btn--md">
     {label}
   </button>

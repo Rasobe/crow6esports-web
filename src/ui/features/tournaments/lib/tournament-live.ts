@@ -45,12 +45,18 @@ class TournamentPageElement extends HTMLElement {
       if (!fresh) return;
       for (const region of this.querySelectorAll<HTMLElement>("[data-live-region]")) {
         const update = fresh.querySelector(`[data-live-region="${region.dataset.liveRegion}"]`);
-        if (update && update.innerHTML !== region.innerHTML) this.replaceRegion(region, update);
+        if (update && update.innerHTML !== region.innerHTML && !this.isEditing(region))
+          this.replaceRegion(region, update);
       }
       if (fresh.dataset.live !== "true") window.clearInterval(this.timer);
     } catch {
       // Sin conexión o al salir de la página: se vuelve a intentar en la siguiente vuelta
     }
+  }
+
+  /** Con un formulario abierto no se toca: se perdería lo que ya se ha escrito. */
+  private isEditing(region: HTMLElement): boolean {
+    return region.querySelector("details[open] form") !== null;
   }
 
   private replaceRegion(region: HTMLElement, update: Element) {
