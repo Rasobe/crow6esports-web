@@ -14,6 +14,7 @@ import { ROOM_HOST, type MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { formatTime, formatWeekdayTime } from "@/ui/i18n";
+import MatchChat from "@/ui/features/tournaments/components/MatchChat.astro";
 import { matchAlerts } from "../../lib/match-alerts";
 import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
 import MatchReports from "./MatchReports.astro";
@@ -261,6 +262,17 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                       reports={reported}
                       names={{ a: nameA, b: nameB }}
                     />
+                  )}
+                  {canScore && (
+                    <details class="tournament-admin__chat">
+                      <summary>Chat del partido {number}</summary>
+                      <MatchChat
+                        matchId={match.id}
+                        names={{ a: nameA, b: nameB }}
+                        locale="es"
+                        isAdmin
+                      />
+                    </details>
                   )}
                 </li>
               );

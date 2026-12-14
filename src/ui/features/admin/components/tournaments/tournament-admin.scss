@@ -129,6 +129,17 @@
     }
   }
 
+  .tournament-admin__chat {
+    padding: 0 var(--space-4) var(--space-3);
+    font-size: var(--fs-sm);
+
+    > summary {
+      width: fit-content;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+  }
+
   .tournament-admin__time {
     display: flex;
     flex-wrap: wrap;

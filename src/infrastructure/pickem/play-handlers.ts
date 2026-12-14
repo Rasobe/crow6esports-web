@@ -16,6 +16,7 @@ import type { SignInProvider } from "@/domain/pickem/player";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
 import type { TeamAccount } from "@/domain/teams/team.repository";
 import type { TournamentAccount } from "@/domain/tournaments/tournament.repository";
+import type { MatchChat } from "@/domain/tournaments/match-chat";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 
 /** Lo que el endpoint monta por petición: la sesión del jugador (null sin SUPABASE_ANON_KEY). */
@@ -28,6 +29,8 @@ export interface PlayerContext {
   teamsFor: () => TeamAccount;
   /** Sus inscripciones en torneos, con su sesión. */
   tournamentsFor: () => TournamentAccount;
+  /** El chat de sus partidos, con su sesión. */
+  chatFor: () => MatchChat;
 }
 
 export interface PlayDeps {
