@@ -32,8 +32,8 @@
   --line-subtle: 1px solid var(--border-subtle);
 
   --text-primary: rgb(var(--white-rgb));
-  --text-secondary: rgb(var(--white-rgb) / 0.75);
-  --text-muted: rgb(var(--white-rgb) / 0.58);
+  --text-secondary: rgb(var(--white-rgb) / 0.85);
+  --text-muted: rgb(var(--white-rgb) / 0.68);
 
   /* Podio del ranking */
   --medal-gold: var(--brand);
@@ -62,15 +62,16 @@
   --ff-ui: var(--font-ui), sans-serif;
   --ff-body: var(--font-body), sans-serif;
 
-  --fs-2xs: 0.6875rem;
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.8125rem;
-  --fs-md: 0.875rem;
-  --fs-body: 0.9375rem;
-  --fs-base: 1rem;
-  --fs-lg: 1.125rem;
-  --fs-xl: 1.25rem;
-  --fs-2xl: 1.75rem;
+  /* Ningún texto baja de 14 px: la web se lee en el móvil y mientras se juega */
+  --fs-2xs: 0.875rem;
+  --fs-xs: 0.875rem;
+  --fs-sm: 0.9375rem;
+  --fs-md: 1rem;
+  --fs-body: 1.0625rem;
+  --fs-base: 1.0625rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: 2.125rem;
 
   --fs-h1: clamp(2.5rem, 7vw, 5rem);
   --fs-h2: clamp(2rem, 6vw, 4rem);
@@ -144,25 +145,6 @@
     color-mix(in srgb, var(--brand) 40%, transparent),
     var(--bg-base)
   );
-}
-
-/* Escala grande: páginas que se miran mientras se juega, a menudo desde lejos o en el móvil.
-   Cambia también lo que hay dentro (botones, logos de equipo) sin tocar cada componente. */
-[data-scale="large"] {
-  --text-secondary: rgb(var(--white-rgb) / 0.85);
-  --text-muted: rgb(var(--white-rgb) / 0.68);
-
-  --fs-2xs: 0.875rem;
-  --fs-xs: 0.875rem;
-  --fs-sm: 0.9375rem;
-  --fs-md: 1rem;
-  --fs-body: 1.0625rem;
-  --fs-base: 1.0625rem;
-  --fs-lg: 1.25rem;
-  --fs-xl: 1.5rem;
-  --fs-2xl: 2.125rem;
-
-  font-size: var(--fs-base);
 }
 
 /* Los tokens que cambian por viewport se redefinen aquí, no en cada componente */

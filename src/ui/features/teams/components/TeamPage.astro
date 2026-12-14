@@ -41,7 +41,7 @@ const playersCount = roster.players.length;
 const membersText = playersCount === 1 ? t("members_one") : t("members", { n: playersCount });
 ---
 
-<div class="teams" data-scale="large" data-team-page data-image-error={tt("image_error")}>
+<div class="teams" data-team-page data-image-error={tt("image_error")}>
   <a class="teams__back" href={localizePath(locale, ACCOUNT_TEAMS_PATH)}>
     {tt("back")}
   </a>

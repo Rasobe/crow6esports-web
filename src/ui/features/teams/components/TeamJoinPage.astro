@@ -26,7 +26,7 @@ const tj = createTranslator(locale, "teams.join");
 const seats = preview ? Math.max(TEAM_MAX_MEMBERS - preview.members, 0) : 0;
 ---
 
-<div class="team-join" data-scale="large">
+<div class="team-join">
   {preview ? (
     <article class="invite-card" aria-labelledby="invite-team-name">
       <p class="invite-card__label">{tj("eyebrow")}</p>
