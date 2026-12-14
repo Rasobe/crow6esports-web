@@ -129,6 +129,12 @@
     }
   }
 
+  .tournament-admin__overlay > summary {
+    width: fit-content;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
   .tournament-admin__chat {
     padding: 0 var(--space-4) var(--space-3);
     font-size: var(--fs-sm);
