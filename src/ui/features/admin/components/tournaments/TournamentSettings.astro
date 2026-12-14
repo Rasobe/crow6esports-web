@@ -1,0 +1,46 @@
+---
+import "../pickem/pickem-admin.scss";
+import "../pickem/pickem-event-actions.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import TournamentFields from "./TournamentFields.astro";
+
+interface Props {
+  tournament: Tournament;
+}
+
+const { tournament } = Astro.props;
+const action = `/api/admin/tournaments/${tournament.slug}`;
+---
+
+<section class="pickem-admin__section" aria-label="Ajustes">
+  <details class="pickem-actions__settings">
+    <summary class="pickem-actions__summary">Ajustes</summary>
+    <form class="pickem-admin__panel" method="post" action={action}>
+      <input type="hidden" name="intent" value="settings" />
+      <div class="pickem-admin__fields">
+        <TournamentFields tournament={tournament} />
+      </div>
+      <button type="submit" class="btn btn--primary btn--sm">
+        Guardar ajustes
+      </button>
+    </form>
+  </details>
+
+  <details class="pickem-actions__settings" id="borrar">
+    <summary class="pickem-actions__summary">Borrar torneo</summary>
+    <form class="pickem-admin__panel" method="post" action={action}>
+      <input type="hidden" name="intent" value="delete" />
+      <p class="pickem-admin__help">
+        Se borran también sus inscripciones y partidos. No se puede deshacer.
+      </p>
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">Escribe «{tournament.name}» para confirmar</span>
+        <input class="pickem-admin__control" name="confirmation" required autocomplete="off" />
+      </label>
+      <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
+        Borrar
+      </button>
+    </form>
+  </details>
+</section>

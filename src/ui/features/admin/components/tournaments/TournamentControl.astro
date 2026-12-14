@@ -1,0 +1,107 @@
+---
+import "../pickem/pickem-admin.scss";
+import "../pickem/pickem-event-actions.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { TournamentAdminDetail } from "@/application/tournaments/tournament-admin";
+import { isParticipant } from "@/domain/tournaments/entry";
+import { TOURNAMENT_STATUSES, type TournamentStatus } from "@/domain/tournaments/tournament";
+import { TOURNAMENT_STATUS_LABELS } from "../../lib/tournament-labels";
+
+interface Props {
+  detail: TournamentAdminDetail;
+}
+
+const { tournament, entries, matches, groups, champion } = Astro.props.detail;
+const action = `/api/admin/tournaments/${tournament.slug}`;
+const current = TOURNAMENT_STATUSES.indexOf(tournament.status);
+
+const accepted = entries.filter((entry) => entry.status === "accepted").length;
+const ready = entries.filter(isParticipant).length;
+const swissDone = groups.length > 0 && groups.every((group) => group.blocker === "swiss_finished");
+const hasPlayoffs = matches.some((match) => match.side !== "swiss");
+
+interface Step {
+  hint: string;
+  buttons: { label: string; intent: string; status?: TournamentStatus; ghost?: boolean }[];
+}
+
+function liveStep(): Step {
+  const undo = matches.some((match) => match.scoreA !== null)
+    ? []
+    : [{ label: "Volver al check-in", intent: "undo_start", ghost: true }];
+  if (champion) {
+    return {
+      hint: `Campeón: ${champion.name}.`,
+      buttons: [{ label: "Terminar torneo", intent: "status", status: "finished" }],
+    };
+  }
+  if (tournament.swiss && !hasPlayoffs) {
+    return swissDone
+      ? {
+          hint: "El suizo ha terminado.",
+          buttons: [{ label: "Crear playoffs", intent: "create_playoffs" }],
+        }
+      : {
+          hint: "Con todos los resultados de la ronda puestos, genera la siguiente.",
+          buttons: [{ label: "Siguiente ronda", intent: "next_round" }, ...undo],
+        };
+  }
+  return { hint: "Pon los resultados en cada partido.", buttons: undo };
+}
+
+const steps: Record<TournamentStatus, () => Step> = {
+  draft: () => ({
+    hint: "Nadie lo ve todavía.",
+    buttons: [{ label: "Abrir inscripción", intent: "status", status: "registration" }],
+  }),
+  registration: () => ({
+    hint: `${accepted} de ${tournament.capacity} plazas ocupadas.`,
+    buttons: [{ label: "Cerrar y abrir check-in", intent: "status", status: "check_in" }],
+  }),
+  check_in: () => ({
+    hint: `${ready} de ${accepted} con check-in. Solo juegan los que lo tienen.`,
+    buttons: [
+      { label: "Generar partidos y empezar", intent: "start" },
+      { label: "Quitar a los ausentes", intent: "drop_no_shows", ghost: true },
+      { label: "Reabrir inscripción", intent: "status", status: "registration", ghost: true },
+    ],
+  }),
+  live: liveStep,
+  finished: () => ({
+    hint: champion ? `Campeón: ${champion.name}.` : "Terminado.",
+    buttons: [{ label: "Reabrir", intent: "status", status: "live", ghost: true }],
+  }),
+};
+const step = steps[tournament.status]();
+---
+
+<section class="pickem-actions" aria-label="Estado del torneo">
+  <div class="pickem-actions__lifecycle">
+    <ol class="pickem-actions__steps">
+      {TOURNAMENT_STATUSES.map((status, index) => (
+        <li
+          class="pickem-actions__step"
+          data-state={index < current ? "done" : index === current ? "current" : "next"}
+          aria-current={index === current ? "step" : undefined}
+        >
+          {TOURNAMENT_STATUS_LABELS[status]}
+        </li>
+      ))}
+    </ol>
+    <div class="pickem-actions__now">
+      <p class="pickem-actions__hint">{step.hint}</p>
+      {step.buttons.map((button) => (
+        <form method="post" action={action}>
+          <input type="hidden" name="intent" value={button.intent} />
+          {button.status && <input type="hidden" name="status" value={button.status} />}
+          <button
+            type="submit"
+            class:list={["btn btn--sm", button.ghost ? "btn--ghost" : "btn--primary"]}
+          >
+            {button.label}
+          </button>
+        </form>
+      ))}
+    </div>
+  </div>
+</section>

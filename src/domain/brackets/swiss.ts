@@ -59,6 +59,8 @@ export function swissStandings(
   for (const item of played) {
     const a = item.teamAId ? records.get(item.teamAId) : undefined;
     const b = item.teamBId ? records.get(item.teamBId) : undefined;
+    // Descanso: una serie terminada sin rival cuenta como victoria
+    if (a && !item.teamBId && item.winnerId === a.teamId) a.wins++;
     if (!a || !b) continue;
     a.opponents.push(b.teamId);
     b.opponents.push(a.teamId);

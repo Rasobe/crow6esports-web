@@ -1,0 +1,162 @@
+---
+import "../pickem/pickem-admin.scss";
+import "../pickem/pickem-series-board.scss";
+import "./tournament-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { TournamentAdminDetail } from "@/application/tournaments/tournament-admin";
+import { winsNeeded, type SeriesSide } from "@/domain/brackets/series";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
+
+interface Props {
+  detail: TournamentAdminDetail;
+}
+
+const { tournament, entries, matches, groups } = Astro.props.detail;
+const action = `/api/admin/tournaments/${tournament.slug}`;
+const isLive = tournament.status === "live";
+const names = new Map(entries.map((entry) => [entry.id, entry.name]));
+const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : "Por decidir");
+const groupLabel = (index: number) => (groups.length > 1 ? ` · Grupo ${"AB"[index]}` : "");
+
+const roundLabel = (side: SeriesSide, round: number, groupIndex: number) => {
+  if (side !== "final") return `Ronda ${round}${side === "swiss" ? groupLabel(groupIndex) : ""}`;
+  return round === 1 ? "Gran final" : "Segunda final (si hace falta)";
+};
+
+const SIDES: readonly SeriesSide[] = ["swiss", "upper", "lower", "final"];
+const sides = SIDES.map((side) => {
+  const byRound = new Map<string, TournamentMatch[]>();
+  // Ya vienen ordenados por ronda y posición; aquí solo se juntan
+  for (const match of matches.filter((item) => item.side === side)) {
+    const key = `${match.round}:${match.groupIndex}`;
+    byRound.set(key, [...(byRound.get(key) ?? []), match]);
+  }
+  const rounds = [...byRound.values()]
+    .map((items) => ({
+      items,
+      round: items[0]!.round,
+      groupIndex: items[0]!.groupIndex,
+      played: items.filter((match) => match.status === "finished").length,
+      open: items.some((match) => match.status !== "finished" && match.teamAId && match.teamBId),
+    }))
+    .sort((a, b) => a.round - b.round || a.groupIndex - b.groupIndex);
+  return { side, rounds };
+}).filter(({ rounds }) => rounds.length > 0);
+
+const teamClass = (match: TournamentMatch, id: string | null) => {
+  if (!id) return "series-board__team--tbd";
+  if (!match.winnerId) return undefined;
+  return match.winnerId === id ? "series-board__team--winner" : "series-board__team--loser";
+};
+---
+
+<section class="pickem-admin__section" id="partidos" aria-labelledby="matches-title">
+  <h2 id="matches-title" class="pickem-admin__section-title">
+    Partidos
+    <span class="pickem-admin__count">{matches.length}</span>
+  </h2>
+
+  {groups.map((group) => (
+    <details class="series-board__round">
+      <summary class="series-board__summary">
+        <span class="series-board__round-name">Clasificación{groupLabel(group.index)}</span>
+      </summary>
+      <div class="pickem-admin__table-wrap">
+        <table class="pickem-admin__table">
+          <thead>
+            <tr>
+              <th scope="col">Equipo</th>
+              <th scope="col">Balance</th>
+              <th scope="col">Dif.</th>
+              <th scope="col">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {group.standings.map((record) => (
+              <tr>
+                <th scope="row">{nameOf(record.teamId)}</th>
+                <td>
+                  {record.wins}-{record.losses}
+                </td>
+                <td>{record.gameDiff > 0 ? `+${record.gameDiff}` : record.gameDiff}</td>
+                <td>{SWISS_STATUS_LABELS[record.status]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  ))}
+
+  {sides.map(({ side, rounds }) => (
+    <div class="series-board__side">
+      <h3 class="pickem-admin__side-title">{MATCH_SIDE_LABELS[side]}</h3>
+      {rounds.map((round) => (
+        <details class="series-board__round" open={round.open}>
+          <summary class="series-board__summary">
+            <span class="series-board__round-name">
+              {roundLabel(side, round.round, round.groupIndex)}
+            </span>
+            <span class="series-board__progress">
+              {round.played}/{round.items.length} jugados
+            </span>
+          </summary>
+          <ol class="series-board__list">
+            {round.items.map((match) => {
+              const isBye = match.status === "finished" && !match.teamBId;
+              const canScore = isLive && Boolean(match.teamAId && match.teamBId);
+              const nameA = nameOf(match.teamAId);
+              const nameB = isBye ? "Descansa" : nameOf(match.teamBId);
+              const scores = [
+                { name: "scoreA", value: match.scoreA, team: nameA },
+                { name: "scoreB", value: match.scoreB, team: nameB },
+              ];
+              return (
+                <li class="series-board__row" id={`partido-${match.id}`}>
+                  <form class="tournament-admin__match" method="post" action={action}>
+                    <input type="hidden" name="intent" value="result" />
+                    <input type="hidden" name="matchId" value={match.id} />
+                    <span
+                      class:list={[
+                        "series-board__team series-board__team--a",
+                        teamClass(match, match.teamAId),
+                      ]}
+                    >
+                      {nameA}
+                    </span>
+                    <span class="series-board__score">
+                      {scores.map((score) => (
+                        <input
+                          class="series-board__score-input"
+                          type="number"
+                          name={score.name}
+                          min="0"
+                          max={winsNeeded(match.bestOf)}
+                          required
+                          inputmode="numeric"
+                          value={score.value ?? ""}
+                          disabled={!canScore}
+                          aria-label={`Partidas de ${score.team}`}
+                        />
+                      ))}
+                    </span>
+                    <span class:list={["series-board__team", teamClass(match, match.teamBId)]}>
+                      {nameB}
+                    </span>
+                    <span class="tournament-admin__muted">Bo{match.bestOf}</span>
+                    {canScore && (
+                      <button type="submit" class="btn btn--ghost btn--sm">
+                        {match.status === "finished" ? "Corregir" : "Guardar"}
+                      </button>
+                    )}
+                  </form>
+                </li>
+              );
+            })}
+          </ol>
+        </details>
+      ))}
+    </div>
+  ))}
+</section>
