@@ -1,0 +1,21 @@
+---
+import { REASON_LENGTH } from "@/domain/tournaments/decision";
+
+interface Props {
+  label?: string;
+}
+
+const { label = "Motivo" } = Astro.props;
+---
+
+<label class="pickem-admin__field">
+  <span class="pickem-admin__label">{label}</span>
+  <input
+    class="pickem-admin__control"
+    name="reason"
+    required
+    minlength={REASON_LENGTH.min}
+    maxlength={REASON_LENGTH.max}
+    autocomplete="off"
+  />
+</label>

@@ -51,6 +51,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid_capacity:
     "Plazas no válidas: mínimo 4; máximo 64 en eliminación simple, 256 en doble y 16 por grupo en suizo.",
   slug_taken: "Ya existe un torneo con ese enlace. Prueba con otro nombre.",
+  reason_required: "Escribe el motivo (de 3 a 200 letras): queda en el registro.",
+  not_logged: "El cambio está hecho, pero no se ha podido apuntar en el registro de decisiones.",
   wrong_status: "Esa acción no se puede hacer en el estado actual del torneo.",
   registration_closed: "El torneo ya ha empezado: las inscripciones están cerradas.",
   tournament_not_found: "El torneo no existe o está en borrador.",

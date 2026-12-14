@@ -2,7 +2,7 @@ import { z } from "zod";
 import { BRACKET_FORMATS } from "@/domain/brackets/series";
 import { isPublicId } from "@/domain/players/public-player";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
-import { ROSTER_REASON } from "@/domain/tournaments/roster-change";
+import { REASON_LENGTH } from "@/domain/tournaments/decision";
 import {
   APPROVAL_MODES,
   COURTESY_MINUTES,
@@ -95,6 +95,8 @@ export const createTournamentSchema = z
 export const statusChangeSchema = z.object({ status: z.enum(TOURNAMENT_STATUSES) });
 export const entryIdSchema = z.object({ entryId: z.uuid() });
 
+export const reasonSchema = z.string().trim().min(REASON_LENGTH.min).max(REASON_LENGTH.max);
+
 /** Sin `playerOut`, entra en un hueco libre. */
 export const rosterChangeSchema = z.object({
   entryId: z.uuid(),
@@ -103,7 +105,7 @@ export const rosterChangeSchema = z.object({
     .refine((value) => value === "" || isPublicId(value))
     .transform((value) => value || null),
   playerIn: z.string().refine(isPublicId),
-  reason: z.string().trim().min(ROSTER_REASON.min).max(ROSTER_REASON.max),
+  reason: reasonSchema,
 });
 
 const score = z

@@ -20,6 +20,7 @@ export {
 export {
   TournamentControl,
   TournamentCreate,
+  TournamentDecisions,
   TournamentEntries,
   TournamentMatches,
   TournamentSettings,

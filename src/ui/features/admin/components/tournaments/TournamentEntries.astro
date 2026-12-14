@@ -4,17 +4,14 @@ import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { isParticipant } from "@/domain/tournaments/entry";
-import {
-  canChangeRoster,
-  type RosterCandidate,
-  type RosterChange,
-} from "@/domain/tournaments/roster-change";
+import { canChangeRoster, type RosterCandidate } from "@/domain/tournaments/roster-change";
 import { currentSeeding } from "@/domain/tournaments/seeding";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { seedField } from "@/infrastructure/tournaments/tournament-admin-schemas";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
-import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
+import { createTranslator } from "@/ui/i18n";
 import { ENTRY_STATUS_LABELS } from "../../lib/tournament-labels";
+import ReasonField from "./ReasonField.astro";
 import RosterChangeForm from "./RosterChangeForm.astro";
 
 interface Props {
@@ -22,10 +19,9 @@ interface Props {
   entries: readonly TournamentEntry[];
   /** Quién puede entrar en cada inscripción; null si no se puede saber. */
   rosterOptions: ReadonlyMap<string, RosterCandidate[]> | null;
-  rosterChanges: readonly RosterChange[];
 }
 
-const { tournament, entries, rosterOptions, rosterChanges } = Astro.props;
+const { tournament, entries, rosterOptions } = Astro.props;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const t = createTranslator("es", "players");
 const isOpen = tournament.status === "registration" || tournament.status === "check_in";
@@ -40,21 +36,13 @@ const rows = [
   ...others.map((entry) => ({ entry, position: null })),
 ];
 
-const names = new Map(entries.map((entry) => [entry.id, entry.name]));
-const changeText = ({ kind, nameIn, nameOut }: RosterChange) => {
-  if (kind === "add") return `entra ${nameIn}`;
-  if (kind === "role") return `${nameIn} pasa a titular y ${nameOut} a suplente`;
-  return `entra ${nameIn} por ${nameOut}`;
-};
-
 const ACCEPT = { intent: "accept_entry", label: "Aceptar" };
 const REJECT = { intent: "reject_entry", label: "Rechazar" };
-const DISQUALIFY = { intent: "disqualify", label: "Descalificar o retirar" };
 const READMIT = { intent: "readmit", label: "Readmitir" };
 const actionsFor = (entry: TournamentEntry) => {
   const { status, checkedInAt, disqualifiedAt } = entry;
   if (disqualifiedAt) return [READMIT];
-  if (!isOpen) return isParticipant(entry) ? [DISQUALIFY] : [];
+  if (!isOpen) return [];
   if (status === "rejected") return [ACCEPT];
   if (status !== "accepted") return [ACCEPT, REJECT];
   const checkIn = checkedInAt
@@ -134,16 +122,7 @@ const actionsFor = (entry: TournamentEntry) => {
               </td>
               {hasActions && (
                 <td>
-                  <form
-                    class="pickem-admin__inline"
-                    method="post"
-                    action={action}
-                    data-confirm={
-                      !isOpen && !entry.disqualifiedAt
-                        ? `¿Descalificar o retirar a ${entry.name}? Sus partidos por jugar pasan a ser victoria del rival.`
-                        : undefined
-                    }
-                  >
+                  <form class="pickem-admin__inline" method="post" action={action}>
                     <input type="hidden" name="entryId" value={entry.id} />
                     {actionsFor(entry).map(({ intent, label }) => (
                       <button
@@ -156,6 +135,23 @@ const actionsFor = (entry: TournamentEntry) => {
                       </button>
                     ))}
                   </form>
+                  {!isOpen && isParticipant(entry) && !entry.disqualifiedAt && (
+                    <details class="tournament-admin__roster">
+                      <summary>Descalificar o retirar</summary>
+                      <form
+                        method="post"
+                        action={action}
+                        data-confirm={`¿Descalificar o retirar a ${entry.name}? Sus partidos por jugar pasan a ser victoria del rival.`}
+                      >
+                        <input type="hidden" name="intent" value="disqualify" />
+                        <input type="hidden" name="entryId" value={entry.id} />
+                        <ReasonField />
+                        <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
+                          Descalificar o retirar
+                        </button>
+                      </form>
+                    </details>
+                  )}
                   {rosterOptions && canChangeRoster(tournament, entry) && (
                     <RosterChangeForm
                       tournament={tournament}
@@ -170,22 +166,6 @@ const actionsFor = (entry: TournamentEntry) => {
         </tbody>
       </table>
     </div>
-  )}
-
-  {rosterChanges.length > 0 && (
-    <details class="tournament-admin__roster">
-      <summary>Cambios de jugadores ({rosterChanges.length})</summary>
-      <ul>
-        {rosterChanges.map((change) => (
-          <li>
-            <b>{names.get(change.entryId)}</b>: {changeText(change)}. Motivo: {change.reason}
-            <span class="tournament-admin__muted">
-              {formatWeekdayTime("es", new Date(change.createdAt))}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </details>
   )}
 
   {isOpen && accepted.length > 1 && (

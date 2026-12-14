@@ -4,6 +4,7 @@ import "../pickem/pickem-series-board.scss";
 import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TournamentAdminDetail } from "@/application/tournaments/tournament-admin";
+import { REASON_LENGTH, type Decision } from "@/domain/tournaments/decision";
 import { winsNeeded, type SeriesSide } from "@/domain/brackets/series";
 import { estimateStartTimes } from "@/domain/tournaments/match-schedule";
 import type { AdminCall } from "@/domain/tournaments/admin-call";
@@ -17,6 +18,7 @@ import { formatTime, formatWeekdayTime } from "@/ui/i18n";
 import MatchChat from "@/ui/features/tournaments/components/MatchChat.astro";
 import { matchAlerts } from "../../lib/match-alerts";
 import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
+import DecisionList from "./DecisionList.astro";
 import MatchReports from "./MatchReports.astro";
 import TournamentCalls from "./TournamentCalls.astro";
 
@@ -25,9 +27,10 @@ interface Props {
   rooms: ReadonlyMap<string, MatchRoom>;
   reports: MatchReport[];
   calls: AdminCall[];
+  decisions: readonly Decision[];
 }
 
-const { detail, rooms, reports, calls } = Astro.props;
+const { detail, rooms, reports, calls, decisions } = Astro.props;
 const { tournament, entries, matches, groups } = detail;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const isLive = tournament.status === "live";
@@ -171,6 +174,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               const number = numbers.get(match.id);
               const room = isLive && isPlayable(match) ? rooms.get(match.id) : undefined;
               const reported = isLive && isPlayable(match) ? reportsOf(reports, match.id) : [];
+              const decided = decisions.filter((decision) => decision.matchId === match.id);
               const details = [
                 `Partido ${number}`,
                 !isBye && timeOf(match),
@@ -250,6 +254,18 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                       {nameB}
                     </span>
                     <span class="tournament-admin__muted">Bo{match.bestOf}</span>
+                    {canScore && match.status === "finished" && (
+                      <input
+                        class="pickem-admin__control tournament-admin__reason"
+                        name="reason"
+                        required
+                        minlength={REASON_LENGTH.min}
+                        maxlength={REASON_LENGTH.max}
+                        autocomplete="off"
+                        placeholder="Motivo de la corrección"
+                        aria-label={`Motivo para corregir el partido ${number}`}
+                      />
+                    )}
                     {canScore && (
                       <button type="submit" class="btn btn--ghost btn--sm">
                         {match.status === "finished" ? "Corregir" : "Guardar"}
@@ -262,6 +278,12 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                       reports={reported}
                       names={{ a: nameA, b: nameB }}
                     />
+                  )}
+                  {decided.length > 0 && (
+                    <details class="tournament-admin__chat">
+                      <summary>Decisiones ({decided.length})</summary>
+                      <DecisionList decisions={decided} />
+                    </details>
                   )}
                   {canScore && (
                     <details class="tournament-admin__chat">

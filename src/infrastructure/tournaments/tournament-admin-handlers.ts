@@ -21,6 +21,7 @@ import {
 } from "@/application/tournaments/tournament-admin";
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
+import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
@@ -31,6 +32,7 @@ import {
   redirectTo,
 } from "@/infrastructure/admin/admin-request";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { describeDecision, type TournamentSnapshot } from "./decision-text";
 import {
   callIdSchema,
   createTournamentSchema,
@@ -39,6 +41,7 @@ import {
   matchResultSchema,
   matchTimeSchema,
   parseSeedPositions,
+  reasonSchema,
   reportTargetSchema,
   rosterChangeSchema,
   statusChangeSchema,
@@ -48,6 +51,7 @@ import {
 export interface TournamentAdminDeps {
   getRepository: () => TournamentAdminRepository;
   getCalls: () => AdminCallRepository;
+  getDecisions: () => DecisionLog;
   getRosters: () => RosterChangeRepository;
   createId: () => string;
   /** 10 caracteres [a-z0-9] que no se pueden adivinar: protege el enlace de un torneo privado. */
@@ -210,12 +214,126 @@ const ANCHORS: Record<string, string> = {
   drop_no_shows: "#inscripciones",
   save_seeds: "#inscripciones",
   propose_seeds: "#inscripciones",
+  take_call: "#partidos",
+  resolve_call: "#partidos",
   next_round: "#partidos",
   create_playoffs: "#partidos",
 };
 
+/** Acciones de un partido. Null si no es una de ellas. */
+async function runMatchAction(
+  fields: Fields,
+  tournament: Tournament,
+  deps: TournamentAdminDeps,
+): Promise<Outcome | null> {
+  const repository = deps.getRepository();
+  switch (fields.intent) {
+    case "result": {
+      const parsed = matchResultSchema.safeParse(fields);
+      if (!parsed.success) return { ok: false, error: "invalid_score" };
+      const { matchId, ...score } = parsed.data;
+      return recordMatchResult(repository, tournament, matchId, score, deps.now());
+    }
+    case "match_time": {
+      const parsed = matchTimeSchema.safeParse(fields);
+      return parsed.success
+        ? setMatchTime(repository, tournament, parsed.data.matchId, parsed.data.startsAt)
+        : INVALID;
+    }
+    case "accept_report": {
+      const parsed = reportTargetSchema.safeParse(fields);
+      return parsed.success
+        ? acceptReport(repository, tournament, parsed.data, deps.now())
+        : INVALID;
+    }
+    case "new_room": {
+      const parsed = matchIdSchema.safeParse(fields);
+      return parsed.success
+        ? renewMatchRoom(repository, tournament, parsed.data.matchId, deps.createRoomCode)
+        : INVALID;
+    }
+    case "take_call":
+    case "resolve_call": {
+      const parsed = callIdSchema.safeParse(fields);
+      if (!parsed.success) return INVALID;
+      const calls = deps.getCalls();
+      const { callId } = parsed.data;
+      await (fields.intent === "take_call"
+        ? calls.take(tournament.id, callId)
+        : calls.resolve(tournament.id, callId));
+      return { ok: true };
+    }
+    default:
+      return null;
+  }
+}
+
+function anchorOf({ intent = "", matchId }: Fields): string {
+  const anchor = ANCHORS[intent];
+  if (anchor !== undefined) return anchor;
+  return matchIdSchema.safeParse({ matchId }).success ? `#partido-${matchId}` : "";
+}
+
+async function takeSnapshot(
+  tournament: Tournament,
+  deps: TournamentAdminDeps,
+  intent: string | undefined,
+): Promise<TournamentSnapshot> {
+  const repository = deps.getRepository();
+  const isCall = intent === "take_call" || intent === "resolve_call";
+  const [entries, matches, calls] = await Promise.all([
+    repository.listEntries(tournament),
+    repository.listMatches(tournament.id),
+    isCall ? deps.getCalls().listOpen(tournament.id) : [],
+  ]);
+  return { tournament, entries, matches, calls };
+}
+
+/** Corregir un partido cerrado y descalificar hay que explicarlo. */
+const needsReason = ({ intent, matchId }: Fields, { matches }: TournamentSnapshot): boolean =>
+  intent === "disqualify" ||
+  (intent === "result" &&
+    matches.some((match) => match.id === matchId && match.status === "finished"));
+
+/** Pueden fallar a medias, con parte del cambio ya guardado: se apuntan igualmente. */
+const PARTIAL_ACTIONS = new Set(["disqualify", "drop_no_shows"]);
+
+/** False si la decisión no se ha podido apuntar: la acción ya está hecha. */
+async function logDecision(
+  fields: Fields,
+  before: TournamentSnapshot,
+  adminEmail: string,
+  deps: TournamentAdminDeps,
+): Promise<boolean> {
+  try {
+    const { id, slug } = before.tournament;
+    const tournament = await deps.getRepository().findBySlug(slug);
+    if (!tournament) return false;
+    const after = await takeSnapshot(tournament, deps, undefined);
+    const described = describeDecision(fields, before, after);
+    if (!described) return true;
+    const reason = reasonSchema.safeParse(fields.reason);
+    await deps.getDecisions().add(id, {
+      ...described,
+      adminEmail,
+      action: fields.intent ?? "",
+      reason: reason.success ? reason.data : null,
+    });
+    return true;
+  } catch (error) {
+    console.error("The admin decision could not be logged", error);
+    return false;
+  }
+}
+
+/** `adminEmail` sale de la sesión que ha comprobado el middleware, nunca del formulario. */
 export function createTournamentActionHandler(deps: TournamentAdminDeps) {
-  return async (request: Request, rawSlug: string | undefined): Promise<Response> => {
+  return async (
+    request: Request,
+    rawSlug: string | undefined,
+    adminEmail: string | undefined,
+  ): Promise<Response> => {
+    if (!adminEmail) return jsonError("forbidden", 403);
     const fields = await readPanelForm(request);
     if (fields instanceof Response) return fields;
     const slug = slugSchema.safeParse(rawSlug);
@@ -232,45 +350,24 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
           ? redirectTo(`${TOURNAMENTS_ADMIN_PAGE}?deleted=1`)
           : back(page, result, "#borrar");
       }
-      if (fields.intent === "result") {
-        const parsed = matchResultSchema.safeParse(fields);
-        if (!parsed.success) return back(page, { ok: false, error: "invalid_score" }, "#partidos");
-        const { matchId, ...score } = parsed.data;
-        const result = await recordMatchResult(repository, tournament, matchId, score, deps.now());
-        return back(page, result, `#partido-${matchId}`);
+
+      const anchor = anchorOf(fields);
+      const before = await takeSnapshot(tournament, deps, fields.intent);
+      if (needsReason(fields, before) && !reasonSchema.safeParse(fields.reason).success) {
+        return back(page, { ok: false, error: "reason_required" }, anchor);
       }
-      if (fields.intent === "match_time") {
-        const parsed = matchTimeSchema.safeParse(fields);
-        if (!parsed.success) return back(page, INVALID, "#partidos");
-        const { matchId, startsAt } = parsed.data;
-        const result = await setMatchTime(repository, tournament, matchId, startsAt);
-        return back(page, result, `#partido-${matchId}`);
+      const outcome =
+        (await runMatchAction(fields, tournament, deps)) ??
+        (await runAction(fields, tournament, deps));
+      if (!outcome.ok && !PARTIAL_ACTIONS.has(fields.intent ?? "")) {
+        return back(page, outcome, anchor);
       }
-      if (fields.intent === "accept_report") {
-        const parsed = reportTargetSchema.safeParse(fields);
-        if (!parsed.success) return back(page, INVALID, "#partidos");
-        const result = await acceptReport(repository, tournament, parsed.data, deps.now());
-        return back(page, result, `#partido-${parsed.data.matchId}`);
-      }
-      if (fields.intent === "take_call" || fields.intent === "resolve_call") {
-        const parsed = callIdSchema.safeParse(fields);
-        if (!parsed.success) return back(page, INVALID, "#partidos");
-        const calls = deps.getCalls();
-        const { callId } = parsed.data;
-        await (fields.intent === "take_call"
-          ? calls.take(tournament.id, callId)
-          : calls.resolve(tournament.id, callId));
-        return back(page, { ok: true }, "#partidos");
-      }
-      if (fields.intent === "new_room") {
-        const parsed = matchIdSchema.safeParse(fields);
-        if (!parsed.success) return back(page, INVALID, "#partidos");
-        const { matchId } = parsed.data;
-        const result = await renewMatchRoom(repository, tournament, matchId, deps.createRoomCode);
-        return back(page, result, `#partido-${matchId}`);
-      }
-      const outcome = await runAction(fields, tournament, deps);
-      return back(page, outcome, ANCHORS[fields.intent ?? ""]);
+      const isLogged = await logDecision(fields, before, adminEmail, deps);
+      return back(
+        page,
+        isLogged || !outcome.ok ? outcome : { ok: false, error: "not_logged" },
+        anchor,
+      );
     } catch (error) {
       console.error("Tournament action failed", error);
       return back(page, { ok: false, error: "failed" });

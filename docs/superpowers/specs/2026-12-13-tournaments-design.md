@@ -354,3 +354,13 @@ Migración `20261226090000_add_tournament_chat.sql`.
   - el rival lo ve en el chat de los partidos por jugar.
 - **Sala:** si sale un jugador y aún no ha hecho nadie el check-in del partido, se crea una sala nueva, porque conoce la contraseña. Si ya están entrando, la puede renovar el admin.
 - **Base de datos:** `20261228090000_add_tournament_roster_changes.sql`. Todo se comprueba ahí con el torneo bloqueado, así que dos cambios a la vez o un formulario viejo no estropean el roster.
+
+## 26. Registro de decisiones
+
+- **Qué se apunta:** todo lo que cambia un admin desde el panel: resultados, horas, salas, llamadas, inscripciones, roster, descalificaciones, ajustes y estado del torneo. Con el correo del admin, la hora y los nombres de ese momento.
+- **Motivo obligatorio:** al corregir un resultado, descalificar y cambiar un jugador.
+- **Dónde se ve:** en "Registro de decisiones" del panel y, las de un partido, en ese partido. No es público.
+- **No se puede tocar:** la base de datos solo deja añadir y leer, ni el servidor puede editar o borrar. Se va si se borra el torneo.
+- **Qué no se apunta:** lo que hace la web sola (incomparecencias y resultados que coinciden), los mensajes del chat y la predicción de la IA.
+- **Si falla:** el cambio se queda hecho y el panel avisa de que no se ha apuntado.
+- **Base de datos:** `20261229090000_add_tournament_decisions.sql`.
