@@ -1,0 +1,86 @@
+import { canManageTeam, type TeamMember, type TeamRole } from "@/domain/teams/team";
+import { needsTeam, startersFor, type Tournament } from "./tournament";
+
+/** Suplentes como máximo por inscripción, en cualquier modalidad de equipo. */
+export const MAX_SUBSTITUTES = 2;
+
+export const ENTRY_STATUSES = ["pending", "accepted", "waitlisted", "rejected"] as const;
+export type EntryStatus = (typeof ENTRY_STATUSES)[number];
+
+/** Identificadores públicos de los jugadores elegidos para un torneo. */
+export interface RosterSelection {
+  starters: readonly string[];
+  substitutes: readonly string[];
+}
+
+/** Los fallos que devuelve la base de datos al inscribirse; la web los traduce tal cual. */
+export const REGISTRATION_ERRORS = [
+  "login_required",
+  "no_profile",
+  "not_manager",
+  "tournament_not_found",
+  "registration_closed",
+  "team_required",
+  "already_registered",
+  "invalid_roster",
+  "player_taken",
+  "entry_rejected",
+  "not_accepted",
+  "tournament_full",
+] as const;
+export type RegistrationError = (typeof REGISTRATION_ERRORS)[number];
+
+export const isRegistrationError = (value: string): value is RegistrationError =>
+  (REGISTRATION_ERRORS as readonly string[]).includes(value);
+
+export type RosterError =
+  "wrong_starters" | "too_many_substitutes" | "duplicated_player" | "not_a_member" | "is_staff";
+
+/**
+ * Titulares justos para la modalidad, hasta 2 suplentes, sin repetir a nadie, y todos miembros
+ * del equipo que juegan: el staff no entra en el roster.
+ */
+export function validateRoster(
+  mode: Tournament["mode"],
+  { starters, substitutes }: RosterSelection,
+  members: readonly Pick<TeamMember, "publicId" | "plays">[],
+): RosterError | null {
+  if (starters.length !== startersFor(mode)) return "wrong_starters";
+  if (substitutes.length > MAX_SUBSTITUTES) return "too_many_substitutes";
+  const selected = [...starters, ...substitutes];
+  if (new Set(selected).size !== selected.length) return "duplicated_player";
+  const chosen = selected.map((id) => members.find((member) => member.publicId === id));
+  if (chosen.some((member) => !member)) return "not_a_member";
+  if (chosen.some((member) => !member?.plays)) return "is_staff";
+  return null;
+}
+
+/** Los elegidos que ya juegan este torneo con otra inscripción activa. */
+export const takenPlayers = (
+  { starters, substitutes }: RosterSelection,
+  activePlayerIds: ReadonlySet<string>,
+): string[] => [...starters, ...substitutes].filter((id) => activePlayerIds.has(id));
+
+/** Lleno manda sobre el tipo de aprobación: sin plaza, siempre a la lista de espera. */
+export function initialEntryStatus(
+  tournament: Pick<Tournament, "capacity" | "approval">,
+  acceptedEntries: number,
+): EntryStatus {
+  if (acceptedEntries >= tournament.capacity) return "waitlisted";
+  return tournament.approval === "manual" ? "pending" : "accepted";
+}
+
+/** Quién puede inscribir a un equipo: su dueño o un manager, con la inscripción abierta. */
+export const canRegisterTeam = (
+  tournament: Pick<Tournament, "mode" | "status">,
+  role: TeamRole | null,
+): boolean =>
+  tournament.status === "registration" && needsTeam(tournament.mode) && canManageTeam(role);
+
+/** Retirarse es posible hasta que empieza el torneo; después decide el admin. */
+export const canWithdraw = (
+  tournament: Pick<Tournament, "status">,
+  entryStatus: EntryStatus,
+): boolean =>
+  (tournament.status === "registration" || tournament.status === "check_in") &&
+  entryStatus !== "rejected";
