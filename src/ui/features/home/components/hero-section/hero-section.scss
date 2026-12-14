@@ -181,6 +181,7 @@
 
     @include below(md) {
       flex-basis: 100%;
+      white-space: normal;
     }
   }
 

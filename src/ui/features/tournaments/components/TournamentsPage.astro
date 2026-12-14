@@ -17,7 +17,7 @@ const t = createTranslator(locale, "tournaments");
 
 <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
 
-<div class="tournaments" data-scale="large">
+<div class="tournaments">
   {tournaments.length === 0 ? (
     <p class="tournaments__empty">{t("empty")}</p>
   ) : (

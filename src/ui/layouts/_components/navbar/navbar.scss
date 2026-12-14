@@ -83,7 +83,7 @@
     padding: 0;
   }
 
-  @include above(md) {
+  @include above(lg) {
     .navbar__links {
       display: flex;
     }
@@ -152,7 +152,7 @@
     }
   }
 
-  @include above(md) {
+  @include above(lg) {
     .navbar__cta {
       display: inline-flex;
     }

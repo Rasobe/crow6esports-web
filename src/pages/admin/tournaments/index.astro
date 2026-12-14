@@ -17,53 +17,51 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
 ---
 
 <AdminLayout title="Torneos" current="tournaments">
-  <div data-scale="large">
-    <h1 class="admin__title">Torneos</h1>
-    {deleted && <AdminNotice tone="success" message="Torneo borrado." />}
-    {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  <h1 class="admin__title">Torneos</h1>
+  {deleted && <AdminNotice tone="success" message="Torneo borrado." />}
+  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
-    {tournaments.length > 0 ? (
-      <div class="pickem-admin__table-wrap">
-        <table class="pickem-admin__table">
-          <thead>
+  {tournaments.length > 0 ? (
+    <div class="pickem-admin__table-wrap">
+      <table class="pickem-admin__table">
+        <thead>
+          <tr>
+            <th scope="col">Torneo</th>
+            <th scope="col">Empieza</th>
+            <th scope="col">Formato</th>
+            <th scope="col">Estado</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tournaments.map((tournament) => (
             <tr>
-              <th scope="col">Torneo</th>
-              <th scope="col">Empieza</th>
-              <th scope="col">Formato</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acciones</th>
+              <th scope="row">
+                <a href={`/admin/tournaments/${tournament.slug}`}>{tournament.name}</a>
+              </th>
+              <td>{isoToMadridLocal(tournament.startsAt).replace("T", " ")}</td>
+              <td>
+                {tournament.mode} · {TOURNAMENT_FORMAT_LABELS[tournament.format]}
+              </td>
+              <td>{TOURNAMENT_STATUS_LABELS[tournament.status]}</td>
+              <td>
+                <a
+                  href={`?from=${tournament.slug}#nuevo`}
+                  aria-label={`Duplicar ${tournament.name}`}
+                >
+                  Duplicar
+                </a>
+              </td>
             </tr>
-          </thead>
-          <tbody>
-            {tournaments.map((tournament) => (
-              <tr>
-                <th scope="row">
-                  <a href={`/admin/tournaments/${tournament.slug}`}>{tournament.name}</a>
-                </th>
-                <td>{isoToMadridLocal(tournament.startsAt).replace("T", " ")}</td>
-                <td>
-                  {tournament.mode} · {TOURNAMENT_FORMAT_LABELS[tournament.format]}
-                </td>
-                <td>{TOURNAMENT_STATUS_LABELS[tournament.status]}</td>
-                <td>
-                  <a
-                    href={`?from=${tournament.slug}#nuevo`}
-                    aria-label={`Duplicar ${tournament.name}`}
-                  >
-                    Duplicar
-                  </a>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    ) : (
-      <p>Todavía no hay torneos.</p>
-    )}
-
-    <div class="pickem-admin__section">
-      <TournamentCreate source={source} />
+          ))}
+        </tbody>
+      </table>
     </div>
+  ) : (
+    <p>Todavía no hay torneos.</p>
+  )}
+
+  <div class="pickem-admin__section">
+    <TournamentCreate source={source} />
   </div>
 </AdminLayout>

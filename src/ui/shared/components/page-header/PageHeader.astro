@@ -12,7 +12,7 @@ interface Props {
 const { eyebrow, title, description, compact = false } = Astro.props;
 ---
 
-<header class:list={["page-header", compact && "page-header--compact"]} data-scale="large">
+<header class:list={["page-header", compact && "page-header--compact"]}>
   <span class="page-header__slash" aria-hidden="true"></span>
   <span class="page-header__watermark" aria-hidden="true">
     {title}

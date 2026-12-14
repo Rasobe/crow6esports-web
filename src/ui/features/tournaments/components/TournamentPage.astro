@@ -68,11 +68,7 @@ const facts = [
 ];
 ---
 
-<tournament-page
-  class="tournament"
-  data-scale="large"
-  data-live={String(tournament.status === "live")}
->
+<tournament-page class="tournament" data-live={String(tournament.status === "live")}>
   <div class="tournament__head" data-live-region="head">
     <header class="tournament-hero">
       <span class="tournament-status" data-status={tournament.status}>

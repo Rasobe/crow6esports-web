@@ -380,8 +380,8 @@ Migración `20261226090000_add_tournament_chat.sql`.
 - **Solo en torneos privados** y antes de empezar, hasta llenar las plazas. Quedan apuntados en el registro de decisiones.
 - **Qué son:** inscripciones sin equipo ni jugadores. No hacen el check-in de cada partido ni ponen resultados: eso lo hace el admin desde el panel.
 
-## 29. Escala grande
+## 29. Escala de letra
 
-Las páginas de torneos, públicas y del panel, llevan `data-scale="large"` en su raíz: redefine los tamaños de letra (`_tokens.scss`) y crecen también los botones y logos compartidos, sin tocar el resto de la web. El cuadro de OBS no la usa porque se ajusta solo a la pantalla.
+Los tamaños grandes que nacieron en torneos son ahora la escala única de toda la web (`_tokens.scss`): ningún texto baja de 14 px. Ya no existe `data-scale`.
 
 Las normas se muestran en bloques separados por líneas en blanco; si la primera línea va en mayúsculas, es el título.
