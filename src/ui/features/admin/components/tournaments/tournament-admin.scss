@@ -62,11 +62,39 @@
     }
   }
 
-  .tournament-admin__number {
+  .tournament-admin__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    align-items: baseline;
     padding: var(--space-3) var(--space-4) 0;
-    margin: 0;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--text-muted);
+  }
+
+  .tournament-admin__number {
+    margin: 0;
+  }
+
+  .tournament-admin__edit {
+    // Abierto pasa a su propia línea, con los formularios debajo
+    &[open] {
+      flex-basis: 100%;
+    }
+
+    summary {
+      width: fit-content;
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &:hover {
+        color: var(--brand);
+      }
+    }
   }
 
   .tournament-admin__time {
@@ -74,7 +102,7 @@
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
-    padding: 0 var(--space-4) var(--space-3);
+    margin-top: var(--space-2);
 
     input {
       width: auto;

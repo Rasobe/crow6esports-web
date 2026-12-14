@@ -3,7 +3,7 @@ import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { TeamMark } from "@/ui/shared/components";
 import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
-import { isBye, slotView, type MatchContext } from "../../lib/match-view";
+import { isBye, slotView, startText, type MatchContext } from "../../lib/match-view";
 
 interface Props {
   match: TournamentMatch;
@@ -20,9 +20,9 @@ const hasPage = !isBye(match);
 const Tag = hasPage ? "a" : "div";
 const href = hasPage ? localizePath(locale, tournamentMatchPath(context.slug, number)) : undefined;
 const time =
-  match.startsAt && match.status !== "finished"
-    ? formatWeekdayTime(locale, new Date(match.startsAt))
-    : null;
+  match.status === "finished"
+    ? null
+    : startText(match, context, (date) => formatWeekdayTime(locale, date), t);
 ---
 
 <Tag class:list={["match-card", isMine && "match-card--mine"]} href={href}>
