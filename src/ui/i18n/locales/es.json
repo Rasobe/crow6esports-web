@@ -2178,6 +2178,38 @@
     }
   },
   "admin": {
+    "staff": {
+      "title": "Staff",
+      "lead": "Quién entra en el panel y qué puede tocar. Los superadmins salen de ADMIN_EMAILS y lo ven todo; el resto, solo su parte.",
+      "list_title": "Con acceso",
+      "email": "Email",
+      "role": "Rol",
+      "since": "Desde",
+      "actions": "Acciones",
+      "from_env": "ADMIN_EMAILS",
+      "remove": "Quitar",
+      "confirm_remove": "¿Quitar el acceso al panel a {email}? Su cuenta sigue, pero ya no entrará.",
+      "empty": "Todavía no hay nadie más en el staff.",
+      "add_title": "Dar acceso",
+      "add_help": "Entra con este email y una contraseña en /admin/login. Si aún no tiene cuenta, pon una contraseña de al menos {n} caracteres y pásasela; si ya la tiene, déjala vacía para no cambiarla.",
+      "password": "Contraseña (opcional si ya tiene cuenta)",
+      "save": "Guardar",
+      "roles": {
+        "superadmin": "Superadmin",
+        "tournaments": "Admin de torneos"
+      },
+      "done": {
+        "saved": "Acceso guardado.",
+        "removed": "Acceso quitado."
+      },
+      "errors": {
+        "invalid": "Revisa el email y el rol.",
+        "is_superadmin": "Ese email ya es superadmin (ADMIN_EMAILS).",
+        "password_required": "Ese email no tiene cuenta: pon una contraseña para crearla.",
+        "weak_password": "La contraseña es demasiado corta.",
+        "failed": "No se ha podido guardar. Inténtalo de nuevo."
+      }
+    },
     "common": {
       "saved": "Cambios guardados.",
       "save_failed": "No se pudieron guardar los cambios. Inténtalo de nuevo.",
@@ -2201,7 +2233,8 @@
         "tryouts": "Tryouts",
         "coaching": "Coaching",
         "pickem": "Predicciones",
-        "tournaments": "Torneos"
+        "tournaments": "Torneos",
+        "staff": "Staff"
       }
     },
     "login": {

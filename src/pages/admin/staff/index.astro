@@ -1,0 +1,19 @@
+---
+import { listStaff } from "@/application/admin/staff";
+import { container } from "@/infrastructure/container";
+import { StaffPanel } from "@/ui/features/admin/components/staff";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const staff = await listStaff(container.staffRepository);
+const params = Astro.url.searchParams;
+---
+
+<AdminLayout title={adminTranslator("header")("nav.staff")} current="staff">
+  <StaffPanel
+    superadmins={container.adminAllowedEmails}
+    staff={staff}
+    done={params.get("done")}
+    error={params.get("error")}
+  />
+</AdminLayout>

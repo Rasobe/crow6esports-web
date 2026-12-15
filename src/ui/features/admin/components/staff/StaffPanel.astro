@@ -1,0 +1,123 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./staff-panel.scss";
+import "@/ui/shared/components/button/button.scss";
+import { STAFF_ROLES } from "@/domain/admin/admin-access";
+import { STAFF_PASSWORD_MIN, type StaffMember } from "@/domain/admin/staff";
+import { formatDate } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
+import { AdminNotice } from "../admin-notice";
+
+interface Props {
+  superadmins: readonly string[];
+  staff: readonly StaffMember[];
+  done: string | null;
+  error: string | null;
+}
+
+const { superadmins, staff, done, error } = Astro.props;
+const t = adminTranslator("staff");
+const errorMessage = adminErrorMessage("staff.errors")(error);
+---
+
+<h1 class="admin__title">{t("title")}</h1>
+<p class="pickem-admin__help">{t("lead")}</p>
+
+{done && (
+  <AdminNotice tone="success" message={t(`done.${done === "removed" ? "removed" : "saved"}`)} />
+)}
+{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+
+<section class="pickem-admin__section" aria-labelledby="staff-list">
+  <h2 class="pickem-admin__panel-title" id="staff-list">
+    {t("list_title")}
+  </h2>
+  <table class="pickem-admin__table">
+    <thead>
+      <tr>
+        <th scope="col">{t("email")}</th>
+        <th scope="col">{t("role")}</th>
+        <th scope="col">{t("since")}</th>
+        <th scope="col">
+          <span class="sr-only">{t("actions")}</span>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      {superadmins.map((email) => (
+        <tr>
+          <td>{email}</td>
+          <td>{t("roles.superadmin")}</td>
+          <td class="staff-panel__muted">{t("from_env")}</td>
+          <td />
+        </tr>
+      ))}
+      {staff.map(({ email, role, createdAt }) => (
+        <tr>
+          <td>{email}</td>
+          <td>{t(`roles.${role}`)}</td>
+          <td>{formatDate(ADMIN_LOCALE, new Date(createdAt))}</td>
+          <td>
+            <form
+              method="post"
+              action="/api/admin/staff"
+              data-confirm={t("confirm_remove", { email })}
+            >
+              <input type="hidden" name="intent" value="remove" />
+              <input type="hidden" name="email" value={email} />
+              <button type="submit" class="btn btn--ghost btn--sm">
+                {t("remove")}
+              </button>
+            </form>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  {staff.length === 0 && <p class="pickem-admin__help">{t("empty")}</p>}
+</section>
+
+<form class="pickem-admin__panel staff-panel__form" method="post" action="/api/admin/staff">
+  <h2 class="pickem-admin__panel-title">{t("add_title")}</h2>
+  <p class="pickem-admin__help">{t("add_help", { n: STAFF_PASSWORD_MIN })}</p>
+  <input type="hidden" name="intent" value="save" />
+  <div class="pickem-admin__fields">
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("email")}</span>
+      <input
+        class="pickem-admin__control"
+        type="email"
+        name="email"
+        required
+        maxlength="254"
+        autocomplete="off"
+      />
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("role")}</span>
+      <select class="pickem-admin__control" name="role">
+        {STAFF_ROLES.map((role) => (
+          <option value={role}>{t(`roles.${role}`)}</option>
+        ))}
+      </select>
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("password")}</span>
+      <input
+        class="pickem-admin__control"
+        type="password"
+        name="password"
+        minlength={STAFF_PASSWORD_MIN}
+        maxlength="128"
+        autocomplete="new-password"
+      />
+    </label>
+  </div>
+  <button type="submit" class="btn btn--primary btn--md">
+    {t("save")}
+  </button>
+</form>
+
+<script>
+  import "@/scripts/confirm-forms";
+</script>
