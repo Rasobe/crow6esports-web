@@ -66,6 +66,7 @@ function setup(overrides: Partial<TournamentAdminRepository> = {}) {
     createRoomCode: (length: number) => "K".repeat(length),
     now: () => new Date(0),
     getPredictor: (): BracketPredictor | null => null,
+    notifyPlayers: vi.fn(async () => {}),
     runInBackground: vi.fn(),
   };
   const act = createTournamentActionHandler(deps);
@@ -169,10 +170,12 @@ describe("createTournamentActionHandler", () => {
       createRoomCode: (length: number) => "K".repeat(length),
       now: () => new Date(0),
       getPredictor: () => ({ predict: () => new Promise(() => {}) }),
+      notifyPlayers: vi.fn(async () => {}),
       runInBackground,
     });
     expect(location(await act(post({ intent: "start" }), "copa", ADMIN))).toContain("saved=1");
-    expect(runInBackground).toHaveBeenCalledOnce();
+    // La predicción y los avisos a los jugadores siguen después de responder
+    expect(runInBackground).toHaveBeenCalledTimes(2);
   });
 
   it("cambia un jugador solo de una inscripción de ese torneo y con motivo", async () => {

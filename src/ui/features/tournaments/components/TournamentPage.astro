@@ -6,13 +6,15 @@ import {
   type TournamentPage as TournamentPageData,
 } from "@/application/tournaments/tournaments";
 import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } from "@/ui/i18n";
-import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
+import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { podiumImagePath } from "../lib/podium-image-path";
 import { createMatchContext, startText } from "../lib/match-view";
 import { rulesBlocks } from "../lib/rules-view";
 import { streamEmbedUrl } from "../lib/stream-embed";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
+import TournamentPodium from "./_components/TournamentPodium.astro";
 import TournamentTeams from "./_components/TournamentTeams.astro";
 
 interface Props {
@@ -27,8 +29,14 @@ interface Props {
 }
 
 const { page, viewer, tab, teamId, done, error } = Astro.props;
-const { tournament, entries, matches, champion, forecast } = page;
+const { tournament, entries, matches, forecast, podium } = page;
+// Con podio, el campeón ya sale en él
+const champion = podium.length > 0 ? null : page.champion;
 const { locale } = Astro.locals;
+const shareUrl = new URL(
+  localizePath(locale, tournamentPath(tournament.slug)),
+  Astro.url.origin,
+).toString();
 const t = createTranslator(locale, "tournaments");
 const isSolo = tournament.mode === "1v1";
 
@@ -84,6 +92,14 @@ const facts = [
         ))}
       </dl>
     </header>
+
+    {podium.length > 0 && (
+      <TournamentPodium
+        page={page}
+        shareUrl={shareUrl}
+        imageUrl={podiumImagePath(tournament.slug, locale)}
+      />
+    )}
 
     {(champion || next || forecast) && (
       <div class="tournament__highlights">

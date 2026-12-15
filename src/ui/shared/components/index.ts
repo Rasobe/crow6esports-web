@@ -22,3 +22,4 @@ export * from "./testimonials";
 export * from "./team-mark";
 export * from "./text-field";
 export * from "./textarea-field";
+export * from "./tournament-history";

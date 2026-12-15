@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canChangeStatus, maxCapacity, needsTeam, slugFromName, startersFor } from "./tournament";
+import {
+  canChangeStatus,
+  maxCapacity,
+  needsTeam,
+  nextEditionName,
+  slugFromName,
+  startersFor,
+} from "./tournament";
 
 describe("modalidades", () => {
   it("pide los titulares de cada modalidad y equipo salvo en 1v1", () => {
@@ -31,5 +38,22 @@ describe("slugFromName", () => {
     expect(slugFromName("  Copa de Ñandú: ¡2027! ")).toBe("copa-de-nandu-2027");
     expect(slugFromName("¡¡¡")).toBe("torneo");
     expect(slugFromName("a".repeat(59) + " bc")).toBe("a".repeat(59));
+  });
+});
+
+describe("nextEditionName", () => {
+  it("sube el último número del nombre", () => {
+    expect(nextEditionName("Copa Crow #3")).toBe("Copa Crow #4");
+    expect(nextEditionName("Copa 2027 Invierno")).toBe("Copa 2028 Invierno");
+    expect(nextEditionName("Liga 9")).toBe("Liga 10");
+  });
+
+  it("sin número añade la segunda edición", () => {
+    expect(nextEditionName("Copa Crow")).toBe("Copa Crow 2");
+  });
+
+  it("no pasa del largo máximo", () => {
+    const long = "x".repeat(79);
+    expect(nextEditionName(long)).toBe(long);
   });
 });

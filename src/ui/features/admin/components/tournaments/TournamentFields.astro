@@ -1,6 +1,11 @@
 ---
 import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
-import { APPROVAL_MODES, COURTESY_MINUTES, type Tournament } from "@/domain/tournaments/tournament";
+import {
+  APPROVAL_MODES,
+  COURTESY_MINUTES,
+  nextEditionName,
+  type Tournament,
+} from "@/domain/tournaments/tournament";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { adminTranslator } from "../../lib/admin-i18n";
 import { APPROVAL_LABELS } from "../../lib/tournament-labels";
@@ -23,7 +28,7 @@ const t = adminTranslator("tournaments.fields");
     required
     minlength="3"
     maxlength="80"
-    value={tournament?.name}
+    value={tournament && isCopy ? nextEditionName(tournament.name) : tournament?.name}
   />
 </label>
 <label class="pickem-admin__field">

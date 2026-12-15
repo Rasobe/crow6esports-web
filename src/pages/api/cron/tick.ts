@@ -26,10 +26,37 @@ const runTournaments = () =>
     new Date(),
   );
 
-// Una sola tarea para los dos: el plan de Vercel limita las ejecuciones al mes
+/**
+ * Después de cerrar plazos: así también se avisa de los partidos que acaban de tener rival. El
+ * registro de avisos evita repetir los que ya se mandaron al hacer cada acción.
+ */
+const runPlayerNotices = async () => {
+  const now = new Date();
+  const open = (await container.tournamentAdminRepository.list()).filter(
+    ({ status }) => status === "check_in" || status === "live",
+  );
+  let sent = 0;
+  for (const tournament of open) {
+    try {
+      sent += await container.notifyPlayers(tournament, now);
+    } catch (error) {
+      console.error(`The player notices of ${tournament.slug} failed`, error);
+    }
+  }
+  return { sent };
+};
+
+// Una sola tarea para todo: el plan de Vercel limita las ejecuciones al mes
 const handle = createCronHandler(
   () => container.cronSecret,
-  () => runJobs({ tournaments: runTournaments, pickem: runPickem }),
+  () =>
+    runJobs({
+      tournaments: async () => ({
+        ...(await runTournaments()),
+        players: await runPlayerNotices(),
+      }),
+      pickem: runPickem,
+    }),
 );
 
 export const GET: APIRoute = ({ request }) => handle(request);

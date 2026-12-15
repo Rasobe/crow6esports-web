@@ -13,13 +13,21 @@ export interface TournamentDirectory {
   listMatches(slug: string): Promise<TournamentMatch[]>;
   /** Los torneos públicos ya empezados en los que juega o ha jugado. */
   listForPlayer(publicId: string): Promise<PlayedTournament[]>;
+  /** Los torneos públicos ya empezados en los que juega o ha jugado el equipo. */
+  listForTeam(teamId: string): Promise<TeamTournament[]>;
 }
 
 type TournamentSummary = Pick<Tournament, "slug" | "name" | "mode" | "startsAt"> & {
   status: TournamentStatus;
 };
 
+export interface TeamTournament extends TournamentSummary {
+  entryId: string;
+  entryName: string;
+}
+
 export interface PlayedTournament extends TournamentSummary {
+  entryId: string;
   entryName: string;
   isStarter: boolean;
 }

@@ -53,7 +53,8 @@ interface SummaryRow {
   starts_at: string;
 }
 
-type PlayedTournamentRow = SummaryRow & { entry_name: string; is_starter: boolean };
+type TeamTournamentRow = SummaryRow & { entry_id: string; entry_name: string };
+type PlayedTournamentRow = TeamTournamentRow & { is_starter: boolean };
 
 interface MyTournamentRow extends SummaryRow {
   entry_id: string;
@@ -111,8 +112,19 @@ export function createSupabaseTournamentDirectory(client: SupabaseClient): Tourn
       (await read<TournamentMatchRow>("tournament_public_matches", { p_slug: slug })).map(toMatch),
     listForPlayer: async (publicId) =>
       (await read<PlayedTournamentRow>("player_tournaments", { p_public_id: publicId })).map(
-        (row) => ({ ...toSummary(row), entryName: row.entry_name, isStarter: row.is_starter }),
+        (row) => ({
+          ...toSummary(row),
+          entryId: row.entry_id,
+          entryName: row.entry_name,
+          isStarter: row.is_starter,
+        }),
       ),
+    listForTeam: async (teamId) =>
+      (await read<TeamTournamentRow>("team_tournaments", { p_team_id: teamId })).map((row) => ({
+        ...toSummary(row),
+        entryId: row.entry_id,
+        entryName: row.entry_name,
+      })),
   };
 }
 

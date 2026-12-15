@@ -2,6 +2,8 @@
 import "./teams.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TeamPage as TeamPageData } from "@/application/teams/teams";
+import type { TournamentHistory as History } from "@/application/tournaments/tournament-history";
+import type { TeamTournament } from "@/domain/tournaments/tournament.repository";
 import { LOGO_SIZE } from "@/domain/pickem/team-logo";
 import {
   canManageTeam,
@@ -11,7 +13,7 @@ import {
   TEAM_NAME_MAX,
 } from "@/domain/teams/team";
 import { createTranslator, localizePath } from "@/ui/i18n";
-import { CopyLink, TeamMark } from "@/ui/shared/components";
+import { CopyLink, TeamMark, TournamentHistory } from "@/ui/shared/components";
 import { TextField } from "@/ui/shared/components/text-field";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
@@ -26,9 +28,11 @@ interface Props {
   saved: boolean;
   joined: boolean;
   error: string | null;
+  /** Null si no se pudo leer; sin torneos no se enseña. */
+  history?: History<TeamTournament> | null;
 }
 
-const { page, inviteUrl, saved, joined, error } = Astro.props;
+const { page, inviteUrl, saved, joined, error, history = null } = Astro.props;
 const { team, role } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "teams");
@@ -100,6 +104,10 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
       viewerRole={viewerRole}
       viewerPublicId={page.viewerPublicId}
     />
+  )}
+
+  {history && history.items.length > 0 && (
+    <TournamentHistory history={history} headingId="team-tournaments-title" />
   )}
 
   {role === "guest" && (

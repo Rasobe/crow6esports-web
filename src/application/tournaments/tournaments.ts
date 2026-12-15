@@ -1,5 +1,4 @@
 import { isBracketSeries } from "@/domain/brackets/series";
-import { isPublicId } from "@/domain/players/public-player";
 import { canManageTeam, isTeamId, type Team } from "@/domain/teams/team";
 import type { TeamAccount, TeamDirectory } from "@/domain/teams/team.repository";
 import { bracketForecast, type BracketForecast } from "@/domain/tournaments/bracket-prediction";
@@ -14,6 +13,12 @@ import {
   type RosterError,
   type RosterSelection,
 } from "@/domain/tournaments/registration";
+import {
+  podiumOf,
+  tournamentStandings,
+  tournamentTotals,
+  type EntryRecord,
+} from "@/domain/tournaments/standings";
 import { needsTeam, type Tournament } from "@/domain/tournaments/tournament";
 import {
   swissGroups,
@@ -24,7 +29,6 @@ import {
 import type {
   MyEntry,
   MyTournament,
-  PlayedTournament,
   TournamentAccount,
   TournamentDirectory,
 } from "@/domain/tournaments/tournament.repository";
@@ -36,6 +40,10 @@ export interface TournamentPage {
   /** Vacío si el formato no es suizo o aún no ha empezado. */
   groups: SwissGroup[];
   champion: PublicEntry | null;
+  /** Los tres primeros, solo con el torneo terminado. */
+  podium: (Omit<EntryRecord, "entryId"> & { entry: PublicEntry })[];
+  /** Series, partidas y goles de todo el torneo. */
+  totals: ReturnType<typeof tournamentTotals>;
   /** Lo que predijo la IA; null si no hay predicción. */
   forecast: (BracketForecast & { champion: PublicEntry }) | null;
 }
@@ -68,6 +76,19 @@ export async function getTournamentPage(
     groups:
       swiss && matches.length > 0 ? swissGroups({ swiss }, toBracketTeams(entries), matches) : [],
     champion: entries.find((entry) => entry.id === championId) ?? null,
+    podium:
+      tournament.status === "finished"
+        ? podiumOf(
+            tournamentStandings(
+              matches,
+              entries.map((entry) => entry.id),
+            ),
+          ).flatMap(({ entryId, ...record }) => {
+            const entry = entries.find((item) => item.id === entryId);
+            return entry ? [{ ...record, entry }] : [];
+          })
+        : [],
+    totals: tournamentTotals(matches),
     forecast: forecast && predicted ? { ...forecast, champion: predicted } : null,
   };
 }
@@ -140,12 +161,6 @@ export async function getMyTournaments(account: TournamentAccount): Promise<MyTo
 /** Cuántos check-in tiene pendientes, para el aviso del menú de cuenta. */
 export const countPendingCheckIns = async (account: TournamentAccount): Promise<number> =>
   (await account.myTournaments()).filter(({ status, entry }) => needsCheckIn(status, entry)).length;
-
-export const listPlayerTournaments = (
-  directory: TournamentDirectory,
-  publicId: string,
-): Promise<PlayedTournament[]> =>
-  isPublicId(publicId) ? directory.listForPlayer(publicId) : Promise.resolve([]);
 
 /** El primer partido sin terminar de alguna de esas inscripciones. */
 export const nextMatchOf = (

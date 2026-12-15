@@ -65,6 +65,7 @@ function setup(isSignedIn = true, match = MATCH) {
     getCalls: () => ({ add: async () => true }) as unknown as AdminCallRepository,
     getReplays: () => ({}) as unknown as MatchReplayRepository,
     getStaffNotifier: () => ({ publish }),
+    notifyPlayers: async () => {},
     runInBackground: () => {},
     now: () => new Date("2027-01-10T18:00:00Z"),
   });
