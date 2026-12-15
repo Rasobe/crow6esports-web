@@ -99,7 +99,15 @@ const summary = [
     {t("back")}
   </a>
   <h1 class="admin__title">{tournament.name}</h1>
-  <p class="pickem-admin__help">{summary}</p>
+  <p class="pickem-admin__help">
+    {summary} ·{" "}
+    <a
+      href={`/admin/tournaments?from=${tournament.slug}#nuevo`}
+      aria-label={t("duplicate_label", { name: tournament.name })}
+    >
+      {t("duplicate")}
+    </a>
+  </p>
   {saved && <AdminNotice tone="success" message={adminTranslator("common")("saved")} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 

@@ -9,6 +9,7 @@ import type { TournamentViewer } from "@/ui/features/tournaments/components/_com
 import { createTranslator, formatDateTime } from "@/ui/i18n";
 import { LocaleLayout } from "@/ui/layouts";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { podiumImagePath } from "@/ui/features/tournaments/lib/podium-image-path";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
@@ -58,6 +59,7 @@ const description = [
   t(`formats.${tournament.format}`),
   formatDateTime(locale, new Date(tournament.startsAt)),
 ].join(" · ");
+const champion = page.podium[0]?.entry.name;
 // Depende de la sesión: nunca se guarda en caché compartida
 Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
@@ -67,6 +69,15 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   description={description}
   path={tournamentPath(tournament.slug)}
   noindex={tournament.isPrivate}
+  image={champion ? podiumImagePath(tournament.slug, locale) : undefined}
+  imageAlt={
+    champion
+      ? createTranslator(locale, "tournaments.podium")("image_alt", {
+          name: tournament.name,
+          champion,
+        })
+      : undefined
+  }
 >
   <TournamentPage
     page={page}

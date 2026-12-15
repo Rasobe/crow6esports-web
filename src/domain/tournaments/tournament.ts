@@ -99,3 +99,12 @@ export const slugFromName = (name: string): string =>
     .replace(/[^a-z0-9]+/g, "-")
     .slice(0, SLUG_BASE_MAX)
     .replace(/^-+|-+$/g, "") || "torneo";
+
+const NAME_MAX = 80;
+
+/** El nombre de la siguiente edición: "Copa #3" → "Copa #4"; sin número, "Copa" → "Copa 2". */
+export function nextEditionName(name: string): string {
+  const match = /^(.*?)(\d+)(\D*)$/.exec(name);
+  const next = match ? `${match[1]}${Number(match[2]) + 1}${match[3]}` : `${name} 2`;
+  return next.length <= NAME_MAX ? next : name;
+}

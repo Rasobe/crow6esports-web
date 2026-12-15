@@ -11,6 +11,7 @@ import { EVIDENCE_MAX_BYTES, type EvidenceFiles } from "@/domain/tournaments/mat
 import type { MatchReplayRepository } from "@/domain/tournaments/match-replay";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
+import type { Tournament } from "@/domain/tournaments/tournament";
 import { isSameOriginStrict, jsonError, redirectTo } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 import { adminCallSchema, matchTargetSchema, parseGames } from "./match-schemas";
@@ -25,6 +26,8 @@ interface Deps {
   getReplays: () => MatchReplayRepository;
   /** Null si no hay canal del staff configurado. */
   getStaffNotifier: () => StaffNotifier | null;
+  /** Avisa en Discord a los jugadores de lo que haya cambiado. */
+  notifyPlayers: (tournament: Tournament) => Promise<unknown>;
   /** Deja un trabajo en marcha después de responder. */
   runInBackground: (work: Promise<unknown>) => void;
   now: () => Date;
@@ -161,6 +164,13 @@ export function createMatchActionHandler(deps: Deps) {
         }
       };
       const outcome = await act();
+      if (outcome.ok) {
+        deps.runInBackground(
+          deps
+            .notifyPlayers(tournament)
+            .catch((error: unknown) => console.error("Players could not be notified", error)),
+        );
+      }
       return outcome.ok ? redirectTo(`${path}?done=${outcome.done}`) : fail(outcome.error);
     } catch (error) {
       console.error("Tournament match action failed", error);

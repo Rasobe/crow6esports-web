@@ -4,6 +4,7 @@ import {
   CRON_SECRET,
   DISCORD_PICKEM_WEBHOOK_URL,
   DISCORD_STAFF_WEBHOOK_URL,
+  DISCORD_TOURNAMENT_WEBHOOK_URL,
   KEYSTATIC_GITHUB_CLIENT_ID,
   KEYSTATIC_GITHUB_CLIENT_SECRET,
   KEYSTATIC_SECRET,
@@ -69,6 +70,9 @@ import {
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createSupabaseAdminCallRepository } from "./tournaments/admin-call.supabase-repository";
 import { createSupabaseMatchReplayRepository } from "./tournaments/match-replay.supabase-repository";
+import { createDiscordPlayerNotifier } from "./tournaments/discord-player-notifier";
+import { createPlayerNoticeSender } from "./tournaments/notify-players";
+import { createSupabaseNoticeLedger } from "./tournaments/player-notice.supabase-ledger";
 import { createSupabaseDecisionLog } from "./tournaments/decision-log.supabase";
 import { createSupabaseRosterChangeRepository } from "./tournaments/roster-change.supabase-repository";
 import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
@@ -227,6 +231,17 @@ export const container = {
   },
   get matchReplays(): MatchReplayRepository {
     return createSupabaseMatchReplayRepository(resolveSupabaseClient());
+  },
+  /** Avisa en Discord a los jugadores; sin DISCORD_TOURNAMENT_WEBHOOK_URL no hace nada. */
+  get notifyPlayers() {
+    return createPlayerNoticeSender({
+      getRepository: () => createSupabaseTournamentAdminRepository(resolveSupabaseClient()),
+      getLedger: () => createSupabaseNoticeLedger(resolveSupabaseClient()),
+      getNotifier: () =>
+        DISCORD_TOURNAMENT_WEBHOOK_URL
+          ? createDiscordPlayerNotifier(DISCORD_TOURNAMENT_WEBHOOK_URL)
+          : null,
+    });
   },
   /** Null sin DISCORD_STAFF_WEBHOOK_URL: los avisos se quedan en el panel. */
   get staffNotifier(): StaffNotifier | null {

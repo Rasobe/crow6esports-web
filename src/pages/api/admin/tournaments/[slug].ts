@@ -14,6 +14,7 @@ const handleAction = createTournamentActionHandler({
   createRoomCode,
   now: () => new Date(),
   getPredictor: () => container.bracketPredictor,
+  notifyPlayers: (tournament) => container.notifyPlayers(tournament),
   runInBackground: waitUntil,
 });
 

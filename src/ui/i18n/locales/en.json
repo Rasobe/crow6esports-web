@@ -1718,10 +1718,7 @@
     },
     "teams_title": "Teams",
     "teams_owner": "Owner",
-    "teams_manager": "Manager",
-    "tournaments_title": "Tournaments played",
-    "tournaments_substitute": "Substitute",
-    "tournaments_live": "Live"
+    "teams_manager": "Manager"
   },
   "signin": {
     "seo": {
@@ -2153,6 +2150,20 @@
       "checked_in": "Checked in",
       "next": "Next match: against {name}",
       "next_tbd": "Next match: opponent TBD"
+    },
+    "podium": {
+      "title": "Podium",
+      "record": "{wins}–{losses} in series",
+      "series": "Series",
+      "games": "Games",
+      "goals": "Goals",
+      "share": "Share",
+      "share_title": "{name} podium",
+      "copied": "Link copied",
+      "image": "Download image",
+      "image_alt": "{name} podium: {champion} champion",
+      "image_eyebrow": "Tournament finished",
+      "image_champion": "Champion"
     }
   },
   "admin": {
@@ -3020,5 +3031,15 @@
         }
       }
     }
+  },
+  "tournament_history": {
+    "title": "Tournaments played",
+    "stat_tournaments": "Tournaments",
+    "stat_titles": "Titles",
+    "stat_podiums": "Podiums",
+    "stat_series": "Series W–L",
+    "live": "Live",
+    "substitute": "Substitute",
+    "record_label": "{wins} series won and {losses} lost"
   }
 }

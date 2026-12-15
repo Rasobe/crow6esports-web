@@ -63,6 +63,8 @@ export interface TournamentAdminDeps {
   now: () => Date;
   /** Null si la IA no está configurada. */
   getPredictor: () => BracketPredictor | null;
+  /** Avisa en Discord a los jugadores de lo que haya cambiado. */
+  notifyPlayers: (tournament: Tournament) => Promise<unknown>;
   /** Deja un trabajo en marcha después de responder. */
   runInBackground: (work: Promise<unknown>) => void;
 }
@@ -372,6 +374,13 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
         return back(page, outcome, anchor);
       }
       const isLogged = await logDecision(fields, before, adminEmail, deps);
+      // Con el estado de ahora: abrir el check-in o generar el cuadro también avisa
+      deps.runInBackground(
+        repository
+          .findBySlug(tournament.slug)
+          .then((fresh) => fresh && deps.notifyPlayers(fresh))
+          .catch((error: unknown) => console.error("Players could not be notified", error)),
+      );
       return back(
         page,
         isLogged || !outcome.ok ? outcome : { ok: false, error: "not_logged" },

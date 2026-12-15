@@ -1,0 +1,103 @@
+---
+import "./tournament-history.scss";
+import type { TournamentHistory as History } from "@/application/tournaments/tournament-history";
+import type { TournamentStatus } from "@/domain/tournaments/tournament";
+import type { Playlist } from "@/domain/players/rl-profile";
+import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
+import { placeLabel } from "@/ui/shared/lib/place-label";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+
+interface Item {
+  slug: string;
+  name: string;
+  mode: Playlist;
+  status: TournamentStatus;
+  startsAt: string;
+  entryName: string;
+  /** Solo en el perfil de un jugador. */
+  isStarter?: boolean;
+}
+
+interface Props {
+  history: History<Item>;
+  /** Para el título de la sección. */
+  headingId: string;
+  /** En el perfil de un jugador se dice con qué equipo jugó; en el de un equipo sobra. */
+  showEntry?: boolean;
+}
+
+const { history, headingId, showEntry = false } = Astro.props;
+const { items, summary } = history;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournament_history");
+
+const MEDALS = ["is-gold", "is-silver", "is-bronze"];
+
+const stats = [
+  { label: t("stat_tournaments"), value: String(summary.tournaments) },
+  { label: t("stat_titles"), value: String(summary.titles), isHighlight: summary.titles > 0 },
+  { label: t("stat_podiums"), value: String(summary.podiums) },
+  { label: t("stat_series"), value: `${summary.wins}–${summary.losses}` },
+];
+---
+
+<section class="tournament-history" aria-labelledby={headingId}>
+  <h2 id={headingId} class="tournament-history__title">
+    {t("title")}
+  </h2>
+  <dl class="tournament-history__stats">
+    {stats.map((stat) => (
+      <div class:list={["tournament-history__stat", stat.isHighlight && "is-highlight"]}>
+        <dt>{stat.label}</dt>
+        <dd>{stat.value}</dd>
+      </div>
+    ))}
+  </dl>
+  <ul class="tournament-history__list">
+    {items.map((item) => {
+      const place = item.record?.place ?? null;
+      return (
+        <li>
+          <a class="tournament-history__row" href={localizePath(locale, tournamentPath(item.slug))}>
+            <span
+              class:list={[
+                "tournament-history__place",
+                place !== null && place <= 3 && MEDALS[place - 1],
+              ]}
+            >
+              {place !== null
+                ? placeLabel(locale, place, item.record?.placeTo ?? place)
+                : item.status === "live"
+                  ? t("live")
+                  : "—"}
+            </span>
+            <span class="tournament-history__main">
+              <span class="tournament-history__name">{item.name}</span>
+              <span class="tournament-history__meta">
+                {[
+                  item.mode,
+                  showEntry && item.mode !== "1v1" && item.entryName,
+                  item.isStarter === false && t("substitute"),
+                  formatDate(locale, new Date(item.startsAt)),
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </span>
+            {item.record && (
+              <span
+                class="tournament-history__record"
+                aria-label={t("record_label", {
+                  wins: item.record.wins,
+                  losses: item.record.losses,
+                })}
+              >
+                {item.record.wins}–{item.record.losses}
+              </span>
+            )}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</section>
