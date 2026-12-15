@@ -66,21 +66,21 @@ const location = (response: Response) => response.headers.get("Location");
 
 describe("safeNext", () => {
   it("only returns to Pick'em pages of the site", () => {
-    expect(safeNext("/en/pickem/play")).toBe("/en/pickem/play");
-    expect(safeNext("https://evil.example")).toBe("/es/pickem/play");
-    expect(safeNext("//evil.example/es/pickem")).toBe("/es/pickem/play");
-    expect(safeNext("/es/admin")).toBe("/es/pickem/play");
+    expect(safeNext("/en/predictions/play")).toBe("/en/predictions/play");
+    expect(safeNext("https://evil.example")).toBe("/es/predictions/play");
+    expect(safeNext("//evil.example/es/predictions")).toBe("/es/predictions/play");
+    expect(safeNext("/es/admin")).toBe("/es/predictions/play");
     expect(safeNext("/en/account")).toBe("/en/account");
     expect(safeNext("/en")).toBe("/en");
     expect(safeNext("/es/account/teams")).toBe("/es/account/teams");
     expect(safeNext("/es/account/tournaments")).toBe("/es/account/tournaments");
     expect(safeNext("/es/tournaments/copa-k7q2m9x1ab")).toBe("/es/tournaments/copa-k7q2m9x1ab");
-    expect(safeNext("/es/tournaments/../admin")).toBe("/es/pickem/play");
+    expect(safeNext("/es/tournaments/../admin")).toBe("/es/predictions/play");
     expect(safeNext("/es/community/teams/join/aaaabbbbccccdddd")).toBe(
       "/es/community/teams/join/aaaabbbbccccdddd",
     );
-    expect(safeNext("/es/community/teams/join/evil")).toBe("/es/pickem/play");
-    expect(safeNext("/es/players/abc123def0")).toBe("/es/pickem/play");
+    expect(safeNext("/es/community/teams/join/evil")).toBe("/es/predictions/play");
+    expect(safeNext("/es/players/abc123def0")).toBe("/es/predictions/play");
   });
 });
 
@@ -88,14 +88,14 @@ describe("Discord login", () => {
   it("sends the player to Discord with a callback back to the site", async () => {
     const { ctx, auth } = context();
     const response = await createSignInHandler("discord")(
-      new URL(`${ORIGIN}/api/pickem/auth/discord?next=/en/pickem/play`),
+      new URL(`${ORIGIN}/api/pickem/auth/discord?next=/en/predictions/play`),
       ctx,
     );
 
     expect(location(response)).toBe("https://discord.com/oauth2/authorize?x=1");
     expect(auth.signInUrl).toHaveBeenCalledWith(
       "discord",
-      `${ORIGIN}/api/pickem/auth/callback?next=%2Fen%2Fpickem%2Fplay`,
+      `${ORIGIN}/api/pickem/auth/callback?next=%2Fen%2Fpredictions%2Fplay`,
     );
   });
 
@@ -104,13 +104,13 @@ describe("Discord login", () => {
       new URL(`${ORIGIN}/api/pickem/auth/discord`),
       null,
     );
-    expect(location(response)).toBe("/es/pickem/play?error=login_unavailable");
+    expect(location(response)).toBe("/es/predictions/play?error=login_unavailable");
   });
 
   it("completes the login with the code Discord returns", async () => {
     const { ctx } = context();
     const ok = await createDiscordCallbackHandler()(
-      new URL(`${ORIGIN}/api/pickem/auth/callback?code=abc&next=/es/pickem/play`),
+      new URL(`${ORIGIN}/api/pickem/auth/callback?code=abc&next=/es/predictions/play`),
       ctx,
     );
     const missing = await createDiscordCallbackHandler()(
@@ -118,8 +118,8 @@ describe("Discord login", () => {
       ctx,
     );
 
-    expect(location(ok)).toBe("/es/pickem/play");
-    expect(location(missing)).toBe("/es/pickem/play?error=login_failed");
+    expect(location(ok)).toBe("/es/predictions/play");
+    expect(location(missing)).toBe("/es/predictions/play?error=login_failed");
   });
 });
 
@@ -129,9 +129,11 @@ describe("terms", () => {
     const handle = createTermsHandler();
 
     expect(location(await handle(form({ terms: "on" }), ctx))).toBe(
-      "/es/pickem/play?error=consent_required",
+      "/es/predictions/play?error=consent_required",
     );
-    expect(location(await handle(form({ terms: "on", age: "on" }), ctx))).toBe("/es/pickem/play");
+    expect(location(await handle(form({ terms: "on", age: "on" }), ctx))).toBe(
+      "/es/predictions/play",
+    );
     expect(repo.acceptTerms).toHaveBeenCalledTimes(1);
   });
 
@@ -261,9 +263,11 @@ describe("account deletion", () => {
     });
 
     expect(location(await handle(form({}), ctx))).toBe(
-      "/es/pickem/play?error=delete_not_confirmed",
+      "/es/predictions/play?error=delete_not_confirmed",
     );
-    expect(location(await handle(form({ confirm: "on" }), ctx))).toBe("/es/pickem/play?deleted=1");
+    expect(location(await handle(form({ confirm: "on" }), ctx))).toBe(
+      "/es/predictions/play?deleted=1",
+    );
     expect(remover.deleteAccount).toHaveBeenCalledWith("user");
     expect(auth.signOut).toHaveBeenCalled();
   });

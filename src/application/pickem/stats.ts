@@ -9,7 +9,7 @@ import {
   type TeamTrust,
   type Upset,
 } from "@/domain/pickem/stats";
-import { pickFeaturedEvent } from "./live-bracket";
+import { findPublicEvent } from "./live-bracket";
 
 export const AI_OWNER = "IA";
 
@@ -24,12 +24,16 @@ export interface PickemStats {
   seriesLabels: Record<string, string>;
 }
 
-/** Todo lo que pintan las gráficas del evento destacado. Solo puntos y porcentajes agregados. */
+/**
+ * Todo lo que pintan las gráficas de un evento (el destacado sin slug). Solo puntos y
+ * porcentajes agregados.
+ */
 export async function getPickemStats(
   repository: PickemRepository,
+  slug?: string,
   now: Date = new Date(),
 ): Promise<PickemStats | null> {
-  const event = pickFeaturedEvent(await repository.listEvents());
+  const event = await findPublicEvent(repository, slug);
   if (!event) return null;
 
   const [teams, series, scored, aiPoints, communityPicks, aiPredictions] = await Promise.all([

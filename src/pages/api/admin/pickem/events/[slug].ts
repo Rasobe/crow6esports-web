@@ -11,8 +11,8 @@ const handleAction = createPickemEventActionHandler({
   getAnnouncer: () => container.pickemAnnouncer,
   getLeaderboard: () => container.leaderboardReader,
   getTournamentSource: () => container.tournamentSource,
-  playUrl: `${siteConfig.url}/es/pickem/play`,
-  rankingUrl: `${siteConfig.url}/es/pickem/ranking`,
+  playUrl: `${siteConfig.url}/es/predictions/play`,
+  rankingUrl: `${siteConfig.url}/es/predictions/ranking`,
 });
 
 export const POST: APIRoute = ({ request, params }) => handleAction(request, params.slug);

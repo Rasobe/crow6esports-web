@@ -7,7 +7,7 @@ export const ROUTES = {
   store: "/store",
   aboutUs: "/about-us",
   tryouts: "/tryouts",
-  pickem: "/pickem",
+  pickem: "/predictions",
   players: "/community",
   tournaments: "/tournaments",
   privacy: "/privacy",

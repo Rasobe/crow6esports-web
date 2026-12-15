@@ -984,7 +984,7 @@
         "description": "We will soon publish the latest from Crow 6 eSports."
       },
       "pickem": {
-        "title": "RLCS Pick'em",
+        "title": "RLCS predictions",
         "description": "Soon you will be able to predict the RLCS bracket, follow it live and take on the AI. Free."
       }
     }
@@ -1037,15 +1037,15 @@
   },
   "pickem": {
     "seo": {
-      "title": "RLCS Pick'em: predict the bracket",
+      "title": "RLCS predictions: can you beat the AI?",
       "description": "Predict the winner and score of every RLCS series, follow the bracket live and climb the leaderboard against the Crow 6 AI. Free to play."
     },
     "page": {
-      "title": "RLCS Pick'em",
-      "lead": "Predict every series, follow the bracket live and take on the AI."
+      "title": "Predictions",
+      "lead": "Every RLCS event: predict the ones coming up, follow the ones being played and look back at how the past ones ended."
     },
     "hero": {
-      "eyebrow": "RLCS Pick'em",
+      "eyebrow": "Beat the AI · RLCS",
       "dates": "{from} to {to}"
     },
     "status": {
@@ -1054,11 +1054,11 @@
       "finished": "Finished"
     },
     "tabs": {
-      "label": "Pick'em sections",
-      "live": "Live",
-      "pickem": "Pick'em",
+      "label": "Prediction sections",
+      "pickem": "Predict",
       "free": "Free mode",
-      "ranking": "Leaderboard"
+      "ranking": "Leaderboard",
+      "events": "Events"
     },
     "live": {
       "sides": {
@@ -1116,15 +1116,15 @@
       "community_votes": "{n} votes"
     },
     "empty": {
-      "title": "No event right now",
-      "text": "When the next RLCS event starts, you will be able to follow the bracket live here and see what the AI predicts."
+      "title": "No events yet",
+      "text": "When the next RLCS event opens, you will be able to predict every series here, follow the bracket live and see what the AI predicts."
     },
     "free": {
       "seo": {
         "title": "Free mode: build your own RLCS bracket",
         "description": "Build your own RLCS bracket with the teams of the event, call every matchup up to the champion and share it on X or Instagram. Free, no account.",
         "shared_title": "{champion} win it all: my {event} bracket",
-        "image_alt": "Crow 6 Pick'em free mode bracket with {champion} as champion"
+        "image_alt": "Crow 6 predictions free mode bracket with {champion} as champion"
       },
       "intro": "Build your own bracket with the teams of {event}: set the matchups, call every series up to the champion and share it. No account, no points.",
       "setup": {
@@ -1173,7 +1173,7 @@
         "restart": "Start over"
       },
       "image": {
-        "eyebrow": "RLCS Pick'em · Free mode",
+        "eyebrow": "RLCS predictions · Free mode",
         "champion": "Champion",
         "tbd": "?",
         "site": "crow6esports.com"
@@ -1181,7 +1181,7 @@
     },
     "play": {
       "seo": {
-        "title": "Pick'em: predict the RLCS and beat the AI",
+        "title": "Predict the RLCS and beat the AI",
         "description": "Predict the winner and score of every RLCS series, sign in with Discord and climb the leaderboard against the Crow 6 AI. Free, no betting."
       },
       "intro": "Predict every series, score points and test your eye against the Crow 6 AI. Free, no betting and no money involved.",
@@ -1200,9 +1200,9 @@
       },
       "consent": {
         "title": "Before you start",
-        "text": "To play you need to accept the Pick'em rules, where we explain how it works and which data we use.",
+        "text": "To play you need to accept the prediction rules, where we explain how it works and which data we use.",
         "terms_before": "I have read and accept the",
-        "terms_link": "Pick'em rules",
+        "terms_link": "prediction rules",
         "age": "I am 14 or older.",
         "submit": "Start playing"
       },
@@ -1210,7 +1210,7 @@
         "playing_as": "Playing as {name}",
         "logout": "Sign out",
         "delete_title": "Delete my data",
-        "delete_text": "Deletes your Pick'em account, your predictions and your place in the leaderboard. This cannot be undone.",
+        "delete_text": "Deletes your account, your predictions and your place in the leaderboard. This cannot be undone.",
         "delete_confirm": "I understand everything is deleted for good.",
         "delete_submit": "Delete my data"
       },
@@ -1308,15 +1308,15 @@
       },
       "terms": {
         "seo": {
-          "title": "Crow 6 RLCS Pick'em rules",
-          "description": "Crow 6 eSports Pick'em rules: who can play, how scoring works and which data we use."
+          "title": "Crow 6 RLCS prediction rules",
+          "description": "Crow 6 eSports prediction rules: who can play, how scoring works and which data we use."
         },
-        "title": "Pick'em rules",
+        "title": "Prediction rules",
         "updated": "Last updated: {date}",
         "sections": {
           "organizer": {
             "title": "Organiser",
-            "body": "The Pick'em is run by Crow 6 eSports. For any question about the game or your data, write to {email}."
+            "body": "The predictions are run by Crow 6 eSports. For any question about the game or your data, write to {email}."
           },
           "what": {
             "title": "What it is",
@@ -1352,12 +1352,12 @@
         "title": "Share your score",
         "title_final": "Share your event",
         "text": {
-          "leader": "#1 in the {event} Pick'em with the Crow 6 AI behind me 🫡 {points}-{ai}. Someone stop me",
+          "leader": "#1 in the {event} predictions with the Crow 6 AI behind me 🫡 {points}-{ai}. Someone stop me",
           "ahead": "{points}-{ai}. The Crow 6 AI can't keep up with me at the {event} 💀",
           "tie": "{points}-{ai} with the Crow 6 AI at the {event}. Next series decides it 👀",
-          "behind": "The Crow 6 AI is {diff} up on me in the {event} Pick'em. Comeback loading 😤",
-          "starting": "{event} Pick'em locked in. Crow 6 AI, you're cooked 🔥",
-          "final_win": "{event} Pick'em done: {rank} of {total} and the Crow 6 AI behind me, {points}-{ai} 🫡",
+          "behind": "The Crow 6 AI is {diff} up on me in the {event} predictions. Comeback loading 😤",
+          "starting": "{event} predictions locked in. Crow 6 AI, you're cooked 🔥",
+          "final_win": "{event} predictions done: {rank} of {total} and the Crow 6 AI behind me, {points}-{ai} 🫡",
           "final_tie": "Finished the {event} level with the Crow 6 AI, {points}-{ai}. {rank} of {total}, not bad 🤝",
           "final_lose": "The Crow 6 AI beat me {ai}-{points} at the {event}. Finished {rank} of {total}, next event it's mine 😤"
         },
@@ -1378,8 +1378,8 @@
           "final_lose": "The AI beat me",
           "champion_hit": "Called the champion"
         },
-        "seo_title": "{name} against the Crow 6 AI in the Pick'em",
-        "image_alt": "{name}'s points against the AI in the Crow 6 Pick'em",
+        "seo_title": "{name} against the Crow 6 AI in the predictions",
+        "image_alt": "{name}'s points against the AI in the Crow 6 predictions",
         "hashtags": "#RLCS"
       },
       "day_winner": {
@@ -1452,8 +1452,8 @@
     },
     "ranking": {
       "seo": {
-        "title": "Pick'em leaderboard: who beats the AI?",
-        "description": "Crow 6 RLCS Pick'em leaderboard: points, right calls and the player of the day. See who is ahead of the club's AI and share your own score with friends."
+        "title": "Predictions leaderboard: who beats the AI?",
+        "description": "Crow 6 RLCS predictions leaderboard: points, right calls and the player of the day. See who is ahead of the club's AI and share your own score with friends."
       }
     },
     "charts": {
@@ -1505,12 +1505,36 @@
       "mine": "View my profile",
       "edit": "Edit my profile",
       "all_players": "See the whole community"
+    },
+    "hub": {
+      "sections": {
+        "live": "Live now",
+        "open": "Coming up",
+        "finished": "Finished"
+      },
+      "teams": "{count} teams",
+      "champion": "Champion: {team}",
+      "predict": "Predict",
+      "bracket": "See bracket",
+      "results": "See results",
+      "back": "All events",
+      "ranking": "Event leaderboard",
+      "final_ranking": "Final standings",
+      "tournaments_text": "Rather play yourself? In the community tournaments you sign up your team and compete in the bracket.",
+      "tournaments_link": "See tournaments"
+    },
+    "event_page": {
+      "title": "{event}: predictions and bracket",
+      "description": {
+        "current": "Live {event} bracket with the predictions of the Crow 6 AI and the community, tournament charts and the leaderboard of who beats the AI.",
+        "finished": "How the {event} ended: the bracket with every result, what the Crow 6 AI and the community predicted, and the final standings of the predictions."
+      }
     }
   },
   "privacy": {
     "seo": {
       "title": "Privacy policy: how we handle your data",
-      "description": "Which personal data Crow 6 eSports handles on its website (tryouts, Pick'em, contact and analytics), why, for how long and how to use your rights."
+      "description": "Which personal data Crow 6 eSports handles on its website (tryouts, predictions, contact and analytics), why, for how long and how to use your rights."
     },
     "eyebrow": "Legal",
     "title": "Privacy policy",
@@ -1527,12 +1551,12 @@
         "body": "When you apply to the tryouts we store what you fill in on the form: your Discord username, date of birth, country and time zone, availability, RL Tracker profile, rank, hours played, playstyle, competitive experience and your answers about how you play. We also store the page you applied from and, if you came through a link, where it came from, to know how you found us.\n\nWe use them only to assess your application and contact you on Discord. The legal basis is the consent you give when you send the form. We keep them for up to 12 months after the tryouts close, in case you fit a later intake, and then delete them.\n\nYou must be 14 or older to apply."
       },
       "pickem": {
-        "title": "RLCS Pick'em",
-        "body": "If you play the Pick'em you sign in with Discord, which sends us your id, name, avatar and email. We also store your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your Discord name and points; the email only identifies your account and we never publish it or use it to contact you.\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account, and you can delete them yourself with the «Delete my data» button in the Pick'em. You must be 14 or older to play."
+        "title": "RLCS predictions",
+        "body": "If you play the predictions you sign in with Discord, which sends us your id, name, avatar and email. We also store your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your Discord name and points; the email only identifies your account and we never publish it or use it to contact you.\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account, and you can delete them yourself with the «Delete my data» button in the predictions section. You must be 14 or older to play."
       },
       "profile": {
         "title": "Player profile",
-        "body": "When you accept the Pick'em rules we create your player profile, a single account for everything you do on the site. It is public and shows your Discord name, the date you joined and, for each Pick'em event, your points, correct picks and rank. Your individual predictions are never published. Your profile also appears in the public player list, with your avatar and your highest rank if you added one.\n\nIf you want, you can add a link to your RL Tracker profile and your rank in each Rocket League playlist. You provide this data yourself, it is optional and your profile shows it as self-reported. We only link to RL Tracker: we never read or store data from that site.\n\nThe legal basis is your consent. You can change or remove this data at any time from «Edit profile», and the «Delete my data» button deletes the whole profile together with your predictions."
+        "body": "When you accept the prediction rules we create your player profile, a single account for everything you do on the site. It is public and shows your Discord name, the date you joined and, for each prediction event, your points, correct picks and rank. Your individual predictions are never published. Your profile also appears in the public player list, with your avatar and your highest rank if you added one.\n\nIf you want, you can add a link to your RL Tracker profile and your rank in each Rocket League playlist. You provide this data yourself, it is optional and your profile shows it as self-reported. We only link to RL Tracker: we never read or store data from that site.\n\nThe legal basis is your consent. You can change or remove this data at any time from «Edit profile», and the «Delete my data» button deletes the whole profile together with your predictions."
       },
       "contact": {
         "title": "Contact",
@@ -1544,11 +1568,11 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "We only use technical cookies, needed for specific parts of the website to work: the Pick'em session when you sign in with Discord and the session of the club's internal panel. We use no advertising or tracking cookies, which is why we do not ask for consent with a cookie banner.\n\nThe video on the home page does not load until you click it. When you play it, YouTube serves it in its privacy-enhanced mode and may use its own cookies under its policy."
+        "body": "We only use technical cookies, needed for specific parts of the website to work: the predictions session, when you sign in with Discord and the session of the club's internal panel. We use no advertising or tracking cookies, which is why we do not ask for consent with a cookie banner.\n\nThe video on the home page does not load until you click it. When you play it, YouTube serves it in its privacy-enhanced mode and may use its own cookies under its policy."
       },
       "processors": {
         "title": "Who we share your data with",
-        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database, with servers in the European Union), Resend (sending the club a notice of each tryout application) and Discord (Pick'em sign in).\n\nVercel and Resend are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
+        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database, with servers in the European Union), Resend (sending the club a notice of each tryout application) and Discord (sign in to the predictions).\n\nVercel and Resend are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
       },
       "rights": {
         "title": "Your rights",
@@ -1556,7 +1580,7 @@
       },
       "minors": {
         "title": "Minors",
-        "body": "The tryouts and the Pick'em are for people aged 14 or older. If we find out that someone younger has sent us data, we delete it."
+        "body": "The tryouts and the predictions are for people aged 14 or older. If we find out that someone younger has sent us data, we delete it."
       },
       "security": {
         "title": "Security",
@@ -1595,12 +1619,12 @@
   "players": {
     "seo": {
       "title": "{name}, player profile at Crow 6",
-      "description": "{name}'s profile at Crow 6 eSports: their RLCS Pick'em record, correct picks and duels against the club's AI."
+      "description": "{name}'s profile at Crow 6 eSports: their RLCS predictions record, correct picks and duels against the club's AI."
     },
     "member_since": "At Crow 6 since {date}",
-    "pickem_title": "RLCS Pick'em",
-    "pickem_empty": "Hasn't played a Pick'em yet.",
-    "pickem_link": "Go to the Pick'em",
+    "pickem_title": "RLCS predictions",
+    "pickem_empty": "Hasn't played the predictions yet.",
+    "pickem_link": "Go to predictions",
     "stats": {
       "events": "Events",
       "points": "Points",
@@ -1647,8 +1671,8 @@
       "login_title": "Sign in to edit your profile",
       "login_text": "Your profile is linked to your Discord account.",
       "login_button": "Sign in with Discord",
-      "no_profile": "Your profile is created when you accept the Pick'em rules. Do it once and come back here.",
-      "no_profile_link": "Go to the Pick'em",
+      "no_profile": "Your profile is created when you accept the prediction rules. Do it once and come back here.",
+      "no_profile_link": "Go to predictions",
       "tracker_label": "RL Tracker profile",
       "tracker_hint": "Paste the URL of your rocketleague.tracker.network or tracker.gg profile. We only link to it: we never read data from that site.",
       "ranks_title": "Your rank",
@@ -1661,7 +1685,7 @@
       "errors": {
         "invalid_tracker": "That URL is not an RL Tracker Rocket League profile.",
         "invalid_rank": "Pick a rank from the list.",
-        "no_profile": "You need to accept the Pick'em rules first.",
+        "no_profile": "You need to accept the prediction rules first.",
         "login_required": "Your session expired. Sign in with Discord again.",
         "failed": "Could not save. Please try again."
       },
@@ -1674,10 +1698,10 @@
     "directory": {
       "seo": {
         "title": "Crow 6 community",
-        "description": "The players of the Crow 6 eSports community, with their Rocket League rank and Pick'em history."
+        "description": "The players of the Crow 6 eSports community, with their Rocket League rank and predictions history."
       },
       "title": "Community",
-      "description": "The players who make up the Crow 6 community. Open any of them to see their ranks and Pick'em history.",
+      "description": "The players who make up the Crow 6 community. Open any of them to see their ranks and predictions history.",
       "search_label": "Find a player",
       "search_placeholder": "Discord name",
       "count": "{n} players",
@@ -1701,7 +1725,7 @@
       "description": "Sign in to Crow 6 with Discord or Google."
     },
     "title": "Sign in",
-    "description": "With your account you play the Pick'em, get a player profile and create or join teams.",
+    "description": "With your account you play the predictions, get a player profile and create or join teams.",
     "discord": "Sign in with Discord",
     "google": "Sign in with Google",
     "note": "Discord and Google are separate accounts: always use the same one so you keep your profile."
@@ -1717,7 +1741,7 @@
     "guest_title": "Sign in to see your teams",
     "guest_text": "Teams belong to your player account.",
     "sign_in": "Sign in",
-    "no_profile": "You need a player profile to create or join a team. It is created when you accept the Pick'em rules; do it once and come back.",
+    "no_profile": "You need a player profile to create or join a team. It is created when you accept the prediction rules; do it once and come back.",
     "no_profile_link": "Create my profile",
     "empty": "You are not on a team yet. Create one or ask your captain for the invite link.",
     "member": "Member",
@@ -2022,7 +2046,7 @@
       "guest_solo": "Sign in to register.",
       "guest_check_in": "If your team is in, sign in to confirm you will show up.",
       "sign_in": "Sign in",
-      "no_profile": "You need a player profile to play. It is created when you accept the Pick'em rules; do it once and come back to this link.",
+      "no_profile": "You need a player profile to play. It is created when you accept the prediction rules; do it once and come back to this link.",
       "create_profile": "Create my profile",
       "full": "There are no spots left: you will join the waitlist.",
       "solo_button": "Sign me up",
