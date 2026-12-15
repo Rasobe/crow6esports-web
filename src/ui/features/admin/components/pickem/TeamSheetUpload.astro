@@ -2,6 +2,7 @@
 import "./pickem-admin.scss";
 import "./team-sheet.scss";
 import "@/ui/shared/components/button/button.scss";
+import { adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   eventSlug: string;
@@ -9,7 +10,8 @@ interface Props {
   title?: string;
 }
 
-const { eventSlug, title = "Importar desde una hoja" } = Astro.props;
+const t = adminTranslator("pickem.sheet");
+const { eventSlug, title = t("title") } = Astro.props;
 ---
 
 <form
@@ -19,14 +21,10 @@ const { eventSlug, title = "Importar desde una hoja" } = Astro.props;
   enctype="multipart/form-data"
 >
   <h3 class="pickem-admin__panel-title">{title}</h3>
-  <p class="pickem-admin__help">
-    Una fila por equipo con el peak de MMR de 2v2 de cada jugador. Los seeds se ordenan solos por el
-    MMR medio de los 3 titulares, y antes de guardar ves cómo queda. En Excel, guarda como «CSV
-    UTF-8».
-  </p>
+  <p class="pickem-admin__help">{t("help")}</p>
   <div class="team-sheet__row">
     <label class="pickem-admin__field team-sheet__file">
-      <span class="pickem-admin__label">Hoja en CSV</span>
+      <span class="pickem-admin__label">{t("file")}</span>
       <input
         class="pickem-admin__control"
         type="file"
@@ -36,10 +34,10 @@ const { eventSlug, title = "Importar desde una hoja" } = Astro.props;
       />
     </label>
     <button type="submit" class="btn btn--primary btn--md">
-      Ver vista previa
+      {t("preview")}
     </button>
   </div>
   <a class="team-sheet__template" href="/api/admin/pickem/teams-template" download>
-    Descargar la plantilla
+    {t("template")}
   </a>
 </form>

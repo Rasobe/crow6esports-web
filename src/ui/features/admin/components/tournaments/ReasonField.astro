@@ -1,11 +1,12 @@
 ---
 import { REASON_LENGTH } from "@/domain/tournaments/decision";
+import { adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   label?: string;
 }
 
-const { label = "Motivo" } = Astro.props;
+const { label = adminTranslator("tournaments.fields")("reason") } = Astro.props;
 ---
 
 <label class="pickem-admin__field">

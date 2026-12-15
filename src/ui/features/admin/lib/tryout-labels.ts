@@ -8,64 +8,31 @@ import {
   type ScheduleType,
   type Weekday,
 } from "@/domain/tryouts/tryout-application";
+import type { Locale } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminLabels } from "./admin-i18n";
 
-export const STATUS_LABELS: Record<RequestStatus, string> = {
-  new: "Nueva",
-  contacted: "Contactada",
-  accepted: "Aceptada",
-  rejected: "Rechazada",
-};
-
-export const PLAYSTYLE_LABELS: Record<Playstyle, string> = {
-  calm: "Calma y posicionamiento",
-  intermediate: "Equilibrado",
-  mechanical: "Mecánicas",
-  aggressive: "Agresividad",
-};
-
-export const LOSS_REACTION_LABELS: Record<LossReaction, string> = {
-  encourage: "Anima a sus compañeros",
-  down: "Se viene abajo",
-  calm: "Sigue adelante con calma",
-};
-
-export const COMPETITIVE_LABELS: Record<CompetitiveExperience, string> = { yes: "Sí", no: "No" };
-
-export const COACHING_LABELS: Record<CoachingOpenness, string> = {
-  yes: "Sí",
-  no: "No",
-  maybe: "Tal vez",
-};
-
-export const SCHEDULE_TYPE_LABELS: Record<ScheduleType, string> = {
-  fixed: "Horario fijo",
-  flexible: "Horario flexible",
-};
-
-export const WEEKDAY_LABELS: Record<Weekday, string> = {
-  mon: "Lun",
-  tue: "Mar",
-  wed: "Mié",
-  thu: "Jue",
-  fri: "Vie",
-  sat: "Sáb",
-  sun: "Dom",
-};
-
-export const LOCALE_LABELS = { es: "Español", en: "Inglés" } as const;
+export const STATUS_LABELS = adminLabels<RequestStatus>("tryouts.status");
+export const PLAYSTYLE_LABELS = adminLabels<Playstyle>("tryouts.playstyle");
+export const LOSS_REACTION_LABELS = adminLabels<LossReaction>("tryouts.loss_reaction");
+export const COMPETITIVE_LABELS = adminLabels<CompetitiveExperience>("tryouts.competitive");
+export const COACHING_LABELS = adminLabels<CoachingOpenness>("tryouts.coaching_openness");
+export const SCHEDULE_TYPE_LABELS = adminLabels<ScheduleType>("tryouts.schedule_type");
+export const WEEKDAY_LABELS = adminLabels<Weekday>("tryouts.weekdays");
+/** El idioma en que llegó la solicitud, en minúscula para ir dentro de una frase. */
+export const LOCALE_LABELS = adminLabels<Locale>("tryouts.languages");
 
 export const STATUS_OPTIONS = REQUEST_STATUSES.map((status) => ({
   value: status,
   label: STATUS_LABELS[status],
 }));
 
-const DATE_TIME = new Intl.DateTimeFormat("es-ES", {
+const DATE_TIME = new Intl.DateTimeFormat(ADMIN_LOCALE, {
   dateStyle: "medium",
   timeStyle: "short",
   timeZone: "Europe/Madrid",
 });
 
-const DATE_ONLY = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" });
+const DATE_ONLY = new Intl.DateTimeFormat(ADMIN_LOCALE, { dateStyle: "long", timeZone: "UTC" });
 
 export const formatDateTime = (iso: string) => DATE_TIME.format(new Date(iso));
 

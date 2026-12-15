@@ -2,16 +2,15 @@
 import "./admin-login.scss";
 import "@/ui/shared/components/button/button.scss";
 import { AdminNotice } from "../admin-notice";
+import { adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   error?: "1" | "rate_limited";
 }
 
 const { error } = Astro.props;
-const message =
-  error === "rate_limited"
-    ? "Demasiados intentos. Espera unos minutos antes de volver a probar."
-    : "No se pudo iniciar sesión. Revisa los datos e inténtalo de nuevo.";
+const t = adminTranslator("login");
+const message = t(error === "rate_limited" ? "rate_limited" : "failed");
 ---
 
 <div class="admin-login">
@@ -30,21 +29,21 @@ const message =
       width="520"
       height="367"
     />
-    <p class="admin-login__claim">Panel del staff</p>
+    <p class="admin-login__claim">{t("claim")}</p>
   </aside>
 
   <section class="admin-login__panel" aria-labelledby="admin-login-title">
     <h1 class="admin-login__title" id="admin-login-title">
-      Acceso al panel
+      {t("title")}
     </h1>
-    <p class="admin-login__lead">Solo para el staff de Crow 6.</p>
+    <p class="admin-login__lead">{t("lead")}</p>
 
     {error && <AdminNotice tone="error" message={message} />}
 
     <form class="admin-login__form" method="post" action="/api/admin/login">
       <div class="admin-login__field">
         <label class="admin-login__label" for="login-email">
-          Correo
+          {t("email")}
         </label>
         <input
           class="admin-login__control"
@@ -58,7 +57,7 @@ const message =
       </div>
       <div class="admin-login__field">
         <label class="admin-login__label" for="login-password">
-          Contraseña
+          {t("password")}
         </label>
         <input
           class="admin-login__control"
@@ -71,7 +70,7 @@ const message =
         />
       </div>
       <button type="submit" class="btn btn--primary btn--md admin-login__submit">
-        Entrar
+        {t("submit")}
       </button>
     </form>
   </section>

@@ -3,6 +3,7 @@ import "./review-form.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { TryoutRequest } from "@/domain/tryouts/tryout-request";
 import { NOTES_MAX } from "@/domain/tryouts/tryout-application";
+import { adminTranslator } from "../../lib/admin-i18n";
 import { STATUS_OPTIONS } from "../../lib/tryout-labels";
 
 interface Props {
@@ -10,14 +11,15 @@ interface Props {
 }
 
 const { request } = Astro.props;
+const t = adminTranslator("tryouts.review");
 ---
 
 <form class="review-form" method="post" action={`/api/admin/tryouts/${request.id}`}>
-  <h2 class="review-form__title">Gestión</h2>
+  <h2 class="review-form__title">{t("title")}</h2>
 
   <div class="review-form__field">
     <label class="review-form__label" for="review-status">
-      Estado
+      {t("status")}
     </label>
     <select class="review-form__control" id="review-status" name="status" required>
       {STATUS_OPTIONS.map((option) => (
@@ -30,7 +32,7 @@ const { request } = Astro.props;
 
   <div class="review-form__field">
     <label class="review-form__label" for="review-notes">
-      Notas internas
+      {t("notes")}
     </label>
     <textarea
       class="review-form__control review-form__control--notes"
@@ -41,11 +43,11 @@ const { request } = Astro.props;
       aria-describedby="review-notes-help"
     >{request.notes ?? ""}</textarea>
     <p class="review-form__help" id="review-notes-help">
-      Solo las ve el equipo. Máximo {NOTES_MAX} caracteres.
+      {t("notes_help", { max: NOTES_MAX })}
     </p>
   </div>
 
   <button type="submit" class="btn btn--primary btn--md">
-    Guardar cambios
+    {t("submit")}
   </button>
 </form>

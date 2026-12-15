@@ -7,7 +7,12 @@ import type { SwissDetail } from "@/application/pickem/pickem-swiss-admin";
 import type { EventStatus, PickemTeam } from "@/domain/pickem/pickem-event";
 import { swissQualified, type SwissStatus } from "@/domain/brackets/swiss";
 import { placeField } from "@/infrastructure/pickem/pickem-admin-schemas";
-import { pickemErrorMessage } from "../../lib/pickem-labels";
+import { adminLabels, adminTranslator } from "../../lib/admin-i18n";
+import {
+  pickemErrorMessage,
+  STEP_STATE_LABELS as STATE_LABELS,
+  type StepState,
+} from "../../lib/pickem-labels";
 
 interface Props {
   eventSlug: string;
@@ -17,32 +22,25 @@ interface Props {
   hasBracket: boolean;
 }
 
-type StepState = "done" | "current" | "pending" | "locked";
-
 const { eventSlug, eventStatus, teams, swiss, hasBracket } = Astro.props;
 const action = `/api/admin/pickem/events/${eventSlug}`;
+const t = adminTranslator("pickem.swiss");
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
 const { rules, standings, round, blocker, pairingOk, finished } = swiss;
 const canEditRules = eventStatus === "draft" && round === 0;
 const qualified = swissQualified(standings);
 
-const STATE_LABELS: Record<StepState, string> = {
-  done: "Hecho",
-  current: "Siguiente",
-  pending: "Pendiente",
-  locked: "Bloqueado",
-};
-const STATUS_LABELS: Record<SwissStatus, string> = {
-  alive: "En juego",
-  advanced: "Pasa",
-  eliminated: "Fuera",
-};
+const STATUS_LABELS = adminLabels<SwissStatus>("pickem.swiss.status");
 const steps: StepState[] = [
   round > 0 ? "done" : canEditRules ? "pending" : "locked",
   finished ? "done" : teams.length < 2 ? "locked" : "current",
   hasBracket ? "done" : finished ? "current" : "locked",
 ];
-const roundsState = finished ? STATE_LABELS.done : round === 0 ? "Sin empezar" : `Ronda ${round}`;
+const roundsState = finished
+  ? STATE_LABELS.done
+  : round === 0
+    ? t("not_started")
+    : t("round", { n: round });
 // "Ronda sin terminar" se explica sola con el tablero de series: solo se avisa del resto
 const blockerText =
   blocker && blocker !== "round_unfinished" && blocker !== "swiss_finished"
@@ -52,12 +50,9 @@ const blockerText =
 
 <section class="pickem-admin__section" aria-labelledby="pickem-swiss-title">
   <h2 id="pickem-swiss-title" class="pickem-admin__section-title">
-    Fase suiza
+    {t("title")}
   </h2>
-  <p class="pickem-admin__help">
-    Cada ronda empareja a los equipos con el mismo balance. Los jugadores predicen cada serie como
-    en el cuadro, con la misma puntuación.
-  </p>
+  <p class="pickem-admin__help">{t("help")}</p>
 
   <ol class="group-steps">
     <li class="group-step" data-state={steps[0]}>
@@ -65,7 +60,7 @@ const blockerText =
         <span class="group-step__number" aria-hidden="true">
           1
         </span>
-        <h3 class="group-step__title">Reglas</h3>
+        <h3 class="group-step__title">{t("rules")}</h3>
         <span class="group-step__state">{STATE_LABELS[steps[0]]}</span>
       </div>
       {canEditRules ? (
@@ -73,7 +68,7 @@ const blockerText =
           <input type="hidden" name="intent" value="swiss_rules" />
           <div class="group-schedule">
             <label class="pickem-admin__field">
-              <span class="pickem-admin__label">Victorias para pasar</span>
+              <span class="pickem-admin__label">{t("wins")}</span>
               <input
                 class="pickem-admin__control"
                 type="number"
@@ -85,7 +80,7 @@ const blockerText =
               />
             </label>
             <label class="pickem-admin__field">
-              <span class="pickem-admin__label">Derrotas para caer</span>
+              <span class="pickem-admin__label">{t("losses")}</span>
               <input
                 class="pickem-admin__control"
                 type="number"
@@ -97,16 +92,14 @@ const blockerText =
               />
             </label>
             <button type="submit" class="btn btn--ghost btn--sm">
-              Guardar
+              {adminTranslator("common")("save")}
             </button>
           </div>
-          <p class="pickem-admin__help">
-            En las RLCS son 3 y 3. Se pueden cambiar hasta generar la primera ronda.
-          </p>
+          <p class="pickem-admin__help">{t("rules_help")}</p>
         </form>
       ) : (
         <p class="pickem-admin__help">
-          Pasa con {rules.wins} victorias y cae con {rules.losses} derrotas.
+          {t("rules_summary", { wins: rules.wins, losses: rules.losses })}
         </p>
       )}
     </li>
@@ -116,17 +109,16 @@ const blockerText =
         <span class="group-step__number" aria-hidden="true">
           2
         </span>
-        <h3 class="group-step__title">Rondas</h3>
+        <h3 class="group-step__title">{t("rounds")}</h3>
         <span class="group-step__state">{roundsState}</span>
       </div>
       {teams.length < 2 ? (
-        <p class="pickem-admin__help">Añade primero los equipos del evento.</p>
+        <p class="pickem-admin__help">{adminTranslator("pickem.groups")("add_teams")}</p>
       ) : (
         <div class="group-step__body">
           {!pairingOk && (
             <p class="swiss-stage__warning" role="alert">
-              En la ronda {round} hay un equipo que juega dos veces o que no juega. Corrígelo con ✎
-              en el tablero de series.
+              {t("pairing_warning", { round })}
             </p>
           )}
           {!finished && (
@@ -135,35 +127,28 @@ const blockerText =
                 <form method="post" action={action}>
                   <input type="hidden" name="intent" value="swiss_round" />
                   <button type="submit" class="btn btn--primary btn--sm">
-                    Generar ronda {round + 1}
+                    {t("generate", { n: round + 1 })}
                   </button>
                 </form>
               ) : (
                 <p class="pickem-admin__help">
-                  {blockerText ??
-                    `La ronda ${round + 1} se genera cuando todas las series de la ronda ${round} tengan resultado.`}
+                  {blockerText ?? t("waiting", { next: round + 1, round })}
                 </p>
               )}
-              {blocker === null && (
-                <p class="pickem-admin__help">
-                  Empareja a los equipos con el mismo balance: el mejor seed contra el peor, sin
-                  repetir rival. Las series salen en Bo5 y sin hora; ajústalas y corrige los cruces
-                  en el tablero de series.
-                </p>
-              )}
+              {blocker === null && <p class="pickem-admin__help">{t("generate_help")}</p>}
             </div>
           )}
           {round > 0 && (
             <div class="pickem-admin__table-wrap">
               <table class="pickem-admin__table swiss-stage__table">
-                <caption class="pickem-admin__sr">Balance de cada equipo</caption>
+                <caption class="pickem-admin__sr">{t("table_caption")}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Seed</th>
-                    <th scope="col">Equipo</th>
-                    <th scope="col">Balance</th>
-                    <th scope="col">Dif.</th>
-                    <th scope="col">Estado</th>
+                    <th scope="col">{t("seed")}</th>
+                    <th scope="col">{t("team")}</th>
+                    <th scope="col">{t("record")}</th>
+                    <th scope="col">{t("diff")}</th>
+                    <th scope="col">{t("state")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -193,33 +178,30 @@ const blockerText =
         <span class="group-step__number" aria-hidden="true">
           3
         </span>
-        <h3 class="group-step__title">Playoffs</h3>
+        <h3 class="group-step__title">{adminTranslator("pickem.groups")("playoffs_title")}</h3>
         <span class="group-step__state">{STATE_LABELS[steps[2]]}</span>
       </div>
       {!finished ? (
-        <p class="pickem-admin__help">
-          Se crean cuando todos los equipos han pasado o están fuera.
-        </p>
+        <p class="pickem-admin__help">{t("playoffs_locked")}</p>
       ) : (
         <form
           class="group-step__body"
           method="post"
           action={action}
-          data-confirm={
-            hasBracket
-              ? "¿Rehacer los playoffs? Se pierden las fechas y los Bo del cuadro actual."
-              : undefined
-          }
+          data-confirm={hasBracket ? adminTranslator("pickem.groups")("redo_confirm") : undefined}
         >
           <input type="hidden" name="intent" value="swiss_playoffs" />
-          <ol class="group-card__places swiss-stage__seeds" aria-label="Seeds de los playoffs">
+          <ol
+            class="group-card__places swiss-stage__seeds"
+            aria-label={adminTranslator("pickem.groups")("seeds_label")}
+          >
             {qualified.map((record, index) => (
               <li class="group-card__place">
                 <span class="group-card__position">{index + 1}</span>
                 <select
                   class="pickem-admin__control group-card__select"
                   name={placeField(index + 1)}
-                  aria-label={`Seed ${index + 1} de los playoffs`}
+                  aria-label={t("seed_label", { n: index + 1 })}
                 >
                   {qualified.map((option) => (
                     <option value={option.teamId} selected={option.teamId === record.teamId}>
@@ -235,12 +217,9 @@ const blockerText =
               type="submit"
               class:list={["btn btn--sm", hasBracket ? "btn--ghost" : "btn--primary"]}
             >
-              {hasBracket ? "Rehacer playoffs" : "Crear playoffs"}
+              {adminTranslator("pickem.groups")(hasBracket ? "redo_playoffs" : "create_playoffs")}
             </button>
-            <p class="pickem-admin__help">
-              Ordenados por balance, diferencia de partidas y seed. Cambia el orden si el oficial es
-              otro. Empiezan en Bo5 con la final en Bo7.
-            </p>
+            <p class="pickem-admin__help">{t("playoffs_help")}</p>
           </div>
         </form>
       )}

@@ -2,6 +2,7 @@
 import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
 import { APPROVAL_MODES, COURTESY_MINUTES, type Tournament } from "@/domain/tournaments/tournament";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
+import { adminTranslator } from "../../lib/admin-i18n";
 import { APPROVAL_LABELS } from "../../lib/tournament-labels";
 
 interface Props {
@@ -11,10 +12,11 @@ interface Props {
 }
 
 const { tournament, isCopy = false } = Astro.props;
+const t = adminTranslator("tournaments.fields");
 ---
 
 <label class="pickem-admin__field">
-  <span class="pickem-admin__label">Nombre</span>
+  <span class="pickem-admin__label">{t("name")}</span>
   <input
     class="pickem-admin__control"
     name="name"
@@ -25,7 +27,7 @@ const { tournament, isCopy = false } = Astro.props;
   />
 </label>
 <label class="pickem-admin__field">
-  <span class="pickem-admin__label">Empieza (hora peninsular)</span>
+  <span class="pickem-admin__label">{t("starts")}</span>
   <input
     class="pickem-admin__control"
     type="datetime-local"
@@ -35,7 +37,7 @@ const { tournament, isCopy = false } = Astro.props;
   />
 </label>
 <label class="pickem-admin__field">
-  <span class="pickem-admin__label">Plazas</span>
+  <span class="pickem-admin__label">{t("capacity")}</span>
   <input
     class="pickem-admin__control"
     type="number"
@@ -47,7 +49,7 @@ const { tournament, isCopy = false } = Astro.props;
   />
 </label>
 <label class="pickem-admin__field">
-  <span class="pickem-admin__label">Minutos de cortesía</span>
+  <span class="pickem-admin__label">{t("courtesy")}</span>
   <input
     class="pickem-admin__control"
     type="number"
@@ -59,7 +61,7 @@ const { tournament, isCopy = false } = Astro.props;
   />
 </label>
 <label class="pickem-admin__field">
-  <span class="pickem-admin__label">Aprobación</span>
+  <span class="pickem-admin__label">{t("approval")}</span>
   <select class="pickem-admin__control" name="approval">
     {APPROVAL_MODES.map((mode) => (
       <option value={mode} selected={mode === tournament?.approval}>
@@ -69,7 +71,7 @@ const { tournament, isCopy = false } = Astro.props;
   </select>
 </label>
 <label class="pickem-admin__field pickem-admin__field--wide">
-  <span class="pickem-admin__label">Directo (Twitch o YouTube, opcional)</span>
+  <span class="pickem-admin__label">{t("stream")}</span>
   <input
     class="pickem-admin__control"
     type="url"
@@ -81,7 +83,7 @@ const { tournament, isCopy = false } = Astro.props;
   />
 </label>
 <label class="pickem-admin__field pickem-admin__field--wide">
-  <span class="pickem-admin__label">Normas</span>
+  <span class="pickem-admin__label">{t("rules")}</span>
   <textarea
     class="pickem-admin__control"
     name="rules"

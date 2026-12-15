@@ -22,6 +22,7 @@ import {
   PickemTeams,
 } from "@/ui/features/admin/components";
 import { FORMAT_LABELS, pickemErrorMessage } from "@/ui/features/admin/lib/pickem-labels";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
@@ -72,26 +73,32 @@ const localStarts = Object.fromEntries(
 );
 
 const { searchParams } = Astro.url;
+const t = adminTranslator("pickem");
 const savedCount = Number(searchParams.get("saved") ?? Number.NaN);
 const savedMessage = Number.isNaN(savedCount)
   ? undefined
   : savedCount === 0
-    ? "No había cambios que guardar."
+    ? t("saved_none")
     : savedCount === 1
-      ? "Cambios guardados."
-      : `${savedCount} series guardadas.`;
+      ? adminTranslator("common")("saved")
+      : t("saved_many", { count: savedCount });
 const errorMessage = pickemErrorMessage(searchParams.get("error"));
 ---
 
 <AdminLayout title={event.name} current="pickem">
   <a class="admin__back" href="/admin/pickem">
-    Volver a los eventos
+    {t("back")}
   </a>
   <h1 class="admin__title">{event.name}</h1>
   <p class="pickem-admin__help">
-    {groupStage ? "Grupos + playoffs · " : swissStage ? "Suizo + playoffs · " : ""}
-    {FORMAT_LABELS[event.format]} · Temporada {event.season} · {event.startsOn} a {event.endsOn} ·{" "}
-    {teams.length} equipos
+    {groupStage ? t("summary_groups") : swissStage ? t("summary_swiss") : ""}
+    {t("summary", {
+      format: FORMAT_LABELS[event.format],
+      season: event.season,
+      from: event.startsOn,
+      to: event.endsOn,
+      teams: teams.length,
+    })}
   </p>
 
   {savedMessage && <AdminNotice tone="success" message={savedMessage} />}

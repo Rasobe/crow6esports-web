@@ -2,6 +2,7 @@
 import "./tournament-admin.scss";
 import type { Decision } from "@/domain/tournaments/decision";
 import { formatDateTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   decisions: readonly Decision[];
@@ -10,6 +11,7 @@ interface Props {
 }
 
 const { decisions, numbers } = Astro.props;
+const t = adminTranslator("tournaments.decisions");
 ---
 
 <ol class="tournament-admin__decisions">
@@ -20,16 +22,16 @@ const { decisions, numbers } = Astro.props;
         <p>
           {number && (
             <>
-              <a href={`#partido-${matchId}`}>Partido {number}</a>
+              <a href={`#partido-${matchId}`}>{t("match", { n: number })}</a>
               {" · "}
             </>
           )}
           {summary}
         </p>
-        {reason && <p>Motivo: {reason}</p>}
+        {reason && <p>{t("reason", { reason })}</p>}
         <p class="tournament-admin__by">
           {adminEmail} ·{" "}
-          <time datetime={createdAt}>{formatDateTime("es", new Date(createdAt))}</time>
+          <time datetime={createdAt}>{formatDateTime(ADMIN_LOCALE, new Date(createdAt))}</time>
         </p>
       </li>
     );

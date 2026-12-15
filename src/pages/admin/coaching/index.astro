@@ -1,11 +1,11 @@
 ---
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
+
+const t = adminTranslator("coaching");
 ---
 
-<AdminLayout title="Coaching" current="coaching">
-  <h1 class="admin__title">Solicitudes de coaching</h1>
-  <p>
-    Todavía no hay solicitudes de coaching. La web aún no tiene un formulario de coaching, así que
-    no existe ninguna tabla que mostrar aquí.
-  </p>
+<AdminLayout title={adminTranslator("header")("nav.coaching")} current="coaching">
+  <h1 class="admin__title">{t("title")}</h1>
+  <p>{t("empty")}</p>
 </AdminLayout>
