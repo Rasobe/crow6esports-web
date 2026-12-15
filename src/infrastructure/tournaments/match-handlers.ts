@@ -2,11 +2,13 @@ import { ROUTES } from "@config/routes";
 import { callAdmin } from "@/application/tournaments/admin-calls";
 import { markMatchReady } from "@/application/tournaments/match-desk";
 import { confirmReport, submitReport } from "@/application/tournaments/match-reports";
+import { setMatchReplay } from "@/application/tournaments/match-replays";
 import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { isTeamId } from "@/domain/teams/team";
 import type { AdminCallRepository, StaffNotifier } from "@/domain/tournaments/admin-call";
 import { EVIDENCE_MAX_BYTES, type EvidenceFiles } from "@/domain/tournaments/match-evidence";
+import type { MatchReplayRepository } from "@/domain/tournaments/match-replay";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import { isSameOriginStrict, jsonError, redirectTo } from "@/infrastructure/admin/admin-request";
@@ -20,6 +22,7 @@ interface Deps {
   getRepository: () => TournamentAdminRepository;
   getEvidenceFiles: () => EvidenceFiles;
   getCalls: () => AdminCallRepository;
+  getReplays: () => MatchReplayRepository;
   /** Null si no hay canal del staff configurado. */
   getStaffNotifier: () => StaffNotifier | null;
   /** Deja un trabajo en marcha después de responder. */
@@ -141,6 +144,17 @@ export function createMatchActionHandler(deps: Deps) {
             if (!result.ok) return result;
             notifyStaff(callMessage(current, { entryId, ...call.data }, origin));
             return { ok: true, done: "admin_called" };
+          }
+          case "replay": {
+            const result = await setMatchReplay(
+              deps.getReplays(),
+              match,
+              entries,
+              entryId,
+              fields.replayUrl ?? "",
+            );
+            if (!result.ok) return result;
+            return { ok: true, done: result.removed ? "replay_removed" : "replay_saved" };
           }
           default:
             return { ok: false, error: "failed" };
