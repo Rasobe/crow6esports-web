@@ -3,6 +3,7 @@ import "./pickem-admin.scss";
 import "./pickem-event-actions.scss";
 import "@/ui/shared/components/button/button.scss";
 import { EVENT_STATUSES, type EventStatus, type PickemEvent } from "@/domain/pickem/pickem-event";
+import { adminTranslator } from "../../lib/admin-i18n";
 import { EVENT_STATUS_LABELS } from "../../lib/pickem-labels";
 
 interface Props {
@@ -28,39 +29,23 @@ const {
   aiGroups = null,
 } = Astro.props;
 const action = `/api/admin/pickem/events/${event.slug}`;
+const t = adminTranslator("pickem.actions");
 const isDraft = event.status === "draft";
 const statusIndex = EVENT_STATUSES.indexOf(event.status);
 const nextStatus: EventStatus | undefined = EVENT_STATUSES[statusIndex + 1];
-
-const NEXT_LABELS: Record<EventStatus, string> = {
-  draft: "",
-  open: "Abrir predicciones",
-  live: "Pasar a en directo",
-  finished: "Terminar evento",
-};
-const STATUS_HINTS: Record<EventStatus, string> = {
-  draft: "Nadie ve el evento todavía.",
-  open: "Los jugadores ya pueden predecir.",
-  live: "El torneo está en marcha: mete los resultados según acaben.",
-  finished: "Evento cerrado. Los puntos ya son definitivos.",
-};
 
 // Con el suizo en juego y sin cuadro, la tarjeta sigue dando acceso a los resultados rápidos
 const showBracketCard = hasBracket || (isDraft && !bracketFromStage) || (!isDraft && hasSeries);
 const showDiscordCard = !isDraft && hasSeries;
 const showAiCard = hasSeries || aiGroups !== null;
 const aiSummary =
-  ai.predicted > 0
-    ? `La IA tiene predichas ${ai.predicted} de ${ai.total} series.`
-    : "La IA aún no ha predicho el cuadro.";
-const aiHelp = ai.canPredict
-  ? "Se puede regenerar hasta que empiece la primera serie. Tarda unos minutos."
-  : ai.refreshable > 0
-    ? "Vuelve a predecir las series abiertas que ya tienen sus dos equipos, sabiendo los resultados."
-    : "Ya no se puede generar: el evento o alguna serie ha empezado.";
+  ai.predicted > 0 ? t("ai_summary", { done: ai.predicted, total: ai.total }) : t("ai_none");
+const aiHelp = t(
+  ai.canPredict ? "ai_help_regenerate" : ai.refreshable > 0 ? "ai_help_refresh" : "ai_help_locked",
+);
 ---
 
-<section class="pickem-actions" aria-label="Gestión del evento">
+<section class="pickem-actions" aria-label={t("label")}>
   <div class="pickem-actions__lifecycle">
     <ol class="pickem-actions__steps">
       {EVENT_STATUSES.map((status, index) => (
@@ -74,16 +59,12 @@ const aiHelp = ai.canPredict
       ))}
     </ol>
     <div class="pickem-actions__now">
-      <p class="pickem-actions__hint">{STATUS_HINTS[event.status]}</p>
+      <p class="pickem-actions__hint">{t(`hints.${event.status}`)}</p>
       {nextStatus && (
         <form
           method="post"
           action={action}
-          data-confirm={
-            nextStatus === "finished"
-              ? "¿Terminar el evento? Los jugadores ya no podrán cambiar nada."
-              : undefined
-          }
+          data-confirm={nextStatus === "finished" ? t("finish_confirm") : undefined}
         >
           <input type="hidden" name="intent" value="status" />
           <input type="hidden" name="status" value={nextStatus} />
@@ -91,7 +72,7 @@ const aiHelp = ai.canPredict
             type="submit"
             class:list={["btn btn--sm", nextStatus === "finished" ? "btn--ghost" : "btn--primary"]}
           >
-            {NEXT_LABELS[nextStatus]}
+            {t(`next.${nextStatus}`)}
           </button>
         </form>
       )}
@@ -102,74 +83,65 @@ const aiHelp = ai.canPredict
     <div class="pickem-actions__grid">
       {showBracketCard && (
         <div class="pickem-actions__card">
-          <h2 class="pickem-actions__title">{hasBracket || !hasSeries ? "Cuadro" : "Series"}</h2>
+          <h2 class="pickem-actions__title">
+            {t(hasBracket || !hasSeries ? "bracket" : "series")}
+          </h2>
           <div class="pickem-actions__buttons">
             {hasBracket && (
               <a class="btn btn--primary btn--sm" href={`/admin/pickem/${event.slug}/bracket`}>
-                Ver cuadro
+                {t("view_bracket")}
               </a>
             )}
             {!isDraft && hasSeries && (
               <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}/live`}>
-                Resultados rápidos (móvil)
+                {t("quick_results")}
               </a>
             )}
             {isDraft && !bracketFromStage && (
               <form
                 method="post"
                 action={action}
-                data-confirm={
-                  hasBracket ? "¿Rehacer el cuadro? Se pierden las fechas y los Bo." : undefined
-                }
+                data-confirm={hasBracket ? t("redo_confirm") : undefined}
               >
                 <input type="hidden" name="intent" value="generate_bracket" />
                 <button
                   type="submit"
                   class:list={["btn btn--sm", hasBracket ? "btn--ghost" : "btn--primary"]}
                 >
-                  {hasBracket ? "Rehacer cuadro" : "Generar cuadro"}
+                  {t(hasBracket ? "redo_bracket" : "generate_bracket")}
                 </button>
               </form>
             )}
             {finalPlayed && (
               <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}/news`}>
-                Noticia del torneo
+                {t("news")}
               </a>
             )}
           </div>
-          {isDraft && !bracketFromStage && (
-            <p class="pickem-actions__help">
-              Genéralo con todos los equipos dentro. Si no son potencia de 2, los mejores seeds
-              pasan con bye.
-            </p>
-          )}
+          {isDraft && !bracketFromStage && <p class="pickem-actions__help">{t("bracket_help")}</p>}
         </div>
       )}
 
       {showDiscordCard && (
         <div class="pickem-actions__card">
-          <h2 class="pickem-actions__title">Discord</h2>
+          <h2 class="pickem-actions__title">{t("discord")}</h2>
           <div class="pickem-actions__buttons">
             <form method="post" action={action}>
               <input type="hidden" name="intent" value="announce_day" />
               <button type="submit" class="btn btn--ghost btn--sm">
-                Anunciar jornada
+                {t("announce_day")}
               </button>
             </form>
             <form method="post" action={action}>
               <input type="hidden" name="intent" value="post_summary" />
               <button type="submit" class="btn btn--ghost btn--sm">
-                Publicar resumen
+                {t("post_summary")}
               </button>
             </form>
-            <form
-              method="post"
-              action={action}
-              data-confirm="¿Publicar el cierre del torneo en Discord?"
-            >
+            <form method="post" action={action} data-confirm={t("final_confirm")}>
               <input type="hidden" name="intent" value="post_final" />
               <button type="submit" class="btn btn--ghost btn--sm">
-                Cerrar torneo
+                {t("post_final")}
               </button>
             </form>
           </div>
@@ -178,19 +150,19 @@ const aiHelp = ai.canPredict
 
       {showAiCard && (
         <div class="pickem-actions__card">
-          <h2 class="pickem-actions__title">Predicción IA</h2>
+          <h2 class="pickem-actions__title">{t("ai_title")}</h2>
           {aiGroups && (
             <>
               <p class="pickem-actions__help">
                 {aiGroups.predicted > 0
-                  ? `Grupos: la IA tiene ordenados ${aiGroups.predicted} de ${aiGroups.total}.`
-                  : "Grupos: la IA aún no los ha ordenado."}
+                  ? t("ai_groups_done", { done: aiGroups.predicted, total: aiGroups.total })
+                  : t("ai_groups_none")}
               </p>
               {aiGroups.canPredict && (
-                <form method="post" action={action} data-busy="Ordenando: tarda unos minutos…">
+                <form method="post" action={action} data-busy={t("ai_groups_busy")}>
                   <input type="hidden" name="intent" value="generate_ai_groups" />
                   <button type="submit" class="btn btn--brand-outline btn--sm">
-                    {aiGroups.predicted > 0 ? "Reordenar grupos" : "Ordenar grupos"}
+                    {t(aiGroups.predicted > 0 ? "ai_groups_redo" : "ai_groups_do")}
                   </button>
                 </form>
               )}
@@ -200,39 +172,35 @@ const aiHelp = ai.canPredict
           {hasSeries && (ai.canPredict || ai.refreshable > 0) && (
             <div class="pickem-actions__buttons">
               {ai.canPredict ? (
-                <form method="post" action={action} data-busy="Generando: tarda unos minutos…">
+                <form method="post" action={action} data-busy={t("ai_busy")}>
                   <input type="hidden" name="intent" value="generate_ai" />
                   <button type="submit" class="btn btn--brand-outline btn--sm">
-                    {ai.predicted > 0 ? "Regenerar predicción" : "Generar predicción"}
+                    {t(ai.predicted > 0 ? "ai_regenerate" : "ai_generate")}
                   </button>
                 </form>
               ) : (
-                <form method="post" action={action} data-busy="Actualizando: tarda unos minutos…">
+                <form method="post" action={action} data-busy={t("ai_refresh_busy")}>
                   <input type="hidden" name="intent" value="refresh_ai" />
                   <button type="submit" class="btn btn--brand-outline btn--sm">
-                    Actualizar series abiertas ({ai.refreshable})
+                    {t("ai_refresh", { count: ai.refreshable })}
                   </button>
                 </form>
               )}
             </div>
           )}
-          <p class="pickem-actions__help">
-            {hasSeries
-              ? aiHelp
-              : "Se puede reordenar hasta que empiece la fase de grupos. Tarda unos minutos."}
-          </p>
+          <p class="pickem-actions__help">{hasSeries ? aiHelp : t("ai_help_groups")}</p>
         </div>
       )}
     </div>
   )}
 
   <details class="pickem-actions__settings">
-    <summary class="pickem-actions__summary">Ajustes del evento</summary>
+    <summary class="pickem-actions__summary">{t("settings")}</summary>
     <div class="pickem-actions__settings-body">
       <form class="pickem-admin__inline" method="post" action={action}>
         <input type="hidden" name="intent" value="status" />
         <label class="pickem-admin__field">
-          <span class="pickem-admin__label">Estado</span>
+          <span class="pickem-admin__label">{t("status")}</span>
           <select class="pickem-admin__control" name="status">
             {EVENT_STATUSES.map((status) => (
               <option value={status} selected={status === event.status}>
@@ -242,14 +210,14 @@ const aiHelp = ai.canPredict
           </select>
         </label>
         <button type="submit" class="btn btn--ghost btn--sm">
-          Cambiar estado
+          {t("change_status")}
         </button>
       </form>
 
       <form class="pickem-admin__inline" method="post" action={action}>
         <input type="hidden" name="intent" value="season" />
         <label class="pickem-admin__field">
-          <span class="pickem-admin__label">Temporada RLCS</span>
+          <span class="pickem-admin__label">{t("season")}</span>
           <input
             class="pickem-admin__control"
             type="number"
@@ -261,7 +229,7 @@ const aiHelp = ai.canPredict
           />
         </label>
         <button type="submit" class="btn btn--ghost btn--sm">
-          Cambiar temporada
+          {t("change_season")}
         </button>
       </form>
 
@@ -269,11 +237,11 @@ const aiHelp = ai.canPredict
         <form
           method="post"
           action={action}
-          data-confirm={`¿Borrar "${event.name}"? Se borran también sus equipos y su cuadro. No se puede deshacer.`}
+          data-confirm={t("delete_confirm", { name: event.name })}
         >
           <input type="hidden" name="intent" value="delete_event" />
           <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
-            Borrar evento
+            {t("delete")}
           </button>
         </form>
       )}

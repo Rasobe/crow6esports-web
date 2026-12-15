@@ -7,6 +7,7 @@ import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { AdminNotice } from "@/ui/features/admin/components";
 import { pickemErrorMessage } from "@/ui/features/admin/lib/pickem-labels";
+import { ADMIN_LOCALE, adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
@@ -16,6 +17,7 @@ const detail = slug.success
 if (!detail) return Astro.redirect("/admin/pickem");
 
 const { event, teams, series } = detail;
+const t = adminTranslator("pickem.live");
 const names = new Map(teams.map((team) => [team.id, team.name]));
 const name = (id: string | null) => names.get(id ?? "") ?? "?";
 // En juego primero; después las pendientes con los dos equipos, por hora
@@ -28,38 +30,34 @@ const playable = series
   );
 const time = (iso: string | null) =>
   iso
-    ? new Intl.DateTimeFormat("es-ES", {
+    ? new Intl.DateTimeFormat(ADMIN_LOCALE, {
         timeZone: "Europe/Madrid",
         weekday: "short",
         hour: "2-digit",
         minute: "2-digit",
       }).format(new Date(iso))
-    : "Sin hora";
-const SIDE_SHORT = { upper: "Upper", lower: "Lower", swiss: "Suizo" } as const;
+    : t("no_time");
 const stage = (item: (typeof series)[number]) =>
-  item.side === "final" ? "Gran final" : `${SIDE_SHORT[item.side]} R${item.round}`;
+  item.side === "final"
+    ? t("grand_final")
+    : t("stage", { side: t(`short.${item.side}`), round: item.round });
 
 const { searchParams } = Astro.url;
 const saved = searchParams.get("saved") === "1";
 const errorMessage = pickemErrorMessage(searchParams.get("error"));
 ---
 
-<AdminLayout title={`Resultados · ${event.name}`} current="pickem">
+<AdminLayout title={t("page_title", { name: event.name })} current="pickem">
   <a class="admin__back" href={`/admin/pickem/${event.slug}`}>
-    Volver al evento
+    {adminTranslator("pickem")("back_event")}
   </a>
-  <h1 class="admin__title">Resultados rápidos</h1>
-  <p class="pickem-admin__help">
-    Elige el marcador final y pulsa Guardar. El ganador avanza solo y los puntos se calculan al
-    momento.
-  </p>
+  <h1 class="admin__title">{t("title")}</h1>
+  <p class="pickem-admin__help">{t("help")}</p>
 
-  {saved && <AdminNotice tone="success" message="Resultado guardado." />}
+  {saved && <AdminNotice tone="success" message={t("saved")} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
-  {playable.length === 0 && (
-    <p class="pickem-admin__help">No hay series pendientes con los dos equipos.</p>
-  )}
+  {playable.length === 0 && <p class="pickem-admin__help">{t("empty")}</p>}
 
   <ol class="quick-results">
     {playable.map((item) => (
@@ -68,14 +66,14 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
           <input type="hidden" name="intent" value="quick_result" />
           <input type="hidden" name="seriesId" value={item.id} />
           <p class="quick-results__meta">
-            {item.status === "live" && <span class="quick-results__live">En juego</span>}
+            {item.status === "live" && <span class="quick-results__live">{t("in_play")}</span>}
             {stage(item)} · Bo{item.bestOf} · {time(item.startsAt)}
           </p>
           <p class="quick-results__matchup">
-            {name(item.teamAId)} <span>vs</span> {name(item.teamBId)}
+            {name(item.teamAId)} <span>{t("versus")}</span> {name(item.teamBId)}
           </p>
           <fieldset class="quick-results__options">
-            <legend class="quick-results__legend">Marcador final</legend>
+            <legend class="quick-results__legend">{t("final_score")}</legend>
             {possibleScores(item.bestOf).map((option) => {
               const winner = option.scoreA > option.scoreB ? item.teamAId : item.teamBId;
               const high = Math.max(option.scoreA, option.scoreB);
@@ -99,7 +97,7 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
             })}
           </fieldset>
           <button type="submit" class="btn btn--primary btn--md quick-results__save">
-            Guardar resultado
+            {t("save")}
           </button>
         </form>
       </li>

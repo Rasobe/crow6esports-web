@@ -6,6 +6,7 @@ import type { TournamentAdminDetail } from "@/application/tournaments/tournament
 import { bracketForecast, canPredictBracket } from "@/domain/tournaments/bracket-prediction";
 import { isParticipant } from "@/domain/tournaments/entry";
 import { TOURNAMENT_STATUSES, type TournamentStatus } from "@/domain/tournaments/tournament";
+import { adminTranslator } from "../../lib/admin-i18n";
 import { TOURNAMENT_STATUS_LABELS } from "../../lib/tournament-labels";
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 
 const { tournament, entries, matches, groups, champion } = Astro.props.detail;
 const action = `/api/admin/tournaments/${tournament.slug}`;
+const t = adminTranslator("tournaments.control");
 const current = TOURNAMENT_STATUSES.indexOf(tournament.status);
 
 const accepted = entries.filter((entry) => entry.status === "accepted").length;
@@ -33,54 +35,54 @@ interface Step {
 function liveStep(): Step {
   const undo = matches.some((match) => match.scoreA !== null)
     ? []
-    : [{ label: "Volver al check-in", intent: "undo_start", ghost: true }];
+    : [{ label: t("undo_start"), intent: "undo_start", ghost: true }];
   if (champion) {
     return {
-      hint: `Campeón: ${champion.name}.`,
-      buttons: [{ label: "Terminar torneo", intent: "status", status: "finished" }],
+      hint: t("champion", { name: champion.name }),
+      buttons: [{ label: t("finish"), intent: "status", status: "finished" }],
     };
   }
   if (tournament.swiss && !hasPlayoffs) {
     return swissDone
       ? {
-          hint: "El suizo ha terminado.",
-          buttons: [{ label: "Crear playoffs", intent: "create_playoffs" }],
+          hint: t("swiss_done"),
+          buttons: [{ label: t("create_playoffs"), intent: "create_playoffs" }],
         }
       : {
-          hint: "Con todos los resultados de la ronda puestos, genera la siguiente.",
-          buttons: [{ label: "Siguiente ronda", intent: "next_round" }, ...undo],
+          hint: t("next_round_hint"),
+          buttons: [{ label: t("next_round"), intent: "next_round" }, ...undo],
         };
   }
-  return { hint: "Pon los resultados en cada partido.", buttons: undo };
+  return { hint: t("results_hint"), buttons: undo };
 }
 
 const steps: Record<TournamentStatus, () => Step> = {
   draft: () => ({
-    hint: "Nadie lo ve todavía. Al abrir la inscripción tendrás el enlace para los equipos.",
-    buttons: [{ label: "Abrir inscripción", intent: "status", status: "registration" }],
+    hint: t("draft_hint"),
+    buttons: [{ label: t("open_registration"), intent: "status", status: "registration" }],
   }),
   registration: () => ({
-    hint: `${accepted} de ${tournament.capacity} plazas ocupadas.`,
-    buttons: [{ label: "Cerrar y abrir check-in", intent: "status", status: "check_in" }],
+    hint: t("registration_hint", { accepted, capacity: tournament.capacity }),
+    buttons: [{ label: t("open_check_in"), intent: "status", status: "check_in" }],
   }),
   check_in: () => ({
-    hint: `${ready} de ${accepted} con check-in. Solo juegan los que lo tienen.`,
+    hint: t("check_in_hint", { ready, accepted }),
     buttons: [
-      { label: "Generar partidos y empezar", intent: "start" },
-      { label: "Quitar a los ausentes", intent: "drop_no_shows", ghost: true },
-      { label: "Reabrir inscripción", intent: "status", status: "registration", ghost: true },
+      { label: t("start"), intent: "start" },
+      { label: t("drop_no_shows"), intent: "drop_no_shows", ghost: true },
+      { label: t("reopen_registration"), intent: "status", status: "registration", ghost: true },
     ],
   }),
   live: liveStep,
   finished: () => ({
-    hint: champion ? `Campeón: ${champion.name}.` : "Terminado.",
-    buttons: [{ label: "Reabrir", intent: "status", status: "live", ghost: true }],
+    hint: champion ? t("champion", { name: champion.name }) : t("finished"),
+    buttons: [{ label: t("reopen"), intent: "status", status: "live", ghost: true }],
   }),
 };
 const step = steps[tournament.status]();
 ---
 
-<section class="pickem-actions" aria-label="Estado del torneo">
+<section class="pickem-actions" aria-label={t("label")}>
   <div class="pickem-actions__lifecycle">
     <ol class="pickem-actions__steps">
       {TOURNAMENT_STATUSES.map((status, index) => (
@@ -110,19 +112,16 @@ const step = steps[tournament.status]();
     </div>
     {forecast && predicted && (
       <p class="pickem-actions__hint">
-        La IA da como campeón a {predicted.name}. Aciertos: {forecast.hits} de {forecast.decided}.
+        {t("ai_champion", { name: predicted.name, hits: forecast.hits, decided: forecast.decided })}
       </p>
     )}
     {canPredict && (
       <div class="pickem-actions__now">
-        <p class="pickem-actions__hint">
-          La IA prepara su predicción al generar el cuadro y tarda un poco: recarga para verla. Si
-          no llega, pídela antes del primer resultado.
-        </p>
+        <p class="pickem-actions__hint">{t("ai_help")}</p>
         <form method="post" action={action}>
           <input type="hidden" name="intent" value="predict" />
           <button type="submit" class="btn btn--sm btn--ghost">
-            Pedir predicción
+            {t("ai_request")}
           </button>
         </form>
       </div>

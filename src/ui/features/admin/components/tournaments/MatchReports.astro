@@ -3,6 +3,7 @@ import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import { reportVerdict, seriesScore, type MatchReport } from "@/domain/tournaments/match-report";
 import { formatTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   action: string;
@@ -12,12 +13,12 @@ interface Props {
 
 const { action, reports, names } = Astro.props;
 const verdict = reportVerdict(reports, new Date());
+const t = adminTranslator("tournaments.reports");
 ---
 
 {verdict.kind === "conflict" && (
   <p class="tournament-admin__muted tournament-admin__conflict">
-    No coinciden. Los equipos tienen hasta las {formatTime("es", verdict.until)} para corregirlo o
-    adjuntar captura.
+    {t("conflict", { time: formatTime(ADMIN_LOCALE, verdict.until) })}
   </p>
 )}
 <ul class="tournament-admin__reports">
@@ -26,7 +27,7 @@ const verdict = reportVerdict(reports, new Date());
     return (
       <li>
         <span>
-          <strong>{names[slot]}</strong> dice: {names.a} {scoreA}-{scoreB} {names.b} (
+          <strong>{names[slot]}</strong> {t("says")} {names.a} {scoreA}-{scoreB} {names.b} (
           {games.map(({ a, b }) => `${a}-${b}`).join(", ")})
         </span>
         {evidenceFile ? (
@@ -35,10 +36,10 @@ const verdict = reportVerdict(reports, new Date());
             target="_blank"
             rel="noopener"
           >
-            Ver captura
+            {t("evidence")}
           </a>
         ) : (
-          <span class="tournament-admin__muted">Sin captura</span>
+          <span class="tournament-admin__muted">{t("no_evidence")}</span>
         )}
         <form method="post" action={action}>
           <input type="hidden" name="intent" value="accept_report" />
@@ -46,7 +47,7 @@ const verdict = reportVerdict(reports, new Date());
           <input type="hidden" name="slot" value={slot} />
           <input type="hidden" name="reportedAt" value={reportedAt} />
           <button type="submit" class="btn btn--ghost btn--sm">
-            Dar por bueno
+            {t("accept")}
           </button>
         </form>
       </li>

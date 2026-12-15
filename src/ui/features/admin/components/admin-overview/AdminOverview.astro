@@ -4,6 +4,7 @@ import type { AttributionSummary as Summary } from "@/application/admin/attribut
 import type { AdminOverview } from "@/application/admin/tryout-requests";
 import { AttributionSummary } from "../attribution-summary";
 import { RequestsTable } from "../requests-table";
+import { adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   overview: AdminOverview;
@@ -11,33 +12,34 @@ interface Props {
 }
 
 const { overview, attribution } = Astro.props;
+const t = adminTranslator("overview");
 ---
 
 <div class="admin-overview">
-  <h1 class="admin__title">Resumen</h1>
+  <h1 class="admin__title">{adminTranslator("header")("nav.overview")}</h1>
 
   <dl class="admin-overview__stats">
     <a class="admin-overview__stat" href="/admin/tryouts?status=new">
-      <dt>Tryouts nuevos</dt>
+      <dt>{t("new_tryouts")}</dt>
       <dd>{overview.newTryouts}</dd>
     </a>
     <a class="admin-overview__stat admin-overview__stat--idle" href="/admin/coaching">
-      <dt>Coaching nuevos</dt>
-      <dd class="admin-overview__soon">Sin formulario todavía</dd>
+      <dt>{t("new_coaching")}</dt>
+      <dd class="admin-overview__soon">{t("no_form")}</dd>
     </a>
   </dl>
 
   <section aria-labelledby="latest-title">
     <h2 class="admin-overview__subtitle" id="latest-title">
-      Últimas solicitudes de tryouts
+      {t("latest")}
     </h2>
     <RequestsTable
       requests={overview.latestTryouts}
-      caption="Las 10 solicitudes de tryouts más recientes"
-      emptyMessage="Todavía no ha llegado ninguna solicitud."
+      caption={t("latest_caption")}
+      emptyMessage={t("latest_empty")}
     />
     <p class="admin-overview__more">
-      <a href="/admin/tryouts">Ver todas las solicitudes</a>
+      <a href="/admin/tryouts">{t("see_all")}</a>
     </p>
   </section>
 

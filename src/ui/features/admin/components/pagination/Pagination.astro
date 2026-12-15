@@ -2,6 +2,7 @@
 import "./pagination.scss";
 import type { RequestStatus } from "@/domain/tryouts/tryout-application";
 import { totalPages } from "@/domain/admin/pagination";
+import { adminTranslator } from "../../lib/admin-i18n";
 import { listHref } from "../../lib/list-query";
 
 interface Props {
@@ -14,31 +15,30 @@ interface Props {
 
 const { basePath, status, page, total, pageSize } = Astro.props;
 const pages = totalPages(total, pageSize);
+const t = adminTranslator("pagination");
 const previous = page > 1 ? listHref(basePath, { status, page: page - 1 }) : undefined;
 const next = page < pages ? listHref(basePath, { status, page: page + 1 }) : undefined;
 ---
 
 {pages > 1 && (
-  <nav class="pagination" aria-label="Paginación">
+  <nav class="pagination" aria-label={t("label")}>
     {previous ? (
       <a class="pagination__link" href={previous} rel="prev">
-        Anterior
+        {t("previous")}
       </a>
     ) : (
       <span class="pagination__link pagination__link--disabled" aria-disabled="true">
-        Anterior
+        {t("previous")}
       </span>
     )}
-    <p class="pagination__status">
-      Página {page} de {pages}
-    </p>
+    <p class="pagination__status">{t("status", { page, pages })}</p>
     {next ? (
       <a class="pagination__link" href={next} rel="next">
-        Siguiente
+        {t("next")}
       </a>
     ) : (
       <span class="pagination__link pagination__link--disabled" aria-disabled="true">
-        Siguiente
+        {t("next")}
       </span>
     )}
   </nav>

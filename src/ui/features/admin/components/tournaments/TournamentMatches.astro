@@ -15,6 +15,7 @@ import { ROOM_HOST, type MatchRoom } from "@/domain/tournaments/match-room";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { formatTime, formatWeekdayTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import MatchChat from "@/ui/features/tournaments/components/MatchChat.astro";
 import { matchAlerts } from "../../lib/match-alerts";
 import { MATCH_SIDE_LABELS, SWISS_STATUS_LABELS } from "../../lib/tournament-labels";
@@ -35,14 +36,16 @@ const { tournament, entries, matches, groups } = detail;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const isLive = tournament.status === "live";
 const numbers = numberMatches(matches);
+const t = adminTranslator("tournaments.matches");
+const tCommon = adminTranslator("common");
 const names = new Map(entries.map((entry) => [entry.id, entry.name]));
-const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : "Por decidir");
+const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : tCommon("to_decide"));
 const estimates = isLive ? estimateStartTimes(matches, new Date()) : new Map<string, string>();
 const timeOf = ({ id, startsAt, status }: TournamentMatch) => {
-  if (startsAt) return formatWeekdayTime("es", new Date(startsAt));
+  if (startsAt) return formatWeekdayTime(ADMIN_LOCALE, new Date(startsAt));
   const estimate = estimates.get(id);
-  if (estimate) return `aprox. ${formatWeekdayTime("es", new Date(estimate))}`;
-  return status === "finished" ? null : "Sin hora";
+  if (estimate) return t("estimate", { time: formatWeekdayTime(ADMIN_LOCALE, new Date(estimate)) });
+  return status === "finished" ? null : t("no_time");
 };
 const alerts = isLive
   ? matchAlerts(matches, {
@@ -62,14 +65,19 @@ const checkInText = ({ teamAId, teamBId, readyAAt, readyBAt }: TournamentMatch) 
   const teams = [
     { id: teamAId, at: readyAAt },
     { id: teamBId, at: readyBAt },
-  ].map(({ id, at }) => `${nameOf(id)} ${at ? formatTime("es", new Date(at)) : "sin hacer"}`);
-  return `Check-in: ${teams.join(", ")}`;
+  ].map(
+    ({ id, at }) => `${nameOf(id)} ${at ? formatTime(ADMIN_LOCALE, new Date(at)) : t("not_done")}`,
+  );
+  return t("check_in", { teams: teams.join(", ") });
 };
-const groupLabel = (index: number) => (groups.length > 1 ? ` · Grupo ${"AB"[index]}` : "");
+const groupLabel = (index: number) =>
+  groups.length > 1 ? t("group", { letter: "AB"[index] ?? "" }) : "";
 
 const roundLabel = (side: SeriesSide, round: number, groupIndex: number) => {
-  if (side !== "final") return `Ronda ${round}${side === "swiss" ? groupLabel(groupIndex) : ""}`;
-  return round === 1 ? "Gran final" : "Segunda final (si hace falta)";
+  if (side !== "final") {
+    return t("round", { n: round, group: side === "swiss" ? groupLabel(groupIndex) : "" });
+  }
+  return t(round === 1 ? "grand_final" : "reset_final");
 };
 
 const SIDES: readonly SeriesSide[] = ["swiss", "upper", "lower", "final"];
@@ -101,7 +109,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
 
 <section class="pickem-admin__section" id="partidos" aria-labelledby="matches-title">
   <h2 id="matches-title" class="pickem-admin__section-title">
-    Partidos
+    {t("title")}
     <span class="pickem-admin__count">{matches.length}</span>
   </h2>
 
@@ -112,7 +120,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
       )}
       {alerts.length > 0 && (
         <div class="tournament-admin__alerts" role="status">
-          <p>Estos partidos te necesitan. Pon el resultado o cambia la hora:</p>
+          <p>{adminTranslator("tournaments.alerts")("intro")}</p>
           <ul>
             {alerts.map(({ matchId, text }) => (
               <li>
@@ -128,16 +136,18 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
   {groups.map((group) => (
     <details class="series-board__round">
       <summary class="series-board__summary">
-        <span class="series-board__round-name">Clasificación{groupLabel(group.index)}</span>
+        <span class="series-board__round-name">
+          {t("standings", { group: groupLabel(group.index) })}
+        </span>
       </summary>
       <div class="pickem-admin__table-wrap">
         <table class="pickem-admin__table">
           <thead>
             <tr>
-              <th scope="col">Equipo</th>
-              <th scope="col">Balance</th>
-              <th scope="col">Dif.</th>
-              <th scope="col">Estado</th>
+              <th scope="col">{t("team")}</th>
+              <th scope="col">{t("record")}</th>
+              <th scope="col">{t("diff")}</th>
+              <th scope="col">{t("status")}</th>
             </tr>
           </thead>
           <tbody>
@@ -167,7 +177,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               {roundLabel(side, round.round, round.groupIndex)}
             </span>
             <span class="series-board__progress">
-              {round.played}/{round.items.length} jugados
+              {t("played", { played: round.played, total: round.items.length })}
             </span>
           </summary>
           <ol class="series-board__list">
@@ -180,13 +190,17 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
               const decided = decisions.filter((decision) => decision.matchId === match.id);
               const details = [
                 !isBye && timeOf(match),
-                match.isForfeit && "Victoria sin jugar",
+                match.isForfeit && t("forfeit"),
                 checkInText(match),
                 room &&
-                  `Sala ${room.name}, contraseña ${room.password} (la crea ${nameOf(ROOM_HOST === "a" ? match.teamAId : match.teamBId)})`,
+                  t("room", {
+                    name: room.name,
+                    password: room.password,
+                    host: nameOf(ROOM_HOST === "a" ? match.teamAId : match.teamBId),
+                  }),
               ].filter(Boolean);
               const nameA = nameOf(match.teamAId);
-              const nameB = isBye ? "Descansa" : nameOf(match.teamBId);
+              const nameB = isBye ? t("bye") : nameOf(match.teamBId);
               const scores = [
                 { name: "scoreA", value: match.scoreA, team: nameA },
                 { name: "scoreB", value: match.scoreB, team: nameB },
@@ -199,14 +213,16 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                 >
                   <div class="tournament-admin__head">
                     <p class="tournament-admin__number">
-                      <strong>Partido {number}</strong>
+                      <strong>{t("number", { n: number ?? "?" })}</strong>
                       {details.map((detail) => (
                         <span>{detail}</span>
                       ))}
                     </p>
                     {isLive && match.status !== "finished" && (
                       <details class="tournament-admin__edit">
-                        <summary aria-label={`Editar el partido ${number}`}>✎ Editar</summary>
+                        <summary aria-label={t("edit_label", { n: number ?? "?" })}>
+                          {t("edit")}
+                        </summary>
                         <form class="tournament-admin__time" method="post" action={action}>
                           <input type="hidden" name="intent" value="match_time" />
                           <input type="hidden" name="matchId" value={match.id} />
@@ -216,10 +232,10 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                             name="startsAt"
                             required
                             value={match.startsAt ? isoToMadridLocal(match.startsAt) : ""}
-                            aria-label={`Hora peninsular del partido ${number}`}
+                            aria-label={t("time_label", { n: number ?? "?" })}
                           />
                           <button type="submit" class="btn btn--ghost btn--sm">
-                            Guardar hora
+                            {t("save_time")}
                           </button>
                         </form>
                         {room && (
@@ -227,7 +243,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                             <input type="hidden" name="intent" value="new_room" />
                             <input type="hidden" name="matchId" value={match.id} />
                             <button type="submit" class="btn btn--ghost btn--sm">
-                              Cambiar sala
+                              {t("new_room")}
                             </button>
                           </form>
                         )}
@@ -257,7 +273,7 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                           inputmode="numeric"
                           value={score.value ?? ""}
                           disabled={!canScore}
-                          aria-label={`Partidas de ${score.team}`}
+                          aria-label={t("games_of", { team: score.team })}
                         />
                       ))}
                     </span>
@@ -267,9 +283,9 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                     <span class="tournament-admin__muted">Bo{match.bestOf}</span>
                     {canScore && match.status === "finished" && (
                       <details class="tournament-admin__fix">
-                        <summary class="btn btn--ghost btn--sm">Corregir</summary>
+                        <summary class="btn btn--ghost btn--sm">{t("fix")}</summary>
                         <div class="tournament-admin__fix-form">
-                          <p class="pickem-admin__help">Cambia el marcador y explica por qué.</p>
+                          <p class="pickem-admin__help">{t("fix_help")}</p>
                           <input
                             class="pickem-admin__control"
                             name="reason"
@@ -277,18 +293,18 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                             minlength={REASON_LENGTH.min}
                             maxlength={REASON_LENGTH.max}
                             autocomplete="off"
-                            placeholder="Motivo de la corrección"
-                            aria-label={`Motivo para corregir el partido ${number}`}
+                            placeholder={t("fix_reason")}
+                            aria-label={t("fix_reason_label", { n: number ?? "?" })}
                           />
                           <button type="submit" class="btn btn--primary btn--sm">
-                            Guardar corrección
+                            {t("save_fix")}
                           </button>
                         </div>
                       </details>
                     )}
                     {canScore && match.status !== "finished" && (
                       <button type="submit" class="btn btn--primary btn--sm">
-                        Guardar
+                        {tCommon("save")}
                       </button>
                     )}
                   </form>
@@ -301,17 +317,17 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
                   )}
                   {decided.length > 0 && (
                     <details class="tournament-admin__chat">
-                      <summary>Decisiones ({decided.length})</summary>
+                      <summary>{t("decisions", { count: decided.length })}</summary>
                       <DecisionList decisions={decided} />
                     </details>
                   )}
                   {canScore && (
                     <details class="tournament-admin__chat">
-                      <summary>Chat del partido {number}</summary>
+                      <summary>{t("chat", { n: number ?? "?" })}</summary>
                       <MatchChat
                         matchId={match.id}
                         names={{ a: nameA, b: nameB }}
-                        locale="es"
+                        locale={ADMIN_LOCALE}
                         isAdmin
                       />
                     </details>

@@ -7,16 +7,18 @@ import {
   FORMAT_LABELS,
   pickemErrorMessage,
 } from "@/ui/features/admin/lib/pickem-labels";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
 
 const events = await listPickemEvents(container.pickemRepository);
 const errorMessage = pickemErrorMessage(Astro.url.searchParams.get("error"));
 const deleted = Astro.url.searchParams.get("deleted") === "1";
+const t = adminTranslator("pickem");
 ---
 
-<AdminLayout title="Pick'em" current="pickem">
-  <h1 class="admin__title">Pick'em</h1>
-  {deleted && <AdminNotice tone="success" message="Evento borrado." />}
+<AdminLayout title={t("title")} current="pickem">
+  <h1 class="admin__title">{t("title")}</h1>
+  {deleted && <AdminNotice tone="success" message={t("deleted")} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
   {events.length > 0 ? (
@@ -24,10 +26,10 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
       <table class="pickem-admin__table">
         <thead>
           <tr>
-            <th scope="col">Evento</th>
-            <th scope="col">Fechas</th>
-            <th scope="col">Formato</th>
-            <th scope="col">Estado</th>
+            <th scope="col">{t("columns.event")}</th>
+            <th scope="col">{t("columns.dates")}</th>
+            <th scope="col">{t("columns.format")}</th>
+            <th scope="col">{t("columns.status")}</th>
           </tr>
         </thead>
         <tbody>
@@ -36,9 +38,7 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
               <th scope="row">
                 <a href={`/admin/pickem/${event.slug}`}>{event.name}</a>
               </th>
-              <td>
-                {event.startsOn} a {event.endsOn}
-              </td>
+              <td>{t("date_range", { from: event.startsOn, to: event.endsOn })}</td>
               <td>{FORMAT_LABELS[event.format]}</td>
               <td>{EVENT_STATUS_LABELS[event.status]}</td>
             </tr>
@@ -47,7 +47,7 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
       </table>
     </div>
   ) : (
-    <p>Todavía no hay eventos. Crea el primero o carga el seed de prueba.</p>
+    <p>{t("empty")}</p>
   )}
 
   <div class="pickem-admin__section">

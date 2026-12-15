@@ -2,8 +2,9 @@
 import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { AdminCall } from "@/domain/tournaments/admin-call";
-import { CALL_REASON_LABELS } from "@/infrastructure/tournaments/staff-messages";
 import { formatWeekdayTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import { CALL_REASON_LABELS } from "../../lib/tournament-labels";
 
 interface Props {
   action: string;
@@ -13,16 +14,18 @@ interface Props {
 }
 
 const { action, calls, numbers, nameOf } = Astro.props;
+const t = adminTranslator("tournaments.calls");
+const tMatches = adminTranslator("tournaments.matches");
 ---
 
 <ul class="tournament-admin__calls">
   {calls.map(({ id, matchId, entryId, reason, message, createdAt, takenAt }) => (
     <li>
       <p>
-        <strong>{nameOf(entryId)}</strong> llama a un admin ·{" "}
-        <a href={`#partido-${matchId}`}>Partido {numbers.get(matchId)}</a> ·{" "}
-        {formatWeekdayTime("es", new Date(createdAt))}
-        {takenAt && " · Atendiendo"}
+        <strong>{nameOf(entryId)}</strong> {t("calling")} ·{" "}
+        <a href={`#partido-${matchId}`}>{tMatches("number", { n: numbers.get(matchId) ?? "?" })}</a>{" "}
+        · {formatWeekdayTime(ADMIN_LOCALE, new Date(createdAt))}
+        {takenAt && t("taken")}
       </p>
       <p>
         {CALL_REASON_LABELS[reason]}
@@ -32,11 +35,11 @@ const { action, calls, numbers, nameOf } = Astro.props;
         <input type="hidden" name="callId" value={id} />
         {!takenAt && (
           <button type="submit" name="intent" value="take_call" class="btn btn--ghost btn--sm">
-            Lo atiendo
+            {t("take")}
           </button>
         )}
         <button type="submit" name="intent" value="resolve_call" class="btn btn--ghost btn--sm">
-          Resuelto
+          {t("resolve")}
         </button>
       </form>
     </li>
