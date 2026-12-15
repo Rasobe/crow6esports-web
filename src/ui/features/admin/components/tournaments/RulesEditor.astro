@@ -7,15 +7,18 @@ import {
   type RuleSection,
   type RulesTemplate,
 } from "@/domain/tournaments/rules";
+import { Icon } from "@/ui/shared/components/icons";
 import { adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   rules: string;
-  /** Para cargar una de golpe; sin plantillas no se ofrece. */
+  /** Para partir de una; sin plantillas no se ofrece. */
   templates?: readonly RulesTemplate[];
+  /** Enlace a la página de plantillas (en los formularios de torneo). */
+  manageHref?: string;
 }
 
-const { rules, templates = [] } = Astro.props;
+const { rules, templates = [], manageHref } = Astro.props;
 const t = adminTranslator("tournaments.rules_editor");
 const parsed = parseRules(rules);
 const sections: RuleSection[] = parsed.length > 0 ? parsed : [{ title: "", text: "" }];
@@ -27,84 +30,139 @@ const templateData = templates.map(({ id, name, rules: text }) => ({
 const rowsFor = (text: string) => Math.min(10, Math.max(3, text.split("\n").length + 1));
 ---
 
-<rules-editor class="rules-editor" data-confirm-load={t("confirm_load")}>
+<rules-editor
+  class="rules-editor"
+  data-confirm-load={t("confirm_load")}
+  data-untitled={t("untitled")}
+>
   <input type="hidden" name="rulesEditor" value="1" />
-  <div class="rules-editor__bar">
-    <span class="pickem-admin__label">{t("title")}</span>
+
+  <header class="rules-editor__header">
+    <div>
+      <h2 class="rules-editor__heading">{t("title")}</h2>
+      <p class="rules-editor__help">{t("help")}</p>
+    </div>
     {templates.length > 0 && (
       <div class="rules-editor__load">
-        <label class="sr-only" for="rules-template">
+        <label class="rules-editor__label" for="rules-template">
           {t("template")}
         </label>
-        <select class="pickem-admin__control" id="rules-template" data-rules-template>
-          {templates.map(({ id, name, isDefault }) => (
-            <option value={id}>{isDefault ? t("default_option", { name }) : name}</option>
-          ))}
-        </select>
-        <button type="button" class="btn btn--ghost btn--sm" data-rules-load>
-          {t("load")}
-        </button>
+        <div class="rules-editor__load-row">
+          <select class="pickem-admin__control" id="rules-template" data-rules-template>
+            {templates.map(({ id, name, isDefault }) => (
+              <option value={id}>{isDefault ? t("default_option", { name }) : name}</option>
+            ))}
+          </select>
+          <button type="button" class="btn btn--ghost btn--sm" data-rules-load>
+            {t("load")}
+          </button>
+        </div>
+        {manageHref && (
+          <a class="rules-editor__manage" href={manageHref}>
+            {t("manage")}
+          </a>
+        )}
       </div>
     )}
-  </div>
-  <p class="pickem-admin__help">{t("help")}</p>
+  </header>
 
   <ol class="rules-editor__list" data-rules-list>
-    {sections.map(({ title, text }, index) => (
-      <li class="rules-editor__item" data-rules-item>
-        <div class="rules-editor__head">
-          <span class="rules-editor__number" data-rules-number>
-            {index + 1}
-          </span>
-          <input
-            class="pickem-admin__control rules-editor__title"
-            name={`rule_title_${index}`}
-            value={title}
-            maxlength={RULE_TITLE_MAX}
-            placeholder={t("title_placeholder")}
-            aria-label={t("section_title")}
-          />
-          <div class="rules-editor__tools">
+    {sections.map(({ title, text }, index) => {
+      const empty = title === "" && text === "";
+      return (
+        <li class:list={["rules-editor__item", empty && "is-open"]} data-rules-item>
+          <div class="rules-editor__item-head">
             <button
               type="button"
-              class="rules-editor__tool"
-              data-rules-move="-1"
-              aria-label={t("up")}
+              class="rules-editor__toggle"
+              data-rules-toggle
+              aria-expanded={empty ? "true" : "false"}
             >
-              ↑
+              <span class="rules-editor__number" data-rules-number>
+                {index + 1}
+              </span>
+              <span class="rules-editor__summary">
+                <span class="rules-editor__summary-title" data-rules-summary-title>
+                  {title || t("untitled")}
+                </span>
+                <span class="rules-editor__summary-text" data-rules-summary-text>
+                  {text.split("\n")[0]}
+                </span>
+              </span>
             </button>
-            <button
-              type="button"
-              class="rules-editor__tool"
-              data-rules-move="1"
-              aria-label={t("down")}
-            >
-              ↓
-            </button>
-            <button
-              type="button"
-              class="rules-editor__tool"
-              data-rules-remove
-              aria-label={t("remove")}
-            >
-              ✕
-            </button>
+            <div class="rules-editor__tools">
+              <button
+                type="button"
+                class="rules-editor__tool"
+                data-rules-move="-1"
+                aria-label={t("up")}
+                title={t("up")}
+              >
+                <Icon name="arrow-up" size={16} />
+              </button>
+              <button
+                type="button"
+                class="rules-editor__tool"
+                data-rules-move="1"
+                aria-label={t("down")}
+                title={t("down")}
+              >
+                <Icon name="arrow-down" size={16} />
+              </button>
+              <button
+                type="button"
+                class="rules-editor__tool rules-editor__tool--danger"
+                data-rules-remove
+                aria-label={t("remove")}
+                title={t("remove")}
+              >
+                <Icon name="trash" size={16} />
+              </button>
+              <button
+                type="button"
+                class="rules-editor__tool rules-editor__expand"
+                data-rules-toggle
+                aria-label={t("edit")}
+                title={t("edit")}
+                tabindex="-1"
+              >
+                <Icon name="chevron-down" size={18} class="rules-editor__chevron" />
+              </button>
+            </div>
           </div>
-        </div>
-        <textarea
-          class="pickem-admin__control rules-editor__text"
-          name={`rule_text_${index}`}
-          rows={rowsFor(text)}
-          placeholder={t("text_placeholder")}
-          aria-label={t("section_text")}
-          set:text={text}
-        />
-      </li>
-    ))}
+          <div class="rules-editor__fields">
+            <label class="rules-editor__field">
+              <span class="rules-editor__label">{t("section_title")}</span>
+              <input
+                class="pickem-admin__control rules-editor__title"
+                name={`rule_title_${index}`}
+                value={title}
+                maxlength={RULE_TITLE_MAX}
+                placeholder={t("title_placeholder")}
+                data-rules-title
+              />
+            </label>
+            <label class="rules-editor__field">
+              <span class="rules-editor__label">{t("section_text")}</span>
+              <textarea
+                class="pickem-admin__control rules-editor__text"
+                name={`rule_text_${index}`}
+                rows={rowsFor(text)}
+                placeholder={t("text_placeholder")}
+                data-rules-text
+                set:text={text}
+              />
+            </label>
+          </div>
+        </li>
+      );
+    })}
   </ol>
-  <button type="button" class="btn btn--ghost btn--sm rules-editor__add" data-rules-add>
-    + {t("add")}
+  <button type="button" class="rules-editor__add" data-rules-add>
+    <Icon name="plus" size={18} />
+    {t("add")}
   </button>
+
   <script
     type="application/json"
     data-rules-templates

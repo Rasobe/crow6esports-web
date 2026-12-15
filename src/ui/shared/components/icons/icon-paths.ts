@@ -18,7 +18,13 @@ export type IconName =
   | "minus"
   | "close"
   | "gamepad"
-  | "alert";
+  | "alert"
+  | "arrow-up"
+  | "arrow-down"
+  | "chevron-up"
+  | "chevron-down"
+  | "trash"
+  | "plus";
 
 export type StrokedIconName =
   | "arrow-left"
@@ -33,7 +39,13 @@ export type StrokedIconName =
   | "minus"
   | "close"
   | "gamepad"
-  | "alert";
+  | "alert"
+  | "arrow-up"
+  | "arrow-down"
+  | "chevron-up"
+  | "chevron-down"
+  | "trash"
+  | "plus";
 export type FilledIconName = Exclude<IconName, StrokedIconName>;
 
 /** Filled 16x16 glyphs rendered with currentColor. */
@@ -107,6 +119,19 @@ export const STROKED_ICONS: Record<StrokedIconName, { strokeWidth: number; paths
   check: { strokeWidth: 2.5, paths: ["M20 6 9 17l-5-5"] },
   minus: { strokeWidth: 2, paths: ["M5 12h14"] },
   close: { strokeWidth: 2, paths: ["M18 6 6 18M6 6l12 12"] },
+  "arrow-up": { strokeWidth: 2, paths: ["M12 19V5", "m5 12 7-7 7 7"] },
+  "arrow-down": { strokeWidth: 2, paths: ["M12 5v14", "m19 12-7 7-7-7"] },
+  "chevron-up": { strokeWidth: 2, paths: ["m18 15-6-6-6 6"] },
+  "chevron-down": { strokeWidth: 2, paths: ["m6 9 6 6 6-6"] },
+  trash: {
+    strokeWidth: 2,
+    paths: [
+      "M3 6h18",
+      "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",
+      "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+    ],
+  },
+  plus: { strokeWidth: 2, paths: ["M12 5v14M5 12h14"] },
   alert: {
     strokeWidth: 2,
     paths: [

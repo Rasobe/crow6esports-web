@@ -13,76 +13,88 @@ interface Props {
   tournament?: Tournament;
   /** Para crear otro igual: todo menos la fecha. */
   isCopy?: boolean;
+  /** Solo una parte: los datos del torneo o los de la inscripción. Sin ella, todos. */
+  group?: "basics" | "registration";
 }
 
-const { tournament, isCopy = false } = Astro.props;
+const { tournament, isCopy = false, group } = Astro.props;
+const basics = group !== "registration";
+const registration = group !== "basics";
 const t = adminTranslator("tournaments.fields");
 ---
 
-<label class="pickem-admin__field">
-  <span class="pickem-admin__label">{t("name")}</span>
-  <input
-    class="pickem-admin__control"
-    name="name"
-    required
-    minlength="3"
-    maxlength="80"
-    value={tournament && isCopy ? nextEditionName(tournament.name) : tournament?.name}
-  />
-</label>
-<label class="pickem-admin__field">
-  <span class="pickem-admin__label">{t("starts")}</span>
-  <input
-    class="pickem-admin__control"
-    type="datetime-local"
-    name="startsAt"
-    required
-    value={tournament && !isCopy ? isoToMadridLocal(tournament.startsAt) : undefined}
-  />
-</label>
-<label class="pickem-admin__field">
-  <span class="pickem-admin__label">{t("capacity")}</span>
-  <input
-    class="pickem-admin__control"
-    type="number"
-    name="capacity"
-    required
-    min="4"
-    max="256"
-    value={tournament?.capacity ?? 16}
-  />
-</label>
-<label class="pickem-admin__field">
-  <span class="pickem-admin__label">{t("courtesy")}</span>
-  <input
-    class="pickem-admin__control"
-    type="number"
-    name="courtesyMinutes"
-    required
-    min={COURTESY_MINUTES.min}
-    max={COURTESY_MINUTES.max}
-    value={tournament?.courtesyMinutes ?? COURTESY_MINUTES.default}
-  />
-</label>
-<label class="pickem-admin__field">
-  <span class="pickem-admin__label">{t("approval")}</span>
-  <select class="pickem-admin__control" name="approval">
-    {APPROVAL_MODES.map((mode) => (
-      <option value={mode} selected={mode === tournament?.approval}>
-        {APPROVAL_LABELS[mode]}
-      </option>
-    ))}
-  </select>
-</label>
-<label class="pickem-admin__field pickem-admin__field--wide">
-  <span class="pickem-admin__label">{t("stream")}</span>
-  <input
-    class="pickem-admin__control"
-    type="url"
-    name="streamUrl"
-    maxlength="500"
-    pattern="https://.*"
-    placeholder="https://www.twitch.tv/..."
-    value={tournament?.streamUrl ?? ""}
-  />
-</label>
+{basics && (
+  <>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("name")}</span>
+      <input
+        class="pickem-admin__control"
+        name="name"
+        required
+        minlength="3"
+        maxlength="80"
+        value={tournament && isCopy ? nextEditionName(tournament.name) : tournament?.name}
+      />
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("starts")}</span>
+      <input
+        class="pickem-admin__control"
+        type="datetime-local"
+        name="startsAt"
+        required
+        value={tournament && !isCopy ? isoToMadridLocal(tournament.startsAt) : undefined}
+      />
+    </label>
+    <label class="pickem-admin__field pickem-admin__field--wide">
+      <span class="pickem-admin__label">{t("stream")}</span>
+      <input
+        class="pickem-admin__control"
+        type="url"
+        name="streamUrl"
+        maxlength="500"
+        pattern="https://.*"
+        placeholder="https://www.twitch.tv/..."
+        value={tournament?.streamUrl ?? ""}
+      />
+    </label>
+  </>
+)}
+{registration && (
+  <>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("capacity")}</span>
+      <input
+        class="pickem-admin__control"
+        type="number"
+        name="capacity"
+        required
+        min="4"
+        max="256"
+        value={tournament?.capacity ?? 16}
+      />
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("courtesy")}</span>
+      <input
+        class="pickem-admin__control"
+        type="number"
+        name="courtesyMinutes"
+        required
+        min={COURTESY_MINUTES.min}
+        max={COURTESY_MINUTES.max}
+        value={tournament?.courtesyMinutes ?? COURTESY_MINUTES.default}
+      />
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("approval")}</span>
+      <select class="pickem-admin__control" name="approval">
+        {APPROVAL_MODES.map((mode) => (
+          <option value={mode} selected={mode === tournament?.approval}>
+            {APPROVAL_LABELS[mode]}
+          </option>
+        ))}
+      </select>
+    </label>
+  </>
+)}
