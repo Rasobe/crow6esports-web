@@ -59,5 +59,7 @@ export interface RulesTemplateRepository {
   list(): Promise<RulesTemplate[]>;
   /** Sin id, la crea. Si es la de por defecto, deja de serlo la anterior. */
   save(template: Omit<RulesTemplate, "id"> & { id?: string }): Promise<void>;
+  /** La marca como la de por defecto (y la anterior deja de serlo). */
+  setDefault(id: string): Promise<void>;
   remove(id: string): Promise<void>;
 }

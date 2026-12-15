@@ -43,6 +43,18 @@ export function createSupabaseRulesTemplateRepository(
         : await client.from(TABLE).insert(row);
       if (error) throw new Error(`Could not save the rule template: ${error.message}`);
     },
+    async setDefault(id) {
+      const cleared = await client
+        .from(TABLE)
+        .update({ is_default: false })
+        .eq("is_default", true)
+        .neq("id", id);
+      if (cleared.error) {
+        throw new Error(`Could not clear the default template: ${cleared.error.message}`);
+      }
+      const { error } = await client.from(TABLE).update({ is_default: true }).eq("id", id);
+      if (error) throw new Error(`Could not set the default template: ${error.message}`);
+    },
     async remove(id) {
       const { error } = await client.from(TABLE).delete().eq("id", id);
       if (error) throw new Error(`Could not delete the rule template: ${error.message}`);

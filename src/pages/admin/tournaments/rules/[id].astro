@@ -1,0 +1,24 @@
+---
+import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
+import { listRuleTemplates } from "@/application/tournaments/rule-templates";
+import { container } from "@/infrastructure/container";
+import { RuleTemplateEditor } from "@/ui/features/admin/components";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const { id } = Astro.params;
+const templates = await listRuleTemplates(container.rulesTemplates);
+const template = id === "new" ? undefined : templates.find((item) => item.id === id);
+if (id !== "new" && !template) return Astro.redirect("/admin/tournaments/rules");
+const others = templates.filter((item) => item.id !== template?.id);
+const t = adminTranslator("tournaments.rule_templates");
+---
+
+<AdminLayout title={template ? t("edit_title") : t("new_title")} current="tournaments">
+  <RuleTemplateEditor
+    template={template}
+    others={others}
+    starter={templates.length === 0 ? DEFAULT_TOURNAMENT_RULES : ""}
+    error={Astro.url.searchParams.get("error")}
+  />
+</AdminLayout>

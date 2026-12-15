@@ -26,7 +26,11 @@ const t = adminTranslator("tournaments.settings");
       <div class="pickem-admin__fields">
         <TournamentFields tournament={tournament} />
       </div>
-      <RulesEditor rules={tournament.rules} templates={templates} />
+      <RulesEditor
+        rules={tournament.rules}
+        templates={templates}
+        manageHref="/admin/tournaments/rules"
+      />
       <button type="submit" class="btn btn--primary btn--sm">
         {t("save")}
       </button>

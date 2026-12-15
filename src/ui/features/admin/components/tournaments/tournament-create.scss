@@ -1,0 +1,115 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .tournament-create {
+    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    gap: 0;
+    padding: 0;
+  }
+
+  .tournament-create__header,
+  .tournament-create__section,
+  .tournament-create__footer {
+    padding: var(--space-6);
+
+    @include below(md) {
+      padding: var(--space-4);
+    }
+  }
+
+  .tournament-create__header {
+    border-bottom: var(--line-subtle);
+
+    .pickem-admin__help {
+      margin: var(--space-2) 0 0;
+    }
+  }
+
+  .tournament-create__title {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    text-transform: uppercase;
+  }
+
+  .tournament-create__section {
+    grid-template-columns: minmax(0, 1fr);
+    display: grid;
+    gap: var(--space-5);
+
+    & + & {
+      border-top: var(--line-subtle);
+    }
+
+    // El editor de normas ya trae su propia cabecera y separación
+    .rules-editor {
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+
+  .tournament-create__section-head {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .tournament-create__section-title {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    text-transform: uppercase;
+  }
+
+  .tournament-create__section-help {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  .tournament-create__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
+    gap: var(--space-4) var(--space-5);
+  }
+
+  .tournament-create__swiss {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    margin: 0;
+    background: var(--bg-base);
+    border: var(--line-subtle);
+    border-left: 2px solid var(--brand);
+  }
+
+  .tournament-create__legend {
+    float: left;
+    width: 100%;
+    margin-bottom: var(--space-1);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--brand);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .tournament-create__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-raised);
+    border-top: var(--line-subtle);
+
+    .pickem-admin__help {
+      margin: 0;
+    }
+  }
+
+  [data-show-when][hidden] {
+    display: none;
+  }
+}
