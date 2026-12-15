@@ -34,6 +34,10 @@ export function resolveLocale(pathname: string, acceptLanguage: string | null): 
 }
 
 const TRAILING_SLASHES = /\/+$/;
+/** Direcciones antiguas que siguen llegando por enlaces compartidos y mensajes de Discord. */
+const LEGACY_PREFIXES: readonly (readonly [RegExp, string])[] = [
+  [/^(\/(?:es|en))?\/pickem(?=\/|$)/, "$1/predictions"],
+];
 
 /**
  * Decide qué servir para una petición: la ruta pedida, el modo mantenimiento, el 404 de
@@ -50,6 +54,12 @@ export function resolveRequest<Key extends string>({
 
   if (pathname !== "/" && TRAILING_SLASHES.test(pathname)) {
     return { kind: "redirect", path: pathname.replace(TRAILING_SLASHES, "") || "/" };
+  }
+
+  for (const [pattern, replacement] of LEGACY_PREFIXES) {
+    if (pattern.test(pathname)) {
+      return { kind: "redirect", path: pathname.replace(pattern, replacement) };
+    }
   }
 
   // Los paneles quedan fuera del i18n, del modo mantenimiento y de las páginas en construcción

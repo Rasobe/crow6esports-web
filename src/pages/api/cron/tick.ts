@@ -12,7 +12,7 @@ const runPickem = () =>
     log: container.automationLog,
     announcer: container.pickemAnnouncer,
     predictor: container.aiPredictor,
-    playUrl: `${siteConfig.url}/es/pickem/play`,
+    playUrl: `${siteConfig.url}/es/predictions/play`,
   });
 
 const runTournaments = () =>

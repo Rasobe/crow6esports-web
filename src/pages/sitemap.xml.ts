@@ -4,6 +4,7 @@ import { ROUTES } from "@config/routes";
 import { siteConfig } from "@config/site";
 import { getMatchSchedule } from "@/application/matches/get-matches";
 import { getAllArticles } from "@/application/news/get-articles";
+import { listPredictionEvents } from "@/application/pickem/prediction-events";
 import { getSitemapGroups } from "@/application/site/get-sitemap-groups";
 import { container } from "@/infrastructure/container";
 import { DEFAULT_LOCALE, LOCALES, localizePath } from "@/ui/i18n";
@@ -14,6 +15,13 @@ export const GET: APIRoute = async () => {
   const { upcoming, results } = await getMatchSchedule(container.clubMatchRepository);
   // Sin partidos la página es un aviso en noindex: no se ofrece a los buscadores
   const hasMatches = upcoming.length + results.length > 0;
+  // Sin base de datos el sitemap sigue saliendo, sin las páginas de cada evento
+  const predictionEvents = await Promise.resolve()
+    .then(() => listPredictionEvents(container.pickemRepository))
+    .then(({ live, open, finished }) =>
+      [...live, ...open, ...finished].map((event) => `${ROUTES.pickem}/${event.slug}`),
+    )
+    .catch(() => []);
 
   const xml = buildSitemap({
     // Siempre el dominio público: SITE_URL puede apuntar a un entorno de desarrollo
@@ -24,12 +32,15 @@ export const GET: APIRoute = async () => {
       locales: LOCALES,
       // Jugadores lleva noindex como los perfiles: está en el menú pero no en el sitemap.
       // Torneos tampoco sale: está vacía mientras todos sean privados
-      liveRoutes: [...LIVE_ROUTES, ...LIVE_SUBROUTES].filter(
-        (route) =>
-          (hasMatches || route !== ROUTES.matches) &&
-          route !== ROUTES.players &&
-          route !== ROUTES.tournaments,
-      ),
+      liveRoutes: [
+        ...[...LIVE_ROUTES, ...LIVE_SUBROUTES].filter(
+          (route) =>
+            (hasMatches || route !== ROUTES.matches) &&
+            route !== ROUTES.players &&
+            route !== ROUTES.tournaments,
+        ),
+        ...predictionEvents,
+      ],
       newsRoute: ROUTES.news,
       homeRoute: ROUTES.home,
       articles,

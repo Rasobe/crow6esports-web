@@ -3,6 +3,8 @@ import type { LiveBracket as LiveBracketData } from "@/application/pickem/live-b
 import { createTranslator, getMessages } from "@/ui/i18n";
 import type { PlayGroupStage } from "@/application/pickem/play-groups";
 import type { PickemStats } from "@/application/pickem/stats";
+import type { RankedEntry } from "@/domain/pickem/player";
+import { Leaderboard } from "./leaderboard";
 import { TournamentStory } from "./charts";
 import { GroupBoard } from "./group-board";
 import { LiveBracket } from "./live-bracket";
@@ -13,16 +15,18 @@ interface Props {
   stats?: PickemStats | null;
   /** Solo en eventos con fase de grupos. */
   groupStage?: PlayGroupStage | null;
+  /** Ranking del evento: con el evento terminado es la clasificación final. */
+  leaderboard?: readonly RankedEntry[];
 }
 
-const { bracket, stats, groupStage = null } = Astro.props;
+const { bracket, stats, groupStage = null, leaderboard = [] } = Astro.props;
 // Durante los grupos aún no hay cuadro: se enseñan los grupos en su lugar
 const hasSeries = bracket?.sides.some((side) => side.rounds.length > 0) ?? false;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 ---
 
-<PickemShell active="live" event={bracket?.event}>
+<PickemShell active="events" event={bracket?.event} back>
   {bracket && groupStage && !hasSeries && (
     <GroupBoard
       mode="live"
@@ -56,4 +60,11 @@ const t = createTranslator(locale, "pickem");
     </div>
   )}
   {stats && <TournamentStory stats={stats} />}
+  {leaderboard.length > 0 && (
+    <Leaderboard
+      entries={leaderboard}
+      you={null}
+      title={t(bracket?.event.status === "finished" ? "hub.final_ranking" : "hub.ranking")}
+    />
+  )}
 </PickemShell>

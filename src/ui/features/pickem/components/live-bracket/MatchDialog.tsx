@@ -208,7 +208,7 @@ export function MatchDialog(props: MatchDialogProps) {
         )}
 
         {series.status === "pending" && home.team && away.team && !home.ghost && !away.ghost && (
-          <a className="btn btn--primary btn--sm" href={localizePath(locale, "/pickem/play")}>
+          <a className="btn btn--primary btn--sm" href={localizePath(locale, "/predictions/play")}>
             {t("predict")}
           </a>
         )}

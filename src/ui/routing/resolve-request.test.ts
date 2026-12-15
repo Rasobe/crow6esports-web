@@ -32,6 +32,17 @@ describe("resolveRequest", () => {
     expect(route("/es/team")).toEqual({ kind: "next" });
   });
 
+  it("redirects the old pickem addresses to predictions", () => {
+    expect(route("/es/pickem")).toEqual({ kind: "redirect", path: "/es/predictions" });
+    expect(route("/en/pickem/ranking")).toEqual({
+      kind: "redirect",
+      path: "/en/predictions/ranking",
+    });
+    expect(route("/pickem/play")).toEqual({ kind: "redirect", path: "/predictions/play" });
+    expect(route("/es/pickemx")).toEqual({ kind: "next" });
+    expect(route("/admin/pickem")).toEqual({ kind: "next" });
+  });
+
   it("redirects a trailing slash to the same page without it", () => {
     expect(route("/es/team/")).toEqual({ kind: "redirect", path: "/es/team" });
     expect(route("/es/")).toEqual({ kind: "redirect", path: "/es" });
