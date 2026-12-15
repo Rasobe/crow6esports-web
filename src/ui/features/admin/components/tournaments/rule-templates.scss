@@ -133,7 +133,8 @@
     }
   }
 
-  .rule-templates__form {
+  .pickem-admin__panel.rule-templates__form {
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     gap: var(--space-6);
   }

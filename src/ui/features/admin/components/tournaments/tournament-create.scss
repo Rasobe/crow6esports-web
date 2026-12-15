@@ -1,7 +1,8 @@
 @use "styles/layers";
 @use "styles/mixins" as *;
 @layer components {
-  .tournament-create {
+  // Doble clase: gana a .pickem-admin__panel sea cual sea el orden del CSS en el build
+  .pickem-admin__panel.tournament-create {
     grid-template-columns: minmax(0, 1fr);
     display: grid;
     gap: 0;
