@@ -17,7 +17,8 @@ export type IconName =
   | "check"
   | "minus"
   | "close"
-  | "gamepad";
+  | "gamepad"
+  | "alert";
 
 export type StrokedIconName =
   | "arrow-left"
@@ -31,7 +32,8 @@ export type StrokedIconName =
   | "check"
   | "minus"
   | "close"
-  | "gamepad";
+  | "gamepad"
+  | "alert";
 export type FilledIconName = Exclude<IconName, StrokedIconName>;
 
 /** Filled 16x16 glyphs rendered with currentColor. */
@@ -105,6 +107,14 @@ export const STROKED_ICONS: Record<StrokedIconName, { strokeWidth: number; paths
   check: { strokeWidth: 2.5, paths: ["M20 6 9 17l-5-5"] },
   minus: { strokeWidth: 2, paths: ["M5 12h14"] },
   close: { strokeWidth: 2, paths: ["M18 6 6 18M6 6l12 12"] },
+  alert: {
+    strokeWidth: 2,
+    paths: [
+      "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
+      "M12 9v4",
+      "M12 17h.01",
+    ],
+  },
   gamepad: {
     strokeWidth: 2,
     paths: [
