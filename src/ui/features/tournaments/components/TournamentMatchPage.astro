@@ -7,6 +7,7 @@ import type { MatchDesk as MatchDeskData, MatchSeat } from "@/application/tourna
 import type { MatchReplay } from "@/domain/tournaments/match-replay";
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
 import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
+import { reportBlocker } from "@/domain/tournaments/match-report";
 import { ROOM_HOST } from "@/domain/tournaments/match-room";
 import {
   createTranslator,
@@ -20,11 +21,14 @@ import { signInHref } from "@/ui/shared/lib/sign-in";
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { matchRoundTitle } from "../lib/bracket-view";
 import { createMatchContext, slotView, startText } from "../lib/match-view";
+import { reportFormState } from "../lib/report-view";
 import MatchChat from "./MatchChat.astro";
 import EntryRoster from "./_components/EntryRoster.astro";
 import MatchDesk from "./_components/MatchDesk.astro";
 import MatchHelp from "./_components/MatchHelp.astro";
+import MatchDialog from "./_components/MatchDialog.astro";
 import MatchReplays from "./_components/MatchReplays.astro";
+import ReportForm from "./_components/ReportForm.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 
 interface Props {
@@ -88,6 +92,16 @@ const exits = [
   const next = ref && context.numbers.get(ref.seriesId);
   return next ? { text, next } : [];
 });
+const tr = createTranslator(locale, "tournaments.match.report");
+/** Quien puede poner el resultado: el botón va bajo el VS y el formulario, en una ventana. */
+const reporters =
+  desk && reportBlocker(match, new Date()) === null
+    ? desk.seats
+        .filter(({ entry }) => entry.canManage)
+        .map((seat) => ({ seat, key: reportFormState(desk.reports, seat.slot).key }))
+    : [];
+const names = { a: slots[0]!.name, b: slots[1]!.name };
+const reportDialogId = (slot: string) => `report-dialog-${slot}`;
 const matchHref = localizePath(locale, tournamentMatchPath(tournament.slug, number));
 const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=bracket`;
 ---
@@ -159,7 +173,34 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
             "vs"
           )}
         </p>
+        {reporters.length > 0 && (
+          <div class="match-versus__actions">
+            {reporters.map(({ seat, key }) => (
+              <button
+                type="button"
+                class:list={["btn btn--lg", key === "open" ? "btn--primary" : "btn--outline"]}
+                data-dialog-open={reportDialogId(seat.slot)}
+              >
+                {tr(key)}
+                {reporters.length > 1 && ` (${seat.entry.name})`}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
+
+      {desk &&
+        reporters.map(({ seat }) => (
+          <MatchDialog id={reportDialogId(seat.slot)} title={tr("dialog_title", { n: number })}>
+            <ReportForm
+              match={match}
+              target={{ slug: tournament.slug, number }}
+              seat={seat}
+              reports={desk.reports}
+              names={names}
+            />
+          </MatchDialog>
+        ))}
 
       {isFinished && match.games && (
         <ol class="match-games" aria-label={t("match.games")}>
@@ -242,5 +283,6 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
 <script>
   import "@/scripts/confirm-forms";
   import "../lib/evidence-upload";
+  import "../lib/match-dialogs";
   import "../lib/tournament-live";
 </script>

@@ -140,6 +140,82 @@
     }
   }
 
+  // Bajo el VS: lo primero que hay que hacer al terminar
+  .match-versus__actions {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    gap: var(--space-3);
+    justify-content: center;
+  }
+
+  .match-dialog {
+    width: min(36rem, calc(100% - var(--space-8)));
+    max-height: calc(100dvh - var(--space-8));
+    padding: 0;
+    margin: auto;
+    overflow-y: auto;
+    color: var(--text-primary);
+    background: var(--bg-base);
+    border: var(--line);
+    border-top: 3px solid var(--brand);
+
+    &::backdrop {
+      background: rgb(var(--bg-base-rgb) / 0.8);
+    }
+
+    .match-result__form {
+      margin-top: 0;
+    }
+  }
+
+  body:has(.match-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .match-dialog__header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-5);
+    background: var(--bg-base);
+    border-bottom: var(--line-subtle);
+  }
+
+  .match-dialog__title {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+  }
+
+  .match-dialog__close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    color: var(--text-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--border-soft);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--text-primary);
+      border-color: var(--brand);
+    }
+  }
+
+  .match-dialog__body {
+    padding: var(--space-5);
+  }
+
   .match-games {
     display: flex;
     flex-wrap: wrap;
@@ -233,9 +309,66 @@
     }
   }
 
+  .match-result__evidence-help {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  // Llamar a un admin: un aviso con su botón, que se vea que es algo que se puede hacer
   .match-help {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-5);
+    align-items: center;
+    padding: var(--space-5) var(--space-6);
+    background: var(--danger-bg-subtle);
+    border: 1px solid rgb(var(--danger-rgb) / 0.4);
+    border-left: 4px solid var(--danger);
+
+    @include below(sm) {
+      padding: var(--space-4);
+    }
+  }
+
+  .match-help__icon {
+    flex: none;
+    color: var(--danger-soft);
+  }
+
+  .match-help__body {
     display: grid;
+    flex: 1 1 18rem;
+    gap: var(--space-1);
+  }
+
+  .match-help__title {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xl);
+    font-weight: 700;
+  }
+
+  .match-help__actions {
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
+  }
+
+  .match-help__status {
+    margin: 0;
+    font-size: var(--fs-md);
+    color: var(--danger-soft);
+  }
+
+  .btn.match-help__call {
+    color: var(--text-primary);
+    background: var(--danger);
+    border-color: var(--danger);
+
+    &:hover,
+    &:focus-visible {
+      background: rgb(var(--danger-rgb) / 0.8);
+    }
   }
 
   .match-replays {
@@ -281,28 +414,26 @@
     color: var(--text-secondary);
   }
 
-  // En pantallas anchas, la sala a un lado y lo que hay que hacer al otro
   .match-desk {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6) var(--space-10);
+    gap: var(--space-5);
     align-items: start;
-    padding: var(--space-8);
+    padding: var(--space-6) var(--space-8);
     background: var(--brand-wash);
     border-left: 4px solid var(--brand);
-
-    @include above(lg) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
 
     @include below(sm) {
       padding: var(--space-4);
     }
   }
 
-  .match-desk__how {
-    display: grid;
-    gap: var(--space-4);
+  // Quién crea la sala, el nombre y la contraseña: en una línea en cuanto cabe
+  .match-desk__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-10);
+    align-items: center;
   }
 
   .match-desk__title {
@@ -314,8 +445,9 @@
   }
 
   .match-desk__room {
-    display: grid;
-    gap: var(--space-3);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-8);
     margin: 0;
 
     .copy-link {
@@ -356,17 +488,8 @@
     align-items: center;
     justify-content: space-between;
 
-    // Apilado, o con dos equipos a la vez, hace falta separarlos
-    @include below(lg) {
-      padding-top: var(--space-5);
-      border-top: var(--line);
-    }
-
-    & + & {
-      grid-column: 1 / -1;
-      padding-top: var(--space-5);
-      border-top: var(--line);
-    }
+    padding-top: var(--space-5);
+    border-top: var(--line);
 
     strong {
       font-family: var(--ff-ui);

@@ -1,0 +1,77 @@
+---
+import type { MatchSeat } from "@/application/tournaments/match-desk";
+import { MAX_GOALS, type MatchReport } from "@/domain/tournaments/match-report";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { createTranslator } from "@/ui/i18n";
+import { reportFormState } from "../../lib/report-view";
+
+interface Props {
+  match: TournamentMatch;
+  target: { slug: string; number: number };
+  seat: MatchSeat;
+  reports: MatchReport[];
+  names: Record<"a" | "b", string>;
+}
+
+const { match, target, seat, reports, names } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.match.report");
+const { mine, lacksEvidence } = reportFormState(reports, seat.slot);
+const rows = Array.from({ length: match.bestOf }, (_, index) => ({
+  n: index + 1,
+  game: mine?.games[index],
+}));
+---
+
+<form
+  class="match-result__form"
+  method="post"
+  action="/api/tournaments/match"
+  enctype="multipart/form-data"
+>
+  <input type="hidden" name="intent" value="report" />
+  <input type="hidden" name="locale" value={locale} />
+  <input type="hidden" name="slug" value={target.slug} />
+  <input type="hidden" name="number" value={target.number} />
+  <input type="hidden" name="entryId" value={seat.entry.id} />
+  <p class="match-desk__text">{t("form_hint")}</p>
+  <table class="match-result__games">
+    <thead>
+      <tr>
+        <th scope="col">{t("game")}</th>
+        <th scope="col">{names.a}</th>
+        <th scope="col">{names.b}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map(({ n, game }) => (
+        <tr>
+          <th scope="row">{n}</th>
+          {(["a", "b"] as const).map((side) => (
+            <td>
+              <input
+                class="match-result__goals"
+                type="number"
+                name={`${side}${n}`}
+                min="0"
+                max={MAX_GOALS}
+                inputmode="numeric"
+                value={game?.[side]}
+                required={n <= (match.bestOf + 1) / 2}
+                aria-label={t("goals", { name: names[side], n })}
+              />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <label class="match-result__evidence">
+    <span>{t(lacksEvidence ? "evidence_required" : "evidence")}</span>
+    <input type="file" name="evidence" accept="image/*,.replay" data-evidence />
+    <small class="match-result__evidence-help">{t("evidence_help")}</small>
+  </label>
+  <button type="submit" class="btn btn--primary btn--md">
+    {t("send")}
+  </button>
+</form>

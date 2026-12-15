@@ -21,7 +21,8 @@ document.addEventListener("change", async (event) => {
   const input = event.target;
   if (!(input instanceof HTMLInputElement) || !input.matches("[data-evidence]")) return;
   const file = input.files?.[0];
-  if (!file) return;
+  // Las repeticiones (.replay) se suben tal cual
+  if (!file?.type.startsWith("image/")) return;
   const submit = input.form?.querySelector<HTMLButtonElement>('[type="submit"]');
   if (submit) submit.disabled = true;
   try {

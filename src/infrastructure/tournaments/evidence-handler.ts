@@ -1,11 +1,12 @@
 import {
   evidenceTypeOf,
   isEvidenceFileName,
+  isReplayFile,
   type EvidenceFiles,
 } from "@/domain/tournaments/match-evidence";
 import { jsonError } from "@/infrastructure/admin/admin-request";
 
-/** Una captura para el panel; la ruta cuelga de `/api/admin`, que ya exige ser admin. */
+/** Una captura o una repetición para el panel; la ruta cuelga de `/api/admin`, que ya exige ser admin. */
 export function createEvidenceHandler(getFiles: () => EvidenceFiles) {
   return async (fileName: string | undefined): Promise<Response> => {
     if (!fileName || !isEvidenceFileName(fileName)) return jsonError("not_found", 404);
@@ -17,6 +18,10 @@ export function createEvidenceHandler(getFiles: () => EvidenceFiles) {
           "Content-Type": evidenceTypeOf(fileName),
           "Cache-Control": "private, no-store",
           "X-Content-Type-Options": "nosniff",
+          // La repetición se descarga para abrirla en el juego o en ballchasing
+          ...(isReplayFile(fileName) && {
+            "Content-Disposition": `attachment; filename="${fileName}"`,
+          }),
         },
       });
     } catch (error) {

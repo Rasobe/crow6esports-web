@@ -61,11 +61,10 @@ const seats = desk.seats.map(({ slot, entry }) => {
 ---
 
 <section class="match-desk" aria-labelledby="match-desk-title">
-  <div class="match-desk__how">
+  <div class="match-desk__bar">
     <h2 class="match-desk__title" id="match-desk-title">
       {t(`role.${role}.title`, { host })}
     </h2>
-    <p class="match-desk__text">{t(`role.${role}.how`, { host, guest })}</p>
     <dl class="match-desk__room">
       {room.map(({ label, value }) => (
         <div>
@@ -77,6 +76,7 @@ const seats = desk.seats.map(({ slot, entry }) => {
       ))}
     </dl>
   </div>
+  <p class="match-desk__text">{t(`role.${role}.how`, { host, guest })}</p>
 
   {seats.map(({ seat, isReady, text, canReady }) => (
     <div class="match-desk__seat">
