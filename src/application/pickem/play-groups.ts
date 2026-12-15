@@ -9,7 +9,7 @@ import {
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { PlayerRepository } from "@/domain/pickem/player.repository";
-import { pickFeaturedEvent } from "./live-bracket";
+import { findPublicEvent } from "./live-bracket";
 
 export interface PlayGroup extends Pick<PickemGroup, "id" | "name" | "teamIds" | "standings"> {
   /** El orden guardado por el jugador; null si aún no lo ha guardado. */
@@ -65,13 +65,14 @@ export async function getPlayGroupStage(
   };
 }
 
-/** La fase de grupos del evento destacado para el directo público, sin pronósticos de nadie. */
+/** La fase de grupos de un evento (el destacado sin slug), sin pronósticos de nadie. */
 export async function getLiveGroupStage(
   pickem: PickemRepository,
   stages: PickemStageRepository,
+  slug?: string,
   now: Date = new Date(),
 ): Promise<PlayGroupStage | null> {
-  const event = pickFeaturedEvent(await pickem.listEvents());
+  const event = await findPublicEvent(pickem, slug);
   return event ? getPlayGroupStage(stages, null, event.id, now) : null;
 }
 

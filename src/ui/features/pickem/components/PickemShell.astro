@@ -1,19 +1,22 @@
 ---
 import "./pickem-page.scss";
+import "./predictions-hub.scss";
 import { ROUTES } from "@config/routes";
 import type { EventStatus } from "@/domain/pickem/pickem-event";
 import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
 
-export type PickemTab = "live" | "pickem" | "ranking" | "free";
+export type PickemTab = "events" | "pickem" | "ranking" | "free";
 
 interface Props {
   active: PickemTab;
   event?: { name: string; status?: EventStatus; startsOn?: string; endsOn?: string } | null;
   /** Texto bajo el título cuando no hay estado ni fechas que enseñar. */
   lead?: string;
+  /** En la página de un evento: vuelve al listado de todos. */
+  back?: boolean;
 }
 
-const { active, event, lead } = Astro.props;
+const { active, event, lead, back = false } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 const dates =
@@ -25,7 +28,7 @@ const dates =
     : null;
 
 const tabs: readonly { key: PickemTab; path: string }[] = [
-  { key: "live", path: ROUTES.pickem },
+  { key: "events", path: ROUTES.pickem },
   { key: "pickem", path: `${ROUTES.pickem}/play` },
   { key: "ranking", path: `${ROUTES.pickem}/ranking` },
   { key: "free", path: `${ROUTES.pickem}/free` },
@@ -34,6 +37,11 @@ const tabs: readonly { key: PickemTab; path: string }[] = [
 
 <header class="pickem-hero">
   <div class="pickem-hero__inner">
+    {back && (
+      <a class="predictions-back" href={localizePath(locale, ROUTES.pickem)}>
+        ← {t("hub.back")}
+      </a>
+    )}
     <p class="section-label">{t("hero.eyebrow")}</p>
     <h1 class="pickem-hero__title">{event?.name ?? t("page.title")}</h1>
     {event?.status ? (
@@ -54,7 +62,7 @@ const tabs: readonly { key: PickemTab; path: string }[] = [
             <a
               class:list={["pickem-tabs__tab", tab.key === active && "pickem-tabs__tab--active"]}
               href={localizePath(locale, tab.path)}
-              aria-current={tab.key === active ? "page" : undefined}
+              aria-current={tab.key === active && !back ? "page" : undefined}
             >
               {t(`tabs.${tab.key}`)}
             </a>

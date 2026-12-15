@@ -39,15 +39,15 @@ export interface PlayDeps {
   now?: () => Date;
 }
 
-const DEFAULT_NEXT = "/es/pickem/play";
+const DEFAULT_NEXT = "/es/predictions/play";
 const MAX_JSON_BYTES = 2 * 1024;
 
 /**
- * Solo se vuelve a la portada, a páginas del Pick'em, a la edición del perfil, a los equipos o a
+ * Solo se vuelve a la portada, a las páginas de predicciones, a la edición del perfil, a los equipos o a
  * los torneos: un `next` ajeno no puede sacar al usuario de la web.
  */
 const SAFE_NEXT =
-  /^\/(es|en)(\/pickem(\/[a-z-]+)?|\/account(\/teams|\/tournaments)?|\/tournaments(\/[a-z0-9-]{1,80})?|\/community\/teams(\/[0-9a-f-]{36}|\/join\/[a-f0-9]{16})?)?$/;
+  /^\/(es|en)(\/predictions(\/[a-z0-9-]{1,80})?|\/account(\/teams|\/tournaments)?|\/tournaments(\/[a-z0-9-]{1,80})?|\/community\/teams(\/[0-9a-f-]{36}|\/join\/[a-f0-9]{16})?)?$/;
 
 export function safeNext(raw: string | null | undefined): string {
   return raw && SAFE_NEXT.test(raw) ? raw : DEFAULT_NEXT;

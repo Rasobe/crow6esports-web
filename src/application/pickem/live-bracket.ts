@@ -260,20 +260,26 @@ async function loadBracket(
   };
 }
 
-/**
- * El cuadro público de un evento (o del destacado si no se indica ninguno). Los eventos en
- * borrador no existen para el público.
- */
+/** Un evento público por su slug, o el destacado sin slug. Los borradores no existen. */
+export async function findPublicEvent(
+  repository: PickemRepository,
+  slug?: string,
+): Promise<PickemEvent | null> {
+  const event = slug
+    ? await repository.getEventBySlug(slug)
+    : pickFeaturedEvent(await repository.listEvents());
+  return event && event.status !== "draft" ? event : null;
+}
+
+/** El cuadro público de un evento (o del destacado si no se indica ninguno). */
 export async function getLiveBracket(
   repository: PickemRepository,
   slug?: string,
   /** Sin fases, el suizo no tiene tabla de balances (el resto se ve igual). */
   stages?: PickemStageRepository,
 ): Promise<LiveBracket | null> {
-  const event = slug
-    ? await repository.getEventBySlug(slug)
-    : pickFeaturedEvent(await repository.listEvents());
-  if (!event || event.status === "draft") return null;
+  const event = await findPublicEvent(repository, slug);
+  if (!event) return null;
   return (await loadBracket(repository, event, stages)).bracket;
 }
 

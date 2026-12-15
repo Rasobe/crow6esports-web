@@ -1,0 +1,47 @@
+---
+import { ROUTES } from "@config/routes";
+import {
+  getPredictionEventPage,
+  type PredictionEventPage,
+} from "@/application/pickem/prediction-events";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { PickemPage } from "@/ui/features/pickem/components";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem.event_page");
+const slug = slugSchema.safeParse(Astro.params.slug);
+
+let page: PredictionEventPage | null = null;
+try {
+  if (slug.success) {
+    page = await getPredictionEventPage(
+      container.pickemRepository,
+      container.pickemStageRepository,
+      container.leaderboardReader,
+      slug.data,
+    );
+  }
+} catch (error) {
+  console.error("Prediction event could not be loaded", error);
+}
+if (!page) return Astro.rewrite("/404");
+const { event } = page;
+---
+
+<LocaleLayout
+  title={t("title", { event: event.name })}
+  description={t(`description.${event.status === "finished" ? "finished" : "current"}`, {
+    event: event.name,
+  })}
+  path={`${ROUTES.pickem}/${event.slug}`}
+>
+  <PickemPage
+    bracket={page.bracket}
+    stats={page.stats}
+    groupStage={page.groupStage}
+    leaderboard={page.leaderboard}
+  />
+</LocaleLayout>

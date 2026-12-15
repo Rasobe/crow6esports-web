@@ -1,0 +1,100 @@
+---
+import "./predictions-hub.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ROUTES } from "@config/routes";
+import type { PredictionEvents } from "@/application/pickem/prediction-events";
+import { createTranslator, formatDate, formatShortDate, localizePath } from "@/ui/i18n";
+import PickemShell from "./PickemShell.astro";
+
+interface Props {
+  events: PredictionEvents | null;
+}
+
+const { events } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem");
+const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
+const eventPath = (slug: string) => localizePath(locale, `${ROUTES.pickem}/${slug}`);
+const playPath = localizePath(locale, `${ROUTES.pickem}/play`);
+
+const SECTIONS = ["live", "open", "finished"] as const;
+const sections = events
+  ? SECTIONS.map((key) => ({ key, items: events[key] })).filter(({ items }) => items.length > 0)
+  : [];
+// Solo se juega al evento destacado: el que está en directo o, si no, el primero abierto
+const playable = events ? (events.live[0] ?? events.open[0] ?? null) : null;
+---
+
+<PickemShell active="events">
+  {sections.length === 0 ? (
+    <div class="pickem-empty">
+      <h2 class="pickem-empty__title">{t("empty.title")}</h2>
+      <p class="pickem-empty__text">{t("empty.text")}</p>
+    </div>
+  ) : (
+    <div class="predictions-hub">
+      {sections.map(({ key, items }) => (
+        <section class="predictions-section" aria-labelledby={`predictions-${key}`}>
+          <h2 id={`predictions-${key}`} class="predictions-section__title">
+            {t(`hub.sections.${key}`)}
+            <span class="predictions-section__count">{items.length}</span>
+          </h2>
+          <ul class="predictions-list">
+            {items.map((event) => (
+              <li class="predictions-event" data-status={event.status}>
+                <time class="predictions-event__date" datetime={event.startsOn}>
+                  {formatShortDate(locale, day(event.startsOn))}
+                </time>
+                <div class="predictions-event__identity">
+                  <h3 class="predictions-event__name">
+                    <a href={eventPath(event.slug)}>{event.name}</a>
+                  </h3>
+                  <p class="predictions-event__meta">
+                    {t("hero.dates", {
+                      from: formatDate(locale, day(event.startsOn)),
+                      to: formatDate(locale, day(event.endsOn)),
+                    })}
+                    {event.teams > 0 && ` · ${t("hub.teams", { count: event.teams })}`}
+                  </p>
+                  {event.champion && (
+                    <p class="predictions-event__champion">
+                      {event.champion.logoUrl && (
+                        <img
+                          src={event.champion.logoUrl}
+                          alt=""
+                          width="28"
+                          height="28"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                      {t("hub.champion", { team: event.champion.name })}
+                    </p>
+                  )}
+                </div>
+                <div class="predictions-event__actions">
+                  {playable?.slug === event.slug && (
+                    <a class="btn btn--primary btn--sm" href={playPath}>
+                      {t("hub.predict")}
+                    </a>
+                  )}
+                  <a class="btn btn--ghost btn--sm" href={eventPath(event.slug)}>
+                    {t(event.status === "finished" ? "hub.results" : "hub.bracket")}
+                    <span class="sr-only">{event.name}</span>
+                  </a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )}
+
+  <aside class="predictions-cross">
+    <p class="predictions-cross__text">{t("hub.tournaments_text")}</p>
+    <a class="btn btn--ghost btn--sm" href={localizePath(locale, ROUTES.tournaments)}>
+      {t("hub.tournaments_link")}
+    </a>
+  </aside>
+</PickemShell>

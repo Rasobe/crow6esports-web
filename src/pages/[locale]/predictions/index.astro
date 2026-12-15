@@ -1,0 +1,30 @@
+---
+import { ROUTES } from "@config/routes";
+import { listPredictionEvents } from "@/application/pickem/prediction-events";
+import { container } from "@/infrastructure/container";
+import { PredictionsHubPage } from "@/ui/features/pickem/components";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem");
+
+// Sin base de datos (o sin configurarla) la página sigue en pie con el aviso de que no hay
+// eventos. El try también cubre el error que lanza el contenedor al pedir el repositorio
+let events: Awaited<ReturnType<typeof listPredictionEvents>> | null = null;
+try {
+  events = await listPredictionEvents(container.pickemRepository);
+} catch (error) {
+  console.error("Prediction events could not be listed", error);
+}
+---
+
+<LocaleLayout
+  title={t("seo.title")}
+  description={t("seo.description")}
+  path={ROUTES.pickem}
+  image={`/api/pickem/live-image?l=${locale}`}
+  imageAlt={t("live_image.alt")}
+>
+  <PredictionsHubPage events={events} />
+</LocaleLayout>
