@@ -25,6 +25,10 @@ function setup(overrides: Partial<TournamentAccount> = {}, isSignedIn = true) {
     registerSolo: vi.fn().mockResolvedValue("waitlisted"),
     withdraw: vi.fn().mockResolvedValue(undefined),
     checkIn: vi.fn().mockResolvedValue(undefined),
+    myRosterOptions: async () => [
+      { entryId: ID, players: members.map((m) => ({ ...m, displayName: m.publicId, role: "" })) },
+    ],
+    updateRoster: vi.fn().mockResolvedValue(undefined),
     ...overrides,
   };
   const context = {
@@ -99,6 +103,20 @@ describe("createTournamentActionHandler", () => {
       "error=failed",
     );
     expect(account.withdraw).not.toHaveBeenCalled();
+  });
+
+  it("cambia los jugadores de una inscripción con un id válido", async () => {
+    const { account, context } = setup();
+    const fields = { intent: "update_roster", player_ana: "starter", player_leo: "starter" };
+    const done = await handle(post({ ...fields, player_eva: "substitute", entryId: ID }), context);
+    expect(location(done)).toContain("done=roster_updated");
+    expect(account.updateRoster).toHaveBeenCalledWith(ID, {
+      starters: ["ana", "leo"],
+      substitutes: ["eva"],
+    });
+    expect(location(await handle(post({ ...fields, entryId: "1" }), context))).toContain(
+      "error=failed",
+    );
   });
 
   it("enseña el motivo que da la base de datos y oculta los fallos internos", async () => {

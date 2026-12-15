@@ -27,6 +27,7 @@ import {
   type TournamentMatch,
 } from "@/domain/tournaments/tournament-bracket";
 import type {
+  EditableRoster,
   MyEntry,
   MyTournament,
   TournamentAccount,
@@ -117,7 +118,14 @@ export interface TournamentPlayer {
   entries: MyEntry[];
   /** Los equipos que puede inscribir ahora, con su plantilla. */
   teams: Team[];
+  /** Sus inscripciones que aún puede cambiar: hasta el check-in. */
+  rosters: EditableRoster[];
 }
+
+const canEditRosters = (tournament: Pick<Tournament, "mode" | "status">, entries: MyEntry[]) =>
+  (tournament.status === "registration" || tournament.status === "check_in") &&
+  needsTeam(tournament.mode) &&
+  entries.some((entry) => entry.canManage && entry.checkedInAt === null);
 
 /** Lo que el jugador que ha entrado tiene y puede hacer en el torneo. */
 export async function getTournamentPlayer(
@@ -133,12 +141,15 @@ export async function getTournamentPlayer(
   ]);
   // La inscripción copia el nombre, que es único entre equipos
   const registered = new Set(entries.map((entry) => entry.name));
-  const teams = await Promise.all(
-    mine
-      .filter((team) => canManageTeam(team.role) && !registered.has(team.name))
-      .map((team) => teamDirectory.findById(team.id)),
-  );
-  return { entries, teams: teams.filter((team) => team !== null) };
+  const [teams, rosters] = await Promise.all([
+    Promise.all(
+      mine
+        .filter((team) => canManageTeam(team.role) && !registered.has(team.name))
+        .map((team) => teamDirectory.findById(team.id)),
+    ),
+    canEditRosters(tournament, entries) ? account.myRosterOptions(tournament.slug) : [],
+  ]);
+  return { entries, teams: teams.filter((team) => team !== null), rosters };
 }
 
 export interface MyTournaments {
@@ -215,6 +226,27 @@ export const withdrawEntry = (
   account: TournamentAccount,
   entryId: string,
 ): Promise<RegistrationResult> => attempt(() => account.withdraw(entryId));
+
+/** Cambia titulares y suplentes de una inscripción que aún no ha hecho el check-in. */
+export async function updateEntryRoster(
+  directory: TournamentDirectory,
+  account: TournamentAccount,
+  slug: string,
+  entryId: string,
+  roster: RosterSelection,
+): Promise<RegistrationResult> {
+  const [tournament, rosters] = await Promise.all([
+    directory.findBySlug(slug),
+    account.myRosterOptions(slug),
+  ]);
+  if (!tournament) return { ok: false, error: "tournament_not_found" };
+  const editable = rosters.find((item) => item.entryId === entryId);
+  if (!editable) return { ok: false, error: "roster_locked" };
+  const members = editable.players.map(({ publicId }) => ({ publicId, plays: true }));
+  const error = validateRoster(tournament.mode, roster, members);
+  if (error) return { ok: false, error };
+  return attempt(() => account.updateRoster(entryId, roster));
+}
 
 export const checkInEntry = (
   account: TournamentAccount,
