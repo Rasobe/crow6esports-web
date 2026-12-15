@@ -1,28 +1,35 @@
 ---
 import "./admin-header.scss";
 import "@/ui/shared/components/button/button.scss";
+import { adminHomeFor, canUseAdminPath, type AdminRole } from "@/domain/admin/admin-access";
 import { adminTranslator } from "../../lib/admin-i18n";
 
+export type AdminSection = "overview" | "tryouts" | "coaching" | "pickem" | "tournaments" | "staff";
+
 interface Props {
-  current?: "overview" | "tryouts" | "coaching" | "pickem" | "tournaments";
+  current?: AdminSection;
   email?: string;
+  role?: AdminRole;
 }
 
-const { current, email } = Astro.props;
+const { current, email, role = "superadmin" } = Astro.props;
 const t = adminTranslator("header");
 
-const links = [
+const ALL_LINKS = [
   { key: "overview", href: "/admin" },
   { key: "tryouts", href: "/admin/tryouts" },
   { key: "coaching", href: "/admin/coaching" },
   { key: "pickem", href: "/admin/pickem" },
   { key: "tournaments", href: "/admin/tournaments" },
+  { key: "staff", href: "/admin/staff" },
 ] as const;
+// Cada rol ve solo lo que puede abrir
+const links = ALL_LINKS.filter(({ href }) => canUseAdminPath(role, href));
 ---
 
 <header class="admin-header">
   <div class="admin-header__inner">
-    <a class="admin-header__brand" href="/admin" aria-label={t("brand")}>
+    <a class="admin-header__brand" href={adminHomeFor(role)} aria-label={t("brand")}>
       <img src="/images/brand/crow6-wordmark.svg" alt="" width="96" height="34" />
       <span class="admin-header__tag">{t("tag")}</span>
     </a>

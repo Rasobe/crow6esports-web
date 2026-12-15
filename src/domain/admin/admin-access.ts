@@ -34,23 +34,59 @@ export function isAllowedAdminEmail(
   return Boolean(email) && allowedEmails.includes(email!.trim().toLowerCase());
 }
 
-export type AdminAccess = { kind: "allow" } | { kind: "login_redirect" } | { kind: "unauthorized" };
+/** Roles que el superadmin da desde el panel. El superadmin sale de ADMIN_EMAILS, no de aquí. */
+export const STAFF_ROLES = ["tournaments"] as const;
+export type StaffRole = (typeof STAFF_ROLES)[number];
+export type AdminRole = "superadmin" | StaffRole;
+
+export const isStaffRole = (value: string): value is StaffRole =>
+  (STAFF_ROLES as readonly string[]).includes(value);
+
+/** Lo que puede abrir cada rol del staff, además de cerrar su sesión. */
+const ROLE_PREFIXES: Record<StaffRole, readonly string[]> = {
+  tournaments: ["/admin/tournaments", "/api/admin/tournaments"],
+};
+const ANY_ROLE_PATHS: ReadonlySet<string> = new Set(["/api/admin/logout"]);
+
+const underPrefix = (path: string, prefix: string) =>
+  path === prefix || path.startsWith(`${prefix}/`);
+
+export function canUseAdminPath(role: AdminRole, pathname: string): boolean {
+  if (role === "superadmin") return true;
+  const path = normalizePath(pathname);
+  return (
+    ANY_ROLE_PATHS.has(path) || ROLE_PREFIXES[role].some((prefix) => underPrefix(path, prefix))
+  );
+}
+
+/** Donde empieza cada rol: el resumen solo lo ve el superadmin. */
+export const adminHomeFor = (role: AdminRole): string =>
+  role === "superadmin" ? ADMIN_HOME_PAGE : ROLE_PREFIXES[role][0]!;
+
+export type AdminAccess =
+  | { kind: "allow" }
+  | { kind: "login_redirect" }
+  | { kind: "unauthorized" }
+  /** Tiene sesión de staff, pero esa parte no es de su rol. */
+  | { kind: "forbidden" }
+  | { kind: "home_redirect"; path: string };
 
 interface AccessInput {
   pathname: string;
-  /** Email of the session verified on the server, or null when there is no valid session. */
-  email: string | null;
-  allowedEmails: readonly string[];
+  /** Role of the session verified on the server, or null when there is no staff session. */
+  role: AdminRole | null;
 }
 
 /**
  * What to do with a request to /admin/* or /api/admin/*. Only the login page and endpoint are
- * public; everything else needs a valid session whose email is in the allow list. Pages send
- * the visitor to the login, API calls get a 401.
+ * public; everything else needs a staff session, and each role only reaches its own part. Pages
+ * send the visitor to the login (or to their own part), API calls get a 401 or a 403.
  */
-export function decideAdminAccess({ pathname, email, allowedEmails }: AccessInput): AdminAccess {
+export function decideAdminAccess({ pathname, role }: AccessInput): AdminAccess {
   const path = normalizePath(pathname);
+  const isApi = path.startsWith(API_PREFIX);
   if (PUBLIC_ADMIN_PATHS.has(path)) return { kind: "allow" };
-  if (isAllowedAdminEmail(email, allowedEmails)) return { kind: "allow" };
-  return path.startsWith(API_PREFIX) ? { kind: "unauthorized" } : { kind: "login_redirect" };
+  if (!role) return isApi ? { kind: "unauthorized" } : { kind: "login_redirect" };
+  if (canUseAdminPath(role, path)) return { kind: "allow" };
+  return isApi ? { kind: "forbidden" } : { kind: "home_redirect", path: adminHomeFor(role) };
 }

@@ -15,7 +15,9 @@ export const POST: APIRoute = ({ request, clientAddress, locals }) => {
   return createLoginHandler({
     limiter: loginLimiter,
     signIn: async (email, password) =>
-      adminAuth ? signInAdmin(adminAuth, container.adminAllowedEmails, email, password) : false,
+      adminAuth
+        ? signInAdmin(adminAuth, (address) => container.resolveAdminRole(address), email, password)
+        : false,
   })(request, clientAddress);
 };
 

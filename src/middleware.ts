@@ -64,13 +64,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const guard = await guardAdminRequest({
       pathname,
       getVerifiedEmail: async () => (adminAuth ? adminAuth.getVerifiedEmail() : null),
-      allowedEmails: container.adminAllowedEmails,
+      resolveRole: (email) => container.resolveAdminRole(email),
     });
 
     if (!guard.allowed) return applySecurityHeaders(withPrivateHeaders(guard.response), isDev);
 
     context.locals.adminAuth = adminAuth;
     if (guard.adminEmail) context.locals.adminEmail = guard.adminEmail;
+    if (guard.adminRole) context.locals.adminRole = guard.adminRole;
   }
 
   const route = resolveRequest({

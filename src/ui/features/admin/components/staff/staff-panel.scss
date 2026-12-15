@@ -1,0 +1,10 @@
+@use "styles/layers";
+@layer components {
+  .staff-panel__form {
+    margin-top: var(--space-12);
+  }
+
+  .staff-panel__muted {
+    color: var(--text-muted);
+  }
+}

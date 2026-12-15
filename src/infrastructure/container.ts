@@ -21,8 +21,14 @@ import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.reposit
 import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PICKEM_DISCORD_ROLE_ID } from "@config/pickem";
-import { parseAllowedEmails } from "@/domain/admin/admin-access";
+import { resolveAdminRole } from "@/application/admin/staff";
+import { parseAllowedEmails, type AdminRole } from "@/domain/admin/admin-access";
 import type { AdminAuth } from "@/domain/admin/admin-auth";
+import type { StaffAccounts, StaffRepository } from "@/domain/admin/staff";
+import {
+  createSupabaseStaffAccounts,
+  createSupabaseStaffRepository,
+} from "@/infrastructure/admin/staff.supabase-repository";
 import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/player.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
@@ -280,6 +286,20 @@ export const container = {
     return createLiquipediaTournamentSource();
   },
   adminAllowedEmails: parseAllowedEmails(ADMIN_EMAILS),
+  get staffRepository(): StaffRepository {
+    return createSupabaseStaffRepository(resolveSupabaseClient());
+  },
+  get staffAccounts(): StaffAccounts {
+    return createSupabaseStaffAccounts(resolveSupabaseClient());
+  },
+  /** Superadmin (ADMIN_EMAILS) o el rol que tenga en el panel; null si no es del staff. */
+  resolveAdminRole(email: string): Promise<AdminRole | null> {
+    return resolveAdminRole(
+      createSupabaseStaffRepository(resolveSupabaseClient()),
+      container.adminAllowedEmails,
+      email,
+    );
+  },
   keystaticConfigured: Boolean(
     KEYSTATIC_GITHUB_CLIENT_ID && KEYSTATIC_GITHUB_CLIENT_SECRET && KEYSTATIC_SECRET,
   ),
