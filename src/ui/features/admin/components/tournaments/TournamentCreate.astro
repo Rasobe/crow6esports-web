@@ -6,6 +6,7 @@ import { BEST_OF, BRACKET_FORMATS } from "@/domain/brackets/series";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { TOURNAMENT_FORMATS, type Tournament } from "@/domain/tournaments/tournament";
 import { TOURNAMENT_FORMAT_LABELS } from "../../lib/tournament-labels";
+import { adminTranslator } from "../../lib/admin-i18n";
 import TournamentFields from "./TournamentFields.astro";
 
 interface Props {
@@ -15,28 +16,27 @@ interface Props {
 
 const { source } = Astro.props;
 const swiss = source?.swiss;
+const t = adminTranslator("tournaments.create");
 
 const bestOfFields = [
-  { name: "bestOf", label: "Partidos a", value: source?.bestOf.upper ?? 5 },
-  { name: "bestOfFinal", label: "Final a", value: source?.bestOf.final ?? 7 },
+  { name: "bestOf", label: t("best_of"), value: source?.bestOf.upper ?? 5 },
+  { name: "bestOfFinal", label: t("best_of_final"), value: source?.bestOf.final ?? 7 },
 ];
 const swissFields = [
-  { name: "swissWins", label: "Victorias para pasar", value: swiss?.wins ?? 3 },
-  { name: "swissLosses", label: "Derrotas para caer", value: swiss?.losses ?? 3 },
+  { name: "swissWins", label: t("wins"), value: swiss?.wins ?? 3 },
+  { name: "swissLosses", label: t("losses"), value: swiss?.losses ?? 3 },
 ];
 ---
 
 <form id="nuevo" class="pickem-admin__panel" method="post" action="/api/admin/tournaments">
-  <h2 class="pickem-admin__panel-title">{source ? `Duplicar ${source.name}` : "Nuevo torneo"}</h2>
-  {source && (
-    <p class="pickem-admin__help">
-      Se copian los ajustes y las normas, no los equipos. Pon la fecha nueva.
-    </p>
-  )}
+  <h2 class="pickem-admin__panel-title">
+    {source ? t("duplicate_title", { name: source.name }) : t("title")}
+  </h2>
+  {source && <p class="pickem-admin__help">{t("duplicate_help")}</p>}
   <div class="pickem-admin__fields">
     <TournamentFields tournament={source} isCopy />
     <label class="pickem-admin__field">
-      <span class="pickem-admin__label">Modalidad</span>
+      <span class="pickem-admin__label">{t("mode")}</span>
       <select class="pickem-admin__control" name="mode">
         {PLAYLISTS.map((mode) => (
           <option value={mode} selected={mode === (source?.mode ?? "3v3")}>
@@ -46,7 +46,7 @@ const swissFields = [
       </select>
     </label>
     <label class="pickem-admin__field">
-      <span class="pickem-admin__label">Formato</span>
+      <span class="pickem-admin__label">{t("format")}</span>
       <select class="pickem-admin__control" name="format">
         {TOURNAMENT_FORMATS.map((format) => (
           <option value={format} selected={format === source?.format}>
@@ -70,14 +70,14 @@ const swissFields = [
   </div>
 
   <fieldset class="tournament-admin__swiss">
-    <legend class="pickem-admin__label">Solo para el suizo</legend>
+    <legend class="pickem-admin__label">{t("swiss_only")}</legend>
     <div class="pickem-admin__fields">
       <label class="pickem-admin__field">
-        <span class="pickem-admin__label">Grupos</span>
+        <span class="pickem-admin__label">{t("groups")}</span>
         <select class="pickem-admin__control" name="swissGroups">
-          <option value="1">1 grupo (hasta 16)</option>
+          <option value="1">{t("groups_one")}</option>
           <option value="2" selected={swiss?.groups === 2}>
-            2 grupos (hasta 32)
+            {t("groups_two")}
           </option>
         </select>
       </label>
@@ -95,7 +95,7 @@ const swissFields = [
         </label>
       ))}
       <label class="pickem-admin__field">
-        <span class="pickem-admin__label">Playoffs</span>
+        <span class="pickem-admin__label">{t("playoffs")}</span>
         <select class="pickem-admin__control" name="playoffFormat">
           {BRACKET_FORMATS.map((format) => (
             <option value={format} selected={format === swiss?.playoffFormat}>
@@ -109,17 +109,14 @@ const swissFields = [
 
   <label class="tournament-admin__check">
     <input type="checkbox" name="isPrivate" checked={source?.isPrivate ?? true} />
-    Privado: solo lo ve quien tiene el enlace
+    {t("private")}
   </label>
   <label class="tournament-admin__check">
     <input type="checkbox" name="grandFinalReset" checked={source?.grandFinalReset ?? true} />
-    Doble eliminación: segunda final si gana quien viene del cuadro inferior
+    {t("grand_final_reset")}
   </label>
-  <p class="pickem-admin__help">
-    La modalidad, el formato y la privacidad no se pueden cambiar después. El torneo se crea en
-    borrador.
-  </p>
+  <p class="pickem-admin__help">{t("locked_help")}</p>
   <button type="submit" class="btn btn--primary btn--md">
-    Crear torneo
+    {t("submit")}
   </button>
 </form>

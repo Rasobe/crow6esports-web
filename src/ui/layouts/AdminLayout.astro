@@ -3,6 +3,7 @@ import "@/styles/global.scss";
 import "./admin-layout.scss";
 import { Font } from "astro:assets";
 import { AdminHeader } from "@/ui/features/admin/components/admin-header";
+import { ADMIN_LOCALE, adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 
 interface Props {
   title: string;
@@ -13,16 +14,17 @@ interface Props {
 
 const { title, bare = false, current } = Astro.props;
 const { adminEmail } = Astro.locals;
+const t = adminTranslator("layout");
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={ADMIN_LOCALE}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="Panel privado de Crow 6 eSports." />
-    <title>{title} | Panel Crow 6</title>
+    <meta name="description" content={t("description")} />
+    <title>{t("title", { page: title })}</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="theme-color" content="#0a0a0a" />
     <Font cssVariable="--font-display" preload />
@@ -31,7 +33,7 @@ const { adminEmail } = Astro.locals;
   </head>
   <body class="admin">
     <a class="admin__skip" href="#main-content">
-      Saltar al contenido
+      {t("skip")}
     </a>
     {!bare && <AdminHeader current={current} email={adminEmail} />}
     <main id="main-content" class:list={["admin__main", bare && "admin__main--bare"]} tabindex="-1">

@@ -7,6 +7,7 @@ import {
   TOURNAMENT_STATUS_LABELS,
   tournamentErrorMessage,
 } from "@/ui/features/admin/lib/tournament-labels";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
 
 const tournaments = await container.tournamentAdminRepository.list();
@@ -14,11 +15,12 @@ const from = Astro.url.searchParams.get("from");
 const source = tournaments.find((tournament) => tournament.slug === from);
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const deleted = Astro.url.searchParams.get("deleted") === "1";
+const t = adminTranslator("tournaments");
 ---
 
-<AdminLayout title="Torneos" current="tournaments">
-  <h1 class="admin__title">Torneos</h1>
-  {deleted && <AdminNotice tone="success" message="Torneo borrado." />}
+<AdminLayout title={t("title")} current="tournaments">
+  <h1 class="admin__title">{t("title")}</h1>
+  {deleted && <AdminNotice tone="success" message={t("deleted")} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
   {tournaments.length > 0 ? (
@@ -26,11 +28,11 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
       <table class="pickem-admin__table">
         <thead>
           <tr>
-            <th scope="col">Torneo</th>
-            <th scope="col">Empieza</th>
-            <th scope="col">Formato</th>
-            <th scope="col">Estado</th>
-            <th scope="col">Acciones</th>
+            <th scope="col">{t("columns.tournament")}</th>
+            <th scope="col">{t("columns.starts")}</th>
+            <th scope="col">{t("columns.format")}</th>
+            <th scope="col">{t("columns.status")}</th>
+            <th scope="col">{t("columns.actions")}</th>
           </tr>
         </thead>
         <tbody>
@@ -47,9 +49,9 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
               <td>
                 <a
                   href={`?from=${tournament.slug}#nuevo`}
-                  aria-label={`Duplicar ${tournament.name}`}
+                  aria-label={t("duplicate_label", { name: tournament.name })}
                 >
-                  Duplicar
+                  {t("duplicate")}
                 </a>
               </td>
             </tr>
@@ -58,7 +60,7 @@ const deleted = Astro.url.searchParams.get("deleted") === "1";
       </table>
     </div>
   ) : (
-    <p>Todavía no hay torneos.</p>
+    <p>{t("empty")}</p>
   )}
 
   <div class="pickem-admin__section">

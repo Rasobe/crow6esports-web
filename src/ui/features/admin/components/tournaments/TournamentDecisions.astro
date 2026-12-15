@@ -5,6 +5,7 @@ import "./tournament-admin.scss";
 import type { Decision } from "@/domain/tournaments/decision";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { adminTranslator } from "../../lib/admin-i18n";
 import DecisionList from "./DecisionList.astro";
 
 interface Props {
@@ -13,20 +14,18 @@ interface Props {
 }
 
 const { decisions, matches } = Astro.props;
+const t = adminTranslator("tournaments.decisions");
 ---
 
-<section class="pickem-admin__section" id="decisiones" aria-label="Registro de decisiones">
+<section class="pickem-admin__section" id="decisiones" aria-label={t("label")}>
   <details class="pickem-actions__settings">
-    <summary class="pickem-actions__summary">Registro de decisiones</summary>
+    <summary class="pickem-actions__summary">{t("label")}</summary>
     <div class="tournament-admin__log">
-      <p class="pickem-admin__help">
-        Lo que ha hecho cada admin en este torneo, primero lo más reciente. No se puede editar ni
-        borrar.
-      </p>
+      <p class="pickem-admin__help">{t("help")}</p>
       {decisions.length > 0 ? (
         <DecisionList decisions={decisions} numbers={numberMatches(matches)} />
       ) : (
-        <p class="pickem-admin__help">Todavía no hay ninguna.</p>
+        <p class="pickem-admin__help">{t("empty")}</p>
       )}
     </div>
   </details>

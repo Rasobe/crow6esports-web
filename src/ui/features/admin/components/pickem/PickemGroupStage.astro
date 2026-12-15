@@ -18,7 +18,12 @@ import {
   placeField,
 } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
-import { ZONE_LABELS } from "../../lib/pickem-labels";
+import { adminTranslator } from "../../lib/admin-i18n";
+import {
+  STEP_STATE_LABELS as STATE_LABELS,
+  ZONE_LABELS,
+  type StepState,
+} from "../../lib/pickem-labels";
 
 interface Props {
   eventSlug: string;
@@ -30,10 +35,9 @@ interface Props {
   hasBracket: boolean;
 }
 
-type StepState = "done" | "current" | "pending" | "locked";
-
 const { eventSlug, eventStatus, teams, groupStage, bracketStage, groups, hasBracket } = Astro.props;
 const action = `/api/admin/pickem/events/${eventSlug}`;
+const t = adminTranslator("pickem.groups");
 const isDraft = eventStatus === "draft";
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
 const letterOf = new Map(
@@ -66,27 +70,18 @@ const available = [isDraft || hasGroups, hasGroups, hasGroups && !isDraft, allCl
 const firstOpen = done.findIndex((isDone, index) => !isDone && available[index]);
 const stateOf = (index: number): StepState =>
   done[index] ? "done" : !available[index] ? "locked" : index === firstOpen ? "current" : "pending";
-const STATE_LABELS: Record<StepState, string> = {
-  done: "Hecho",
-  current: "Siguiente",
-  pending: "Pendiente",
-  locked: "Bloqueado",
-};
 const steps = [0, 1, 2, 3].map(stateOf);
 const standingsState =
   steps[2] === "locked" || steps[2] === "done"
     ? STATE_LABELS[steps[2]]
-    : `${closedCount} de ${groups.length}`;
+    : t("standings_count", { done: closedCount, total: groups.length });
 ---
 
 <section class="pickem-admin__section" aria-labelledby="pickem-groups-title">
   <h2 id="pickem-groups-title" class="pickem-admin__section-title">
-    Fase de grupos
+    {t("title")}
   </h2>
-  <p class="pickem-admin__help">
-    Los jugadores ordenan cada grupo antes del cierre: 1 punto por acertar la zona de cada equipo y
-    1 más por la posición exacta.
-  </p>
+  <p class="pickem-admin__help">{t("help")}</p>
 
   <ol class="group-steps">
     <li class="group-step" data-state={steps[0]}>
@@ -94,12 +89,12 @@ const standingsState =
         <span class="group-step__number" aria-hidden="true">
           1
         </span>
-        <h3 class="group-step__title">Reparto de equipos</h3>
+        <h3 class="group-step__title">{t("split")}</h3>
         <span class="group-step__state">{STATE_LABELS[steps[0]]}</span>
       </div>
       {isDraft ? (
         teams.length === 0 ? (
-          <p class="pickem-admin__help">Añade primero los equipos del evento.</p>
+          <p class="pickem-admin__help">{t("add_teams")}</p>
         ) : (
           <div class="group-step__body">
             {snakeCounts.length > 0 && (
@@ -107,35 +102,34 @@ const standingsState =
                 class="group-snake"
                 method="post"
                 action={action}
-                data-confirm={
-                  hasGroups
-                    ? "Se cambia el reparto actual por el de la serpiente. ¿Seguir?"
-                    : undefined
-                }
+                data-confirm={hasGroups ? t("snake_confirm") : undefined}
               >
                 <input type="hidden" name="intent" value="assign_groups_snake" />
                 <div class="group-snake__controls">
                   <label class="pickem-admin__field">
-                    <span class="pickem-admin__label">Reparto</span>
+                    <span class="pickem-admin__label">{t("split_label")}</span>
                     <select class="pickem-admin__control group-snake__count" name="groupCount">
                       {snakeCounts.map((count) => (
                         <option value={count} selected={count === snakeDefault}>
-                          {count} grupos de {teams.length / count}
+                          {t("groups_of", { count, size: teams.length / count })}
                         </option>
                       ))}
                     </select>
                   </label>
                   <button type="submit" class="btn btn--ghost btn--sm">
-                    Repartir por seed
+                    {t("snake")}
                   </button>
                 </div>
-                <p class="pickem-admin__help">
-                  En serpiente (1A, 2B, 3B, 4A…) para que los grupos queden parejos. Si los equipos
-                  vienen de una hoja, el seed es su MMR medio. Después puedes retocarlo abajo.
-                </p>
+                <p class="pickem-admin__help">{t("snake_help")}</p>
               </form>
             )}
-            <form class="group-step__body" method="post" action={action} data-group-assign>
+            <form
+              class="group-step__body"
+              method="post"
+              action={action}
+              data-group-assign
+              data-unassigned={t("no_group")}
+            >
               <input type="hidden" name="intent" value="assign_groups" />
               <div class="group-assign">
                 {teams.map((team) => (
@@ -144,7 +138,7 @@ const standingsState =
                     <select
                       class="pickem-admin__control group-assign__select"
                       name={groupField(team.id)}
-                      aria-label={`Grupo de ${team.name}`}
+                      aria-label={t("group_of", { name: team.name })}
                     >
                       <option value="">-</option>
                       {letters.map((letter) => (
@@ -158,13 +152,11 @@ const standingsState =
               </div>
               <div class="group-step__footer">
                 <button type="submit" class="btn btn--primary btn--sm">
-                  Guardar grupos
+                  {t("save_groups")}
                 </button>
                 <p class="group-assign__tally" data-group-tally aria-live="polite"></p>
               </div>
-              <p class="pickem-admin__help">
-                Letras seguidas desde la A y el mismo número de equipos en cada grupo.
-              </p>
+              <p class="pickem-admin__help">{t("letters_help")}</p>
             </form>
           </div>
         )
@@ -185,7 +177,7 @@ const standingsState =
         <span class="group-step__number" aria-hidden="true">
           2
         </span>
-        <h3 class="group-step__title">Cierre y zonas</h3>
+        <h3 class="group-step__title">{t("schedule")}</h3>
         <span class="group-step__state">{STATE_LABELS[steps[1]]}</span>
       </div>
       {hasGroups ? (
@@ -193,7 +185,7 @@ const standingsState =
           <input type="hidden" name="intent" value="schedule_groups" />
           <div class="group-schedule">
             <label class="pickem-admin__field">
-              <span class="pickem-admin__label">Cierre (hora peninsular)</span>
+              <span class="pickem-admin__label">{t("deadline")}</span>
               <input
                 class="pickem-admin__control"
                 type="datetime-local"
@@ -202,7 +194,7 @@ const standingsState =
               />
             </label>
             <label class="pickem-admin__field">
-              <span class="pickem-admin__label">Pasan directos</span>
+              <span class="pickem-admin__label">{t("direct")}</span>
               <input
                 class="pickem-admin__control"
                 type="number"
@@ -214,7 +206,7 @@ const standingsState =
               />
             </label>
             <label class="pickem-admin__field">
-              <span class="pickem-admin__label">Van a playoffs</span>
+              <span class="pickem-admin__label">{t("playoffs")}</span>
               <input
                 class="pickem-admin__control"
                 type="number"
@@ -226,16 +218,13 @@ const standingsState =
               />
             </label>
             <button type="submit" class="btn btn--ghost btn--sm">
-              Guardar
+              {adminTranslator("common")("save")}
             </button>
           </div>
-          <p class="pickem-admin__help">
-            Cuentas por grupo; el resto queda eliminado. Si cambias las zonas con grupos ya
-            cerrados, se vuelve a puntuar.
-          </p>
+          <p class="pickem-admin__help">{t("zones_help")}</p>
         </form>
       ) : (
-        <p class="pickem-admin__help">Primero reparte los equipos en grupos.</p>
+        <p class="pickem-admin__help">{t("split_first")}</p>
       )}
     </li>
 
@@ -244,16 +233,14 @@ const standingsState =
         <span class="group-step__number" aria-hidden="true">
           3
         </span>
-        <h3 class="group-step__title">Clasificación final</h3>
+        <h3 class="group-step__title">{t("standings")}</h3>
         <span class="group-step__state">{standingsState}</span>
       </div>
       {steps[2] === "locked" ? (
-        <p class="pickem-admin__help">
-          Se rellena cuando acaba cada grupo, con el evento ya abierto.
-        </p>
+        <p class="pickem-admin__help">{t("standings_locked")}</p>
       ) : (
         <div class="group-step__body">
-          <ul class="zone-legend" aria-label="Zonas">
+          <ul class="zone-legend" aria-label={t("zones")}>
             {ZONE_KEYS.map((key) => (
               <li class="zone-legend__item" data-zone={key}>
                 {ZONE_LABELS[key]}
@@ -275,7 +262,7 @@ const standingsState =
                   <div class="group-card__head">
                     <h4 class="group-card__title">{group.name}</h4>
                     <span class="group-card__state">
-                      {group.standings ? "Guardada" : "Pendiente"}
+                      {t(group.standings ? "saved" : "pending")}
                     </span>
                   </div>
                   <ol class="group-card__places">
@@ -285,7 +272,7 @@ const standingsState =
                         <select
                           class="pickem-admin__control group-card__select"
                           name={placeField(index + 1)}
-                          aria-label={`${index + 1}º del ${group.name}`}
+                          aria-label={t("place_of", { n: index + 1, group: group.name })}
                         >
                           {group.teamIds.map((id) => (
                             <option value={id} selected={id === selected}>
@@ -300,7 +287,7 @@ const standingsState =
                     type="submit"
                     class:list={["btn btn--sm", group.standings ? "btn--ghost" : "btn--primary"]}
                   >
-                    {group.standings ? "Corregir" : "Guardar clasificación"}
+                    {t(group.standings ? "fix" : "save_standings")}
                   </button>
                 </form>
               );
@@ -316,26 +303,20 @@ const standingsState =
           <span class="group-step__number" aria-hidden="true">
             4
           </span>
-          <h3 class="group-step__title">Playoffs</h3>
+          <h3 class="group-step__title">{t("playoffs_title")}</h3>
           <span class="group-step__state">{STATE_LABELS[steps[3]]}</span>
         </div>
         {steps[3] === "locked" ? (
-          <p class="pickem-admin__help">
-            Se crean cuando todos los grupos tengan su clasificación final.
-          </p>
+          <p class="pickem-admin__help">{t("playoffs_locked")}</p>
         ) : (
           <form
             class="group-step__body"
             method="post"
             action={action}
-            data-confirm={
-              hasBracket
-                ? "¿Rehacer los playoffs? Se pierden las fechas y los Bo del cuadro actual."
-                : undefined
-            }
+            data-confirm={hasBracket ? t("redo_confirm") : undefined}
           >
             <input type="hidden" name="intent" value="build_playoffs" />
-            <ol class="seed-list" aria-label="Seeds de los playoffs">
+            <ol class="seed-list" aria-label={t("seeds_label")}>
               {seedEntries.map(([seed, place]) => (
                 <li class="seed-list__item">
                   <span class="seed-list__seed">{seed}</span>
@@ -344,11 +325,9 @@ const standingsState =
               ))}
             </ol>
             <details class="group-step__advanced">
-              <summary>Cambiar los cruces</summary>
+              <summary>{t("change_matchups")}</summary>
               <label class="pickem-admin__field">
-                <span class="pickem-admin__label">
-                  Seed=plaza, una por línea (A1 es el 1º del A)
-                </span>
+                <span class="pickem-admin__label">{t("seed_map")}</span>
                 <textarea
                   class="pickem-admin__control"
                   name="seedMap"
@@ -357,21 +336,16 @@ const standingsState =
                   set:text={formatSeedMap(seedMap)}
                 />
               </label>
-              <p class="pickem-admin__help">
-                Los mejores seeds pasan con bye si el número de equipos no es potencia de 2. Ajusta
-                el mapa si el cruce oficial es otro.
-              </p>
+              <p class="pickem-admin__help">{t("seed_map_help")}</p>
             </details>
             <div class="group-step__footer">
               <button
                 type="submit"
                 class:list={["btn btn--sm", hasBracket ? "btn--ghost" : "btn--primary"]}
               >
-                {hasBracket ? "Rehacer playoffs" : "Crear playoffs"}
+                {t(hasBracket ? "redo_playoffs" : "create_playoffs")}
               </button>
-              <p class="pickem-admin__help">
-                Empiezan en Bo5 con la final en Bo7; puedes cambiarlo en el cuadro.
-              </p>
+              <p class="pickem-admin__help">{t("playoffs_help")}</p>
             </div>
           </form>
         )}
@@ -395,7 +369,7 @@ const standingsState =
       const parts = [...counts.entries()]
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([letter, count]) => `${letter}: ${count}`);
-      if (unassigned) parts.push(`sin grupo: ${unassigned}`);
+      if (unassigned) parts.push(`${form.dataset.unassigned}: ${unassigned}`);
       tally.textContent = parts.join("   ");
     };
     form.addEventListener("change", render);

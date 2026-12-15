@@ -10,6 +10,7 @@ import type { Tournament } from "@/domain/tournaments/tournament";
 import { seedField } from "@/infrastructure/tournaments/tournament-admin-schemas";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { createTranslator } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import { ENTRY_STATUS_LABELS } from "../../lib/tournament-labels";
 import ReasonField from "./ReasonField.astro";
 import RosterChangeForm from "./RosterChangeForm.astro";
@@ -23,7 +24,8 @@ interface Props {
 
 const { tournament, entries, rosterOptions } = Astro.props;
 const action = `/api/admin/tournaments/${tournament.slug}`;
-const t = createTranslator("es", "players");
+const tPlayers = createTranslator(ADMIN_LOCALE, "players");
+const t = adminTranslator("tournaments.entries");
 const isOpen = tournament.status === "registration" || tournament.status === "check_in";
 const hasActions = isOpen || tournament.status === "live";
 
@@ -37,9 +39,9 @@ const rows = [
   ...others.map((entry) => ({ entry, position: null })),
 ];
 
-const ACCEPT = { intent: "accept_entry", label: "Aceptar" };
-const REJECT = { intent: "reject_entry", label: "Rechazar" };
-const READMIT = { intent: "readmit", label: "Readmitir" };
+const ACCEPT = { intent: "accept_entry", label: t("accept") };
+const REJECT = { intent: "reject_entry", label: t("reject") };
+const READMIT = { intent: "readmit", label: t("readmit") };
 const actionsFor = (entry: TournamentEntry) => {
   const { status, checkedInAt, disqualifiedAt } = entry;
   if (disqualifiedAt) return [READMIT];
@@ -47,33 +49,33 @@ const actionsFor = (entry: TournamentEntry) => {
   if (status === "rejected") return [ACCEPT];
   if (status !== "accepted") return [ACCEPT, REJECT];
   const checkIn = checkedInAt
-    ? { intent: "undo_check_in", label: "Quitar check-in" }
-    : { intent: "check_in", label: "Check-in" };
-  const drop = { ...REJECT, label: "Dejar fuera" };
+    ? { intent: "undo_check_in", label: t("undo_check_in") }
+    : { intent: "check_in", label: t("check_in") };
+  const drop = { ...REJECT, label: t("drop") };
   return tournament.status === "check_in" ? [checkIn, drop] : [drop];
 };
 ---
 
 <section class="pickem-admin__section" id="inscripciones" aria-labelledby="entries-title">
   <h2 id="entries-title" class="pickem-admin__section-title">
-    Inscripciones
+    {t("title")}
     <span class="pickem-admin__count">
-      {accepted.length}/{tournament.capacity} plazas
+      {t("slots", { taken: accepted.length, capacity: tournament.capacity })}
     </span>
   </h2>
 
   {rows.length === 0 ? (
-    <p class="pickem-admin__help">Todavía no se ha inscrito nadie.</p>
+    <p class="pickem-admin__help">{t("empty")}</p>
   ) : (
     <div class="pickem-admin__table-wrap">
       <table class="pickem-admin__table tournament-admin__entries">
         <thead>
           <tr>
-            <th scope="col">Seed</th>
-            <th scope="col">Equipo</th>
-            <th scope="col">Jugadores</th>
-            <th scope="col">Estado</th>
-            {hasActions && <th scope="col">Acciones</th>}
+            <th scope="col">{t("seed")}</th>
+            <th scope="col">{t("team")}</th>
+            <th scope="col">{t("players")}</th>
+            <th scope="col">{t("status")}</th>
+            {hasActions && <th scope="col">{t("actions")}</th>}
           </tr>
         </thead>
         <tbody>
@@ -89,7 +91,7 @@ const actionsFor = (entry: TournamentEntry) => {
                     name={seedField(entry.id)}
                     value={position}
                     form="seeding-form"
-                    aria-label={`Seed de ${entry.name}`}
+                    aria-label={t("seed_of", { name: entry.name })}
                   />
                 ) : (
                   (entry.seed ?? "–")
@@ -109,8 +111,8 @@ const actionsFor = (entry: TournamentEntry) => {
                         player.displayName
                       )}
                       <span class="tournament-admin__muted">
-                        {player.rank ? rankLabel(t, player.rank) : "Sin rango"}
-                        {!player.isStarter && " · Suplente"}
+                        {player.rank ? rankLabel(tPlayers, player.rank) : t("no_rank")}
+                        {!player.isStarter && ` · ${t("substitute")}`}
                       </span>
                     </li>
                   ))}
@@ -118,8 +120,12 @@ const actionsFor = (entry: TournamentEntry) => {
               </td>
               <td>
                 {ENTRY_STATUS_LABELS[entry.status]}
-                {entry.checkedInAt && <span class="tournament-admin__ready">Check-in hecho</span>}
-                {entry.disqualifiedAt && <span class="tournament-admin__out">Descalificado</span>}
+                {entry.checkedInAt && (
+                  <span class="tournament-admin__ready">{t("checked_in")}</span>
+                )}
+                {entry.disqualifiedAt && (
+                  <span class="tournament-admin__out">{t("disqualified")}</span>
+                )}
               </td>
               {hasActions && (
                 <td>
@@ -138,17 +144,17 @@ const actionsFor = (entry: TournamentEntry) => {
                   </form>
                   {!isOpen && isParticipant(entry) && !entry.disqualifiedAt && (
                     <details class="tournament-admin__roster">
-                      <summary>Descalificar o retirar</summary>
+                      <summary>{t("disqualify")}</summary>
                       <form
                         method="post"
                         action={action}
-                        data-confirm={`¿Descalificar o retirar a ${entry.name}? Sus partidos por jugar pasan a ser victoria del rival.`}
+                        data-confirm={t("disqualify_confirm", { name: entry.name })}
                       >
                         <input type="hidden" name="intent" value="disqualify" />
                         <input type="hidden" name="entryId" value={entry.id} />
                         <ReasonField />
                         <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
-                          Descalificar o retirar
+                          {t("disqualify")}
                         </button>
                       </form>
                     </details>
@@ -173,7 +179,7 @@ const actionsFor = (entry: TournamentEntry) => {
     <form class="pickem-admin__toolbar" method="post" action={action}>
       <input type="hidden" name="intent" value="add_test_entries" />
       <label class="tournament-admin__test">
-        Equipos de prueba
+        {t("test_teams")}
         <input
           class="pickem-admin__control tournament-admin__seed"
           type="number"
@@ -185,26 +191,21 @@ const actionsFor = (entry: TournamentEntry) => {
         />
       </label>
       <button type="submit" class="btn btn--ghost btn--sm">
-        Añadir
+        {t("add")}
       </button>
-      <p class="pickem-admin__help">
-        Para probar el torneo sin gente. Entran con el check-in hecho y solo se puede en torneos
-        privados.
-      </p>
+      <p class="pickem-admin__help">{t("test_help")}</p>
     </form>
   )}
 
   {isOpen && accepted.length > 1 && (
     <form id="seeding-form" class="pickem-admin__toolbar" method="post" action={action}>
       <button type="submit" class="btn btn--primary btn--sm" name="intent" value="save_seeds">
-        Guardar seeds
+        {t("save_seeds")}
       </button>
       <button type="submit" class="btn btn--ghost btn--sm" name="intent" value="propose_seeds">
-        Ordenar por rango
+        {t("sort_by_rank")}
       </button>
-      <p class="pickem-admin__help">
-        Para mover a un equipo, cambia su número: 2.5 lo coloca entre el 2 y el 3.
-      </p>
+      <p class="pickem-admin__help">{t("seeds_help")}</p>
     </form>
   )}
 </section>

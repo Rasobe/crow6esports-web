@@ -13,6 +13,7 @@ import {
   formatDateTime,
   safeHttpUrl,
 } from "../../lib/tryout-labels";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   request: TryoutRequest;
@@ -21,58 +22,64 @@ interface Props {
 type Field = { label: string; value?: string; href?: string; long?: boolean };
 
 const { request } = Astro.props;
+const t = adminTranslator("tryouts.detail");
+const f = (key: string) => t(`fields.${key}`);
 
 const schedule =
   request.scheduleType === "fixed" && request.scheduleFrom && request.scheduleTo
-    ? `${SCHEDULE_TYPE_LABELS.fixed}, de ${request.scheduleFrom} a ${request.scheduleTo}`
+    ? t("schedule_range", {
+        label: SCHEDULE_TYPE_LABELS.fixed,
+        from: request.scheduleFrom,
+        to: request.scheduleTo,
+      })
     : SCHEDULE_TYPE_LABELS[request.scheduleType];
 
 const sections: { title: string; fields: Field[] }[] = [
   {
-    title: "Contacto y disponibilidad",
+    title: t("sections.contact"),
     fields: [
-      { label: "Discord", value: request.discord },
-      { label: "Fecha de nacimiento", value: formatBirthDate(request.birthDate) },
-      { label: "País", value: request.country },
-      { label: "Días", value: request.availableDays.map((day) => WEEKDAY_LABELS[day]).join(", ") },
-      { label: "Horario", value: schedule },
-      { label: "Zona horaria", value: request.timeZone },
-      { label: "Notas de disponibilidad", value: request.availabilityNotes, long: true },
-    ],
-  },
-  {
-    title: "Nivel",
-    fields: [
-      { label: "Rango actual", value: request.rank },
-      { label: "Peak 2v2", value: request.peak },
-      { label: "Horas jugadas", value: request.hoursPlayed.toLocaleString("es-ES") },
-      { label: "Estilo de juego", value: PLAYSTYLE_LABELS[request.playstyle] },
-      { label: "RLTracker", value: request.rltracker, href: safeHttpUrl(request.rltracker) },
-      { label: "Clips", value: request.highlights, href: safeHttpUrl(request.highlights) },
-    ],
-  },
-  {
-    title: "Experiencia y mentalidad",
-    fields: [
-      { label: "Experiencia competitiva", value: COMPETITIVE_LABELS[request.hasCompetitiveExp] },
-      { label: "Equipos anteriores", value: request.previousTeams },
-      { label: "Ante un error repetido", value: request.reactionToMistakes, long: true },
+      { label: f("discord"), value: request.discord },
+      { label: f("birth_date"), value: formatBirthDate(request.birthDate) },
+      { label: f("country"), value: request.country },
       {
-        label: "Ante una racha de derrotas",
-        value: LOSS_REACTION_LABELS[request.reactionToLosses],
+        label: f("days"),
+        value: request.availableDays.map((day) => WEEKDAY_LABELS[day]).join(", "),
       },
-      { label: "Qué busca en Crow 6", value: request.lookingFor, long: true },
-      { label: "Abierto a coaching", value: COACHING_LABELS[request.openToCoaching] },
+      { label: f("schedule"), value: schedule },
+      { label: f("time_zone"), value: request.timeZone },
+      { label: f("availability_notes"), value: request.availabilityNotes, long: true },
     ],
   },
   {
-    title: "Origen",
+    title: t("sections.level"),
     fields: [
-      { label: "Página de entrada", value: request.sourcePage },
-      { label: "Referrer", value: request.referrer },
-      { label: "utm_source", value: request.utmSource },
-      { label: "utm_medium", value: request.utmMedium },
-      { label: "utm_campaign", value: request.utmCampaign },
+      { label: f("rank"), value: request.rank },
+      { label: f("peak"), value: request.peak },
+      { label: f("hours"), value: request.hoursPlayed.toLocaleString(ADMIN_LOCALE) },
+      { label: f("playstyle"), value: PLAYSTYLE_LABELS[request.playstyle] },
+      { label: f("rltracker"), value: request.rltracker, href: safeHttpUrl(request.rltracker) },
+      { label: f("highlights"), value: request.highlights, href: safeHttpUrl(request.highlights) },
+    ],
+  },
+  {
+    title: t("sections.mindset"),
+    fields: [
+      { label: f("competitive"), value: COMPETITIVE_LABELS[request.hasCompetitiveExp] },
+      { label: f("previous_teams"), value: request.previousTeams },
+      { label: f("mistakes"), value: request.reactionToMistakes, long: true },
+      { label: f("losses"), value: LOSS_REACTION_LABELS[request.reactionToLosses] },
+      { label: f("looking_for"), value: request.lookingFor, long: true },
+      { label: f("coaching"), value: COACHING_LABELS[request.openToCoaching] },
+    ],
+  },
+  {
+    title: t("sections.source"),
+    fields: [
+      { label: f("source_page"), value: request.sourcePage },
+      { label: f("referrer"), value: request.referrer },
+      { label: f("utm_source"), value: request.utmSource },
+      { label: f("utm_medium"), value: request.utmMedium },
+      { label: f("utm_campaign"), value: request.utmCampaign },
     ],
   },
 ];
@@ -80,8 +87,8 @@ const sections: { title: string; fields: Field[] }[] = [
 
 <article class="request-detail">
   <p class="request-detail__meta">
-    Recibida el <time datetime={request.createdAt}>{formatDateTime(request.createdAt)}</time> en{" "}
-    {LOCALE_LABELS[request.locale].toLowerCase()}
+    {t("received")} <time datetime={request.createdAt}>{formatDateTime(request.createdAt)}</time>{" "}
+    {t("received_in", { language: LOCALE_LABELS[request.locale] })}
   </p>
 
   {sections

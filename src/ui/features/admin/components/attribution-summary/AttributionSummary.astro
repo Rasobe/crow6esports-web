@@ -1,28 +1,28 @@
 ---
 import "./attribution-summary.scss";
 import type { AttributionSummary, CountEntry } from "@/application/admin/attribution-summary";
+import { adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   summary: AttributionSummary;
 }
 
 const { summary } = Astro.props;
+const t = adminTranslator("attribution");
 
 const groups: { title: string; entries: CountEntry[] }[] = [
-  { title: "Por página de entrada", entries: summary.bySourcePage },
-  { title: "Por utm_source", entries: summary.byUtmSource },
+  { title: t("by_page"), entries: summary.bySourcePage },
+  { title: t("by_utm"), entries: summary.byUtmSource },
 ];
 ---
 
 <section class="attribution-summary" aria-labelledby="attribution-title">
   <h2 class="attribution-summary__title" id="attribution-title">
-    Origen de las solicitudes, últimos {summary.days} días
+    {t("title", { days: summary.days })}
   </h2>
 
   {summary.total === 0 ? (
-    <p class="attribution-summary__empty">
-      No ha llegado ninguna solicitud en los últimos {summary.days} días.
-    </p>
+    <p class="attribution-summary__empty">{t("empty", { days: summary.days })}</p>
   ) : (
     <div class="attribution-summary__groups">
       {groups.map((group) => (
@@ -30,9 +30,9 @@ const groups: { title: string; entries: CountEntry[] }[] = [
           <caption class="attribution-summary__caption">{group.title}</caption>
           <thead>
             <tr>
-              <th scope="col">Origen</th>
+              <th scope="col">{t("source")}</th>
               <th scope="col" class="attribution-summary__count">
-                Solicitudes
+                {t("count")}
               </th>
             </tr>
           </thead>

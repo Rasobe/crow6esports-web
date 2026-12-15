@@ -6,6 +6,7 @@ import { dropSource } from "@/domain/brackets/bracket-order";
 import type { PickemTeam } from "@/domain/pickem/pickem-event";
 import { BEST_OF, SERIES_SIDES, type PickemSeries } from "@/domain/pickem/pickem-series";
 import { dropField, seriesField, teamField } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { adminTranslator } from "../../lib/admin-i18n";
 import { SERIES_STATUS_LABELS, SIDE_LABELS } from "../../lib/pickem-labels";
 
 interface Props {
@@ -20,6 +21,8 @@ interface Props {
 
 const { eventSlug, series, teams, localStarts, aiPicks = {} } = Astro.props;
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
+const t = adminTranslator("pickem.series");
+const tCommon = adminTranslator("common");
 
 const isReady = (item: PickemSeries) =>
   item.status === "pending" && Boolean(item.teamAId && item.teamBId);
@@ -63,7 +66,7 @@ function dropSlots(item: PickemSeries) {
 const upperLabel = (item: PickemSeries) => {
   const names = [item.teamAId, item.teamBId].map((id) => (id ? teamName.get(id) : undefined));
   const detail = names.every(Boolean) ? ` (${names.join(" - ")})` : "";
-  return `Upper ronda ${item.round}, partido ${item.position + 1}${detail}`;
+  return t("upper_option", { round: item.round, n: item.position + 1, teams: detail });
 };
 
 type TeamState = "winner" | "loser" | "tbd" | "neutral";
@@ -79,10 +82,10 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
     <input type="hidden" name="intent" value="save_series" />
     <div class="series-board__head">
       <h2 id="pickem-series-title" class="pickem-admin__section-title">
-        {hasSwiss ? "Series" : "Cuadro"}
-        <span class="pickem-admin__count">{series.length} series</span>
+        {t(hasSwiss ? "series" : "bracket")}
+        <span class="pickem-admin__count">{t("count", { count: series.length })}</span>
       </h2>
-      <nav class="series-board__jump" aria-label="Fases y lados">
+      <nav class="series-board__jump" aria-label={t("jump_label")}>
         {groups.map((group) => (
           <a class="series-board__jump-link" href={`#cuadro-${group.side}`}>
             {SIDE_LABELS[group.side]}
@@ -90,18 +93,10 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
         ))}
       </nav>
     </div>
-    <p class="pickem-admin__help">
-      Hora peninsular española: las predicciones se cierran a esa hora. Con el marcador relleno,
-      guardar cierra la serie, pasa a ganador y perdedor a su siguiente serie y puntúa las
-      predicciones. "Guardar" guarda solo su fila; "Guardar todo" guarda de una vez todas las series
-      que hayas cambiado. El botón ⇄ cambia qué equipo sale primero y, en el lower, puedes elegir de
-      qué partido del upper cae cada perdedor. Con ✎ corriges a mano los equipos de una serie sin
-      jugar (si su serie anterior ya se jugó); se borran las predicciones de un equipo que deja de
-      estar. Guarda antes tus otros cambios: estos dos botones no los guardan.
-    </p>
+    <p class="pickem-admin__help">{t("help")}</p>
     <div class="series-board__bulk">
       <button type="submit" class="btn btn--primary btn--sm">
-        Guardar todo
+        {t("save_all")}
       </button>
     </div>
 
@@ -112,18 +107,22 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
           <details class="series-board__round" open={round.open}>
             <summary class="series-board__summary">
               <span class="series-board__round-name">
-                {group.side === "final" ? SIDE_LABELS.final : `Ronda ${round.round}`}
+                {group.side === "final" ? SIDE_LABELS.final : t("round", { n: round.round })}
               </span>
               <span class="series-board__progress">
-                {round.played}/{round.items.length} jugadas
+                {t("played", { played: round.played, total: round.items.length })}
               </span>
             </summary>
 
             <ol class="series-board__list">
               {round.items.map((item) => {
                 const ready = Boolean(item.teamAId && item.teamBId);
-                const nameA = item.teamAId ? (teamName.get(item.teamAId) ?? "?") : "Por decidir";
-                const nameB = item.teamBId ? (teamName.get(item.teamBId) ?? "?") : "Por decidir";
+                const nameA = item.teamAId
+                  ? (teamName.get(item.teamAId) ?? "?")
+                  : tCommon("to_decide");
+                const nameB = item.teamBId
+                  ? (teamName.get(item.teamBId) ?? "?")
+                  : tCommon("to_decide");
                 return (
                   <li class="series-board__row" id={`serie-${item.id}`}>
                     <div class="series-board__form">
@@ -155,7 +154,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                           inputmode="numeric"
                           value={item.scoreA ?? ""}
                           disabled={!ready}
-                          aria-label={`Mapas de ${nameA}`}
+                          aria-label={t("maps_of", { team: nameA })}
                         />
                         <span aria-hidden="true">-</span>
                         <input
@@ -167,7 +166,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                           inputmode="numeric"
                           value={item.scoreB ?? ""}
                           disabled={!ready}
-                          aria-label={`Mapas de ${nameB}`}
+                          aria-label={t("maps_of", { team: nameB })}
                         />
                       </span>
                       <span
@@ -183,12 +182,12 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                         type="datetime-local"
                         name={seriesField("startsAt", item.id)}
                         value={localStarts[item.id] ?? ""}
-                        aria-label="Hora de inicio"
+                        aria-label={t("start_time")}
                       />
                       <select
                         class="pickem-admin__control series-board__bo"
                         name={seriesField("bestOf", item.id)}
-                        aria-label="Formato"
+                        aria-label={t("format")}
                       >
                         {BEST_OF.map((bestOf) => (
                           <option value={bestOf} selected={bestOf === item.bestOf}>
@@ -204,16 +203,16 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                               class="btn btn--ghost btn--sm series-board__icon"
                               name="swap"
                               value={item.id}
-                              title="Invertir equipos"
-                              aria-label={`Invertir ${nameA} y ${nameB}`}
+                              title={t("swap")}
+                              aria-label={t("swap_label", { a: nameA, b: nameB })}
                             >
                               ⇄
                             </button>
                             <details class="series-board__edit">
                               <summary
                                 class="btn btn--ghost btn--sm series-board__icon"
-                                title="Corregir equipos"
-                                aria-label={`Corregir los equipos de ${nameA} contra ${nameB}`}
+                                title={t("fix")}
+                                aria-label={t("fix_label", { a: nameA, b: nameB })}
                               >
                                 <span class="series-board__edit-open" aria-hidden="true">
                                   ✎
@@ -223,7 +222,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                                 </span>
                               </summary>
                               <div class="series-board__edit-panel">
-                                <p class="series-board__edit-title">Corregir equipos</p>
+                                <p class="series-board__edit-title">{t("fix")}</p>
                                 <div class="series-board__edit-fields">
                                   {(["a", "b"] as const).map((slot, index) => (
                                     <>
@@ -231,11 +230,9 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                                       <select
                                         class="pickem-admin__control"
                                         name={teamField(item.id, slot)}
-                                        aria-label={
-                                          slot === "a" ? "Equipo de arriba" : "Equipo de abajo"
-                                        }
+                                        aria-label={t(slot === "a" ? "top" : "bottom")}
                                       >
-                                        <option value="">Por decidir</option>
+                                        <option value="">{tCommon("to_decide")}</option>
                                         {teams.map((team) => (
                                           <option
                                             value={team.id}
@@ -256,7 +253,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                                     name="fixTeams"
                                     value={item.id}
                                   >
-                                    Corregir
+                                    {t("fix_submit")}
                                   </button>
                                 </div>
                               </div>
@@ -272,13 +269,13 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                         name="only"
                         value={item.id}
                       >
-                        Guardar
+                        {tCommon("save")}
                       </button>
                       {aiPicks[item.id] && (
                         <p class="series-board__ai">
                           {ready && ![nameA, nameB].includes(aiPicks[item.id]!.team)
-                            ? `IA: esperaba a ${aiPicks[item.id]!.team} aquí (no juega esta serie)`
-                            : `IA: ${aiPicks[item.id]!.team} ${aiPicks[item.id]!.score} · ${aiPicks[item.id]!.confidence} %`}
+                            ? t("ai_elsewhere", { team: aiPicks[item.id]!.team })
+                            : t("ai_pick", { ...aiPicks[item.id]! })}
                         </p>
                       )}
                     </div>
@@ -287,7 +284,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                         {dropSlots(item).map(({ slot, current, options }) => (
                           <span class="series-board__drop">
                             <label class="series-board__drop-label">
-                              {slot === "a" ? "Arriba" : "Abajo"} cae el perdedor de
+                              {t(slot === "a" ? "drop_top" : "drop_bottom")}
                               <select class="pickem-admin__control" name={dropField(item.id, slot)}>
                                 {options.map((option) => (
                                   <option value={option.id} selected={option.id === current.id}>
@@ -302,7 +299,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                               name="move"
                               value={`${item.id}:${slot}`}
                             >
-                              Cambiar
+                              {t("change")}
                             </button>
                           </span>
                         ))}

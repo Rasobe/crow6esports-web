@@ -5,6 +5,7 @@ import "@/ui/shared/components/button/button.scss";
 import { PLAYERS_MAX, PLAYERS_MIN, type PickemTeam } from "@/domain/pickem/pickem-event";
 import { LOGO_SIZE } from "@/domain/pickem/team-logo";
 import { teamProfile } from "@/domain/pickem/team-profile";
+import { adminTranslator } from "../../lib/admin-i18n";
 import TeamSheetUpload from "./TeamSheetUpload.astro";
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
 
 const { eventSlug, teams, locked, canImportSheet = false } = Astro.props;
 const action = `/api/admin/pickem/events/${eventSlug}`;
+const t = adminTranslator("pickem.teams");
 const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
 const rows = teams.map((team) => ({ team, profile: teamProfile(team) }));
 const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member.mmr !== null));
@@ -25,29 +27,24 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
 
 <section class="pickem-admin__section" aria-labelledby="pickem-teams-title">
   <h2 id="pickem-teams-title" class="pickem-admin__section-title">
-    Equipos <span class="pickem-admin__count">{teams.length}</span>
+    {t("title")} <span class="pickem-admin__count">{teams.length}</span>
   </h2>
-  {teams.length > 0 && (
-    <p class="pickem-admin__help">
-      Logos: sube un PNG, JPG o WebP y se ajusta solo a {LOGO_SIZE}×{LOGO_SIZE} píxeles, sin
-      deformarse. Queda mejor un PNG cuadrado con el fondo transparente.
-    </p>
-  )}
+  {teams.length > 0 && <p class="pickem-admin__help">{t("logo_help", { size: LOGO_SIZE })}</p>}
 
   {teams.length > 0 && (
     <div class="pickem-admin__table-wrap">
       <table class="pickem-admin__table">
         <thead>
           <tr>
-            <th scope="col">Seed</th>
-            <th scope="col">Logo</th>
-            <th scope="col">Equipo</th>
-            {hasMmr && <th scope="col">MMR medio</th>}
-            <th scope="col">Región</th>
-            <th scope="col">Jugadores</th>
+            <th scope="col">{t("seed")}</th>
+            <th scope="col">{t("logo")}</th>
+            <th scope="col">{t("team")}</th>
+            {hasMmr && <th scope="col">{t("average_mmr")}</th>}
+            <th scope="col">{t("region")}</th>
+            <th scope="col">{t("players")}</th>
             {!locked && (
               <th scope="col">
-                <span class="pickem-admin__sr">Acciones</span>
+                <span class="pickem-admin__sr">{t("actions")}</span>
               </th>
             )}
           </tr>
@@ -63,6 +60,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                   action="/api/admin/pickem/logo"
                   enctype="multipart/form-data"
                   data-logo-size={LOGO_SIZE}
+                  data-error={t("image_error")}
                 >
                   <input type="hidden" name="slug" value={eventSlug} />
                   <input type="hidden" name="teamId" value={team.id} />
@@ -70,8 +68,8 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                     <img class="pickem-admin__logo-image" src={team.logoUrl} alt="" />
                   )}
                   <label class="btn btn--ghost btn--sm pickem-admin__logo-button">
-                    {team.logoUrl ? "Cambiar" : "Subir"}
-                    <span class="pickem-admin__sr">logo de {team.name}</span>
+                    {t(team.logoUrl ? "change_logo" : "upload_logo")}
+                    <span class="pickem-admin__sr">{t("logo_of", { name: team.name })}</span>
                     <input
                       class="pickem-admin__sr"
                       type="file"
@@ -93,7 +91,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                     <li class:list={{ "team-sheet__sub": member.substitute }}>
                       {member.name}{" "}
                       {hasMmr && <span class="team-sheet__mmr">{member.mmr ?? "-"}</span>}
-                      {member.substitute && <span class="pickem-admin__sr">(suplente)</span>}
+                      {member.substitute && <span class="pickem-admin__sr">{t("substitute")}</span>}
                     </li>
                   ))}
                 </ul>
@@ -104,7 +102,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                     <input type="hidden" name="intent" value="delete_team" />
                     <input type="hidden" name="teamId" value={team.id} />
                     <button type="submit" class="btn btn--ghost btn--sm">
-                      Quitar <span class="pickem-admin__sr">{team.name}</span>
+                      {t("remove")} <span class="pickem-admin__sr">{team.name}</span>
                     </button>
                   </form>
                 </td>
@@ -119,21 +117,13 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
   {!locked && canImportSheet && <TeamSheetUpload eventSlug={eventSlug} />}
 
   {!locked && teams.length === 0 && (
-    <form
-      class="pickem-admin__panel"
-      method="post"
-      action={action}
-      data-busy="Importando desde Liquipedia…"
-    >
+    <form class="pickem-admin__panel" method="post" action={action} data-busy={t("import_busy")}>
       <input type="hidden" name="intent" value="import_teams" />
-      <h3 class="pickem-admin__panel-title">Importar desde Liquipedia</h3>
-      <p class="pickem-admin__help">
-        Pega la dirección del torneo y se cargan los equipos con su seed, región y jugadores.
-        Después repasa la lista, sube los logos y genera el cuadro.
-      </p>
+      <h3 class="pickem-admin__panel-title">{t("import_title")}</h3>
+      <p class="pickem-admin__help">{t("import_help")}</p>
       <div class="pickem-admin__fields">
         <label class="pickem-admin__field pickem-admin__field--wide">
-          <span class="pickem-admin__label">Página del torneo</span>
+          <span class="pickem-admin__label">{t("import_page")}</span>
           <input
             class="pickem-admin__control"
             type="url"
@@ -145,7 +135,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
         </label>
       </div>
       <button type="submit" class="btn btn--primary btn--md">
-        Importar equipos
+        {t("import_submit")}
       </button>
     </form>
   )}
@@ -153,14 +143,14 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
   {!locked && (
     <form class="pickem-admin__panel" method="post" action={action}>
       <input type="hidden" name="intent" value="add_team" />
-      <h3 class="pickem-admin__panel-title">Añadir equipo</h3>
+      <h3 class="pickem-admin__panel-title">{t("add_title")}</h3>
       <div class="pickem-admin__fields">
         <label class="pickem-admin__field">
-          <span class="pickem-admin__label">Nombre</span>
+          <span class="pickem-admin__label">{t("name")}</span>
           <input class="pickem-admin__control" name="name" required maxlength="60" />
         </label>
         <label class="pickem-admin__field">
-          <span class="pickem-admin__label">Región</span>
+          <span class="pickem-admin__label">{t("region")}</span>
           <input
             class="pickem-admin__control"
             name="region"
@@ -170,7 +160,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
           />
         </label>
         <label class="pickem-admin__field">
-          <span class="pickem-admin__label">Seed</span>
+          <span class="pickem-admin__label">{t("seed")}</span>
           <input
             class="pickem-admin__control"
             type="number"
@@ -182,7 +172,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
           />
         </label>
         <label class="pickem-admin__field">
-          <span class="pickem-admin__label">Logo (URL, opcional)</span>
+          <span class="pickem-admin__label">{t("logo_url")}</span>
           <input
             class="pickem-admin__control"
             name="logoUrl"
@@ -192,13 +182,13 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
         </label>
         <label class="pickem-admin__field pickem-admin__field--wide">
           <span class="pickem-admin__label">
-            Jugadores ({PLAYERS_MIN} o {PLAYERS_MAX}, uno por línea)
+            {t("players_field", { min: PLAYERS_MIN, max: PLAYERS_MAX })}
           </span>
           <textarea class="pickem-admin__control" name="players" rows="4" required />
         </label>
       </div>
       <button type="submit" class="btn btn--primary btn--md">
-        Añadir equipo
+        {t("add_submit")}
       </button>
     </form>
   )}
@@ -235,7 +225,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
       form.requestSubmit();
     } catch {
       input.value = "";
-      window.alert("No se pudo leer la imagen. Prueba con un PNG, JPG o WebP.");
+      window.alert(form.dataset.error ?? "");
     }
   });
 </script>

@@ -3,6 +3,7 @@ import { getAttributionSummary } from "@/application/admin/attribution-summary";
 import { getAdminOverview } from "@/application/admin/tryout-requests";
 import { container } from "@/infrastructure/container";
 import { AdminOverview } from "@/ui/features/admin/components";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
 
 const repository = container.tryoutRequestRepository;
@@ -12,6 +13,6 @@ const [overview, attribution] = await Promise.all([
 ]);
 ---
 
-<AdminLayout title="Resumen" current="overview">
+<AdminLayout title={adminTranslator("header")("nav.overview")} current="overview">
   <AdminOverview overview={overview} attribution={attribution} />
 </AdminLayout>

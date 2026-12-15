@@ -1,6 +1,7 @@
 ---
 import "./admin-header.scss";
 import "@/ui/shared/components/button/button.scss";
+import { adminTranslator } from "../../lib/admin-i18n";
 
 interface Props {
   current?: "overview" | "tryouts" | "coaching" | "pickem" | "tournaments";
@@ -8,23 +9,24 @@ interface Props {
 }
 
 const { current, email } = Astro.props;
+const t = adminTranslator("header");
 
 const links = [
-  { key: "overview", href: "/admin", label: "Resumen" },
-  { key: "tryouts", href: "/admin/tryouts", label: "Tryouts" },
-  { key: "coaching", href: "/admin/coaching", label: "Coaching" },
-  { key: "pickem", href: "/admin/pickem", label: "Pick'em" },
-  { key: "tournaments", href: "/admin/tournaments", label: "Torneos" },
+  { key: "overview", href: "/admin" },
+  { key: "tryouts", href: "/admin/tryouts" },
+  { key: "coaching", href: "/admin/coaching" },
+  { key: "pickem", href: "/admin/pickem" },
+  { key: "tournaments", href: "/admin/tournaments" },
 ] as const;
 ---
 
 <header class="admin-header">
   <div class="admin-header__inner">
-    <a class="admin-header__brand" href="/admin" aria-label="Crow 6, panel de administración">
+    <a class="admin-header__brand" href="/admin" aria-label={t("brand")}>
       <img src="/images/brand/crow6-wordmark.svg" alt="" width="96" height="34" />
-      <span class="admin-header__tag">Panel</span>
+      <span class="admin-header__tag">{t("tag")}</span>
     </a>
-    <nav class="admin-header__nav" aria-label="Panel">
+    <nav class="admin-header__nav" aria-label={t("nav_label")}>
       <ul class="admin-header__list">
         {links.map((link) => (
           <li>
@@ -36,7 +38,7 @@ const links = [
               href={link.href}
               aria-current={current === link.key ? "page" : undefined}
             >
-              {link.label}
+              {t(`nav.${link.key}`)}
             </a>
           </li>
         ))}
@@ -45,7 +47,7 @@ const links = [
     <form class="admin-header__session" method="post" action="/api/admin/logout">
       {email && <span class="admin-header__email">{email}</span>}
       <button type="submit" class="btn btn--ghost btn--sm">
-        Salir
+        {t("logout")}
       </button>
     </form>
   </div>

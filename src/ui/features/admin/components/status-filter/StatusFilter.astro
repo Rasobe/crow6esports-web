@@ -1,6 +1,7 @@
 ---
 import "./status-filter.scss";
 import type { RequestStatus } from "@/domain/tryouts/tryout-application";
+import { adminTranslator } from "../../lib/admin-i18n";
 import { listHref } from "../../lib/list-query";
 import { STATUS_OPTIONS } from "../../lib/tryout-labels";
 
@@ -10,10 +11,11 @@ interface Props {
 }
 
 const { basePath, active } = Astro.props;
-const options = [{ value: undefined, label: "Todas" }, ...STATUS_OPTIONS];
+const t = adminTranslator("tryouts");
+const options = [{ value: undefined, label: t("all") }, ...STATUS_OPTIONS];
 ---
 
-<nav class="status-filter" aria-label="Filtrar por estado">
+<nav class="status-filter" aria-label={t("filter_label")}>
   <ul class="status-filter__list">
     {options.map((option) => (
       <li>
