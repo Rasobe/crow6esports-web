@@ -2381,6 +2381,43 @@
       }
     },
     "tournaments": {
+      "rules_editor": {
+        "title": "Rules",
+        "help": "Each rule with its title and explanation. They show in the tournament's Rules tab, in this order.",
+        "template": "Template",
+        "load": "Use template",
+        "default_option": "{name} (default)",
+        "confirm_load": "The current rules will be replaced with the template's. Continue?",
+        "title_placeholder": "Title (e.g. Check-in)",
+        "text_placeholder": "Explain the rule",
+        "section_title": "Rule title",
+        "section_text": "Rule explanation",
+        "up": "Move up",
+        "down": "Move down",
+        "remove": "Remove",
+        "add": "Add rule"
+      },
+      "rule_templates": {
+        "link": "Rule templates",
+        "title": "Rule templates",
+        "back": "Back to tournaments",
+        "lead": "Write them once and use them in every tournament. The default one is what a new tournament starts with; the rest are loaded with “Use template” when editing it.",
+        "is_default": "default",
+        "name": "Name",
+        "name_placeholder": "e.g. 3v3 rules",
+        "default": "Use by default for new tournaments",
+        "save": "Save",
+        "create": "Create template",
+        "new": "New template",
+        "remove": "Delete",
+        "confirm_remove": "Delete the template “{name}”? Tournaments already using it don't change.",
+        "saved": "Template saved.",
+        "removed": "Template deleted.",
+        "errors": {
+          "invalid": "Check the name and the rules.",
+          "failed": "It could not be saved. Please try again."
+        }
+      },
       "title": "Tournaments",
       "deleted": "Tournament deleted.",
       "empty": "No tournaments yet.",
@@ -2518,7 +2555,6 @@
         "courtesy": "Grace minutes",
         "approval": "Approval",
         "stream": "Stream (Twitch or YouTube, optional)",
-        "rules": "Rules",
         "reason": "Reason"
       },
       "settings": {

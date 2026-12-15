@@ -3,14 +3,17 @@ import "../pickem/pickem-admin.scss";
 import "../pickem/pickem-event-actions.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { Tournament } from "@/domain/tournaments/tournament";
+import type { RulesTemplate } from "@/domain/tournaments/rules";
 import { adminTranslator } from "../../lib/admin-i18n";
+import RulesEditor from "./RulesEditor.astro";
 import TournamentFields from "./TournamentFields.astro";
 
 interface Props {
   tournament: Tournament;
+  templates: readonly RulesTemplate[];
 }
 
-const { tournament } = Astro.props;
+const { tournament, templates } = Astro.props;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const t = adminTranslator("tournaments.settings");
 ---
@@ -23,6 +26,7 @@ const t = adminTranslator("tournaments.settings");
       <div class="pickem-admin__fields">
         <TournamentFields tournament={tournament} />
       </div>
+      <RulesEditor rules={tournament.rules} templates={templates} />
       <button type="submit" class="btn btn--primary btn--sm">
         {t("save")}
       </button>
