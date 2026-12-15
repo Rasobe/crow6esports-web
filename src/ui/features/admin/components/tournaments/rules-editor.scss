@@ -2,6 +2,8 @@
 @use "styles/mixins" as *;
 @layer components {
   .rules-editor {
+    align-self: stretch;
+    width: 100%;
     grid-template-columns: minmax(0, 1fr);
     display: grid;
     grid-column: 1 / -1;
