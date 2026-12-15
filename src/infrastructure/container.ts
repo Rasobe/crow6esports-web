@@ -27,6 +27,7 @@ import type { LeaderboardReader, PlayerAccountRemover } from "@/domain/pickem/pl
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TeamLogoStore } from "@/domain/pickem/team-logo";
 import type { AdminCallRepository, StaffNotifier } from "@/domain/tournaments/admin-call";
+import type { MatchReplayRepository } from "@/domain/tournaments/match-replay";
 import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
@@ -67,6 +68,7 @@ import {
 } from "./teams/team.supabase-repository";
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createSupabaseAdminCallRepository } from "./tournaments/admin-call.supabase-repository";
+import { createSupabaseMatchReplayRepository } from "./tournaments/match-replay.supabase-repository";
 import { createSupabaseDecisionLog } from "./tournaments/decision-log.supabase";
 import { createSupabaseRosterChangeRepository } from "./tournaments/roster-change.supabase-repository";
 import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
@@ -222,6 +224,9 @@ export const container = {
   },
   get adminCalls(): AdminCallRepository {
     return createSupabaseAdminCallRepository(resolveSupabaseClient());
+  },
+  get matchReplays(): MatchReplayRepository {
+    return createSupabaseMatchReplayRepository(resolveSupabaseClient());
   },
   /** Null sin DISCORD_STAFF_WEBHOOK_URL: los avisos se quedan en el panel. */
   get staffNotifier(): StaffNotifier | null {

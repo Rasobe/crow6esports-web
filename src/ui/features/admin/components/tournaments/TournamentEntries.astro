@@ -67,7 +67,13 @@ const actionsFor = (entry: TournamentEntry) => {
   {rows.length === 0 ? (
     <p class="pickem-admin__help">{t("empty")}</p>
   ) : (
-    <div class="pickem-admin__table-wrap">
+    <seed-sorter class="pickem-admin__table-wrap">
+      <p
+        class="pickem-admin__sr"
+        data-seed-status
+        data-template={t("seed_moved")}
+        aria-live="polite"
+      />
       <table class="pickem-admin__table tournament-admin__entries">
         <thead>
           <tr>
@@ -80,19 +86,35 @@ const actionsFor = (entry: TournamentEntry) => {
         </thead>
         <tbody>
           {rows.map(({ entry, position }) => (
-            <tr>
+            <tr
+              data-seed-row={position !== null && isOpen ? "" : undefined}
+              data-seed-name={entry.name}
+            >
               <td>
                 {position !== null && isOpen ? (
-                  <input
-                    class="pickem-admin__control tournament-admin__seed"
-                    type="number"
-                    step="any"
-                    min="0"
-                    name={seedField(entry.id)}
-                    value={position}
-                    form="seeding-form"
-                    aria-label={t("seed_of", { name: entry.name })}
-                  />
+                  <span class="tournament-admin__seed-cell">
+                    <button
+                      type="button"
+                      class="tournament-admin__handle"
+                      data-seed-handle
+                      hidden
+                      aria-label={t("seed_move", { name: entry.name })}
+                      title={t("seed_drag")}
+                    >
+                      ⠿
+                    </button>
+                    <input
+                      data-seed
+                      class="pickem-admin__control tournament-admin__seed"
+                      type="number"
+                      step="any"
+                      min="0"
+                      name={seedField(entry.id)}
+                      value={position}
+                      form="seeding-form"
+                      aria-label={t("seed_of", { name: entry.name })}
+                    />
+                  </span>
                 ) : (
                   (entry.seed ?? "–")
                 )}
@@ -172,7 +194,7 @@ const actionsFor = (entry: TournamentEntry) => {
           ))}
         </tbody>
       </table>
-    </div>
+    </seed-sorter>
   )}
 
   {isOpen && tournament.isPrivate && free > 0 && (
@@ -212,4 +234,5 @@ const actionsFor = (entry: TournamentEntry) => {
 
 <script>
   import "@/scripts/confirm-forms";
+  import "../../lib/seed-sorter";
 </script>

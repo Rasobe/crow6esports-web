@@ -2002,6 +2002,16 @@
         "send": "Send",
         "too_fast": "Too fast: wait a few seconds.",
         "failed": "It wasn't sent. Try again."
+      },
+      "replays": {
+        "title": "Replays",
+        "link": "{team} replays on ballchasing",
+        "none": "No replays yet.",
+        "add": "Add replays",
+        "change": "Change replays",
+        "field": "ballchasing.com link",
+        "help": "Upload the games to ballchasing.com and paste the link to the replay or the group. Leave it empty to remove it.",
+        "save": "Save"
       }
     },
     "tbd": "TBD",
@@ -2084,7 +2094,9 @@
       "report_conflict": "Result sent, but it doesn't match your opponent's. Check the match to see what to do now.",
       "report_disputed": "Result sent, but it doesn't match your opponent's. An admin will decide.",
       "report_settled": "Result confirmed. Good game!",
-      "admin_called": "Your call has been sent to the admins."
+      "admin_called": "Your call has been sent to the admins.",
+      "replay_saved": "Replays saved.",
+      "replay_removed": "Replays removed."
     },
     "errors": {
       "login_required": "Your session expired. Sign in again.",
@@ -2115,7 +2127,9 @@
       "invalid_evidence": "The screenshot isn't valid: it must be an image of 4 MB at most.",
       "evidence_required": "To keep your result you have to add a screenshot of the score.",
       "report_changed": "Your opponent changed their result. Check it again.",
-      "already_called": "You've already called an admin for this match."
+      "already_called": "You've already called an admin for this match.",
+      "replay_closed": "Replays can be added once the match has been played.",
+      "invalid_replay": "That link is not a ballchasing.com replay or group."
     },
     "mine": {
       "seo": {
@@ -2519,7 +2533,10 @@
         "test_help": "To try the tournament without people. They join checked in, and only in private tournaments.",
         "save_seeds": "Save seeds",
         "sort_by_rank": "Sort by rank",
-        "seeds_help": "To move a team, change its number: 2.5 puts it between 2 and 3."
+        "seeds_help": "To move a team, change its number: 2.5 puts it between 2 and 3.",
+        "seed_move": "Move {name} (up and down arrows)",
+        "seed_drag": "Drag to change the seed",
+        "seed_moved": "{name}: seed {n}"
       },
       "roster": {
         "title": "Change player",
@@ -2586,7 +2603,18 @@
         "fix_reason_label": "Reason for correcting match {n}",
         "save_fix": "Save correction",
         "decisions": "Decisions ({count})",
-        "chat": "Match {n} chat"
+        "chat": "Match {n} chat",
+        "filter": {
+          "status": "Status",
+          "all": "All",
+          "alert": "With an alert",
+          "ready": "To play",
+          "waiting": "Waiting for a rival",
+          "finished": "Played",
+          "search": "Team or number",
+          "search_placeholder": "Crow 6, 12…",
+          "count": "{n} matches"
+        }
       }
     },
     "pickem": {

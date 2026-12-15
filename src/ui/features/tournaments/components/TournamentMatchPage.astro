@@ -3,7 +3,8 @@ import "./tournaments.scss";
 import "./tournament-match.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { MatchHelp as MatchHelpData } from "@/application/tournaments/admin-calls";
-import type { MatchDesk as MatchDeskData } from "@/application/tournaments/match-desk";
+import type { MatchDesk as MatchDeskData, MatchSeat } from "@/application/tournaments/match-desk";
+import type { MatchReplay } from "@/domain/tournaments/match-replay";
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
 import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
 import { ROOM_HOST } from "@/domain/tournaments/match-room";
@@ -23,6 +24,7 @@ import MatchChat from "./MatchChat.astro";
 import EntryRoster from "./_components/EntryRoster.astro";
 import MatchDesk from "./_components/MatchDesk.astro";
 import MatchHelp from "./_components/MatchHelp.astro";
+import MatchReplays from "./_components/MatchReplays.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 
 interface Props {
@@ -32,12 +34,15 @@ interface Props {
   /** Null si no puede llamar a un admin. */
   help: MatchHelpData | null;
   canChat: boolean;
+  replays: readonly MatchReplay[];
+  /** Equipos del partido de quien mira que pueden poner sus repeticiones. */
+  replaySeats: readonly MatchSeat[];
   isSignedIn: boolean;
   done: string | null;
   error: string | null;
 }
 
-const { page, desk, help, canChat, isSignedIn, done, error } = Astro.props;
+const { page, desk, help, canChat, replays, replaySeats, isSignedIn, done, error } = Astro.props;
 const { tournament, matches, match, number } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
@@ -177,6 +182,14 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
         />
       )}
       {help && <MatchHelp target={{ slug: tournament.slug, number }} help={help} />}
+      {isFinished && (
+        <MatchReplays
+          target={{ slug: tournament.slug, number }}
+          replays={replays}
+          names={{ a: slots[0]!.name, b: slots[1]!.name }}
+          seats={replaySeats}
+        />
+      )}
       {!isSignedIn && canPlay && tournament.status === "live" && (
         <p class="match-page__guest">
           {t("match.desk.guest")}{" "}
