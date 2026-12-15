@@ -1,0 +1,105 @@
+---
+import type { TournamentPage } from "@/application/tournaments/tournaments";
+import { createTranslator } from "@/ui/i18n";
+import { TeamMark } from "@/ui/shared/components";
+import { placeLabel } from "@/ui/shared/lib/place-label";
+
+interface Props {
+  page: Pick<TournamentPage, "tournament" | "podium" | "totals">;
+  /** La URL absoluta de la página, para compartirla. */
+  shareUrl: string;
+  imageUrl: string;
+}
+
+const { page, shareUrl, imageUrl } = Astro.props;
+const { tournament, podium, totals } = page;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.podium");
+const isSolo = tournament.mode === "1v1";
+const MEDALS = ["gold", "silver", "bronze"] as const;
+
+// En pantalla ancha el campeón va en el centro, como en un podio de verdad
+const order = (place: number) => (place === 1 ? 2 : place === 2 ? 1 : 3);
+const stats = [
+  { label: t("series"), value: totals.series },
+  { label: t("games"), value: totals.games },
+  { label: t("goals"), value: totals.goals },
+].filter((stat) => stat.value > 0);
+---
+
+<section class="tournament-podium" aria-labelledby="tournament-podium-title">
+  <h2 id="tournament-podium-title" class="tournament-podium__title">
+    {t("title")}
+  </h2>
+  <ol class="tournament-podium__places">
+    {podium.map(({ entry, place, placeTo, wins, losses }) => {
+      const starters = entry.players.filter((player) => player.isStarter);
+      return (
+        <li
+          class:list={["tournament-podium__place", `is-${MEDALS[place! - 1]}`]}
+          style={`--podium-order: ${order(place!)}`}
+        >
+          <span class="tournament-podium__rank">{placeLabel(locale, place!, placeTo!)}</span>
+          {!isSolo && entry.tag && (
+            <TeamMark
+              team={{ name: entry.name, tag: entry.tag, logoUrl: entry.logoUrl }}
+              size="lg"
+            />
+          )}
+          <strong class="tournament-podium__name">{entry.name}</strong>
+          {!isSolo && starters.length > 0 && (
+            <span class="tournament-podium__players">
+              {starters.map((player) => player.displayName).join(" · ")}
+            </span>
+          )}
+          <span class="tournament-podium__record">{t("record", { wins, losses })}</span>
+        </li>
+      );
+    })}
+  </ol>
+  {stats.length > 0 && (
+    <dl class="tournament-podium__totals">
+      {stats.map((stat) => (
+        <div>
+          <dt>{stat.label}</dt>
+          <dd>{stat.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+  <div class="tournament-podium__share">
+    <button
+      type="button"
+      class="btn btn--primary btn--md"
+      data-share-url={shareUrl}
+      data-share-title={t("share_title", { name: tournament.name })}
+      data-copied={t("copied")}
+    >
+      {t("share")}
+    </button>
+    <a class="btn btn--outline btn--md" href={imageUrl} download={`${tournament.slug}.png`}>
+      {t("image")}
+    </a>
+  </div>
+</section>
+
+<script>
+  // Comparte con el menú del sistema si lo hay (móvil) y, si no, copia el enlace
+  document.addEventListener("click", async (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>("[data-share-url]");
+    if (!button) return;
+    const url = button.dataset.shareUrl!;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: button.dataset.shareTitle, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      const label = button.textContent;
+      button.textContent = button.dataset.copied ?? label;
+      setTimeout(() => (button.textContent = label), 2000);
+    } catch {
+      // Cancelar el menú de compartir no es un error
+    }
+  });
+</script>

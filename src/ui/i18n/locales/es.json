@@ -1718,10 +1718,7 @@
     },
     "teams_title": "Equipos",
     "teams_owner": "Dueño",
-    "teams_manager": "Manager",
-    "tournaments_title": "Torneos jugados",
-    "tournaments_substitute": "Suplente",
-    "tournaments_live": "En juego"
+    "teams_manager": "Manager"
   },
   "signin": {
     "seo": {
@@ -2153,6 +2150,20 @@
       "checked_in": "Check-in hecho",
       "next": "Próximo partido: contra {name}",
       "next_tbd": "Próximo partido: rival por decidir"
+    },
+    "podium": {
+      "title": "Podio",
+      "record": "{wins}–{losses} en series",
+      "series": "Series",
+      "games": "Partidas",
+      "goals": "Goles",
+      "share": "Compartir",
+      "share_title": "Podio de {name}",
+      "copied": "Enlace copiado",
+      "image": "Descargar imagen",
+      "image_alt": "Podio de {name}: {champion} campeón",
+      "image_eyebrow": "Torneo terminado",
+      "image_champion": "Campeón"
     }
   },
   "admin": {
@@ -3020,5 +3031,15 @@
         }
       }
     }
+  },
+  "tournament_history": {
+    "title": "Torneos jugados",
+    "stat_tournaments": "Torneos",
+    "stat_titles": "Títulos",
+    "stat_podiums": "Podios",
+    "stat_series": "Series G–P",
+    "live": "En juego",
+    "substitute": "Suplente",
+    "record_label": "{wins} series ganadas y {losses} perdidas"
   }
 }

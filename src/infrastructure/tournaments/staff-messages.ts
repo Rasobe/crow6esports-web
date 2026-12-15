@@ -18,7 +18,7 @@ const ESCALATION_TEXT: Record<EscalationReason, string> = {
 type Page = Pick<TournamentMatchPage, "tournament" | "match" | "number" | "entries">;
 
 /** Nombres y mensajes los escriben los jugadores: sin escapar podrían colar enlaces disfrazados. */
-const escapeMarkdown = (text: string) => text.replace(/[\\`*_~|<>()[\]#@:]/g, "\\$&");
+export const escapeMarkdown = (text: string) => text.replace(/[\\`*_~|<>()[\]#@:]/g, "\\$&");
 
 const nameOf = ({ entries }: Page, id: string | null) =>
   escapeMarkdown(entries.find((entry) => entry.id === id)?.name ?? "?");

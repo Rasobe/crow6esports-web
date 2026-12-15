@@ -1,6 +1,7 @@
 ---
 import { getEditableProfile } from "@/application/players/edit-profile";
 import { getTeamPage } from "@/application/teams/teams";
+import { getTeamTournamentHistory } from "@/application/tournaments/tournament-history";
 import { container } from "@/infrastructure/container";
 import { TeamPage } from "@/ui/features/teams/components";
 import { localizePath } from "@/ui/i18n";
@@ -27,6 +28,14 @@ try {
 }
 if (!page) return Astro.rewrite("/404");
 
+let history: Awaited<ReturnType<typeof getTeamTournamentHistory>> | null = null;
+try {
+  history = await getTeamTournamentHistory(container.tournamentDirectory, page.team.id);
+} catch (error) {
+  // Sin historial la página del equipo sigue sirviendo
+  console.error("Team tournaments could not be loaded", error);
+}
+
 const inviteUrl = page.inviteToken
   ? new URL(localizePath(locale, teamJoinPath(page.inviteToken)), Astro.url.origin).toString()
   : null;
@@ -46,5 +55,6 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     saved={params.get("saved") === "1"}
     joined={params.get("joined") === "1"}
     error={params.get("error")}
+    history={history}
   />
 </LocaleLayout>

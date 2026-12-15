@@ -10,6 +10,7 @@ const handleAction = createMatchActionHandler({
   getCalls: () => container.adminCalls,
   getReplays: () => container.matchReplays,
   getStaffNotifier: () => container.staffNotifier,
+  notifyPlayers: (tournament) => container.notifyPlayers(tournament),
   runInBackground: waitUntil,
   now: () => new Date(),
 });

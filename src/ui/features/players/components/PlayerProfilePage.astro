@@ -5,10 +5,10 @@ import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerPage } from "@/application/players/get-player-page";
 import type { PlayedTournament } from "@/domain/tournaments/tournament.repository";
+import type { TournamentHistory as History } from "@/application/tournaments/tournament-history";
 import type { PlayerTeam } from "@/application/teams/teams";
-import { TeamMark } from "@/ui/shared/components";
+import { TeamMark, TournamentHistory } from "@/ui/shared/components";
 import { teamPath } from "@/ui/shared/lib/team-path";
-import { tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
@@ -19,10 +19,10 @@ interface Props {
   page: PlayerPage;
   publicId: string;
   teams?: PlayerTeam[];
-  tournaments?: PlayedTournament[];
+  tournaments?: History<PlayedTournament> | null;
 }
 
-const { page, publicId, teams = [], tournaments = [] } = Astro.props;
+const { page, publicId, teams = [], tournaments = null } = Astro.props;
 const { player, pickem } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
@@ -165,36 +165,8 @@ const versusAi = (points: number, aiPoints: number) => {
         </ul>
       </section>
     )}
-    {tournaments.length > 0 && (
-      <section class="player-section" aria-labelledby="player-tournaments">
-        <h2 id="player-tournaments" class="player-section__title">
-          {t("tournaments_title")}
-        </h2>
-        <ul class="player-tournaments">
-          {tournaments.map((tournament) => (
-            <li>
-              <a
-                class="player-tournament"
-                href={localizePath(locale, tournamentPath(tournament.slug))}
-              >
-                <span class="player-tournament__name">{tournament.name}</span>
-                <span class="player-tournament__meta">
-                  {[
-                    tournament.mode,
-                    tournament.mode !== "1v1" && tournament.entryName,
-                    !tournament.isStarter && t("tournaments_substitute"),
-                    tournament.status === "live"
-                      ? t("tournaments_live")
-                      : formatDate(locale, new Date(tournament.startsAt)),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+    {tournaments && tournaments.items.length > 0 && (
+      <TournamentHistory history={tournaments} headingId="player-tournaments" showEntry />
     )}
     <section class="player-section" aria-labelledby="player-pickem">
       <h2 id="player-pickem" class="player-section__title">

@@ -198,6 +198,114 @@
     background: var(--bg-raised);
   }
 
+  .tournament-podium {
+    display: grid;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    background: var(--brand-wash);
+    border: var(--line);
+  }
+
+  .tournament-podium__title {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+  }
+
+  .tournament-podium__places {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: var(--space-3);
+    align-items: end;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .tournament-podium__place {
+    --podium-color: var(--medal-bronze);
+
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+    padding: var(--space-5) var(--space-4);
+    text-align: center;
+    background: var(--bg-surface);
+    border-top: 4px solid var(--podium-color);
+
+    &.is-gold {
+      --podium-color: var(--medal-gold);
+
+      padding-block: var(--space-8) var(--space-6);
+    }
+
+    &.is-silver {
+      --podium-color: var(--medal-silver);
+
+      padding-top: var(--space-6);
+    }
+
+    @include above(md) {
+      order: var(--podium-order);
+    }
+  }
+
+  .tournament-podium__rank {
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--leading-display);
+    color: var(--podium-color);
+  }
+
+  .tournament-podium__name {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  .tournament-podium__players,
+  .tournament-podium__record {
+    font-size: var(--fs-base);
+    color: var(--text-secondary);
+  }
+
+  .tournament-podium__totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-8);
+    margin: 0;
+
+    div {
+      display: flex;
+      flex-direction: column-reverse;
+    }
+
+    dt {
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: var(--tracking-wide);
+    }
+
+    dd {
+      margin: 0;
+      font-family: var(--ff-display);
+      font-size: var(--fs-2xl);
+      line-height: var(--leading-display);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .tournament-podium__share {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
   .tournament-highlight {
     display: grid;
     gap: var(--space-1);
