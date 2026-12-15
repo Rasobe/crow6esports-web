@@ -5,16 +5,20 @@ import "@/ui/shared/components/button/button.scss";
 import { BEST_OF, BRACKET_FORMATS } from "@/domain/brackets/series";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { TOURNAMENT_FORMATS, type Tournament } from "@/domain/tournaments/tournament";
+import type { RulesTemplate } from "@/domain/tournaments/rules";
 import { TOURNAMENT_FORMAT_LABELS } from "../../lib/tournament-labels";
 import { adminTranslator } from "../../lib/admin-i18n";
+import RulesEditor from "./RulesEditor.astro";
 import TournamentFields from "./TournamentFields.astro";
 
 interface Props {
   /** Torneo del que copiar los datos. */
   source?: Tournament;
+  defaultRules: string;
+  templates: readonly RulesTemplate[];
 }
 
-const { source } = Astro.props;
+const { source, defaultRules, templates } = Astro.props;
 const swiss = source?.swiss;
 const t = adminTranslator("tournaments.create");
 
@@ -115,6 +119,7 @@ const swissFields = [
     <input type="checkbox" name="grandFinalReset" checked={source?.grandFinalReset ?? true} />
     {t("grand_final_reset")}
   </label>
+  <RulesEditor rules={source?.rules ?? defaultRules} templates={templates} />
   <p class="pickem-admin__help">{t("locked_help")}</p>
   <button type="submit" class="btn btn--primary btn--md">
     {t("submit")}

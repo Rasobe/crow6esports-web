@@ -1,6 +1,10 @@
 @use "styles/layers";
 @use "styles/mixins" as *;
 @layer components {
+  .tournament-admin__links {
+    margin: 0 0 var(--space-6);
+  }
+
   .tournament-admin__swiss {
     width: 100%;
     margin: 0;

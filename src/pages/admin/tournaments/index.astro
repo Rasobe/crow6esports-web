@@ -1,4 +1,6 @@
 ---
+import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
+import { defaultRulesOf, listRuleTemplates } from "@/application/tournaments/rule-templates";
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { AdminNotice, TournamentCreate } from "@/ui/features/admin/components";
@@ -10,7 +12,10 @@ import {
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
 
-const tournaments = await container.tournamentAdminRepository.list();
+const [tournaments, templates] = await Promise.all([
+  container.tournamentAdminRepository.list(),
+  listRuleTemplates(container.rulesTemplates),
+]);
 const from = Astro.url.searchParams.get("from");
 const source = tournaments.find((tournament) => tournament.slug === from);
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
@@ -20,6 +25,11 @@ const t = adminTranslator("tournaments");
 
 <AdminLayout title={t("title")} current="tournaments">
   <h1 class="admin__title">{t("title")}</h1>
+  <p class="tournament-admin__links">
+    <a class="btn btn--ghost btn--sm" href="/admin/tournaments/rules">
+      {t("rule_templates.link")}
+    </a>
+  </p>
   {deleted && <AdminNotice tone="success" message={t("deleted")} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
@@ -64,6 +74,10 @@ const t = adminTranslator("tournaments");
   )}
 
   <div class="pickem-admin__section">
-    <TournamentCreate source={source} />
+    <TournamentCreate
+      source={source}
+      defaultRules={defaultRulesOf(templates, DEFAULT_TOURNAMENT_RULES)}
+      templates={templates}
+    />
   </div>
 </AdminLayout>

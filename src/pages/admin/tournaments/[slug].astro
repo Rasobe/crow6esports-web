@@ -18,12 +18,14 @@ import {
 } from "@/ui/features/admin/lib/tournament-labels";
 import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { listRuleTemplates } from "@/application/tournaments/rule-templates";
 import { AdminLayout } from "@/ui/layouts";
 import { CopyLink } from "@/ui/shared/components";
 import { tournamentOverlayPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
 const repository = container.tournamentAdminRepository;
+const templates = await listRuleTemplates(container.rulesTemplates);
 let detail = slug.success ? await getTournamentAdminDetail(repository, slug.data) : null;
 if (detail) {
   try {
@@ -146,5 +148,5 @@ const summary = [
   )}
   <TournamentEntries tournament={tournament} entries={entries} rosterOptions={rosterOptions} />
   <TournamentDecisions decisions={decisions} matches={matches} />
-  <TournamentSettings tournament={tournament} />
+  <TournamentSettings tournament={tournament} templates={templates} />
 </AdminLayout>

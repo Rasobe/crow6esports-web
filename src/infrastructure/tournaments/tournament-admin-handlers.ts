@@ -48,6 +48,7 @@ import {
   statusChangeSchema,
   testEntriesSchema,
   tournamentSettingsSchema,
+  withRuleSections,
 } from "./tournament-admin-schemas";
 
 export interface TournamentAdminDeps {
@@ -82,7 +83,8 @@ const back = (base: string, outcome: Outcome, anchor = "") =>
 
 async function readPanelForm(request: Request): Promise<Fields | Response> {
   if (!isSameOriginStrict(request)) return jsonError("forbidden", 403);
-  return (await readFormFields(request)) ?? redirectTo(`${TOURNAMENTS_ADMIN_PAGE}?error=invalid`);
+  const fields = await readFormFields(request);
+  return fields ? withRuleSections(fields) : redirectTo(`${TOURNAMENTS_ADMIN_PAGE}?error=invalid`);
 }
 
 export function createTournamentHandler({

@@ -2381,6 +2381,43 @@
       }
     },
     "tournaments": {
+      "rules_editor": {
+        "title": "Normas",
+        "help": "Cada norma con su título y su explicación. Se ven en la pestaña Normas del torneo, en este orden.",
+        "template": "Plantilla",
+        "load": "Usar plantilla",
+        "default_option": "{name} (por defecto)",
+        "confirm_load": "Se cambiarán las normas de ahora por las de la plantilla. ¿Seguir?",
+        "title_placeholder": "Título (p. ej. Check-in)",
+        "text_placeholder": "Explica la norma",
+        "section_title": "Título de la norma",
+        "section_text": "Explicación de la norma",
+        "up": "Subir",
+        "down": "Bajar",
+        "remove": "Quitar",
+        "add": "Añadir norma"
+      },
+      "rule_templates": {
+        "link": "Plantillas de normas",
+        "title": "Plantillas de normas",
+        "back": "Volver a torneos",
+        "lead": "Escríbelas una vez y úsalas en cada torneo. La de por defecto es con la que nace un torneo nuevo; las demás se cargan con «Usar plantilla» al editarlo.",
+        "is_default": "por defecto",
+        "name": "Nombre",
+        "name_placeholder": "p. ej. Normas 3v3",
+        "default": "Usar por defecto en torneos nuevos",
+        "save": "Guardar",
+        "create": "Crear plantilla",
+        "new": "Nueva plantilla",
+        "remove": "Borrar",
+        "confirm_remove": "¿Borrar la plantilla «{name}»? Los torneos que ya la usan no cambian.",
+        "saved": "Plantilla guardada.",
+        "removed": "Plantilla borrada.",
+        "errors": {
+          "invalid": "Revisa el nombre y las normas.",
+          "failed": "No se ha podido guardar. Inténtalo de nuevo."
+        }
+      },
       "title": "Torneos",
       "deleted": "Torneo borrado.",
       "empty": "Todavía no hay torneos.",
@@ -2518,7 +2555,6 @@
         "courtesy": "Minutos de cortesía",
         "approval": "Aprobación",
         "stream": "Directo (Twitch o YouTube, opcional)",
-        "rules": "Normas",
         "reason": "Motivo"
       },
       "settings": {
