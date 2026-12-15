@@ -1,0 +1,72 @@
+---
+import type { MatchSeat } from "@/application/tournaments/match-desk";
+import type { SeriesSlot } from "@/domain/brackets/series";
+import type { MatchReplay } from "@/domain/tournaments/match-replay";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  target: { slug: string; number: number };
+  replays: readonly MatchReplay[];
+  names: Record<SeriesSlot, string>;
+  /** Los equipos del partido en los que juega quien mira: pueden poner o cambiar su enlace. */
+  seats: readonly MatchSeat[];
+}
+
+const { target, replays, names, seats } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.match.replays");
+const urlOf = (slot: SeriesSlot) => replays.find((replay) => replay.slot === slot)?.url;
+---
+
+{(replays.length > 0 || seats.length > 0) && (
+  <section class="match-replays" aria-labelledby="match-replays-title">
+    <h2 id="match-replays-title" class="match-rosters__title">
+      {t("title")}
+    </h2>
+    {replays.length > 0 ? (
+      <ul class="match-replays__list">
+        {replays.map(({ slot, url }) => (
+          <li>
+            <a class="tournament-link" href={url} target="_blank" rel="noopener noreferrer">
+              {t("link", { team: names[slot] })}
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="match-page__guest">{t("none")}</p>
+    )}
+    {seats.map(({ slot, entry }) => (
+      <details class="match-result__details">
+        <summary class="btn btn--ghost btn--md">
+          {t(urlOf(slot) ? "change" : "add")}
+          {seats.length > 1 && ` (${entry.name})`}
+        </summary>
+        <form class="match-result__form" method="post" action="/api/tournaments/match">
+          <input type="hidden" name="intent" value="replay" />
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="slug" value={target.slug} />
+          <input type="hidden" name="number" value={target.number} />
+          <input type="hidden" name="entryId" value={entry.id} />
+          <label class="match-help__field">
+            <span>{t("field")}</span>
+            <input
+              class="match-help__control"
+              type="url"
+              name="replayUrl"
+              value={urlOf(slot) ?? ""}
+              placeholder="https://ballchasing.com/group/…"
+              maxlength="200"
+              inputmode="url"
+              autocomplete="off"
+            />
+          </label>
+          <p class="match-page__guest">{t("help")}</p>
+          <button type="submit" class="btn btn--primary btn--md">
+            {t("save")}
+          </button>
+        </form>
+      </details>
+    ))}
+  </section>
+)}

@@ -2002,6 +2002,16 @@
         "send": "Enviar",
         "too_fast": "Vas muy rápido: espera unos segundos.",
         "failed": "No se ha enviado. Inténtalo otra vez."
+      },
+      "replays": {
+        "title": "Repeticiones",
+        "link": "Repeticiones de {team} en ballchasing",
+        "none": "Todavía no hay repeticiones.",
+        "add": "Añadir repeticiones",
+        "change": "Cambiar repeticiones",
+        "field": "Enlace de ballchasing.com",
+        "help": "Sube las partidas a ballchasing.com y pega el enlace de la repetición o del grupo. Déjalo vacío para quitarlo.",
+        "save": "Guardar"
       }
     },
     "tbd": "Por decidir",
@@ -2084,7 +2094,9 @@
       "report_conflict": "Resultado enviado, pero no coincide con el del rival. Mirad en el partido qué hacer ahora.",
       "report_disputed": "Resultado enviado, pero no coincide con el del rival. Lo decidirá un admin.",
       "report_settled": "Resultado confirmado. ¡Buen partido!",
-      "admin_called": "Hemos avisado a los admins."
+      "admin_called": "Hemos avisado a los admins.",
+      "replay_saved": "Repeticiones guardadas.",
+      "replay_removed": "Repeticiones quitadas."
     },
     "errors": {
       "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
@@ -2115,7 +2127,9 @@
       "invalid_evidence": "La captura no es válida: tiene que ser una imagen de 4 MB como máximo.",
       "evidence_required": "Para mantener vuestro resultado tenéis que añadir una captura del marcador.",
       "report_changed": "El rival ha cambiado su resultado. Revísalo otra vez.",
-      "already_called": "Ya habéis llamado a un admin para este partido."
+      "already_called": "Ya habéis llamado a un admin para este partido.",
+      "replay_closed": "Las repeticiones se añaden con el partido ya jugado.",
+      "invalid_replay": "Ese enlace no es de una repetición o grupo de ballchasing.com."
     },
     "mine": {
       "seo": {
@@ -2519,7 +2533,10 @@
         "test_help": "Para probar el torneo sin gente. Entran con el check-in hecho y solo se puede en torneos privados.",
         "save_seeds": "Guardar seeds",
         "sort_by_rank": "Ordenar por rango",
-        "seeds_help": "Para mover a un equipo, cambia su número: 2.5 lo coloca entre el 2 y el 3."
+        "seeds_help": "Para mover a un equipo, cambia su número: 2.5 lo coloca entre el 2 y el 3.",
+        "seed_move": "Mover a {name} (flechas arriba y abajo)",
+        "seed_drag": "Arrastra para cambiar el seed",
+        "seed_moved": "{name}: seed {n}"
       },
       "roster": {
         "title": "Cambiar jugador",
@@ -2586,7 +2603,18 @@
         "fix_reason_label": "Motivo para corregir el partido {n}",
         "save_fix": "Guardar corrección",
         "decisions": "Decisiones ({count})",
-        "chat": "Chat del partido {n}"
+        "chat": "Chat del partido {n}",
+        "filter": {
+          "status": "Estado",
+          "all": "Todos",
+          "alert": "Con aviso",
+          "ready": "Por jugar",
+          "waiting": "Esperando rival",
+          "finished": "Jugados",
+          "search": "Equipo o número",
+          "search_placeholder": "Crow 6, 12…",
+          "count": "{n} partidos"
+        }
       }
     },
     "pickem": {

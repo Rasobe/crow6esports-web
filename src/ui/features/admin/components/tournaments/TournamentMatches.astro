@@ -59,6 +59,16 @@ const alerts = isLive
 const alertIds = new Set([...alerts, ...calls].map(({ matchId }) => matchId));
 const stateOf = ({ id, status }: TournamentMatch) =>
   status === "finished" ? "finished" : alertIds.has(id) ? "alert" : undefined;
+const FILTERS = ["alert", "ready", "waiting", "finished"] as const;
+/** Para el filtro: con aviso, por jugar (ya con los dos equipos), esperando rival o jugado. */
+const filterOf = (match: TournamentMatch): (typeof FILTERS)[number] =>
+  match.status === "finished"
+    ? "finished"
+    : alertIds.has(match.id)
+      ? "alert"
+      : match.teamAId && match.teamBId
+        ? "ready"
+        : "waiting";
 /** "Check-in: Crow 6 17:52, Nova sin hacer"; null si aún no lo ha hecho nadie. */
 const checkInText = ({ teamAId, teamBId, readyAAt, readyBAt }: TournamentMatch) => {
   if (!readyAAt && !readyBAt) return null;
@@ -167,181 +177,213 @@ const teamClass = (match: TournamentMatch, id: string | null) => {
     </details>
   ))}
 
-  {sides.map(({ side, rounds }) => (
-    <div class="series-board__side">
-      <h3 class="pickem-admin__side-title">{MATCH_SIDE_LABELS[side]}</h3>
-      {rounds.map((round) => (
-        <details class="series-board__round" open={round.open}>
-          <summary class="series-board__summary">
-            <span class="series-board__round-name">
-              {roundLabel(side, round.round, round.groupIndex)}
-            </span>
-            <span class="series-board__progress">
-              {t("played", { played: round.played, total: round.items.length })}
-            </span>
-          </summary>
-          <ol class="series-board__list">
-            {round.items.map((match) => {
-              const isBye = match.status === "finished" && !match.teamBId;
-              const canScore = isLive && Boolean(match.teamAId && match.teamBId);
-              const number = numbers.get(match.id);
-              const room = isLive && isPlayable(match) ? rooms.get(match.id) : undefined;
-              const reported = isLive && isPlayable(match) ? reportsOf(reports, match.id) : [];
-              const decided = decisions.filter((decision) => decision.matchId === match.id);
-              const details = [
-                !isBye && timeOf(match),
-                match.isForfeit && t("forfeit"),
-                checkInText(match),
-                room &&
-                  t("room", {
-                    name: room.name,
-                    password: room.password,
-                    host: nameOf(ROOM_HOST === "a" ? match.teamAId : match.teamBId),
-                  }),
-              ].filter(Boolean);
-              const nameA = nameOf(match.teamAId);
-              const nameB = isBye ? t("bye") : nameOf(match.teamBId);
-              const scores = [
-                { name: "scoreA", value: match.scoreA, team: nameA },
-                { name: "scoreB", value: match.scoreB, team: nameB },
-              ];
-              return (
-                <li
-                  class="series-board__row tournament-admin__row"
-                  id={`partido-${match.id}`}
-                  data-state={stateOf(match)}
-                >
-                  <div class="tournament-admin__head">
-                    <p class="tournament-admin__number">
-                      <strong>{t("number", { n: number ?? "?" })}</strong>
-                      {details.map((detail) => (
-                        <span>{detail}</span>
-                      ))}
-                    </p>
-                    {isLive && match.status !== "finished" && (
-                      <details class="tournament-admin__edit">
-                        <summary aria-label={t("edit_label", { n: number ?? "?" })}>
-                          {t("edit")}
-                        </summary>
-                        <form class="tournament-admin__time" method="post" action={action}>
-                          <input type="hidden" name="intent" value="match_time" />
-                          <input type="hidden" name="matchId" value={match.id} />
-                          <input
-                            class="pickem-admin__control"
-                            type="datetime-local"
-                            name="startsAt"
-                            required
-                            value={match.startsAt ? isoToMadridLocal(match.startsAt) : ""}
-                            aria-label={t("time_label", { n: number ?? "?" })}
-                          />
-                          <button type="submit" class="btn btn--ghost btn--sm">
-                            {t("save_time")}
-                          </button>
-                        </form>
-                        {room && (
+  <match-filter>
+    <div class="tournament-admin__filter" data-filter-bar hidden>
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">{t("filter.status")}</span>
+        <select class="pickem-admin__control" data-filter-status>
+          <option value="">{t("filter.all")}</option>
+          {FILTERS.map((filter) => (
+            <option value={filter}>{t(`filter.${filter}`)}</option>
+          ))}
+        </select>
+      </label>
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">{t("filter.search")}</span>
+        <input
+          class="pickem-admin__control"
+          type="search"
+          data-filter-search
+          autocomplete="off"
+          placeholder={t("filter.search_placeholder")}
+        />
+      </label>
+      <p
+        class="tournament-admin__muted"
+        data-filter-count
+        data-template={t("filter.count")}
+        aria-live="polite"
+      ></p>
+    </div>
+    {sides.map(({ side, rounds }) => (
+      <div class="series-board__side" data-filter-side>
+        <h3 class="pickem-admin__side-title">{MATCH_SIDE_LABELS[side]}</h3>
+        {rounds.map((round) => (
+          <details class="series-board__round" open={round.open} data-filter-round>
+            <summary class="series-board__summary">
+              <span class="series-board__round-name">
+                {roundLabel(side, round.round, round.groupIndex)}
+              </span>
+              <span class="series-board__progress">
+                {t("played", { played: round.played, total: round.items.length })}
+              </span>
+            </summary>
+            <ol class="series-board__list">
+              {round.items.map((match) => {
+                const isBye = match.status === "finished" && !match.teamBId;
+                const canScore = isLive && Boolean(match.teamAId && match.teamBId);
+                const number = numbers.get(match.id);
+                const room = isLive && isPlayable(match) ? rooms.get(match.id) : undefined;
+                const reported = isLive && isPlayable(match) ? reportsOf(reports, match.id) : [];
+                const decided = decisions.filter((decision) => decision.matchId === match.id);
+                const details = [
+                  !isBye && timeOf(match),
+                  match.isForfeit && t("forfeit"),
+                  checkInText(match),
+                  room &&
+                    t("room", {
+                      name: room.name,
+                      password: room.password,
+                      host: nameOf(ROOM_HOST === "a" ? match.teamAId : match.teamBId),
+                    }),
+                ].filter(Boolean);
+                const nameA = nameOf(match.teamAId);
+                const nameB = isBye ? t("bye") : nameOf(match.teamBId);
+                const scores = [
+                  { name: "scoreA", value: match.scoreA, team: nameA },
+                  { name: "scoreB", value: match.scoreB, team: nameB },
+                ];
+                return (
+                  <li
+                    class="series-board__row tournament-admin__row"
+                    id={`partido-${match.id}`}
+                    data-state={stateOf(match)}
+                    data-filter-match={filterOf(match)}
+                    data-filter-text={[number, nameA, nameB].join(" ").toLowerCase()}
+                  >
+                    <div class="tournament-admin__head">
+                      <p class="tournament-admin__number">
+                        <strong>{t("number", { n: number ?? "?" })}</strong>
+                        {details.map((detail) => (
+                          <span>{detail}</span>
+                        ))}
+                      </p>
+                      {isLive && match.status !== "finished" && (
+                        <details class="tournament-admin__edit">
+                          <summary aria-label={t("edit_label", { n: number ?? "?" })}>
+                            {t("edit")}
+                          </summary>
                           <form class="tournament-admin__time" method="post" action={action}>
-                            <input type="hidden" name="intent" value="new_room" />
+                            <input type="hidden" name="intent" value="match_time" />
                             <input type="hidden" name="matchId" value={match.id} />
+                            <input
+                              class="pickem-admin__control"
+                              type="datetime-local"
+                              name="startsAt"
+                              required
+                              value={match.startsAt ? isoToMadridLocal(match.startsAt) : ""}
+                              aria-label={t("time_label", { n: number ?? "?" })}
+                            />
                             <button type="submit" class="btn btn--ghost btn--sm">
-                              {t("new_room")}
+                              {t("save_time")}
                             </button>
                           </form>
-                        )}
-                      </details>
-                    )}
-                  </div>
-                  <form class="tournament-admin__match" method="post" action={action}>
-                    <input type="hidden" name="intent" value="result" />
-                    <input type="hidden" name="matchId" value={match.id} />
-                    <span
-                      class:list={[
-                        "series-board__team series-board__team--a",
-                        teamClass(match, match.teamAId),
-                      ]}
-                    >
-                      {nameA}
-                    </span>
-                    <span class="series-board__score">
-                      {scores.map((score) => (
-                        <input
-                          class="series-board__score-input"
-                          type="number"
-                          name={score.name}
-                          min="0"
-                          max={winsNeeded(match.bestOf)}
-                          required
-                          inputmode="numeric"
-                          value={score.value ?? ""}
-                          disabled={!canScore}
-                          aria-label={t("games_of", { team: score.team })}
-                        />
-                      ))}
-                    </span>
-                    <span class:list={["series-board__team", teamClass(match, match.teamBId)]}>
-                      {nameB}
-                    </span>
-                    <span class="tournament-admin__muted">Bo{match.bestOf}</span>
-                    {canScore && match.status === "finished" && (
-                      <details class="tournament-admin__fix">
-                        <summary class="btn btn--ghost btn--sm">{t("fix")}</summary>
-                        <div class="tournament-admin__fix-form">
-                          <p class="pickem-admin__help">{t("fix_help")}</p>
+                          {room && (
+                            <form class="tournament-admin__time" method="post" action={action}>
+                              <input type="hidden" name="intent" value="new_room" />
+                              <input type="hidden" name="matchId" value={match.id} />
+                              <button type="submit" class="btn btn--ghost btn--sm">
+                                {t("new_room")}
+                              </button>
+                            </form>
+                          )}
+                        </details>
+                      )}
+                    </div>
+                    <form class="tournament-admin__match" method="post" action={action}>
+                      <input type="hidden" name="intent" value="result" />
+                      <input type="hidden" name="matchId" value={match.id} />
+                      <span
+                        class:list={[
+                          "series-board__team series-board__team--a",
+                          teamClass(match, match.teamAId),
+                        ]}
+                      >
+                        {nameA}
+                      </span>
+                      <span class="series-board__score">
+                        {scores.map((score) => (
                           <input
-                            class="pickem-admin__control"
-                            name="reason"
+                            class="series-board__score-input"
+                            type="number"
+                            name={score.name}
+                            min="0"
+                            max={winsNeeded(match.bestOf)}
                             required
-                            minlength={REASON_LENGTH.min}
-                            maxlength={REASON_LENGTH.max}
-                            autocomplete="off"
-                            placeholder={t("fix_reason")}
-                            aria-label={t("fix_reason_label", { n: number ?? "?" })}
+                            inputmode="numeric"
+                            value={score.value ?? ""}
+                            disabled={!canScore}
+                            aria-label={t("games_of", { team: score.team })}
                           />
-                          <button type="submit" class="btn btn--primary btn--sm">
-                            {t("save_fix")}
-                          </button>
-                        </div>
+                        ))}
+                      </span>
+                      <span class:list={["series-board__team", teamClass(match, match.teamBId)]}>
+                        {nameB}
+                      </span>
+                      <span class="tournament-admin__muted">Bo{match.bestOf}</span>
+                      {canScore && match.status === "finished" && (
+                        <details class="tournament-admin__fix">
+                          <summary class="btn btn--ghost btn--sm">{t("fix")}</summary>
+                          <div class="tournament-admin__fix-form">
+                            <p class="pickem-admin__help">{t("fix_help")}</p>
+                            <input
+                              class="pickem-admin__control"
+                              name="reason"
+                              required
+                              minlength={REASON_LENGTH.min}
+                              maxlength={REASON_LENGTH.max}
+                              autocomplete="off"
+                              placeholder={t("fix_reason")}
+                              aria-label={t("fix_reason_label", { n: number ?? "?" })}
+                            />
+                            <button type="submit" class="btn btn--primary btn--sm">
+                              {t("save_fix")}
+                            </button>
+                          </div>
+                        </details>
+                      )}
+                      {canScore && match.status !== "finished" && (
+                        <button type="submit" class="btn btn--primary btn--sm">
+                          {tCommon("save")}
+                        </button>
+                      )}
+                    </form>
+                    {reported.length > 0 && (
+                      <MatchReports
+                        action={action}
+                        reports={reported}
+                        names={{ a: nameA, b: nameB }}
+                      />
+                    )}
+                    {decided.length > 0 && (
+                      <details class="tournament-admin__chat">
+                        <summary>{t("decisions", { count: decided.length })}</summary>
+                        <DecisionList decisions={decided} />
                       </details>
                     )}
-                    {canScore && match.status !== "finished" && (
-                      <button type="submit" class="btn btn--primary btn--sm">
-                        {tCommon("save")}
-                      </button>
+                    {canScore && (
+                      <details class="tournament-admin__chat">
+                        <summary>{t("chat", { n: number ?? "?" })}</summary>
+                        <MatchChat
+                          matchId={match.id}
+                          names={{ a: nameA, b: nameB }}
+                          locale={ADMIN_LOCALE}
+                          isAdmin
+                        />
+                      </details>
                     )}
-                  </form>
-                  {reported.length > 0 && (
-                    <MatchReports
-                      action={action}
-                      reports={reported}
-                      names={{ a: nameA, b: nameB }}
-                    />
-                  )}
-                  {decided.length > 0 && (
-                    <details class="tournament-admin__chat">
-                      <summary>{t("decisions", { count: decided.length })}</summary>
-                      <DecisionList decisions={decided} />
-                    </details>
-                  )}
-                  {canScore && (
-                    <details class="tournament-admin__chat">
-                      <summary>{t("chat", { n: number ?? "?" })}</summary>
-                      <MatchChat
-                        matchId={match.id}
-                        names={{ a: nameA, b: nameB }}
-                        locale={ADMIN_LOCALE}
-                        isAdmin
-                      />
-                    </details>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-        </details>
-      ))}
-    </div>
-  ))}
+                  </li>
+                );
+              })}
+            </ol>
+          </details>
+        ))}
+      </div>
+    ))}
+  </match-filter>
 </section>
 
 <script>
   import "@/ui/features/tournaments/lib/tournament-live";
+  import "../../lib/match-filter";
 </script>

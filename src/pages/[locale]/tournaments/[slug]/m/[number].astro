@@ -4,6 +4,7 @@ import { getMatchDesk, matchSeats } from "@/application/tournaments/match-desk";
 import { loadSettled } from "@/application/tournaments/load-settled";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { canCallAdmin } from "@/domain/tournaments/admin-call";
+import { canAddReplay, type MatchReplay } from "@/domain/tournaments/match-replay";
 import { container } from "@/infrastructure/container";
 import { matchTargetSchema } from "@/infrastructure/tournaments/match-schemas";
 import { createRoomCode } from "@/infrastructure/tournaments/random-code";
@@ -37,6 +38,15 @@ const player = context ? await context.auth.getPlayer() : null;
 let canChat = false;
 let help: Awaited<ReturnType<typeof getMatchHelp>> = null;
 let desk: Awaited<ReturnType<typeof getMatchDesk>> = null;
+let replaySeats: ReturnType<typeof matchSeats> = [];
+// Las repeticiones son públicas: si no se pueden leer, el partido se ve igual sin ellas
+const replays: MatchReplay[] =
+  match.status === "finished"
+    ? await container.matchReplays.listReplays(match.id).catch((error: unknown) => {
+        console.error("Match replays could not be loaded", error);
+        return [];
+      })
+    : [];
 if (context && player) {
   const mine = await context
     .tournamentsFor()
@@ -46,6 +56,7 @@ if (context && player) {
       return [];
     });
   canChat = canCallAdmin(tournament, match) && matchSeats(match, mine).length > 0;
+  replaySeats = canAddReplay(match) ? matchSeats(match, mine) : [];
   // Cada parte por separado: si falla una, el resto del partido se puede ver igual
   [desk, help] = await Promise.all([
     getMatchDesk(container.tournamentAdminRepository, page, mine, createRoomCode).catch(
@@ -78,6 +89,8 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     desk={desk}
     help={help}
     canChat={canChat}
+    replays={replays}
+    replaySeats={replaySeats}
     isSignedIn={player !== null}
     done={params.get("done")}
     error={params.get("error")}

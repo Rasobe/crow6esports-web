@@ -20,6 +20,51 @@
     width: 5rem;
   }
 
+  seed-sorter {
+    display: block;
+
+    tr[data-dragging] {
+      background: var(--bg-raised);
+      outline: 1px solid var(--brand);
+    }
+  }
+
+  .tournament-admin__seed-cell {
+    display: inline-flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  // Táctil: sin touch-action el navegador desplazaría la página en vez de mover la fila
+  .tournament-admin__handle {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    font-size: var(--fs-lg);
+    color: var(--text-secondary);
+    cursor: grab;
+    touch-action: none;
+    background: transparent;
+    border: 1px solid var(--border-soft);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   .tournament-admin__test {
     display: flex;
     gap: var(--space-3);
@@ -37,6 +82,33 @@
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+
+  .tournament-admin__filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: flex-end;
+    margin-bottom: var(--space-6);
+
+    // El atributo hidden pierde contra el display de arriba
+    &[hidden] {
+      display: none;
+    }
+
+    .pickem-admin__field {
+      flex: 1 1 12rem;
+      max-width: 20rem;
+    }
+  }
+
+  match-filter {
+    display: block;
+  }
+
+  // Lo que deja fuera el filtro: las filas y rondas tienen su propio display
+  match-filter :is([data-filter-match], [data-filter-round], [data-filter-side])[hidden] {
+    display: none;
   }
 
   .tournament-admin__muted {

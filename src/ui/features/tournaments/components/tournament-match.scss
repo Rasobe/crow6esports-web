@@ -238,6 +238,20 @@
     gap: var(--space-3);
   }
 
+  .match-replays {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .match-replays__list {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    font-size: var(--fs-md);
+    list-style: none;
+  }
+
   .match-help__field {
     display: grid;
     gap: var(--space-2);

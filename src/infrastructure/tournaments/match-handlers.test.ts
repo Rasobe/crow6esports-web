@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import type { MatchReplayRepository } from "@/domain/tournaments/match-replay";
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
@@ -62,6 +63,7 @@ function setup(isSignedIn = true, match = MATCH) {
     getRepository: () => repository,
     getEvidenceFiles: () => ({ save: async () => {}, read: async () => null }),
     getCalls: () => ({ add: async () => true }) as unknown as AdminCallRepository,
+    getReplays: () => ({}) as unknown as MatchReplayRepository,
     getStaffNotifier: () => ({ publish }),
     runInBackground: () => {},
     now: () => new Date("2027-01-10T18:00:00Z"),
