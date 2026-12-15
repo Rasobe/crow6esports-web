@@ -47,7 +47,7 @@ const MAX_JSON_BYTES = 2 * 1024;
  * los torneos: un `next` ajeno no puede sacar al usuario de la web.
  */
 const SAFE_NEXT =
-  /^\/(es|en)(\/predictions(\/[a-z0-9-]{1,80})?|\/account(\/teams|\/tournaments)?|\/tournaments(\/[a-z0-9-]{1,80})?|\/community\/teams(\/[0-9a-f-]{36}|\/join\/[a-f0-9]{16})?)?$/;
+  /^\/(es|en)(\/predictions(\/[a-z0-9-]{1,80})?(\?event=[a-z0-9-]{1,80})?|\/account(\/teams|\/tournaments)?|\/tournaments(\/[a-z0-9-]{1,80})?|\/community\/teams(\/[0-9a-f-]{36}|\/join\/[a-f0-9]{16})?)?$/;
 
 export function safeNext(raw: string | null | undefined): string {
   return raw && SAFE_NEXT.test(raw) ? raw : DEFAULT_NEXT;

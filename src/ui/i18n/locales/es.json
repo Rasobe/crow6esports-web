@@ -1058,7 +1058,8 @@
       "pickem": "Predecir",
       "free": "Modo libre",
       "ranking": "Ranking",
-      "events": "Eventos"
+      "events": "Eventos",
+      "mine": "Mis predicciones"
     },
     "live": {
       "sides": {
@@ -1113,7 +1114,8 @@
       "predict": "Haz tu predicción",
       "community_pick": "El {share} % iba con {team}",
       "community_title": "Qué votó la comunidad",
-      "community_votes": "{n} votos"
+      "community_votes": "{n} votos",
+      "community_votes_one": "1 voto"
     },
     "empty": {
       "title": "Todavía no hay eventos",
@@ -1275,7 +1277,8 @@
           "community_value": "{share} % con {team} ({n} votos)",
           "hit": "Acierto",
           "miss": "Fallo",
-          "against_the_grain": "Contra corriente: acertaste yendo contra la mayoría"
+          "against_the_grain": "Contra corriente: acertaste yendo contra la mayoría",
+          "community_value_one": "{share} % con {team} (1 voto)"
         }
       },
       "leaderboard": {
@@ -1521,7 +1524,8 @@
       "ranking": "Ranking del evento",
       "final_ranking": "Clasificación final",
       "tournaments_text": "¿Prefieres jugar tú? En los torneos de la comunidad apuntas a tu equipo y compites en el cuadro.",
-      "tournaments_link": "Ver torneos"
+      "tournaments_link": "Ver torneos",
+      "mine": "Mis predicciones"
     },
     "event_page": {
       "title": "{event}: predicciones y cuadro",

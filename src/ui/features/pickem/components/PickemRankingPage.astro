@@ -9,6 +9,7 @@ import type { SeasonRanking } from "@/application/pickem/season-ranking";
 import { PointsRaceChart } from "./charts";
 import { Leaderboard } from "./leaderboard";
 import PickemShell from "./PickemShell.astro";
+import { predictionPagePath } from "../lib/prediction-paths";
 import { ScoreShare } from "./score-share";
 import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { championOf } from "@/domain/pickem/tournament-wrap";
@@ -30,7 +31,12 @@ const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
 const finished = view ? championOf(view.series) !== null : false;
 const myProfile = state.kind === "ready" ? state.profile.publicId : null;
 const showSeason = scope === "season" && season != null;
-const rankingPath = localizePath(locale, `${ROUTES.pickem}/ranking`);
+const eventSlug = view?.event.slug;
+const rankingPath = localizePath(locale, predictionPagePath("ranking", eventSlug));
+const seasonPath = localizePath(
+  locale,
+  predictionPagePath("ranking", eventSlug, { scope: "season" }),
+);
 const seasonSubtitle = season
   ? season.events.length === 1
     ? t("play.season.subtitle_one", { event: season.events[0] })
@@ -42,7 +48,7 @@ const seasonSubtitle = season
 
 <PickemShell
   active="ranking"
-  event={view ? { name: view.event.name } : null}
+  event={view ? { name: view.event.name, slug: view.event.slug, status: view.event.status } : null}
   lead={t("play.intro")}
 >
   <div class="pickem-play">
@@ -57,7 +63,7 @@ const seasonSubtitle = season
         </a>
         <a
           class:list={["pickem-play__scope-link", showSeason && "pickem-play__scope-link--active"]}
-          href={`${rankingPath}?scope=season`}
+          href={seasonPath}
           aria-current={showSeason ? "page" : undefined}
         >
           {t("play.season.scope_season", { season: season.season })}
@@ -84,6 +90,7 @@ const seasonSubtitle = season
         rank={me.rank}
         players={view.leaderboard.filter((entry) => !entry.isAi).length}
         eventName={view.event.name}
+        eventSlug={view.event.slug}
         finished={finished}
         locale={locale}
         messages={getMessages(locale, "pickem")}
@@ -120,7 +127,10 @@ const seasonSubtitle = season
             <li>{t("play.scoring.lock")}</li>
             <li>{t("play.scoring.ai")}</li>
           </ul>
-          <a class="pickem-play__terms-link" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
+          <a
+            class="pickem-play__terms-link"
+            href={localizePath(locale, predictionPagePath("play", eventSlug))}
+          >
             {t("play.standing.play_link")}
           </a>
           {myProfile && (

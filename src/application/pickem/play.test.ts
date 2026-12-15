@@ -90,6 +90,24 @@ describe("getPlayView", () => {
     expect(view?.series.map((item) => item.id)).toEqual(["s1"]);
     expect(view?.picks).toEqual([]);
   });
+
+  it("abre el evento pedido y no deja ver un borrador", async () => {
+    const leaderboard = {
+      leaderboard: vi.fn().mockResolvedValue([]),
+      seasonLeaderboard: vi.fn(),
+      playerHistory: vi.fn(),
+    };
+    const past = { ...event, id: "past", slug: "worlds", status: "finished" as const };
+    const pickem = pickemWith(null);
+    pickem.getEventBySlug = vi
+      .fn()
+      .mockImplementation(async (slug: string) =>
+        slug === "worlds" ? past : slug === "draft" ? { ...event, status: "draft" } : null,
+      );
+
+    expect((await getPlayView(pickem, leaderboard, null, "worlds"))?.event.slug).toBe("worlds");
+    expect(await getPlayView(pickem, leaderboard, null, "draft")).toBeNull();
+  });
 });
 
 describe("acceptPickemTerms", () => {

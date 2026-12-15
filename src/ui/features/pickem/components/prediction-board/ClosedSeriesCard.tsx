@@ -47,11 +47,14 @@ function Comparison({
       <p className="prediction__compare-row">
         <span className="prediction__compare-label">{t("compare.community")}</span>
         {community && favourite
-          ? `${t("compare.community_value", {
-              share: communityShare(community, favourite),
-              team: name(favourite),
-              n: community.total,
-            })}${verdict(favourite)}`
+          ? `${t(
+              community.total === 1 ? "compare.community_value_one" : "compare.community_value",
+              {
+                share: communityShare(community, favourite),
+                team: name(favourite),
+                n: community.total,
+              },
+            )}${verdict(favourite)}`
           : t("compare.no_votes")}
       </p>
       <p className="prediction__compare-row prediction__compare-row--ai">

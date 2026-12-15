@@ -6,6 +6,7 @@ import type { PlayerState, PlayView } from "@/application/pickem/play";
 import type { PlayGroupStage } from "@/application/pickem/play-groups";
 import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
 import PickemShell from "./PickemShell.astro";
+import { predictionPagePath } from "../lib/prediction-paths";
 import { GroupBoard } from "./group-board";
 import { PredictionBoard } from "./prediction-board";
 
@@ -23,7 +24,7 @@ const { view, groupStage, state, notice } = Astro.props;
 const showSeries = !groupStage || (view?.series.length ?? 0) > 0;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
-const next = localizePath(locale, `${ROUTES.pickem}/play`);
+const next = localizePath(locale, predictionPagePath("play", view?.event.slug));
 const noticeText = notice ? t(`play.notices.${notice}`) : null;
 const noticeOk = notice === "deleted";
 const me =
@@ -37,7 +38,11 @@ const playerCount = view?.leaderboard.filter((entry) => !entry.isAi).length ?? 0
 import { signInHref } from "@/ui/shared/lib/sign-in";
 ---
 
-<PickemShell active="pickem" event={view ? { name: view.event.name } : null} lead={t("play.intro")}>
+<PickemShell
+  active="pickem"
+  event={view ? { name: view.event.name, slug: view.event.slug, status: view.event.status } : null}
+  lead={t("play.intro")}
+>
   <div class="pickem-play">
     {noticeText && (
       <p
@@ -107,7 +112,10 @@ import { signInHref } from "@/ui/shared/lib/sign-in";
     )}
 
     {view && (
-      <a class="pickem-play__standing" href={localizePath(locale, `${ROUTES.pickem}/ranking`)}>
+      <a
+        class="pickem-play__standing"
+        href={localizePath(locale, predictionPagePath("ranking", view?.event.slug))}
+      >
         <span>
           {me
             ? t("play.standing.me", {

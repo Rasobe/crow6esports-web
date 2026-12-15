@@ -1,4 +1,4 @@
-import type { PickemTeam } from "@/domain/pickem/pickem-event";
+import type { EventStatus, PickemTeam } from "@/domain/pickem/pickem-event";
 import { swissSeries, type PickemSeries } from "@/domain/pickem/pickem-series";
 import { swissPoolRecords, type SwissPoolRecord } from "@/domain/brackets/swiss";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
@@ -20,7 +20,7 @@ import type { SeriesPick } from "@/domain/pickem/scoring";
 import { playerOfTheDay, type DayWinner } from "@/domain/pickem/announcements";
 import { aggregateCommunity, type CommunitySeries } from "@/domain/pickem/community";
 import { teamProfile, type TeamProfile } from "@/domain/pickem/team-profile";
-import { pickFeaturedEvent } from "./live-bracket";
+import { findPublicEvent } from "./live-bracket";
 
 export type PlayerState =
   | { kind: "guest" }
@@ -41,7 +41,7 @@ export type PlaySeries = Pick<
 };
 
 export interface PlayView {
-  event: { id: string; slug: string; name: string; status: string };
+  event: { id: string; slug: string; name: string; status: EventStatus };
   teams: Record<string, PlayTeam>;
   /** Solo las series con los dos equipos ya decididos: las únicas que se pueden predecir. */
   series: PlaySeries[];
@@ -69,9 +69,11 @@ export async function getPlayView(
   pickem: PickemRepository,
   leaderboard: LeaderboardReader,
   player: PlayerRepository | null,
+  /** Sin slug, el evento destacado. */
+  slug?: string,
   now: Date = new Date(),
 ): Promise<PlayView | null> {
-  const event = pickFeaturedEvent(await pickem.listEvents());
+  const event = await findPublicEvent(pickem, slug);
   if (!event) return null;
 
   const [teams, series, entries, picks, communityPicks, aiPredictions, scored] = await Promise.all([
