@@ -2078,7 +2078,11 @@
       "checked_in": "Check-in hecho",
       "check_in_later": "Antes de empezar se abrirá el check-in: vuelve a esta página para confirmarlo o no jugaréis.",
       "withdraw": "Retirarse",
-      "confirm_withdraw": "¿Retirar a {name} del torneo?"
+      "confirm_withdraw": "¿Retirar a {name} del torneo?",
+      "edit_roster": "Cambiar jugadores",
+      "save_roster": "Guardar jugadores",
+      "roster_until_check_in": "Podéis cambiarlos hasta hacer el check-in.",
+      "confirm_check_in": "Después del check-in ya no podréis cambiar los jugadores. ¿Seguir?"
     },
     "done": {
       "accepted": "Inscripción confirmada: estáis dentro.",
@@ -2086,6 +2090,7 @@
       "waitlisted": "El torneo está lleno: estáis en la lista de espera.",
       "withdrawn": "Inscripción retirada.",
       "checked_in": "Check-in hecho. ¡Suerte!",
+      "roster_updated": "Jugadores actualizados.",
       "ready": "Anotado: estáis listos.",
       "report_waiting": "Resultado enviado. Falta que el rival lo confirme.",
       "report_conflict": "Resultado enviado, pero no coincide con el del rival. Mirad en el partido qué hacer ahora.",
@@ -2108,6 +2113,7 @@
       "entry_rejected": "Un admin ha dejado esa inscripción fuera del torneo.",
       "not_accepted": "Solo hacen check-in los equipos que están dentro.",
       "tournament_full": "No quedan plazas.",
+      "roster_locked": "Ya habéis hecho el check-in: los jugadores no se pueden cambiar. Si hace falta, avisa a un admin.",
       "wrong_starters": "Marca justo los titulares que pide la modalidad.",
       "too_many_substitutes": "Hay demasiados suplentes: como máximo, 2.",
       "duplicated_player": "Hay un jugador repetido.",

@@ -27,6 +27,7 @@ export const REGISTRATION_ERRORS = [
   "entry_rejected",
   "not_accepted",
   "tournament_full",
+  "roster_locked",
 ] as const;
 export type RegistrationError = (typeof REGISTRATION_ERRORS)[number];
 

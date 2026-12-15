@@ -8,6 +8,7 @@ import {
 import type { Playlist } from "@/domain/players/rl-profile";
 import type { TournamentStatus } from "@/domain/tournaments/tournament";
 import type {
+  EditableRoster,
   TournamentAccount,
   TournamentDirectory,
 } from "@/domain/tournaments/tournament.repository";
@@ -43,6 +44,13 @@ interface MyEntryRow {
   status: string;
   checked_in_at: string | null;
   can_manage: boolean;
+}
+
+interface RosterOptionRow {
+  entry_id: string;
+  public_id: string;
+  display_name: string;
+  role: string;
 }
 
 interface SummaryRow {
@@ -174,5 +182,27 @@ export function createSupabaseTournamentAccount(client: SupabaseClient): Tournam
     registerSolo: (slug) => call("register_tournament_solo", { p_slug: slug }),
     withdraw: (entryId) => call("withdraw_tournament_entry", { p_entry_id: entryId }),
     checkIn: (entryId) => call("check_in_tournament_entry", { p_entry_id: entryId }),
+    async myRosterOptions(slug) {
+      const rows = await call<RosterOptionRow[] | null>("my_tournament_roster_options", {
+        p_slug: slug,
+      });
+      const byEntry = new Map<string, EditableRoster>();
+      for (const row of rows ?? []) {
+        const roster = byEntry.get(row.entry_id) ?? { entryId: row.entry_id, players: [] };
+        roster.players.push({
+          publicId: row.public_id,
+          displayName: row.display_name,
+          role: row.role === "starter" || row.role === "substitute" ? row.role : "",
+        });
+        byEntry.set(row.entry_id, roster);
+      }
+      return [...byEntry.values()];
+    },
+    updateRoster: (entryId, { starters, substitutes }) =>
+      call("update_tournament_roster", {
+        p_entry_id: entryId,
+        p_starters: starters,
+        p_substitutes: substitutes,
+      }),
   };
 }

@@ -17,6 +17,7 @@ import {
   getTournamentPlayer,
   nextMatchOf,
   registerTeam,
+  updateEntryRoster,
 } from "./tournaments";
 
 const TEAM_ID = "0b6c2a52-6f0e-4a8e-9a36-8f8a0c1d2e3f";
@@ -74,6 +75,7 @@ const teams = { findById: async () => team } as unknown as TeamDirectory;
 const account = (overrides: Partial<TournamentAccount> = {}) =>
   ({
     myEntries: async () => [],
+    myRosterOptions: async () => [],
     registerTeam: vi.fn().mockResolvedValue("accepted"),
     ...overrides,
   }) as unknown as TournamentAccount;
@@ -116,6 +118,74 @@ describe("getTournamentPlayer", () => {
     );
     const closed = { ...tournament, status: "live" as const };
     expect((await getTournamentPlayer(account(), teamAccount, teams, closed)).teams).toEqual([]);
+  });
+
+  it("solo pide los rosters que puede cambiar: los suyos, antes del check-in", async () => {
+    const rosters = [{ entryId: "e", players: [] }];
+    const myRosterOptions = vi.fn().mockResolvedValue(rosters);
+    const entry = { id: "e", name: "K", status: "accepted", checkedInAt: null, canManage: true };
+    const mine = account({ myEntries: async () => [entry as never], myRosterOptions });
+    expect((await getTournamentPlayer(mine, teamAccount, teams, tournament)).rosters).toBe(rosters);
+    const done = account({
+      myEntries: async () => [{ ...entry, checkedInAt: "2027-01-01" } as never],
+      myRosterOptions,
+    });
+    expect((await getTournamentPlayer(done, teamAccount, teams, tournament)).rosters).toEqual([]);
+    const live = { ...tournament, status: "live" as const };
+    expect((await getTournamentPlayer(mine, teamAccount, teams, live)).rosters).toEqual([]);
+    expect(myRosterOptions).toHaveBeenCalledOnce();
+  });
+});
+
+describe("updateEntryRoster", () => {
+  const players = ["ana", "leo", "eva"].map((publicId) => ({
+    publicId,
+    displayName: publicId,
+    role: "" as const,
+  }));
+  const editable = (overrides: Partial<TournamentAccount> = {}) =>
+    account({
+      myRosterOptions: async () => [{ entryId: "e", players }],
+      updateRoster: vi.fn().mockResolvedValue(undefined),
+      ...overrides,
+    });
+  const roster = { starters: ["eva", "ana"], substitutes: ["leo"] };
+
+  it("guarda el roster nuevo", async () => {
+    const target = editable();
+    expect(await updateEntryRoster(directory(), target, "copa", "e", roster)).toEqual({
+      ok: true,
+      value: undefined,
+    });
+    expect(target.updateRoster).toHaveBeenCalledWith("e", roster);
+  });
+
+  it("no deja cambiarlo tras el check-in ni con un roster que no vale", async () => {
+    const target = editable();
+    expect(await updateEntryRoster(directory(), target, "copa", "otra", roster)).toEqual({
+      ok: false,
+      error: "roster_locked",
+    });
+    const wrong = { starters: ["eva"], substitutes: [] };
+    expect(await updateEntryRoster(directory(), target, "copa", "e", wrong)).toEqual({
+      ok: false,
+      error: "wrong_starters",
+    });
+    const outsider = { starters: ["eva", "zoe"], substitutes: [] };
+    expect(await updateEntryRoster(directory(), target, "copa", "e", outsider)).toEqual({
+      ok: false,
+      error: "not_a_member",
+    });
+    expect(target.updateRoster).not.toHaveBeenCalled();
+  });
+
+  it("enseña el motivo que da la base de datos", async () => {
+    const locked = vi.fn().mockRejectedValue(new RegistrationWriteError("roster_locked"));
+    const target = editable({ updateRoster: locked });
+    expect(await updateEntryRoster(directory(), target, "copa", "e", roster)).toEqual({
+      ok: false,
+      error: "roster_locked",
+    });
   });
 });
 

@@ -50,6 +50,20 @@ export interface MyEntry {
   canManage: boolean;
 }
 
+/** Un jugador del equipo que puede ir en una inscripción, con su puesto actual. */
+export interface RosterOption {
+  publicId: string;
+  displayName: string;
+  /** Vacío si ahora no va en la inscripción. */
+  role: "starter" | "substitute" | "";
+}
+
+/** Inscripción que quien ha entrado gestiona y aún puede cambiar: hasta su check-in. */
+export interface EditableRoster {
+  entryId: string;
+  players: RosterOption[];
+}
+
 /**
  * Lo que hace en un torneo el jugador que ha entrado. Actúa con su sesión: los permisos los
  * comprueba la base de datos y los rechazos llegan como `RegistrationWriteError`.
@@ -61,4 +75,6 @@ export interface TournamentAccount {
   registerSolo(slug: string): Promise<EntryStatus>;
   withdraw(entryId: string): Promise<void>;
   checkIn(entryId: string): Promise<void>;
+  myRosterOptions(slug: string): Promise<EditableRoster[]>;
+  updateRoster(entryId: string, roster: RosterSelection): Promise<void>;
 }

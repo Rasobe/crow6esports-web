@@ -3,6 +3,7 @@ import {
   checkInEntry,
   registerSolo,
   registerTeam,
+  updateEntryRoster,
   withdrawEntry,
   type RegistrationResult,
 } from "@/application/tournaments/tournaments";
@@ -74,6 +75,17 @@ export function createTournamentActionHandler({ getTournamentDirectory, getTeamD
         case "withdraw":
           if (!isTeamId(entryId)) return fail("failed");
           return answer(await withdrawEntry(account, entryId), "withdrawn");
+        case "update_roster": {
+          if (!isTeamId(entryId)) return fail("failed");
+          const result = await updateEntryRoster(
+            getTournamentDirectory(),
+            account,
+            slug.data,
+            entryId,
+            readRoster(fields),
+          );
+          return answer(result, "roster_updated");
+        }
         case "check_in":
           if (!isTeamId(entryId)) return fail("failed");
           return answer(await checkInEntry(account, entryId), "checked_in");
