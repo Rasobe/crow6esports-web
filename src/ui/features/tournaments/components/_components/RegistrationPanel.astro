@@ -10,6 +10,7 @@ import { signInHref } from "@/ui/shared/lib/sign-in";
 import { teamPath } from "@/ui/shared/lib/team-path";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
 import EntryAction from "./EntryAction.astro";
+import RosterEditForm from "./RosterEditForm.astro";
 import RosterForm from "./RosterForm.astro";
 
 export type TournamentViewer =
@@ -38,7 +39,8 @@ const withTeam = needsTeam(mode);
 const starters = startersFor(mode);
 const isOpen = status === "registration";
 const isCheckIn = status === "check_in";
-const { teams, ...player } = viewer.kind === "ready" ? viewer.player : { entries: [], teams: [] };
+const { teams, rosters, ...player } =
+  viewer.kind === "ready" ? viewer.player : { entries: [], teams: [], rosters: [] };
 // Empezado el torneo, quien juega ya ve su próximo partido: solo se avisa a quien no entró
 const entries = player.entries.filter((entry) => isOpen || isCheckIn || !isParticipant(entry));
 const eligible = teams.filter((team) => team.members.filter((m) => m.plays).length >= starters);
@@ -60,36 +62,51 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
       {title}
     </h2>
 
-    {entries.map((entry) => (
-      <div class="tournament-entry">
-        <span class="tournament-entry__name">{entry.name}</span>
-        <span class="tournament-entry__status" data-status={entry.status}>
-          {ts(entry.status)}
-        </span>
-        {entry.checkedInAt && (
-          <span class="tournament-entry__status" data-status="accepted">
-            {t("checked_in")}
+    {entries.map((entry) => {
+      const roster = entry.canManage && rosters.find((item) => item.entryId === entry.id);
+      return (
+        <div class="tournament-entry">
+          <span class="tournament-entry__name">{entry.name}</span>
+          <span class="tournament-entry__status" data-status={entry.status}>
+            {ts(entry.status)}
           </span>
-        )}
-        {entry.canManage && (
-          <div class="tournament-entry__actions">
-            {isCheckIn && entry.status === "accepted" && !entry.checkedInAt && (
-              <EntryAction intent="check_in" slug={slug} entryId={entry.id} label={t("check_in")} />
-            )}
-            {canWithdraw(tournament, entry.status) && (
-              <EntryAction
-                intent="withdraw"
-                slug={slug}
-                entryId={entry.id}
-                label={t("withdraw")}
-                confirm={t("confirm_withdraw", { name: entry.name })}
-                variant="ghost"
-              />
-            )}
-          </div>
-        )}
-      </div>
-    ))}
+          {entry.checkedInAt && (
+            <span class="tournament-entry__status" data-status="accepted">
+              {t("checked_in")}
+            </span>
+          )}
+          {entry.canManage && (
+            <div class="tournament-entry__actions">
+              {isCheckIn && entry.status === "accepted" && !entry.checkedInAt && (
+                <EntryAction
+                  intent="check_in"
+                  slug={slug}
+                  entryId={entry.id}
+                  label={t("check_in")}
+                  confirm={roster ? t("confirm_check_in") : undefined}
+                />
+              )}
+              {canWithdraw(tournament, entry.status) && (
+                <EntryAction
+                  intent="withdraw"
+                  slug={slug}
+                  entryId={entry.id}
+                  label={t("withdraw")}
+                  confirm={t("confirm_withdraw", { name: entry.name })}
+                  variant="ghost"
+                />
+              )}
+            </div>
+          )}
+          {roster && (
+            <details class="tournament-register__details tournament-entry__roster">
+              <summary class="btn btn--ghost btn--sm">{t("edit_roster")}</summary>
+              <RosterEditForm tournament={tournament} roster={roster} />
+            </details>
+          )}
+        </div>
+      );
+    })}
     {isOpen && entries.some((entry) => entry.status === "accepted") && (
       <p class="tournament-register__text">{t("check_in_later")}</p>
     )}

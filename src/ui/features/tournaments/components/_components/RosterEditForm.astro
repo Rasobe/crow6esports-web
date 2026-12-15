@@ -1,0 +1,51 @@
+---
+import type { EditableRoster } from "@/domain/tournaments/tournament.repository";
+import { MAX_SUBSTITUTES } from "@/domain/tournaments/registration";
+import { startersFor, type Tournament } from "@/domain/tournaments/tournament";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  tournament: Tournament;
+  roster: EditableRoster;
+}
+
+const { tournament, roster } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.register");
+const ROLES = ["starter", "substitute", ""] as const;
+---
+
+<form class="roster-form" method="post" action="/api/tournaments/action">
+  <input type="hidden" name="intent" value="update_roster" />
+  <input type="hidden" name="locale" value={locale} />
+  <input type="hidden" name="slug" value={tournament.slug} />
+  <input type="hidden" name="entryId" value={roster.entryId} />
+
+  <p class="tournament-register__text">
+    {t("roster_hint", { n: startersFor(tournament.mode), max: MAX_SUBSTITUTES })}{" "}
+    {t("roster_until_check_in")}
+  </p>
+
+  {roster.players.map((player) => (
+    <fieldset class="roster-form__player">
+      <legend class="roster-form__name">{player.displayName}</legend>
+      <div class="roster-form__roles">
+        {ROLES.map((role) => (
+          <label class="roster-form__role">
+            <input
+              type="radio"
+              name={`player_${player.publicId}`}
+              value={role}
+              checked={role === player.role}
+            />
+            <span>{t(`roles.${role || "out"}`)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+
+  <button type="submit" class="btn btn--primary btn--md">
+    {t("save_roster")}
+  </button>
+</form>

@@ -2078,7 +2078,11 @@
       "checked_in": "Checked in",
       "check_in_later": "Check-in opens before the start: come back to this page to confirm, or you will not play.",
       "withdraw": "Withdraw",
-      "confirm_withdraw": "Withdraw {name} from the tournament?"
+      "confirm_withdraw": "Withdraw {name} from the tournament?",
+      "edit_roster": "Change players",
+      "save_roster": "Save players",
+      "roster_until_check_in": "You can change them until you check in.",
+      "confirm_check_in": "After checking in you won't be able to change your players. Continue?"
     },
     "done": {
       "accepted": "Registration confirmed: you are in.",
@@ -2086,6 +2090,7 @@
       "waitlisted": "The tournament is full: you are on the waitlist.",
       "withdrawn": "Entry withdrawn.",
       "checked_in": "Checked in. Good luck!",
+      "roster_updated": "Roster updated.",
       "ready": "Noted: you're ready.",
       "report_waiting": "Result sent. Your opponent still has to confirm it.",
       "report_conflict": "Result sent, but it doesn't match your opponent's. Check the match to see what to do now.",
@@ -2108,6 +2113,7 @@
       "entry_rejected": "An admin has left that entry out of the tournament.",
       "not_accepted": "Only teams that are in can check in.",
       "tournament_full": "There are no spots left.",
+      "roster_locked": "You've already checked in: players can't be changed. If you need to, ask an admin.",
       "wrong_starters": "Pick exactly the number of starters the mode needs.",
       "too_many_substitutes": "Too many substitutes: 2 at most.",
       "duplicated_player": "A player is repeated.",
