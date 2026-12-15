@@ -2,6 +2,8 @@
 import type { MatchHelp } from "@/application/tournaments/admin-calls";
 import { CALL_MESSAGE_MAX, CALL_REASONS } from "@/domain/tournaments/admin-call";
 import { createTranslator } from "@/ui/i18n";
+import { Icon } from "@/ui/shared/components/icons";
+import MatchDialog from "./MatchDialog.astro";
 
 interface Props {
   target: { slug: string; number: number };
@@ -12,49 +14,63 @@ const { target, help } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.match.help");
 const hasTwoTeams = help.seats.length > 1;
+const dialogId = (slot: string) => `help-dialog-${slot}`;
 ---
 
 <section class="match-help" aria-label={t("open")}>
-  {help.seats.map(({ entry, call }) =>
-    call ? (
-      <p class="match-desk__text" role="status">
-        {hasTwoTeams && <strong>{entry.name}: </strong>}
-        {t(call.takenAt ? "taken" : "called")}
-      </p>
-    ) : (
-      <details class="match-result__details">
-        <summary class="btn btn--ghost btn--md">
-          {t("open")}
-          {hasTwoTeams && ` (${entry.name})`}
-        </summary>
-        <form class="match-result__form" method="post" action="/api/tournaments/match">
-          <input type="hidden" name="intent" value="call_admin" />
-          <input type="hidden" name="locale" value={locale} />
-          <input type="hidden" name="slug" value={target.slug} />
-          <input type="hidden" name="number" value={target.number} />
-          <input type="hidden" name="entryId" value={entry.id} />
-          <label class="match-help__field">
-            <span>{t("reason")}</span>
-            <select class="match-help__control" name="reason" required>
-              {CALL_REASONS.map((reason) => (
-                <option value={reason}>{t(`reasons.${reason}`)}</option>
-              ))}
-            </select>
-          </label>
-          <label class="match-help__field">
-            <span>{t("message")}</span>
-            <textarea
-              class="match-help__control"
-              name="message"
-              rows="3"
-              maxlength={CALL_MESSAGE_MAX}
-            />
-          </label>
-          <button type="submit" class="btn btn--primary btn--md">
-            {t("send")}
+  <Icon name="alert" size={28} class="match-help__icon" />
+  <div class="match-help__body">
+    <p class="match-help__title">{t("prompt_title")}</p>
+    <p class="match-desk__text">{t("prompt")}</p>
+  </div>
+  <div class="match-help__actions">
+    {help.seats.map(({ entry, call, slot }) =>
+      call ? (
+        <p class="match-help__status" role="status">
+          {hasTwoTeams && <strong>{entry.name}: </strong>}
+          {t(call.takenAt ? "taken" : "called")}
+        </p>
+      ) : (
+        <>
+          <button
+            type="button"
+            class="btn btn--md match-help__call"
+            data-dialog-open={dialogId(slot)}
+          >
+            {t("open")}
+            {hasTwoTeams && ` (${entry.name})`}
           </button>
-        </form>
-      </details>
-    ),
-  )}
+          <MatchDialog id={dialogId(slot)} title={t("open")}>
+            <form class="match-result__form" method="post" action="/api/tournaments/match">
+              <input type="hidden" name="intent" value="call_admin" />
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="slug" value={target.slug} />
+              <input type="hidden" name="number" value={target.number} />
+              <input type="hidden" name="entryId" value={entry.id} />
+              <label class="match-help__field">
+                <span>{t("reason")}</span>
+                <select class="match-help__control" name="reason" required>
+                  {CALL_REASONS.map((reason) => (
+                    <option value={reason}>{t(`reasons.${reason}`)}</option>
+                  ))}
+                </select>
+              </label>
+              <label class="match-help__field">
+                <span>{t("message")}</span>
+                <textarea
+                  class="match-help__control"
+                  name="message"
+                  rows="3"
+                  maxlength={CALL_MESSAGE_MAX}
+                />
+              </label>
+              <button type="submit" class="btn btn--md match-help__call">
+                {t("send")}
+              </button>
+            </form>
+          </MatchDialog>
+        </>
+      ),
+    )}
+  </div>
 </section>

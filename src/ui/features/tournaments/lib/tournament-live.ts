@@ -66,7 +66,7 @@ class TournamentPageElement extends HTMLElement {
 
   /** Con un formulario abierto no se toca: se perdería lo que ya se ha escrito. */
   private isEditing(region: HTMLElement): boolean {
-    return region.querySelector("details[open] form") !== null;
+    return region.querySelector("details[open] form, dialog[open]") !== null;
   }
 
   private replaceRegion(region: HTMLElement, update: Element) {

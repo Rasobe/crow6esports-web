@@ -1,6 +1,7 @@
 ---
 import "./tournament-admin.scss";
 import "@/ui/shared/components/button/button.scss";
+import { isReplayFile } from "@/domain/tournaments/match-evidence";
 import { reportVerdict, seriesScore, type MatchReport } from "@/domain/tournaments/match-report";
 import { formatTime } from "@/ui/i18n";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
@@ -36,7 +37,7 @@ const t = adminTranslator("tournaments.reports");
             target="_blank"
             rel="noopener"
           >
-            {t("evidence")}
+            {t(isReplayFile(evidenceFile) ? "evidence_replay" : "evidence")}
           </a>
         ) : (
           <span class="tournament-admin__muted">{t("no_evidence")}</span>
