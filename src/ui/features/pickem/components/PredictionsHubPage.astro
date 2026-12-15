@@ -5,6 +5,7 @@ import { ROUTES } from "@config/routes";
 import type { PredictionEvents } from "@/application/pickem/prediction-events";
 import { createTranslator, formatDate, formatShortDate, localizePath } from "@/ui/i18n";
 import PickemShell from "./PickemShell.astro";
+import { predictionPagePath } from "../lib/prediction-paths";
 
 interface Props {
   events: PredictionEvents | null;
@@ -15,14 +16,11 @@ const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 const day = (iso: string) => new Date(`${iso}T12:00:00Z`);
 const eventPath = (slug: string) => localizePath(locale, `${ROUTES.pickem}/${slug}`);
-const playPath = localizePath(locale, `${ROUTES.pickem}/play`);
 
 const SECTIONS = ["live", "open", "finished"] as const;
 const sections = events
   ? SECTIONS.map((key) => ({ key, items: events[key] })).filter(({ items }) => items.length > 0)
   : [];
-// Solo se juega al evento destacado: el que está en directo o, si no, el primero abierto
-const playable = events ? (events.live[0] ?? events.open[0] ?? null) : null;
 ---
 
 <PickemShell active="events">
@@ -73,11 +71,16 @@ const playable = events ? (events.live[0] ?? events.open[0] ?? null) : null;
                   )}
                 </div>
                 <div class="predictions-event__actions">
-                  {playable?.slug === event.slug && (
-                    <a class="btn btn--primary btn--sm" href={playPath}>
-                      {t("hub.predict")}
-                    </a>
-                  )}
+                  <a
+                    class:list={[
+                      "btn btn--sm",
+                      event.status === "finished" ? "btn--ghost" : "btn--primary",
+                    ]}
+                    href={localizePath(locale, predictionPagePath("play", event.slug))}
+                  >
+                    {t(event.status === "finished" ? "hub.mine" : "hub.predict")}
+                    <span class="sr-only">{event.name}</span>
+                  </a>
                   <a class="btn btn--ghost btn--sm" href={eventPath(event.slug)}>
                     {t(event.status === "finished" ? "hub.results" : "hub.bracket")}
                     <span class="sr-only">{event.name}</span>

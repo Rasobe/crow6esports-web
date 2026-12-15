@@ -304,6 +304,13 @@
     font-family: var(--ff-ui);
     font-size: var(--fs-lg);
     font-weight: 700;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--brand);
+    }
   }
 
   .player-history__meta {

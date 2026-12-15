@@ -37,6 +37,8 @@ const { event } = page;
     event: event.name,
   })}
   path={`${ROUTES.pickem}/${event.slug}`}
+  image={`/api/pickem/live-image?${new URLSearchParams({ l: locale, e: event.slug })}`}
+  imageAlt={createTranslator(locale, "pickem.live_image")("alt")}
 >
   <PickemPage
     bracket={page.bracket}

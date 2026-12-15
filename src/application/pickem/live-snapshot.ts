@@ -2,7 +2,7 @@ import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import { rankLeaderboard } from "@/domain/pickem/player";
 import type { LeaderboardReader } from "@/domain/pickem/player.repository";
 import { championOf, playersAheadOfAi } from "@/domain/pickem/tournament-wrap";
-import { pickFeaturedEvent } from "./live-bracket";
+import { findPublicEvent } from "./live-bracket";
 
 export interface LiveSnapshot {
   eventName: string;
@@ -22,8 +22,10 @@ export interface LiveSnapshot {
 export async function getLiveSnapshot(
   pickem: PickemRepository,
   leaderboard: LeaderboardReader,
+  /** Sin slug, el evento destacado. */
+  slug?: string,
 ): Promise<LiveSnapshot | null> {
-  const event = pickFeaturedEvent(await pickem.listEvents());
+  const event = await findPublicEvent(pickem, slug);
   if (!event) return null;
   const [teams, series, entries] = await Promise.all([
     pickem.listTeams(event.id),
