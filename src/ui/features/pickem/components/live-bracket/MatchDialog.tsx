@@ -202,7 +202,11 @@ export function MatchDialog(props: MatchDialogProps) {
                 max={100}
                 value={series.community.share}
               />
-              <span>{t("community_votes", { n: series.community.total })}</span>
+              <span>
+                {t(series.community.total === 1 ? "community_votes_one" : "community_votes", {
+                  n: series.community.total,
+                })}
+              </span>
             </div>
           </section>
         )}

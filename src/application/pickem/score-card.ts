@@ -2,7 +2,7 @@ import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import { rankLeaderboard } from "@/domain/pickem/player";
 import type { LeaderboardReader } from "@/domain/pickem/player.repository";
 import { championOf, grandFinal } from "@/domain/pickem/tournament-wrap";
-import { pickFeaturedEvent } from "./live-bracket";
+import { findPublicEvent } from "./live-bracket";
 
 export interface ScoreCard {
   eventName: string;
@@ -26,8 +26,10 @@ export async function getScoreCard(
   pickem: PickemRepository,
   leaderboard: LeaderboardReader,
   playerName: string,
+  /** Sin slug, el evento destacado. */
+  slug?: string,
 ): Promise<ScoreCard | null> {
-  const event = pickFeaturedEvent(await pickem.listEvents());
+  const event = await findPublicEvent(pickem, slug);
   if (!event) return null;
   const [entries, series, scored] = await Promise.all([
     leaderboard.leaderboard(event.id),

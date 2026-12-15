@@ -244,7 +244,12 @@ const versusAi = (points: number, aiPoints: number) => {
                     return (
                       <tr>
                         <th scope="row">
-                          <span class="player-history__event">{event.eventName}</span>
+                          <a
+                            class="player-history__event"
+                            href={localizePath(locale, `${ROUTES.pickem}/${event.eventSlug}`)}
+                          >
+                            {event.eventName}
+                          </a>
                           <span class="player-history__meta">
                             {event.status === "finished"
                               ? t("season", { season: event.season })

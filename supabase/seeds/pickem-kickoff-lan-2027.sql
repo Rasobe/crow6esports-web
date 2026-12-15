@@ -4,8 +4,8 @@
 -- con "Generar cuadro", así su lógica vive en un único sitio y está probada.
 -- Ejecutar en el SQL Editor de Supabase. Se puede repetir: no duplica nada.
 
-insert into public.pickem_events (slug, name, starts_on, ends_on, format, status)
-values ('rlcs-kickoff-lan-2027', 'RLCS 2027 Kick-Off LAN', '2027-03-04', '2027-03-07', 'double_elim', 'draft')
+insert into public.pickem_events (slug, name, starts_on, ends_on, format, status, season)
+values ('rlcs-kickoff-lan-2027', 'RLCS 2027 Kick-Off LAN', '2027-03-04', '2027-03-07', 'double_elim', 'draft', 2027)
 on conflict (slug) do nothing;
 
 insert into public.pickem_teams (event_id, name, region, seed, players)

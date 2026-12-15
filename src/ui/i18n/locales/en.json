@@ -1058,7 +1058,8 @@
       "pickem": "Predict",
       "free": "Free mode",
       "ranking": "Leaderboard",
-      "events": "Events"
+      "events": "Events",
+      "mine": "My predictions"
     },
     "live": {
       "sides": {
@@ -1113,7 +1114,8 @@
       "predict": "Make your prediction",
       "community_pick": "{share}% went with {team}",
       "community_title": "What the community picked",
-      "community_votes": "{n} votes"
+      "community_votes": "{n} votes",
+      "community_votes_one": "1 vote"
     },
     "empty": {
       "title": "No events yet",
@@ -1275,7 +1277,8 @@
           "community_value": "{share}% on {team} ({n} votes)",
           "hit": "Right",
           "miss": "Wrong",
-          "against_the_grain": "Against the grain: you called it when most did not"
+          "against_the_grain": "Against the grain: you called it when most did not",
+          "community_value_one": "{share}% on {team} (1 vote)"
         }
       },
       "leaderboard": {
@@ -1521,7 +1524,8 @@
       "ranking": "Event leaderboard",
       "final_ranking": "Final standings",
       "tournaments_text": "Rather play yourself? In the community tournaments you sign up your team and compete in the bracket.",
-      "tournaments_link": "See tournaments"
+      "tournaments_link": "See tournaments",
+      "mine": "My predictions"
     },
     "event_page": {
       "title": "{event}: predictions and bracket",
