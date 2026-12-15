@@ -4,7 +4,7 @@
   .tournament-bracket {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-10);
+    gap: var(--space-16);
   }
 
   .bracket-rounds__nav {

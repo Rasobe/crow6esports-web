@@ -13,7 +13,7 @@
     top: 0;
     left: 0;
     display: grid;
-    gap: var(--space-8);
+    gap: var(--space-16);
     width: max-content;
     transform-origin: 0 0;
 
@@ -39,6 +39,7 @@
 
     .tournament-section-title {
       width: fit-content;
+      margin-bottom: var(--space-6);
     }
   }
 
