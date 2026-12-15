@@ -1,6 +1,7 @@
 ---
 import "../pickem/pickem-admin.scss";
 import "./tournament-admin.scss";
+import "./tournament-create.scss";
 import "@/ui/shared/components/button/button.scss";
 import { BEST_OF, BRACKET_FORMATS } from "@/domain/brackets/series";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
@@ -26,102 +27,154 @@ const bestOfFields = [
   { name: "bestOf", label: t("best_of"), value: source?.bestOf.upper ?? 5 },
   { name: "bestOfFinal", label: t("best_of_final"), value: source?.bestOf.final ?? 7 },
 ];
+const showWhen = (...conditions: Record<string, string>[]) => JSON.stringify(conditions);
 const swissFields = [
   { name: "swissWins", label: t("wins"), value: swiss?.wins ?? 3 },
   { name: "swissLosses", label: t("losses"), value: swiss?.losses ?? 3 },
 ];
 ---
 
-<form id="nuevo" class="pickem-admin__panel" method="post" action="/api/admin/tournaments">
-  <h2 class="pickem-admin__panel-title">
-    {source ? t("duplicate_title", { name: source.name }) : t("title")}
-  </h2>
-  {source && <p class="pickem-admin__help">{t("duplicate_help")}</p>}
-  <div class="pickem-admin__fields">
-    <TournamentFields tournament={source} isCopy />
-    <label class="pickem-admin__field">
-      <span class="pickem-admin__label">{t("mode")}</span>
-      <select class="pickem-admin__control" name="mode">
-        {PLAYLISTS.map((mode) => (
-          <option value={mode} selected={mode === (source?.mode ?? "3v3")}>
-            {mode}
-          </option>
-        ))}
-      </select>
-    </label>
-    <label class="pickem-admin__field">
-      <span class="pickem-admin__label">{t("format")}</span>
-      <select class="pickem-admin__control" name="format">
-        {TOURNAMENT_FORMATS.map((format) => (
-          <option value={format} selected={format === source?.format}>
-            {TOURNAMENT_FORMAT_LABELS[format]}
-          </option>
-        ))}
-      </select>
-    </label>
-    {bestOfFields.map((field) => (
+<form
+  id="nuevo"
+  class="pickem-admin__panel tournament-create"
+  method="post"
+  action="/api/admin/tournaments"
+>
+  <header class="tournament-create__header">
+    <h2 class="tournament-create__title">
+      {source ? t("duplicate_title", { name: source.name }) : t("title")}
+    </h2>
+    <p class="pickem-admin__help">{source ? t("duplicate_help") : t("intro")}</p>
+  </header>
+
+  <section class="tournament-create__section">
+    <div class="tournament-create__section-head">
+      <h3 class="tournament-create__section-title">{t("section_basics")}</h3>
+    </div>
+    <div class="tournament-create__grid">
+      <TournamentFields tournament={source} isCopy group="basics" />
+    </div>
+  </section>
+
+  <section class="tournament-create__section">
+    <div class="tournament-create__section-head">
+      <h3 class="tournament-create__section-title">{t("section_format")}</h3>
+      <p class="tournament-create__section-help">{t("locked_help")}</p>
+    </div>
+    <div class="tournament-create__grid">
       <label class="pickem-admin__field">
-        <span class="pickem-admin__label">{field.label}</span>
-        <select class="pickem-admin__control" name={field.name}>
-          {BEST_OF.map((bestOf) => (
-            <option value={bestOf} selected={bestOf === field.value}>
-              Bo{bestOf}
+        <span class="pickem-admin__label">{t("mode")}</span>
+        <select class="pickem-admin__control" name="mode">
+          {PLAYLISTS.map((mode) => (
+            <option value={mode} selected={mode === (source?.mode ?? "3v3")}>
+              {mode}
             </option>
           ))}
         </select>
       </label>
-    ))}
-  </div>
-
-  <fieldset class="tournament-admin__swiss">
-    <legend class="pickem-admin__label">{t("swiss_only")}</legend>
-    <div class="pickem-admin__fields">
       <label class="pickem-admin__field">
-        <span class="pickem-admin__label">{t("groups")}</span>
-        <select class="pickem-admin__control" name="swissGroups">
-          <option value="1">{t("groups_one")}</option>
-          <option value="2" selected={swiss?.groups === 2}>
-            {t("groups_two")}
-          </option>
-        </select>
-      </label>
-      {swissFields.map((field) => (
-        <label class="pickem-admin__field">
-          <span class="pickem-admin__label">{field.label}</span>
-          <input
-            class="pickem-admin__control"
-            type="number"
-            name={field.name}
-            min="1"
-            max="5"
-            value={field.value}
-          />
-        </label>
-      ))}
-      <label class="pickem-admin__field">
-        <span class="pickem-admin__label">{t("playoffs")}</span>
-        <select class="pickem-admin__control" name="playoffFormat">
-          {BRACKET_FORMATS.map((format) => (
-            <option value={format} selected={format === swiss?.playoffFormat}>
+        <span class="pickem-admin__label">{t("format")}</span>
+        <select class="pickem-admin__control" name="format">
+          {TOURNAMENT_FORMATS.map((format) => (
+            <option value={format} selected={format === source?.format}>
               {TOURNAMENT_FORMAT_LABELS[format]}
             </option>
           ))}
         </select>
       </label>
+      {bestOfFields.map((field) => (
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">{field.label}</span>
+          <select class="pickem-admin__control" name={field.name}>
+            {BEST_OF.map((bestOf) => (
+              <option value={bestOf} selected={bestOf === field.value}>
+                Bo{bestOf}
+              </option>
+            ))}
+          </select>
+        </label>
+      ))}
     </div>
-  </fieldset>
 
-  <label class="tournament-admin__check">
-    <input type="checkbox" name="isPrivate" checked={source?.isPrivate ?? true} />
-    {t("private")}
-  </label>
-  <label class="tournament-admin__check">
-    <input type="checkbox" name="grandFinalReset" checked={source?.grandFinalReset ?? true} />
-    {t("grand_final_reset")}
-  </label>
-  <RulesEditor rules={source?.rules ?? defaultRules} templates={templates} />
-  <p class="pickem-admin__help">{t("locked_help")}</p>
-  <button type="submit" class="btn btn--primary btn--md">
-    {t("submit")}
-  </button>
+    <fieldset class="tournament-create__swiss" data-show-when={showWhen({ format: "swiss" })}>
+      <legend class="tournament-create__legend">{t("swiss_title")}</legend>
+      <div class="tournament-create__grid">
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">{t("groups")}</span>
+          <select class="pickem-admin__control" name="swissGroups">
+            <option value="1">{t("groups_one")}</option>
+            <option value="2" selected={swiss?.groups === 2}>
+              {t("groups_two")}
+            </option>
+          </select>
+        </label>
+        {swissFields.map((field) => (
+          <label class="pickem-admin__field">
+            <span class="pickem-admin__label">{field.label}</span>
+            <input
+              class="pickem-admin__control"
+              type="number"
+              name={field.name}
+              min="1"
+              max="5"
+              value={field.value}
+            />
+          </label>
+        ))}
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">{t("playoffs")}</span>
+          <select class="pickem-admin__control" name="playoffFormat">
+            {BRACKET_FORMATS.map((format) => (
+              <option value={format} selected={format === swiss?.playoffFormat}>
+                {TOURNAMENT_FORMAT_LABELS[format]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <label
+      class="tournament-admin__check"
+      data-show-when={showWhen(
+        { format: "double_elim" },
+        { format: "swiss", playoffFormat: "double_elim" },
+      )}
+    >
+      <input type="checkbox" name="grandFinalReset" checked={source?.grandFinalReset ?? true} />
+      {t("grand_final_reset")}
+    </label>
+  </section>
+
+  <section class="tournament-create__section">
+    <div class="tournament-create__section-head">
+      <h3 class="tournament-create__section-title">{t("section_registration")}</h3>
+    </div>
+    <div class="tournament-create__grid">
+      <TournamentFields tournament={source} isCopy group="registration" />
+    </div>
+    <label class="tournament-admin__check">
+      <input type="checkbox" name="isPrivate" checked={source?.isPrivate ?? true} />
+      {t("private")}
+    </label>
+  </section>
+
+  <section class="tournament-create__section">
+    <RulesEditor
+      rules={source?.rules ?? defaultRules}
+      templates={templates}
+      manageHref="/admin/tournaments/rules"
+    />
+  </section>
+
+  <footer class="tournament-create__footer">
+    <p class="pickem-admin__help">{t("draft_help")}</p>
+    <button type="submit" class="btn btn--primary btn--md">
+      {t("submit")}
+    </button>
+  </footer>
 </form>
+
+<script>
+  import "../../lib/show-when";
+</script>

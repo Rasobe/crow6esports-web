@@ -2,34 +2,83 @@
 @use "styles/mixins" as *;
 @layer components {
   .rules-editor {
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     grid-column: 1 / -1;
-    gap: var(--space-3);
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+    border-top: var(--line-subtle);
   }
 
-  .rules-editor__bar {
+  .rules-editor__header {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
-    align-items: center;
+    gap: var(--space-4) var(--space-8);
+    align-items: flex-end;
     justify-content: space-between;
   }
 
-  .rules-editor__load {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
+  .rules-editor__heading {
+    margin: 0 0 var(--space-1);
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    text-transform: uppercase;
+  }
 
-    select {
-      min-width: 12rem;
-    }
+  .rules-editor__help {
+    max-width: 60ch;
+    margin: 0;
+    font-family: var(--ff-body);
+    line-height: 1.5;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
+  .rules-editor__label {
+    display: block;
+    margin: 0 0 var(--space-1-5);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  .rules-editor__load {
+    min-width: 0;
+    max-width: 100%;
 
     rules-editor:not(:defined) & {
       display: none;
     }
   }
 
+  .rules-editor__load-row {
+    display: flex;
+    gap: var(--space-2);
+
+    select {
+      flex: 1;
+      min-width: 0;
+
+      @include above(md) {
+        min-width: 14rem;
+      }
+    }
+  }
+
+  .rules-editor__manage {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
   .rules-editor__list {
+    grid-template-columns: minmax(0, 1fr);
     display: grid;
     gap: var(--space-3);
     padding: 0;
@@ -38,32 +87,120 @@
   }
 
   .rules-editor__item {
-    display: grid;
-    gap: var(--space-2);
-    padding: var(--space-3);
     background: var(--bg-base);
     border: var(--line-subtle);
-    border-left: 3px solid var(--brand);
+
+    &.is-open {
+      border-color: var(--border-hover);
+    }
   }
 
-  .rules-editor__head {
+  .rules-editor__item-head {
     display: flex;
-    gap: var(--space-2);
     align-items: center;
+    padding-right: var(--space-2);
+  }
+
+  .rules-editor__toggle {
+    @include below(md) {
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+
+    display: flex;
+    flex: 1;
+    gap: var(--space-4);
+    align-items: center;
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--ff-body);
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+
+    rules-editor:not(:defined) & {
+      pointer-events: none;
+    }
   }
 
   .rules-editor__number {
+    display: grid;
     flex: none;
-    min-width: 1.75rem;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
     font-family: var(--ff-display);
-    font-size: var(--fs-xl);
+    font-size: var(--fs-md);
     color: var(--brand);
-    text-align: center;
+    border: 1px solid rgb(var(--brand-rgb) / 0.4);
+  }
+
+  .rules-editor__summary {
+    display: grid;
+    flex: 1;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .rules-editor__summary-title {
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-primary);
+  }
+
+  .rules-editor__summary-text {
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:empty,
+    .is-open & {
+      display: none;
+    }
+  }
+
+  .rules-editor__expand {
+    margin-left: var(--space-2);
+    color: var(--text-secondary);
+    border-left-color: var(--border-subtle);
+  }
+
+  .rules-editor__chevron {
+    flex: none;
+    color: var(--text-muted);
+    transition: transform var(--duration-fast) var(--ease-out);
+
+    .is-open & {
+      transform: rotate(180deg);
+    }
+
+    rules-editor:not(:defined) & {
+      display: none;
+    }
+  }
+
+  .rules-editor__fields {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-1) var(--space-4) var(--space-4);
+
+    rules-editor:defined .rules-editor__item:not(.is-open) & {
+      display: none;
+    }
+  }
+
+  .rules-editor__field {
+    display: block;
   }
 
   .rules-editor__title {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
     font-weight: 700;
   }
 
@@ -74,32 +211,7 @@
 
   .rules-editor__tools {
     display: flex;
-    flex: none;
     gap: var(--space-1);
-  }
-
-  .rules-editor__tool {
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    padding: 0;
-    font-size: var(--fs-md);
-    color: var(--text-secondary);
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--border-soft);
-
-    &:hover,
-    &:focus-visible {
-      color: var(--text-primary);
-      border-color: var(--brand);
-    }
-
-    &[data-rules-remove]:hover {
-      color: var(--danger-soft);
-      border-color: var(--danger);
-    }
 
     // Sin JavaScript no hacen nada: mejor no ofrecerlos
     rules-editor:not(:defined) & {
@@ -107,8 +219,63 @@
     }
   }
 
+  .rules-editor__tool {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--text-primary);
+      border-color: var(--border-soft);
+    }
+
+    &--danger:hover,
+    &--danger:focus-visible {
+      color: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .rules-editor__item:first-child &[data-rules-move="-1"],
+    .rules-editor__item:last-child &[data-rules-move="1"] {
+      visibility: hidden;
+    }
+  }
+
   .rules-editor__add {
-    justify-self: start;
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    cursor: pointer;
+    background: transparent;
+    border: 1px dashed var(--border-soft);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      border-color var(--duration-fast) var(--ease-out);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--brand);
+      border-color: var(--brand);
+    }
 
     rules-editor:not(:defined) & {
       display: none;

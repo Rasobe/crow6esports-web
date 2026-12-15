@@ -1,5 +1,4 @@
 ---
-import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
 import { listRuleTemplates } from "@/application/tournaments/rule-templates";
 import { container } from "@/infrastructure/container";
 import { RuleTemplates } from "@/ui/features/admin/components";
@@ -11,10 +10,5 @@ const params = Astro.url.searchParams;
 ---
 
 <AdminLayout title={adminTranslator("tournaments.rule_templates")("title")} current="tournaments">
-  <RuleTemplates
-    templates={templates}
-    starter={templates.length === 0 ? DEFAULT_TOURNAMENT_RULES : ""}
-    done={params.get("done")}
-    error={params.get("error")}
-  />
+  <RuleTemplates templates={templates} done={params.get("done")} error={params.get("error")} />
 </AdminLayout>

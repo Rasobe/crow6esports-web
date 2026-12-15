@@ -1,102 +1,111 @@
 ---
 import "../pickem/pickem-admin.scss";
-import "../pickem/pickem-event-actions.scss";
 import "./tournament-admin.scss";
+import "./rule-templates.scss";
 import "@/ui/shared/components/button/button.scss";
-import type { RulesTemplate } from "@/domain/tournaments/rules";
+import { parseRules, type RulesTemplate } from "@/domain/tournaments/rules";
 import { adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
+import { Icon } from "@/ui/shared/components/icons";
 import { AdminNotice } from "../admin-notice";
-import RulesEditor from "./RulesEditor.astro";
 
 interface Props {
   templates: readonly RulesTemplate[];
-  /** Normas con las que empieza una plantilla nueva. */
-  starter: string;
   done: string | null;
   error: string | null;
 }
 
-const { templates, starter, done, error } = Astro.props;
+const { templates, done, error } = Astro.props;
 const t = adminTranslator("tournaments.rule_templates");
 const errorMessage = adminErrorMessage("tournaments.rule_templates.errors")(error);
+const doneMessages: Record<string, string> = {
+  saved: t("saved"),
+  removed: t("removed"),
+  default: t("default_set"),
+};
 const ACTION = "/api/admin/tournaments/rules";
+const PAGE = "/admin/tournaments/rules";
+const PREVIEW_TITLES = 4;
 ---
 
 <a class="admin__back" href="/admin/tournaments">
   {t("back")}
 </a>
-<h1 class="admin__title">{t("title")}</h1>
-<p class="pickem-admin__help">{t("lead")}</p>
+<div class="rule-templates__top">
+  <div>
+    <h1 class="admin__title">{t("title")}</h1>
+    <p class="pickem-admin__help">{t("lead")}</p>
+  </div>
+  <a class="btn btn--primary btn--md" href={`${PAGE}/new`}>
+    + {t("new")}
+  </a>
+</div>
 
-{done && <AdminNotice tone="success" message={t(done === "removed" ? "removed" : "saved")} />}
+{done && doneMessages[done] && <AdminNotice tone="success" message={doneMessages[done]} />}
 {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
-{templates.map((template) => (
-  <details class="pickem-actions__settings">
-    <summary class="pickem-actions__summary">
-      {template.name}
-      {template.isDefault && ` · ${t("is_default")}`}
-    </summary>
-    <form class="pickem-admin__panel" method="post" action={ACTION}>
-      <input type="hidden" name="intent" value="save" />
-      <input type="hidden" name="id" value={template.id} />
-      <div class="pickem-admin__fields">
-        <label class="pickem-admin__field">
-          <span class="pickem-admin__label">{t("name")}</span>
-          <input
-            class="pickem-admin__control"
-            name="name"
-            required
-            maxlength="80"
-            value={template.name}
-          />
-        </label>
-        <label class="tournament-admin__check pickem-admin__field--wide">
-          <input type="checkbox" name="isDefault" checked={template.isDefault} />
-          <span>{t("default")}</span>
-        </label>
-        <RulesEditor rules={template.rules} />
-      </div>
-      <button type="submit" class="btn btn--primary btn--sm">
-        {t("save")}
-      </button>
-    </form>
-    <form method="post" action={ACTION} data-confirm={t("confirm_remove", { name: template.name })}>
-      <input type="hidden" name="intent" value="remove" />
-      <input type="hidden" name="id" value={template.id} />
-      <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
-        {t("remove")}
-      </button>
-    </form>
-  </details>
-))}
-
-<details class="pickem-actions__settings" open={templates.length === 0}>
-  <summary class="pickem-actions__summary">+ {t("new")}</summary>
-  <form class="pickem-admin__panel" method="post" action={ACTION}>
-    <input type="hidden" name="intent" value="save" />
-    <div class="pickem-admin__fields">
-      <label class="pickem-admin__field">
-        <span class="pickem-admin__label">{t("name")}</span>
-        <input
-          class="pickem-admin__control"
-          name="name"
-          required
-          maxlength="80"
-          placeholder={t("name_placeholder")}
-        />
-      </label>
-      <label class="tournament-admin__check pickem-admin__field--wide">
-        <input type="checkbox" name="isDefault" checked={templates.length === 0} />
-        <span>{t("default")}</span>
-      </label>
-      <RulesEditor rules={starter} />
-    </div>
-    <button type="submit" class="btn btn--primary btn--sm">
-      {t("create")}
-    </button>
-  </form>
-</details>
+{templates.length === 0 ? (
+  <p class="rule-templates__empty">{t("empty")}</p>
+) : (
+  <ul class="rule-templates__grid">
+    {templates.map((template) => {
+      const sections = parseRules(template.rules);
+      const titles = sections.map(({ title }) => title).filter(Boolean);
+      return (
+        <li class:list={["rule-templates__card", template.isDefault && "is-default"]}>
+          <div class="rule-templates__card-head">
+            <h2 class="rule-templates__name">{template.name}</h2>
+            {template.isDefault && <span class="rule-templates__badge">{t("is_default")}</span>}
+          </div>
+          <p class="rule-templates__count">
+            {t(sections.length === 1 ? "count_one" : "count", { count: sections.length })}
+          </p>
+          {titles.length > 0 && (
+            <ul class="rule-templates__titles">
+              {titles.slice(0, PREVIEW_TITLES).map((title) => (
+                <li>{title}</li>
+              ))}
+              {titles.length > PREVIEW_TITLES && (
+                <li class="rule-templates__more">
+                  {t("more", { count: titles.length - PREVIEW_TITLES })}
+                </li>
+              )}
+            </ul>
+          )}
+          <div class="rule-templates__actions">
+            <a class="btn btn--ghost btn--sm" href={`${PAGE}/${template.id}`}>
+              {t("edit")}
+            </a>
+            {!template.isDefault && (
+              <form method="post" action={ACTION}>
+                <input type="hidden" name="intent" value="default" />
+                <input type="hidden" name="id" value={template.id} />
+                <button type="submit" class="btn btn--ghost btn--sm">
+                  {t("make_default")}
+                </button>
+              </form>
+            )}
+            <form
+              method="post"
+              action={ACTION}
+              data-confirm={t("confirm_remove", { name: template.name })}
+            >
+              <input type="hidden" name="intent" value="remove" />
+              <input type="hidden" name="id" value={template.id} />
+              <button
+                type="submit"
+                class="rule-templates__remove"
+                aria-label={t("remove_label", { name: template.name })}
+                title={t("remove")}
+              >
+                <Icon name="trash" size={18} />
+              </button>
+            </form>
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+)}
 
 <script>
   import "@/scripts/confirm-forms";

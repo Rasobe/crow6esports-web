@@ -18,6 +18,7 @@ export {
   TeamSheetPreview,
 } from "./pickem";
 export {
+  RuleTemplateEditor,
   RuleTemplates,
   TournamentControl,
   TournamentCreate,
