@@ -19,9 +19,10 @@ const DISCORD_AVATAR = /^https:\/\/cdn\.discordapp\.com\/(avatars|embed\/avatars
 
 /**
  * La URL con la que se pinta un avatar, o null si no viene del CDN de Discord (el único origen
- * que permite la CSP). Los animados llegan como .gif, que Discord ya no sirve: se pide el .png.
+ * que permite la CSP). Los animados (hash `a_…`) Discord solo los sirve ya en .webp (su primer
+ * fotograma): ni .gif ni .png, así que se pide el .webp.
  */
 export function discordAvatarSrc(url: string | null): string | null {
   if (url === null || !DISCORD_AVATAR.test(url)) return null;
-  return url.replace(/\.gif(?=$|\?)/, ".png");
+  return url.replace(/(\/a_[0-9a-f]+)\.(?:gif|png)(?=$|\?)/, "$1.webp");
 }
