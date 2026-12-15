@@ -2178,6 +2178,38 @@
     }
   },
   "admin": {
+    "staff": {
+      "title": "Staff",
+      "lead": "Who can open the panel and what they can touch. Superadmins come from ADMIN_EMAILS and see everything; everyone else, only their part.",
+      "list_title": "With access",
+      "email": "Email",
+      "role": "Role",
+      "since": "Since",
+      "actions": "Actions",
+      "from_env": "ADMIN_EMAILS",
+      "remove": "Remove",
+      "confirm_remove": "Remove panel access for {email}? Their account stays, but they won't get in.",
+      "empty": "Nobody else is on the staff yet.",
+      "add_title": "Give access",
+      "add_help": "They sign in at /admin/login with this email and a password. If they have no account yet, set a password of at least {n} characters and share it; if they do, leave it empty to keep it.",
+      "password": "Password (optional if they have an account)",
+      "save": "Save",
+      "roles": {
+        "superadmin": "Superadmin",
+        "tournaments": "Tournament admin"
+      },
+      "done": {
+        "saved": "Access saved.",
+        "removed": "Access removed."
+      },
+      "errors": {
+        "invalid": "Check the email and the role.",
+        "is_superadmin": "That email is already a superadmin (ADMIN_EMAILS).",
+        "password_required": "That email has no account: set a password to create it.",
+        "weak_password": "The password is too short.",
+        "failed": "It could not be saved. Please try again."
+      }
+    },
     "common": {
       "saved": "Changes saved.",
       "save_failed": "The changes could not be saved. Please try again.",
@@ -2201,7 +2233,8 @@
         "tryouts": "Tryouts",
         "coaching": "Coaching",
         "pickem": "Predictions",
-        "tournaments": "Tournaments"
+        "tournaments": "Tournaments",
+        "staff": "Staff"
       }
     },
     "login": {

@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  adminHomeFor,
+  canUseAdminPath,
   decideAdminAccess,
   isAdminPath,
   isAllowedAdminEmail,
@@ -48,8 +50,8 @@ describe("isAdminPath", () => {
 });
 
 describe("decideAdminAccess", () => {
-  const decide = (pathname: string, email: string | null) =>
-    decideAdminAccess({ pathname, email, allowedEmails });
+  const decide = (pathname: string, role: "superadmin" | "tournaments" | null) =>
+    decideAdminAccess({ pathname, role });
 
   it("sends visitors without a session to the login (pages) or answers 401 (API)", () => {
     expect(decide("/admin", null).kind).toBe("login_redirect");
@@ -58,14 +60,25 @@ describe("decideAdminAccess", () => {
     expect(decide("/api/admin/logout", null).kind).toBe("unauthorized");
   });
 
-  it("treats a session whose email is not allowed like no session", () => {
-    expect(decide("/admin", "stranger@example.com").kind).toBe("login_redirect");
-    expect(decide("/api/admin/tryouts/abc", "stranger@example.com").kind).toBe("unauthorized");
+  it("lets a superadmin in everywhere", () => {
+    expect(decide("/admin", "superadmin").kind).toBe("allow");
+    expect(decide("/api/admin/tryouts/abc", "superadmin").kind).toBe("allow");
+    expect(decide("/admin/staff", "superadmin").kind).toBe("allow");
   });
 
-  it("lets allowed emails in, whatever the letter case", () => {
-    expect(decide("/admin", "boss@crow6.com").kind).toBe("allow");
-    expect(decide("/api/admin/tryouts/abc", "COACH@crow6.com").kind).toBe("allow");
+  it("keeps a tournament admin in the tournaments", () => {
+    expect(decide("/admin/tournaments/copa", "tournaments").kind).toBe("allow");
+    expect(decide("/api/admin/tournaments/chat", "tournaments").kind).toBe("allow");
+    expect(decide("/api/admin/logout", "tournaments").kind).toBe("allow");
+    expect(decide("/admin", "tournaments")).toEqual({
+      kind: "home_redirect",
+      path: "/admin/tournaments",
+    });
+    expect(decide("/admin/staff", "tournaments").kind).toBe("home_redirect");
+    expect(decide("/api/admin/staff", "tournaments").kind).toBe("forbidden");
+    expect(decide("/api/admin/tryouts/abc", "tournaments").kind).toBe("forbidden");
+    expect(decide("/admin/tournamentsx", "tournaments").kind).toBe("home_redirect");
+    expect(decide("/ADMIN//Tryouts", "tournaments").kind).toBe("home_redirect");
   });
 
   it("keeps only the login page and endpoint public", () => {
@@ -78,5 +91,14 @@ describe("decideAdminAccess", () => {
   it("blocks path variants that try to dodge the guard", () => {
     expect(decide("//admin/tryouts", null).kind).toBe("login_redirect");
     expect(decide("/ADMIN/tryouts", null).kind).toBe("login_redirect");
+  });
+});
+
+describe("canUseAdminPath y adminHomeFor", () => {
+  it("cada rol empieza en lo suyo y solo abre eso", () => {
+    expect(adminHomeFor("superadmin")).toBe("/admin");
+    expect(adminHomeFor("tournaments")).toBe("/admin/tournaments");
+    expect(canUseAdminPath("tournaments", "/admin/pickem")).toBe(false);
+    expect(canUseAdminPath("superadmin", "/admin/pickem")).toBe(true);
   });
 });
