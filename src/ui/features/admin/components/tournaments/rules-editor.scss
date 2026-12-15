@@ -1,0 +1,117 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .rules-editor {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: var(--space-3);
+  }
+
+  .rules-editor__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .rules-editor__load {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+
+    select {
+      min-width: 12rem;
+    }
+
+    rules-editor:not(:defined) & {
+      display: none;
+    }
+  }
+
+  .rules-editor__list {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .rules-editor__item {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--bg-base);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--brand);
+  }
+
+  .rules-editor__head {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  .rules-editor__number {
+    flex: none;
+    min-width: 1.75rem;
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    color: var(--brand);
+    text-align: center;
+  }
+
+  .rules-editor__title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 700;
+  }
+
+  .rules-editor__text {
+    width: 100%;
+    resize: vertical;
+  }
+
+  .rules-editor__tools {
+    display: flex;
+    flex: none;
+    gap: var(--space-1);
+  }
+
+  .rules-editor__tool {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    font-size: var(--fs-md);
+    color: var(--text-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--border-soft);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--text-primary);
+      border-color: var(--brand);
+    }
+
+    &[data-rules-remove]:hover {
+      color: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    // Sin JavaScript no hacen nada: mejor no ofrecerlos
+    rules-editor:not(:defined) & {
+      display: none;
+    }
+  }
+
+  .rules-editor__add {
+    justify-self: start;
+
+    rules-editor:not(:defined) & {
+      display: none;
+    }
+  }
+}

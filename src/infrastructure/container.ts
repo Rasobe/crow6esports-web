@@ -40,6 +40,8 @@ import type { RosterChangeRepository } from "@/domain/tournaments/roster-change"
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
+import type { RulesTemplateRepository } from "@/domain/tournaments/rules";
+import { createSupabaseRulesTemplateRepository } from "@/infrastructure/tournaments/rule-templates.supabase-repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
@@ -219,6 +221,9 @@ export const container = {
   },
   get tournamentDirectory(): TournamentDirectory {
     return createSupabaseTournamentDirectory(resolveSupabaseClient());
+  },
+  get rulesTemplates(): RulesTemplateRepository {
+    return createSupabaseRulesTemplateRepository(resolveSupabaseClient());
   },
   get tournamentAdminRepository(): TournamentAdminRepository {
     return createSupabaseTournamentAdminRepository(resolveSupabaseClient());

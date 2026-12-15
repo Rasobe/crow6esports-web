@@ -9,7 +9,7 @@ import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } fro
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { podiumImagePath } from "../lib/podium-image-path";
 import { createMatchContext, startText } from "../lib/match-view";
-import { rulesBlocks } from "../lib/rules-view";
+import { parseRules } from "@/domain/tournaments/rules";
 import { streamEmbedUrl } from "../lib/stream-embed";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
@@ -177,10 +177,10 @@ const facts = [
 
   {current === "rules" && (
     <div class="tournament-rules">
-      {rulesBlocks(tournament.rules).map(({ title, text }) => (
+      {parseRules(tournament.rules).map(({ title, text }) => (
         <section class="tournament-rules__block">
           {title && <h2 class="tournament-rules__title">{title}</h2>}
-          <p class="tournament-rules__text">{text}</p>
+          {text && <p class="tournament-rules__text">{text}</p>}
         </section>
       ))}
     </div>

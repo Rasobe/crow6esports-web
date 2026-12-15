@@ -3,6 +3,7 @@ import { BRACKET_FORMATS } from "@/domain/brackets/series";
 import { isPublicId } from "@/domain/players/public-player";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { REASON_LENGTH } from "@/domain/tournaments/decision";
+import { RULES_MAX, RULE_TITLE_MAX, serializeRules } from "@/domain/tournaments/rules";
 import {
   APPROVAL_MODES,
   COURTESY_MINUTES,
@@ -28,6 +29,40 @@ const localDateTime = z
     return z.NEVER;
   });
 
+const RULE_FIELD = /^rule_(title|text)_(\d{1,3})$/;
+/** Lo envía el editor de normas: sin bloques, las normas quedan vacías. */
+const RULES_EDITOR_FIELD = "rulesEditor";
+
+/**
+ * El editor manda cada bloque en `rule_title_N` y `rule_text_N`; se juntan en `rules` en el orden
+ * de N. Sin el editor (o sin JavaScript en otro formulario), se deja `rules` como venga.
+ */
+export function withRuleSections(fields: Record<string, string>): Record<string, string> {
+  if (fields[RULES_EDITOR_FIELD] !== "1") return fields;
+  const sections = new Map<number, { title: string; text: string }>();
+  for (const [name, value] of Object.entries(fields)) {
+    const match = RULE_FIELD.exec(name);
+    if (!match) continue;
+    const index = Number(match[2]);
+    const section = sections.get(index) ?? { title: "", text: "" };
+    if (match[1] === "title") section.title = value.slice(0, RULE_TITLE_MAX);
+    else section.text = value;
+    sections.set(index, section);
+  }
+  const ordered = [...sections.entries()].toSorted(([a], [b]) => a - b).map(([, s]) => s);
+  return { ...fields, rules: serializeRules(ordered) };
+}
+
+export const rulesTemplateSchema = z.object({
+  id: z.uuid().optional(),
+  name: z
+    .string()
+    .transform((value) => value.trim().replace(/\s+/g, " "))
+    .pipe(z.string().min(1).max(80)),
+  rules: z.string().trim().max(RULES_MAX).default(""),
+  isDefault: checkbox,
+});
+
 export const testEntriesSchema = z.object({ count: z.coerce.number().int().min(1).max(256) });
 
 const settingsFields = {
@@ -44,7 +79,7 @@ const settingsFields = {
     .min(COURTESY_MINUTES.min)
     .max(COURTESY_MINUTES.max)
     .default(COURTESY_MINUTES.default),
-  rules: z.string().trim().max(20000).default(""),
+  rules: z.string().trim().max(RULES_MAX).default(""),
   streamUrl: z
     .string()
     .trim()

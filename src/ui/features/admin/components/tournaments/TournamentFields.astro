@@ -1,5 +1,4 @@
 ---
-import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
 import {
   APPROVAL_MODES,
   COURTESY_MINUTES,
@@ -85,15 +84,5 @@ const t = adminTranslator("tournaments.fields");
     pattern="https://.*"
     placeholder="https://www.twitch.tv/..."
     value={tournament?.streamUrl ?? ""}
-  />
-</label>
-<label class="pickem-admin__field pickem-admin__field--wide">
-  <span class="pickem-admin__label">{t("rules")}</span>
-  <textarea
-    class="pickem-admin__control"
-    name="rules"
-    rows="6"
-    maxlength="20000"
-    set:text={tournament?.rules ?? DEFAULT_TOURNAMENT_RULES}
   />
 </label>
