@@ -1,0 +1,121 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .rank-reviews {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rank-reviews__empty {
+    margin-top: var(--space-8);
+    color: var(--text-secondary);
+  }
+
+  .rank-review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: var(--space-6);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-left: 3px solid var(--border-strong);
+  }
+
+  // Lleva días esperando: el cron ya lo está recordando
+  .rank-review--overdue {
+    border-left-color: var(--warning);
+
+    .rank-review__since {
+      color: var(--warning);
+    }
+  }
+
+  .rank-review__who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .rank-review__avatar {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    color: var(--brand);
+    background: var(--bg-raised);
+    border-radius: var(--radius-sm);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .rank-review__name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 10rem;
+
+    strong {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-lg);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .rank-review__since,
+  .rank-review__muted {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  .rank-review__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .rank-review__ranks {
+    background: var(--bg-base);
+  }
+
+  .rank-review__mmr {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rank-review__actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: end;
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rank-review__reject {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+    align-items: end;
+
+    @include below(sm) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .rank-review__reason {
+    resize: vertical;
+  }
+}

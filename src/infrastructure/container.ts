@@ -16,6 +16,8 @@ import {
   TRYOUT_EMAIL_TO,
 } from "astro:env/server";
 import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
+import type { RankReviewRepository } from "@/domain/players/rank-review.repository";
+import type { PlayerNotifier } from "@/domain/tournaments/player-notice";
 import type { TeamDirectory, TeamLogoFiles } from "@/domain/teams/team.repository";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { AstroCookies } from "astro";
@@ -70,6 +72,7 @@ import { createSupabasePickemRepository } from "./pickem/pickem.supabase-reposit
 import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
 import { createSupabasePlayerAccountRepository } from "./players/player-account.supabase-repository";
 import { createSupabasePublicPlayerDirectory } from "./players/public-player.supabase-directory";
+import { createSupabaseRankReviewRepository } from "./players/rank-review.supabase-repository";
 import {
   createSupabaseTeamAccount,
   createSupabaseTeamDirectory,
@@ -265,6 +268,15 @@ export const container = {
   },
   get publicPlayerDirectory(): PublicPlayerDirectory {
     return createSupabasePublicPlayerDirectory(resolveSupabaseClient());
+  },
+  get rankReviews(): RankReviewRepository {
+    return createSupabaseRankReviewRepository(resolveSupabaseClient());
+  },
+  /** Menciones sueltas en el canal de torneos; null sin DISCORD_TOURNAMENT_WEBHOOK_URL. */
+  get playerNotifier(): PlayerNotifier | null {
+    return DISCORD_TOURNAMENT_WEBHOOK_URL
+      ? createDiscordPlayerNotifier(DISCORD_TOURNAMENT_WEBHOOK_URL)
+      : null;
   },
   get accountRemover(): PlayerAccountRemover {
     return createSupabaseAccountRemover(resolveSupabaseClient());

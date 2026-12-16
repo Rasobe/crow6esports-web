@@ -10,8 +10,13 @@ const editPage = (locale: string) => `/${locale === "en" ? "en" : "es"}/players/
 const redirect = (location: string) =>
   new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
 
-/** Guarda el enlace a RL Tracker y los rangos declarados, y vuelve a la página de edición. */
-export function createProfileDetailsHandler() {
+interface ProfileDetailsDeps {
+  /** Avisa al staff de que hay peaks nuevos que verificar; null si no hay a quién. */
+  getAnnouncer: () => ((displayName: string) => Promise<void>) | null;
+}
+
+/** Guarda el enlace a RL Tracker y los peaks con su MMR, y vuelve a la página de edición. */
+export function createProfileDetailsHandler({ getAnnouncer }: ProfileDetailsDeps) {
   return async (request: Request, context: PlayerContext | null): Promise<Response> => {
     if (!isSameOriginStrict(request)) {
       return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
@@ -27,13 +32,30 @@ export function createProfileDetailsHandler() {
         ranks: Object.fromEntries(
           PLAYLISTS.map((playlist) => [playlist, fields[`rank_${playlist}`] ?? ""]),
         ),
+        mmr: Object.fromEntries(
+          PLAYLISTS.map((playlist) => [playlist, fields[`mmr_${playlist}`] ?? ""]),
+        ),
       });
-      return redirect(result.ok ? `${back}?saved=1` : `${back}?error=${result.error}`);
+      if (!result.ok) return redirect(`${back}?error=${result.error}`);
+      if (result.submitted) await announce(getAnnouncer(), result.displayName);
+      return redirect(`${back}?saved=1`);
     } catch (error) {
       console.error("Player profile could not be saved", error);
       return redirect(`${back}?error=failed`);
     }
   };
+}
+
+/** Lo guardado ya está: si el aviso al staff falla, el recordatorio diario lo cubre. */
+async function announce(
+  announcer: ((displayName: string) => Promise<void>) | null,
+  displayName: string,
+): Promise<void> {
+  try {
+    await announcer?.(displayName);
+  } catch (error) {
+    console.error("The rank review announcement failed", error);
+  }
 }
 
 /** Quién está mirando, para el menú de cuenta. Nunca se guarda en una caché compartida. */

@@ -4,7 +4,8 @@ import "@/ui/shared/components/button/button.scss";
 import { adminHomeFor, canUseAdminPath, type AdminRole } from "@/domain/admin/admin-access";
 import { adminTranslator } from "../../lib/admin-i18n";
 
-export type AdminSection = "overview" | "tryouts" | "coaching" | "pickem" | "tournaments" | "staff";
+export type AdminSection =
+  "overview" | "tryouts" | "coaching" | "pickem" | "tournaments" | "reviews" | "staff";
 
 interface Props {
   current?: AdminSection;
@@ -21,6 +22,7 @@ const ALL_LINKS = [
   { key: "coaching", href: "/admin/coaching" },
   { key: "pickem", href: "/admin/pickem" },
   { key: "tournaments", href: "/admin/tournaments" },
+  { key: "reviews", href: "/admin/reviews" },
   { key: "staff", href: "/admin/staff" },
 ] as const;
 // Cada rol ve solo lo que puede abrir

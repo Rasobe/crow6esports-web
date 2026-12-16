@@ -4,7 +4,7 @@ import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { EditableProfile } from "@/domain/players/player-account.repository";
 import { discordAvatarSrc } from "@/domain/players/public-player";
-import { PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
+import { MMR_MAX, MMR_MIN, PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { AccountTabs, PageHeader } from "@/ui/shared/components";
 import { SelectField } from "@/ui/shared/components/select-field";
@@ -36,10 +36,13 @@ const rankOptions = [
   { value: "", label: te("rank_none") },
   ...RL_RANKS.map((rank) => ({ value: rank, label: rankLabel(t, rank) })),
 ];
-const currentRank = (playlist: string) =>
+const declared = (playlist: string) =>
   state.kind === "ready"
-    ? (state.profile.ranks.find((declared) => declared.playlist === playlist)?.rank ?? "")
-    : "";
+    ? state.profile.ranks.find((rank) => rank.playlist === playlist)
+    : undefined;
+const review = state.kind === "ready" ? state.profile.review : null;
+// Sin un enlace guardado no hay dónde comprobar los peaks: se bloquean hasta tenerlo
+const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
 ---
 
 <PageHeader compact eyebrow={te("eyebrow")} title={te("title")} description={te("description")} />
@@ -113,17 +116,47 @@ const currentRank = (playlist: string) =>
           defaultValue={state.profile.trackerUrl ?? ""}
         />
 
-        <fieldset class="player-edit__ranks">
+        <fieldset class="player-edit__ranks" disabled={ranksLocked}>
           <legend class="player-edit__legend">{te("ranks_title")}</legend>
-          <p class="player-profile__note">{te("rank_hint")}</p>
+          {review && (
+            <div class:list={["player-review", `player-review--${review.status}`]} role="status">
+              <p class="player-review__title">{te(`review.${review.status}_title`)}</p>
+              <p class="player-review__text">{te(`review.${review.status}_text`)}</p>
+              {review.status === "rejected" && review.reason && (
+                <p class="player-review__reason">
+                  {te("review.reason", { reason: review.reason })}
+                </p>
+              )}
+            </div>
+          )}
+          {ranksLocked ? (
+            <p class="player-edit__locked">{te("ranks_locked")}</p>
+          ) : (
+            <p class="player-profile__note">{te("rank_hint")}</p>
+          )}
           <div class="player-edit__rank-grid">
             {PLAYLISTS.map((playlist) => (
-              <SelectField
-                label={te("rank_label", { playlist })}
-                name={`rank_${playlist}`}
-                options={rankOptions}
-                defaultValue={currentRank(playlist)}
-              />
+              <div class="player-edit__playlist">
+                <SelectField
+                  label={te("rank_label", { playlist })}
+                  name={`rank_${playlist}`}
+                  options={rankOptions}
+                  defaultValue={declared(playlist)?.rank ?? ""}
+                  disabled={ranksLocked}
+                />
+                <TextField
+                  label={te("mmr_label", { playlist })}
+                  name={`mmr_${playlist}`}
+                  type="number"
+                  inputMode="numeric"
+                  min={MMR_MIN}
+                  max={MMR_MAX}
+                  step={1}
+                  placeholder="1900"
+                  defaultValue={declared(playlist)?.mmr?.toString() ?? ""}
+                  disabled={ranksLocked}
+                />
+              </div>
             ))}
           </div>
         </fieldset>

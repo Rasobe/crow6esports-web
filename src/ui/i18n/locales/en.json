@@ -13,7 +13,7 @@
     "coaching": "Coaching",
     "tryouts": "Tryouts",
     "about_us": "About us",
-    "join": "Join us",
+    "join": "Join the team",
     "home_aria": "Crow 6 eSports, Home",
     "locale_switcher_aria": "Select language",
     "menu_aria": "Navigation menu",
@@ -24,7 +24,6 @@
     "account_sign_in": "Sign in",
     "account_menu_aria": "Your account",
     "account_profile": "My profile",
-    "account_edit": "Edit profile",
     "account_create": "Create my profile",
     "account_sign_out": "Sign out",
     "players": "Players",
@@ -38,7 +37,8 @@
     },
     "account_tournaments": "My tournaments",
     "account_check_in": "Check-in",
-    "account_check_in_aria": "Your account: you have a pending check-in"
+    "account_check_in_aria": "Your account: you have a pending check-in",
+    "language": "Language"
   },
   "home": {
     "seo": {
@@ -1671,33 +1671,46 @@
       },
       "eyebrow": "Your account",
       "title": "Edit profile",
-      "description": "Add your RL Tracker profile and your rank in each playlist. Anyone who opens your profile will see it.",
+      "description": "Link your RL Tracker profile and declare your peak with its MMR in each playlist. Staff verify it by hand: you need it to sign up for tournaments.",
       "login_title": "Sign in to edit your profile",
       "login_text": "Your profile is linked to your Discord account.",
       "login_button": "Sign in with Discord",
       "no_profile": "Your profile is created when you accept the prediction rules. Do it once and come back here.",
       "no_profile_link": "Go to predictions",
       "tracker_label": "RL Tracker profile",
-      "tracker_hint": "Paste the URL of your rocketleague.tracker.network or tracker.gg profile. We only link to it: we never read data from that site.",
-      "ranks_title": "Your rank",
-      "rank_label": "Rank in {playlist}",
+      "tracker_hint": "Paste the URL of your rocketleague.tracker.network or tracker.gg profile. Staff check your peaks there.",
+      "ranks_title": "Your peaks",
+      "rank_label": "{playlist} peak",
       "rank_none": "Not set",
-      "rank_hint": "You report it yourself: your profile will show it as self-reported, with the date.",
+      "rank_hint": "The highest rank you have reached in each playlist and its MMR, as RL Tracker shows it. Fill in only the playlists you play.",
       "save": "Save",
       "saved": "Profile saved.",
       "view_public": "View my public profile",
       "errors": {
         "invalid_tracker": "That URL is not an RL Tracker Rocket League profile.",
-        "invalid_rank": "Pick a rank from the list.",
+        "invalid_rank": "Pick a peak from the list.",
         "no_profile": "You need to accept the prediction rules first.",
         "login_required": "Your session expired. Sign in with Discord again.",
-        "failed": "Could not save. Please try again."
+        "failed": "Could not save. Please try again.",
+        "tracker_required": "You need your RL Tracker link to declare your peaks.",
+        "invalid_mmr": "Enter the MMR of every peak you declare: a number from 0 to 3000."
       },
       "identity_hint": "Your name and picture come from the account you sign in with.",
-      "form_title": "Your game details"
+      "form_title": "Your game details",
+      "mmr_label": "{playlist} MMR",
+      "ranks_locked": "Save your RL Tracker link first: without it we cannot check your peaks.",
+      "review": {
+        "pending_title": "Waiting for verification",
+        "pending_text": "Staff are checking your peaks on RL Tracker. We will let you know on Discord.",
+        "verified_title": "Verified",
+        "verified_text": "You can now sign up for tournaments. If you change the link or a peak, it will be checked again.",
+        "rejected_title": "Not verified",
+        "rejected_text": "Fix what we point out and save: it will be checked again.",
+        "reason": "Reason: {reason}"
+      }
     },
     "edit_link": "Edit profile",
-    "ranks_declared": "Ranks reported by the player, updated on {date}.",
+    "ranks_declared": "Peaks declared by the player, updated on {date}.",
     "season_live": "Season {season}, live",
     "directory": {
       "seo": {
@@ -1718,7 +1731,13 @@
     },
     "teams_title": "Teams",
     "teams_owner": "Owner",
-    "teams_manager": "Manager"
+    "teams_manager": "Manager",
+    "rank_mmr": "{mmr} MMR",
+    "rank_status": {
+      "verified": "Verified",
+      "pending": "Waiting for verification",
+      "rejected": "Not verified"
+    }
   },
   "signin": {
     "seo": {
@@ -2137,7 +2156,8 @@
       "report_changed": "Your opponent changed their result. Check it again.",
       "already_called": "You've already called an admin for this match.",
       "replay_closed": "Replays can be added once the match has been played.",
-      "invalid_replay": "That link is not a ballchasing.com replay or group."
+      "invalid_replay": "That link is not a ballchasing.com replay or group.",
+      "not_verified": "Every player needs their ranks verified by staff. Whoever is missing can ask for it from Edit profile."
     },
     "mine": {
       "seo": {
@@ -2234,7 +2254,8 @@
         "coaching": "Coaching",
         "pickem": "Predictions",
         "tournaments": "Tournaments",
-        "staff": "Staff"
+        "staff": "Staff",
+        "reviews": "Verifications"
       }
     },
     "login": {
@@ -3131,6 +3152,34 @@
           "coverAlt": "Cover alt text",
           "body": "Body"
         }
+      }
+    },
+    "reviews": {
+      "title": "Verify ranks",
+      "lead": "Check on RL Tracker that the peak and MMR of each playlist match what was declared. When you verify or reject, the player gets a Discord notice; only they see the rejection reason, on the site.",
+      "empty": "Nothing pending. Good job.",
+      "waiting": "Waiting since {date} ({days} days)",
+      "waiting_today": "Waiting since today",
+      "tracker": "Open RL Tracker",
+      "no_tracker": "No link",
+      "profile": "View profile",
+      "playlist": "Playlist",
+      "peak": "Peak",
+      "mmr": "MMR",
+      "no_mmr": "No MMR",
+      "verify": "Verify",
+      "reject": "Reject",
+      "reason_label": "Rejection reason",
+      "reason_placeholder": "E.g. the 2v2 peak on your tracker is Champion III, not Grand Champion I.",
+      "done": {
+        "verified": "Ranks verified. The player has been notified.",
+        "rejected": "Ranks rejected. The player has been notified."
+      },
+      "errors": {
+        "invalid": "Check the form data.",
+        "reason_required": "To reject, explain why.",
+        "stale": "The player changed their details or someone else already reviewed them. Check the list again.",
+        "failed": "Could not save. Try again."
       }
     }
   },

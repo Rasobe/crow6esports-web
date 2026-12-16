@@ -154,6 +154,46 @@
     line-height: 1.1;
   }
 
+  .player-ranks__mmr {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .player-hero__rank-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+  }
+
+  /* Verificado / pendiente: lo comprueba el staff a mano */
+  .player-rank-status {
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--status-color);
+    background: var(--status-bg);
+    border: 1px solid var(--status-color);
+  }
+
+  .player-rank-status--verified {
+    --status-color: var(--success);
+    --status-bg: var(--success-bg);
+  }
+
+  .player-rank-status--pending {
+    --status-color: var(--warning);
+    --status-bg: var(--warning-bg);
+  }
+
+  .player-rank-status--rejected {
+    --status-color: var(--text-muted);
+    --status-bg: transparent;
+  }
+
   /* Cuerpo */
   .player-body {
     @include container;
@@ -508,6 +548,67 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
     gap: var(--space-4);
+  }
+
+  .player-edit__playlist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .player-edit__ranks:disabled .player-edit__rank-grid {
+    opacity: 0.5;
+  }
+
+  .player-edit__locked {
+    margin: 0;
+    font-size: var(--fs-base);
+    color: var(--warning);
+  }
+
+  /* Estado de la verificación de los peaks */
+  .player-review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--review-color);
+    background: var(--review-bg);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .player-review--pending {
+    --review-color: var(--warning);
+    --review-bg: var(--warning-bg);
+  }
+
+  .player-review--verified {
+    --review-color: var(--success);
+    --review-bg: var(--success-bg);
+  }
+
+  .player-review--rejected {
+    --review-color: var(--danger-soft);
+    --review-bg: var(--danger-bg);
+  }
+
+  .player-review__title {
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    color: var(--review-color);
+  }
+
+  .player-review__text,
+  .player-review__reason {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
+  .player-review__reason {
+    color: var(--text-primary);
   }
 
   .player-edit__notice {

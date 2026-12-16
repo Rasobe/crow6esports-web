@@ -1,0 +1,19 @@
+---
+import { listPendingReviews } from "@/application/players/rank-reviews";
+import { container } from "@/infrastructure/container";
+import { RankReviewsPanel } from "@/ui/features/admin/components/rank-reviews";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const reviews = await listPendingReviews(container.rankReviews);
+const params = Astro.url.searchParams;
+---
+
+<AdminLayout title={adminTranslator("header")("nav.reviews")} current="reviews">
+  <RankReviewsPanel
+    reviews={reviews}
+    now={new Date()}
+    done={params.get("done")}
+    error={params.get("error")}
+  />
+</AdminLayout>

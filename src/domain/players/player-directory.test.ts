@@ -4,6 +4,7 @@ import { bestDeclaredRank, sortDirectory, type DirectoryEntry } from "./player-d
 const rank = (value: string, playlist: "1v1" | "2v2" | "3v3" = "2v2") => ({
   playlist,
   rank: value,
+  mmr: null,
   updatedAt: "2026-12-12T10:00:00Z",
 });
 
