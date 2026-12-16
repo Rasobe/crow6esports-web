@@ -1,15 +1,18 @@
+import type { RankReview } from "./rank-review";
 import type { Playlist, RlRank } from "./rl-profile";
 import type { PublicPlayer } from "./public-player";
 
 /** Lo que el jugador ve y edita de su propia cuenta. */
 export interface EditableProfile extends PublicPlayer {
   publicId: string;
+  /** La revisión, con el motivo si se rechazó; null si no ha declarado ningún peak. */
+  review: RankReview | null;
 }
 
 export interface ProfileDetails {
   trackerUrl: string | null;
-  /** Un rango por modo; el modo que falta se borra. */
-  ranks: Partial<Record<Playlist, RlRank>>;
+  /** Un peak con su MMR por modo; el modo que falta se borra. */
+  ranks: Partial<Record<Playlist, { rank: RlRank; mmr: number }>>;
 }
 
 /** La cuenta del jugador que ha entrado: actúa con su sesión, así que se aplican las reglas RLS. */

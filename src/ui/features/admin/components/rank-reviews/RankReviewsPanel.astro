@@ -1,0 +1,151 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./rank-reviews-panel.scss";
+import "@/ui/shared/components/button/button.scss";
+import {
+  daysWaiting,
+  REJECTION_REASON_MAX,
+  type PendingReview,
+} from "@/domain/players/rank-review";
+import { discordAvatarSrc } from "@/domain/players/public-player";
+import { PLAYLISTS } from "@/domain/players/rl-profile";
+import { createTranslator, formatDate } from "@/ui/i18n";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { playerPath } from "@/ui/shared/lib/player-path";
+import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
+import { AdminNotice } from "../admin-notice";
+
+interface Props {
+  reviews: readonly PendingReview[];
+  now: Date;
+  done: string | null;
+  error: string | null;
+}
+
+const { reviews, now, done, error } = Astro.props;
+const t = adminTranslator("reviews");
+const tp = createTranslator(ADMIN_LOCALE, "players");
+const errorMessage = adminErrorMessage("reviews.errors")(error);
+const doneMessage = done === "verified" || done === "rejected" ? t(`done.${done}`) : null;
+---
+
+<h1 class="admin__title">
+  {t("title")}
+  {reviews.length > 0 && <span class="pickem-admin__count">{reviews.length}</span>}
+</h1>
+<p class="pickem-admin__help">{t("lead")}</p>
+
+{doneMessage && <AdminNotice tone="success" message={doneMessage} />}
+{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+
+{reviews.length === 0 ? (
+  <p class="pickem-admin__panel rank-reviews__empty">{t("empty")}</p>
+) : (
+  <ul class="rank-reviews">
+    {reviews.map((review) => {
+      const avatar = discordAvatarSrc(review.avatarUrl);
+      const days = daysWaiting(review.submittedAt, now);
+      const ranks = PLAYLISTS.flatMap((playlist) => {
+        const rank = review.ranks.find((item) => item.playlist === playlist);
+        return rank ? [rank] : [];
+      });
+      return (
+        <li class:list={["rank-review", days >= 2 && "rank-review--overdue"]}>
+          <div class="rank-review__who">
+            <span class="rank-review__avatar" aria-hidden="true">
+              {avatar ? (
+                <img src={avatar} alt="" width="48" height="48" referrerpolicy="no-referrer" />
+              ) : (
+                review.displayName.trim().charAt(0).toUpperCase() || "?"
+              )}
+            </span>
+            <div class="rank-review__name">
+              <strong>{review.displayName}</strong>
+              <span class="rank-review__since">
+                {days === 0
+                  ? t("waiting_today")
+                  : t("waiting", {
+                      date: formatDate(ADMIN_LOCALE, new Date(review.submittedAt)),
+                      days,
+                    })}
+              </span>
+            </div>
+            <div class="rank-review__links">
+              {review.trackerUrl ? (
+                <a
+                  class="btn btn--primary btn--sm"
+                  href={review.trackerUrl}
+                  target="_blank"
+                  rel="noopener noreferrer nofollow"
+                >
+                  {t("tracker")}
+                </a>
+              ) : (
+                <span class="rank-review__muted">{t("no_tracker")}</span>
+              )}
+              <a
+                class="btn btn--ghost btn--sm"
+                href={`/es${playerPath(review.publicId)}`}
+                target="_blank"
+                rel="noopener"
+              >
+                {t("profile")}
+              </a>
+            </div>
+          </div>
+
+          <table class="pickem-admin__table rank-review__ranks">
+            <thead>
+              <tr>
+                <th scope="col">{t("playlist")}</th>
+                <th scope="col">{t("peak")}</th>
+                <th scope="col">{t("mmr")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ranks.map((rank) => (
+                <tr>
+                  <td>{rank.playlist}</td>
+                  <td>{rankLabel(tp, rank.rank)}</td>
+                  <td class="rank-review__mmr">
+                    {rank.mmr ?? <span class="rank-review__muted">{t("no_mmr")}</span>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div class="rank-review__actions">
+            <form method="post" action="/api/admin/reviews">
+              <input type="hidden" name="userId" value={review.userId} />
+              <input type="hidden" name="submittedAt" value={review.submittedAt} />
+              <input type="hidden" name="verdict" value="verified" />
+              <button type="submit" class="btn btn--primary btn--md">
+                {t("verify")}
+              </button>
+            </form>
+            <form class="rank-review__reject" method="post" action="/api/admin/reviews">
+              <input type="hidden" name="userId" value={review.userId} />
+              <input type="hidden" name="submittedAt" value={review.submittedAt} />
+              <input type="hidden" name="verdict" value="rejected" />
+              <label class="pickem-admin__field">
+                <span class="pickem-admin__label">{t("reason_label")}</span>
+                <textarea
+                  class="pickem-admin__control rank-review__reason"
+                  name="reason"
+                  rows="2"
+                  required
+                  maxlength={REJECTION_REASON_MAX}
+                  placeholder={t("reason_placeholder")}
+                />
+              </label>
+              <button type="submit" class="btn btn--outline btn--md">
+                {t("reject")}
+              </button>
+            </form>
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+)}

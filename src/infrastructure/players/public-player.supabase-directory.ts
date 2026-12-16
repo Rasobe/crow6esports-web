@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
+import { isRankReviewStatus } from "@/domain/players/rank-review";
 import { toDeclaredRanks, type RankRow } from "./player-ranks";
 
 interface PublicProfileRow {
@@ -25,12 +26,14 @@ export function createSupabasePublicPlayerDirectory(client: SupabaseClient): Pub
   return {
     async findByPublicId(publicId) {
       const args = { p_public_id: publicId };
-      const [profile, ranks] = await Promise.all([
+      const [profile, ranks, status] = await Promise.all([
         client.rpc("player_public_profile", args),
         client.rpc("player_public_ranks", args),
+        client.rpc("player_public_rank_status", args),
       ]);
       fail("read the public player profile", profile.error);
       fail("read the public player ranks", ranks.error);
+      fail("read the public rank status", status.error);
       const [row] = (profile.data ?? []) as PublicProfileRow[];
       return row
         ? {
@@ -39,6 +42,7 @@ export function createSupabasePublicPlayerDirectory(client: SupabaseClient): Pub
             memberSince: row.created_at,
             trackerUrl: row.tracker_url,
             ranks: toDeclaredRanks((ranks.data ?? []) as RankRow[]),
+            rankStatus: isRankReviewStatus(status.data) ? status.data : null,
           }
         : null;
     },

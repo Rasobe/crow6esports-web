@@ -1671,33 +1671,46 @@
       },
       "eyebrow": "Tu cuenta",
       "title": "Editar perfil",
-      "description": "Añade tu perfil de RL Tracker y tu rango en cada modo. Lo verá cualquiera que abra tu perfil.",
+      "description": "Enlaza tu perfil de RL Tracker y declara tu peak con su MMR en cada modo. El staff lo verifica a mano: hace falta para inscribirte en torneos.",
       "login_title": "Entra para editar tu perfil",
       "login_text": "Tu perfil va unido a tu cuenta de Discord.",
       "login_button": "Entrar con Discord",
       "no_profile": "Tu perfil se crea al aceptar las bases de las predicciones. Hazlo una vez y vuelve aquí.",
       "no_profile_link": "Ir a predicciones",
       "tracker_label": "Perfil de RL Tracker",
-      "tracker_hint": "Pega la URL de tu perfil de rocketleague.tracker.network o tracker.gg. Solo la enlazamos: no leemos datos de esa web.",
-      "ranks_title": "Tu rango",
-      "rank_label": "Rango en {playlist}",
+      "tracker_hint": "Pega la URL de tu perfil de rocketleague.tracker.network o tracker.gg. El staff comprueba ahí tus peaks.",
+      "ranks_title": "Tus peaks",
+      "rank_label": "Peak en {playlist}",
       "rank_none": "Sin declarar",
-      "rank_hint": "Lo declaras tú: en tu perfil saldrá marcado como declarado, con la fecha.",
+      "rank_hint": "El rango más alto que has alcanzado en cada modo y su MMR, tal como sale en RL Tracker. Rellena solo los modos que juegues.",
       "save": "Guardar",
       "saved": "Perfil guardado.",
       "view_public": "Ver mi perfil público",
       "errors": {
         "invalid_tracker": "Esa URL no es un perfil de Rocket League de RL Tracker.",
-        "invalid_rank": "Elige un rango de la lista.",
+        "invalid_rank": "Elige un peak de la lista.",
         "no_profile": "Antes tienes que aceptar las bases de las predicciones.",
         "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
-        "failed": "No se ha podido guardar. Inténtalo otra vez."
+        "failed": "No se ha podido guardar. Inténtalo otra vez.",
+        "tracker_required": "Para declarar tus peaks necesitas el enlace de RL Tracker.",
+        "invalid_mmr": "Pon el MMR de cada peak que declares: un número entre 0 y 3000."
       },
       "identity_hint": "El nombre y la foto vienen de la cuenta con la que entras.",
-      "form_title": "Tus datos de juego"
+      "form_title": "Tus datos de juego",
+      "mmr_label": "MMR en {playlist}",
+      "ranks_locked": "Guarda primero tu enlace de RL Tracker: sin él no podemos comprobar tus peaks.",
+      "review": {
+        "pending_title": "Pendiente de verificar",
+        "pending_text": "El staff está revisando tus peaks en RL Tracker. Te avisaremos por Discord.",
+        "verified_title": "Verificado",
+        "verified_text": "Ya puedes inscribirte en torneos. Si cambias el enlace o algún peak, se volverá a revisar.",
+        "rejected_title": "No verificado",
+        "rejected_text": "Corrige lo que te indicamos y guarda: se revisará de nuevo.",
+        "reason": "Motivo: {reason}"
+      }
     },
     "edit_link": "Editar perfil",
-    "ranks_declared": "Rangos declarados por el jugador, actualizados el {date}.",
+    "ranks_declared": "Peaks declarados por el jugador, actualizados el {date}.",
     "season_live": "Temporada {season}, en juego",
     "directory": {
       "seo": {
@@ -1718,7 +1731,13 @@
     },
     "teams_title": "Equipos",
     "teams_owner": "Dueño",
-    "teams_manager": "Manager"
+    "teams_manager": "Manager",
+    "rank_mmr": "{mmr} MMR",
+    "rank_status": {
+      "verified": "Verificado",
+      "pending": "Pendiente de verificar",
+      "rejected": "Sin verificar"
+    }
   },
   "signin": {
     "seo": {
@@ -2137,7 +2156,8 @@
       "report_changed": "El rival ha cambiado su resultado. Revísalo otra vez.",
       "already_called": "Ya habéis llamado a un admin para este partido.",
       "replay_closed": "Las repeticiones se añaden con el partido ya jugado.",
-      "invalid_replay": "Ese enlace no es de una repetición o grupo de ballchasing.com."
+      "invalid_replay": "Ese enlace no es de una repetición o grupo de ballchasing.com.",
+      "not_verified": "Todos los jugadores tienen que tener sus rangos verificados por el staff. Quien falte puede pedirlo desde Editar perfil."
     },
     "mine": {
       "seo": {
@@ -2234,7 +2254,8 @@
         "coaching": "Coaching",
         "pickem": "Predicciones",
         "tournaments": "Torneos",
-        "staff": "Staff"
+        "staff": "Staff",
+        "reviews": "Verificaciones"
       }
     },
     "login": {
@@ -3131,6 +3152,34 @@
           "coverAlt": "Texto alternativo de la portada",
           "body": "Cuerpo"
         }
+      }
+    },
+    "reviews": {
+      "title": "Verificar rangos",
+      "lead": "Comprueba en RL Tracker que el peak y el MMR de cada modo coinciden con lo declarado. Al verificar o rechazar, el jugador recibe un aviso en Discord; el motivo del rechazo solo lo ve él en la web.",
+      "empty": "No hay nada pendiente. Buen trabajo.",
+      "waiting": "Esperando desde {date} ({days} días)",
+      "waiting_today": "Esperando desde hoy",
+      "tracker": "Abrir RL Tracker",
+      "no_tracker": "Sin enlace",
+      "profile": "Ver perfil",
+      "playlist": "Modo",
+      "peak": "Peak",
+      "mmr": "MMR",
+      "no_mmr": "Sin MMR",
+      "verify": "Verificar",
+      "reject": "Rechazar",
+      "reason_label": "Motivo del rechazo",
+      "reason_placeholder": "Ej.: el peak de 2v2 de tu tracker es Champion III, no Grand Champion I.",
+      "done": {
+        "verified": "Rangos verificados. Se ha avisado al jugador.",
+        "rejected": "Rangos rechazados. Se ha avisado al jugador."
+      },
+      "errors": {
+        "invalid": "Revisa los datos del formulario.",
+        "reason_required": "Para rechazar, explica el motivo.",
+        "stale": "El jugador ha cambiado sus datos o ya lo ha revisado otra persona. Mira la lista otra vez.",
+        "failed": "No se ha podido guardar. Inténtalo de nuevo."
       }
     }
   },

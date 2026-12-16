@@ -1,9 +1,11 @@
 import { siteConfig } from "@config/site";
 import type { APIRoute } from "astro";
 import { runTickAutomation } from "@/application/pickem/automation";
+import { remindOverdueReviews } from "@/application/players/rank-reviews";
 import { runTournamentTick } from "@/application/tournaments/tournament-tick";
 import { container } from "@/infrastructure/container";
 import { createCronHandler, runJobs } from "@/infrastructure/http/cron-handler";
+import { reviewReminderMessage } from "@/infrastructure/players/rank-review-messages";
 import { escalationMessage } from "@/infrastructure/tournaments/staff-messages";
 
 const runPickem = () =>
@@ -46,6 +48,20 @@ const runPlayerNotices = async () => {
   return { sent };
 };
 
+const runRankReminders = () => {
+  const staff = container.staffNotifier;
+  const now = new Date();
+  return remindOverdueReviews(
+    {
+      repository: container.rankReviews,
+      notify: staff
+        ? (overdue) => staff.publish(reviewReminderMessage(overdue, now, siteConfig.url))
+        : null,
+    },
+    now,
+  );
+};
+
 // Una sola tarea para todo: el plan de Vercel limita las ejecuciones al mes
 const handle = createCronHandler(
   () => container.cronSecret,
@@ -56,6 +72,7 @@ const handle = createCronHandler(
         players: await runPlayerNotices(),
       }),
       pickem: runPickem,
+      rankReviews: runRankReminders,
     }),
 );
 

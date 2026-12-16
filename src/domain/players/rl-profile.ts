@@ -13,11 +13,25 @@ export type RlRank = string;
 export const isRlRank = (value: string): value is RlRank =>
   (RL_RANKS as readonly string[]).includes(value);
 
-/** Rango que el propio jugador declara: no está verificado. */
+/** Peak que el propio jugador declara en un modo; el staff lo verifica aparte (rank-review). */
 export interface DeclaredRank {
   playlist: Playlist;
   rank: RlRank;
+  /** MMR del peak; null en los rangos declarados antes de pedirlo. */
+  mmr: number | null;
   updatedAt: string;
+}
+
+/** Límites del MMR que se acepta; el más alto de la escena ronda los 2.500. */
+export const MMR_MIN = 0;
+export const MMR_MAX = 3000;
+
+/** El MMR escrito en el formulario, o null si no es un entero dentro de los límites. */
+export function parseMmr(raw: string): number | null {
+  const value = raw.trim();
+  if (!/^\d{1,4}$/.test(value)) return null;
+  const mmr = Number(value);
+  return mmr >= MMR_MIN && mmr <= MMR_MAX ? mmr : null;
 }
 
 const TRACKER_HOSTS = new Set(["rocketleague.tracker.network", "tracker.gg"]);

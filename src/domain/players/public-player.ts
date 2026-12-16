@@ -1,3 +1,4 @@
+import type { RankReviewStatus } from "./rank-review";
 import type { DeclaredRank } from "./rl-profile";
 
 /** Lo que cualquiera puede ver de la cuenta global de un jugador. */
@@ -8,6 +9,8 @@ export interface PublicPlayer {
   memberSince: string;
   trackerUrl: string | null;
   ranks: DeclaredRank[];
+  /** La revisión del staff de esos peaks; null si no ha declarado ninguno. */
+  rankStatus: RankReviewStatus | null;
 }
 
 const PUBLIC_ID = /^[a-z0-9]{6,32}$/;
