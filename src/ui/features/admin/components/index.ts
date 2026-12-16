@@ -25,5 +25,6 @@ export {
   TournamentDecisions,
   TournamentEntries,
   TournamentMatches,
+  TournamentModeration,
   TournamentSettings,
 } from "./tournaments";

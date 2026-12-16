@@ -157,6 +157,8 @@ const score = z
   .transform(Number);
 export const matchIdSchema = z.object({ matchId: z.uuid() });
 export const callIdSchema = z.object({ callId: z.uuid() });
+export const chatMessageIdSchema = z.object({ messageId: z.coerce.number().int().positive() });
+export const chatUserIdSchema = z.object({ userId: z.uuid() });
 export const reportTargetSchema = z.object({
   matchId: z.uuid(),
   slot: z.enum(["a", "b"]),

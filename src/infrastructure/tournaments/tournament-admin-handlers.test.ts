@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
+import type { ChatModeration, ModeratedMessage } from "@/domain/tournaments/chat-moderation";
 import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import type { RegistrationError } from "@/domain/tournaments/registration";
@@ -42,9 +43,29 @@ const rosters = {
 } as unknown as RosterChangeRepository;
 
 const decisions = { list: async () => [], add: vi.fn(async () => {}) } satisfies DecisionLog;
+const MESSAGE: ModeratedMessage = {
+  id: 7,
+  matchId: "m1",
+  userId: "11111111-1111-4111-8111-111111111111",
+  author: "Rival",
+  isHidden: false,
+};
+const createModeration = (message: ModeratedMessage | null = MESSAGE) =>
+  ({
+    findMessage: vi.fn(async () => message),
+    setHidden: vi.fn(async () => {}),
+    resolveReports: vi.fn(async () => {}),
+    mute: vi.fn(async () => {}),
+    unmute: vi.fn(async () => {}),
+    listReports: async () => [],
+    listMuted: vi.fn(async () => []),
+  }) satisfies ChatModeration;
 const ADMIN = "admin@crow6.test";
 
-function setup(overrides: Partial<TournamentAdminRepository> = {}) {
+function setup(
+  overrides: Partial<TournamentAdminRepository> = {},
+  moderation: ChatModeration = createModeration(),
+) {
   const repository = {
     create: vi.fn(async (data: NewTournament): Promise<Tournament> => ({
       ...data,
@@ -61,6 +82,7 @@ function setup(overrides: Partial<TournamentAdminRepository> = {}) {
     getCalls: () => ({}) as AdminCallRepository,
     getRosters: () => rosters,
     getDecisions: () => decisions,
+    getChatModeration: () => moderation,
     createId: () => "id",
     createCode: () => "a1b2c3d4e5",
     createRoomCode: (length: number) => "K".repeat(length),
@@ -130,6 +152,53 @@ describe("createTournamentActionHandler", () => {
     ).toContain("error=invalid_score");
   });
 
+  it("oculta un mensaje del chat y lo apunta sin copiar su texto", async () => {
+    const moderation = createModeration();
+    decisions.add.mockClear();
+    const { act } = setup({ findBySlug: async () => live }, moderation);
+    expect(location(await act(post({ intent: "hide_message", messageId: "7" }), "copa"))).toBe(
+      "/admin/tournaments/copa?saved=1#moderacion",
+    );
+    expect(moderation.findMessage).toHaveBeenCalledWith("t", 7);
+    expect(moderation.setHidden).toHaveBeenCalledWith(7, true, ADMIN);
+    expect(moderation.resolveReports).toHaveBeenCalledWith(7, ADMIN);
+    expect(decisions.add).toHaveBeenCalledWith("t", {
+      matchId: "m1",
+      summary: "Oculta un mensaje de Rival en el chat",
+      adminEmail: ADMIN,
+      action: "hide_message",
+      reason: null,
+    });
+  });
+
+  it("silencia solo con motivo y no apunta lo que no cambia nada", async () => {
+    const moderation = createModeration({ ...MESSAGE, isHidden: true });
+    decisions.add.mockClear();
+    const { act } = setup({ findBySlug: async () => live }, moderation);
+    expect(location(await act(post({ intent: "mute_author", messageId: "7" }), "copa"))).toContain(
+      "error=reason_required",
+    );
+    expect(moderation.mute).not.toHaveBeenCalled();
+    await act(post({ intent: "mute_author", messageId: "7", reason: "Insultos" }), "copa");
+    expect(moderation.mute).toHaveBeenCalledWith("t", MESSAGE.userId, {
+      adminEmail: ADMIN,
+      reason: "Insultos",
+    });
+    expect(decisions.add).toHaveBeenCalledOnce();
+    await act(post({ intent: "hide_message", messageId: "7" }), "copa");
+    expect(decisions.add).toHaveBeenCalledOnce();
+  });
+
+  it("no modera mensajes de otro torneo", async () => {
+    const { act } = setup({ findBySlug: async () => live }, createModeration(null));
+    expect(location(await act(post({ intent: "hide_message", messageId: "7" }), "copa"))).toContain(
+      "error=message_not_found",
+    );
+    expect(location(await act(post({ intent: "hide_message", messageId: "x" }), "copa"))).toContain(
+      "error=invalid",
+    );
+  });
+
   it("avisa si se pide la predicción sin la IA configurada", async () => {
     const { act } = setup({ findBySlug: async () => live });
     expect(location(await act(post({ intent: "predict" }), "copa"))).toContain(
@@ -166,6 +235,7 @@ describe("createTournamentActionHandler", () => {
       getCalls: () => ({}) as AdminCallRepository,
       getRosters: () => rosters,
       getDecisions: () => decisions,
+      getChatModeration: () => createModeration(),
       createId: () => "id",
       createCode: () => "a1b2c3d4e5",
       createRoomCode: (length: number) => "K".repeat(length),
