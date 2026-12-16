@@ -61,40 +61,37 @@
   .admin-header__list {
     position: relative;
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
 
     @include below(lg) {
-      overflow-x: auto;
       padding-inline: var(--gutter);
-      scroll-padding-inline: var(--gutter);
-      scroll-snap-type: x proximity;
-      scrollbar-width: none;
-      overscroll-behavior-x: contain;
-      // Los bordes se difuminan: así se ve que hay más apartados a los lados
-      mask-image: linear-gradient(
-        to right,
-        transparent,
-        #000 var(--space-6),
-        #000 calc(100% - var(--space-6)),
-        transparent
-      );
+    }
+  }
 
-      &::-webkit-scrollbar {
-        display: none;
-      }
+  .admin-header__item {
+    position: relative;
 
-      li {
-        flex: none;
-        scroll-snap-align: start;
-      }
+    // En móvil el desplegable se ancla a la fila entera para no salirse de la pantalla
+    @include below(lg) {
+      position: static;
     }
   }
 
   .admin-header__link {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
     padding: var(--space-3) var(--space-4);
     border-bottom: 2px solid transparent;
     font-family: var(--ff-ui);
@@ -124,6 +121,65 @@
   .admin-header__link--active {
     color: var(--text-primary);
     border-bottom-color: var(--brand);
+  }
+
+  .admin-header__caret {
+    width: 0.375rem;
+    height: 0.375rem;
+    border: solid currentcolor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-25%) rotate(45deg);
+
+    .admin-header__group[open] & {
+      transform: translateY(25%) rotate(225deg);
+    }
+  }
+
+  .admin-header__menu {
+    position: absolute;
+    z-index: var(--z-dropdown);
+    top: 100%;
+    left: 0;
+    min-width: max(100%, 13rem);
+    margin: var(--space-1) 0 0;
+    padding: var(--space-2) 0;
+    list-style: none;
+    border: var(--line-subtle);
+    background: var(--bg-surface);
+
+    @include below(lg) {
+      right: var(--gutter);
+      left: var(--gutter);
+      min-width: 0;
+    }
+  }
+
+  .admin-header__menu-link {
+    display: block;
+    padding: var(--space-3) var(--space-4);
+    border-left: 2px solid transparent;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-secondary);
+
+    &:hover {
+      color: var(--text-primary);
+      background: rgb(var(--white-rgb) / 0.05);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+  }
+
+  .admin-header__menu-link--active {
+    color: var(--text-primary);
+    border-left-color: var(--brand);
   }
 
   .admin-header__session {

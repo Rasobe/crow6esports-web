@@ -2255,7 +2255,9 @@
         "tournaments": "Torneos",
         "staff": "Staff",
         "reviews": "Verificaciones",
-        "ranks": "Rangos MMR"
+        "ranks": "Rangos MMR",
+        "applications": "Solicitudes",
+        "competition": "Competición"
       }
     },
     "login": {
