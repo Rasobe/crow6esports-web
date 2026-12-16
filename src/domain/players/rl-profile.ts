@@ -1,6 +1,9 @@
 export const PLAYLISTS = ["1v1", "2v2", "3v3"] as const;
 export type Playlist = (typeof PLAYLISTS)[number];
 
+export const isPlaylist = (value: string): value is Playlist =>
+  (PLAYLISTS as readonly string[]).includes(value);
+
 const TIERS = ["bronze", "silver", "gold", "platinum", "diamond", "champion", "grand_champion"];
 
 /** De menor a mayor, con sus tres divisiones; el último es Supersonic Legend. */
