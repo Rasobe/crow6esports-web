@@ -16,18 +16,21 @@ interface Props {
 const { current, email, role = "superadmin" } = Astro.props;
 const t = adminTranslator("header");
 
-const ALL_LINKS = [
-  { key: "overview", href: "/admin" },
-  { key: "tryouts", href: "/admin/tryouts" },
-  { key: "coaching", href: "/admin/coaching" },
-  { key: "pickem", href: "/admin/pickem" },
-  { key: "tournaments", href: "/admin/tournaments" },
-  { key: "reviews", href: "/admin/reviews" },
-  { key: "ranks", href: "/admin/ranks" },
-  { key: "staff", href: "/admin/staff" },
-] as const;
-// Cada rol ve solo lo que puede abrir
-const links = ALL_LINKS.filter(({ href }) => canUseAdminPath(role, href));
+const link = (key: AdminSection, href = `/admin/${key}`) => ({ key, href });
+const ALL_GROUPS = [
+  { key: "overview", links: [link("overview", "/admin")] },
+  { key: "applications", links: [link("tryouts"), link("coaching")] },
+  {
+    key: "competition",
+    links: [link("tournaments"), link("pickem"), link("reviews"), link("ranks")],
+  },
+  { key: "staff", links: [link("staff")] },
+];
+// Cada rol ve solo lo que puede abrir; un grupo con un solo apartado es un enlace directo
+const groups = ALL_GROUPS.map((group) => ({
+  ...group,
+  links: group.links.filter(({ href }) => canUseAdminPath(role, href)),
+})).filter((group) => group.links.length > 0);
 ---
 
 <header class="admin-header">
@@ -38,18 +41,48 @@ const links = ALL_LINKS.filter(({ href }) => canUseAdminPath(role, href));
     </a>
     <nav class="admin-header__nav" aria-label={t("nav_label")} data-admin-nav>
       <ul class="admin-header__list">
-        {links.map((link) => (
-          <li>
-            <a
-              class:list={[
-                "admin-header__link",
-                current === link.key && "admin-header__link--active",
-              ]}
-              href={link.href}
-              aria-current={current === link.key ? "page" : undefined}
-            >
-              {t(`nav.${link.key}`)}
-            </a>
+        {groups.map((group) => (
+          <li class="admin-header__item">
+            {group.links.length === 1 ? (
+              <a
+                class:list={[
+                  "admin-header__link",
+                  current === group.links[0].key && "admin-header__link--active",
+                ]}
+                href={group.links[0].href}
+                aria-current={current === group.links[0].key ? "page" : undefined}
+              >
+                {t(`nav.${group.links[0].key}`)}
+              </a>
+            ) : (
+              <details class="admin-header__group" name="admin-nav">
+                <summary
+                  class:list={[
+                    "admin-header__link",
+                    group.links.some(({ key }) => key === current) && "admin-header__link--active",
+                  ]}
+                >
+                  {t(`nav.${group.key}`)}
+                  <span class="admin-header__caret" aria-hidden="true" />
+                </summary>
+                <ul class="admin-header__menu">
+                  {group.links.map((item) => (
+                    <li>
+                      <a
+                        class:list={[
+                          "admin-header__menu-link",
+                          current === item.key && "admin-header__menu-link--active",
+                        ]}
+                        href={item.href}
+                        aria-current={current === item.key ? "page" : undefined}
+                      >
+                        {t(`nav.${item.key}`)}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
           </li>
         ))}
       </ul>
@@ -64,10 +97,17 @@ const links = ALL_LINKS.filter(({ href }) => canUseAdminPath(role, href));
 </header>
 
 <script>
-  // En móvil la fila se desliza: deja a la vista el apartado en el que estás
-  const list = document.querySelector<HTMLElement>("[data-admin-nav] ul");
-  const active = list?.querySelector("[aria-current='page']")?.closest("li");
-  if (list && active && list.scrollWidth > list.clientWidth) {
-    list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
-  }
+  // Los desplegables se cierran al pulsar fuera o con Escape
+  const nav = document.querySelector<HTMLElement>("[data-admin-nav]");
+  const openGroup = () => nav?.querySelector<HTMLDetailsElement>("details[open]");
+  document.addEventListener("click", (event) => {
+    const group = openGroup();
+    if (group && !group.contains(event.target as Node)) group.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    const group = openGroup();
+    if (event.key !== "Escape" || !group) return;
+    group.open = false;
+    group.querySelector("summary")?.focus();
+  });
 </script>
