@@ -121,6 +121,19 @@
     color: var(--text-muted);
   }
 
+  // Lo deja pasar el staff o un equipo de prueba, pero no cumple el rango máximo del torneo
+  .tournament-admin__warning {
+    display: block;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--warning);
+  }
+
+  .tournament-admin__field-hint {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
   .tournament-admin__ready {
     display: block;
     font-size: var(--fs-sm);

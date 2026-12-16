@@ -20,6 +20,7 @@ const tournament = {
   courtesyMinutes: 10,
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: false,
+  maxRank: null,
 } as Tournament;
 const A_WINS: GameScore[] = [
   { a: 2, b: 1 },

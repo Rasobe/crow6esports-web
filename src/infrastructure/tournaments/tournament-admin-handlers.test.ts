@@ -92,6 +92,7 @@ describe("createTournamentHandler", () => {
         swiss: null,
         isPrivate: true,
         grandFinalReset: false,
+        maxRank: null,
       }),
     );
   });

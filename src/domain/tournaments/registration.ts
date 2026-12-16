@@ -30,6 +30,10 @@ export const REGISTRATION_ERRORS = [
   "roster_locked",
   /** Algún jugador del roster no tiene sus rangos verificados por el staff. */
   "not_verified",
+  /** Algún jugador pasa del rango máximo del torneo. */
+  "over_rank_cap",
+  /** El torneo tiene rango máximo y algún jugador no tiene peak en esa modalidad. */
+  "rank_missing",
 ] as const;
 export type RegistrationError = (typeof REGISTRATION_ERRORS)[number];
 

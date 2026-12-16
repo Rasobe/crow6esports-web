@@ -4,6 +4,7 @@ import {
   maxCapacity,
   needsTeam,
   nextEditionName,
+  rankCapIssue,
   slugFromName,
   startersFor,
 } from "./tournament";
@@ -55,5 +56,26 @@ describe("nextEditionName", () => {
   it("no pasa del largo máximo", () => {
     const long = "x".repeat(79);
     expect(nextEditionName(long)).toBe(long);
+  });
+});
+
+describe("rango máximo", () => {
+  const capped = { mode: "2v2" as const, maxRank: "champion_3" };
+  const peak = (playlist: "1v1" | "2v2" | "3v3", rank: string) => ({ playlist, rank });
+
+  it("no pide nada si el torneo no tiene límite", () => {
+    expect(rankCapIssue({ mode: "2v2", maxRank: null }, [])).toBeNull();
+  });
+
+  it("deja entrar hasta el límite incluido, con el peak de la modalidad del torneo", () => {
+    expect(rankCapIssue(capped, [peak("2v2", "champion_3")])).toBeNull();
+    expect(
+      rankCapIssue(capped, [peak("2v2", "diamond_1"), peak("3v3", "supersonic_legend")]),
+    ).toBeNull();
+  });
+
+  it("rechaza a quien pasa del límite o no tiene peak en esa modalidad", () => {
+    expect(rankCapIssue(capped, [peak("2v2", "grand_champion_1")])).toBe("over_rank_cap");
+    expect(rankCapIssue(capped, [peak("3v3", "gold_1")])).toBe("rank_missing");
   });
 });
