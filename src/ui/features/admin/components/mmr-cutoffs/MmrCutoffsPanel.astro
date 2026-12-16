@@ -1,0 +1,130 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./mmr-cutoffs-panel.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { CutoffsView } from "@/application/players/mmr-cutoffs";
+import type { MmrCutoffs } from "@/domain/players/mmr-ranks";
+import { PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { rankIconSrc } from "@/ui/features/players/components/rank-badge/rank-icon";
+import { createTranslator, formatDate } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
+import { AdminNotice } from "../admin-notice";
+
+interface Props {
+  view: CutoffsView;
+  defaults: MmrCutoffs;
+  done: string | null;
+  recalculated: number;
+  error: string | null;
+}
+
+const { view, defaults, done, recalculated, error } = Astro.props;
+const t = adminTranslator("ranks");
+const tp = createTranslator(ADMIN_LOCALE, "players");
+const errorMessage = adminErrorMessage("ranks.errors")(error);
+const doneMessage =
+  done === "saved" || done === "reset"
+    ? `${t(`done.${done}`)} ${recalculated > 0 ? t("done.recalculated", { n: recalculated }) : ""}`.trim()
+    : null;
+---
+
+<h1 class="admin__title">{t("title")}</h1>
+<p class="pickem-admin__help">{t("lead")}</p>
+
+{doneMessage && <AdminNotice tone="success" message={doneMessage} />}
+{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+
+<p class="mmr-cutoffs__source">
+  {view.saved
+    ? t("source_saved", {
+        date: formatDate(ADMIN_LOCALE, new Date(view.saved.updatedAt)),
+        email: view.saved.updatedBy,
+      })
+    : t("source_default")}
+</p>
+
+<form class="mmr-cutoffs" method="post" action="/api/admin/ranks">
+  <div class="pickem-admin__table-wrap">
+    <table class="pickem-admin__table mmr-cutoffs__table">
+      <thead>
+        <tr>
+          <th scope="col">{t("rank")}</th>
+          {PLAYLISTS.map((playlist) => (
+            <th scope="col">{playlist}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {RL_RANKS.map((rank, index) => (
+          <tr>
+            <th scope="row">
+              <span class="mmr-cutoffs__rank">
+                <img src={rankIconSrc(rank)} alt="" width="28" height="28" loading="lazy" />
+                {rankLabel(tp, rank)}
+              </span>
+            </th>
+            {PLAYLISTS.map((playlist) => {
+              const value = view.cutoffs[playlist][index]!;
+              const changed = value !== defaults[playlist][index];
+              return (
+                <td>
+                  <input
+                    class:list={[
+                      "pickem-admin__control",
+                      "mmr-cutoffs__input",
+                      changed && "mmr-cutoffs__input--changed",
+                    ]}
+                    type="number"
+                    inputmode="numeric"
+                    name={`cut_${playlist}_${index}`}
+                    value={value}
+                    min="0"
+                    max="9999"
+                    step="1"
+                    required
+                    readonly={index === 0}
+                    aria-label={t("input_label", { rank: rankLabel(tp, rank), playlist })}
+                  />
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <label class="mmr-cutoffs__check">
+    <input type="checkbox" name="recalculate" value="1" />
+    <span>{t("recalculate")}</span>
+  </label>
+  <p class="pickem-admin__help">{t("recalculate_help")}</p>
+
+  <div class="mmr-cutoffs__actions">
+    <button type="submit" class="btn btn--primary btn--md">
+      {t("save")}
+    </button>
+    {view.saved && (
+      <button
+        type="submit"
+        class="btn btn--ghost btn--md"
+        name="intent"
+        value="reset"
+        formnovalidate
+        data-confirm-button={t("confirm_reset")}
+      >
+        {t("reset")}
+      </button>
+    )}
+  </div>
+</form>
+
+<script>
+  // Restaurar borra los cambios guardados: se confirma antes
+  document.querySelectorAll<HTMLButtonElement>("[data-confirm-button]").forEach((button) => {
+    button.addEventListener("click", (event) => {
+      if (!window.confirm(button.dataset.confirmButton ?? "")) event.preventDefault();
+    });
+  });
+</script>

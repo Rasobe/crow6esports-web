@@ -1,0 +1,21 @@
+---
+import { MMR_CUTOFFS } from "@config/rl-ranks";
+import { getMmrCutoffs } from "@/application/players/mmr-cutoffs";
+import { container } from "@/infrastructure/container";
+import { MmrCutoffsPanel } from "@/ui/features/admin/components/mmr-cutoffs";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const view = await getMmrCutoffs(container.mmrCutoffs, MMR_CUTOFFS);
+const params = Astro.url.searchParams;
+---
+
+<AdminLayout title={adminTranslator("header")("nav.ranks")} current="ranks">
+  <MmrCutoffsPanel
+    view={view}
+    defaults={MMR_CUTOFFS}
+    done={params.get("done")}
+    recalculated={Number(params.get("recalculated") ?? 0) || 0}
+    error={params.get("error")}
+  />
+</AdminLayout>

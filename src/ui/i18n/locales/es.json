@@ -2254,7 +2254,8 @@
         "pickem": "Predicciones",
         "tournaments": "Torneos",
         "staff": "Staff",
-        "reviews": "Verificaciones"
+        "reviews": "Verificaciones",
+        "ranks": "Rangos MMR"
       }
     },
     "login": {
@@ -3178,6 +3179,28 @@
         "invalid": "Revisa los datos del formulario.",
         "reason_required": "Para rechazar, explica el motivo.",
         "stale": "El jugador ha cambiado sus datos o ya lo ha revisado otra persona. Mira la lista otra vez.",
+        "failed": "No se ha podido guardar. Inténtalo de nuevo."
+      }
+    },
+    "ranks": {
+      "title": "Rangos por MMR",
+      "lead": "El MMR mínimo de cada rango en cada modo. Con esta tabla se calcula el rango de los jugadores cuando ponen el MMR de su peak. Psyonix la mueve un poco cada temporada: actualízala cuando cambie.",
+      "source_default": "Se usa la tabla por defecto (config/rl-ranks.ts).",
+      "source_saved": "Cambiada el {date} por {email}.",
+      "rank": "Rango",
+      "input_label": "MMR mínimo de {rank} en {playlist}",
+      "recalculate": "Recalcular también los peaks ya guardados",
+      "recalculate_help": "Si lo marcas, se actualiza el rango de todos los jugadores según su MMR. Su verificación no cambia, porque el MMR sigue siendo el mismo. Sin marcar, solo afecta a lo que se guarde a partir de ahora.",
+      "save": "Guardar tabla",
+      "reset": "Volver a la tabla por defecto",
+      "confirm_reset": "¿Volver a la tabla por defecto? Se pierden los cambios guardados.",
+      "done": {
+        "saved": "Tabla guardada.",
+        "reset": "Se vuelve a usar la tabla por defecto.",
+        "recalculated": "Se ha cambiado el rango de {n} peaks."
+      },
+      "errors": {
+        "invalid": "Revisa la tabla: en cada modo, números enteros que empiecen en 0 y suban siempre de un rango al siguiente.",
         "failed": "No se ha podido guardar. Inténtalo de nuevo."
       }
     }

@@ -16,7 +16,8 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-describe("coaching prices", () => {
+// Lee todos los ficheros de src: con lint, typecheck y build a la vez (pre-push) no le bastan 5 s
+describe("coaching prices", { timeout: 30_000 }, () => {
   it("are never written by hand outside config/coaching.ts", () => {
     const offenders = sourceFiles("src").filter((file) =>
       HARDCODED_PRICE.test(readFileSync(file, "utf8")),

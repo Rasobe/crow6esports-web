@@ -2254,7 +2254,8 @@
         "pickem": "Predictions",
         "tournaments": "Tournaments",
         "staff": "Staff",
-        "reviews": "Verifications"
+        "reviews": "Verifications",
+        "ranks": "MMR ranks"
       }
     },
     "login": {
@@ -3178,6 +3179,28 @@
         "invalid": "Check the form data.",
         "reason_required": "To reject, explain why.",
         "stale": "The player changed their details or someone else already reviewed them. Check the list again.",
+        "failed": "Could not save. Try again."
+      }
+    },
+    "ranks": {
+      "title": "Ranks by MMR",
+      "lead": "The minimum MMR of each rank in each playlist. Players get their rank from this table when they enter their peak MMR. Psyonix moves it a little every season: update it when it changes.",
+      "source_default": "Using the default table (config/rl-ranks.ts).",
+      "source_saved": "Changed on {date} by {email}.",
+      "rank": "Rank",
+      "input_label": "Minimum MMR for {rank} in {playlist}",
+      "recalculate": "Also recalculate the peaks already saved",
+      "recalculate_help": "If ticked, every player’s rank is updated from their MMR. Their verification does not change, because the MMR stays the same. Unticked, it only affects what is saved from now on.",
+      "save": "Save table",
+      "reset": "Back to the default table",
+      "confirm_reset": "Go back to the default table? Saved changes are lost.",
+      "done": {
+        "saved": "Table saved.",
+        "reset": "The default table is used again.",
+        "recalculated": "The rank of {n} peaks has changed."
+      },
+      "errors": {
+        "invalid": "Check the table: in each playlist, whole numbers starting at 0 that always go up from one rank to the next.",
         "failed": "Could not save. Try again."
       }
     }
