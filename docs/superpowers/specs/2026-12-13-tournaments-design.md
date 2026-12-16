@@ -395,3 +395,13 @@ Migración `20270101090000_add_unique_tracker_accounts.sql`.
 - **Guardar sigue libre:** cualquiera puede poner cualquier enlace. Si se bloqueara al guardar, bastaría con poner el de un jugador para quitarle el sitio.
 - **Al verificar:** el panel enseña los demás perfiles con ese Tracker y su estado. Si uno ya está verificado, no deja verificar y ofrece quitarle la verificación, con motivo, que le llega como un rechazo. La base de datos lo impide igualmente con un índice único sobre las revisiones verificadas.
 - **Lo que ya había:** si una cuenta estaba verificada en dos perfiles, se queda la más antigua y las demás vuelven a pendientes.
+
+## 31. Rango máximo por torneo
+
+Migración `20270102090000_add_tournament_rank_cap.sql`.
+
+- **Para qué:** torneos por niveles, por ejemplo "hasta Champion III".
+- **Qué cuenta:** el peak verificado de cada jugador en la modalidad del torneo, titulares y suplentes. Quien no tenga peak en esa modalidad tampoco puede entrar.
+- **Dónde se elige:** "Rango máximo" en el formulario del torneo, al crearlo o después. Vacío es sin límite.
+- **Quién lo comprueba:** la base de datos, al meter a cada jugador en una inscripción (`over_rank_cap`, `rank_missing`). No se comprueba lo que hace el staff ni los equipos de prueba. Tampoco se vuelve a mirar si el límite cambia o un jugador sube después: el panel marca en "Inscripciones" a quien no lo cumple.
+- **En público:** la cabecera del torneo enseña el rango máximo.

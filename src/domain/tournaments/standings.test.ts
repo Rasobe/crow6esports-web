@@ -13,6 +13,7 @@ const rules = {
   id: "t",
   bestOf: { upper: 3, lower: 3, final: 3, swiss: 3 },
   grandFinalReset: false,
+  maxRank: null,
 } as Pick<Tournament, "id" | "bestOf" | "grandFinalReset">;
 
 function build(format: BracketFormat): TournamentMatch[] {

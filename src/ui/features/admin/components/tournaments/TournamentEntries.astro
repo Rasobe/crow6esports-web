@@ -6,7 +6,7 @@ import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { isParticipant } from "@/domain/tournaments/entry";
 import { canChangeRoster, type RosterCandidate } from "@/domain/tournaments/roster-change";
 import { currentSeeding } from "@/domain/tournaments/seeding";
-import type { Tournament } from "@/domain/tournaments/tournament";
+import { rankCapIssue, type Tournament } from "@/domain/tournaments/tournament";
 import { seedField } from "@/infrastructure/tournaments/tournament-admin-schemas";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { createTranslator } from "@/ui/i18n";
@@ -34,6 +34,9 @@ const free = tournament.capacity - accepted.length;
 const others = (["pending", "waitlisted", "rejected"] as const).flatMap((status) =>
   entries.filter((entry) => entry.status === status),
 );
+/** Quien pasa del rango máximo o no tiene peak en la modalidad (lo meten el staff o la prueba). */
+const capIssue = (rank: string | null) =>
+  rankCapIssue(tournament, rank ? [{ playlist: tournament.mode, rank }] : []);
 const rows = [
   ...accepted.map((entry, index) => ({ entry, position: index + 1 })),
   ...others.map((entry) => ({ entry, position: null })),
@@ -136,6 +139,11 @@ const actionsFor = (entry: TournamentEntry) => {
                         {player.rank ? rankLabel(tPlayers, player.rank) : t("no_rank")}
                         {!player.isStarter && ` · ${t("substitute")}`}
                       </span>
+                      {capIssue(player.rank) && (
+                        <span class="tournament-admin__warning">
+                          {t(`rank_cap.${capIssue(player.rank)}`)}
+                        </span>
+                      )}
                     </li>
                   ))}
                 </ul>

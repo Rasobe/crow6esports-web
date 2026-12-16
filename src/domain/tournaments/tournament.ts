@@ -1,6 +1,11 @@
 import type { BestOf, BracketFormat, BracketSide } from "@/domain/brackets/series";
 import type { SwissRules } from "@/domain/brackets/swiss";
-import type { Playlist } from "@/domain/players/rl-profile";
+import {
+  isAboveRank,
+  type DeclaredRank,
+  type Playlist,
+  type RlRank,
+} from "@/domain/players/rl-profile";
 
 export const TOURNAMENT_FORMATS = ["single_elim", "double_elim", "swiss"] as const;
 export type TournamentFormat = (typeof TOURNAMENT_FORMATS)[number];
@@ -47,6 +52,27 @@ export interface Tournament {
   grandFinalReset: boolean;
   /** Null si el formato no es suizo. */
   swiss: TournamentSwiss | null;
+  /**
+   * El peak más alto permitido en la modalidad del torneo, para torneos por niveles. Null si no
+   * hay límite. Lo comprueba la base de datos al inscribirse con el peak verificado.
+   */
+  maxRank: RlRank | null;
+}
+
+export type RankCapIssue = "over_rank_cap" | "rank_missing";
+
+/**
+ * Si un jugador puede jugar un torneo con límite de rango: necesita un peak en la modalidad y que
+ * no pase del límite. Null si puede o si el torneo no tiene límite.
+ */
+export function rankCapIssue(
+  tournament: Pick<Tournament, "mode" | "maxRank">,
+  ranks: readonly Pick<DeclaredRank, "playlist" | "rank">[],
+): RankCapIssue | null {
+  if (!tournament.maxRank) return null;
+  const peak = ranks.find((rank) => rank.playlist === tournament.mode);
+  if (!peak) return "rank_missing";
+  return isAboveRank(peak.rank, tournament.maxRank) ? "over_rank_cap" : null;
 }
 
 const STARTERS: Record<Playlist, number> = { "1v1": 1, "2v2": 2, "3v3": 3 };
@@ -83,7 +109,14 @@ export function maxCapacity(format: TournamentFormat, swissGroups: number): numb
 /** Los datos del torneo que se pueden cambiar después de crearlo. */
 export type TournamentSettings = Pick<
   Tournament,
-  "name" | "capacity" | "approval" | "startsAt" | "rules" | "streamUrl" | "courtesyMinutes"
+  | "name"
+  | "capacity"
+  | "approval"
+  | "startsAt"
+  | "rules"
+  | "streamUrl"
+  | "courtesyMinutes"
+  | "maxRank"
 >;
 
 export type NewTournament = Omit<Tournament, "id" | "status">;

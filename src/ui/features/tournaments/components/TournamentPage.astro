@@ -10,6 +10,7 @@ import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-
 import { podiumImagePath } from "../lib/podium-image-path";
 import { createMatchContext, startText } from "../lib/match-view";
 import { parseRules } from "@/domain/tournaments/rules";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { streamEmbedUrl } from "../lib/stream-embed";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
@@ -73,6 +74,14 @@ const facts = [
     label: isSolo ? t("tabs.players") : t("tabs.teams"),
     value: `${accepted} / ${tournament.capacity}`,
   },
+  ...(tournament.maxRank
+    ? [
+        {
+          label: t("facts.max_rank"),
+          value: rankLabel(createTranslator(locale, "players"), tournament.maxRank),
+        },
+      ]
+    : []),
 ];
 ---
 

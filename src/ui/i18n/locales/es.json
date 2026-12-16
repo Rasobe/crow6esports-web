@@ -1898,7 +1898,8 @@
     "facts": {
       "mode": "Modalidad",
       "format": "Formato",
-      "date": "Empieza"
+      "date": "Empieza",
+      "max_rank": "Rango máximo"
     },
     "tabs": {
       "label": "Secciones del torneo",
@@ -2156,7 +2157,9 @@
       "already_called": "Ya habéis llamado a un admin para este partido.",
       "replay_closed": "Las repeticiones se añaden con el partido ya jugado.",
       "invalid_replay": "Ese enlace no es de una repetición o grupo de ballchasing.com.",
-      "not_verified": "Todos los jugadores tienen que tener sus rangos verificados por el staff. Quien falte puede pedirlo desde Editar perfil."
+      "not_verified": "Todos los jugadores tienen que tener sus rangos verificados por el staff. Quien falte puede pedirlo desde Editar perfil.",
+      "over_rank_cap": "Algún jugador del roster pasa del rango máximo del torneo (cuenta su peak verificado en esta modalidad).",
+      "rank_missing": "Este torneo tiene rango máximo y algún jugador no tiene peak en esta modalidad. Puede añadirlo desde Editar perfil."
     },
     "mine": {
       "seo": {
@@ -2599,7 +2602,10 @@
         "courtesy": "Minutos de cortesía",
         "approval": "Aprobación",
         "stream": "Directo (Twitch o YouTube, opcional)",
-        "reason": "Motivo"
+        "reason": "Motivo",
+        "max_rank": "Rango máximo",
+        "no_max_rank": "Sin límite",
+        "max_rank_hint": "Cuenta el peak verificado de cada jugador en la modalidad del torneo, titulares y suplentes."
       },
       "settings": {
         "title": "Ajustes",
@@ -2671,7 +2677,11 @@
         "seeds_help": "Para mover a un equipo, cambia su número: 2.5 lo coloca entre el 2 y el 3.",
         "seed_move": "Mover a {name} (flechas arriba y abajo)",
         "seed_drag": "Arrastra para cambiar el seed",
-        "seed_moved": "{name}: seed {n}"
+        "seed_moved": "{name}: seed {n}",
+        "rank_cap": {
+          "over_rank_cap": "Pasa del rango máximo",
+          "rank_missing": "Sin peak en esta modalidad"
+        }
       },
       "roster": {
         "title": "Cambiar jugador",

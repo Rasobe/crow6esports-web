@@ -1898,7 +1898,8 @@
     "facts": {
       "mode": "Mode",
       "format": "Format",
-      "date": "Starts"
+      "date": "Starts",
+      "max_rank": "Highest rank"
     },
     "tabs": {
       "label": "Tournament sections",
@@ -2156,7 +2157,9 @@
       "already_called": "You've already called an admin for this match.",
       "replay_closed": "Replays can be added once the match has been played.",
       "invalid_replay": "That link is not a ballchasing.com replay or group.",
-      "not_verified": "Every player needs their ranks verified by staff. Whoever is missing can ask for it from Edit profile."
+      "not_verified": "Every player needs their ranks verified by staff. Whoever is missing can ask for it from Edit profile.",
+      "over_rank_cap": "A player in the roster is above the tournament's highest rank (their verified peak in this mode counts).",
+      "rank_missing": "This tournament has a highest rank and a player has no peak in this mode. They can add it from Edit profile."
     },
     "mine": {
       "seo": {
@@ -2599,7 +2602,10 @@
         "courtesy": "Grace minutes",
         "approval": "Approval",
         "stream": "Stream (Twitch or YouTube, optional)",
-        "reason": "Reason"
+        "reason": "Reason",
+        "max_rank": "Highest rank",
+        "no_max_rank": "No limit",
+        "max_rank_hint": "Uses each player's verified peak in the tournament mode, starters and subs."
       },
       "settings": {
         "title": "Settings",
@@ -2671,7 +2677,11 @@
         "seeds_help": "To move a team, change its number: 2.5 puts it between 2 and 3.",
         "seed_move": "Move {name} (up and down arrows)",
         "seed_drag": "Drag to change the seed",
-        "seed_moved": "{name}: seed {n}"
+        "seed_moved": "{name}: seed {n}",
+        "rank_cap": {
+          "over_rank_cap": "Above the highest rank",
+          "rank_missing": "No peak in this mode"
+        }
       },
       "roster": {
         "title": "Change player",

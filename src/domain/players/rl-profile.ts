@@ -16,6 +16,11 @@ export type RlRank = string;
 export const isRlRank = (value: string): value is RlRank =>
   (RL_RANKS as readonly string[]).includes(value);
 
+/** True si `rank` está por encima de `cap` (Bronce I es el más bajo). */
+export const isAboveRank = (rank: RlRank, cap: RlRank): boolean =>
+  RL_RANKS.indexOf(rank as (typeof RL_RANKS)[number]) >
+  RL_RANKS.indexOf(cap as (typeof RL_RANKS)[number]);
+
 /** Peak que el propio jugador declara en un modo; el staff lo verifica aparte (rank-review). */
 export interface DeclaredRank {
   playlist: Playlist;
