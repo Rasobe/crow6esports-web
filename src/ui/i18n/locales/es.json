@@ -2205,7 +2205,7 @@
       "role": "Rol",
       "since": "Desde",
       "actions": "Acciones",
-      "from_env": "ADMIN_EMAILS",
+      "from_env": "—",
       "remove": "Quitar",
       "confirm_remove": "¿Quitar el acceso al panel a {email}? Su cuenta sigue, pero ya no entrará.",
       "empty": "Todavía no hay nadie más en el staff.",
