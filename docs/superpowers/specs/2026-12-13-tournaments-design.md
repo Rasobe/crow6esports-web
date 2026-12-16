@@ -438,3 +438,12 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 - **Borrar:** lo quita de la página y de la campana de todos.
 - **Registro:** publicar y borrar quedan en el registro de decisiones con las primeras 80 letras del texto.
 - **Base de datos:** `20270106090000_add_tournament_announcements.sql`.
+
+## 36. Conservación de datos
+
+- **Plazo:** 60 días desde que el torneo pasa a acabado (`RETENTION_DAYS`). El momento se guarda en `finished_at`; si se reabre, se borra, y al volver a cerrarlo empieza otra vez.
+- **Qué se borra:** los mensajes del chat (y sus reportes), los silencios, las salas con su contraseña, los avisos de la campana del torneo y las capturas y repeticiones, tanto del almacenamiento como de los resultados.
+- **Qué se queda:** el torneo, las inscripciones, los partidos con sus marcadores, los anuncios y el registro de decisiones, que nunca copia el texto de los mensajes (§32).
+- **Cuándo:** en el cron cada 15 minutos, como mucho 5 torneos por pasada. Primero los ficheros y después la base de datos; si algo falla, el torneo queda pendiente y se reintenta. Al terminar se marca `data_purged_at`.
+- **Torneos ya acabados:** cuentan desde el día en que se aplica la migración.
+- **Base de datos:** `20270107090000_add_tournament_data_retention.sql`.

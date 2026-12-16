@@ -34,7 +34,11 @@ let reports: MatchReport[];
 let revision: number;
 let clock: Date;
 let repository: TournamentAdminRepository;
-const files: EvidenceFiles = { save: vi.fn(async () => {}), read: async () => null };
+const files: EvidenceFiles = {
+  save: vi.fn(async () => {}),
+  read: async () => null,
+  removeForMatch: async () => 0,
+};
 const first = () => matches[0]!;
 const final = () => matches.find((match) => match.side === "final")!;
 
