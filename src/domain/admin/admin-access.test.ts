@@ -79,6 +79,9 @@ describe("decideAdminAccess", () => {
     });
     expect(decide("/admin/staff", "tournaments").kind).toBe("home_redirect");
     expect(decide("/api/admin/staff", "tournaments").kind).toBe("forbidden");
+    // La tabla de cortes de MMR es solo del superadmin
+    expect(decide("/admin/ranks", "tournaments").kind).toBe("home_redirect");
+    expect(decide("/api/admin/ranks", "tournaments").kind).toBe("forbidden");
     expect(decide("/api/admin/tryouts/abc", "tournaments").kind).toBe("forbidden");
     expect(decide("/admin/tournamentsx", "tournaments").kind).toBe("home_redirect");
     expect(decide("/ADMIN//Tryouts", "tournaments").kind).toBe("home_redirect");

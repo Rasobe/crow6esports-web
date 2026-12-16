@@ -37,7 +37,7 @@ function setup(loggedIn = true) {
   } as unknown as PlayerContext;
   const announce = vi.fn().mockResolvedValue(undefined);
   const handle = createProfileDetailsHandler({
-    cutoffs: MMR_CUTOFFS,
+    getCutoffs: async () => MMR_CUTOFFS,
     getAnnouncer: () => announce,
   });
   return { account, context, handle, announce };

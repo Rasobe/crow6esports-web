@@ -12,13 +12,14 @@ const redirect = (location: string) =>
   new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
 
 interface ProfileDetailsDeps {
-  cutoffs: MmrCutoffs;
+  /** La tabla con la que se calcula el rango: la del panel o la del código. */
+  getCutoffs: () => Promise<MmrCutoffs>;
   /** Avisa al staff de que hay peaks nuevos que verificar; null si no hay a quién. */
   getAnnouncer: () => ((displayName: string) => Promise<void>) | null;
 }
 
 /** Guarda el enlace a RL Tracker y los peaks con su MMR, y vuelve a la página de edición. */
-export function createProfileDetailsHandler({ cutoffs, getAnnouncer }: ProfileDetailsDeps) {
+export function createProfileDetailsHandler({ getCutoffs, getAnnouncer }: ProfileDetailsDeps) {
   return async (request: Request, context: PlayerContext | null): Promise<Response> => {
     if (!isSameOriginStrict(request)) {
       return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
@@ -37,7 +38,7 @@ export function createProfileDetailsHandler({ cutoffs, getAnnouncer }: ProfileDe
             PLAYLISTS.map((playlist) => [playlist, fields[`mmr_${playlist}`] ?? ""]),
           ),
         },
-        cutoffs,
+        await getCutoffs(),
       );
       if (!result.ok) return redirect(`${back}?error=${result.error}`);
       if (result.submitted) await announce(getAnnouncer(), result.displayName);

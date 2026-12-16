@@ -2,8 +2,7 @@
 import "./player-profile.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
-import { MMR_CUTOFFS } from "@config/rl-ranks";
-import { rankForMmr } from "@/domain/players/mmr-ranks";
+import { rankForMmr, type MmrCutoffs } from "@/domain/players/mmr-ranks";
 import type { EditableProfile } from "@/domain/players/player-account.repository";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { MMR_MAX, MMR_MIN, PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
@@ -22,9 +21,11 @@ interface Props {
   state: PlayerEditState;
   saved: boolean;
   error: string | null;
+  /** La tabla con la que se calcula el rango: la del panel o la del código. */
+  cutoffs: MmrCutoffs;
 }
 
-const { state, saved, error } = Astro.props;
+const { state, saved, error, cutoffs } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const te = createTranslator(locale, "players.edit");
@@ -38,7 +39,7 @@ const avatar = state.kind === "ready" ? discordAvatarSrc(state.profile.avatarUrl
 const rankLabels = RL_RANKS.map((rank) => rankLabel(t, rank));
 const shownRank = (playlist: (typeof PLAYLISTS)[number]) => {
   const mmr = declared(playlist)?.mmr;
-  return mmr === null || mmr === undefined ? null : rankForMmr(MMR_CUTOFFS, playlist, mmr);
+  return mmr === null || mmr === undefined ? null : rankForMmr(cutoffs, playlist, mmr);
 };
 const declared = (playlist: string) =>
   state.kind === "ready"
@@ -143,6 +144,7 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
               <peak-rank
                 class="player-edit__playlist"
                 data-playlist={playlist}
+                data-cutoffs={JSON.stringify(cutoffs[playlist])}
                 data-labels={JSON.stringify(rankLabels)}
                 data-none={te("rank_none")}
               >
@@ -191,8 +193,7 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
 </div>
 
 <script>
-  import { MMR_CUTOFFS } from "@config/rl-ranks";
-  import { rankForMmr } from "@/domain/players/mmr-ranks";
+  import { rankForMmr, type MmrCutoffs } from "@/domain/players/mmr-ranks";
   import { isPlaylist, parseMmr, RL_RANKS } from "@/domain/players/rl-profile";
   import { rankIconSrc } from "./rank-badge/rank-icon";
 
@@ -205,6 +206,8 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
       const playlist = this.dataset.playlist ?? "";
       if (!input || !icon || !label || !isPlaylist(playlist)) return;
       const labels = JSON.parse(this.dataset.labels ?? "[]") as string[];
+      // Solo hace falta la escala de este modo
+      const cutoffs = { [playlist]: JSON.parse(this.dataset.cutoffs ?? "[0]") } as MmrCutoffs;
       const update = () => {
         const mmr = parseMmr(input.value);
         if (mmr === null) {
@@ -212,7 +215,7 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
           label.textContent = this.dataset.none ?? "";
           return;
         }
-        const rank = rankForMmr(MMR_CUTOFFS, playlist, mmr);
+        const rank = rankForMmr(cutoffs, playlist, mmr);
         icon.src = rankIconSrc(rank);
         icon.hidden = false;
         label.textContent = labels[RL_RANKS.indexOf(rank)] ?? "";

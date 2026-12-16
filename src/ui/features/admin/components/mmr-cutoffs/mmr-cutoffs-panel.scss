@@ -1,0 +1,86 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .mmr-cutoffs {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-width: 0;
+    margin-top: var(--space-6);
+
+    // En móvil la tabla se desliza dentro de su caja, sin ensanchar la página
+    > .pickem-admin__table-wrap {
+      max-width: 100%;
+    }
+  }
+
+  .mmr-cutoffs__source {
+    margin: var(--space-6) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  .mmr-cutoffs__table {
+    th,
+    td {
+      padding-block: var(--space-2);
+    }
+
+    tbody th {
+      font-weight: 400;
+    }
+  }
+
+  .mmr-cutoffs__rank {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    white-space: nowrap;
+
+    img {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+
+  .mmr-cutoffs__input {
+    width: 6.5rem;
+
+    @include below(sm) {
+      width: 4.75rem;
+    }
+
+    min-height: 2.25rem;
+    font-variant-numeric: tabular-nums;
+
+    &[readonly] {
+      color: var(--text-muted);
+    }
+  }
+
+  // Distinto de la tabla del código: se ve qué se ha tocado
+  .mmr-cutoffs__input--changed {
+    border-color: var(--warning);
+  }
+
+  .mmr-cutoffs__check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 700;
+    cursor: pointer;
+
+    input {
+      width: 1.125rem;
+      height: 1.125rem;
+      accent-color: var(--brand);
+    }
+  }
+
+  .mmr-cutoffs__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+}
