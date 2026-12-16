@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { ChatModeration, ModeratedMessage } from "@/domain/tournaments/chat-moderation";
+import type { NotificationOutbox } from "@/domain/players/notification";
 import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import type { RegistrationError } from "@/domain/tournaments/registration";
@@ -62,9 +63,12 @@ const createModeration = (message: ModeratedMessage | null = MESSAGE) =>
   }) satisfies ChatModeration;
 const ADMIN = "admin@crow6.test";
 
+const outbox = { deliver: vi.fn(async () => {}) } satisfies NotificationOutbox;
+
 function setup(
   overrides: Partial<TournamentAdminRepository> = {},
   moderation: ChatModeration = createModeration(),
+  calls: Partial<AdminCallRepository> = {},
 ) {
   const repository = {
     create: vi.fn(async (data: NewTournament): Promise<Tournament> => ({
@@ -79,10 +83,11 @@ function setup(
   } as unknown as TournamentAdminRepository;
   const deps = {
     getRepository: () => repository,
-    getCalls: () => ({}) as AdminCallRepository,
+    getCalls: () => calls as AdminCallRepository,
     getRosters: () => rosters,
     getDecisions: () => decisions,
     getChatModeration: () => moderation,
+    getOutbox: () => outbox,
     createId: () => "id",
     createCode: () => "a1b2c3d4e5",
     createRoomCode: (length: number) => "K".repeat(length),
@@ -199,6 +204,45 @@ describe("createTournamentActionHandler", () => {
     );
   });
 
+  it("avisa en la campana al equipo que llamó cuando un admin la atiende", async () => {
+    const callId = "22222222-2222-4222-8222-222222222222";
+    const call = {
+      id: callId,
+      matchId: "m1",
+      entryId: "e1",
+      reason: "other" as const,
+      message: "",
+      createdAt: "2027-01-10T19:00:00.000Z",
+      takenAt: null,
+    };
+    outbox.deliver.mockClear();
+    const { act } = setup(
+      {
+        findBySlug: async () => ({ ...live, isPrivate: false }),
+        listEntries: async () =>
+          [
+            { id: "e1", name: "Crow 6" },
+            { id: "e2", name: "Nova" },
+          ] as TournamentEntry[],
+        listMatches: async () =>
+          [
+            { id: "m1", round: 1, position: 0, side: "upper", teamAId: "e1", teamBId: "e2" },
+          ] as TournamentMatch[],
+      },
+      createModeration(),
+      { listOpen: async () => [call], take: vi.fn(async () => {}) },
+    );
+    expect(location(await act(post({ intent: "take_call", callId }), "copa"))).toContain("saved=1");
+    expect(outbox.deliver).toHaveBeenCalledWith("t", [
+      expect.objectContaining({
+        key: `t:call_taken:${callId}`,
+        kind: "call_taken",
+        entryIds: ["e1"],
+        linkPath: "/tournaments/copa/m/1",
+      }),
+    ]);
+  });
+
   it("avisa si se pide la predicción sin la IA configurada", async () => {
     const { act } = setup({ findBySlug: async () => live });
     expect(location(await act(post({ intent: "predict" }), "copa"))).toContain(
@@ -236,6 +280,7 @@ describe("createTournamentActionHandler", () => {
       getRosters: () => rosters,
       getDecisions: () => decisions,
       getChatModeration: () => createModeration(),
+      getOutbox: () => outbox,
       createId: () => "id",
       createCode: () => "a1b2c3d4e5",
       createRoomCode: (length: number) => "K".repeat(length),

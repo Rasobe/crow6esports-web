@@ -1,0 +1,46 @@
+---
+import "./notification-bell.scss";
+import { Icon } from "@/ui/shared/components/icons";
+import { createTranslator, getMessages } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "nav.notifications");
+---
+
+<!--
+  Como el menú de cuenta, sale de la sesión que pide el navegador: sin sesión no se enseña. Al
+  abrirla se cargan los últimos avisos y se dan por leídos.
+-->
+<notification-bell
+  class="notification-bell"
+  hidden
+  data-locale={locale}
+  data-aria={t("aria")}
+  data-aria-unread={t("aria_unread")}
+  data-failed={t("failed")}
+  data-kinds={JSON.stringify(getMessages(locale, "nav.notifications.kinds"))}
+>
+  <button
+    type="button"
+    class="notification-bell__trigger"
+    aria-expanded="false"
+    aria-controls="notification-bell-panel"
+    aria-label={t("aria")}
+  >
+    <Icon name="bell" size={20} />
+    <span class="notification-bell__count" aria-hidden="true" hidden></span>
+  </button>
+
+  <div class="notification-bell__panel" id="notification-bell-panel" hidden>
+    <p class="notification-bell__title">{t("title")}</p>
+    <p class="notification-bell__empty" hidden>
+      {t("empty")}
+    </p>
+    <p class="notification-bell__error" role="alert" hidden></p>
+    <ol class="notification-bell__list"></ol>
+  </div>
+</notification-bell>
+
+<script>
+  import "./notification-bell";
+</script>

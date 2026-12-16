@@ -72,6 +72,7 @@ export function createPlayerSessionHandler() {
         player,
         context && player ? context.accountFor(player.userId) : null,
         async () => (context ? countPendingCheckIns(context.tournamentsFor()) : 0),
+        async () => (context ? context.notificationsFor().countUnread() : 0),
       );
       return new Response(JSON.stringify(session), { headers });
     } catch (error) {

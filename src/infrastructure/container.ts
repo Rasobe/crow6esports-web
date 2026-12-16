@@ -42,6 +42,7 @@ import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { ChatModeration } from "@/domain/tournaments/chat-moderation";
+import type { NotificationOutbox } from "@/domain/players/notification";
 import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import type { RulesTemplateRepository } from "@/domain/tournaments/rules";
@@ -84,6 +85,10 @@ import {
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createSupabaseAdminCallRepository } from "./tournaments/admin-call.supabase-repository";
 import { createSupabaseChatModeration } from "./tournaments/chat-moderation.supabase-repository";
+import {
+  createSupabaseNotificationInbox,
+  createSupabaseNotificationOutbox,
+} from "./players/notification.supabase";
 import { createSupabaseMatchReplayRepository } from "./tournaments/match-replay.supabase-repository";
 import { createDiscordPlayerNotifier } from "./tournaments/discord-player-notifier";
 import { createPlayerNoticeSender } from "./tournaments/notify-players";
@@ -180,6 +185,7 @@ function createPlayerContext(request: Request, cookies: AstroCookies): PlayerCon
     teamsFor: () => createSupabaseTeamAccount(client),
     tournamentsFor: () => createSupabaseTournamentAccount(client),
     chatFor: () => createSupabasePlayerChat(client),
+    notificationsFor: () => createSupabaseNotificationInbox(client),
   };
 }
 
@@ -238,6 +244,9 @@ export const container = {
   get adminChat(): MatchChat {
     return createSupabaseAdminChat(resolveSupabaseClient());
   },
+  get notificationOutbox(): NotificationOutbox {
+    return createSupabaseNotificationOutbox(resolveSupabaseClient());
+  },
   get chatModeration(): ChatModeration {
     return createSupabaseChatModeration(resolveSupabaseClient());
   },
@@ -253,7 +262,7 @@ export const container = {
   get matchReplays(): MatchReplayRepository {
     return createSupabaseMatchReplayRepository(resolveSupabaseClient());
   },
-  /** Avisa en Discord a los jugadores; sin DISCORD_TOURNAMENT_WEBHOOK_URL no hace nada. */
+  /** Avisa a los jugadores en la web y, con DISCORD_TOURNAMENT_WEBHOOK_URL, en Discord. */
   get notifyPlayers() {
     return createPlayerNoticeSender({
       getRepository: () => createSupabaseTournamentAdminRepository(resolveSupabaseClient()),
@@ -262,6 +271,7 @@ export const container = {
         DISCORD_TOURNAMENT_WEBHOOK_URL
           ? createDiscordPlayerNotifier(DISCORD_TOURNAMENT_WEBHOOK_URL)
           : null,
+      getOutbox: () => createSupabaseNotificationOutbox(resolveSupabaseClient()),
     });
   },
   /** Null sin DISCORD_STAFF_WEBHOOK_URL: los avisos se quedan en el panel. */

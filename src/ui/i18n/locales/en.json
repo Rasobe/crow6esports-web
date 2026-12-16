@@ -38,7 +38,20 @@
     "account_tournaments": "My tournaments",
     "account_check_in": "Check-in",
     "account_check_in_aria": "Your account: you have a pending check-in",
-    "language": "Language"
+    "language": "Language",
+    "notifications": {
+      "aria": "Notifications",
+      "aria_unread": "Notifications: {count} unread",
+      "title": "Notifications",
+      "empty": "No notifications. You'll see here when your match is ready, when the other team reports a result or when an admin takes your call.",
+      "failed": "Notifications couldn't be loaded. Try again.",
+      "kinds": {
+        "check_in_open": "Check-in is open for {tournament}. Confirm before it starts.",
+        "match_ready": "Your match {match} in {tournament} is ready: {teams}.",
+        "result_reported": "{reporter} reported the result of match {match} in {tournament}. Confirm it or report yours.",
+        "call_taken": "An admin is handling your call in match {match} of {tournament}."
+      }
+    }
   },
   "home": {
     "seo": {

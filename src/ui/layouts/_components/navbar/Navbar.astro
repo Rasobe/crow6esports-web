@@ -7,6 +7,7 @@ import { createTranslator, localizePath, stripLocale, type Locale } from "@/ui/i
 import { AccountMenu } from "./_components/account-menu";
 import type { MenuItem } from "./_components/menu-item";
 import { MobileMenu } from "./_components/mobile-menu";
+import { NotificationBell } from "./_components/notification-bell";
 import { NavGroup } from "./_components/nav-group";
 
 interface Props {
@@ -68,6 +69,7 @@ const items: MenuItem[] = navigationConfig.mainNav.map((item) =>
     </ul>
 
     <div class="navbar__actions">
+      <NotificationBell />
       <AccountMenu localePaths={localePaths} />
       <Button variant="primary" size="sm" href={ROUTES.tryouts} class="navbar__cta">
         {t("join")}

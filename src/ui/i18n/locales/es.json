@@ -38,7 +38,20 @@
     "account_tournaments": "Mis torneos",
     "account_check_in": "Check-in",
     "account_check_in_aria": "Tu cuenta: tienes un check-in pendiente",
-    "language": "Idioma"
+    "language": "Idioma",
+    "notifications": {
+      "aria": "Avisos",
+      "aria_unread": "Avisos: {count} sin leer",
+      "title": "Avisos",
+      "empty": "No tienes avisos. Aquí verás cuándo está listo tu partido, si el rival pone el resultado o si un admin atiende tu llamada.",
+      "failed": "No se han podido cargar los avisos. Inténtalo otra vez.",
+      "kinds": {
+        "check_in_open": "Check-in abierto en {tournament}. Confírmalo antes de que empiece.",
+        "match_ready": "Tu partido {match} de {tournament} está listo: {teams}.",
+        "result_reported": "{reporter} ha puesto el resultado del partido {match} de {tournament}. Confírmalo o pon el vuestro.",
+        "call_taken": "Un admin está atendiendo vuestra llamada en el partido {match} de {tournament}."
+      }
+    }
   },
   "home": {
     "seo": {
