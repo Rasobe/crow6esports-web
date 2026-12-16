@@ -3,7 +3,9 @@ import {
   ChatError,
   isChatError,
   type ChatMessage,
+  type ChatReport,
   type MatchChat,
+  type PlayerMatchChat,
 } from "@/domain/tournaments/match-chat";
 
 interface MessageRow {
@@ -12,6 +14,15 @@ interface MessageRow {
   author_name: string;
   body: string;
   created_at: string;
+  is_hidden: boolean;
+}
+
+interface ReportRow {
+  is_first: boolean;
+  tournament_name: string;
+  tournament_slug: string;
+  match_id: string;
+  author_name: string;
 }
 
 const toMessage = (row: MessageRow, isMine: boolean): ChatMessage => ({
@@ -21,6 +32,7 @@ const toMessage = (row: MessageRow, isMine: boolean): ChatMessage => ({
   body: row.body,
   sentAt: row.created_at,
   isMine,
+  isHidden: row.is_hidden,
 });
 
 /** Postgres: sin permiso. Las funciones del chat solo están cerradas a quien no tiene sesión. */
@@ -33,7 +45,7 @@ function check(action: string, error: { message: string; code?: string } | null)
 }
 
 /** Con la sesión del jugador: la base de datos comprueba que juega ese partido. */
-export function createSupabasePlayerChat(client: SupabaseClient): MatchChat {
+export function createSupabasePlayerChat(client: SupabaseClient): PlayerMatchChat {
   return {
     async list(matchId, after) {
       const { data, error } = await client.rpc("my_match_messages", {
@@ -52,10 +64,24 @@ export function createSupabasePlayerChat(client: SupabaseClient): MatchChat {
       });
       check("send the chat message", error);
     },
+    async report(messageId): Promise<ChatReport> {
+      const { data, error } = await client
+        .rpc("report_match_message", { p_message_id: messageId })
+        .single<ReportRow>();
+      check("report the chat message", error);
+      if (!data) throw new Error("Could not report the chat message: no row");
+      return {
+        isFirst: data.is_first,
+        tournamentName: data.tournament_name,
+        tournamentSlug: data.tournament_slug,
+        matchId: data.match_id,
+        author: data.author_name,
+      };
+    },
   };
 }
 
-/** Con la clave de servicio, solo para el panel. */
+/** Con la clave de servicio, solo para el panel: ve el texto oculto y a quién se ha silenciado. */
 export function createSupabaseAdminChat(client: SupabaseClient): MatchChat {
   return {
     async list(matchId, after) {
@@ -64,7 +90,10 @@ export function createSupabaseAdminChat(client: SupabaseClient): MatchChat {
         p_after: after,
       });
       check("read the match chat", error);
-      return ((data ?? []) as MessageRow[]).map((row) => toMessage(row, row.side === "admin"));
+      return ((data ?? []) as (MessageRow & { is_muted: boolean })[]).map((row) => ({
+        ...toMessage(row, row.side === "admin"),
+        isMuted: row.is_muted,
+      }));
     },
     async send(matchId, body) {
       const { error } = await client

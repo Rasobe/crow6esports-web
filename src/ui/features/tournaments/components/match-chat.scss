@@ -60,6 +60,73 @@
       background: var(--brand-wash);
       border-left: 3px solid var(--brand);
     }
+
+    &[data-hidden="true"] {
+      color: var(--text-muted);
+      background: transparent;
+      border: 1px dashed var(--border-soft);
+    }
+  }
+
+  .match-chat__tag {
+    font-style: normal;
+    color: var(--danger);
+  }
+
+  .match-chat__note {
+    margin-top: var(--space-1);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  // Discreto: está en cada mensaje del rival y no debe competir con la conversación
+  .match-chat__action {
+    padding: 0;
+    margin-top: var(--space-1);
+    font: inherit;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+    }
+  }
+
+  .match-chat__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    align-items: start;
+
+    summary {
+      margin-top: var(--space-1);
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    details[open] form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+      align-items: center;
+      margin-top: var(--space-2);
+    }
   }
 
   .match-chat__author {

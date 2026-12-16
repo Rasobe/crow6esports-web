@@ -405,3 +405,11 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 - **Dónde se elige:** "Rango máximo" en el formulario del torneo, al crearlo o después. Vacío es sin límite.
 - **Quién lo comprueba:** la base de datos, al meter a cada jugador en una inscripción (`over_rank_cap`, `rank_missing`). No se comprueba lo que hace el staff ni los equipos de prueba. Tampoco se vuelve a mirar si el límite cambia o un jugador sube después: el panel marca en "Inscripciones" a quien no lo cumple.
 - **En público:** la cabecera del torneo enseña el rango máximo.
+
+## 32. Moderación del chat
+
+- **Reportar:** cada mensaje del rival lleva "Reportar" (`POST /api/tournaments/chat-report`). La base de datos comprueba que quien reporta juega el partido y que el mensaje es del otro equipo; un reporte por jugador y mensaje, como mucho 10 cada 10 minutos. Solo el primer reporte de un mensaje avisa al staff en Discord, sin el texto: se lee en el panel.
+- **Ocultar:** el staff lo oculta desde el chat del partido o desde "Moderación del chat" en el panel del torneo. Los jugadores lo reciben sin texto ("Un admin ha ocultado este mensaje") y el panel lo sigue mostrando, marcado. Los ocultos vuelven en cada consulta del chat, así que quien ya lo tenía en pantalla lo ve cambiar sin recargar. Al volver a mostrarlo, el jugador lo ve al recargar.
+- **Silenciar:** con motivo obligatorio, a quien escribió un mensaje, en todos los chats del torneo. Puede seguir leyendo; al escribir ve que está silenciado. Se quita desde la lista de silenciados.
+- **Registro:** ocultar, mostrar, descartar reportes, silenciar y quitar el silencio quedan en el registro de decisiones con el autor del mensaje, pero sin copiar su texto, porque el registro se conserva cuando el chat se borre.
+- **Base de datos:** `20270103090000_add_chat_moderation.sql`.

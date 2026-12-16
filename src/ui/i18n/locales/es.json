@@ -2022,7 +2022,21 @@
         "placeholder": "Escribe un mensaje",
         "send": "Enviar",
         "too_fast": "Vas muy rápido: espera unos segundos.",
-        "failed": "No se ha enviado. Inténtalo otra vez."
+        "failed": "No se ha enviado. Inténtalo otra vez.",
+        "muted": "Un admin te ha silenciado en este torneo: puedes leer el chat, pero no escribir.",
+        "hidden_note": "Un admin ha ocultado este mensaje.",
+        "report": "Reportar",
+        "report_label": "Reportar el mensaje de {author}",
+        "reported": "Reportado. Lo revisará un admin.",
+        "moderation": {
+          "hide": "Ocultar",
+          "show": "Mostrar",
+          "mute": "Silenciar",
+          "mute_reason": "Motivo (queda en el registro)",
+          "mute_confirm": "Silenciar en el torneo",
+          "hidden_tag": "Oculto",
+          "muted_tag": "Silenciado"
+        }
       },
       "replays": {
         "title": "Repeticiones",
@@ -2491,7 +2505,8 @@
         "matches": "Partidos",
         "entries": "Inscripciones",
         "decisions": "Decisiones",
-        "settings": "Ajustes"
+        "settings": "Ajustes",
+        "moderation": "Moderación"
       },
       "format": {
         "single_elim": "Eliminación simple",
@@ -2568,7 +2583,10 @@
         "ai_locked": "El cuadro ya tiene predicción o algún resultado: no se puede rehacer.",
         "ai_failed": "La IA no ha respondido o no se ha podido guardar su predicción. Inténtalo otra vez.",
         "ai_invalid": "La predicción de la IA no cuadraba con el cuadro. Inténtalo otra vez.",
-        "confirm_name": "Escribe el nombre exacto del torneo para borrarlo."
+        "confirm_name": "Escribe el nombre exacto del torneo para borrarlo.",
+        "message_not_found": "Ese mensaje ya no existe o no es de este torneo.",
+        "not_mutable": "Los mensajes de los admins no se pueden silenciar.",
+        "not_muted": "Ese jugador ya puede escribir."
       },
       "create": {
         "title": "Nuevo torneo",
@@ -2761,6 +2779,22 @@
           "search_placeholder": "Crow 6, 12…",
           "count": "{n} partidos"
         }
+      },
+      "moderation": {
+        "title": "Moderación del chat",
+        "help": "Mensajes que han reportado los jugadores y quién no puede escribir. Lo que hagas aquí queda en el registro de decisiones, sin copiar el texto del mensaje.",
+        "empty": "No hay mensajes reportados.",
+        "reports": "{count} reportes",
+        "one_report": "1 reporte",
+        "hidden": "Oculto",
+        "muted": "Silenciado",
+        "hide": "Ocultar",
+        "dismiss": "Descartar",
+        "mute": "Silenciar al autor",
+        "mute_reason": "Motivo (queda en el registro)",
+        "muted_title": "Silenciados",
+        "muted_by": "por {admin}",
+        "unmute": "Dejar escribir"
       }
     },
     "pickem": {

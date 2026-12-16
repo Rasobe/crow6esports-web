@@ -1,6 +1,7 @@
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
 import type { EscalationReason } from "@/domain/tournaments/match-escalation";
 import type { CallReason } from "@/domain/tournaments/admin-call";
+import type { ChatReport } from "@/domain/tournaments/match-chat";
 
 /** Lo que lee el staff, en el panel y en Discord. */
 export const CALL_REASON_LABELS: Record<CallReason, string> = {
@@ -65,4 +66,15 @@ export const escalationMessage = (page: Page, reason: EscalationReason, origin: 
     matchLine(page),
     ESCALATION_TEXT[reason],
     panelLink(page, origin),
+  ].join("\n");
+
+/** El texto del mensaje no va a Discord: se lee en el panel, donde se puede ocultar. */
+export const chatReportMessage = (
+  report: Pick<ChatReport, "tournamentName" | "tournamentSlug" | "matchId" | "author">,
+  origin: string,
+): string =>
+  [
+    "🚩 **Mensaje reportado en el chat**",
+    `${escapeMarkdown(report.tournamentName)} · De ${escapeMarkdown(report.author)}`,
+    `<${origin}/admin/tournaments/${report.tournamentSlug}#moderacion>`,
   ].join("\n");

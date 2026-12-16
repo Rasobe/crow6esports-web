@@ -2022,7 +2022,21 @@
         "placeholder": "Write a message",
         "send": "Send",
         "too_fast": "Too fast: wait a few seconds.",
-        "failed": "It wasn't sent. Try again."
+        "failed": "It wasn't sent. Try again.",
+        "muted": "An admin has muted you in this tournament: you can read the chat but not write.",
+        "hidden_note": "An admin hid this message.",
+        "report": "Report",
+        "report_label": "Report {author}'s message",
+        "reported": "Reported. An admin will review it.",
+        "moderation": {
+          "hide": "Hide",
+          "show": "Show",
+          "mute": "Mute",
+          "mute_reason": "Reason (kept in the log)",
+          "mute_confirm": "Mute in the tournament",
+          "hidden_tag": "Hidden",
+          "muted_tag": "Muted"
+        }
       },
       "replays": {
         "title": "Replays",
@@ -2491,7 +2505,8 @@
         "matches": "Matches",
         "entries": "Entries",
         "decisions": "Decisions",
-        "settings": "Settings"
+        "settings": "Settings",
+        "moderation": "Moderation"
       },
       "format": {
         "single_elim": "Single elimination",
@@ -2568,7 +2583,10 @@
         "ai_locked": "The bracket already has a prediction or a result: it cannot be redone.",
         "ai_failed": "The AI did not answer or its prediction could not be saved. Try again.",
         "ai_invalid": "The AI prediction did not match the bracket. Try again.",
-        "confirm_name": "Type the exact tournament name to delete it."
+        "confirm_name": "Type the exact tournament name to delete it.",
+        "message_not_found": "That message no longer exists or isn't from this tournament.",
+        "not_mutable": "Admin messages can't be muted.",
+        "not_muted": "That player can already write."
       },
       "create": {
         "title": "New tournament",
@@ -2761,6 +2779,22 @@
           "search_placeholder": "Crow 6, 12…",
           "count": "{n} matches"
         }
+      },
+      "moderation": {
+        "title": "Chat moderation",
+        "help": "Messages reported by players and who can't write. What you do here goes to the decision log, without copying the message text.",
+        "empty": "No reported messages.",
+        "reports": "{count} reports",
+        "one_report": "1 report",
+        "hidden": "Hidden",
+        "muted": "Muted",
+        "hide": "Hide",
+        "dismiss": "Dismiss",
+        "mute": "Mute the author",
+        "mute_reason": "Reason (kept in the log)",
+        "muted_title": "Muted",
+        "muted_by": "by {admin}",
+        "unmute": "Let them write"
       }
     },
     "pickem": {
