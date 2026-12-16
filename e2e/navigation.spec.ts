@@ -37,6 +37,7 @@ test("lists every published page in the sitemap", async ({ request }) => {
 
 test("switches locale keeping the current path", async ({ page }) => {
   await page.goto("/es/team");
+  await page.getByRole("button", { name: "Tu cuenta" }).click();
   await page.getByRole("link", { name: "EN", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/team$/);
 });

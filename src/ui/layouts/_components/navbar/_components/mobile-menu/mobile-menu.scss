@@ -34,26 +34,18 @@
     }
   }
 
-  .mobile-menu__overlay {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-overlay);
-    background: var(--bg-scrim);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-  }
-
+  // Ocupa toda la pantalla bajo la cabecera: no hace falta capa detrás
   .mobile-menu__drawer {
     position: fixed;
     top: var(--navbar-h);
     left: 0;
     right: 0;
     z-index: var(--z-drawer);
-    background: var(--bg-surface);
-    border-bottom: var(--line);
-    max-height: calc(100dvh - var(--navbar-h));
-    padding: var(--space-6);
+    height: calc(100dvh - var(--navbar-h));
+    // Abajo solo lo justo, más la barra de gestos del sistema si la hay
+    padding: var(--space-4) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
     overflow-y: auto;
+    background: var(--bg-base);
     transform: translateY(-8px);
     opacity: 0;
     visibility: hidden;
@@ -72,76 +64,106 @@
     transition-delay: 0s;
   }
 
-  .mobile-menu__links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .mobile-menu__nav {
     display: flex;
     flex-direction: column;
+    min-height: 100%;
+  }
+
+  .mobile-menu__links {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-menu__link,
+  .mobile-menu__group {
+    display: block;
+    padding-block: var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    color: var(--text-primary);
   }
 
   .mobile-menu__link {
-    display: block;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-base);
-    font-weight: 600;
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--text-secondary);
     text-decoration: none;
-    padding: var(--space-4) 0 var(--space-4) var(--space-4);
-    border-bottom: var(--line-subtle);
-    border-left: 2px solid transparent;
-    transition:
-      color var(--duration-base) var(--ease-standard),
-      border-color var(--duration-base) var(--ease-standard);
+    transition: color var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
   }
 
   .mobile-menu__group {
-    padding: var(--space-4) 0 var(--space-1) var(--space-4);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 600;
-    color: var(--text-muted);
+    padding-bottom: var(--space-1);
   }
 
   .mobile-menu__link--nested {
-    padding-left: var(--space-8);
-  }
-
-  .mobile-menu__link:hover {
-    color: var(--text-primary);
+    padding-block: var(--space-2-5);
+    padding-left: var(--space-4);
+    font-size: var(--fs-lg);
+    color: var(--text-secondary);
   }
 
   .mobile-menu__link--active {
     color: var(--brand);
-    border-left-color: var(--brand);
+  }
+
+  // El pie baja al fondo: Únete, entrar e idioma quedan a mano del pulgar
+  .mobile-menu__footer {
+    margin-top: auto;
+    padding-top: var(--space-8);
   }
 
   .mobile-menu__cta {
     display: block;
-    margin-top: var(--space-5);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-    color: var(--brand-fg);
-    background: var(--brand);
-    text-decoration: none;
-    text-align: center;
     padding: var(--space-4) var(--space-6);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    letter-spacing: var(--tracking-tight);
+    color: var(--brand-fg);
+    text-align: center;
+    text-decoration: none;
+    background: var(--brand);
     clip-path: polygon(0 0, 100% 0, calc(100% - var(--space-3)) 100%, 0 100%);
     transition: background var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      background: var(--brand-hover);
+    }
+
+    &:focus-visible {
+      clip-path: none;
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
   }
 
-  .mobile-menu__cta:hover {
-    background: var(--brand-hover);
+  .mobile-menu__meta {
+    display: flex;
+    align-items: center;
+    margin-top: var(--space-3);
+
+    // El margen negativo compensa el relleno del último botón: "EN" se alinea con el borde
+    .locale-switcher {
+      margin-right: calc(-1 * var(--space-2-5));
+      margin-left: auto;
+    }
   }
 
-  .mobile-menu__cta:focus-visible {
-    clip-path: none;
-    outline: 2px solid var(--brand);
-    outline-offset: 2px;
+  .mobile-menu__locale-label {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--text-muted);
   }
 }

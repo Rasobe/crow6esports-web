@@ -13,7 +13,7 @@
     "coaching": "Coaching",
     "tryouts": "Tryouts",
     "about_us": "Sobre nosotros",
-    "join": "Únete",
+    "join": "Únete al equipo",
     "home_aria": "Crow 6 eSports, Inicio",
     "locale_switcher_aria": "Seleccionar idioma",
     "menu_aria": "Menú de navegación",
@@ -21,10 +21,9 @@
     "skip_to_content": "Saltar al contenido",
     "menu_close_aria": "Cerrar menú",
     "pickem": "Predicciones",
-    "account_sign_in": "Entrar",
+    "account_sign_in": "Iniciar sesión",
     "account_menu_aria": "Tu cuenta",
     "account_profile": "Mi perfil",
-    "account_edit": "Editar perfil",
     "account_create": "Crear mi perfil",
     "account_sign_out": "Cerrar sesión",
     "players": "Jugadores",
@@ -38,7 +37,8 @@
     },
     "account_tournaments": "Mis torneos",
     "account_check_in": "Check-in",
-    "account_check_in_aria": "Tu cuenta: tienes un check-in pendiente"
+    "account_check_in_aria": "Tu cuenta: tienes un check-in pendiente",
+    "language": "Idioma"
   },
   "home": {
     "seo": {

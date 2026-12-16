@@ -24,7 +24,8 @@ export type IconName =
   | "chevron-up"
   | "chevron-down"
   | "trash"
-  | "plus";
+  | "plus"
+  | "user";
 
 export type StrokedIconName =
   | "arrow-left"
@@ -45,7 +46,8 @@ export type StrokedIconName =
   | "chevron-up"
   | "chevron-down"
   | "trash"
-  | "plus";
+  | "plus"
+  | "user";
 export type FilledIconName = Exclude<IconName, StrokedIconName>;
 
 /** Filled 16x16 glyphs rendered with currentColor. */
@@ -132,6 +134,10 @@ export const STROKED_ICONS: Record<StrokedIconName, { strokeWidth: number; paths
     ],
   },
   plus: { strokeWidth: 2, paths: ["M12 5v14M5 12h14"] },
+  user: {
+    strokeWidth: 1.75,
+    paths: ["M17 8A5 5 0 1 1 7 8a5 5 0 0 1 10 0z", "M20 21a8 8 0 0 0-16 0"],
+  },
   alert: {
     strokeWidth: 2,
     paths: [

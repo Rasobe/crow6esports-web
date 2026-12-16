@@ -10,55 +10,18 @@
     min-height: 44px;
   }
 
-  .account-menu__sign-in,
   .account-menu__trigger {
     display: none;
-  }
-
-  .account-menu[data-state="guest"] .account-menu__sign-in {
-    display: inline-flex;
-  }
-
-  .account-menu[data-state="signed-in"] .account-menu__trigger {
-    display: grid;
-  }
-
-  .account-menu__sign-in {
-    align-items: center;
-    min-height: 44px;
-    padding-inline: var(--space-2);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--text-secondary);
-    transition: color var(--duration-fast) var(--ease-standard);
-
-    &:hover {
-      color: var(--brand);
-    }
-  }
-
-  .account-menu__trigger {
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     padding: 0;
     overflow: hidden;
-    font-family: var(--ff-display);
-    font-size: var(--fs-lg);
-    color: var(--brand-fg);
-    background: var(--brand);
-    border: 0;
     cursor: pointer;
-    clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
-    transition: filter var(--duration-fast) var(--ease-standard);
-
-    &:hover {
-      filter: brightness(1.12);
-    }
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard),
+      filter var(--duration-fast) var(--ease-standard);
 
     &:focus-visible {
       clip-path: none;
@@ -67,7 +30,50 @@
     }
   }
 
+  .account-menu:not([data-state="loading"]) .account-menu__trigger {
+    display: grid;
+  }
+
+  .account-menu[data-state="guest"] .account-menu__trigger {
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--text-secondary);
+    background: rgb(var(--white-rgb) / 0.06);
+    border: 0;
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      background var(--duration-fast) var(--ease-standard);
+
+    &:hover,
+    &[aria-expanded="true"] {
+      color: var(--text-primary);
+      background: rgb(var(--white-rgb) / 0.12);
+    }
+  }
+
+  // Cada estado pinta solo lo suyo: un hijo vacío en la rejilla abre otra fila y descentra
+  .account-menu:not([data-state="signed-in"]) .account-menu__initial,
   .account-menu[data-avatar] .account-menu__initial {
+    display: none;
+  }
+
+  .account-menu[data-state="signed-in"] .account-menu__trigger {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    color: var(--brand-fg);
+    background: var(--brand);
+    border: 0;
+    // Sin recortes: la foto del jugador se ve entera
+    border-radius: var(--radius-sm);
+
+    &:hover {
+      filter: brightness(1.12);
+    }
+  }
+
+  .account-menu[data-state="signed-in"] .account-menu__guest-icon {
     display: none;
   }
 
@@ -135,8 +141,31 @@
     }
   }
 
+  // Sin sesión el panel solo tiene "Entrar" y el idioma
+  .account-menu[data-state="signed-in"] .account-menu__sign-in,
+  .account-menu:not([data-state="signed-in"]) .account-menu__member {
+    display: none;
+  }
+
+  .account-menu__sign-in {
+    color: var(--text-primary);
+  }
+
+  .account-menu__locale {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-1);
+    padding-left: var(--space-4);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--text-muted);
+    border-top: var(--line-subtle);
+  }
+
   .account-menu[data-has-profile="false"] [data-link="profile"],
-  .account-menu[data-has-profile="false"] [data-link="edit"],
   .account-menu[data-has-profile="true"] [data-link="create"] {
     display: none;
   }
