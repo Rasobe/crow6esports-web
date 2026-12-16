@@ -1,6 +1,7 @@
 import { updateProfileDetails } from "@/application/players/edit-profile";
 import { getPlayerSession } from "@/application/players/player-session";
 import { countPendingCheckIns } from "@/application/tournaments/tournaments";
+import type { MmrCutoffs } from "@/domain/players/mmr-ranks";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
@@ -11,12 +12,13 @@ const redirect = (location: string) =>
   new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
 
 interface ProfileDetailsDeps {
+  cutoffs: MmrCutoffs;
   /** Avisa al staff de que hay peaks nuevos que verificar; null si no hay a quién. */
   getAnnouncer: () => ((displayName: string) => Promise<void>) | null;
 }
 
 /** Guarda el enlace a RL Tracker y los peaks con su MMR, y vuelve a la página de edición. */
-export function createProfileDetailsHandler({ getAnnouncer }: ProfileDetailsDeps) {
+export function createProfileDetailsHandler({ cutoffs, getAnnouncer }: ProfileDetailsDeps) {
   return async (request: Request, context: PlayerContext | null): Promise<Response> => {
     if (!isSameOriginStrict(request)) {
       return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
@@ -27,15 +29,16 @@ export function createProfileDetailsHandler({ getAnnouncer }: ProfileDetailsDeps
     if (!context || !player) return redirect(`${back}?error=login_required`);
 
     try {
-      const result = await updateProfileDetails(context.accountFor(player.userId), {
-        trackerUrl: fields.trackerUrl ?? "",
-        ranks: Object.fromEntries(
-          PLAYLISTS.map((playlist) => [playlist, fields[`rank_${playlist}`] ?? ""]),
-        ),
-        mmr: Object.fromEntries(
-          PLAYLISTS.map((playlist) => [playlist, fields[`mmr_${playlist}`] ?? ""]),
-        ),
-      });
+      const result = await updateProfileDetails(
+        context.accountFor(player.userId),
+        {
+          trackerUrl: fields.trackerUrl ?? "",
+          mmr: Object.fromEntries(
+            PLAYLISTS.map((playlist) => [playlist, fields[`mmr_${playlist}`] ?? ""]),
+          ),
+        },
+        cutoffs,
+      );
       if (!result.ok) return redirect(`${back}?error=${result.error}`);
       if (result.submitted) await announce(getAnnouncer(), result.displayName);
       return redirect(`${back}?saved=1`);

@@ -2,16 +2,18 @@
 import "./player-profile.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
+import { MMR_CUTOFFS } from "@config/rl-ranks";
+import { rankForMmr } from "@/domain/players/mmr-ranks";
 import type { EditableProfile } from "@/domain/players/player-account.repository";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { MMR_MAX, MMR_MIN, PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { AccountTabs, PageHeader } from "@/ui/shared/components";
-import { SelectField } from "@/ui/shared/components/select-field";
 import { TextField } from "@/ui/shared/components/text-field";
 import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { rankLabel } from "../lib/rank-label";
+import { rankIconSrc } from "./rank-badge/rank-icon";
 
 export type PlayerEditState =
   { kind: "guest" } | { kind: "no_profile" } | { kind: "ready"; profile: EditableProfile };
@@ -32,10 +34,12 @@ const knownError = errorText && errorText !== `players.edit.errors.${error}`;
 
 const avatar = state.kind === "ready" ? discordAvatarSrc(state.profile.avatarUrl) : null;
 
-const rankOptions = [
-  { value: "", label: te("rank_none") },
-  ...RL_RANKS.map((rank) => ({ value: rank, label: rankLabel(t, rank) })),
-];
+// El navegador calcula el rango al escribir el MMR, con la misma tabla que el servidor
+const rankLabels = RL_RANKS.map((rank) => rankLabel(t, rank));
+const shownRank = (playlist: (typeof PLAYLISTS)[number]) => {
+  const mmr = declared(playlist)?.mmr;
+  return mmr === null || mmr === undefined ? null : rankForMmr(MMR_CUTOFFS, playlist, mmr);
+};
 const declared = (playlist: string) =>
   state.kind === "ready"
     ? state.profile.ranks.find((rank) => rank.playlist === playlist)
@@ -136,14 +140,12 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
           )}
           <div class="player-edit__rank-grid">
             {PLAYLISTS.map((playlist) => (
-              <div class="player-edit__playlist">
-                <SelectField
-                  label={te("rank_label", { playlist })}
-                  name={`rank_${playlist}`}
-                  options={rankOptions}
-                  defaultValue={declared(playlist)?.rank ?? ""}
-                  disabled={ranksLocked}
-                />
+              <peak-rank
+                class="player-edit__playlist"
+                data-playlist={playlist}
+                data-labels={JSON.stringify(rankLabels)}
+                data-none={te("rank_none")}
+              >
                 <TextField
                   label={te("mmr_label", { playlist })}
                   name={`mmr_${playlist}`}
@@ -156,7 +158,26 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
                   defaultValue={declared(playlist)?.mmr?.toString() ?? ""}
                   disabled={ranksLocked}
                 />
-              </div>
+                <p class="player-edit__peak" aria-live="polite">
+                  <img
+                    class="player-edit__peak-icon"
+                    src={rankIconSrc(shownRank(playlist) ?? "bronze_1")}
+                    alt=""
+                    width="40"
+                    height="40"
+                    hidden={!shownRank(playlist)}
+                    data-peak-icon
+                  />
+                  <span data-peak-label>
+                    {shownRank(playlist) ? rankLabel(t, shownRank(playlist)!) : te("rank_none")}
+                  </span>
+                </p>
+                {declared(playlist) && declared(playlist)!.mmr === null && (
+                  <p class="player-edit__legacy">
+                    {te("legacy_rank", { rank: rankLabel(t, declared(playlist)!.rank) })}
+                  </p>
+                )}
+              </peak-rank>
             ))}
           </div>
         </fieldset>
@@ -168,3 +189,37 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
     </div>
   )}
 </div>
+
+<script>
+  import { MMR_CUTOFFS } from "@config/rl-ranks";
+  import { rankForMmr } from "@/domain/players/mmr-ranks";
+  import { isPlaylist, parseMmr, RL_RANKS } from "@/domain/players/rl-profile";
+  import { rankIconSrc } from "./rank-badge/rank-icon";
+
+  /** Muestra el rango que sale del MMR mientras se escribe. */
+  class PeakRank extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector("input");
+      const icon = this.querySelector<HTMLImageElement>("[data-peak-icon]");
+      const label = this.querySelector("[data-peak-label]");
+      const playlist = this.dataset.playlist ?? "";
+      if (!input || !icon || !label || !isPlaylist(playlist)) return;
+      const labels = JSON.parse(this.dataset.labels ?? "[]") as string[];
+      const update = () => {
+        const mmr = parseMmr(input.value);
+        if (mmr === null) {
+          icon.hidden = true;
+          label.textContent = this.dataset.none ?? "";
+          return;
+        }
+        const rank = rankForMmr(MMR_CUTOFFS, playlist, mmr);
+        icon.src = rankIconSrc(rank);
+        icon.hidden = false;
+        label.textContent = labels[RL_RANKS.indexOf(rank)] ?? "";
+      };
+      input.addEventListener("input", update);
+    }
+  }
+
+  if (!customElements.get("peak-rank")) customElements.define("peak-rank", PeakRank);
+</script>

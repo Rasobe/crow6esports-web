@@ -1,3 +1,4 @@
+import { MMR_CUTOFFS } from "@config/rl-ranks";
 import { describe, expect, it, vi } from "vitest";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
@@ -35,7 +36,10 @@ function setup(loggedIn = true) {
     tournamentsFor: vi.fn(),
   } as unknown as PlayerContext;
   const announce = vi.fn().mockResolvedValue(undefined);
-  const handle = createProfileDetailsHandler({ getAnnouncer: () => announce });
+  const handle = createProfileDetailsHandler({
+    cutoffs: MMR_CUTOFFS,
+    getAnnouncer: () => announce,
+  });
   return { account, context, handle, announce };
 }
 
@@ -48,16 +52,15 @@ describe("profile details handler", () => {
       post({
         locale: "en",
         trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
-        rank_2v2: "diamond_3",
         mmr_2v2: "1180",
-        rank_3v3: "",
+        mmr_3v3: "",
       }),
       context,
     );
     expect(location(response)).toBe("/en/players/me?saved=1");
     expect(account.saveDetails).toHaveBeenCalledWith({
       trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
-      ranks: { "2v2": { rank: "diamond_3", mmr: 1180 } },
+      ranks: { "2v2": { rank: "champion_1", mmr: 1180 } },
     });
     expect(announce).toHaveBeenCalledWith("Zen");
   });
@@ -78,7 +81,6 @@ describe("profile details handler", () => {
     const response = await handle(
       post({
         trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
-        rank_1v1: "champion_1",
         mmr_1v1: "1250",
       }),
       context,
