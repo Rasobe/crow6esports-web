@@ -3,8 +3,8 @@ import type {
   PlayerAccountRepository,
   ProfileDetails,
 } from "@/domain/players/player-account.repository";
+import { rankForMmr, type MmrCutoffs } from "@/domain/players/mmr-ranks";
 import {
-  isRlRank,
   normalizeTrackerUrl,
   parseMmr,
   PLAYLISTS,
@@ -14,14 +14,12 @@ import {
 export interface ProfileDetailsInput {
   /** Vacío para quitar el enlace. */
   trackerUrl: string;
-  /** Vacío en un modo para quitar su peak. */
-  ranks: Partial<Record<Playlist, string>>;
-  /** El MMR del peak de cada modo. */
+  /** El MMR del peak de cada modo; vacío para quitarlo. El rango sale de él. */
   mmr: Partial<Record<Playlist, string>>;
 }
 
 export type ProfileDetailsError =
-  "no_profile" | "invalid_tracker" | "tracker_required" | "invalid_rank" | "invalid_mmr";
+  "no_profile" | "invalid_tracker" | "tracker_required" | "invalid_mmr";
 
 export type ProfileDetailsResult =
   /** submitted: ha cambiado algo que el staff tiene que revisar. */
@@ -30,19 +28,21 @@ export type ProfileDetailsResult =
 export const getEditableProfile = (repository: PlayerAccountRepository) =>
   repository.getEditableProfile();
 
-function toDetails(input: ProfileDetailsInput): ProfileDetails | ProfileDetailsError {
+function toDetails(
+  input: ProfileDetailsInput,
+  cutoffs: MmrCutoffs,
+): ProfileDetails | ProfileDetailsError {
   const rawUrl = input.trackerUrl.trim();
   const trackerUrl = rawUrl ? normalizeTrackerUrl(rawUrl) : null;
   if (rawUrl && !trackerUrl) return "invalid_tracker";
 
   const ranks: ProfileDetails["ranks"] = {};
   for (const playlist of PLAYLISTS) {
-    const rank = input.ranks[playlist]?.trim();
-    if (!rank) continue;
-    if (!isRlRank(rank)) return "invalid_rank";
-    const mmr = parseMmr(input.mmr[playlist] ?? "");
+    const raw = input.mmr[playlist]?.trim();
+    if (!raw) continue;
+    const mmr = parseMmr(raw);
     if (mmr === null) return "invalid_mmr";
-    ranks[playlist] = { rank, mmr };
+    ranks[playlist] = { rank: rankForMmr(cutoffs, playlist, mmr), mmr };
   }
   // Sin el enlace, el staff no tendría dónde comprobar los peaks
   if (!trackerUrl && Object.keys(ranks).length > 0) return "tracker_required";
@@ -65,8 +65,10 @@ const hasSomethingToReview = ({ ranks }: ProfileDetails) => Object.keys(ranks).l
 export async function updateProfileDetails(
   repository: PlayerAccountRepository,
   input: ProfileDetailsInput,
+  /** Los cortes de MMR de cada rango: el jugador solo pone el MMR. */
+  cutoffs: MmrCutoffs,
 ): Promise<ProfileDetailsResult> {
-  const details = toDetails(input);
+  const details = toDetails(input, cutoffs);
   if (typeof details === "string") return { ok: false, error: details };
   const current = await repository.getEditableProfile();
   if (!current) return { ok: false, error: "no_profile" };

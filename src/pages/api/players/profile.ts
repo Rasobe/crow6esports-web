@@ -1,3 +1,4 @@
+import { MMR_CUTOFFS } from "@config/rl-ranks";
 import { siteConfig } from "@config/site";
 import type { APIRoute } from "astro";
 import { container } from "@/infrastructure/container";
@@ -5,6 +6,7 @@ import { createProfileDetailsHandler } from "@/infrastructure/players/profile-ha
 import { reviewSubmittedMessage } from "@/infrastructure/players/rank-review-messages";
 
 const handleProfile = createProfileDetailsHandler({
+  cutoffs: MMR_CUTOFFS,
   getAnnouncer: () => {
     const staff = container.staffNotifier;
     return staff

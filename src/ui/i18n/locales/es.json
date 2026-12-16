@@ -1680,24 +1680,22 @@
       "tracker_label": "Perfil de RL Tracker",
       "tracker_hint": "Pega la URL de tu perfil de rocketleague.tracker.network o tracker.gg. El staff comprueba ahí tus peaks.",
       "ranks_title": "Tus peaks",
-      "rank_label": "Peak en {playlist}",
       "rank_none": "Sin declarar",
-      "rank_hint": "El rango más alto que has alcanzado en cada modo y su MMR, tal como sale en RL Tracker. Rellena solo los modos que juegues.",
+      "rank_hint": "Pon el MMR más alto que has alcanzado en cada modo, tal como sale en RL Tracker: el rango se calcula solo. Rellena solo los modos que juegues.",
       "save": "Guardar",
       "saved": "Perfil guardado.",
       "view_public": "Ver mi perfil público",
       "errors": {
         "invalid_tracker": "Esa URL no es un perfil de Rocket League de RL Tracker.",
-        "invalid_rank": "Elige un peak de la lista.",
         "no_profile": "Antes tienes que aceptar las bases de las predicciones.",
         "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
         "failed": "No se ha podido guardar. Inténtalo otra vez.",
         "tracker_required": "Para declarar tus peaks necesitas el enlace de RL Tracker.",
-        "invalid_mmr": "Pon el MMR de cada peak que declares: un número entre 0 y 3000."
+        "invalid_mmr": "El MMR tiene que ser un número entero entre 0 y 3000."
       },
       "identity_hint": "El nombre y la foto vienen de la cuenta con la que entras.",
       "form_title": "Tus datos de juego",
-      "mmr_label": "MMR en {playlist}",
+      "mmr_label": "MMR del peak en {playlist}",
       "ranks_locked": "Guarda primero tu enlace de RL Tracker: sin él no podemos comprobar tus peaks.",
       "review": {
         "pending_title": "Pendiente de verificar",
@@ -1707,7 +1705,8 @@
         "rejected_title": "No verificado",
         "rejected_text": "Corrige lo que te indicamos y guarda: se revisará de nuevo.",
         "reason": "Motivo: {reason}"
-      }
+      },
+      "legacy_rank": "Antes declaraste {rank}. Pon su MMR para mantenerlo: si lo dejas vacío, se quita."
     },
     "edit_link": "Editar perfil",
     "ranks_declared": "Peaks declarados por el jugador, actualizados el {date}.",
