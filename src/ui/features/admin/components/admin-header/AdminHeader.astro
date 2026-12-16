@@ -35,7 +35,7 @@ const links = ALL_LINKS.filter(({ href }) => canUseAdminPath(role, href));
       <img src="/images/brand/crow6-wordmark.svg" alt="" width="96" height="34" />
       <span class="admin-header__tag">{t("tag")}</span>
     </a>
-    <nav class="admin-header__nav" aria-label={t("nav_label")}>
+    <nav class="admin-header__nav" aria-label={t("nav_label")} data-admin-nav>
       <ul class="admin-header__list">
         {links.map((link) => (
           <li>
@@ -61,3 +61,12 @@ const links = ALL_LINKS.filter(({ href }) => canUseAdminPath(role, href));
     </form>
   </div>
 </header>
+
+<script>
+  // En móvil la fila se desliza: deja a la vista el apartado en el que estás
+  const list = document.querySelector<HTMLElement>("[data-admin-nav] ul");
+  const active = list?.querySelector("[aria-current='page']")?.closest("li");
+  if (list && active && list.scrollWidth > list.clientWidth) {
+    list.scrollLeft = active.offsetLeft - (list.clientWidth - active.offsetWidth) / 2;
+  }
+</script>
