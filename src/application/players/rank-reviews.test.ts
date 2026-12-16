@@ -30,7 +30,6 @@ function repositoryWith(
     decide: vi.fn().mockResolvedValue(outcome),
     revoke: vi.fn().mockResolvedValue({ userId: "u9" }),
     markReminded: vi.fn().mockResolvedValue(undefined),
-    discordIdOf: vi.fn().mockResolvedValue("123456789"),
   };
 }
 
@@ -40,17 +39,18 @@ const input = {
   verdict: "verified",
   reason: "",
 };
-const message = (decision: { verdict: string }) => `msg:${decision.verdict}`;
+const outbox = () => ({ deliver: vi.fn(), notifyUser: vi.fn().mockResolvedValue(undefined) });
+const depsWith = (repository: RankReviewRepository, box = outbox()) => ({
+  repository,
+  outbox: box,
+  accountPath: "/account",
+});
 
 describe("decideRankReview", () => {
-  it("verifies and mentions the player on Discord", async () => {
+  it("verifies and tells the player in the bell", async () => {
     const repository = repositoryWith();
-    const notifier = { publish: vi.fn().mockResolvedValue(undefined) };
-    const result = await decideRankReview(
-      { repository, notifier, message },
-      input,
-      "boss@crow6.com",
-    );
+    const box = outbox();
+    const result = await decideRankReview(depsWith(repository, box), input, "boss@crow6.com");
     expect(result).toEqual({ ok: true, notified: true });
     expect(repository.decide).toHaveBeenCalledWith(
       "u1",
@@ -58,12 +58,17 @@ describe("decideRankReview", () => {
       { verdict: "verified" },
       "boss@crow6.com",
     );
-    expect(notifier.publish).toHaveBeenCalledWith("msg:verified", ["123456789"]);
+    expect(box.notifyUser).toHaveBeenCalledWith("u1", {
+      key: "rank:2026-12-19T10:00:00Z",
+      kind: "rank_verified",
+      data: {},
+      linkPath: "/account",
+    });
   });
 
   it("needs a reason to reject, and keeps it trimmed", async () => {
     const repository = repositoryWith();
-    const deps = { repository, notifier: null, message };
+    const deps = depsWith(repository);
     expect(
       await decideRankReview(deps, { ...input, verdict: "rejected", reason: "  " }, "a"),
     ).toEqual({
@@ -72,7 +77,7 @@ describe("decideRankReview", () => {
     });
     expect(
       await decideRankReview(deps, { ...input, verdict: "rejected", reason: " MMR falso " }, "a"),
-    ).toEqual({ ok: true, notified: false });
+    ).toEqual({ ok: true, notified: true });
     expect(repository.decide).toHaveBeenCalledWith(
       "u1",
       input.submittedAt,
@@ -82,7 +87,7 @@ describe("decideRankReview", () => {
   });
 
   it("refuses unknown verdicts and reviews that changed meanwhile", async () => {
-    const deps = { repository: repositoryWith([], "stale"), notifier: null, message };
+    const deps = depsWith(repositoryWith([], "stale"));
     expect(await decideRankReview(deps, { ...input, verdict: "maybe" }, "a")).toEqual({
       ok: false,
       error: "invalid",
@@ -91,21 +96,17 @@ describe("decideRankReview", () => {
   });
 
   it("refuses to verify a tracker that another profile already has verified", async () => {
-    const deps = { repository: repositoryWith([], "tracker_taken"), notifier: null, message };
+    const deps = depsWith(repositoryWith([], "tracker_taken"));
     expect(await decideRankReview(deps, input, "a")).toEqual({
       ok: false,
       error: "tracker_taken",
     });
   });
 
-  it("keeps the decision when Discord fails", async () => {
+  it("keeps the decision when the notification fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const notifier = { publish: vi.fn().mockRejectedValue(new Error("down")) };
-    const result = await decideRankReview(
-      { repository: repositoryWith(), notifier, message },
-      input,
-      "a",
-    );
+    const box = { deliver: vi.fn(), notifyUser: vi.fn().mockRejectedValue(new Error("down")) };
+    const result = await decideRankReview(depsWith(repositoryWith(), box), input, "a");
     expect(result).toEqual({ ok: true, notified: false });
   });
 });
@@ -113,29 +114,40 @@ describe("decideRankReview", () => {
 describe("revokeRankVerification", () => {
   it("needs a reason, revokes and tells the player as a rejection", async () => {
     const repository = repositoryWith();
-    const notifier = { publish: vi.fn().mockResolvedValue(undefined) };
-    const deps = { repository, notifier, message };
-    expect(await revokeRankVerification(deps, "pub0000001", " ", "a")).toEqual({
-      ok: false,
-      error: "reason_required",
-    });
+    const box = outbox();
+    const deps = depsWith(repository, box);
     expect(
-      await revokeRankVerification(deps, "pub0000001", " Tracker de otro ", "boss@crow6.com"),
+      await revokeRankVerification(deps, { publicId: "pub0000001", reason: " " }, "a", NOW),
+    ).toEqual({ ok: false, error: "reason_required" });
+    expect(
+      await revokeRankVerification(
+        deps,
+        { publicId: "pub0000001", reason: " Tracker de otro " },
+        "boss@crow6.com",
+        NOW,
+      ),
     ).toEqual({ ok: true, notified: true });
     expect(repository.revoke).toHaveBeenCalledWith(
       "pub0000001",
       "Tracker de otro",
       "boss@crow6.com",
     );
-    expect(repository.discordIdOf).toHaveBeenCalledWith("u9");
-    expect(notifier.publish).toHaveBeenCalledWith("msg:rejected", ["123456789"]);
+    expect(box.notifyUser).toHaveBeenCalledWith(
+      "u9",
+      expect.objectContaining({ kind: "rank_rejected", key: `rank_revoked:${NOW.toISOString()}` }),
+    );
   });
 
   it("says stale when the profile was no longer verified", async () => {
     const repository = repositoryWith();
     vi.mocked(repository.revoke).mockResolvedValue(null);
     expect(
-      await revokeRankVerification({ repository, notifier: null, message }, "p", "motivo", "a"),
+      await revokeRankVerification(
+        depsWith(repository),
+        { publicId: "p", reason: "motivo" },
+        "a",
+        NOW,
+      ),
     ).toEqual({ ok: false, error: "stale" });
   });
 });

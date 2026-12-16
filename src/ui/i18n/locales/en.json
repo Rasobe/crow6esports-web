@@ -43,13 +43,15 @@
       "aria": "Notifications",
       "aria_unread": "Notifications: {count} unread",
       "title": "Notifications",
-      "empty": "No notifications. You'll see here when your match is ready, when the other team reports a result or when an admin takes your call.",
+      "empty": "No notifications. You'll see here when your match is ready, when the other team reports a result, when an admin takes your call or when your ranks are verified.",
       "failed": "Notifications couldn't be loaded. Try again.",
       "kinds": {
         "check_in_open": "Check-in is open for {tournament}. Confirm before it starts.",
         "match_ready": "Your match {match} in {tournament} is ready: {teams}.",
         "result_reported": "{reporter} reported the result of match {match} in {tournament}. Confirm it or report yours.",
-        "call_taken": "An admin is handling your call in match {match} of {tournament}."
+        "call_taken": "An admin is handling your call in match {match} of {tournament}.",
+        "rank_verified": "Your ranks are verified: you can now sign up for tournaments.",
+        "rank_rejected": "We couldn't verify your ranks. Check the reason in your profile and fix them."
       }
     }
   },
@@ -1712,7 +1714,7 @@
       "ranks_locked": "Save your RL Tracker link first: without it we cannot check your peaks.",
       "review": {
         "pending_title": "Waiting for verification",
-        "pending_text": "Staff are checking your peaks on RL Tracker. We will let you know on Discord.",
+        "pending_text": "Staff are checking your peaks on RL Tracker. We will let you know in the notification bell on the site.",
         "verified_title": "Verified",
         "verified_text": "You can now sign up for tournaments. If you change the link or a peak, it will be checked again.",
         "rejected_title": "Not verified",
@@ -3215,7 +3217,7 @@
     },
     "reviews": {
       "title": "Verify ranks",
-      "lead": "Check on RL Tracker that the peak and MMR of each playlist match what was declared. When you verify or reject, the player gets a Discord notice; only they see the rejection reason, on the site.",
+      "lead": "Check on RL Tracker that the peak and MMR of each playlist match what was declared. When you verify or reject, the player gets a notice in the site's notification bell; only they see the rejection reason, on the site.",
       "empty": "Nothing pending. Good job.",
       "waiting": "Waiting since {date} ({days} days)",
       "waiting_today": "Waiting since today",

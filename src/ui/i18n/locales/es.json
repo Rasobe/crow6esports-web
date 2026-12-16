@@ -43,13 +43,15 @@
       "aria": "Avisos",
       "aria_unread": "Avisos: {count} sin leer",
       "title": "Avisos",
-      "empty": "No tienes avisos. Aquí verás cuándo está listo tu partido, si el rival pone el resultado o si un admin atiende tu llamada.",
+      "empty": "No tienes avisos. Aquí verás cuándo está listo tu partido, si el rival pone el resultado, si un admin atiende tu llamada o si se han verificado tus rangos.",
       "failed": "No se han podido cargar los avisos. Inténtalo otra vez.",
       "kinds": {
         "check_in_open": "Check-in abierto en {tournament}. Confírmalo antes de que empiece.",
         "match_ready": "Tu partido {match} de {tournament} está listo: {teams}.",
         "result_reported": "{reporter} ha puesto el resultado del partido {match} de {tournament}. Confírmalo o pon el vuestro.",
-        "call_taken": "Un admin está atendiendo vuestra llamada en el partido {match} de {tournament}."
+        "call_taken": "Un admin está atendiendo vuestra llamada en el partido {match} de {tournament}.",
+        "rank_verified": "Tus rangos están verificados: ya puedes inscribirte en los torneos.",
+        "rank_rejected": "No hemos podido verificar tus rangos. Mira el motivo en tu perfil y corrígelos."
       }
     }
   },
@@ -1712,7 +1714,7 @@
       "ranks_locked": "Guarda primero tu enlace de RL Tracker: sin él no podemos comprobar tus peaks.",
       "review": {
         "pending_title": "Pendiente de verificar",
-        "pending_text": "El staff está revisando tus peaks en RL Tracker. Te avisaremos por Discord.",
+        "pending_text": "El staff está revisando tus peaks en RL Tracker. Te avisaremos en la campana de la web.",
         "verified_title": "Verificado",
         "verified_text": "Ya puedes inscribirte en torneos. Si cambias el enlace o algún peak, se volverá a revisar.",
         "rejected_title": "No verificado",
@@ -3215,7 +3217,7 @@
     },
     "reviews": {
       "title": "Verificar rangos",
-      "lead": "Comprueba en RL Tracker que el peak y el MMR de cada modo coinciden con lo declarado. Al verificar o rechazar, el jugador recibe un aviso en Discord; el motivo del rechazo solo lo ve él en la web.",
+      "lead": "Comprueba en RL Tracker que el peak y el MMR de cada modo coinciden con lo declarado. Al verificar o rechazar, el jugador recibe un aviso en la campana de la web; el motivo del rechazo solo lo ve él en la web.",
       "empty": "No hay nada pendiente. Buen trabajo.",
       "waiting": "Esperando desde {date} ({days} días)",
       "waiting_today": "Esperando desde hoy",

@@ -56,13 +56,6 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
-      // Webhook del canal de torneos: avisa a los jugadores de su check-in, su partido y el
-      // resultado que pone el rival, mencionándolos
-      DISCORD_TOURNAMENT_WEBHOOK_URL: envField.string({
-        context: "server",
-        access: "secret",
-        optional: true,
-      }),
       // Clave con la que Vercel firma las tareas programadas del Pick'em (/api/cron/*)
       CRON_SECRET: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),

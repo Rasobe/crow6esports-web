@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import type { MatchReport } from "@/domain/tournaments/match-report";
-import {
-  dueNotices,
-  type NoticeLedger,
-  type PlayerNotifier,
-} from "@/domain/tournaments/player-notice";
+import { dueNotices } from "@/domain/tournaments/player-notice";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import {
   buildTournamentBracket,
@@ -131,33 +127,18 @@ describe("dueNotices", () => {
 });
 
 describe("sendPlayerNotices", () => {
-  let claimed: Set<string>;
-  let ledger: NoticeLedger;
   let repository: TournamentAdminRepository;
-  const publish = vi.fn<PlayerNotifier["publish"]>(async () => {});
   const deliver = vi.fn<NotificationOutbox["deliver"]>(async () => {});
   const links: NotificationLinks = {
     tournament: (slug) => `/tournaments/${slug}`,
     match: (slug, number) => `/tournaments/${slug}/m/${number}`,
     myTournaments: "/account/tournaments",
+    account: "/account",
   };
 
   beforeEach(() => {
-    publish.mockReset();
-    publish.mockImplementation(async () => {});
     deliver.mockReset();
     deliver.mockImplementation(async () => {});
-    claimed = new Set();
-    ledger = {
-      claim: async (_, key) => !claimed.has(key) && Boolean(claimed.add(key)),
-      release: async (_, key) => void claimed.delete(key),
-      // e3 y e4 son equipos de prueba: sin Discord
-      discordIds: async () =>
-        new Map([
-          ["e1", ["111111111111111111"]],
-          ["e2", ["222222222222222222", "333333333333333333"]],
-        ]),
-    };
     const matches = bracket();
     repository = {
       listEntries: async () => ["e1", "e2", "e3", "e4"].map((id) => entry(id)),
@@ -166,45 +147,22 @@ describe("sendPlayerNotices", () => {
     } as Partial<TournamentAdminRepository> as TournamentAdminRepository;
   });
 
-  const send = (notifier: PlayerNotifier | null = { publish }) =>
+  const send = () =>
     sendPlayerNotices(
-      {
-        repository,
-        ledger,
-        notifier,
-        render: (notice) => notice.key,
-        outbox: { deliver },
-        links,
-      },
+      { repository, outbox: { deliver, notifyUser: vi.fn() }, links },
       base,
       minute(0),
     );
 
-  it("menciona solo a los jugadores con Discord y no repite el aviso", async () => {
+  it("deja los avisos en la campana de cada equipo del partido", async () => {
     expect(await send()).toBe(2);
-    expect(publish.mock.calls.map(([, users]) => users)).toEqual([
-      ["111111111111111111"],
-      ["222222222222222222", "333333333333333333"],
-    ]);
-    expect(await send()).toBe(0);
-  });
-
-  it("si Discord falla lo vuelve a intentar la siguiente vez", async () => {
-    publish.mockRejectedValueOnce(new Error("caído"));
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await send()).toBe(1);
-    expect(await send()).toBe(1);
-  });
-
-  it("deja los avisos en la web también a quien no tiene Discord", async () => {
-    expect(await send(null)).toBe(0);
     const [[tournamentId, notifications]] = deliver.mock.calls;
     expect(tournamentId).toBe(base.id);
     expect(notifications.map(({ entryIds }) => entryIds)).toEqual([
       ["e1", "e4"],
       ["e2", "e3"],
     ]);
-    // La clave lleva el torneo: la de Discord solo es única dentro de él
+    // La clave lleva el torneo: la del aviso solo es única dentro de él
     expect(notifications[0]?.key.startsWith(`${base.id}:ready:`)).toBe(true);
     expect(notifications[0]).toMatchObject({
       kind: "match_ready",
@@ -213,9 +171,14 @@ describe("sendPlayerNotices", () => {
     });
   });
 
-  it("si la web falla, Discord avisa igual", async () => {
-    deliver.mockRejectedValueOnce(new Error("caída"));
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(await send()).toBe(2);
+  it("no avisa de nada en un torneo cerrado", async () => {
+    expect(
+      await sendPlayerNotices(
+        { repository, outbox: { deliver, notifyUser: vi.fn() }, links },
+        { ...base, status: "finished" },
+        minute(0),
+      ),
+    ).toBe(0);
+    expect(deliver).not.toHaveBeenCalled();
   });
 });
