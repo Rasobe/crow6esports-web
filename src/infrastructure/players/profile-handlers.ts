@@ -6,7 +6,7 @@ import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 
-const editPage = (locale: string) => `/${locale === "en" ? "en" : "es"}/players/me`;
+const editPage = (locale: string) => `/${locale === "en" ? "en" : "es"}/account`;
 
 const redirect = (location: string) =>
   new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });

@@ -2,7 +2,7 @@ import { daysWaiting, type PendingReview, type ReviewDecision } from "@/domain/p
 import { escapeMarkdown } from "@/infrastructure/tournaments/staff-messages";
 
 const REVIEWS_PAGE = "/admin/reviews";
-const EDIT_PAGE = "/es/players/me";
+const EDIT_PAGE = "/es/account";
 /** Los que caben en un mensaje de Discord sin pasarse de largo. */
 const MAX_LISTED = 10;
 
