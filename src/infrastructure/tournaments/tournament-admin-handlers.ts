@@ -10,6 +10,7 @@ import {
   type ModerationResult,
 } from "@/application/tournaments/chat-moderation";
 import { acceptReport } from "@/application/tournaments/match-reports";
+import { callTakenNotification } from "@/application/tournaments/tournament-notifications";
 import {
   addTestEntries,
   changeTournamentStatus,
@@ -31,6 +32,8 @@ import {
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { ChatModeration } from "@/domain/tournaments/chat-moderation";
+import { numberMatches } from "@/domain/tournaments/match-number";
+import type { NotificationOutbox } from "@/domain/players/notification";
 import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
@@ -43,6 +46,7 @@ import {
 } from "@/infrastructure/admin/admin-request";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { describeDecision, type TournamentSnapshot } from "./decision-text";
+import { NOTIFICATION_LINKS } from "./notify-players";
 import {
   callIdSchema,
   chatMessageIdSchema,
@@ -67,6 +71,8 @@ export interface TournamentAdminDeps {
   getCalls: () => AdminCallRepository;
   getDecisions: () => DecisionLog;
   getChatModeration: () => ChatModeration;
+  /** Los avisos de la campana de los jugadores. */
+  getOutbox: () => NotificationOutbox;
   getRosters: () => RosterChangeRepository;
   createId: () => string;
   /** 10 caracteres [a-z0-9] que no se pueden adivinar: protege el enlace de un torneo privado. */
@@ -420,6 +426,24 @@ async function moderateChat(
   }
 }
 
+/** El equipo que llamó ve en la campana que un admin la está atendiendo. */
+function notifyCallTaken(fields: Fields, before: TournamentSnapshot, deps: TournamentAdminDeps) {
+  const call = before.calls.find(({ id }) => id === fields.callId);
+  if (fields.intent !== "take_call" || !call || call.takenAt) return;
+  const notification = callTakenNotification(
+    call,
+    { ...before, numbers: numberMatches(before.matches) },
+    NOTIFICATION_LINKS,
+  );
+  if (!notification) return;
+  deps.runInBackground(
+    deps
+      .getOutbox()
+      .deliver(before.tournament.id, [notification])
+      .catch((error: unknown) => console.error("The call notification failed", error)),
+  );
+}
+
 /** `adminEmail` sale de la sesión que ha comprobado el middleware, nunca del formulario. */
 export function createTournamentActionHandler(deps: TournamentAdminDeps) {
   return async (
@@ -458,6 +482,7 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
       if (!outcome.ok && !PARTIAL_ACTIONS.has(fields.intent ?? "")) {
         return back(page, outcome, anchor);
       }
+      if (outcome.ok) notifyCallTaken(fields, before, deps);
       const isLogged = await logDecision(fields, before, adminEmail, deps);
       // Con el estado de ahora: abrir el check-in o generar el cuadro también avisa
       deps.runInBackground(

@@ -413,3 +413,12 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 - **Silenciar:** con motivo obligatorio, a quien escribió un mensaje, en todos los chats del torneo. Puede seguir leyendo; al escribir ve que está silenciado. Se quita desde la lista de silenciados.
 - **Registro:** ocultar, mostrar, descartar reportes, silenciar y quitar el silencio quedan en el registro de decisiones con el autor del mensaje, pero sin copiar su texto, porque el registro se conserva cuando el chat se borre.
 - **Base de datos:** `20270103090000_add_chat_moderation.sql`.
+
+## 33. Avisos en la web (campana)
+
+- **Fuente:** la web. Discord es un extra: si no hay webhook o el jugador no tiene Discord, el aviso llega igual a la campana.
+- **Qué avisa:** check-in abierto, partido listo, el rival ha puesto el resultado y un admin atiende la llamada. Los tres primeros salen de los mismos avisos que Discord (`dueNotices`); el último, de "Lo atiendo" en el panel.
+- **A quién:** a los jugadores activos de cada inscripción. Cada aviso tiene una clave con el torneo y no se repite a la misma persona.
+- **Cómo se ve:** campana junto al menú de cuenta, solo con sesión, con el número sin leer (sale en `/api/players/session`). Al abrirla carga los 20 últimos (`GET /api/players/notifications`) y los da por leídos (`POST`). El texto se escribe en el idioma de quien lo lee; los enlaces de torneos privados van a "Mis torneos", porque el suyo lleva el código secreto.
+- **Sin sondeo:** el número se actualiza al cambiar de página. La página del partido ya se refresca sola.
+- **Base de datos:** `20270104090000_add_player_notifications.sql`.

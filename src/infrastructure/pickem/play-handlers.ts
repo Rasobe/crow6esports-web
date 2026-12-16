@@ -16,6 +16,7 @@ import type { SignInProvider } from "@/domain/pickem/player";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
 import type { TeamAccount } from "@/domain/teams/team.repository";
 import type { TournamentAccount } from "@/domain/tournaments/tournament.repository";
+import type { NotificationInbox } from "@/domain/players/notification";
 import type { PlayerMatchChat } from "@/domain/tournaments/match-chat";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 
@@ -31,6 +32,8 @@ export interface PlayerContext {
   tournamentsFor: () => TournamentAccount;
   /** El chat de sus partidos, con su sesión. */
   chatFor: () => PlayerMatchChat;
+  /** Sus avisos de la campana, con su sesión. */
+  notificationsFor: () => NotificationInbox;
 }
 
 export interface PlayDeps {

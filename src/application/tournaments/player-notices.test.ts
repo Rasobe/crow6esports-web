@@ -12,7 +12,9 @@ import {
   type TournamentMatch,
 } from "@/domain/tournaments/tournament-bracket";
 import type { Tournament } from "@/domain/tournaments/tournament";
+import type { NotificationOutbox } from "@/domain/players/notification";
 import { sendPlayerNotices } from "./player-notices";
+import type { NotificationLinks } from "./tournament-notifications";
 
 const START = "2027-01-10T18:00:00.000Z";
 const minute = (value: number) => new Date(Date.parse(START) + value * 60_000);
@@ -133,10 +135,18 @@ describe("sendPlayerNotices", () => {
   let ledger: NoticeLedger;
   let repository: TournamentAdminRepository;
   const publish = vi.fn<PlayerNotifier["publish"]>(async () => {});
+  const deliver = vi.fn<NotificationOutbox["deliver"]>(async () => {});
+  const links: NotificationLinks = {
+    tournament: (slug) => `/tournaments/${slug}`,
+    match: (slug, number) => `/tournaments/${slug}/m/${number}`,
+    myTournaments: "/account/tournaments",
+  };
 
   beforeEach(() => {
     publish.mockReset();
     publish.mockImplementation(async () => {});
+    deliver.mockReset();
+    deliver.mockImplementation(async () => {});
     claimed = new Set();
     ledger = {
       claim: async (_, key) => !claimed.has(key) && Boolean(claimed.add(key)),
@@ -156,9 +166,16 @@ describe("sendPlayerNotices", () => {
     } as Partial<TournamentAdminRepository> as TournamentAdminRepository;
   });
 
-  const send = () =>
+  const send = (notifier: PlayerNotifier | null = { publish }) =>
     sendPlayerNotices(
-      { repository, ledger, notifier: { publish }, render: (notice) => notice.key },
+      {
+        repository,
+        ledger,
+        notifier,
+        render: (notice) => notice.key,
+        outbox: { deliver },
+        links,
+      },
       base,
       minute(0),
     );
@@ -177,5 +194,28 @@ describe("sendPlayerNotices", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await send()).toBe(1);
     expect(await send()).toBe(1);
+  });
+
+  it("deja los avisos en la web también a quien no tiene Discord", async () => {
+    expect(await send(null)).toBe(0);
+    const [[tournamentId, notifications]] = deliver.mock.calls;
+    expect(tournamentId).toBe(base.id);
+    expect(notifications.map(({ entryIds }) => entryIds)).toEqual([
+      ["e1", "e4"],
+      ["e2", "e3"],
+    ]);
+    // La clave lleva el torneo: la de Discord solo es única dentro de él
+    expect(notifications[0]?.key.startsWith(`${base.id}:ready:`)).toBe(true);
+    expect(notifications[0]).toMatchObject({
+      kind: "match_ready",
+      data: { tournament: base.name, match: 1 },
+      linkPath: "/tournaments/copa/m/1",
+    });
+  });
+
+  it("si la web falla, Discord avisa igual", async () => {
+    deliver.mockRejectedValueOnce(new Error("caída"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await send()).toBe(2);
   });
 });

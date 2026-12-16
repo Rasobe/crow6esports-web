@@ -1,0 +1,158 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .notification-bell {
+    position: relative;
+    z-index: var(--z-navbar);
+    display: flex;
+    align-items: center;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .notification-bell__trigger {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    color: var(--text-secondary);
+    cursor: pointer;
+    background: rgb(var(--white-rgb) / 0.06);
+    border: 0;
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      background var(--duration-fast) var(--ease-standard);
+
+    &:hover,
+    &[aria-expanded="true"] {
+      color: var(--text-primary);
+      background: rgb(var(--white-rgb) / 0.12);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 3px;
+    }
+  }
+
+  .notification-bell__count {
+    position: absolute;
+    top: calc(var(--space-1) * -1);
+    right: calc(var(--space-1) * -1);
+    min-width: 1.25rem;
+    padding: 0 var(--space-1);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    line-height: 1.25rem;
+    color: var(--brand-fg);
+    text-align: center;
+    background: var(--brand);
+    border: 2px solid var(--bg-base);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .notification-bell__panel {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: 0;
+    width: min(22rem, calc(100vw - 2 * var(--gutter)));
+    max-height: min(28rem, 70vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--bg-surface);
+    border: var(--line);
+    border-top: 2px solid var(--brand);
+
+    // En móvil la campana no está en el borde: el panel ocupa el ancho bajo la cabecera
+    @include below(sm) {
+      position: fixed;
+      top: var(--navbar-h);
+      inset-inline: var(--space-4);
+      width: auto;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .notification-bell__title {
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    letter-spacing: var(--tracking-tight);
+    border-bottom: var(--line-subtle);
+  }
+
+  .notification-bell__empty,
+  .notification-bell__error {
+    margin: 0;
+    padding: var(--space-4);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .notification-bell__error {
+    color: var(--danger);
+  }
+
+  .notification-bell__list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .notification-bell__item {
+    border-bottom: var(--line-subtle);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    // Lo nuevo desde la última vez que se abrió: marca a la izquierda, sin colorear el texto
+    &[data-unread="true"] {
+      box-shadow: inset 3px 0 0 var(--brand);
+    }
+  }
+
+  .notification-bell__link {
+    display: grid;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--fs-sm);
+    color: var(--text-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  a.notification-bell__link {
+    &:hover,
+    &:focus-visible {
+      background: var(--brand-tint);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+  }
+
+  .notification-bell__time {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+}
