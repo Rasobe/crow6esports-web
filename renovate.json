@@ -1,0 +1,25 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommitTypeAll(chore)", ":semanticCommitScope(deps)"],
+  "baseBranchPatterns": ["dev"],
+  "timezone": "Europe/Madrid",
+  "schedule": ["* 0-8 * * 1"],
+  "labels": ["dependencies"],
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Minors y parches en un solo PR, se fusiona solo si el CI pasa",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^[~^]?0\\./",
+      "groupName": "minor and patch",
+      "automerge": true
+    },
+    {
+      "description": "Parches de paquetes 0.x, también automáticos; sus minors pueden romper y van a mano",
+      "matchUpdateTypes": ["patch"],
+      "matchCurrentVersion": "/^[~^]?0\\./",
+      "groupName": "minor and patch",
+      "automerge": true
+    }
+  ]
+}
