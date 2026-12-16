@@ -4,7 +4,6 @@ import {
   CRON_SECRET,
   DISCORD_PICKEM_WEBHOOK_URL,
   DISCORD_STAFF_WEBHOOK_URL,
-  DISCORD_TOURNAMENT_WEBHOOK_URL,
   KEYSTATIC_GITHUB_CLIENT_ID,
   KEYSTATIC_GITHUB_CLIENT_SECRET,
   KEYSTATIC_SECRET,
@@ -18,7 +17,6 @@ import {
 import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
 import type { RankReviewRepository } from "@/domain/players/rank-review.repository";
 import type { MmrCutoffsRepository } from "@/domain/players/mmr-cutoffs.repository";
-import type { PlayerNotifier } from "@/domain/tournaments/player-notice";
 import type { TeamDirectory, TeamLogoFiles } from "@/domain/teams/team.repository";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { AstroCookies } from "astro";
@@ -90,9 +88,7 @@ import {
   createSupabaseNotificationOutbox,
 } from "./players/notification.supabase";
 import { createSupabaseMatchReplayRepository } from "./tournaments/match-replay.supabase-repository";
-import { createDiscordPlayerNotifier } from "./tournaments/discord-player-notifier";
 import { createPlayerNoticeSender } from "./tournaments/notify-players";
-import { createSupabaseNoticeLedger } from "./tournaments/player-notice.supabase-ledger";
 import { createSupabaseDecisionLog } from "./tournaments/decision-log.supabase";
 import { createSupabaseRosterChangeRepository } from "./tournaments/roster-change.supabase-repository";
 import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
@@ -262,15 +258,10 @@ export const container = {
   get matchReplays(): MatchReplayRepository {
     return createSupabaseMatchReplayRepository(resolveSupabaseClient());
   },
-  /** Avisa a los jugadores en la web y, con DISCORD_TOURNAMENT_WEBHOOK_URL, en Discord. */
+  /** Deja en la campana de la web los avisos de un torneo. */
   get notifyPlayers() {
     return createPlayerNoticeSender({
       getRepository: () => createSupabaseTournamentAdminRepository(resolveSupabaseClient()),
-      getLedger: () => createSupabaseNoticeLedger(resolveSupabaseClient()),
-      getNotifier: () =>
-        DISCORD_TOURNAMENT_WEBHOOK_URL
-          ? createDiscordPlayerNotifier(DISCORD_TOURNAMENT_WEBHOOK_URL)
-          : null,
       getOutbox: () => createSupabaseNotificationOutbox(resolveSupabaseClient()),
     });
   },
@@ -291,12 +282,6 @@ export const container = {
   },
   get rankReviews(): RankReviewRepository {
     return createSupabaseRankReviewRepository(resolveSupabaseClient());
-  },
-  /** Menciones sueltas en el canal de torneos; null sin DISCORD_TOURNAMENT_WEBHOOK_URL. */
-  get playerNotifier(): PlayerNotifier | null {
-    return DISCORD_TOURNAMENT_WEBHOOK_URL
-      ? createDiscordPlayerNotifier(DISCORD_TOURNAMENT_WEBHOOK_URL)
-      : null;
   },
   get accountRemover(): PlayerAccountRemover {
     return createSupabaseAccountRemover(resolveSupabaseClient());

@@ -151,11 +151,5 @@ export function createSupabaseRankReviewRepository(client: SupabaseClient): Rank
         .in("user_id", [...userIds]);
       fail("mark the rank reviews as reminded", error);
     },
-
-    async discordIdOf(userId) {
-      const { data, error } = await client.rpc("player_discord_id", { p_user_id: userId });
-      fail("read the Discord id", error);
-      return typeof data === "string" && data ? data : null;
-    },
   };
 }

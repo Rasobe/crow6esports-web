@@ -12,6 +12,8 @@ export interface NotificationLinks {
   match: (slug: string, number: number) => string;
   /** "Mis torneos": el enlace de un torneo privado lleva su código y no se guarda. */
   myTournaments: string;
+  /** Donde el jugador edita su perfil y sus rangos. */
+  account: string;
 }
 
 interface Context {

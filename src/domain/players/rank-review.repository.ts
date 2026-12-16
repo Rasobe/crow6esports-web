@@ -23,6 +23,4 @@ export interface RankReviewRepository {
    */
   revoke(publicId: string, reason: string, reviewer: string): Promise<{ userId: string } | null>;
   markReminded(userIds: readonly string[], at: Date): Promise<void>;
-  /** El usuario de Discord con el que entra, para avisarle; null si no se encuentra. */
-  discordIdOf(userId: string): Promise<string | null>;
 }

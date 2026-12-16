@@ -63,7 +63,10 @@ const createModeration = (message: ModeratedMessage | null = MESSAGE) =>
   }) satisfies ChatModeration;
 const ADMIN = "admin@crow6.test";
 
-const outbox = { deliver: vi.fn(async () => {}) } satisfies NotificationOutbox;
+const outbox = {
+  deliver: vi.fn(async () => {}),
+  notifyUser: vi.fn(async () => {}),
+} satisfies NotificationOutbox;
 
 function setup(
   overrides: Partial<TournamentAdminRepository> = {},

@@ -56,6 +56,15 @@ export function createSupabaseNotificationOutbox(client: SupabaseClient): Notifi
       });
       fail("deliver the notifications", error);
     },
+    async notifyUser(userId, { key, kind, data, linkPath }) {
+      const { error } = await client
+        .from(TABLE)
+        .upsert(
+          { user_id: userId, key, kind, data, link_path: linkPath },
+          { onConflict: "user_id,key", ignoreDuplicates: true },
+        );
+      fail("notify the player", error);
+    },
   };
 }
 

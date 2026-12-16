@@ -3,12 +3,15 @@ export const NOTIFICATION_KINDS = [
   "match_ready",
   "result_reported",
   "call_taken",
+  "rank_verified",
+  "rank_rejected",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /** Lo justo para escribir el texto en el idioma de quien lo lee. */
 export interface NotificationData {
-  tournament: string;
+  /** Torneo del aviso; no lo llevan los de la cuenta, como la verificación de rangos. */
+  tournament?: string;
   /** Número del partido, si es de uno. */
   match?: number;
   /** "Crow 6 vs Nova". */
@@ -40,9 +43,14 @@ export interface TournamentNotification {
   linkPath: string | null;
 }
 
-/** El servidor deja avisos a los jugadores de un torneo. */
+/** Un aviso para una sola persona. */
+export type UserNotification = Omit<TournamentNotification, "entryIds">;
+
+/** El servidor deja avisos a los jugadores. */
 export interface NotificationOutbox {
+  /** Entre los jugadores activos de esas inscripciones del torneo. */
   deliver(tournamentId: string, notifications: readonly TournamentNotification[]): Promise<void>;
+  notifyUser(userId: string, notification: UserNotification): Promise<void>;
 }
 
 /** Los avisos de un jugador, con su sesión. */

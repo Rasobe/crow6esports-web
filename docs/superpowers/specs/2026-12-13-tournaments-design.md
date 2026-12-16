@@ -416,9 +416,15 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 
 ## 33. Avisos en la web (campana)
 
-- **Fuente:** la web. Discord es un extra: si no hay webhook o el jugador no tiene Discord, el aviso llega igual a la campana.
-- **Qué avisa:** check-in abierto, partido listo, el rival ha puesto el resultado y un admin atiende la llamada. Los tres primeros salen de los mismos avisos que Discord (`dueNotices`); el último, de "Lo atiendo" en el panel.
+- **Fuente única:** la web. Los jugadores ya no reciben menciones en Discord (§34).
+- **Qué avisa:** check-in abierto, partido listo, el rival ha puesto el resultado, un admin atiende la llamada y la verificación de rangos. Los tres primeros salen de `dueNotices`; el cuarto, de "Lo atiendo" en el panel; el último, de la revisión de rangos.
 - **A quién:** a los jugadores activos de cada inscripción. Cada aviso tiene una clave con el torneo y no se repite a la misma persona.
 - **Cómo se ve:** campana junto al menú de cuenta, solo con sesión, con el número sin leer (sale en `/api/players/session`). Al abrirla carga los 20 últimos (`GET /api/players/notifications`) y los da por leídos (`POST`). El texto se escribe en el idioma de quien lo lee; los enlaces de torneos privados van a "Mis torneos", porque el suyo lleva el código secreto.
 - **Sin sondeo:** el número se actualiza al cambiar de página. La página del partido ya se refresca sola.
 - **Base de datos:** `20270104090000_add_player_notifications.sql`.
+
+## 34. Sin menciones a jugadores en Discord
+
+- **Qué se quita:** el webhook del canal de torneos (`DISCORD_TOURNAMENT_WEBHOOK_URL`), que mencionaba a los jugadores al abrir el check-in, al estar listo su partido, al poner el rival el resultado y al verificar o rechazar sus rangos. Todo eso llega ahora solo a la campana.
+- **Base de datos:** `20270105090000_drop_discord_player_notices.sql` borra el registro de avisos enviados (`tournament_player_notices`) y las funciones que leían el id de Discord (`tournament_discord_ids`, `player_discord_id`), y añade los avisos de rangos a la campana.
+- **Lo que sigue en Discord:** el login, los avisos al staff (`DISCORD_STAFF_WEBHOOK_URL`) y los anuncios del Pick'em (`DISCORD_PICKEM_WEBHOOK_URL`).

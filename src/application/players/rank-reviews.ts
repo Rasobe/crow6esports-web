@@ -5,7 +5,7 @@ import {
   type PendingReview,
   type ReviewDecision,
 } from "@/domain/players/rank-review";
-import type { PlayerNotifier } from "@/domain/tournaments/player-notice";
+import type { NotificationOutbox } from "@/domain/players/notification";
 
 export const listPendingReviews = (repository: RankReviewRepository) => repository.listPending();
 
@@ -22,9 +22,9 @@ export type DecideReviewResult =
 
 interface DecideReviewDeps {
   repository: RankReviewRepository;
-  /** Null sin webhook de Discord: la decisión se guarda igual y el jugador la ve en la web. */
-  notifier: PlayerNotifier | null;
-  message: (decision: ReviewDecision) => string;
+  outbox: NotificationOutbox;
+  /** Ruta sin idioma de la cuenta, donde ve el motivo y corrige sus rangos. */
+  accountPath: string;
 }
 
 /** El motivo limpio, o el error si falta o se pasa de largo. */
@@ -44,17 +44,23 @@ function toDecision({
   return text === "invalid" || text === "reason_required" ? text : { verdict, reason: text };
 }
 
-/** El aviso no deshace la decisión: si Discord falla, el jugador lo ve igual en su perfil. */
+/**
+ * El aviso no deshace la decisión: si falla, el jugador la ve igual en su cuenta. El motivo del
+ * rechazo no va en el aviso, solo en la cuenta. `key` evita avisar dos veces de lo mismo.
+ */
 async function notifyPlayer(
-  { repository, notifier, message }: DecideReviewDeps,
+  { outbox, accountPath }: DecideReviewDeps,
   userId: string,
   decision: ReviewDecision,
+  key: string,
 ): Promise<boolean> {
-  if (!notifier) return false;
   try {
-    const discordId = await repository.discordIdOf(userId);
-    if (!discordId) return false;
-    await notifier.publish(message(decision), [discordId]);
+    await outbox.notifyUser(userId, {
+      key,
+      kind: decision.verdict === "verified" ? "rank_verified" : "rank_rejected",
+      data: {},
+      linkPath: accountPath,
+    });
     return true;
   } catch (error) {
     console.error("The rank review notice failed", error);
@@ -62,7 +68,7 @@ async function notifyPlayer(
   }
 }
 
-/** Verifica o rechaza los peaks de un jugador y se lo dice por Discord. */
+/** Verifica o rechaza los peaks de un jugador y se lo dice en la campana. */
 export async function decideRankReview(
   deps: DecideReviewDeps,
   input: DecideReviewInput,
@@ -72,7 +78,8 @@ export async function decideRankReview(
   if (typeof decision === "string") return { ok: false, error: decision };
   const outcome = await deps.repository.decide(input.userId, input.submittedAt, decision, reviewer);
   if (outcome !== "saved") return { ok: false, error: outcome };
-  return { ok: true, notified: await notifyPlayer(deps, input.userId, decision) };
+  const key = `rank:${input.submittedAt}`;
+  return { ok: true, notified: await notifyPlayer(deps, input.userId, decision, key) };
 }
 
 export type RevokeReviewResult =
@@ -84,15 +91,20 @@ export type RevokeReviewResult =
  */
 export async function revokeRankVerification(
   deps: DecideReviewDeps,
-  publicId: string,
-  rawReason: string,
+  { publicId, reason: rawReason }: { publicId: string; reason: string },
   reviewer: string,
+  now: Date,
 ): Promise<RevokeReviewResult> {
   const reason = toReason(rawReason);
   if (reason === "invalid" || reason === "reason_required") return { ok: false, error: reason };
   const revoked = await deps.repository.revoke(publicId, reason, reviewer);
   if (!revoked) return { ok: false, error: "stale" };
-  const notified = await notifyPlayer(deps, revoked.userId, { verdict: "rejected", reason });
+  const notified = await notifyPlayer(
+    deps,
+    revoked.userId,
+    { verdict: "rejected", reason },
+    `rank_revoked:${now.toISOString()}`,
+  );
   return { ok: true, notified };
 }
 

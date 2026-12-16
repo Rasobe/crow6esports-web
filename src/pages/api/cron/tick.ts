@@ -29,23 +29,23 @@ const runTournaments = () =>
   );
 
 /**
- * Después de cerrar plazos: así también se avisa de los partidos que acaban de tener rival. El
- * registro de avisos evita repetir los que ya se mandaron al hacer cada acción.
+ * Después de cerrar plazos: así también se avisa de los partidos que acaban de tener rival. La base
+ * de datos no repite a nadie un aviso que ya tiene de alguna acción anterior.
  */
 const runPlayerNotices = async () => {
   const now = new Date();
   const open = (await container.tournamentAdminRepository.list()).filter(
     ({ status }) => status === "check_in" || status === "live",
   );
-  let sent = 0;
+  let due = 0;
   for (const tournament of open) {
     try {
-      sent += await container.notifyPlayers(tournament, now);
+      due += await container.notifyPlayers(tournament, now);
     } catch (error) {
       console.error(`The player notices of ${tournament.slug} failed`, error);
     }
   }
-  return { sent };
+  return { due };
 };
 
 const runRankReminders = () => {
