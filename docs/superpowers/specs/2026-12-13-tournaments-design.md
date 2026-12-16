@@ -428,3 +428,13 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 - **Qué se quita:** el webhook del canal de torneos (`DISCORD_TOURNAMENT_WEBHOOK_URL`), que mencionaba a los jugadores al abrir el check-in, al estar listo su partido, al poner el rival el resultado y al verificar o rechazar sus rangos. Todo eso llega ahora solo a la campana.
 - **Base de datos:** `20270105090000_drop_discord_player_notices.sql` borra el registro de avisos enviados (`tournament_player_notices`) y las funciones que leían el id de Discord (`tournament_discord_ids`, `player_discord_id`), y añade los avisos de rangos a la campana.
 - **Lo que sigue en Discord:** el login, los avisos al staff (`DISCORD_STAFF_WEBHOOK_URL`) y los anuncios del Pick'em (`DISCORD_PICKEM_WEBHOOK_URL`).
+
+## 35. Anuncios del staff
+
+- **Para qué:** decir algo a todos los participantes a la vez, como un retraso o un cambio de servidor.
+- **Dónde se escribe:** sección "Anuncios" del panel del torneo, en cuanto deja de ser borrador. Hasta 500 caracteres.
+- **Quién lo recibe:** la campana de los jugadores activos de cada equipo aceptado que no se ha retirado ni ha sido descalificado. Sin ninguno, no se publica.
+- **En público:** la página del torneo enseña los 3 últimos en "Avisos de la organización".
+- **Borrar:** lo quita de la página y de la campana de todos.
+- **Registro:** publicar y borrar quedan en el registro de decisiones con las primeras 80 letras del texto.
+- **Base de datos:** `20270106090000_add_tournament_announcements.sql`.

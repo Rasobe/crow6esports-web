@@ -39,7 +39,11 @@ const input = {
   verdict: "verified",
   reason: "",
 };
-const outbox = () => ({ deliver: vi.fn(), notifyUser: vi.fn().mockResolvedValue(undefined) });
+const outbox = () => ({
+  deliver: vi.fn(),
+  notifyUser: vi.fn().mockResolvedValue(undefined),
+  withdraw: vi.fn(),
+});
 const depsWith = (repository: RankReviewRepository, box = outbox()) => ({
   repository,
   outbox: box,
@@ -105,7 +109,11 @@ describe("decideRankReview", () => {
 
   it("keeps the decision when the notification fails", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const box = { deliver: vi.fn(), notifyUser: vi.fn().mockRejectedValue(new Error("down")) };
+    const box = {
+      deliver: vi.fn(),
+      notifyUser: vi.fn().mockRejectedValue(new Error("down")),
+      withdraw: vi.fn(),
+    };
     const result = await decideRankReview(depsWith(repositoryWith(), box), input, "a");
     expect(result).toEqual({ ok: true, notified: false });
   });

@@ -12,6 +12,7 @@ import {
   TournamentEntries,
   TournamentMatches,
   TournamentModeration,
+  TournamentAnnouncements,
   TournamentSettings,
 } from "@/ui/features/admin/components";
 import {
@@ -73,6 +74,13 @@ const [chatReports, mutedPlayers] =
         return [[], []];
       })
     : [[], []];
+const ANNOUNCEMENTS_IN_PANEL = 10;
+const announcements = await container.announcements
+  .list(tournament.id, ANNOUNCEMENTS_IN_PANEL)
+  .catch((error: unknown) => {
+    console.error("Announcements could not be loaded", error);
+    return [];
+  });
 const decisions = await container.decisionLog.list(tournament.id).catch((error: unknown) => {
   console.error("Decisions could not be loaded", error);
   return [];
@@ -104,6 +112,9 @@ const sections = [
         { id: "moderacion", label: t("sections.moderation") },
       ]
     : []),
+  ...(tournament.status === "draft"
+    ? []
+    : [{ id: "anuncios", label: t("sections.announcements") }]),
   { id: "inscripciones", label: t("sections.entries") },
   { id: "decisiones", label: t("sections.decisions") },
   { id: "ajustes", label: t("sections.settings") },
@@ -171,6 +182,12 @@ const summary = [
       reports={chatReports}
       muted={mutedPlayers}
       numbers={numberMatches(matches)}
+    />
+  )}
+  {tournament.status !== "draft" && (
+    <TournamentAnnouncements
+      action={`/api/admin/tournaments/${tournament.slug}`}
+      announcements={announcements}
     />
   )}
   <TournamentEntries tournament={tournament} entries={entries} rosterOptions={rosterOptions} />

@@ -1,0 +1,64 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./tournament-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ANNOUNCEMENT_MAX, type Announcement } from "@/domain/tournaments/announcement";
+import { formatWeekdayTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+
+interface Props {
+  action: string;
+  announcements: readonly Announcement[];
+}
+
+const { action, announcements } = Astro.props;
+const t = adminTranslator("tournaments.announcements");
+---
+
+<section class="pickem-admin__section" id="anuncios" aria-labelledby="announcements-title">
+  <h2 id="announcements-title" class="pickem-admin__section-title">
+    {t("title")}
+  </h2>
+  <p class="pickem-admin__help">{t("help")}</p>
+  <form method="post" action={action} class="tournament-admin__announce">
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("body")}</span>
+      <textarea
+        class="pickem-admin__control"
+        name="body"
+        rows="3"
+        required
+        maxlength={ANNOUNCEMENT_MAX}
+        placeholder={t("placeholder")}
+      ></textarea>
+    </label>
+    <button type="submit" name="intent" value="announce" class="btn btn--primary btn--sm">
+      {t("publish")}
+    </button>
+  </form>
+
+  {announcements.length > 0 && (
+    <ul class="tournament-admin__calls">
+      {announcements.map((announcement) => (
+        <li>
+          <p>
+            {formatWeekdayTime(ADMIN_LOCALE, new Date(announcement.createdAt))} ·{" "}
+            {announcement.createdBy}
+          </p>
+          <blockquote class="tournament-admin__quote">{announcement.body}</blockquote>
+          <form method="post" action={action}>
+            <input type="hidden" name="announcementId" value={announcement.id} />
+            <button
+              type="submit"
+              name="intent"
+              value="delete_announcement"
+              class="btn btn--ghost btn--sm"
+            >
+              {t("delete")}
+            </button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  )}
+</section>

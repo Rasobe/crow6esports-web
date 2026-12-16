@@ -51,7 +51,8 @@
         "result_reported": "{reporter} reported the result of match {match} in {tournament}. Confirm it or report yours.",
         "call_taken": "An admin is handling your call in match {match} of {tournament}.",
         "rank_verified": "Your ranks are verified: you can now sign up for tournaments.",
-        "rank_rejected": "We couldn't verify your ranks. Check the reason in your profile and fix them."
+        "rank_rejected": "We couldn't verify your ranks. Check the reason in your profile and fix them.",
+        "announcement": "{tournament}: {message}"
       }
     }
   },
@@ -2226,6 +2227,9 @@
       "image_alt": "{name} podium: {champion} champion",
       "image_eyebrow": "Tournament finished",
       "image_champion": "Champion"
+    },
+    "announcements": {
+      "title": "Announcements from the organisers"
     }
   },
   "admin": {
@@ -2521,7 +2525,8 @@
         "entries": "Entries",
         "decisions": "Decisions",
         "settings": "Settings",
-        "moderation": "Moderation"
+        "moderation": "Moderation",
+        "announcements": "Announcements"
       },
       "format": {
         "single_elim": "Single elimination",
@@ -2601,7 +2606,9 @@
         "confirm_name": "Type the exact tournament name to delete it.",
         "message_not_found": "That message no longer exists or isn't from this tournament.",
         "not_mutable": "Admin messages can't be muted.",
-        "not_muted": "That player can already write."
+        "not_muted": "That player can already write.",
+        "no_participants": "There are no accepted teams to notify yet.",
+        "announcement_not_found": "That announcement no longer exists."
       },
       "create": {
         "title": "New tournament",
@@ -2810,6 +2817,14 @@
         "muted_title": "Muted",
         "muted_by": "by {admin}",
         "unmute": "Let them write"
+      },
+      "announcements": {
+        "title": "Announcements",
+        "help": "They reach the notification bell of every accepted team still in the tournament and show on the tournament page (the last 3). They go to the decision log. Deleting one removes it from the page and the bell.",
+        "body": "Message",
+        "placeholder": "For example: round 2 starts 15 minutes late.",
+        "publish": "Publish announcement",
+        "delete": "Delete"
       }
     },
     "pickem": {

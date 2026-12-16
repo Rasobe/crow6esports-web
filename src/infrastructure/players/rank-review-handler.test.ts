@@ -19,7 +19,11 @@ function setup(outcome: "saved" | "stale" | "tracker_taken" = "saved") {
     revoke: vi.fn().mockResolvedValue({ userId: USER }),
     markReminded: vi.fn(),
   };
-  const outbox = { deliver: vi.fn(), notifyUser: vi.fn().mockResolvedValue(undefined) };
+  const outbox = {
+    deliver: vi.fn(),
+    notifyUser: vi.fn().mockResolvedValue(undefined),
+    withdraw: vi.fn(),
+  };
   const handle = createRankReviewHandler({
     getRepository: () => repository,
     getOutbox: () => outbox,

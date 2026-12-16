@@ -65,6 +65,10 @@ export function createSupabaseNotificationOutbox(client: SupabaseClient): Notifi
         );
       fail("notify the player", error);
     },
+    async withdraw(key) {
+      const { error } = await client.from(TABLE).delete().eq("key", key);
+      fail("withdraw the notification", error);
+    },
   };
 }
 
