@@ -3175,14 +3175,28 @@
       "reason_placeholder": "Ej.: el peak de 2v2 de tu tracker es Champion III, no Grand Champion I.",
       "done": {
         "verified": "Rangos verificados. Se ha avisado al jugador.",
-        "rejected": "Rangos rechazados. Se ha avisado al jugador."
+        "rejected": "Rangos rechazados. Se ha avisado al jugador.",
+        "revoked": "Verificación quitada. Se ha avisado al jugador."
       },
       "errors": {
         "invalid": "Revisa los datos del formulario.",
         "reason_required": "Para rechazar, explica el motivo.",
         "stale": "El jugador ha cambiado sus datos o ya lo ha revisado otra persona. Mira la lista otra vez.",
-        "failed": "No se ha podido guardar. Inténtalo de nuevo."
-      }
+        "failed": "No se ha podido guardar. Inténtalo de nuevo.",
+        "tracker_taken": "Ese RL Tracker ya está verificado en otro perfil. Quítale antes la verificación."
+      },
+      "shared_title": "Este RL Tracker también está en otros perfiles",
+      "shared_text": "Puede ser la misma persona con otra cuenta de Discord o alguien usando el Tracker de otro. Una cuenta solo puede estar verificada en un perfil.",
+      "shared_blocked": "{name} ya lo tiene verificado. Para verificar este perfil, primero quítale la verificación a {name}, o rechaza este.",
+      "shared_status": {
+        "verified": "Verificado",
+        "pending": "Pendiente",
+        "rejected": "Rechazado",
+        "none": "Sin enviar"
+      },
+      "revoke": "Quitar verificación a {name}",
+      "revoke_label": "Motivo para {name}",
+      "revoke_placeholder": "Ej.: este Tracker es de otro jugador."
     },
     "ranks": {
       "title": "Rangos por MMR",

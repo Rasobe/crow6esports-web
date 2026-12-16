@@ -3175,14 +3175,28 @@
       "reason_placeholder": "E.g. the 2v2 peak on your tracker is Champion III, not Grand Champion I.",
       "done": {
         "verified": "Ranks verified. The player has been notified.",
-        "rejected": "Ranks rejected. The player has been notified."
+        "rejected": "Ranks rejected. The player has been notified.",
+        "revoked": "Verification removed. The player has been notified."
       },
       "errors": {
         "invalid": "Check the form data.",
         "reason_required": "To reject, explain why.",
         "stale": "The player changed their details or someone else already reviewed them. Check the list again.",
-        "failed": "Could not save. Try again."
-      }
+        "failed": "Could not save. Try again.",
+        "tracker_taken": "That RL Tracker is already verified on another profile. Remove that verification first."
+      },
+      "shared_title": "This RL Tracker is also on other profiles",
+      "shared_text": "It may be the same person with another Discord account, or someone using another player's Tracker. An account can only be verified on one profile.",
+      "shared_blocked": "{name} already has it verified. To verify this profile, first remove {name}'s verification, or reject this one.",
+      "shared_status": {
+        "verified": "Verified",
+        "pending": "Pending",
+        "rejected": "Rejected",
+        "none": "Not sent"
+      },
+      "revoke": "Remove {name}'s verification",
+      "revoke_label": "Reason for {name}",
+      "revoke_placeholder": "E.g. this Tracker belongs to another player."
     },
     "ranks": {
       "title": "Ranks by MMR",

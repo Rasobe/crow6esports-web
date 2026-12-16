@@ -385,3 +385,13 @@ Migración `20261226090000_add_tournament_chat.sql`.
 Los tamaños grandes que nacieron en torneos son ahora la escala única de toda la web (`_tokens.scss`): ningún texto baja de 14 px. Ya no existe `data-scale`.
 
 Las normas se muestran en bloques separados por líneas en blanco; si la primera línea va en mayúsculas, es el título.
+
+## 30. Una cuenta de Rocket League, un perfil verificado
+
+Migración `20270101090000_add_unique_tracker_accounts.sql`.
+
+- **El problema:** el enlace de RL Tracker no era único. Una persona con dos cuentas de Discord, o alguien que usara el Tracker de otro, podía estar verificado dos veces e inscribirse en dos equipos.
+- **La cuenta:** `profiles.tracker_key` es el enlace sin dominio y en minúsculas (`epic/nombre`). `rocketleague.tracker.network` y `tracker.gg` cuentan como la misma.
+- **Guardar sigue libre:** cualquiera puede poner cualquier enlace. Si se bloqueara al guardar, bastaría con poner el de un jugador para quitarle el sitio.
+- **Al verificar:** el panel enseña los demás perfiles con ese Tracker y su estado. Si uno ya está verificado, no deja verificar y ofrece quitarle la verificación, con motivo, que le llega como un rechazo. La base de datos lo impide igualmente con un índice único sobre las revisiones verificadas.
+- **Lo que ya había:** si una cuenta estaba verificada en dos perfiles, se queda la más antigua y las demás vuelven a pendientes.

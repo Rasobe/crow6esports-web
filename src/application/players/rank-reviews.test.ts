@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PendingReview } from "@/domain/players/rank-review";
 import type { RankReviewRepository } from "@/domain/players/rank-review.repository";
-import { decideRankReview, remindOverdueReviews } from "./rank-reviews";
+import { decideRankReview, remindOverdueReviews, revokeRankVerification } from "./rank-reviews";
 
 const NOW = new Date("2026-12-20T12:00:00Z");
 
@@ -18,12 +18,17 @@ const pending = (
   ranks: [],
   submittedAt,
   remindedAt,
+  sharedWith: [],
 });
 
-function repositoryWith(reviews: PendingReview[] = [], decided = true): RankReviewRepository {
+function repositoryWith(
+  reviews: PendingReview[] = [],
+  outcome: "saved" | "stale" | "tracker_taken" = "saved",
+): RankReviewRepository {
   return {
     listPending: vi.fn().mockResolvedValue(reviews),
-    decide: vi.fn().mockResolvedValue(decided),
+    decide: vi.fn().mockResolvedValue(outcome),
+    revoke: vi.fn().mockResolvedValue({ userId: "u9" }),
     markReminded: vi.fn().mockResolvedValue(undefined),
     discordIdOf: vi.fn().mockResolvedValue("123456789"),
   };
@@ -77,12 +82,20 @@ describe("decideRankReview", () => {
   });
 
   it("refuses unknown verdicts and reviews that changed meanwhile", async () => {
-    const deps = { repository: repositoryWith([], false), notifier: null, message };
+    const deps = { repository: repositoryWith([], "stale"), notifier: null, message };
     expect(await decideRankReview(deps, { ...input, verdict: "maybe" }, "a")).toEqual({
       ok: false,
       error: "invalid",
     });
     expect(await decideRankReview(deps, input, "a")).toEqual({ ok: false, error: "stale" });
+  });
+
+  it("refuses to verify a tracker that another profile already has verified", async () => {
+    const deps = { repository: repositoryWith([], "tracker_taken"), notifier: null, message };
+    expect(await decideRankReview(deps, input, "a")).toEqual({
+      ok: false,
+      error: "tracker_taken",
+    });
   });
 
   it("keeps the decision when Discord fails", async () => {
@@ -94,6 +107,36 @@ describe("decideRankReview", () => {
       "a",
     );
     expect(result).toEqual({ ok: true, notified: false });
+  });
+});
+
+describe("revokeRankVerification", () => {
+  it("needs a reason, revokes and tells the player as a rejection", async () => {
+    const repository = repositoryWith();
+    const notifier = { publish: vi.fn().mockResolvedValue(undefined) };
+    const deps = { repository, notifier, message };
+    expect(await revokeRankVerification(deps, "pub0000001", " ", "a")).toEqual({
+      ok: false,
+      error: "reason_required",
+    });
+    expect(
+      await revokeRankVerification(deps, "pub0000001", " Tracker de otro ", "boss@crow6.com"),
+    ).toEqual({ ok: true, notified: true });
+    expect(repository.revoke).toHaveBeenCalledWith(
+      "pub0000001",
+      "Tracker de otro",
+      "boss@crow6.com",
+    );
+    expect(repository.discordIdOf).toHaveBeenCalledWith("u9");
+    expect(notifier.publish).toHaveBeenCalledWith("msg:rejected", ["123456789"]);
+  });
+
+  it("says stale when the profile was no longer verified", async () => {
+    const repository = repositoryWith();
+    vi.mocked(repository.revoke).mockResolvedValue(null);
+    expect(
+      await revokeRankVerification({ repository, notifier: null, message }, "p", "motivo", "a"),
+    ).toEqual({ ok: false, error: "stale" });
   });
 });
 

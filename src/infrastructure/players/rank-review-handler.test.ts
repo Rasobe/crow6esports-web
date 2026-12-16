@@ -12,10 +12,11 @@ const post = (fields: Record<string, string>, origin = ORIGIN) =>
     body: new URLSearchParams(fields),
   });
 
-function setup(decided = true) {
+function setup(outcome: "saved" | "stale" | "tracker_taken" = "saved") {
   const repository: RankReviewRepository = {
     listPending: vi.fn(),
-    decide: vi.fn().mockResolvedValue(decided),
+    decide: vi.fn().mockResolvedValue(outcome),
+    revoke: vi.fn().mockResolvedValue({ userId: USER }),
     markReminded: vi.fn(),
     discordIdOf: vi.fn().mockResolvedValue("42"),
   };
@@ -46,7 +47,7 @@ describe("rank review handler", () => {
   });
 
   it("sends back what went wrong", async () => {
-    const { handle } = setup(false);
+    const { handle } = setup("stale");
     expect(location(await handle(post(fields), "a@b.c"))).toBe("/admin/reviews?error=stale");
     expect(location(await handle(post({ ...fields, userId: "nope" }), "a@b.c"))).toBe(
       "/admin/reviews?error=invalid",
@@ -54,6 +55,30 @@ describe("rank review handler", () => {
     expect(
       location(await handle(post({ ...fields, verdict: "rejected", reason: "" }), "a@b.c")),
     ).toBe("/admin/reviews?error=reason_required");
+  });
+
+  it("tells the staff when the tracker is already verified on another profile", async () => {
+    const { handle } = setup("tracker_taken");
+    expect(location(await handle(post(fields), "a@b.c"))).toBe(
+      "/admin/reviews?error=tracker_taken",
+    );
+  });
+
+  it("revokes another profile's verification with a reason", async () => {
+    const { repository, notifier, handle } = setup();
+    const revoke = { action: "revoke", publicId: "ab12cd34ef", reason: "Tracker de otro" };
+    expect(location(await handle(post(revoke), "boss@crow6.com"))).toBe(
+      "/admin/reviews?done=revoked",
+    );
+    expect(repository.revoke).toHaveBeenCalledWith(
+      "ab12cd34ef",
+      "Tracker de otro",
+      "boss@crow6.com",
+    );
+    expect(notifier.publish).toHaveBeenCalledWith("rejected", ["42"]);
+    expect(location(await handle(post({ ...revoke, reason: "" }), "a@b.c"))).toBe(
+      "/admin/reviews?error=reason_required",
+    );
   });
 
   it("refuses other origins and requests without a staff session", async () => {

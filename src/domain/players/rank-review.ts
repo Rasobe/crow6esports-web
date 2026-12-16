@@ -20,6 +20,14 @@ export interface RankReview {
 
 export const REJECTION_REASON_MAX = 300;
 
+/** Otro perfil con el mismo Tracker: puede ser la misma persona con otra cuenta o un suplantador. */
+export interface TrackerSharer {
+  publicId: string;
+  displayName: string;
+  /** Null si nunca ha enviado sus rangos. */
+  status: RankReviewStatus | null;
+}
+
 /** Una revisión pendiente, como la ve el staff. */
 export interface PendingReview {
   userId: string;
@@ -30,7 +38,13 @@ export interface PendingReview {
   ranks: DeclaredRank[];
   submittedAt: string;
   remindedAt: string | null;
+  /** Los demás perfiles que usan la misma cuenta de RL Tracker. */
+  sharedWith: TrackerSharer[];
 }
+
+/** El perfil que ya tiene verificada esa cuenta; mientras lo esté, no se puede verificar otra vez. */
+export const verifiedSharer = (review: Pick<PendingReview, "sharedWith">): TrackerSharer | null =>
+  review.sharedWith.find((sharer) => sharer.status === "verified") ?? null;
 
 export type ReviewDecision = { verdict: "verified" } | { verdict: "rejected"; reason: string };
 

@@ -17,7 +17,8 @@ export interface DecideReviewInput {
 }
 
 export type DecideReviewResult =
-  { ok: true; notified: boolean } | { ok: false; error: "invalid" | "reason_required" | "stale" };
+  | { ok: true; notified: boolean }
+  | { ok: false; error: "invalid" | "reason_required" | "stale" | "tracker_taken" };
 
 interface DecideReviewDeps {
   repository: RankReviewRepository;
@@ -26,40 +27,73 @@ interface DecideReviewDeps {
   message: (decision: ReviewDecision) => string;
 }
 
+/** El motivo limpio, o el error si falta o se pasa de largo. */
+function toReason(raw: string): string | "invalid" | "reason_required" {
+  const text = raw.trim();
+  if (!text) return "reason_required";
+  return text.length > REJECTION_REASON_MAX ? "invalid" : text;
+}
+
 function toDecision({
   verdict,
   reason,
 }: DecideReviewInput): ReviewDecision | "invalid" | "reason_required" {
   if (verdict === "verified") return { verdict };
   if (verdict !== "rejected") return "invalid";
-  const text = reason.trim();
-  if (!text) return "reason_required";
-  if (text.length > REJECTION_REASON_MAX) return "invalid";
-  return { verdict, reason: text };
+  const text = toReason(reason);
+  return text === "invalid" || text === "reason_required" ? text : { verdict, reason: text };
+}
+
+/** El aviso no deshace la decisión: si Discord falla, el jugador lo ve igual en su perfil. */
+async function notifyPlayer(
+  { repository, notifier, message }: DecideReviewDeps,
+  userId: string,
+  decision: ReviewDecision,
+): Promise<boolean> {
+  if (!notifier) return false;
+  try {
+    const discordId = await repository.discordIdOf(userId);
+    if (!discordId) return false;
+    await notifier.publish(message(decision), [discordId]);
+    return true;
+  } catch (error) {
+    console.error("The rank review notice failed", error);
+    return false;
+  }
 }
 
 /** Verifica o rechaza los peaks de un jugador y se lo dice por Discord. */
 export async function decideRankReview(
-  { repository, notifier, message }: DecideReviewDeps,
+  deps: DecideReviewDeps,
   input: DecideReviewInput,
   reviewer: string,
 ): Promise<DecideReviewResult> {
   const decision = toDecision(input);
   if (typeof decision === "string") return { ok: false, error: decision };
-  if (!(await repository.decide(input.userId, input.submittedAt, decision, reviewer))) {
-    return { ok: false, error: "stale" };
-  }
-  if (!notifier) return { ok: true, notified: false };
-  // El aviso no deshace la decisión: si Discord falla, el jugador lo ve igual en su perfil
-  try {
-    const discordId = await repository.discordIdOf(input.userId);
-    if (!discordId) return { ok: true, notified: false };
-    await notifier.publish(message(decision), [discordId]);
-    return { ok: true, notified: true };
-  } catch (error) {
-    console.error("The rank review notice failed", error);
-    return { ok: true, notified: false };
-  }
+  const outcome = await deps.repository.decide(input.userId, input.submittedAt, decision, reviewer);
+  if (outcome !== "saved") return { ok: false, error: outcome };
+  return { ok: true, notified: await notifyPlayer(deps, input.userId, decision) };
+}
+
+export type RevokeReviewResult =
+  { ok: true; notified: boolean } | { ok: false; error: "invalid" | "reason_required" | "stale" };
+
+/**
+ * Quita la verificación a un perfil, por ejemplo porque usaba el Tracker de otro jugador. Queda
+ * rechazado con el motivo, que el jugador ve en la web, y se le avisa como en un rechazo.
+ */
+export async function revokeRankVerification(
+  deps: DecideReviewDeps,
+  publicId: string,
+  rawReason: string,
+  reviewer: string,
+): Promise<RevokeReviewResult> {
+  const reason = toReason(rawReason);
+  if (reason === "invalid" || reason === "reason_required") return { ok: false, error: reason };
+  const revoked = await deps.repository.revoke(publicId, reason, reviewer);
+  if (!revoked) return { ok: false, error: "stale" };
+  const notified = await notifyPlayer(deps, revoked.userId, { verdict: "rejected", reason });
+  return { ok: true, notified };
 }
 
 interface RemindDeps {
