@@ -2,6 +2,7 @@ import { siteConfig } from "@config/site";
 import type { APIRoute } from "astro";
 import { runTickAutomation } from "@/application/pickem/automation";
 import { remindOverdueReviews } from "@/application/players/rank-reviews";
+import { purgeExpiredTournamentData } from "@/application/tournaments/data-retention";
 import { runTournamentTick } from "@/application/tournaments/tournament-tick";
 import { container } from "@/infrastructure/container";
 import { createCronHandler, runJobs } from "@/infrastructure/http/cron-handler";
@@ -48,6 +49,12 @@ const runPlayerNotices = async () => {
   return { due };
 };
 
+const runDataRetention = () =>
+  purgeExpiredTournamentData(
+    { retention: container.tournamentRetention, files: container.evidenceFiles },
+    new Date(),
+  );
+
 const runRankReminders = () => {
   const staff = container.staffNotifier;
   const now = new Date();
@@ -73,6 +80,7 @@ const handle = createCronHandler(
       }),
       pickem: runPickem,
       rankReviews: runRankReminders,
+      retention: runDataRetention,
     }),
 );
 

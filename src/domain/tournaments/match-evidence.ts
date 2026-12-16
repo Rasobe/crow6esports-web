@@ -61,4 +61,6 @@ export interface EvidenceFiles {
   save(fileName: string, bytes: Uint8Array, type: EvidenceType): Promise<void>;
   /** Null si no existe. */
   read(fileName: string): Promise<Blob | null>;
+  /** Borra todas las versiones de las pruebas de un partido; devuelve cuántas había. */
+  removeForMatch(matchId: string): Promise<number>;
 }

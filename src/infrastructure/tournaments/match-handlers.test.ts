@@ -61,7 +61,11 @@ function setup(isSignedIn = true, match = MATCH) {
         listMatches: async () => [saved],
       }) as unknown as TournamentDirectory,
     getRepository: () => repository,
-    getEvidenceFiles: () => ({ save: async () => {}, read: async () => null }),
+    getEvidenceFiles: () => ({
+      save: async () => {},
+      read: async () => null,
+      removeForMatch: async () => 0,
+    }),
     getCalls: () => ({ add: async () => true }) as unknown as AdminCallRepository,
     getReplays: () => ({}) as unknown as MatchReplayRepository,
     getStaffNotifier: () => ({ publish }),
