@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { rulesTemplateSchema, withRuleSections } from "./tournament-admin-schemas";
+import {
+  rulesTemplateSchema,
+  tournamentSettingsSchema,
+  withRuleSections,
+} from "./tournament-admin-schemas";
 
 describe("withRuleSections", () => {
   it("junta los bloques del editor en orden", () => {
@@ -28,5 +32,28 @@ describe("rulesTemplateSchema", () => {
       isDefault: true,
     });
     expect(rulesTemplateSchema.safeParse({ name: " ", rules: "" }).success).toBe(false);
+  });
+});
+
+describe("tournamentSettingsSchema: rango máximo", () => {
+  const base = {
+    name: "Copa Crow",
+    capacity: "16",
+    approval: "auto",
+    startsAt: "2027-01-10T18:00",
+  };
+
+  it("sin elegir, el torneo no tiene límite", () => {
+    expect(tournamentSettingsSchema.parse(base).maxRank).toBeNull();
+    expect(tournamentSettingsSchema.parse({ ...base, maxRank: "" }).maxRank).toBeNull();
+  });
+
+  it("acepta un rango conocido y rechaza el resto", () => {
+    expect(tournamentSettingsSchema.parse({ ...base, maxRank: "champion_3" }).maxRank).toBe(
+      "champion_3",
+    );
+    expect(tournamentSettingsSchema.safeParse({ ...base, maxRank: "champion_9" }).success).toBe(
+      false,
+    );
   });
 });

@@ -5,7 +5,7 @@ import { answerDeadline, reportsOf, reportVerdict, type MatchReport } from "./ma
 import type { TournamentMatch } from "./tournament-bracket";
 import type { Tournament } from "./tournament";
 
-/** Lo que se avisa a los jugadores en Discord. */
+/** Lo que se avisa a los jugadores en la campana de la web. */
 export type PlayerNotice =
   | {
       kind: "check_in_open";
@@ -30,21 +30,6 @@ export type PlayerNotice =
       entryIds: string[];
     };
 
-/** Lo que se guarda para no repetir un aviso; sirve de clave en la base de datos. */
-export interface NoticeLedger {
-  /** True si es la primera vez y el aviso queda apuntado; false si ya se había enviado. */
-  claim(tournamentId: string, key: string): Promise<boolean>;
-  /** Si el envío falla, para que se intente en la siguiente vuelta. */
-  release(tournamentId: string, key: string): Promise<void>;
-  /** Ids de Discord de los jugadores activos, por inscripción. */
-  discordIds(tournamentId: string): Promise<Map<string, string[]>>;
-}
-
-export interface PlayerNotifier {
-  /** Menciona solo a esos usuarios de Discord. */
-  publish(message: string, userIds: readonly string[]): Promise<void>;
-}
-
 type State = {
   tournament: Pick<Tournament, "id" | "status">;
   entries: readonly Pick<TournamentEntry, "id" | "status" | "checkedInAt" | "disqualifiedAt">[];
@@ -56,8 +41,8 @@ const teamOf = (match: TournamentMatch, slot: SeriesSlot): string =>
   (slot === "a" ? match.teamAId : match.teamBId)!;
 
 /**
- * Los avisos que tocan ahora mismo. No guarda nada: es el registro quien evita repetirlos, así que
- * se puede llamar después de cada cambio y desde la tarea programada.
+ * Los avisos que tocan ahora mismo. No guarda nada: la base de datos evita repetirlos a la misma
+ * persona, así que se puede llamar después de cada cambio y desde la tarea programada.
  */
 export function dueNotices({ tournament, entries, matches, reports }: State, now: Date) {
   const notices: PlayerNotice[] = [];

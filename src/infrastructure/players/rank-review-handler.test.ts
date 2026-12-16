@@ -12,20 +12,20 @@ const post = (fields: Record<string, string>, origin = ORIGIN) =>
     body: new URLSearchParams(fields),
   });
 
-function setup(decided = true) {
+function setup(outcome: "saved" | "stale" | "tracker_taken" = "saved") {
   const repository: RankReviewRepository = {
     listPending: vi.fn(),
-    decide: vi.fn().mockResolvedValue(decided),
+    decide: vi.fn().mockResolvedValue(outcome),
+    revoke: vi.fn().mockResolvedValue({ userId: USER }),
     markReminded: vi.fn(),
-    discordIdOf: vi.fn().mockResolvedValue("42"),
   };
-  const notifier = { publish: vi.fn().mockResolvedValue(undefined) };
+  const outbox = { deliver: vi.fn(), notifyUser: vi.fn().mockResolvedValue(undefined) };
   const handle = createRankReviewHandler({
     getRepository: () => repository,
-    getNotifier: () => notifier,
-    message: ({ verdict }) => verdict,
+    getOutbox: () => outbox,
+    now: () => new Date("2026-12-20T12:00:00Z"),
   });
-  return { repository, notifier, handle };
+  return { repository, outbox, handle };
 }
 
 const location = (response: Response) => response.headers.get("Location");
@@ -33,7 +33,7 @@ const fields = { userId: USER, submittedAt: "2026-12-19T10:00:00+00:00", verdict
 
 describe("rank review handler", () => {
   it("verifies with the email of the session, never one from the form", async () => {
-    const { repository, notifier, handle } = setup();
+    const { repository, outbox, handle } = setup();
     const response = await handle(post({ ...fields, reviewer: "evil@x.com" }), "boss@crow6.com");
     expect(location(response)).toBe("/admin/reviews?done=verified");
     expect(repository.decide).toHaveBeenCalledWith(
@@ -42,11 +42,14 @@ describe("rank review handler", () => {
       { verdict: "verified" },
       "boss@crow6.com",
     );
-    expect(notifier.publish).toHaveBeenCalledWith("verified", ["42"]);
+    expect(outbox.notifyUser).toHaveBeenCalledWith(
+      USER,
+      expect.objectContaining({ kind: "rank_verified", linkPath: "/account" }),
+    );
   });
 
   it("sends back what went wrong", async () => {
-    const { handle } = setup(false);
+    const { handle } = setup("stale");
     expect(location(await handle(post(fields), "a@b.c"))).toBe("/admin/reviews?error=stale");
     expect(location(await handle(post({ ...fields, userId: "nope" }), "a@b.c"))).toBe(
       "/admin/reviews?error=invalid",
@@ -54,6 +57,36 @@ describe("rank review handler", () => {
     expect(
       location(await handle(post({ ...fields, verdict: "rejected", reason: "" }), "a@b.c")),
     ).toBe("/admin/reviews?error=reason_required");
+  });
+
+  it("tells the staff when the tracker is already verified on another profile", async () => {
+    const { handle } = setup("tracker_taken");
+    expect(location(await handle(post(fields), "a@b.c"))).toBe(
+      "/admin/reviews?error=tracker_taken",
+    );
+  });
+
+  it("revokes another profile's verification with a reason", async () => {
+    const { repository, outbox, handle } = setup();
+    const revoke = { action: "revoke", publicId: "ab12cd34ef", reason: "Tracker de otro" };
+    expect(location(await handle(post(revoke), "boss@crow6.com"))).toBe(
+      "/admin/reviews?done=revoked",
+    );
+    expect(repository.revoke).toHaveBeenCalledWith(
+      "ab12cd34ef",
+      "Tracker de otro",
+      "boss@crow6.com",
+    );
+    expect(outbox.notifyUser).toHaveBeenCalledWith(
+      USER,
+      expect.objectContaining({
+        kind: "rank_rejected",
+        key: "rank_revoked:2026-12-20T12:00:00.000Z",
+      }),
+    );
+    expect(location(await handle(post({ ...revoke, reason: "" }), "a@b.c"))).toBe(
+      "/admin/reviews?error=reason_required",
+    );
   });
 
   it("refuses other origins and requests without a staff session", async () => {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { BRACKET_FORMATS } from "@/domain/brackets/series";
 import { isPublicId } from "@/domain/players/public-player";
-import { PLAYLISTS } from "@/domain/players/rl-profile";
+import { isRlRank, PLAYLISTS } from "@/domain/players/rl-profile";
 import { REASON_LENGTH } from "@/domain/tournaments/decision";
 import { RULES_MAX, RULE_TITLE_MAX, serializeRules } from "@/domain/tournaments/rules";
 import {
@@ -87,6 +87,12 @@ const settingsFields = {
     .default("")
     .refine((value) => value === "" || /^https:\/\/\S+$/.test(value))
     .transform((value) => value || null),
+  /** Vacío: sin límite de rango. */
+  maxRank: z
+    .string()
+    .default("")
+    .refine((value) => value === "" || isRlRank(value))
+    .transform((value) => value || null),
 };
 
 export const tournamentSettingsSchema = z.object(settingsFields);
@@ -151,6 +157,8 @@ const score = z
   .transform(Number);
 export const matchIdSchema = z.object({ matchId: z.uuid() });
 export const callIdSchema = z.object({ callId: z.uuid() });
+export const chatMessageIdSchema = z.object({ messageId: z.coerce.number().int().positive() });
+export const chatUserIdSchema = z.object({ userId: z.uuid() });
 export const reportTargetSchema = z.object({
   matchId: z.uuid(),
   slot: z.enum(["a", "b"]),

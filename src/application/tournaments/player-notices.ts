@@ -1,35 +1,22 @@
-import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { numberMatches } from "@/domain/tournaments/match-number";
-import {
-  dueNotices,
-  type NoticeLedger,
-  type PlayerNotice,
-  type PlayerNotifier,
-} from "@/domain/tournaments/player-notice";
+import { dueNotices } from "@/domain/tournaments/player-notice";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
-
-/** Lo que hace falta para escribir un aviso. */
-export interface NoticeContext {
-  tournament: Tournament;
-  entries: readonly TournamentEntry[];
-  /** Número del partido, por id. */
-  numbers: ReadonlyMap<string, number>;
-}
+import type { NotificationOutbox } from "@/domain/players/notification";
+import { toTournamentNotification, type NotificationLinks } from "./tournament-notifications";
 
 export interface PlayerNoticeDeps {
   repository: TournamentAdminRepository;
-  ledger: NoticeLedger;
-  notifier: PlayerNotifier;
-  render: (notice: PlayerNotice, context: NoticeContext) => string;
+  outbox: NotificationOutbox;
+  links: NotificationLinks;
 }
 
 /**
- * Avisa en Discord de lo que toca y no se ha avisado ya. Sin jugadores con Discord (equipos de
- * prueba) no hay a quién mencionar y el aviso no se envía. Devuelve cuántos ha enviado.
+ * Deja en la campana de la web los avisos que tocan. La base de datos no repite uno que la misma
+ * persona ya tenga, así que se puede llamar tras cada cambio. Devuelve cuántos tocaban.
  */
 export async function sendPlayerNotices(
-  { repository, ledger, notifier, render }: PlayerNoticeDeps,
+  { repository, outbox, links }: PlayerNoticeDeps,
   tournament: Tournament,
   now: Date,
 ): Promise<number> {
@@ -40,20 +27,10 @@ export async function sendPlayerNotices(
   const notices = dueNotices({ tournament, entries, matches, reports }, now);
   if (notices.length === 0) return 0;
 
-  const discord = await ledger.discordIds(tournament.id);
-  const context: NoticeContext = { tournament, entries, numbers: numberMatches(matches) };
-  let sent = 0;
-  for (const notice of notices) {
-    const userIds = notice.entryIds.flatMap((id) => discord.get(id) ?? []);
-    if (userIds.length === 0 || !(await ledger.claim(tournament.id, notice.key))) continue;
-    try {
-      await notifier.publish(render(notice, context), userIds);
-      sent++;
-    } catch (error) {
-      // Se suelta para que lo intente la siguiente vuelta; los demás avisos siguen
-      console.error(`The player notice ${notice.key} failed`, error);
-      await ledger.release(tournament.id, notice.key).catch(() => undefined);
-    }
-  }
-  return sent;
+  const context = { tournament, entries, numbers: numberMatches(matches) };
+  await outbox.deliver(
+    tournament.id,
+    notices.map((notice) => toTournamentNotification(notice, context, links)),
+  );
+  return notices.length;
 }

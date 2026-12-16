@@ -5,6 +5,7 @@ import "@/ui/shared/components/button/button.scss";
 import {
   daysWaiting,
   REJECTION_REASON_MAX,
+  verifiedSharer,
   type PendingReview,
 } from "@/domain/players/rank-review";
 import { discordAvatarSrc } from "@/domain/players/public-player";
@@ -26,7 +27,8 @@ const { reviews, now, done, error } = Astro.props;
 const t = adminTranslator("reviews");
 const tp = createTranslator(ADMIN_LOCALE, "players");
 const errorMessage = adminErrorMessage("reviews.errors")(error);
-const doneMessage = done === "verified" || done === "rejected" ? t(`done.${done}`) : null;
+const doneMessage =
+  done === "verified" || done === "rejected" || done === "revoked" ? t(`done.${done}`) : null;
 ---
 
 <h1 class="admin__title">
@@ -45,6 +47,7 @@ const doneMessage = done === "verified" || done === "rejected" ? t(`done.${done}
     {reviews.map((review) => {
       const avatar = discordAvatarSrc(review.avatarUrl);
       const days = daysWaiting(review.submittedAt, now);
+      const holder = verifiedSharer(review);
       const ranks = PLAYLISTS.flatMap((playlist) => {
         const rank = review.ranks.find((item) => item.playlist === playlist);
         return rank ? [rank] : [];
@@ -115,12 +118,63 @@ const doneMessage = done === "verified" || done === "rejected" ? t(`done.${done}
             </tbody>
           </table>
 
+          {review.sharedWith.length > 0 && (
+            <div class="rank-review__shared" role="note">
+              <p class="rank-review__shared-title">{t("shared_title")}</p>
+              <p class="rank-review__shared-text">{t("shared_text")}</p>
+              <ul class="rank-review__sharers">
+                {review.sharedWith.map((sharer) => (
+                  <li>
+                    <a href={`/es${playerPath(sharer.publicId)}`} target="_blank" rel="noopener">
+                      {sharer.displayName}
+                    </a>
+                    <span
+                      class:list={[
+                        "rank-review__sharer-status",
+                        sharer.status === "verified" && "rank-review__sharer-status--verified",
+                      ]}
+                    >
+                      {t(`shared_status.${sharer.status ?? "none"}`)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {holder && (
+                <>
+                  <p class="rank-review__shared-text">
+                    {t("shared_blocked", { name: holder.displayName })}
+                  </p>
+                  <form class="rank-review__reject" method="post" action="/api/admin/reviews">
+                    <input type="hidden" name="action" value="revoke" />
+                    <input type="hidden" name="publicId" value={holder.publicId} />
+                    <label class="pickem-admin__field">
+                      <span class="pickem-admin__label">
+                        {t("revoke_label", { name: holder.displayName })}
+                      </span>
+                      <textarea
+                        class="pickem-admin__control rank-review__reason"
+                        name="reason"
+                        rows="2"
+                        required
+                        maxlength={REJECTION_REASON_MAX}
+                        placeholder={t("revoke_placeholder")}
+                      />
+                    </label>
+                    <button type="submit" class="btn btn--outline btn--md">
+                      {t("revoke", { name: holder.displayName })}
+                    </button>
+                  </form>
+                </>
+              )}
+            </div>
+          )}
+
           <div class="rank-review__actions">
             <form method="post" action="/api/admin/reviews">
               <input type="hidden" name="userId" value={review.userId} />
               <input type="hidden" name="submittedAt" value={review.submittedAt} />
               <input type="hidden" name="verdict" value="verified" />
-              <button type="submit" class="btn btn--primary btn--md">
+              <button type="submit" class="btn btn--primary btn--md" disabled={Boolean(holder)}>
                 {t("verify")}
               </button>
             </form>

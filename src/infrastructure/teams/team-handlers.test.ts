@@ -34,6 +34,7 @@ function context(account: Partial<TeamAccount> = {}, signedIn = true) {
     accountFor: vi.fn(),
     teamsFor: () => teams,
     chatFor: vi.fn(),
+    notificationsFor: vi.fn(),
     tournamentsFor: vi.fn(),
   };
   return { ctx, teams };

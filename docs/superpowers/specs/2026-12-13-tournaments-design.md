@@ -385,3 +385,46 @@ Migración `20261226090000_add_tournament_chat.sql`.
 Los tamaños grandes que nacieron en torneos son ahora la escala única de toda la web (`_tokens.scss`): ningún texto baja de 14 px. Ya no existe `data-scale`.
 
 Las normas se muestran en bloques separados por líneas en blanco; si la primera línea va en mayúsculas, es el título.
+
+## 30. Una cuenta de Rocket League, un perfil verificado
+
+Migración `20270101090000_add_unique_tracker_accounts.sql`.
+
+- **El problema:** el enlace de RL Tracker no era único. Una persona con dos cuentas de Discord, o alguien que usara el Tracker de otro, podía estar verificado dos veces e inscribirse en dos equipos.
+- **La cuenta:** `profiles.tracker_key` es el enlace sin dominio y en minúsculas (`epic/nombre`). `rocketleague.tracker.network` y `tracker.gg` cuentan como la misma.
+- **Guardar sigue libre:** cualquiera puede poner cualquier enlace. Si se bloqueara al guardar, bastaría con poner el de un jugador para quitarle el sitio.
+- **Al verificar:** el panel enseña los demás perfiles con ese Tracker y su estado. Si uno ya está verificado, no deja verificar y ofrece quitarle la verificación, con motivo, que le llega como un rechazo. La base de datos lo impide igualmente con un índice único sobre las revisiones verificadas.
+- **Lo que ya había:** si una cuenta estaba verificada en dos perfiles, se queda la más antigua y las demás vuelven a pendientes.
+
+## 31. Rango máximo por torneo
+
+Migración `20270102090000_add_tournament_rank_cap.sql`.
+
+- **Para qué:** torneos por niveles, por ejemplo "hasta Champion III".
+- **Qué cuenta:** el peak verificado de cada jugador en la modalidad del torneo, titulares y suplentes. Quien no tenga peak en esa modalidad tampoco puede entrar.
+- **Dónde se elige:** "Rango máximo" en el formulario del torneo, al crearlo o después. Vacío es sin límite.
+- **Quién lo comprueba:** la base de datos, al meter a cada jugador en una inscripción (`over_rank_cap`, `rank_missing`). No se comprueba lo que hace el staff ni los equipos de prueba. Tampoco se vuelve a mirar si el límite cambia o un jugador sube después: el panel marca en "Inscripciones" a quien no lo cumple.
+- **En público:** la cabecera del torneo enseña el rango máximo.
+
+## 32. Moderación del chat
+
+- **Reportar:** cada mensaje del rival lleva "Reportar" (`POST /api/tournaments/chat-report`). La base de datos comprueba que quien reporta juega el partido y que el mensaje es del otro equipo; un reporte por jugador y mensaje, como mucho 10 cada 10 minutos. Solo el primer reporte de un mensaje avisa al staff en Discord, sin el texto: se lee en el panel.
+- **Ocultar:** el staff lo oculta desde el chat del partido o desde "Moderación del chat" en el panel del torneo. Los jugadores lo reciben sin texto ("Un admin ha ocultado este mensaje") y el panel lo sigue mostrando, marcado. Los ocultos vuelven en cada consulta del chat, así que quien ya lo tenía en pantalla lo ve cambiar sin recargar. Al volver a mostrarlo, el jugador lo ve al recargar.
+- **Silenciar:** con motivo obligatorio, a quien escribió un mensaje, en todos los chats del torneo. Puede seguir leyendo; al escribir ve que está silenciado. Se quita desde la lista de silenciados.
+- **Registro:** ocultar, mostrar, descartar reportes, silenciar y quitar el silencio quedan en el registro de decisiones con el autor del mensaje, pero sin copiar su texto, porque el registro se conserva cuando el chat se borre.
+- **Base de datos:** `20270103090000_add_chat_moderation.sql`.
+
+## 33. Avisos en la web (campana)
+
+- **Fuente única:** la web. Los jugadores ya no reciben menciones en Discord (§34).
+- **Qué avisa:** check-in abierto, partido listo, el rival ha puesto el resultado, un admin atiende la llamada y la verificación de rangos. Los tres primeros salen de `dueNotices`; el cuarto, de "Lo atiendo" en el panel; el último, de la revisión de rangos.
+- **A quién:** a los jugadores activos de cada inscripción. Cada aviso tiene una clave con el torneo y no se repite a la misma persona.
+- **Cómo se ve:** campana junto al menú de cuenta, solo con sesión, con el número sin leer (sale en `/api/players/session`). Al abrirla carga los 20 últimos (`GET /api/players/notifications`) y los da por leídos (`POST`). El texto se escribe en el idioma de quien lo lee; los enlaces de torneos privados van a "Mis torneos", porque el suyo lleva el código secreto.
+- **Sin sondeo:** el número se actualiza al cambiar de página. La página del partido ya se refresca sola.
+- **Base de datos:** `20270104090000_add_player_notifications.sql`.
+
+## 34. Sin menciones a jugadores en Discord
+
+- **Qué se quita:** el webhook del canal de torneos (`DISCORD_TOURNAMENT_WEBHOOK_URL`), que mencionaba a los jugadores al abrir el check-in, al estar listo su partido, al poner el rival el resultado y al verificar o rechazar sus rangos. Todo eso llega ahora solo a la campana.
+- **Base de datos:** `20270105090000_drop_discord_player_notices.sql` borra el registro de avisos enviados (`tournament_player_notices`) y las funciones que leían el id de Discord (`tournament_discord_ids`, `player_discord_id`), y añade los avisos de rangos a la campana.
+- **Lo que sigue en Discord:** el login, los avisos al staff (`DISCORD_STAFF_WEBHOOK_URL`) y los anuncios del Pick'em (`DISCORD_PICKEM_WEBHOOK_URL`).

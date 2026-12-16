@@ -18,6 +18,7 @@ const tournament = {
   mode: "3v3",
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: true,
+  maxRank: null,
 } as Tournament;
 const entries = ["a", "b", "c", "d"].map((id, index) => ({
   id,

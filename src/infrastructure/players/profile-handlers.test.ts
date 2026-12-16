@@ -57,7 +57,7 @@ describe("profile details handler", () => {
       }),
       context,
     );
-    expect(location(response)).toBe("/en/players/me?saved=1");
+    expect(location(response)).toBe("/en/account?saved=1");
     expect(account.saveDetails).toHaveBeenCalledWith({
       trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
       ranks: { "2v2": { rank: "champion_1", mmr: 1180 } },
@@ -85,18 +85,18 @@ describe("profile details handler", () => {
       }),
       context,
     );
-    expect(location(response)).toBe("/es/players/me?saved=1");
+    expect(location(response)).toBe("/es/account?saved=1");
   });
 
   it("reports invalid data back to the form", async () => {
     const { context, handle } = setup();
     const response = await handle(post({ trackerUrl: "https://evil.example" }), context);
-    expect(location(response)).toBe("/es/players/me?error=invalid_tracker");
+    expect(location(response)).toBe("/es/account?error=invalid_tracker");
   });
 
   it("asks to sign in first and refuses other origins", async () => {
     const { context, handle } = setup(false);
-    expect(location(await handle(post({}), context))).toBe("/es/players/me?error=login_required");
+    expect(location(await handle(post({}), context))).toBe("/es/account?error=login_required");
     expect((await handle(post({}, "https://evil.example"), context)).status).toBe(403);
   });
 });

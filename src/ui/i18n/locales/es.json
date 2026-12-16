@@ -38,7 +38,22 @@
     "account_tournaments": "Mis torneos",
     "account_check_in": "Check-in",
     "account_check_in_aria": "Tu cuenta: tienes un check-in pendiente",
-    "language": "Idioma"
+    "language": "Idioma",
+    "notifications": {
+      "aria": "Avisos",
+      "aria_unread": "Avisos: {count} sin leer",
+      "title": "Avisos",
+      "empty": "No tienes avisos. Aquí verás cuándo está listo tu partido, si el rival pone el resultado, si un admin atiende tu llamada o si se han verificado tus rangos.",
+      "failed": "No se han podido cargar los avisos. Inténtalo otra vez.",
+      "kinds": {
+        "check_in_open": "Check-in abierto en {tournament}. Confírmalo antes de que empiece.",
+        "match_ready": "Tu partido {match} de {tournament} está listo: {teams}.",
+        "result_reported": "{reporter} ha puesto el resultado del partido {match} de {tournament}. Confírmalo o pon el vuestro.",
+        "call_taken": "Un admin está atendiendo vuestra llamada en el partido {match} de {tournament}.",
+        "rank_verified": "Tus rangos están verificados: ya puedes inscribirte en los torneos.",
+        "rank_rejected": "No hemos podido verificar tus rangos. Mira el motivo en tu perfil y corrígelos."
+      }
+    }
   },
   "home": {
     "seo": {
@@ -1699,7 +1714,7 @@
       "ranks_locked": "Guarda primero tu enlace de RL Tracker: sin él no podemos comprobar tus peaks.",
       "review": {
         "pending_title": "Pendiente de verificar",
-        "pending_text": "El staff está revisando tus peaks en RL Tracker. Te avisaremos por Discord.",
+        "pending_text": "El staff está revisando tus peaks en RL Tracker. Te avisaremos en la campana de la web.",
         "verified_title": "Verificado",
         "verified_text": "Ya puedes inscribirte en torneos. Si cambias el enlace o algún peak, se volverá a revisar.",
         "rejected_title": "No verificado",
@@ -1898,7 +1913,8 @@
     "facts": {
       "mode": "Modalidad",
       "format": "Formato",
-      "date": "Empieza"
+      "date": "Empieza",
+      "max_rank": "Rango máximo"
     },
     "tabs": {
       "label": "Secciones del torneo",
@@ -2021,7 +2037,21 @@
         "placeholder": "Escribe un mensaje",
         "send": "Enviar",
         "too_fast": "Vas muy rápido: espera unos segundos.",
-        "failed": "No se ha enviado. Inténtalo otra vez."
+        "failed": "No se ha enviado. Inténtalo otra vez.",
+        "muted": "Un admin te ha silenciado en este torneo: puedes leer el chat, pero no escribir.",
+        "hidden_note": "Un admin ha ocultado este mensaje.",
+        "report": "Reportar",
+        "report_label": "Reportar el mensaje de {author}",
+        "reported": "Reportado. Lo revisará un admin.",
+        "moderation": {
+          "hide": "Ocultar",
+          "show": "Mostrar",
+          "mute": "Silenciar",
+          "mute_reason": "Motivo (queda en el registro)",
+          "mute_confirm": "Silenciar en el torneo",
+          "hidden_tag": "Oculto",
+          "muted_tag": "Silenciado"
+        }
       },
       "replays": {
         "title": "Repeticiones",
@@ -2156,7 +2186,9 @@
       "already_called": "Ya habéis llamado a un admin para este partido.",
       "replay_closed": "Las repeticiones se añaden con el partido ya jugado.",
       "invalid_replay": "Ese enlace no es de una repetición o grupo de ballchasing.com.",
-      "not_verified": "Todos los jugadores tienen que tener sus rangos verificados por el staff. Quien falte puede pedirlo desde Editar perfil."
+      "not_verified": "Todos los jugadores tienen que tener sus rangos verificados por el staff. Quien falte puede pedirlo desde Editar perfil.",
+      "over_rank_cap": "Algún jugador del roster pasa del rango máximo del torneo (cuenta su peak verificado en esta modalidad).",
+      "rank_missing": "Este torneo tiene rango máximo y algún jugador no tiene peak en esta modalidad. Puede añadirlo desde Editar perfil."
     },
     "mine": {
       "seo": {
@@ -2488,7 +2520,8 @@
         "matches": "Partidos",
         "entries": "Inscripciones",
         "decisions": "Decisiones",
-        "settings": "Ajustes"
+        "settings": "Ajustes",
+        "moderation": "Moderación"
       },
       "format": {
         "single_elim": "Eliminación simple",
@@ -2565,7 +2598,10 @@
         "ai_locked": "El cuadro ya tiene predicción o algún resultado: no se puede rehacer.",
         "ai_failed": "La IA no ha respondido o no se ha podido guardar su predicción. Inténtalo otra vez.",
         "ai_invalid": "La predicción de la IA no cuadraba con el cuadro. Inténtalo otra vez.",
-        "confirm_name": "Escribe el nombre exacto del torneo para borrarlo."
+        "confirm_name": "Escribe el nombre exacto del torneo para borrarlo.",
+        "message_not_found": "Ese mensaje ya no existe o no es de este torneo.",
+        "not_mutable": "Los mensajes de los admins no se pueden silenciar.",
+        "not_muted": "Ese jugador ya puede escribir."
       },
       "create": {
         "title": "Nuevo torneo",
@@ -2599,7 +2635,10 @@
         "courtesy": "Minutos de cortesía",
         "approval": "Aprobación",
         "stream": "Directo (Twitch o YouTube, opcional)",
-        "reason": "Motivo"
+        "reason": "Motivo",
+        "max_rank": "Rango máximo",
+        "no_max_rank": "Sin límite",
+        "max_rank_hint": "Cuenta el peak verificado de cada jugador en la modalidad del torneo, titulares y suplentes."
       },
       "settings": {
         "title": "Ajustes",
@@ -2671,7 +2710,11 @@
         "seeds_help": "Para mover a un equipo, cambia su número: 2.5 lo coloca entre el 2 y el 3.",
         "seed_move": "Mover a {name} (flechas arriba y abajo)",
         "seed_drag": "Arrastra para cambiar el seed",
-        "seed_moved": "{name}: seed {n}"
+        "seed_moved": "{name}: seed {n}",
+        "rank_cap": {
+          "over_rank_cap": "Pasa del rango máximo",
+          "rank_missing": "Sin peak en esta modalidad"
+        }
       },
       "roster": {
         "title": "Cambiar jugador",
@@ -2751,6 +2794,22 @@
           "search_placeholder": "Crow 6, 12…",
           "count": "{n} partidos"
         }
+      },
+      "moderation": {
+        "title": "Moderación del chat",
+        "help": "Mensajes que han reportado los jugadores y quién no puede escribir. Lo que hagas aquí queda en el registro de decisiones, sin copiar el texto del mensaje.",
+        "empty": "No hay mensajes reportados.",
+        "reports": "{count} reportes",
+        "one_report": "1 reporte",
+        "hidden": "Oculto",
+        "muted": "Silenciado",
+        "hide": "Ocultar",
+        "dismiss": "Descartar",
+        "mute": "Silenciar al autor",
+        "mute_reason": "Motivo (queda en el registro)",
+        "muted_title": "Silenciados",
+        "muted_by": "por {admin}",
+        "unmute": "Dejar escribir"
       }
     },
     "pickem": {
@@ -3158,7 +3217,7 @@
     },
     "reviews": {
       "title": "Verificar rangos",
-      "lead": "Comprueba en RL Tracker que el peak y el MMR de cada modo coinciden con lo declarado. Al verificar o rechazar, el jugador recibe un aviso en Discord; el motivo del rechazo solo lo ve él en la web.",
+      "lead": "Comprueba en RL Tracker que el peak y el MMR de cada modo coinciden con lo declarado. Al verificar o rechazar, el jugador recibe un aviso en la campana de la web; el motivo del rechazo solo lo ve él en la web.",
       "empty": "No hay nada pendiente. Buen trabajo.",
       "waiting": "Esperando desde {date} ({days} días)",
       "waiting_today": "Esperando desde hoy",
@@ -3175,14 +3234,28 @@
       "reason_placeholder": "Ej.: el peak de 2v2 de tu tracker es Champion III, no Grand Champion I.",
       "done": {
         "verified": "Rangos verificados. Se ha avisado al jugador.",
-        "rejected": "Rangos rechazados. Se ha avisado al jugador."
+        "rejected": "Rangos rechazados. Se ha avisado al jugador.",
+        "revoked": "Verificación quitada. Se ha avisado al jugador."
       },
       "errors": {
         "invalid": "Revisa los datos del formulario.",
         "reason_required": "Para rechazar, explica el motivo.",
         "stale": "El jugador ha cambiado sus datos o ya lo ha revisado otra persona. Mira la lista otra vez.",
-        "failed": "No se ha podido guardar. Inténtalo de nuevo."
-      }
+        "failed": "No se ha podido guardar. Inténtalo de nuevo.",
+        "tracker_taken": "Ese RL Tracker ya está verificado en otro perfil. Quítale antes la verificación."
+      },
+      "shared_title": "Este RL Tracker también está en otros perfiles",
+      "shared_text": "Puede ser la misma persona con otra cuenta de Discord o alguien usando el Tracker de otro. Una cuenta solo puede estar verificada en un perfil.",
+      "shared_blocked": "{name} ya lo tiene verificado. Para verificar este perfil, primero quítale la verificación a {name}, o rechaza este.",
+      "shared_status": {
+        "verified": "Verificado",
+        "pending": "Pendiente",
+        "rejected": "Rechazado",
+        "none": "Sin enviar"
+      },
+      "revoke": "Quitar verificación a {name}",
+      "revoke_label": "Motivo para {name}",
+      "revoke_placeholder": "Ej.: este Tracker es de otro jugador."
     },
     "ranks": {
       "title": "Rangos por MMR",

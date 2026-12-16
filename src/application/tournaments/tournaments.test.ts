@@ -37,6 +37,7 @@ const tournament: Tournament = {
   courtesyMinutes: 10,
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: true,
+  maxRank: null,
   swiss: null,
 };
 

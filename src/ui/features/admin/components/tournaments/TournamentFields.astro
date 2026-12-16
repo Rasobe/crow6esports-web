@@ -1,12 +1,16 @@
 ---
+import "./tournament-admin.scss";
 import {
   APPROVAL_MODES,
   COURTESY_MINUTES,
   nextEditionName,
   type Tournament,
 } from "@/domain/tournaments/tournament";
+import { RL_RANKS } from "@/domain/players/rl-profile";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
-import { adminTranslator } from "../../lib/admin-i18n";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { createTranslator } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import { APPROVAL_LABELS } from "../../lib/tournament-labels";
 
 interface Props {
@@ -21,6 +25,7 @@ const { tournament, isCopy = false, group } = Astro.props;
 const basics = group !== "registration";
 const registration = group !== "basics";
 const t = adminTranslator("tournaments.fields");
+const tPlayers = createTranslator(ADMIN_LOCALE, "players");
 ---
 
 {basics && (
@@ -85,6 +90,20 @@ const t = adminTranslator("tournaments.fields");
         max={COURTESY_MINUTES.max}
         value={tournament?.courtesyMinutes ?? COURTESY_MINUTES.default}
       />
+    </label>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("max_rank")}</span>
+      <select class="pickem-admin__control" name="maxRank">
+        <option value="" selected={!tournament?.maxRank}>
+          {t("no_max_rank")}
+        </option>
+        {RL_RANKS.map((rank) => (
+          <option value={rank} selected={rank === tournament?.maxRank}>
+            {rankLabel(tPlayers, rank)}
+          </option>
+        ))}
+      </select>
+      <span class="tournament-admin__field-hint">{t("max_rank_hint")}</span>
     </label>
     <label class="pickem-admin__field">
       <span class="pickem-admin__label">{t("approval")}</span>

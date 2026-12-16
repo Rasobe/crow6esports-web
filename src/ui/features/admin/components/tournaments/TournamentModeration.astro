@@ -1,0 +1,110 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./tournament-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { MutedPlayer, ReportedMessage } from "@/domain/tournaments/chat-moderation";
+import { formatWeekdayTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import ReasonField from "./ReasonField.astro";
+
+interface Props {
+  action: string;
+  reports: ReportedMessage[];
+  muted: MutedPlayer[];
+  numbers: ReadonlyMap<string, number>;
+}
+
+const { action, reports, muted, numbers } = Astro.props;
+const t = adminTranslator("tournaments.moderation");
+const tMatches = adminTranslator("tournaments.matches");
+const when = (iso: string) => formatWeekdayTime(ADMIN_LOCALE, new Date(iso));
+---
+
+<section class="pickem-admin__section" id="moderacion" aria-labelledby="moderation-title">
+  <h2 id="moderation-title" class="pickem-admin__section-title">
+    {t("title")}
+  </h2>
+  <p class="pickem-admin__help">{t("help")}</p>
+
+  {reports.length === 0 ? (
+    <p class="pickem-admin__help">{t("empty")}</p>
+  ) : (
+    <ul class="tournament-admin__calls">
+      {reports.map((report) => (
+        <li>
+          <p>
+            <strong>{report.author}</strong> ·{" "}
+            <a href={`#partido-${report.matchId}`}>
+              {tMatches("number", { n: numbers.get(report.matchId) ?? "?" })}
+            </a>{" "}
+            · {when(report.sentAt)} ·{" "}
+            {report.reportCount === 1
+              ? t("one_report")
+              : t("reports", { count: report.reportCount })}
+            {report.isHidden && ` · ${t("hidden")}`}
+            {report.isMuted && ` · ${t("muted")}`}
+          </p>
+          <blockquote class="tournament-admin__quote">{report.body}</blockquote>
+          <form method="post" action={action}>
+            <input type="hidden" name="messageId" value={report.messageId} />
+            {!report.isHidden && (
+              <button
+                type="submit"
+                name="intent"
+                value="hide_message"
+                class="btn btn--ghost btn--sm"
+              >
+                {t("hide")}
+              </button>
+            )}
+            <button
+              type="submit"
+              name="intent"
+              value="dismiss_reports"
+              class="btn btn--ghost btn--sm"
+            >
+              {t("dismiss")}
+            </button>
+          </form>
+          {!report.isMuted && (
+            <form method="post" action={action}>
+              <input type="hidden" name="messageId" value={report.messageId} />
+              <ReasonField label={t("mute_reason")} />
+              <button
+                type="submit"
+                name="intent"
+                value="mute_author"
+                class="btn btn--ghost btn--sm"
+              >
+                {t("mute")}
+              </button>
+            </form>
+          )}
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {muted.length > 0 && (
+    <>
+      <h3 class="pickem-admin__side-title">{t("muted_title")}</h3>
+      <ul class="tournament-admin__calls">
+        {muted.map((player) => (
+          <li>
+            <p>
+              <strong>{player.name}</strong> · {when(player.mutedAt)} ·{" "}
+              {t("muted_by", { admin: player.mutedBy })}
+              {player.reason && `: ${player.reason}`}
+            </p>
+            <form method="post" action={action}>
+              <input type="hidden" name="userId" value={player.userId} />
+              <button type="submit" name="intent" value="unmute" class="btn btn--ghost btn--sm">
+                {t("unmute")}
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</section>

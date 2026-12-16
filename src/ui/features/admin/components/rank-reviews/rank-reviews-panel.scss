@@ -118,4 +118,56 @@
   .rank-review__reason {
     resize: vertical;
   }
+
+  // Otro perfil usa el mismo Tracker: puede ser una cuenta duplicada o un suplantador
+  .rank-review__shared {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    background: var(--warning-bg);
+    border-left: 3px solid var(--warning);
+  }
+
+  .rank-review__shared-title {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    color: var(--warning);
+  }
+
+  .rank-review__shared-text {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .rank-review__sharers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: var(--space-2);
+      align-items: baseline;
+    }
+
+    a {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+  }
+
+  .rank-review__sharer-status {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
+  .rank-review__sharer-status--verified {
+    color: var(--warning);
+    font-weight: 700;
+  }
 }

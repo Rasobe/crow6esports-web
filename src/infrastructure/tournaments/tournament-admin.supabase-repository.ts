@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BestOf, BracketFormat, SeriesSide, SeriesStatus } from "@/domain/brackets/series";
-import type { Playlist } from "@/domain/players/rl-profile";
+import { isRlRank, type Playlist } from "@/domain/players/rl-profile";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { isRegistrationError, type EntryStatus } from "@/domain/tournaments/registration";
 import type { GameScore, MatchReport } from "@/domain/tournaments/match-report";
@@ -50,6 +50,8 @@ export interface TournamentRow {
   swiss_wins: number | null;
   swiss_losses: number | null;
   playoff_format: string | null;
+  /** Falta si no está su migración. */
+  max_rank?: string | null;
 }
 
 // Los valores posibles los garantizan las restricciones de la tabla
@@ -83,6 +85,7 @@ export const toTournament = (row: TournamentRow): Tournament => ({
           playoffFormat: row.playoff_format as BracketFormat,
         }
       : null,
+  maxRank: row.max_rank && isRlRank(row.max_rank) ? row.max_rank : null,
 });
 
 const toNewRow = (tournament: NewTournament): Omit<TournamentRow, "id" | "status"> => ({
@@ -106,6 +109,7 @@ const toNewRow = (tournament: NewTournament): Omit<TournamentRow, "id" | "status
   swiss_wins: tournament.swiss?.wins ?? null,
   swiss_losses: tournament.swiss?.losses ?? null,
   playoff_format: tournament.swiss?.playoffFormat ?? null,
+  max_rank: tournament.maxRank,
 });
 
 export interface TournamentMatchRow {
@@ -308,6 +312,7 @@ export function createSupabaseTournamentAdminRepository(
           rules: settings.rules,
           stream_url: settings.streamUrl,
           courtesy_minutes: settings.courtesyMinutes,
+          max_rank: settings.maxRank,
         })
         .eq("id", tournamentId);
       fail("update the tournament", error);

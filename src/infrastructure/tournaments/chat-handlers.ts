@@ -1,10 +1,17 @@
 import { z } from "zod";
-import { CHAT_MESSAGE_MAX, ChatError, type MatchChat } from "@/domain/tournaments/match-chat";
+import type { StaffNotifier } from "@/domain/tournaments/admin-call";
+import {
+  CHAT_MESSAGE_MAX,
+  ChatError,
+  type MatchChat,
+  type PlayerMatchChat,
+} from "@/domain/tournaments/match-chat";
 import {
   isSameOriginStrict,
   jsonError,
   readFormFields,
 } from "@/infrastructure/admin/admin-request";
+import { chatReportMessage } from "./staff-messages";
 
 const listSchema = z.object({
   match: z.uuid(),
@@ -15,7 +22,18 @@ const sendSchema = z.object({
   body: z.string().trim().min(1).max(CHAT_MESSAGE_MAX),
 });
 
-const STATUS = { login_required: 401, not_in_match: 403, too_fast: 429 } as const;
+const reportSchema = z.object({ message: z.coerce.number().int().positive() });
+
+const STATUS = {
+  login_required: 401,
+  not_in_match: 403,
+  muted: 403,
+  not_reportable: 409,
+  too_fast: 429,
+} as const;
+
+const NO_CONTENT = () =>
+  new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
 
 async function respond(work: () => Promise<Response>): Promise<Response> {
   try {
@@ -47,6 +65,36 @@ export function sendChat(request: Request, chat: MatchChat | null): Promise<Resp
     const form = sendSchema.safeParse(await readFormFields(request));
     if (!form.success) return jsonError("invalid", 400);
     await chat.send(form.data.match, form.data.body);
-    return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+    return NO_CONTENT();
+  });
+}
+
+export interface ReportDeps {
+  /** Null si no hay canal del staff configurado. */
+  getStaffNotifier: () => StaffNotifier | null;
+  runInBackground: (work: Promise<unknown>) => void;
+}
+
+/** Un jugador reporta un mensaje del rival. Se avisa al staff solo con el primer reporte. */
+export function reportChat(
+  request: Request,
+  chat: PlayerMatchChat | null,
+  deps: ReportDeps,
+): Promise<Response> {
+  return respond(async () => {
+    if (!isSameOriginStrict(request)) return jsonError("forbidden", 403);
+    if (!chat) return jsonError("login_required", 401);
+    const form = reportSchema.safeParse(await readFormFields(request));
+    if (!form.success) return jsonError("invalid", 400);
+    const report = await chat.report(form.data.message);
+    const sent = report.isFirst
+      ? deps.getStaffNotifier()?.publish(chatReportMessage(report, new URL(request.url).origin))
+      : undefined;
+    if (sent) {
+      deps.runInBackground(
+        sent.catch((error: unknown) => console.error("Staff could not be notified", error)),
+      );
+    }
+    return NO_CONTENT();
   });
 }

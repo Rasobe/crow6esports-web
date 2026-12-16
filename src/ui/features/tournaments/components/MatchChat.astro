@@ -1,6 +1,7 @@
 ---
 import "./match-chat.scss";
 import "@/ui/shared/components/button/button.scss";
+import { REASON_LENGTH } from "@/domain/tournaments/decision";
 import { CHAT_MESSAGE_MAX } from "@/domain/tournaments/match-chat";
 import { createTranslator, type Locale } from "@/ui/i18n";
 
@@ -8,12 +9,17 @@ interface Props {
   matchId: string;
   names: Record<"a" | "b", string>;
   locale: Locale;
-  /** En el panel escribe como admin y no lleva título: ya lo tiene el desplegable. */
+  /**
+   * En el panel escribe como admin y no lleva título: ya lo tiene el desplegable. Con la ruta de
+   * acciones del panel, cada mensaje lleva los botones para ocultarlo o silenciar a su autor.
+   */
   isAdmin?: boolean;
+  moderateAction?: string;
 }
 
-const { matchId, names, locale, isAdmin = false } = Astro.props;
+const { matchId, names, locale, isAdmin = false, moderateAction } = Astro.props;
 const t = createTranslator(locale, "tournaments.match.chat");
+const tModeration = createTranslator(locale, "tournaments.match.chat.moderation");
 ---
 
 <match-chat
@@ -23,8 +29,24 @@ const t = createTranslator(locale, "tournaments.match.chat");
   data-match={matchId}
   data-team-a={names.a}
   data-team-b={names.b}
+  data-report-endpoint={isAdmin ? undefined : "/api/tournaments/chat-report"}
+  data-moderate-action={moderateAction}
+  data-reason-min={REASON_LENGTH.min}
+  data-reason-max={REASON_LENGTH.max}
   data-too-fast={t("too_fast")}
   data-failed={t("failed")}
+  data-muted={t("muted")}
+  data-hidden-note={t("hidden_note")}
+  data-report={t("report")}
+  data-report-label={t("report_label")}
+  data-reported={t("reported")}
+  data-hide={tModeration("hide")}
+  data-show={tModeration("show")}
+  data-mute={tModeration("mute")}
+  data-mute-reason={tModeration("mute_reason")}
+  data-mute-confirm={tModeration("mute_confirm")}
+  data-hidden-tag={tModeration("hidden_tag")}
+  data-muted-tag={tModeration("muted_tag")}
 >
   {!isAdmin && (
     <div>

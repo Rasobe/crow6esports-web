@@ -9,6 +9,10 @@ export interface ChatMessage {
   body: string;
   sentAt: string;
   isMine: boolean;
+  /** Lo ha ocultado el staff: el jugador lo recibe sin texto. */
+  isHidden: boolean;
+  /** Solo en el panel: su autor está silenciado en el torneo. */
+  isMuted?: boolean;
 }
 
 /** El chat de los partidos, visto por quien escribe: un jugador con su sesión o un admin. */
@@ -18,7 +22,28 @@ export interface MatchChat {
   send(matchId: string, body: string): Promise<void>;
 }
 
-const CHAT_ERRORS = ["login_required", "not_in_match", "too_fast"] as const;
+/** Lo que hace falta para avisar al staff de un reporte. */
+export interface ChatReport {
+  /** Nadie lo tenía reportado aún: solo entonces se avisa. */
+  isFirst: boolean;
+  tournamentName: string;
+  tournamentSlug: string;
+  matchId: string;
+  author: string;
+}
+
+/** El chat con la sesión de un jugador, que además puede reportar lo que escribe el rival. */
+export interface PlayerMatchChat extends MatchChat {
+  report(messageId: number): Promise<ChatReport>;
+}
+
+const CHAT_ERRORS = [
+  "login_required",
+  "not_in_match",
+  "too_fast",
+  "muted",
+  "not_reportable",
+] as const;
 export type ChatErrorCode = (typeof CHAT_ERRORS)[number];
 
 export const isChatError = (code: string): code is ChatErrorCode =>

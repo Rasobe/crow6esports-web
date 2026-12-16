@@ -38,7 +38,22 @@
     "account_tournaments": "My tournaments",
     "account_check_in": "Check-in",
     "account_check_in_aria": "Your account: you have a pending check-in",
-    "language": "Language"
+    "language": "Language",
+    "notifications": {
+      "aria": "Notifications",
+      "aria_unread": "Notifications: {count} unread",
+      "title": "Notifications",
+      "empty": "No notifications. You'll see here when your match is ready, when the other team reports a result, when an admin takes your call or when your ranks are verified.",
+      "failed": "Notifications couldn't be loaded. Try again.",
+      "kinds": {
+        "check_in_open": "Check-in is open for {tournament}. Confirm before it starts.",
+        "match_ready": "Your match {match} in {tournament} is ready: {teams}.",
+        "result_reported": "{reporter} reported the result of match {match} in {tournament}. Confirm it or report yours.",
+        "call_taken": "An admin is handling your call in match {match} of {tournament}.",
+        "rank_verified": "Your ranks are verified: you can now sign up for tournaments.",
+        "rank_rejected": "We couldn't verify your ranks. Check the reason in your profile and fix them."
+      }
+    }
   },
   "home": {
     "seo": {
@@ -1699,7 +1714,7 @@
       "ranks_locked": "Save your RL Tracker link first: without it we cannot check your peaks.",
       "review": {
         "pending_title": "Waiting for verification",
-        "pending_text": "Staff are checking your peaks on RL Tracker. We will let you know on Discord.",
+        "pending_text": "Staff are checking your peaks on RL Tracker. We will let you know in the notification bell on the site.",
         "verified_title": "Verified",
         "verified_text": "You can now sign up for tournaments. If you change the link or a peak, it will be checked again.",
         "rejected_title": "Not verified",
@@ -1898,7 +1913,8 @@
     "facts": {
       "mode": "Mode",
       "format": "Format",
-      "date": "Starts"
+      "date": "Starts",
+      "max_rank": "Highest rank"
     },
     "tabs": {
       "label": "Tournament sections",
@@ -2021,7 +2037,21 @@
         "placeholder": "Write a message",
         "send": "Send",
         "too_fast": "Too fast: wait a few seconds.",
-        "failed": "It wasn't sent. Try again."
+        "failed": "It wasn't sent. Try again.",
+        "muted": "An admin has muted you in this tournament: you can read the chat but not write.",
+        "hidden_note": "An admin hid this message.",
+        "report": "Report",
+        "report_label": "Report {author}'s message",
+        "reported": "Reported. An admin will review it.",
+        "moderation": {
+          "hide": "Hide",
+          "show": "Show",
+          "mute": "Mute",
+          "mute_reason": "Reason (kept in the log)",
+          "mute_confirm": "Mute in the tournament",
+          "hidden_tag": "Hidden",
+          "muted_tag": "Muted"
+        }
       },
       "replays": {
         "title": "Replays",
@@ -2156,7 +2186,9 @@
       "already_called": "You've already called an admin for this match.",
       "replay_closed": "Replays can be added once the match has been played.",
       "invalid_replay": "That link is not a ballchasing.com replay or group.",
-      "not_verified": "Every player needs their ranks verified by staff. Whoever is missing can ask for it from Edit profile."
+      "not_verified": "Every player needs their ranks verified by staff. Whoever is missing can ask for it from Edit profile.",
+      "over_rank_cap": "A player in the roster is above the tournament's highest rank (their verified peak in this mode counts).",
+      "rank_missing": "This tournament has a highest rank and a player has no peak in this mode. They can add it from Edit profile."
     },
     "mine": {
       "seo": {
@@ -2488,7 +2520,8 @@
         "matches": "Matches",
         "entries": "Entries",
         "decisions": "Decisions",
-        "settings": "Settings"
+        "settings": "Settings",
+        "moderation": "Moderation"
       },
       "format": {
         "single_elim": "Single elimination",
@@ -2565,7 +2598,10 @@
         "ai_locked": "The bracket already has a prediction or a result: it cannot be redone.",
         "ai_failed": "The AI did not answer or its prediction could not be saved. Try again.",
         "ai_invalid": "The AI prediction did not match the bracket. Try again.",
-        "confirm_name": "Type the exact tournament name to delete it."
+        "confirm_name": "Type the exact tournament name to delete it.",
+        "message_not_found": "That message no longer exists or isn't from this tournament.",
+        "not_mutable": "Admin messages can't be muted.",
+        "not_muted": "That player can already write."
       },
       "create": {
         "title": "New tournament",
@@ -2599,7 +2635,10 @@
         "courtesy": "Grace minutes",
         "approval": "Approval",
         "stream": "Stream (Twitch or YouTube, optional)",
-        "reason": "Reason"
+        "reason": "Reason",
+        "max_rank": "Highest rank",
+        "no_max_rank": "No limit",
+        "max_rank_hint": "Uses each player's verified peak in the tournament mode, starters and subs."
       },
       "settings": {
         "title": "Settings",
@@ -2671,7 +2710,11 @@
         "seeds_help": "To move a team, change its number: 2.5 puts it between 2 and 3.",
         "seed_move": "Move {name} (up and down arrows)",
         "seed_drag": "Drag to change the seed",
-        "seed_moved": "{name}: seed {n}"
+        "seed_moved": "{name}: seed {n}",
+        "rank_cap": {
+          "over_rank_cap": "Above the highest rank",
+          "rank_missing": "No peak in this mode"
+        }
       },
       "roster": {
         "title": "Change player",
@@ -2751,6 +2794,22 @@
           "search_placeholder": "Crow 6, 12…",
           "count": "{n} matches"
         }
+      },
+      "moderation": {
+        "title": "Chat moderation",
+        "help": "Messages reported by players and who can't write. What you do here goes to the decision log, without copying the message text.",
+        "empty": "No reported messages.",
+        "reports": "{count} reports",
+        "one_report": "1 report",
+        "hidden": "Hidden",
+        "muted": "Muted",
+        "hide": "Hide",
+        "dismiss": "Dismiss",
+        "mute": "Mute the author",
+        "mute_reason": "Reason (kept in the log)",
+        "muted_title": "Muted",
+        "muted_by": "by {admin}",
+        "unmute": "Let them write"
       }
     },
     "pickem": {
@@ -3158,7 +3217,7 @@
     },
     "reviews": {
       "title": "Verify ranks",
-      "lead": "Check on RL Tracker that the peak and MMR of each playlist match what was declared. When you verify or reject, the player gets a Discord notice; only they see the rejection reason, on the site.",
+      "lead": "Check on RL Tracker that the peak and MMR of each playlist match what was declared. When you verify or reject, the player gets a notice in the site's notification bell; only they see the rejection reason, on the site.",
       "empty": "Nothing pending. Good job.",
       "waiting": "Waiting since {date} ({days} days)",
       "waiting_today": "Waiting since today",
@@ -3175,14 +3234,28 @@
       "reason_placeholder": "E.g. the 2v2 peak on your tracker is Champion III, not Grand Champion I.",
       "done": {
         "verified": "Ranks verified. The player has been notified.",
-        "rejected": "Ranks rejected. The player has been notified."
+        "rejected": "Ranks rejected. The player has been notified.",
+        "revoked": "Verification removed. The player has been notified."
       },
       "errors": {
         "invalid": "Check the form data.",
         "reason_required": "To reject, explain why.",
         "stale": "The player changed their details or someone else already reviewed them. Check the list again.",
-        "failed": "Could not save. Try again."
-      }
+        "failed": "Could not save. Try again.",
+        "tracker_taken": "That RL Tracker is already verified on another profile. Remove that verification first."
+      },
+      "shared_title": "This RL Tracker is also on other profiles",
+      "shared_text": "It may be the same person with another Discord account, or someone using another player's Tracker. An account can only be verified on one profile.",
+      "shared_blocked": "{name} already has it verified. To verify this profile, first remove {name}'s verification, or reject this one.",
+      "shared_status": {
+        "verified": "Verified",
+        "pending": "Pending",
+        "rejected": "Rejected",
+        "none": "Not sent"
+      },
+      "revoke": "Remove {name}'s verification",
+      "revoke_label": "Reason for {name}",
+      "revoke_placeholder": "E.g. this Tracker belongs to another player."
     },
     "ranks": {
       "title": "Ranks by MMR",

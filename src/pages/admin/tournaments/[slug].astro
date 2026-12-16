@@ -2,6 +2,7 @@
 import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import type { MatchRoom } from "@/domain/tournaments/match-room";
+import { numberMatches } from "@/domain/tournaments/match-number";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import {
@@ -10,6 +11,7 @@ import {
   TournamentDecisions,
   TournamentEntries,
   TournamentMatches,
+  TournamentModeration,
   TournamentSettings,
 } from "@/ui/features/admin/components";
 import {
@@ -59,6 +61,18 @@ const rosterOptions = await container.rosterChanges
     console.error("Roster candidates could not be loaded", error);
     return null;
   });
+// El chat solo existe con partidos; si falla, el resto del panel sigue
+const moderation = container.chatModeration;
+const [chatReports, mutedPlayers] =
+  matches.length > 0
+    ? await Promise.all([
+        moderation.listReports(tournament.id),
+        moderation.listMuted(tournament.id),
+      ]).catch((error: unknown) => {
+        console.error("Chat moderation could not be loaded", error);
+        return [[], []];
+      })
+    : [[], []];
 const decisions = await container.decisionLog.list(tournament.id).catch((error: unknown) => {
   console.error("Decisions could not be loaded", error);
   return [];
@@ -84,7 +98,12 @@ const overlays = [
     : []),
 ];
 const sections = [
-  ...(matches.length > 0 ? [{ id: "partidos", label: t("sections.matches") }] : []),
+  ...(matches.length > 0
+    ? [
+        { id: "partidos", label: t("sections.matches") },
+        { id: "moderacion", label: t("sections.moderation") },
+      ]
+    : []),
   { id: "inscripciones", label: t("sections.entries") },
   { id: "decisiones", label: t("sections.decisions") },
   { id: "ajustes", label: t("sections.settings") },
@@ -144,6 +163,14 @@ const summary = [
       reports={reports}
       calls={calls}
       decisions={decisions}
+    />
+  )}
+  {matches.length > 0 && (
+    <TournamentModeration
+      action={`/api/admin/tournaments/${tournament.slug}`}
+      reports={chatReports}
+      muted={mutedPlayers}
+      numbers={numberMatches(matches)}
     />
   )}
   <TournamentEntries tournament={tournament} entries={entries} rosterOptions={rosterOptions} />

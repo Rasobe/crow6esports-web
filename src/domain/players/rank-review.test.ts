@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysWaiting, isRankReviewStatus, reviewsToRemind } from "./rank-review";
+import { daysWaiting, isRankReviewStatus, reviewsToRemind, verifiedSharer } from "./rank-review";
 import { parseMmr } from "./rl-profile";
 
 const NOW = new Date("2026-12-20T12:00:00Z");
@@ -48,5 +48,20 @@ describe("parseMmr", () => {
     expect(parseMmr("0")).toBe(0);
     expect(parseMmr("3000")).toBe(3000);
     for (const raw of ["", "3001", "-1", "1.5", "1e3", "abc"]) expect(parseMmr(raw)).toBeNull();
+  });
+});
+
+describe("verifiedSharer", () => {
+  it("finds the profile that already has the tracker verified", () => {
+    const sharer = (publicId: string, status: "pending" | "verified" | "rejected" | null) => ({
+      publicId,
+      displayName: publicId,
+      status,
+    });
+    expect(verifiedSharer({ sharedWith: [] })).toBeNull();
+    expect(verifiedSharer({ sharedWith: [sharer("a", "pending"), sharer("b", null)] })).toBeNull();
+    expect(
+      verifiedSharer({ sharedWith: [sharer("a", "rejected"), sharer("b", "verified")] })?.publicId,
+    ).toBe("b");
   });
 });
