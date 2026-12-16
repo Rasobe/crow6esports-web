@@ -5,7 +5,7 @@ const PUBLIC_ROUTES = ["", "/team", "/coaching", "/news", "/store", "/about-us",
 const LOCALES = ["es", "en"] as const;
 
 const switcherLinks = (page: Page) =>
-  page.locator(".navbar .locale-switcher a").evaluateAll((links) =>
+  page.locator(".account-menu .locale-switcher a").evaluateAll((links) =>
     links.map((link) => ({
       lang: link.getAttribute("hreflang") ?? "",
       href: link.getAttribute("href") ?? "",
@@ -74,10 +74,12 @@ test.describe("language switcher on news articles", () => {
       await page.goto(`/${article.locale}/news/${article.slug}`);
 
       const expected = translation ? `/${other}/news/${translation.slug}` : `/${other}/news`;
-      const link = page.locator(`.navbar .locale-switcher a[hreflang="${other}"]`);
+      // El idioma está en el menú de la cuenta (el icono de usuario)
+      await page.locator(".account-menu__trigger").click();
+      const link = page.locator(`.account-menu .locale-switcher a[hreflang="${other}"]`);
       await expect(link).toHaveAttribute("href", expected);
       await expect(
-        page.locator(`.navbar .locale-switcher a[hreflang="${article.locale}"]`),
+        page.locator(`.account-menu .locale-switcher a[hreflang="${article.locale}"]`),
       ).toHaveAttribute("href", `/${article.locale}/news/${article.slug}`);
 
       const response = await Promise.all([page.waitForURL(`**${expected}`), link.click()]).then(

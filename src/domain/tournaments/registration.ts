@@ -28,6 +28,8 @@ export const REGISTRATION_ERRORS = [
   "not_accepted",
   "tournament_full",
   "roster_locked",
+  /** Algún jugador del roster no tiene sus rangos verificados por el staff. */
+  "not_verified",
 ] as const;
 export type RegistrationError = (typeof REGISTRATION_ERRORS)[number];
 

@@ -14,7 +14,12 @@ const post = (fields: Record<string, string>, origin = ORIGIN) =>
 
 function setup(loggedIn = true) {
   const account: PlayerAccountRepository = {
-    getEditableProfile: vi.fn().mockResolvedValue({ publicId: "abc123def0" }),
+    getEditableProfile: vi.fn().mockResolvedValue({
+      publicId: "abc123def0",
+      displayName: "Zen",
+      trackerUrl: null,
+      ranks: [],
+    }),
     saveDetails: vi.fn().mockResolvedValue(undefined),
   };
   const context = {
@@ -29,23 +34,56 @@ function setup(loggedIn = true) {
     chatFor: vi.fn(),
     tournamentsFor: vi.fn(),
   } as unknown as PlayerContext;
-  return { account, context, handle: createProfileDetailsHandler() };
+  const announce = vi.fn().mockResolvedValue(undefined);
+  const handle = createProfileDetailsHandler({ getAnnouncer: () => announce });
+  return { account, context, handle, announce };
 }
 
 const location = (response: Response) => response.headers.get("Location");
 
 describe("profile details handler", () => {
-  it("saves the details and returns to the edit page", async () => {
-    const { account, context, handle } = setup();
+  it("saves the peaks with their MMR, tells the staff and returns to the edit page", async () => {
+    const { account, context, handle, announce } = setup();
     const response = await handle(
-      post({ locale: "en", trackerUrl: "", rank_2v2: "diamond_3", rank_3v3: "" }),
+      post({
+        locale: "en",
+        trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
+        rank_2v2: "diamond_3",
+        mmr_2v2: "1180",
+        rank_3v3: "",
+      }),
       context,
     );
     expect(location(response)).toBe("/en/players/me?saved=1");
     expect(account.saveDetails).toHaveBeenCalledWith({
-      trackerUrl: null,
-      ranks: { "2v2": "diamond_3" },
+      trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
+      ranks: { "2v2": { rank: "diamond_3", mmr: 1180 } },
     });
+    expect(announce).toHaveBeenCalledWith("Zen");
+  });
+
+  it("does not bother the staff when there are no peaks to check", async () => {
+    const { context, handle, announce } = setup();
+    await handle(
+      post({ trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen" }),
+      context,
+    );
+    expect(announce).not.toHaveBeenCalled();
+  });
+
+  it("keeps the save when the staff notice fails", async () => {
+    const { context, handle, announce } = setup();
+    announce.mockRejectedValueOnce(new Error("discord down"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = await handle(
+      post({
+        trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
+        rank_1v1: "champion_1",
+        mmr_1v1: "1250",
+      }),
+      context,
+    );
+    expect(location(response)).toBe("/es/players/me?saved=1");
   });
 
   it("reports invalid data back to the form", async () => {

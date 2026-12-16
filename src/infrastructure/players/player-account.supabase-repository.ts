@@ -1,10 +1,12 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
+import { isRankReviewStatus, type RankReview } from "@/domain/players/rank-review";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { toDeclaredRanks, type RankRow } from "./player-ranks";
 
 const ACCOUNTS = "profiles";
 const RANKS = "profile_ranks";
+const REVIEWS = "rank_reviews";
 
 interface AccountRow {
   public_id: string;
@@ -13,6 +15,17 @@ interface AccountRow {
   created_at: string;
   tracker_url: string | null;
 }
+
+interface ReviewRow {
+  status: string;
+  submitted_at: string;
+  reason: string | null;
+}
+
+const toReview = (row: ReviewRow | null): RankReview | null =>
+  row && isRankReviewStatus(row.status)
+    ? { status: row.status, submittedAt: row.submitted_at, reason: row.reason }
+    : null;
 
 function fail(action: string, error: { message: string } | null): void {
   if (error) throw new Error(`Could not ${action}: ${error.message}`);
@@ -25,18 +38,25 @@ export function createSupabasePlayerAccountRepository(
 ): PlayerAccountRepository {
   return {
     async getEditableProfile() {
-      const [account, ranks] = await Promise.all([
+      const [account, ranks, reviewRow] = await Promise.all([
         client
           .from(ACCOUNTS)
           .select("public_id, display_name, avatar_url, created_at, tracker_url")
           .eq("user_id", userId)
           .maybeSingle(),
-        client.from(RANKS).select("playlist, rank, updated_at").eq("user_id", userId),
+        client.from(RANKS).select("playlist, rank, mmr, updated_at").eq("user_id", userId),
+        client
+          .from(REVIEWS)
+          .select("status, submitted_at, reason")
+          .eq("user_id", userId)
+          .maybeSingle(),
       ]);
       fail("read the player account", account.error);
       fail("read the player ranks", ranks.error);
+      fail("read the rank review", reviewRow.error);
       if (!account.data) return null;
       const row = account.data as AccountRow;
+      const review = toReview(reviewRow.data as ReviewRow | null);
       return {
         publicId: row.public_id,
         displayName: row.display_name,
@@ -44,6 +64,8 @@ export function createSupabasePlayerAccountRepository(
         memberSince: row.created_at,
         trackerUrl: row.tracker_url,
         ranks: toDeclaredRanks((ranks.data ?? []) as RankRow[]),
+        rankStatus: review?.status ?? null,
+        review,
       };
     },
 
@@ -62,7 +84,8 @@ export function createSupabasePlayerAccountRepository(
           filled.map((playlist) => ({
             user_id: userId,
             playlist,
-            rank: ranks[playlist],
+            rank: ranks[playlist]!.rank,
+            mmr: ranks[playlist]!.mmr,
             updated_at: now,
           })),
           { onConflict: "user_id,playlist" },

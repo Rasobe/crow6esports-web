@@ -1,8 +1,17 @@
+import { siteConfig } from "@config/site";
 import type { APIRoute } from "astro";
 import { container } from "@/infrastructure/container";
 import { createProfileDetailsHandler } from "@/infrastructure/players/profile-handlers";
+import { reviewSubmittedMessage } from "@/infrastructure/players/rank-review-messages";
 
-const handleProfile = createProfileDetailsHandler();
+const handleProfile = createProfileDetailsHandler({
+  getAnnouncer: () => {
+    const staff = container.staffNotifier;
+    return staff
+      ? (displayName) => staff.publish(reviewSubmittedMessage(displayName, siteConfig.url))
+      : null;
+  },
+});
 
 export const POST: APIRoute = ({ request, cookies }) =>
   handleProfile(request, container.createPlayerContext(request, cookies));

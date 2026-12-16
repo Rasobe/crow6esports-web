@@ -28,6 +28,7 @@ const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const percent = new Intl.NumberFormat(locale, { style: "percent" });
 const monthYear = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
+const mmrFormat = new Intl.NumberFormat(locale);
 
 const avatar = discordAvatarSrc(player.avatarUrl);
 const initial = player.displayName.trim().charAt(0).toUpperCase() || "?";
@@ -127,15 +128,27 @@ const versusAi = (points: number, aiPoints: number) => {
                 <span class="player-ranks__text">
                   <span class="player-ranks__playlist">{rank.playlist}</span>
                   <span class="player-ranks__name">{rank.label}</span>
+                  {rank.mmr !== null && (
+                    <span class="player-ranks__mmr">
+                      {t("rank_mmr", { mmr: mmrFormat.format(rank.mmr) })}
+                    </span>
+                  )}
                 </span>
               </li>
             ))}
           </ul>
-          {ranksUpdated && (
-            <p class="player-hero__note">
-              {t("ranks_declared", { date: formatDate(locale, ranksUpdated) })}
-            </p>
-          )}
+          <div class="player-hero__rank-meta">
+            {player.rankStatus && (
+              <span class:list={["player-rank-status", `player-rank-status--${player.rankStatus}`]}>
+                {t(`rank_status.${player.rankStatus}`)}
+              </span>
+            )}
+            {ranksUpdated && (
+              <p class="player-hero__note">
+                {t("ranks_declared", { date: formatDate(locale, ranksUpdated) })}
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>

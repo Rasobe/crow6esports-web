@@ -70,6 +70,9 @@ describe("decideAdminAccess", () => {
     expect(decide("/admin/tournaments/copa", "tournaments").kind).toBe("allow");
     expect(decide("/api/admin/tournaments/chat", "tournaments").kind).toBe("allow");
     expect(decide("/api/admin/logout", "tournaments").kind).toBe("allow");
+    // Verificar rangos también es suyo: sin verificar no se inscribe nadie
+    expect(decide("/admin/reviews", "tournaments").kind).toBe("allow");
+    expect(decide("/api/admin/reviews", "tournaments").kind).toBe("allow");
     expect(decide("/admin", "tournaments")).toEqual({
       kind: "home_redirect",
       path: "/admin/tournaments",

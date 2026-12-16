@@ -12,7 +12,9 @@ async function renderStore(storeEnabled: boolean) {
 
 afterEach(() => vi.doUnmock("@config/store"));
 
-describe("STORE_ENABLED", () => {
+// Renderizar la página entera importa en frío todo su árbol de componentes: con la máquina
+// cargada (pre-push, CI) supera los 5 s por defecto aunque no haya nada roto
+describe("STORE_ENABLED", { timeout: 30_000 }, () => {
   it("false: shows the out of stock notice with Discord and Instagram, no purchase or prices", async () => {
     const html = await renderStore(false);
 

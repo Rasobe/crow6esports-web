@@ -1,14 +1,16 @@
 ---
 import "./mobile-menu.scss";
-import { createTranslator, localizePath } from "@/ui/i18n";
+import { createTranslator, localizePath, type Locale } from "@/ui/i18n";
 import { ROUTES } from "@config/routes";
+import { LocaleSwitcher } from "../locale-switcher";
 import type { MenuItem } from "../menu-item";
 
 interface Props {
   items: readonly MenuItem[];
+  localePaths?: Partial<Record<Locale, string>>;
 }
 
-const { items } = Astro.props;
+const { items, localePaths } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "nav");
 // En móvil los grupos salen ya abiertos: un toque menos
@@ -54,10 +56,8 @@ const groups = items.map((item) => ("children" in item ? item : { label: null, c
     </svg>
   </button>
 
-  <div class="mobile-menu__overlay" aria-hidden="true" hidden></div>
-
   <div id="mobile-menu" class="mobile-menu__drawer">
-    <nav aria-label={t("menu_aria")}>
+    <nav class="mobile-menu__nav" aria-label={t("menu_aria")}>
       <ul class="mobile-menu__links">
         {groups.map(({ label, children }) => (
           <>
@@ -83,9 +83,16 @@ const groups = items.map((item) => ("children" in item ? item : { label: null, c
         ))}
       </ul>
 
-      <a href={localizePath(locale, ROUTES.tryouts)} class="mobile-menu__cta">
-        {t("join")}
-      </a>
+      <div class="mobile-menu__footer">
+        <a href={localizePath(locale, ROUTES.tryouts)} class="mobile-menu__cta">
+          {t("join")}
+        </a>
+        <!-- La cuenta está en el icono de la cabecera, igual que en escritorio -->
+        <div class="mobile-menu__meta">
+          <span class="mobile-menu__locale-label">{t("language")}</span>
+          <LocaleSwitcher paths={localePaths} />
+        </div>
+      </div>
     </nav>
   </div>
 </mobile-menu>
@@ -97,10 +104,9 @@ const groups = items.map((item) => ("children" in item ? item : { label: null, c
     connectedCallback() {
       const trigger = this.querySelector<HTMLButtonElement>(".mobile-menu__trigger");
       const drawer = this.querySelector<HTMLElement>(".mobile-menu__drawer");
-      const overlay = this.querySelector<HTMLElement>(".mobile-menu__overlay");
       const iconOpen = this.querySelector<SVGElement>(".mobile-menu__icon-open");
       const iconClose = this.querySelector<SVGElement>(".mobile-menu__icon-close");
-      if (!trigger || !drawer || !overlay || !iconOpen || !iconClose) return;
+      if (!trigger || !drawer || !iconOpen || !iconClose) return;
 
       const setOpen = (isOpen: boolean) => {
         trigger.setAttribute("aria-expanded", String(isOpen));
@@ -109,7 +115,6 @@ const groups = items.map((item) => ("children" in item ? item : { label: null, c
           (isOpen ? trigger.dataset.closeLabel : trigger.dataset.openLabel) ?? "",
         );
         drawer.classList.toggle("mobile-menu__drawer--open", isOpen);
-        overlay.hidden = !isOpen;
         iconOpen.style.display = isOpen ? "none" : "";
         iconClose.style.display = isOpen ? "" : "none";
         document.body.style.overflow = isOpen ? "hidden" : "";
@@ -118,7 +123,6 @@ const groups = items.map((item) => ("children" in item ? item : { label: null, c
       trigger.addEventListener("click", () => {
         setOpen(trigger.getAttribute("aria-expanded") !== "true");
       });
-      overlay.addEventListener("click", () => setOpen(false));
       drawer.addEventListener("click", (event) => {
         if ((event.target as Element).closest("a")) setOpen(false);
       });
