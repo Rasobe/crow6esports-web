@@ -354,6 +354,47 @@
     background: var(--danger-bg);
   }
 
+  /* ---------- Anuncios del staff ---------- */
+  // Lo dice la organización: marca de la casa a la izquierda, el texto tal cual se escribió
+  .tournament-announcements {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    background: var(--brand-wash);
+    border-left: 3px solid var(--brand);
+  }
+
+  .tournament-announcements__title {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+  }
+
+  .tournament-announcements__list {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .tournament-announcements__item {
+    display: grid;
+    gap: var(--space-1);
+
+    time {
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+    }
+
+    p {
+      margin: 0;
+      font-size: var(--fs-base);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+
   /* ---------- Inscripción ---------- */
   .tournament-register {
     display: grid;

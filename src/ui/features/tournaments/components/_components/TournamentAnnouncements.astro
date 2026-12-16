@@ -1,0 +1,28 @@
+---
+import type { Announcement } from "@/domain/tournaments/announcement";
+import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
+
+interface Props {
+  announcements: readonly Announcement[];
+}
+
+const { announcements } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.announcements");
+---
+
+{announcements.length > 0 && (
+  <section class="tournament-announcements" id="anuncios" aria-labelledby="announcements-title">
+    <h2 id="announcements-title" class="tournament-announcements__title">
+      {t("title")}
+    </h2>
+    <ol class="tournament-announcements__list">
+      {announcements.map(({ body, createdAt }) => (
+        <li class="tournament-announcements__item">
+          <time datetime={createdAt}>{formatWeekdayTime(locale, new Date(createdAt))}</time>
+          <p>{body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

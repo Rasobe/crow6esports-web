@@ -10,6 +10,7 @@ const handleAction = createTournamentActionHandler({
   getDecisions: () => container.decisionLog,
   getChatModeration: () => container.chatModeration,
   getOutbox: () => container.notificationOutbox,
+  getAnnouncements: () => container.announcements,
   getRosters: () => container.rosterChanges,
   createId: () => crypto.randomUUID(),
   createCode: createPrivateCode,

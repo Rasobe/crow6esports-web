@@ -40,6 +40,7 @@ import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { ChatModeration } from "@/domain/tournaments/chat-moderation";
+import type { AnnouncementRepository } from "@/domain/tournaments/announcement";
 import type { NotificationOutbox } from "@/domain/players/notification";
 import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
@@ -83,6 +84,7 @@ import {
 import { createSupabasePickemStageRepository } from "./pickem/pickem-stage.supabase-repository";
 import { createSupabaseAdminCallRepository } from "./tournaments/admin-call.supabase-repository";
 import { createSupabaseChatModeration } from "./tournaments/chat-moderation.supabase-repository";
+import { createSupabaseAnnouncementRepository } from "./tournaments/announcement.supabase-repository";
 import {
   createSupabaseNotificationInbox,
   createSupabaseNotificationOutbox,
@@ -242,6 +244,9 @@ export const container = {
   },
   get notificationOutbox(): NotificationOutbox {
     return createSupabaseNotificationOutbox(resolveSupabaseClient());
+  },
+  get announcements(): AnnouncementRepository {
+    return createSupabaseAnnouncementRepository(resolveSupabaseClient());
   },
   get chatModeration(): ChatModeration {
     return createSupabaseChatModeration(resolveSupabaseClient());

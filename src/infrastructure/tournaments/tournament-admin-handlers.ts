@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { predictBracket } from "@/application/tournaments/predict-bracket";
 import { changeRoster } from "@/application/tournaments/change-roster";
 import { disqualifyEntry, readmitEntry } from "@/application/tournaments/disqualify";
@@ -11,6 +12,11 @@ import {
 } from "@/application/tournaments/chat-moderation";
 import { acceptReport } from "@/application/tournaments/match-reports";
 import { callTakenNotification } from "@/application/tournaments/tournament-notifications";
+import {
+  publishAnnouncement,
+  removeAnnouncement,
+  type AnnouncementResult,
+} from "@/application/tournaments/announcements";
 import {
   addTestEntries,
   changeTournamentStatus,
@@ -32,6 +38,7 @@ import {
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { ChatModeration } from "@/domain/tournaments/chat-moderation";
+import { ANNOUNCEMENT_MAX, type AnnouncementRepository } from "@/domain/tournaments/announcement";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import type { NotificationOutbox } from "@/domain/players/notification";
 import type { DecisionLog } from "@/domain/tournaments/decision";
@@ -73,6 +80,7 @@ export interface TournamentAdminDeps {
   getChatModeration: () => ChatModeration;
   /** Los avisos de la campana de los jugadores. */
   getOutbox: () => NotificationOutbox;
+  getAnnouncements: () => AnnouncementRepository;
   getRosters: () => RosterChangeRepository;
   createId: () => string;
   /** 10 caracteres [a-z0-9] que no se pueden adivinar: protege el enlace de un torneo privado. */
@@ -249,6 +257,8 @@ const ANCHORS: Record<string, string> = {
   resolve_call: "#partidos",
   next_round: "#partidos",
   create_playoffs: "#partidos",
+  announce: "#anuncios",
+  delete_announcement: "#anuncios",
 };
 
 /** Desde el chat de un partido se vuelve al partido; desde la lista de reportes, a la lista. */
@@ -399,14 +409,53 @@ async function runModeration(
     : { ok: false, error: "reason_required" };
 }
 
-/** Lo que hace el staff con el chat no cambia el torneo: se apunta con su propio resumen. */
-async function moderateChat(
+const announceSchema = z.object({ body: z.string().trim().min(1).max(ANNOUNCEMENT_MAX) });
+const announcementIdSchema = z.object({ announcementId: z.coerce.number().int().positive() });
+
+/** Null si no es una acción de los anuncios. */
+async function runAnnouncement(
+  fields: Fields,
+  tournament: Tournament,
+  adminEmail: string,
+  deps: TournamentAdminDeps,
+): Promise<AnnouncementResult | null> {
+  const announcementDeps = {
+    announcements: deps.getAnnouncements(),
+    outbox: deps.getOutbox(),
+    links: NOTIFICATION_LINKS,
+  };
+  if (fields.intent === "announce") {
+    const parsed = announceSchema.safeParse(fields);
+    if (!parsed.success) return { ok: false, error: "invalid" };
+    const entries = await deps.getRepository().listEntries(tournament);
+    return publishAnnouncement(
+      announcementDeps,
+      { tournament, entries },
+      { body: parsed.data.body, adminEmail },
+    );
+  }
+  if (fields.intent === "delete_announcement") {
+    const parsed = announcementIdSchema.safeParse(fields);
+    return parsed.success
+      ? removeAnnouncement(announcementDeps, tournament, parsed.data.announcementId)
+      : { ok: false, error: "invalid" };
+  }
+  return null;
+}
+
+/**
+ * Moderar el chat y los anuncios no cambian el torneo: no sirve comparar antes y después, así que
+ * cada acción trae su propio resumen para el registro de decisiones.
+ */
+async function runSelfLogged(
   fields: Fields,
   tournament: Tournament,
   adminEmail: string,
   deps: TournamentAdminDeps,
 ): Promise<Outcome | null> {
-  const result = await runModeration(fields, tournament, adminEmail, deps.getChatModeration());
+  const result =
+    (await runModeration(fields, tournament, adminEmail, deps.getChatModeration())) ??
+    (await runAnnouncement(fields, tournament, adminEmail, deps));
   if (!result) return null;
   if (!result.ok) return result;
   if (!result.summary) return { ok: true };
@@ -470,8 +519,8 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
       }
 
       const anchor = anchorOf(fields);
-      const moderated = await moderateChat(fields, tournament, adminEmail, deps);
-      if (moderated) return back(page, moderated, anchor);
+      const selfLogged = await runSelfLogged(fields, tournament, adminEmail, deps);
+      if (selfLogged) return back(page, selfLogged, anchor);
       const before = await takeSnapshot(tournament, deps, fields.intent);
       if (needsReason(fields, before) && !reasonSchema.safeParse(fields.reason).success) {
         return back(page, { ok: false, error: "reason_required" }, anchor);
