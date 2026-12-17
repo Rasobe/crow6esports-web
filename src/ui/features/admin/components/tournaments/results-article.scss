@@ -1,0 +1,107 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  results-article {
+    display: block;
+  }
+
+  .results-article__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+    padding-left: var(--space-5);
+    list-style: decimal;
+    color: var(--text-secondary);
+
+    li::marker {
+      font-family: var(--ff-ui);
+      font-weight: 700;
+      color: var(--brand);
+    }
+  }
+
+  .results-article__langs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-6);
+  }
+
+  .results-article__lang {
+    display: block;
+
+    > summary {
+      cursor: pointer;
+    }
+
+    &[open] > summary {
+      margin-bottom: var(--space-4);
+    }
+  }
+
+  // <details> no aplica flex a su contenido: va en este envoltorio
+  .results-article__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+    max-width: 64rem;
+  }
+
+  .results-article__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .results-article__fields {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-3);
+  }
+
+  .results-article__field {
+    display: grid;
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-1);
+    }
+
+    dt {
+      font-family: var(--ff-ui);
+      font-weight: 700;
+      letter-spacing: var(--tracking-wide);
+      text-transform: uppercase;
+      font-size: var(--fs-sm);
+      color: var(--text-secondary);
+    }
+
+    dd {
+      display: flex;
+      gap: var(--space-2);
+      margin: 0;
+
+      input {
+        flex: 1;
+        min-width: 0;
+      }
+    }
+  }
+
+  .results-article__body {
+    align-self: stretch;
+    width: 100%;
+    margin: 0 0 var(--space-2);
+    font-family: ui-monospace, monospace;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+  }
+}

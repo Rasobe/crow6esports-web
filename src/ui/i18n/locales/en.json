@@ -2690,7 +2690,8 @@
         "decisions": "Decisions",
         "settings": "Settings",
         "moderation": "Moderation",
-        "announcements": "Announcements"
+        "announcements": "Announcements",
+        "article": "Article"
       },
       "format": {
         "single_elim": "Single elimination",
@@ -2989,6 +2990,32 @@
         "placeholder": "For example: round 2 starts 15 minutes late.",
         "publish": "Publish announcement",
         "delete": "Delete"
+      },
+      "article": {
+        "title": "Results article",
+        "lead": "The tournament is over: here is the article with its results, ready to publish in News in Spanish and English.",
+        "step_cover": "Download the podium image: it will be the cover.",
+        "step_keystatic": "In Keystatic, News → Add: copy each field, upload the image as cover and paste the body.",
+        "step_review": "Review the text and add whatever you want to tell about the tournament. Do the same with the English version and link them with the Translation field.",
+        "alternative": "If you would rather add it to the repository, download the .mdx and put it in content/news (and the image in public/images/news).",
+        "locale": {
+          "es": "Español",
+          "en": "English"
+        },
+        "download_cover": "Download podium image",
+        "download_file": "Download .mdx",
+        "fields": {
+          "title": "Title",
+          "slug": "Slug",
+          "date": "Date",
+          "excerpt": "Excerpt",
+          "cover_alt": "Alt text",
+          "translation": "Translation",
+          "body": "Body (MDX)"
+        },
+        "copy": "Copy",
+        "copy_body": "Copy body",
+        "copied": "Copied"
       }
     },
     "pickem": {
@@ -3570,5 +3597,33 @@
     "live": "Live",
     "substitute": "Substitute",
     "record_label": "{wins} series won and {losses} lost"
+  },
+  "tournament_article": {
+    "hint": "Draft generated from the panel with the tournament results. Review it, add whatever you want to tell (plays, atmosphere, thanks) and replace the cover with a photo or screenshot of the tournament. This comment is not published.",
+    "title": "{champion}, champion of the {tournament}",
+    "excerpt": "{champion} won the {tournament} ({mode}) after beating {runnerUp} {score} in the final. We look back at the podium and the numbers.",
+    "cover_alt": "Podium of the {tournament}: {champion}, champion, and {runnerUp}, runner-up",
+    "intro": "The **{tournament}**, a {mode} Crow 6 tournament played in {format} format, took place on **{date}** with **{count} {unit}** in the bracket. The title went to **{champion}**.",
+    "teams": "teams",
+    "players": "players",
+    "final_title": "The final",
+    "final": "{champion} beat {runnerUp} **{score}** in the final.",
+    "final_games": "Score of each game: {games}.",
+    "final_forfeit": "The final was decided by a forfeit.",
+    "podium_title": "The podium",
+    "place": {
+      "champion": "Champion",
+      "runner_up": "Runner-up",
+      "nth": "Place {place}",
+      "shared": "Places {from}-{to}"
+    },
+    "numbers_title": "The tournament in numbers",
+    "numbers_series": "**{count}** series played",
+    "numbers_series_one": "**1** series played",
+    "numbers_games": "**{games}** games and **{goals}** goals",
+    "ai_right": "The AI got it right: it picked {champion} as champion before the start",
+    "ai_wrong": "The AI picked {predicted} as champion: it missed this time",
+    "bracket_title": "All the results",
+    "bracket": "The full bracket, match by match, is on the [tournament page]({tournamentUrl}). Want to play the next one? Check the [open tournaments]({listUrl})."
   }
 }
