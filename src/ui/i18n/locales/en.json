@@ -3625,5 +3625,13 @@
     "ai_wrong": "The AI picked {predicted} as champion: it missed this time",
     "bracket_title": "All the results",
     "bracket": "The full bracket, match by match, is on the [tournament page]({tournamentUrl}). Want to play the next one? Check the [open tournaments]({listUrl})."
+  },
+  "llms": {
+    "details": "Competitive {game} organisation founded in {year} in {city} (Spain), with its own roster, coaching, tryouts, community tournaments and RLCS predictions. The site is in Spanish and English. Contact: {email}.",
+    "pages": "Pages",
+    "predictions": "RLCS predictions",
+    "event": "{name} predictions",
+    "news": "News",
+    "in_english": "In English"
   }
 }

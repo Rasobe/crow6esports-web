@@ -1,5 +1,6 @@
 import type { APIContext } from "astro";
 import { describe, expect, it } from "vitest";
+import { GET as getLlms } from "./llms.txt";
 import { GET as getRobots } from "./robots.txt";
 import { GET as getSitemap } from "./sitemap.xml";
 
@@ -34,5 +35,12 @@ describe("SEO endpoints", () => {
     expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
     expect(response.headers.get("Cache-Control")).toMatch(/^public, max-age=\d+/);
     expect(await response.text()).toMatch(/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m);
+  });
+
+  it("serves llms.txt as Markdown that starts with the site name", async () => {
+    const response = await getLlms(context);
+
+    expect(response.headers.get("Content-Type")).toBe("text/markdown; charset=utf-8");
+    expect(await response.text()).toMatch(/^# Crow 6 eSports\n/);
   });
 });
