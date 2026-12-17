@@ -1,4 +1,5 @@
 import { AHREFS_ANALYTICS } from "@config/analytics";
+import { ISLAND_SCRIPT_HASHES } from "./island-script-hashes";
 
 // En producción Vercel sirve sus scripts de analítica desde el propio dominio; en
 // desarrollo las versiones de depuración llegan desde estos.
@@ -28,11 +29,13 @@ const VERCEL_DEV_SCRIPT_HOSTS = "https://cdn.vercel-insights.com https://va.verc
  * of the page (`inlineScriptHashes`). Vite never inlines scripts (see `astro.config.ts`), so
  * the only inline ones are the `is:inline` bootstraps of the layout, the same on every page:
  * that matters because with `<ClientRouter />` the policy of the first page applies to the
- * whole visit. In development Vite injects its own inline scripts, so 'unsafe-inline' stays.
+ * whole visit. The island scripts of Astro are allowed on every page for the same reason. In
+ * development Vite injects its own inline scripts, so 'unsafe-inline' stays.
  * Styles keep 'unsafe-inline' for the `style` attributes of the components.
  */
 function publicScriptSources(isDev: boolean, scriptHashes: readonly string[]): string {
-  const inline = isDev ? "'unsafe-inline'" : scriptHashes.join(" ");
+  const hashes = new Set([...scriptHashes, ...Object.values(ISLAND_SCRIPT_HASHES)]);
+  const inline = isDev ? "'unsafe-inline'" : [...hashes].join(" ");
   const devHosts = isDev ? ` ${VERCEL_DEV_SCRIPT_HOSTS}` : "";
   return ["'self'", inline, ANALYTICS_HOSTS].filter(Boolean).join(" ") + devHosts;
 }

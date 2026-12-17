@@ -4,6 +4,7 @@ import {
   applySecurityHeaders,
   createSecurityHeaders,
 } from "./security-headers";
+import { ISLAND_SCRIPT_HASHES } from "./island-script-hashes";
 
 describe("applySecurityHeaders", () => {
   it("adds every security header to the response", () => {
@@ -30,7 +31,7 @@ describe("Content-Security-Policy", () => {
     const policy = policyFor(false);
 
     expect(policy).toContain("default-src 'self'");
-    expect(policy).toContain("script-src 'self' https://analytics.ahrefs.com;");
+    expect(policy).toMatch(/script-src 'self' [^;]* https:\/\/analytics\.ahrefs\.com;/);
     expect(policy).toContain("connect-src 'self' https://analytics.ahrefs.com;");
     expect(policy).toContain("frame-src https://www.youtube-nocookie.com");
     expect(policy).toContain("object-src 'none'");
@@ -42,7 +43,8 @@ describe("Content-Security-Policy", () => {
     const policy = createSecurityHeaders(false, false, ["'sha256-abc='"])[
       "Content-Security-Policy"
     ];
-    expect(policy).toContain("script-src 'self' 'sha256-abc=' https://analytics.ahrefs.com;");
+    expect(policy).toContain("script-src 'self' 'sha256-abc=' ");
+    for (const hash of Object.values(ISLAND_SCRIPT_HASHES)) expect(policy).toContain(hash);
     expect(policy).not.toMatch(/script-src [^;]*('unsafe-inline'|\bdata:)/);
   });
 
