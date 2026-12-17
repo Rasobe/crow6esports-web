@@ -45,7 +45,10 @@ export const isStaffRole = (value: string): value is StaffRole =>
 /** Lo que puede abrir cada rol del staff, además de cerrar su sesión. */
 const ROLE_PREFIXES: Record<StaffRole, readonly string[]> = {
   // Verificar los rangos va de la mano de los torneos: sin verificar no se inscribe nadie
+  // Empieza en los avisos: ahí está todo lo que le espera, de todos los torneos
   tournaments: [
+    "/admin/alerts",
+    "/api/admin/alerts",
     "/admin/tournaments",
     "/api/admin/tournaments",
     "/admin/reviews",

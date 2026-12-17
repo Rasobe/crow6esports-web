@@ -16,6 +16,7 @@ import {
 } from "astro:env/server";
 import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
 import type { RankReviewRepository } from "@/domain/players/rank-review.repository";
+import type { ScheduledJobLog } from "@/domain/admin/scheduled-job-log.repository";
 import type { MmrCutoffsRepository } from "@/domain/players/mmr-cutoffs.repository";
 import type { TeamDirectory, TeamLogoFiles } from "@/domain/teams/team.repository";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
@@ -76,6 +77,7 @@ import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
 import { createSupabasePlayerAccountRepository } from "./players/player-account.supabase-repository";
 import { createSupabasePublicPlayerDirectory } from "./players/public-player.supabase-directory";
 import { createSupabaseRankReviewRepository } from "./players/rank-review.supabase-repository";
+import { createSupabaseScheduledJobLog } from "./admin/scheduled-job-log.supabase-repository";
 import { createSupabaseMmrCutoffsRepository } from "./players/mmr-cutoffs.supabase-repository";
 import {
   createSupabaseTeamAccount,
@@ -292,6 +294,9 @@ export const container = {
   },
   get rankReviews(): RankReviewRepository {
     return createSupabaseRankReviewRepository(resolveSupabaseClient());
+  },
+  get scheduledJobLog(): ScheduledJobLog {
+    return createSupabaseScheduledJobLog(resolveSupabaseClient());
   },
   get accountRemover(): PlayerAccountRemover {
     return createSupabaseAccountRemover(resolveSupabaseClient());
