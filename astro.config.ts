@@ -155,6 +155,11 @@ export default defineConfig({
         process.env.VERCEL_ENV ?? "development",
       ),
     },
+    // Los scripts siempre como fichero: con <ClientRouter /> la CSP de la primera página vale
+    // para toda la visita, así que un script en línea de otra página quedaría bloqueado
+    build: {
+      assetsInlineLimit: (filePath: string) => (filePath.endsWith(".js") ? false : undefined),
+    },
     // @vercel/og carga sus binarios (wasm, fuentes) con require de Node: no se puede empaquetar
     ssr: { external: ["@vercel/og"] },
     css: {

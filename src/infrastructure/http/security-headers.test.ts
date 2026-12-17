@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { applySecurityHeaders, createSecurityHeaders } from "./security-headers";
+import {
+  applyPageSecurityHeaders,
+  applySecurityHeaders,
+  createSecurityHeaders,
+} from "./security-headers";
 
 describe("applySecurityHeaders", () => {
   it("adds every security header to the response", () => {
@@ -26,9 +30,7 @@ describe("Content-Security-Policy", () => {
     const policy = policyFor(false);
 
     expect(policy).toContain("default-src 'self'");
-    expect(policy).toContain(
-      "script-src 'self' 'unsafe-inline' data: https://analytics.ahrefs.com;",
-    );
+    expect(policy).toContain("script-src 'self' https://analytics.ahrefs.com;");
     expect(policy).toContain("connect-src 'self' https://analytics.ahrefs.com;");
     expect(policy).toContain("frame-src https://www.youtube-nocookie.com");
     expect(policy).toContain("object-src 'none'");
@@ -36,8 +38,16 @@ describe("Content-Security-Policy", () => {
     expect(policy).not.toContain("vercel");
   });
 
-  it("allows the empty data: script that the ClientRouter appends after navigations", () => {
-    expect(policyFor(false)).toMatch(/script-src [^;]*\bdata:/);
+  it("allows inline scripts only by hash in production", () => {
+    const policy = createSecurityHeaders(false, false, ["'sha256-abc='"])[
+      "Content-Security-Policy"
+    ];
+    expect(policy).toContain("script-src 'self' 'sha256-abc=' https://analytics.ahrefs.com;");
+    expect(policy).not.toMatch(/script-src [^;]*('unsafe-inline'|\bdata:)/);
+  });
+
+  it("keeps 'unsafe-inline' in development for the scripts Vite injects", () => {
+    expect(policyFor(true)).toMatch(/script-src 'self' 'unsafe-inline'/);
   });
 
   it("allows the Vercel debug scripts only in development", () => {
@@ -90,5 +100,31 @@ describe("Content-Security-Policy of the Keystatic panel", () => {
     expect(sitePolicy).not.toContain("google");
     expect(sitePolicy).not.toContain("raw.githubusercontent.com");
     expect(sitePolicy).toContain("connect-src 'self'");
+  });
+});
+
+describe("applyPageSecurityHeaders", () => {
+  const hashScripts = async () => ["'sha256-page='"];
+  const page = (type: string) =>
+    new Response("<script>x()</script>", { status: 201, headers: { "Content-Type": type } });
+
+  it("adds the hashes of the inline scripts of an HTML page and keeps its body", async () => {
+    const response = await applyPageSecurityHeaders(
+      page("text/html; charset=utf-8"),
+      false,
+      hashScripts,
+    );
+    expect(response.status).toBe(201);
+    expect(await response.text()).toBe("<script>x()</script>");
+    expect(response.headers.get("Content-Security-Policy")).toContain("'sha256-page='");
+  });
+
+  it("leaves other responses and development untouched", async () => {
+    for (const response of [
+      await applyPageSecurityHeaders(page("application/json"), false, hashScripts),
+      await applyPageSecurityHeaders(page("text/html"), true, hashScripts),
+    ]) {
+      expect(response.headers.get("Content-Security-Policy")).not.toContain("'sha256-page='");
+    }
   });
 });

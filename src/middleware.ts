@@ -10,7 +10,11 @@ import {
 } from "@/domain/keystatic/keystatic-access";
 import { guardAdminRequest } from "@/infrastructure/admin/admin-guard";
 import { container } from "@/infrastructure/container";
-import { applySecurityHeaders } from "@/infrastructure/http/security-headers";
+import { inlineScriptHashes } from "@/infrastructure/http/inline-script-hashes";
+import {
+  applyPageSecurityHeaders,
+  applySecurityHeaders,
+} from "@/infrastructure/http/security-headers";
 import { guardKeystaticRequest } from "@/infrastructure/keystatic/keystatic-guard";
 import { resolveGithubSession } from "@/infrastructure/keystatic/github-session";
 import { resolveLocale, resolveRequest } from "@/ui/routing/resolve-request";
@@ -91,6 +95,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const response = await (route.kind === "rewrite" ? context.rewrite(route.path) : next());
-  const secured = applySecurityHeaders(response, isDev);
+  const secured = await applyPageSecurityHeaders(response, isDev, inlineScriptHashes);
   return isAdminPath(pathname) ? withPrivateHeaders(secured) : secured;
 });
