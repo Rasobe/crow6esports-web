@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import {
   changeTournamentStatus,
   createTournament,
+  recordMatchResult,
   startTournament,
 } from "@/application/tournaments/tournament-admin";
 import type { Tournament, TournamentStatus } from "@/domain/tournaments/tournament";
@@ -100,4 +101,26 @@ export async function createLiveSoloTournament(
   if (error) throw new Error(`tournament_matches: ${error.message}`);
   const matches = await repository.listMatches(tournament.id);
   return { tournament: { ...tournament, status: "live" }, matches };
+}
+
+/** Un torneo de dos jugadores ya jugado y cerrado: el primero gana la final 2-1. */
+export async function createFinishedSoloTournament(
+  players: readonly [TestPlayer, TestPlayer],
+): Promise<Tournament> {
+  const { tournament, matches } = await createLiveSoloTournament(players);
+  const repository = tournamentRepository();
+  const final = matches.find((match) => match.teamAId && match.teamBId);
+  if (!final) throw new Error("The tournament has no final to play");
+  const entries = await repository.listEntries(tournament);
+  const winnerIsA = entries.find((entry) => entry.id === final.teamAId)?.name === players[0].name;
+  const recorded = await recordMatchResult(
+    repository,
+    tournament,
+    final.id,
+    winnerIsA ? { scoreA: 2, scoreB: 1 } : { scoreA: 1, scoreB: 2 },
+  );
+  if (!recorded.ok) throw new Error(`The final could not be recorded: ${recorded.error}`);
+  const finished = await changeTournamentStatus(repository, tournament, "finished");
+  if (!finished.ok) throw new Error(`The tournament could not finish: ${finished.error}`);
+  return { ...tournament, status: "finished" };
 }

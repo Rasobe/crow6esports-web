@@ -2690,7 +2690,8 @@
         "decisions": "Decisiones",
         "settings": "Ajustes",
         "moderation": "Moderación",
-        "announcements": "Anuncios"
+        "announcements": "Anuncios",
+        "article": "Noticia"
       },
       "format": {
         "single_elim": "Eliminación simple",
@@ -2989,6 +2990,32 @@
         "placeholder": "Por ejemplo: la ronda 2 empieza con 15 minutos de retraso.",
         "publish": "Publicar anuncio",
         "delete": "Borrar"
+      },
+      "article": {
+        "title": "Noticia de resultados",
+        "lead": "El torneo ha terminado: aquí tienes la noticia con sus resultados, lista para publicar en Noticias en español y en inglés.",
+        "step_cover": "Descarga la imagen del podio: será la portada.",
+        "step_keystatic": "En Keystatic, Noticias → Añadir: copia cada campo, sube la imagen como portada y pega el cuerpo.",
+        "step_review": "Revisa el texto y añade lo que quieras contar del torneo. Haz lo mismo con la versión en inglés y enlázalas con el campo Traducción.",
+        "alternative": "Si prefieres subirla al repositorio, descarga el .mdx y ponlo en content/news (y la imagen en public/images/news).",
+        "locale": {
+          "es": "Español",
+          "en": "English"
+        },
+        "download_cover": "Descargar imagen del podio",
+        "download_file": "Descargar .mdx",
+        "fields": {
+          "title": "Título",
+          "slug": "Slug",
+          "date": "Fecha",
+          "excerpt": "Extracto",
+          "cover_alt": "Texto alternativo",
+          "translation": "Traducción",
+          "body": "Cuerpo (MDX)"
+        },
+        "copy": "Copiar",
+        "copy_body": "Copiar cuerpo",
+        "copied": "Copiado"
       }
     },
     "pickem": {
@@ -3570,5 +3597,33 @@
     "live": "En juego",
     "substitute": "Suplente",
     "record_label": "{wins} series ganadas y {losses} perdidas"
+  },
+  "tournament_article": {
+    "hint": "Borrador generado desde el panel con los resultados del torneo. Revísalo, añade lo que quieras contar (jugadas, ambiente, agradecimientos) y cambia la portada por una foto o captura del torneo. Este comentario no se publica.",
+    "title": "{champion} gana el torneo {tournament}",
+    "excerpt": "{champion} se lleva el torneo {tournament} ({mode}) tras ganar la final {score} a {runnerUp}. Repasamos el podio y los números.",
+    "cover_alt": "Podio del torneo {tournament}: {champion}, campeón, y {runnerUp}, subcampeón",
+    "intro": "El **{date}** se jugó el torneo **{tournament}**, de {mode} y en formato {format}, con **{count} {unit}** en el cuadro. El título fue para **{champion}**.",
+    "teams": "equipos",
+    "players": "jugadores",
+    "final_title": "La final",
+    "final": "{champion} ganó la final a {runnerUp} por **{score}**.",
+    "final_games": "Marcador de cada partida: {games}.",
+    "final_forfeit": "La final se decidió por incomparecencia.",
+    "podium_title": "El podio",
+    "place": {
+      "champion": "Campeón",
+      "runner_up": "Subcampeón",
+      "nth": "{place}.º puesto",
+      "shared": "{from}.º-{to}.º puesto"
+    },
+    "numbers_title": "El torneo en números",
+    "numbers_series": "**{count}** series jugadas",
+    "numbers_series_one": "**1** serie jugada",
+    "numbers_games": "**{games}** partidas y **{goals}** goles",
+    "ai_right": "La IA acertó: daba a {champion} como campeón antes de empezar",
+    "ai_wrong": "La IA daba como campeón a {predicted}: esta vez falló",
+    "bracket_title": "Todos los resultados",
+    "bracket": "Tienes el cuadro completo, partido a partido, en la [página del torneo]({tournamentUrl}). ¿Quieres jugar el próximo? Mira los [torneos abiertos]({listUrl})."
   }
 }

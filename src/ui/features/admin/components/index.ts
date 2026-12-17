@@ -28,5 +28,6 @@ export {
   TournamentMatches,
   TournamentModeration,
   TournamentAnnouncements,
+  TournamentResultsArticle,
   TournamentSettings,
 } from "./tournaments";

@@ -1,0 +1,144 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./results-article.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { ResultsArticle } from "../../lib/results-article";
+import { podiumImagePath } from "@/ui/features/tournaments/lib/podium-image-path";
+import { adminTranslator } from "../../lib/admin-i18n";
+
+interface Props {
+  tournamentSlug: string;
+  articles: readonly ResultsArticle[];
+}
+
+const { tournamentSlug, articles } = Astro.props;
+const t = adminTranslator("tournaments.article");
+const fieldsOf = (article: ResultsArticle) => [
+  { key: "title", value: article.title },
+  { key: "slug", value: article.slug },
+  { key: "date", value: article.date },
+  { key: "excerpt", value: article.excerpt },
+  { key: "cover_alt", value: article.coverAlt },
+  { key: "translation", value: article.translationSlug },
+];
+---
+
+<section class="pickem-admin__section results-article" id="noticia" aria-labelledby="noticia-title">
+  <h2 class="pickem-admin__section-title" id="noticia-title">
+    {t("title")}
+  </h2>
+  <p class="pickem-admin__help">{t("lead")}</p>
+  <ol class="results-article__steps">
+    <li>{t("step_cover")}</li>
+    <li>{t("step_keystatic")}</li>
+    <li>{t("step_review")}</li>
+  </ol>
+  <p class="pickem-admin__help">{t("alternative")}</p>
+
+  <results-article class="results-article__langs">
+    {articles.map((article) => (
+      <details class="pickem-admin__panel results-article__lang" open={article.locale === "es"}>
+        <summary class="pickem-admin__panel-title">{t(`locale.${article.locale}`)}</summary>
+        <div class="results-article__content">
+          <div class="results-article__actions">
+            <a
+              class="btn btn--ghost btn--sm"
+              href={podiumImagePath(tournamentSlug, article.locale)}
+              download={`podio-${tournamentSlug}-${article.locale}.png`}
+            >
+              {t("download_cover")}
+            </a>
+            <button
+              type="button"
+              class="btn btn--ghost btn--sm"
+              data-download={`${article.slug}.mdx`}
+              data-source={`article-file-${article.locale}`}
+            >
+              {t("download_file")}
+            </button>
+          </div>
+          <dl class="results-article__fields">
+            {fieldsOf(article).map(({ key, value }) => {
+              const id = `article-${article.locale}-${key}`;
+              return (
+                <div class="results-article__field">
+                  <dt>
+                    <label for={id}>{t(`fields.${key}`)}</label>
+                  </dt>
+                  <dd>
+                    <input class="pickem-admin__control" id={id} value={value} readonly />
+                    <button
+                      type="button"
+                      class="btn btn--outline btn--sm"
+                      data-copy={id}
+                      data-copied={t("copied")}
+                    >
+                      {t("copy")}
+                    </button>
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+          <label class="pickem-admin__label" for={`article-body-${article.locale}`}>
+            {t("fields.body")}
+          </label>
+          <textarea
+            class="pickem-admin__control results-article__body"
+            id={`article-body-${article.locale}`}
+            rows="16"
+            readonly
+          >{article.body}</textarea>
+          <button
+            type="button"
+            class="btn btn--primary btn--sm"
+            data-copy={`article-body-${article.locale}`}
+            data-copied={t("copied")}
+          >
+            {t("copy_body")}
+          </button>
+          <textarea id={`article-file-${article.locale}`} hidden readonly>{article.file}</textarea>
+        </div>
+      </details>
+    ))}
+  </results-article>
+</section>
+
+<script>
+  /** Copiar cada campo y descargar el .mdx entero; sin JavaScript se copian a mano. */
+  class ResultsArticleTools extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener("click", async (event) => {
+        const button = (event.target as Element | null)?.closest<HTMLButtonElement>("button");
+        if (!button) return;
+        const copyFrom = button.dataset.copy;
+        if (copyFrom) {
+          const field = document.getElementById(copyFrom) as HTMLInputElement | null;
+          if (!field) return;
+          try {
+            await navigator.clipboard.writeText(field.value);
+            const original = button.textContent;
+            button.textContent = button.dataset.copied ?? original;
+            setTimeout(() => (button.textContent = original), 2000);
+          } catch {
+            field.select();
+          }
+          return;
+        }
+        const name = button.dataset.download;
+        const source = document.getElementById(
+          button.dataset.source ?? "",
+        ) as HTMLTextAreaElement | null;
+        if (!name || !source) return;
+        const url = URL.createObjectURL(new Blob([source.value], { type: "text/markdown" }));
+        const link = Object.assign(document.createElement("a"), { href: url, download: name });
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+    }
+  }
+
+  if (!customElements.get("results-article")) {
+    customElements.define("results-article", ResultsArticleTools);
+  }
+</script>
