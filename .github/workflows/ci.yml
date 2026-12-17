@@ -31,4 +31,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      # Torneos y Pick'em se prueban contra un Supabase local con todas las migraciones
+      - run: pnpm exec supabase start
       - run: pnpm e2e
