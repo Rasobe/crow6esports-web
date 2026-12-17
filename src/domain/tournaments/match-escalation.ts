@@ -31,14 +31,11 @@ export function matchEscalation(
   return { reason: "no_show", since: courtesyEnd(match.startsAt, courtesyMinutes) };
 }
 
-export const TICK_MINUTES = 15;
-
 /**
- * Si venció en el turno anterior de la tarea programada. Los turnos van por reloj y no se solapan,
- * así que cada plazo se avisa una sola vez sin tener que apuntarlo en ningún sitio.
+ * Apunta cada plazo vencido para avisar de él una sola vez, se ejecute la tarea cada minuto o cada
+ * cuarto de hora, y aunque se retrase o coincidan dos ejecuciones.
  */
-export function isNewSince(since: Date, now: Date): boolean {
-  const turn = TICK_MINUTES * 60_000;
-  const start = Math.floor(now.getTime() / turn) * turn;
-  return since.getTime() > start - turn && since.getTime() <= start;
+export interface EscalationLedger {
+  /** True solo la primera vez para ese partido, motivo y vencimiento. */
+  claim(matchId: string, escalation: Escalation): Promise<boolean>;
 }

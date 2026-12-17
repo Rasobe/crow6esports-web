@@ -130,7 +130,7 @@ const cardText = ({ kind, subject, reason, count }: AlertCard) => {
 const waitingLabel = (days: number) =>
   days === 0 ? t("waiting_today") : days === 1 ? t("waiting_one") : t("waiting_many", { days });
 
-const SCHEDULE_FORMS: readonly JobSchedule[] = ["tick", "morning"];
+const SCHEDULE_FORMS: readonly JobSchedule[] = ["minute", "tick", "morning"];
 const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new Date(iso)) : "—");
 ---
 

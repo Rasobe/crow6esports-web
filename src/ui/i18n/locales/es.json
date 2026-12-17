@@ -2360,6 +2360,7 @@
         "pickemMorning": "Resumen diario de predicciones"
       },
       "every": {
+        "minute": "cada minuto",
         "tick": "cada 15 min",
         "morning": "cada mañana"
       },
@@ -2370,9 +2371,10 @@
         "never": "Sin datos"
       },
       "failing_since": "Falla desde {time}: {error}",
-      "late_detail": "No se ha ejecutado cuando tocaba. Revisa los cron de Vercel.",
+      "late_detail": "No se ha ejecutado cuando tocaba. Revisa los cron de Vercel y, para los torneos, pg_cron en Supabase.",
       "last_ok": "Bien por última vez: {time}",
       "run": {
+        "minute": "Ejecutar ahora la revisión de torneos",
         "tick": "Ejecutar ahora las tareas de 15 min",
         "morning": "Ejecutar ahora el resumen diario"
       },

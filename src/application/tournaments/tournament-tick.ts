@@ -1,8 +1,8 @@
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { isPlayable } from "@/domain/tournaments/match-check-in";
 import {
-  isNewSince,
   matchEscalation,
+  type EscalationLedger,
   type EscalationReason,
 } from "@/domain/tournaments/match-escalation";
 import { numberMatches } from "@/domain/tournaments/match-number";
@@ -22,6 +22,7 @@ export interface EscalatedMatch {
 
 export interface TournamentTickDeps {
   repository: TournamentAdminRepository;
+  ledger: EscalationLedger;
   notify: (escalated: EscalatedMatch) => Promise<void>;
 }
 
@@ -32,7 +33,7 @@ export interface TournamentTickReport {
 }
 
 async function tickTournament(
-  { repository, notify }: TournamentTickDeps,
+  { repository, ledger, notify }: TournamentTickDeps,
   tournament: Tournament,
   now: Date,
 ) {
@@ -51,9 +52,11 @@ async function tickTournament(
       tournament.courtesyMinutes,
       now,
     );
-    if (!escalation || !isNewSince(escalation.since, now)) continue;
+    if (!escalation) continue;
     const { reason } = escalation;
     try {
+      // Se apunta antes de avisar: un aviso perdido aún se ve en el panel, uno repetido molesta
+      if (!(await ledger.claim(match.id, escalation))) continue;
       await notify({ tournament, entries, match, number: numbers.get(match.id)!, reason });
       notified++;
     } catch (error) {

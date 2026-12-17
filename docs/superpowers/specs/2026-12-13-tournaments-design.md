@@ -447,3 +447,12 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 - **Cuándo:** en el cron cada 15 minutos, como mucho 5 torneos por pasada. Primero los ficheros y después la base de datos; si algo falla, el torneo queda pendiente y se reintenta. Al terminar se marca `data_purged_at`.
 - **Torneos ya acabados:** cuentan desde el día en que se aplica la migración.
 - **Base de datos:** `20270107090000_add_tournament_data_retention.sql`.
+
+## 37. Revisión de torneos cada minuto
+
+- **Por qué:** el plan Hobby de Vercel solo lanza el tick cada 15 minutos, así que un resultado sin respuesta o un check-in podían cerrarse hasta 15 minutos tarde.
+- **Cómo:** pg_cron en Supabase llama cada minuto a `GET /api/cron/minute` con `Authorization: Bearer <CRON_SECRET>`, que solo ejecuta la tarea `tournaments`. La URL y la clave están en Vault (`cron_minute_url`, `cron_secret`); sin ellas la llamada no se hace.
+- **Respaldo:** si la tarea de torneos nunca se ha ejecutado o lleva más de 7 minutos sin hacerlo, el tick de Vercel la lanza también. Si llega pero falla, no, porque el problema no es el turno.
+- **Avisos al staff sin repetir:** cada plazo vencido se apunta en `tournament_escalations` (partido, motivo y vencimiento) antes de avisar. Ya no depende de turnos de 15 minutos, así que da igual la frecuencia, los retrasos o que coincidan dos ejecuciones.
+- **Historial de pg_cron:** se borra lo de más de 7 días cada noche.
+- **Base de datos:** `20270111090000_add_minute_tournament_cron.sql`.
