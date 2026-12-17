@@ -21,6 +21,8 @@ const tournament = {
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: false,
   maxRank: null,
+  finishedAt: null,
+  dataPurgedAt: null,
 } as Tournament;
 const A_WINS: GameScore[] = [
   { a: 2, b: 1 },

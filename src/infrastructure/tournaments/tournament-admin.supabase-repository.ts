@@ -52,6 +52,9 @@ export interface TournamentRow {
   playoff_format: string | null;
   /** Falta si no está su migración. */
   max_rank?: string | null;
+  /** Faltan si no está su migración. */
+  finished_at?: string | null;
+  data_purged_at?: string | null;
 }
 
 // Los valores posibles los garantizan las restricciones de la tabla
@@ -86,9 +89,13 @@ export const toTournament = (row: TournamentRow): Tournament => ({
         }
       : null,
   maxRank: row.max_rank && isRlRank(row.max_rank) ? row.max_rank : null,
+  finishedAt: row.finished_at ?? null,
+  dataPurgedAt: row.data_purged_at ?? null,
 });
 
-const toNewRow = (tournament: NewTournament): Omit<TournamentRow, "id" | "status"> => ({
+const toNewRow = (
+  tournament: NewTournament,
+): Omit<TournamentRow, "id" | "status" | "finished_at" | "data_purged_at"> => ({
   slug: tournament.slug,
   name: tournament.name,
   mode: tournament.mode,

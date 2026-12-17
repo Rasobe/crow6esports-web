@@ -73,7 +73,13 @@ beforeEach(() => {
     findBySlug: async (slug) => tournaments.find((item) => item.slug === slug) ?? null,
     create: async (data) => {
       if (tournaments.some((item) => item.slug === data.slug)) return null;
-      const created: Tournament = { ...data, id: `t${tournaments.length}`, status: "draft" };
+      const created: Tournament = {
+        ...data,
+        id: `t${tournaments.length}`,
+        status: "draft",
+        finishedAt: null,
+        dataPurgedAt: null,
+      };
       tournaments.push(created);
       return created;
     },
@@ -136,6 +142,8 @@ async function prepare(overrides: Partial<Tournament>, count: number): Promise<T
     ...draft,
     id: "t0",
     slug: "copa",
+    finishedAt: null,
+    dataPurgedAt: null,
     status: "check_in",
     ...overrides,
   };
