@@ -550,6 +550,67 @@
     gap: var(--space-4);
   }
 
+  /* Cómo conseguir el enlace: abierto mientras no haya uno guardado */
+  .tracker-guide {
+    padding: var(--space-4) var(--space-5);
+    margin-top: calc(var(--space-2) * -1);
+    background: var(--bg-raised);
+    border-left: 3px solid var(--brand);
+
+    &[open] .tracker-guide__summary {
+      margin-bottom: var(--space-3);
+    }
+  }
+
+  .tracker-guide__summary {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    color: var(--brand);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  .tracker-guide__steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    padding-left: var(--space-5);
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+
+    a {
+      color: var(--brand);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .tracker-guide__example {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+
+    code {
+      font-size: var(--fs-sm);
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .tracker-guide__tip {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
   .player-edit__playlist {
     display: flex;
     flex-direction: column;

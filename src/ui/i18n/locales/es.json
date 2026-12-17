@@ -1722,7 +1722,16 @@
         "rejected_text": "Corrige lo que te indicamos y guarda: se revisará de nuevo.",
         "reason": "Motivo: {reason}"
       },
-      "legacy_rank": "Antes declaraste {rank}. Pon su MMR para mantenerlo: si lo dejas vacío, se quita."
+      "legacy_rank": "Antes declaraste {rank}. Pon su MMR para mantenerlo: si lo dejas vacío, se quita.",
+      "guide": {
+        "summary": "¿Cómo consigo mi enlace?",
+        "step_open": "Entra en",
+        "step_search": "Elige tu plataforma (Epic, Steam, PlayStation, Xbox o Switch) y busca tu nombre de jugador tal como sale en Rocket League.",
+        "step_copy": "Abre tu perfil y copia la dirección de la barra del navegador. En el móvil, usa el botón de compartir y «Copiar enlace».",
+        "step_paste": "Pégala aquí arriba y guarda. Da igual que acabe en /overview: nos quedamos solo con tu perfil.",
+        "example": "Tiene que parecerse a esto:",
+        "tip_mmr": "En ese perfil también ves el MMR de cada modo. Para tus peaks, pon el más alto que hayas tenido en cada uno, no el de ahora."
+      }
     },
     "edit_link": "Editar perfil",
     "ranks_declared": "Peaks declarados por el jugador, actualizados el {date}.",

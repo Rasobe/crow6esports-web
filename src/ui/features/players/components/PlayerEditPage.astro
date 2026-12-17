@@ -121,6 +121,33 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
           defaultValue={state.profile.trackerUrl ?? ""}
         />
 
+        <details class="tracker-guide" open={!state.profile.trackerUrl}>
+          <summary class="tracker-guide__summary">{te("guide.summary")}</summary>
+          <ol class="tracker-guide__steps">
+            <li>
+              {te("guide.step_open")}{" "}
+              <a
+                href="https://rocketleague.tracker.network/"
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                aria-label={t("external", { label: "rocketleague.tracker.network" })}
+              >
+                rocketleague.tracker.network
+              </a>
+            </li>
+            <li>{te("guide.step_search")}</li>
+            <li>{te("guide.step_copy")}</li>
+            <li>{te("guide.step_paste")}</li>
+          </ol>
+          <p class="tracker-guide__example">
+            <span>{te("guide.example")}</span>
+            <code>
+              https://rocketleague.tracker.network/rocket-league/profile/epic/TuNombre/overview
+            </code>
+          </p>
+          <p class="tracker-guide__tip">{te("guide.tip_mmr")}</p>
+        </details>
+
         <fieldset class="player-edit__ranks" disabled={ranksLocked}>
           <legend class="player-edit__legend">{te("ranks_title")}</legend>
           {review && (
