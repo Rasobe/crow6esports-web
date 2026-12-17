@@ -127,32 +127,40 @@ export async function signIn(context: BrowserContext, player: TestPlayer, baseUR
 }
 
 /** Alguien del staff con rol de torneos: entra al panel con correo y contraseña. */
-export async function createTournamentStaff(): Promise<{ email: string; password: string }> {
+export const createTournamentStaff = () => createStaff("tournaments");
+
+/** Alguien del staff con ese rol: entra al panel con correo y contraseña. */
+export async function createStaff(
+  role: "tournaments" | "admin",
+): Promise<{ email: string; password: string }> {
   const client = serviceClient();
   const email = `staff-${randomUUID()}@e2e.crow6.test`;
   const password = randomUUID();
   const { error } = await client.auth.admin.createUser({ email, password, email_confirm: true });
   if (error) throw error;
-  const { error: roleError } = await client
-    .from("admin_staff")
-    .insert({ email, role: "tournaments" });
+  const { error: roleError } = await client.from("admin_staff").insert({ email, role });
   if (roleError) throw new Error(`admin_staff: ${roleError.message}`);
   return { email, password };
 }
 
 /** El superadmin de los tests: el servidor de e2e lo recibe en ADMIN_EMAILS (playwright.config). */
 export const E2E_SUPERADMIN_EMAIL = "superadmin@e2e.crow6.test";
+/** Uno por fichero de tests: los ficheros corren en paralelo y cada uno cambia la contraseña y el 2FA del suyo. */
+export const E2E_PLAYERS_SUPERADMIN_EMAIL = "superadmin-players@e2e.crow6.test";
+export const E2E_SUPERADMIN_EMAILS = [E2E_SUPERADMIN_EMAIL, E2E_PLAYERS_SUPERADMIN_EMAIL];
 
 /** Crea (o reutiliza) al superadmin con una contraseña nueva para este test. */
-export async function createSuperadmin(): Promise<{ email: string; password: string }> {
+export async function createSuperadmin(
+  email = E2E_SUPERADMIN_EMAIL,
+): Promise<{ email: string; password: string }> {
   const client = serviceClient();
   const password = randomUUID();
   const { data } = await client.auth.admin.listUsers({ perPage: 1000 });
-  const existing = data?.users.find((user) => user.email === E2E_SUPERADMIN_EMAIL);
+  const existing = data?.users.find((user) => user.email === email);
   const { error } = existing
     ? await client.auth.admin.updateUserById(existing.id, { password })
     : await client.auth.admin.createUser({
-        email: E2E_SUPERADMIN_EMAIL,
+        email,
         password,
         email_confirm: true,
       });
@@ -165,5 +173,5 @@ export async function createSuperadmin(): Promise<{ email: string; password: str
       await client.auth.admin.mfa.deleteFactor({ id: factor.id, userId });
     }
   }
-  return { email: E2E_SUPERADMIN_EMAIL, password };
+  return { email, password };
 }

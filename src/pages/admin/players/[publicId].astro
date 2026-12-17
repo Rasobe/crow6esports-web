@@ -1,0 +1,21 @@
+---
+import { getAdminPlayer } from "@/application/players/player-admin";
+import { isPublicId } from "@/domain/players/public-player";
+import { container } from "@/infrastructure/container";
+import { PlayerDetail } from "@/ui/features/admin/components/players";
+import { AdminLayout } from "@/ui/layouts";
+
+const publicId = Astro.params.publicId ?? "";
+const player = isPublicId(publicId) ? await getAdminPlayer(container.playerAdmin, publicId) : null;
+if (!player) return Astro.redirect("/admin/players?error=not_found");
+const params = Astro.url.searchParams;
+---
+
+<AdminLayout title={player.displayName} current="players">
+  <PlayerDetail
+    player={player}
+    role={Astro.locals.adminRole ?? "admin"}
+    done={params.get("done")}
+    error={params.get("error")}
+  />
+</AdminLayout>

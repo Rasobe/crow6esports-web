@@ -7,6 +7,7 @@ import { adminTranslator } from "../../lib/admin-i18n";
 export type AdminSection =
   | "alerts"
   | "overview"
+  | "players"
   | "tryouts"
   | "coaching"
   | "pickem"
@@ -28,6 +29,7 @@ const link = (key: AdminSection, href = `/admin/${key}`) => ({ key, href });
 const ALL_GROUPS = [
   { key: "alerts", links: [link("alerts")] },
   { key: "overview", links: [link("overview", "/admin")] },
+  { key: "players", links: [link("players")] },
   { key: "applications", links: [link("tryouts"), link("coaching")] },
   {
     key: "competition",

@@ -2272,7 +2272,8 @@
       "save": "Save",
       "roles": {
         "superadmin": "Superadmin",
-        "tournaments": "Tournament admin"
+        "tournaments": "Tournament admin",
+        "admin": "Admin"
       },
       "done": {
         "saved": "Access saved.",
@@ -2318,7 +2319,8 @@
         "reviews": "Verifications",
         "ranks": "MMR ranks",
         "applications": "Applications",
-        "competition": "Competition"
+        "competition": "Competition",
+        "players": "Players"
       }
     },
     "alerts": {
@@ -3455,6 +3457,108 @@
         "invalid": "Check the table: in each playlist, whole numbers starting at 0 that always go up from one rank to the next.",
         "failed": "Could not save. Try again."
       }
+    },
+    "players": {
+      "title": "Players",
+      "lead": "Every profile on the site. Open one to review their details, fix ranks and MMR or change their verification. Every change is logged with who made it.",
+      "search_label": "Search by name or id",
+      "search_placeholder": "Name or public id",
+      "search": "Search",
+      "clear": "Clear",
+      "filter_label": "Filter by verification",
+      "filters": {
+        "all": "All",
+        "pending": "Pending",
+        "verified": "Verified",
+        "rejected": "Rejected",
+        "none": "No ranks"
+      },
+      "results": "{count} players",
+      "results_one": "1 player",
+      "empty": "No players match these filters.",
+      "caption": "Registered players",
+      "col_player": "Player",
+      "col_ranks": "Peaks",
+      "col_status": "Verification",
+      "col_joined": "Joined",
+      "open": "Open",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}",
+      "status": {
+        "pending": "Pending",
+        "verified": "Verified",
+        "rejected": "Rejected",
+        "none": "No ranks"
+      },
+      "back": "Back to players",
+      "public_profile": "Public profile",
+      "tracker": "RL Tracker",
+      "no_tracker": "No RL Tracker",
+      "joined": "Joined {date}",
+      "id": "Public id",
+      "ranks_title": "Ranks and MMR",
+      "ranks_help": "Enter the rank, the MMR or both. With only the MMR, the rank comes from the cut-off table. Leave a playlist empty to remove it.",
+      "playlist": "Playlist",
+      "rank": "Rank",
+      "mmr": "MMR",
+      "no_rank": "No rank",
+      "verify_with_ranks": "Mark them as verified by me",
+      "save_ranks": "Save ranks",
+      "review_title": "Verification",
+      "review_none": "They have not sent their ranks yet.",
+      "review_by": "By {who} on {date}",
+      "review_sent": "Sent on {date}",
+      "review_reason": "Reason: {reason}",
+      "review_status": "New status",
+      "review_reason_label": "Reason (only when rejecting; the player will see it)",
+      "review_save": "Change verification",
+      "review_help": "Verifying or rejecting notifies them in the bell.",
+      "profile_title": "Details",
+      "display_name": "Name",
+      "display_name_help": "It comes from Discord: if they change it there, it updates when they sign in again.",
+      "tracker_url": "RL Tracker link",
+      "tracker_help": "Changing the link sets the verification back to pending.",
+      "save_profile": "Save details",
+      "tournaments_title": "Tournaments played",
+      "tournaments_empty": "They have not played any public tournament yet.",
+      "tournament_team": "with {team}",
+      "log_title": "Staff changes",
+      "log_empty": "Nobody on the staff has changed anything for this player.",
+      "log": {
+        "profile": "Changed their details",
+        "ranks": "Changed their ranks",
+        "ranks_verified": "Changed their ranks and verified them",
+        "review": "Verification: {before} → {after}",
+        "name": "Name: {before} → {after}",
+        "tracker": "RL Tracker: {before} → {after}",
+        "nothing": "—"
+      },
+      "danger_title": "Delete account",
+      "danger_help": "Deletes their account and everything that is theirs: profile, ranks, predictions and entries. It cannot be undone.",
+      "delete": "Delete account",
+      "confirm_delete": "Delete {name}'s account? Everything that is theirs is deleted and it cannot be undone.",
+      "done": {
+        "profile": "Details saved.",
+        "ranks": "Ranks saved.",
+        "review_pending": "Verification set back to pending.",
+        "review_verified": "Player verified and notified.",
+        "review_rejected": "Verification rejected and player notified.",
+        "deleted": "Account deleted."
+      },
+      "errors": {
+        "invalid": "Check the form.",
+        "invalid_name": "The name cannot be empty or longer than 64 characters.",
+        "invalid_tracker": "That link is not a Rocket League profile on RL Tracker.",
+        "invalid_ranks": "Check the ranks: MMR goes from 0 to 3000.",
+        "not_found": "That player no longer exists.",
+        "tracker_taken": "That RL Tracker is already verified on another profile. Remove that verification first.",
+        "reason_required": "Rejecting needs a reason.",
+        "no_ranks": "They have no ranks: there is nothing to verify.",
+        "forbidden": "Only a superadmin can delete accounts.",
+        "failed": "It could not be saved. Try again."
+      },
+      "review_current": "Current status"
     }
   },
   "tournament_history": {
