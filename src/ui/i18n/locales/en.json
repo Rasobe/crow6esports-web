@@ -2263,6 +2263,8 @@
       "from_env": "—",
       "remove": "Remove",
       "confirm_remove": "Remove panel access for {email}? Their account stays, but they won't get in.",
+      "reset_2fa": "Reset 2FA",
+      "confirm_reset_2fa": "Reset two-factor authentication for {email}? Use it if they lost their phone: next time they sign in they will set up their app again.",
       "empty": "Nobody else is on the staff yet.",
       "add_title": "Give access",
       "add_help": "They sign in at /admin/login with this email and a password. If they have no account yet, set a password of at least {n} characters and share it; if they do, leave it empty to keep it.",
@@ -2274,13 +2276,15 @@
       },
       "done": {
         "saved": "Access saved.",
-        "removed": "Access removed."
+        "removed": "Access removed.",
+        "reset_2fa": "Two-factor reset: they will set it up again when they sign in."
       },
       "errors": {
         "invalid": "Check the email and the role.",
         "is_superadmin": "That email is already a superadmin (ADMIN_EMAILS).",
         "password_required": "That email has no account: set a password to create it.",
         "weak_password": "The password is too short.",
+        "not_staff": "That email is not on the staff or has no account.",
         "failed": "It could not be saved. Please try again."
       }
     },
@@ -2442,6 +2446,28 @@
       "submit": "Sign in",
       "rate_limited": "Too many attempts. Wait a few minutes before trying again.",
       "failed": "Could not sign in. Check your details and try again."
+    },
+    "two_factor": {
+      "page_title": "Two-step verification",
+      "claim": "Two-factor",
+      "step_code": "Step 2 of 2",
+      "step_setup": "Setup · first time only",
+      "title": "Code from your app",
+      "lead": "Open your authenticator app and enter the 6-digit Crow6 Esports code ({email}).",
+      "setup_title": "Protect your account",
+      "setup_lead": "The panel asks for a second step besides your password. Set it up once with your phone.",
+      "setup_app": "Install an authenticator app: Google Authenticator, Microsoft Authenticator, 1Password…",
+      "setup_scan": "Scan this QR code with the app.",
+      "setup_code": "Enter the 6-digit code it shows below.",
+      "qr_alt": "QR code to add Crow6 Esports to your authenticator app",
+      "manual": "Can't scan it? Type the key by hand",
+      "code": "6-digit code",
+      "submit": "Verify",
+      "activate": "Activate and sign in",
+      "logout": "Sign out",
+      "invalid_code": "The code is wrong or has expired. Enter the one the app shows now.",
+      "rate_limited": "Too many attempts. Wait a few minutes before trying again.",
+      "setup_failed": "Two-factor could not be prepared. Try again in a few minutes or ask a superadmin."
     },
     "overview": {
       "new_tryouts": "New tryouts",

@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { signInStaff } from "./support/admin-login";
 import { requireLocalSupabase } from "./support/db-test";
 import {
   createPlayer,
@@ -162,10 +163,7 @@ test.describe("match day", () => {
     // El staff de torneos lo ve en su portada del panel, con el mensaje y el enlace al partido
     const staff = await createTournamentStaff();
     const admin = await browser.newPage({ baseURL });
-    await admin.goto("/admin/login");
-    await admin.getByLabel("Correo").fill(staff.email);
-    await admin.getByLabel("Contraseña").fill(staff.password);
-    await admin.getByRole("button", { name: "Entrar" }).click();
+    await signInStaff(admin, staff);
     await expect(admin).toHaveURL(/\/admin\/alerts$/);
 
     const card = admin.locator(".alert-card", { hasText: `${ana.name} pide un admin` });

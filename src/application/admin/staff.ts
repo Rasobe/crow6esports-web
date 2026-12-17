@@ -46,6 +46,22 @@ export async function addStaffMember(
   return { ok: true };
 }
 
+/**
+ * Para quien ha perdido el móvil: al volver a entrar le pedirá configurar la app otra vez. Solo
+ * al staff del panel; un superadmin se restablece desde Supabase.
+ */
+export async function resetStaffTwoFactor(
+  staff: StaffRepository,
+  accounts: StaffAccounts,
+  email: string,
+): Promise<{ ok: true } | { ok: false; error: "not_staff" }> {
+  const address = normalize(email);
+  if (!(await staff.roleOf(address))) return { ok: false, error: "not_staff" };
+  return (await accounts.resetTwoFactor(address))
+    ? { ok: true }
+    : { ok: false, error: "not_staff" };
+}
+
 /** Le quita el rol; la cuenta sigue, pero ya no entra en el panel. */
 export const removeStaffMember = (staff: StaffRepository, email: string): Promise<void> =>
   staff.remove(normalize(email));

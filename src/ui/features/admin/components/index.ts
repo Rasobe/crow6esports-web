@@ -1,4 +1,5 @@
 export { AdminLogin } from "./admin-login";
+export { AdminTwoFactor } from "./admin-two-factor";
 export { AttributionSummary } from "./attribution-summary";
 export { AdminNotice } from "./admin-notice";
 export { AdminOverview } from "./admin-overview";

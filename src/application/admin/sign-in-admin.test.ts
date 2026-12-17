@@ -3,7 +3,9 @@ import type { AdminAuth } from "@/domain/admin/admin-auth";
 import { signInAdmin } from "./sign-in-admin";
 
 const auth = (signIn = vi.fn().mockResolvedValue(true)): AdminAuth => ({
-  getVerifiedEmail: vi.fn(),
+  getSession: vi.fn(),
+  startTotpEnrollment: vi.fn(),
+  verifyTotp: vi.fn(),
   signIn,
   signOut: vi.fn(),
 });

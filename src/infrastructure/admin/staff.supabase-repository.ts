@@ -61,5 +61,16 @@ export function createSupabaseStaffAccounts(client: SupabaseClient): StaffAccoun
         : await client.auth.admin.createUser({ email, password, email_confirm: true });
       if (error) throw new Error(`Could not set the staff password: ${error.message}`);
     },
+    async resetTwoFactor(email) {
+      const userId = await userIdOf(email);
+      if (!userId) return false;
+      const { data, error } = await client.auth.admin.mfa.listFactors({ userId });
+      if (error) throw new Error(`Could not list the 2FA factors: ${error.message}`);
+      for (const factor of data.factors) {
+        const deleted = await client.auth.admin.mfa.deleteFactor({ id: factor.id, userId });
+        if (deleted.error) throw new Error(`Could not reset 2FA: ${deleted.error.message}`);
+      }
+      return true;
+    },
   };
 }

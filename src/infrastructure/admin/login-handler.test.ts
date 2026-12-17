@@ -63,14 +63,19 @@ describe("login handler", () => {
     expect(signIn).not.toHaveBeenCalled();
   });
 
-  it("limits attempts per client, counting failed ones too", async () => {
+  it("limits attempts per client and account, counting failed ones too", async () => {
     const { handle, signIn } = setup({ limit: 2, signIn: vi.fn().mockResolvedValue(false) });
 
     await handle(loginRequest(credentials), CLIENT);
-    await handle(loginRequest(credentials), CLIENT);
+    await handle(loginRequest({ ...credentials, email: "BOSS@crow6.com" }), CLIENT);
     const blocked = await handle(loginRequest(credentials), CLIENT);
+    const otherAccount = await handle(
+      loginRequest({ ...credentials, email: "ref@crow6.com" }),
+      CLIENT,
+    );
 
     expect(blocked.headers.get("Location")).toBe("/admin/login?error=rate_limited");
-    expect(signIn).toHaveBeenCalledTimes(2);
+    expect(otherAccount.headers.get("Location")).toBe("/admin/login?error=1");
+    expect(signIn).toHaveBeenCalledTimes(3);
   });
 });
