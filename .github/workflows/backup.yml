@@ -1,0 +1,64 @@
+name: Copia de seguridad de Supabase
+
+# Cada noche, y a mano desde la pestaña Actions. El repositorio es público: la copia sale
+# cifrada con la clave pública de age y solo la clave privada (fuera de GitHub) la abre.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supabase-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Cadena del Session pooler: los runners de GitHub no tienen IPv6
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - name: Comprobar la configuración
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then echo "::error::Falta el secreto SUPABASE_DB_URL"; exit 1; fi
+          if [[ "$AGE_RECIPIENT" != age1* ]]; then echo "::error::Falta la variable BACKUP_AGE_RECIPIENT (clave pública de age)"; exit 1; fi
+
+      # Para instalar la misma versión de la CLI que fija el lockfile
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+
+      - name: Instalar age
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+
+      - name: Volcar la base de datos
+        run: |
+          mkdir -p dump
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/roles.sql --role-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/schema.sql
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f dump/data.sql --use-copy --data-only
+          # Un volcado vacío también es un fallo: mejor el aviso que una copia inútil
+          grep -q "CREATE TABLE" dump/schema.sql
+          grep -q "^COPY " dump/data.sql
+          ls -l dump
+
+      - name: Comprimir y cifrar
+        run: |
+          stamp=$(date -u +%Y-%m-%dT%H%MZ)
+          echo "STAMP=$stamp" >> "$GITHUB_ENV"
+          tar -czf - -C dump . | age -r "$AGE_RECIPIENT" -o "supabase-$stamp.tar.gz.age"
+          rm -rf dump
+          ls -l "supabase-$stamp.tar.gz.age"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: supabase-${{ env.STAMP }}
+          path: supabase-${{ env.STAMP }}.tar.gz.age
+          retention-days: 30
+          if-no-files-found: error
+          # Ya va comprimido y cifrado
+          compression-level: 0
