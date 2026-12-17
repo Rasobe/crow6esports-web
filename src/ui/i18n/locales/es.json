@@ -3625,5 +3625,13 @@
     "ai_wrong": "La IA daba como campeón a {predicted}: esta vez falló",
     "bracket_title": "Todos los resultados",
     "bracket": "Tienes el cuadro completo, partido a partido, en la [página del torneo]({tournamentUrl}). ¿Quieres jugar el próximo? Mira los [torneos abiertos]({listUrl})."
+  },
+  "llms": {
+    "details": "Organización competitiva de {game} fundada en {year} en {city} (España), con plantilla propia, coaching, tryouts, torneos para la comunidad y predicciones de la RLCS. La web está en español y en inglés. Contacto: {email}.",
+    "pages": "Páginas",
+    "predictions": "Predicciones de la RLCS",
+    "event": "Predicciones de {name}",
+    "news": "Noticias",
+    "in_english": "En inglés"
   }
 }

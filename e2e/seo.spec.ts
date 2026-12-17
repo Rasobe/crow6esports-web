@@ -182,6 +182,23 @@ test("serves a sitemap with real lastmod dates, hreflang alternates and the publ
   expect(xml).not.toMatch(/localhost|vercel\.app/);
 });
 
+test("serves an llms.txt that only links pages from the sitemap", async ({ request }) => {
+  const response = await request.get("/llms.txt");
+  const text = await response.text();
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toBe("text/markdown; charset=utf-8");
+  expect(text).toMatch(/^# Crow 6 eSports\n\n> /);
+
+  // Las páginas propias son las mismas que se ofrecen a los buscadores (sin las de noindex)
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const own = [...text.matchAll(/\]\((https:\/\/crow6esports\.com[^)]*)\)/g)].map(
+    ([, url]) => url!,
+  );
+  expect(own.length).toBeGreaterThan(0);
+  for (const url of own) expect(sitemap, url).toContain(`<loc>${url}</loc>`);
+});
+
 test("keeps the real figures in the page until their counters scroll into view", async ({
   page,
 }) => {
