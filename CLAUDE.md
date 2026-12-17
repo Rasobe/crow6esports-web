@@ -18,7 +18,8 @@ pnpm build              # build de producción (adaptador Vercel)
 pnpm lint               # ESLint (typescript-eslint + eslint-plugin-astro)
 pnpm typecheck          # astro check
 pnpm test               # Vitest (solo lógica pura, entorno node)
-pnpm e2e                # Playwright (arranca el dev server solo)
+pnpm exec supabase start  # Supabase local en Docker con todas las migraciones (lo usan los e2e de torneos y Pick'em)
+pnpm e2e                # Playwright (arranca el dev server solo, apuntando al Supabase local si está arrancado)
 ```
 
 Gestor de paquetes: **pnpm** (único lockfile). Husky ejecuta gitleaks + lint-staged + typecheck en pre-commit, commitlint en commit-msg y lint + typecheck + test + build en pre-push.

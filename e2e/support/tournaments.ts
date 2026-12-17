@@ -1,0 +1,103 @@
+import { randomUUID } from "node:crypto";
+import {
+  changeTournamentStatus,
+  createTournament,
+  startTournament,
+} from "@/application/tournaments/tournament-admin";
+import type { Tournament, TournamentStatus } from "@/domain/tournaments/tournament";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { createSupabaseTournamentAdminRepository } from "@/infrastructure/tournaments/tournament-admin.supabase-repository";
+import { serviceClient, unique, type TestPlayer } from "./supabase";
+
+const MINUTE = 60_000;
+
+export const tournamentRepository = () => createSupabaseTournamentAdminRepository(serviceClient());
+
+/** Un torneo 1v1 público de eliminación simple, al mejor de 3, como lo crearía un admin. */
+export async function createSoloTournament(
+  status: Extract<TournamentStatus, "registration" | "check_in">,
+  { startsInMinutes = 60 }: { startsInMinutes?: number } = {},
+): Promise<Tournament> {
+  const repository = tournamentRepository();
+  const created = await createTournament(
+    repository,
+    {
+      name: unique("Copa E2E"),
+      mode: "1v1",
+      format: "single_elim",
+      capacity: 4,
+      isPrivate: false,
+      approval: "auto",
+      startsAt: new Date(Date.now() + startsInMinutes * MINUTE).toISOString(),
+      rules: "",
+      streamUrl: null,
+      courtesyMinutes: 10,
+      bestOf: { upper: 3, lower: 3, final: 3, swiss: 3 },
+      grandFinalReset: false,
+      swiss: null,
+      maxRank: null,
+    },
+    () => randomUUID().slice(0, 8),
+  );
+  if (!created.ok) throw new Error(`The tournament could not be created: ${created.error}`);
+  let tournament = created.value;
+  for (const next of ["registration", "check_in"] as const) {
+    if (tournament.status === status) break;
+    const moved = await changeTournamentStatus(repository, tournament, next);
+    if (!moved.ok) throw new Error(`The tournament could not move to ${next}: ${moved.error}`);
+    tournament = { ...tournament, status: next };
+  }
+  return tournament;
+}
+
+/** Inscribe a los jugadores, ya aceptados y con el check-in hecho (lo haría la base al inscribirse). */
+async function addCheckedInPlayers(tournament: Tournament, players: readonly TestPlayer[]) {
+  const client = serviceClient();
+  for (const player of players) {
+    const { data, error } = await client
+      .from("tournament_entries")
+      .insert({
+        tournament_id: tournament.id,
+        registered_by: player.userId,
+        name: player.name,
+        status: "accepted",
+        checked_in_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    if (error) throw new Error(`tournament_entries: ${error.message}`);
+    const { error: playerError } = await client.from("tournament_entry_players").insert({
+      entry_id: data.id,
+      tournament_id: tournament.id,
+      user_id: player.userId,
+      display_name: player.name,
+      is_starter: true,
+      position: 0,
+    });
+    if (playerError) throw new Error(`tournament_entry_players: ${playerError.message}`);
+  }
+}
+
+/**
+ * Un torneo ya empezado con estos jugadores: el admin genera el cuadro y el primer partido
+ * empezó hace un par de minutos, así que se puede decir que están listos y poner el resultado.
+ */
+export async function createLiveSoloTournament(
+  players: readonly TestPlayer[],
+): Promise<{ tournament: Tournament; matches: TournamentMatch[] }> {
+  const tournament = await createSoloTournament("check_in", { startsInMinutes: -2 });
+  await addCheckedInPlayers(tournament, players);
+  const repository = tournamentRepository();
+  const started = await startTournament(repository, tournament, () => randomUUID());
+  if (!started.ok) throw new Error(`The tournament could not start: ${started.error}`);
+  // El cuadro redondea la hora al siguiente hueco: el primer partido tiene que haber empezado ya
+  const { error } = await serviceClient()
+    .from("tournament_matches")
+    .update({ starts_at: new Date(Date.now() - 2 * MINUTE).toISOString() })
+    .eq("tournament_id", tournament.id)
+    .not("entry_a_id", "is", null)
+    .not("entry_b_id", "is", null);
+  if (error) throw new Error(`tournament_matches: ${error.message}`);
+  const matches = await repository.listMatches(tournament.id);
+  return { tournament: { ...tournament, status: "live" }, matches };
+}
