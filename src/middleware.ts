@@ -63,7 +63,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     // La sesión se verifica contra Supabase en cada petición; sin configuración, nadie entra
     const guard = await guardAdminRequest({
       pathname,
-      getVerifiedEmail: async () => (adminAuth ? adminAuth.getVerifiedEmail() : null),
+      getSession: async () => (adminAuth ? adminAuth.getSession() : null),
       resolveRole: (email) => container.resolveAdminRole(email),
     });
 
@@ -72,6 +72,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
     context.locals.adminAuth = adminAuth;
     if (guard.adminEmail) context.locals.adminEmail = guard.adminEmail;
     if (guard.adminRole) context.locals.adminRole = guard.adminRole;
+    if (guard.adminMfa) context.locals.adminMfa = guard.adminMfa;
   }
 
   const route = resolveRequest({

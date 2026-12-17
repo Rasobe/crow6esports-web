@@ -6,6 +6,7 @@ import {
   isAdminPath,
   isAllowedAdminEmail,
   parseAllowedEmails,
+  type AdminMfaState,
 } from "./admin-access";
 
 const allowedEmails = ["boss@crow6.com", "coach@crow6.com"];
@@ -50,8 +51,11 @@ describe("isAdminPath", () => {
 });
 
 describe("decideAdminAccess", () => {
-  const decide = (pathname: string, role: "superadmin" | "tournaments" | null) =>
-    decideAdminAccess({ pathname, role });
+  const decide = (
+    pathname: string,
+    role: "superadmin" | "tournaments" | null,
+    mfa: AdminMfaState = "verified",
+  ) => decideAdminAccess({ pathname, role, mfa });
 
   it("sends visitors without a session to the login (pages) or answers 401 (API)", () => {
     expect(decide("/admin", null).kind).toBe("login_redirect");
@@ -101,6 +105,31 @@ describe("decideAdminAccess", () => {
   it("blocks path variants that try to dodge the guard", () => {
     expect(decide("//admin/tryouts", null).kind).toBe("login_redirect");
     expect(decide("/ADMIN/tryouts", null).kind).toBe("login_redirect");
+  });
+
+  it("keeps staff without the code of their app (2FA) in the second step", () => {
+    for (const mfa of ["challenge", "enroll"] as const) {
+      expect(decide("/admin", "superadmin", mfa).kind).toBe("mfa_redirect");
+      expect(decide("/admin/alerts", "tournaments", mfa).kind).toBe("mfa_redirect");
+      expect(decide("/api/admin/staff", "superadmin", mfa).kind).toBe("mfa_required");
+      expect(decide("/admin/2fa", "tournaments", mfa).kind).toBe("allow");
+      expect(decide("/api/admin/2fa", "tournaments", mfa).kind).toBe("allow");
+      expect(decide("/api/admin/logout", "tournaments", mfa).kind).toBe("allow");
+      expect(decide("/admin/login", "tournaments", mfa).kind).toBe("allow");
+    }
+  });
+
+  it("never opens the second step without a password session", () => {
+    expect(decide("/admin/2fa", null, "enroll").kind).toBe("login_redirect");
+    expect(decide("/api/admin/2fa", null, "challenge").kind).toBe("unauthorized");
+  });
+
+  it("sends staff that already passed the second step to their home", () => {
+    expect(decide("/admin/2fa", "superadmin")).toEqual({ kind: "home_redirect", path: "/admin" });
+    expect(decide("/admin/2fa", "tournaments")).toEqual({
+      kind: "home_redirect",
+      path: "/admin/alerts",
+    });
   });
 });
 

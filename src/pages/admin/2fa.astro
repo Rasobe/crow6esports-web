@@ -1,0 +1,22 @@
+---
+import { AdminTwoFactor } from "@/ui/features/admin/components";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const { adminAuth, adminMfa, adminEmail } = Astro.locals;
+
+// Sin la app configurada, cada visita empieza un alta nueva (y descarta la que quedara a medias)
+const enrollment =
+  adminMfa === "enroll" && adminAuth ? await adminAuth.startTotpEnrollment() : null;
+
+const error = Astro.url.searchParams.get("error");
+---
+
+<AdminLayout title={adminTranslator("two_factor")("page_title")} bare>
+  <AdminTwoFactor
+    email={adminEmail ?? ""}
+    enrollment={enrollment}
+    setupFailed={adminMfa === "enroll" && !enrollment}
+    error={error === "rate_limited" ? "rate_limited" : error ? "invalid_code" : undefined}
+  />
+</AdminLayout>

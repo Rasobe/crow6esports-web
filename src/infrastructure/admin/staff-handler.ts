@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addStaffMember, removeStaffMember } from "@/application/admin/staff";
+import { addStaffMember, removeStaffMember, resetStaffTwoFactor } from "@/application/admin/staff";
 import { STAFF_ROLES } from "@/domain/admin/admin-access";
 import type { StaffAccounts, StaffRepository } from "@/domain/admin/staff";
 import { isSameOriginStrict, jsonError, readFormFields, redirectTo } from "./admin-request";
@@ -14,6 +14,7 @@ const saveSchema = z.object({
   password: z.string().max(128).default(""),
 });
 const removeSchema = z.object({ intent: z.literal("remove"), email: emailSchema });
+const resetSchema = z.object({ intent: z.literal("reset_2fa"), email: emailSchema });
 
 interface StaffHandlerDeps {
   getStaff: () => StaffRepository;
@@ -27,6 +28,12 @@ export function createStaffHandler({ getStaff, getAccounts, superadmins }: Staff
     if (!isSameOriginStrict(request)) return jsonError("forbidden", 403);
     const fields = (await readFormFields(request)) ?? {};
     try {
+      if (fields.intent === "reset_2fa") {
+        const parsed = resetSchema.safeParse(fields);
+        if (!parsed.success) return redirectTo(`${PAGE}?error=invalid`);
+        const result = await resetStaffTwoFactor(getStaff(), getAccounts(), parsed.data.email);
+        return redirectTo(result.ok ? `${PAGE}?done=reset_2fa` : `${PAGE}?error=${result.error}`);
+      }
       if (fields.intent === "remove") {
         const parsed = removeSchema.safeParse(fields);
         if (!parsed.success) return redirectTo(`${PAGE}?error=invalid`);
