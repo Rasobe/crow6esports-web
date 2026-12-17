@@ -4,7 +4,13 @@ import { runMorningAutomation, runTickAutomation } from "@/application/pickem/au
 import { remindOverdueReviews } from "@/application/players/rank-reviews";
 import { purgeExpiredTournamentData } from "@/application/tournaments/data-retention";
 import { runTournamentTick } from "@/application/tournaments/tournament-tick";
-import { SCHEDULED_JOBS, type JobSchedule, type ScheduledJob } from "@/domain/admin/scheduled-jobs";
+import {
+  fallbackOf,
+  needsFallback,
+  SCHEDULED_JOBS,
+  type JobSchedule,
+  type ScheduledJob,
+} from "@/domain/admin/scheduled-jobs";
 import { container } from "@/infrastructure/container";
 import { reviewReminderMessage } from "@/infrastructure/players/rank-review-messages";
 import { escalationMessage } from "@/infrastructure/tournaments/staff-messages";
@@ -16,6 +22,7 @@ const runTournaments = async () => ({
   ...(await runTournamentTick(
     {
       repository: container.tournamentAdminRepository,
+      ledger: container.escalationLedger,
       notify: async ({ reason, ...page }) => {
         await container.staffNotifier?.publish(escalationMessage(page, reason, siteConfig.url));
       },
@@ -79,16 +86,39 @@ const JOBS: Record<ScheduledJob, () => Promise<unknown>> = {
   pickemMorning: () => runMorningAutomation(pickemDeps()),
 };
 
-/**
- * Lo que lanza cada cron de vercel.json, y también el botón «Ejecutar ahora» del panel. El tick va
- * en una sola tarea porque el plan de Vercel limita las ejecuciones al mes.
- */
-export function runSchedule(schedule: JobSchedule): Promise<Record<string, unknown>> {
-  const jobs = Object.fromEntries(
-    (Object.keys(JOBS) as ScheduledJob[])
-      .filter((job) => SCHEDULED_JOBS[job].schedule === schedule)
-      .map((job) => [job, JOBS[job]]),
+const isOwnJob = (schedule: JobSchedule) => (job: ScheduledJob) =>
+  SCHEDULED_JOBS[job].schedule === schedule;
+
+/** Las tareas de otro turno que este relanza porque el suyo no llega. */
+async function fallbackJobs(schedule: JobSchedule): Promise<ScheduledJob[]> {
+  const candidates = (Object.keys(JOBS) as ScheduledJob[]).filter(
+    (job) => fallbackOf(job) === schedule,
   );
+  const now = new Date();
+  const due = await Promise.all(
+    candidates.map(async (job) => {
+      try {
+        return needsFallback(job, await container.scheduledJobLog.find(job), now);
+      } catch (error) {
+        // Sin registro no se sabe si su turno llega: mejor ejecutarla de más que dejarla parada
+        console.error(`The status of the ${job} job could not be read`, error);
+        return true;
+      }
+    }),
+  );
+  return candidates.filter((_, index) => due[index]);
+}
+
+/**
+ * Lo que lanza cada cron (vercel.json y pg_cron), y también el botón «Ejecutar ahora» del panel.
+ * El tick va en una sola tarea porque el plan de Vercel limita las ejecuciones al mes.
+ */
+export async function runSchedule(schedule: JobSchedule): Promise<Record<string, unknown>> {
+  const names = [
+    ...(Object.keys(JOBS) as ScheduledJob[]).filter(isOwnJob(schedule)),
+    ...(await fallbackJobs(schedule)),
+  ];
+  const jobs = Object.fromEntries(names.map((job) => [job, JOBS[job]]));
   const staff = container.staffNotifier;
   return runScheduledJobs(jobs, {
     log: container.scheduledJobLog,

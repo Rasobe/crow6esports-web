@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   describeJobError,
+  fallbackOf,
   JOB_ERROR_MAX,
   jobHealth,
   jobTransition,
+  needsFallback,
   nextJobStatus,
   type JobStatus,
 } from "./scheduled-jobs";
@@ -72,16 +74,42 @@ describe("jobHealth", () => {
   it("distingue sin datos, fallando, al día y parada", () => {
     expect(jobHealth("tournaments", null, at("2027-01-10T18:00:00.000Z"))).toBe("never");
     expect(jobHealth("tournaments", failing, at("2027-01-10T18:20:00.000Z"))).toBe("failing");
-    expect(jobHealth("tournaments", ok, at("2027-01-10T18:30:00.000Z"))).toBe("ok");
+    const tick = { ...ok, job: "pickem" };
+    expect(jobHealth("pickem", tick, at("2027-01-10T18:30:00.000Z"))).toBe("ok");
     // Dos turnos de 15 minutos más 5 de margen
-    expect(jobHealth("tournaments", ok, at("2027-01-10T18:35:00.000Z"))).toBe("ok");
-    expect(jobHealth("tournaments", ok, at("2027-01-10T18:36:00.000Z"))).toBe("late");
+    expect(jobHealth("pickem", tick, at("2027-01-10T18:35:00.000Z"))).toBe("ok");
+    expect(jobHealth("pickem", tick, at("2027-01-10T18:36:00.000Z"))).toBe("late");
+  });
+
+  it("los torneos, cada minuto, se retrasan antes", () => {
+    // Dos turnos de 1 minuto más 5 de margen
+    expect(jobHealth("tournaments", ok, at("2027-01-10T18:07:00.000Z"))).toBe("ok");
+    expect(jobHealth("tournaments", ok, at("2027-01-10T18:08:00.000Z"))).toBe("late");
   });
 
   it("la diaria tiene su propio margen", () => {
     const daily = { ...ok, job: "pickemMorning" };
     expect(jobHealth("pickemMorning", daily, at("2027-01-11T20:00:00.000Z"))).toBe("ok");
     expect(jobHealth("pickemMorning", daily, at("2027-01-12T18:06:00.000Z"))).toBe("late");
+  });
+});
+
+describe("needsFallback", () => {
+  const at = (iso: string) => new Date(iso);
+
+  it("relanza los torneos desde el tick si pg_cron no llega o nunca ha llegado", () => {
+    expect(fallbackOf("tournaments")).toBe("tick");
+    expect(needsFallback("tournaments", null, at("2027-01-10T18:00:00.000Z"))).toBe(true);
+    expect(needsFallback("tournaments", ok, at("2027-01-10T18:20:00.000Z"))).toBe(true);
+    expect(needsFallback("tournaments", ok, at("2027-01-10T18:02:00.000Z"))).toBe(false);
+  });
+
+  it("no los relanza si pg_cron llega pero fallan", () => {
+    expect(needsFallback("tournaments", failing, at("2027-01-10T18:30:00.000Z"))).toBe(false);
+  });
+
+  it("las demás no tienen respaldo", () => {
+    expect(fallbackOf("pickem")).toBeNull();
   });
 });
 

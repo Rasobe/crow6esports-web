@@ -2360,6 +2360,7 @@
         "pickemMorning": "Daily predictions summary"
       },
       "every": {
+        "minute": "every minute",
         "tick": "every 15 min",
         "morning": "every morning"
       },
@@ -2370,9 +2371,10 @@
         "never": "No data"
       },
       "failing_since": "Failing since {time}: {error}",
-      "late_detail": "It did not run when due. Check the Vercel crons.",
+      "late_detail": "It did not run when due. Check the Vercel crons and, for tournaments, pg_cron in Supabase.",
       "last_ok": "Last OK: {time}",
       "run": {
+        "minute": "Run the tournament check now",
         "tick": "Run the 15-min jobs now",
         "morning": "Run the daily summary now"
       },

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { TICK_MINUTES } from "@/domain/tournaments/match-escalation";
+import { TICK_MINUTES } from "@/domain/admin/scheduled-jobs";
 
 const { schedules } = JSON.parse(readFileSync("vercel.json", "utf8")) as {
   schedules: Record<string, { schedule: string; path: string }>;
