@@ -51,7 +51,7 @@ export function isAllowedAdminEmail(
 }
 
 /** Roles que el superadmin da desde el panel. El superadmin sale de ADMIN_EMAILS, no de aquí. */
-export const STAFF_ROLES = ["tournaments"] as const;
+export const STAFF_ROLES = ["admin", "tournaments"] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 export type AdminRole = "superadmin" | StaffRole;
 
@@ -60,6 +60,22 @@ export const isStaffRole = (value: string): value is StaffRole =>
 
 /** Lo que puede abrir cada rol del staff, además de cerrar su sesión. */
 const ROLE_PREFIXES: Record<StaffRole, readonly string[]> = {
+  // Lleva la competición y a los jugadores. Las solicitudes (datos personales de quien las envía),
+  // el resumen y el staff son solo del superadmin
+  admin: [
+    "/admin/alerts",
+    "/api/admin/alerts",
+    "/admin/players",
+    "/api/admin/players",
+    "/admin/tournaments",
+    "/api/admin/tournaments",
+    "/admin/reviews",
+    "/api/admin/reviews",
+    "/admin/ranks",
+    "/api/admin/ranks",
+    "/admin/pickem",
+    "/api/admin/pickem",
+  ],
   // Verificar los rangos va de la mano de los torneos: sin verificar no se inscribe nadie
   // Empieza en los avisos: ahí está todo lo que le espera, de todos los torneos
   tournaments: [

@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { E2E_SUPERADMIN_EMAIL, readLocalSupabase } from "./e2e/support/supabase";
+import { E2E_SUPERADMIN_EMAILS, readLocalSupabase } from "./e2e/support/supabase";
 
 const PORT = Number(process.env.E2E_PORT ?? 4321);
 
@@ -35,7 +35,7 @@ export default defineConfig({
         SUPABASE_URL: supabase.url,
         SUPABASE_ANON_KEY: supabase.anonKey,
         SUPABASE_SERVICE_ROLE_KEY: supabase.serviceRoleKey,
-        ADMIN_EMAILS: E2E_SUPERADMIN_EMAIL,
+        ADMIN_EMAILS: E2E_SUPERADMIN_EMAILS.join(","),
       }),
     },
   },

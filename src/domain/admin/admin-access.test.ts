@@ -133,6 +133,34 @@ describe("decideAdminAccess", () => {
   });
 });
 
+describe("rol admin", () => {
+  it("lleva jugadores y competición, pero no las solicitudes, el resumen ni el staff", () => {
+    expect(adminHomeFor("admin")).toBe("/admin/alerts");
+    for (const path of [
+      "/admin/players",
+      "/admin/players/abc123",
+      "/api/admin/players",
+      "/admin/tournaments",
+      "/admin/reviews",
+      "/admin/ranks",
+      "/admin/pickem",
+    ]) {
+      expect(canUseAdminPath("admin", path)).toBe(true);
+    }
+    for (const path of [
+      "/admin",
+      "/admin/tryouts",
+      "/admin/coaching",
+      "/admin/staff",
+      "/api/admin/staff",
+      "/api/admin/jobs",
+    ]) {
+      expect(canUseAdminPath("admin", path)).toBe(false);
+    }
+    expect(canUseAdminPath("tournaments", "/admin/players")).toBe(false);
+  });
+});
+
 describe("canUseAdminPath y adminHomeFor", () => {
   it("cada rol empieza en lo suyo y solo abre eso", () => {
     expect(adminHomeFor("superadmin")).toBe("/admin");

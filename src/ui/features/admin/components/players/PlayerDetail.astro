@@ -1,0 +1,318 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./players-admin.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { AdminRole } from "@/domain/admin/admin-access";
+import { DISPLAY_NAME_MAX, type AdminPlayerDetail } from "@/domain/players/player-admin";
+import { discordAvatarSrc } from "@/domain/players/public-player";
+import { REJECTION_REASON_MAX, RANK_REVIEW_STATUSES } from "@/domain/players/rank-review";
+import { MMR_MAX, MMR_MIN, PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
+import { createTranslator, formatDate, formatDateTime } from "@/ui/i18n";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { playerPath } from "@/ui/shared/lib/player-path";
+import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
+import { describePlayerLog } from "../../lib/player-log";
+import { AdminNotice } from "../admin-notice";
+
+interface Props {
+  player: AdminPlayerDetail;
+  role: AdminRole;
+  done: string | null;
+  error: string | null;
+}
+
+const { player, role, done, error } = Astro.props;
+const t = adminTranslator("players");
+const tp = createTranslator(ADMIN_LOCALE, "players");
+const errorMessage = adminErrorMessage("players.errors")(error);
+const doneKeys = ["profile", "ranks", "review_pending", "review_verified", "review_rejected"];
+const doneMessage = done && doneKeys.includes(done) ? t(`done.${done}`) : undefined;
+
+const avatar = discordAvatarSrc(player.avatarUrl);
+const reviewStatus = player.review?.status ?? "none";
+const date = (iso: string) => formatDate(ADMIN_LOCALE, new Date(iso));
+const rankName = (rank: string) => rankLabel(tp, rank);
+const statusName = (status: string) => t(`status.${status}`);
+const target = { userId: player.userId, publicId: player.publicId };
+---
+
+<a class="players-admin__back" href="/admin/players">
+  ← {t("back")}
+</a>
+
+<section class="player-head" aria-label={player.displayName}>
+  <span class="players-admin__avatar players-admin__avatar--lg" aria-hidden="true">
+    {avatar ? (
+      <img src={avatar} alt="" width="72" height="72" referrerpolicy="no-referrer" />
+    ) : (
+      player.displayName.trim().charAt(0).toUpperCase() || "?"
+    )}
+  </span>
+  <div class="player-head__who">
+    <h1 class="admin__title player-head__name">{player.displayName}</h1>
+    <p class="players-admin__muted">
+      {t("id")}: <code>{player.publicId}</code> · {t("joined", { date: date(player.createdAt) })}
+    </p>
+  </div>
+  <span class={`player-status player-status--${reviewStatus}`}>{statusName(reviewStatus)}</span>
+  <div class="player-head__links">
+    <a
+      class="btn btn--ghost btn--sm"
+      href={`/es${playerPath(player.publicId)}`}
+      target="_blank"
+      rel="noopener"
+    >
+      {t("public_profile")}
+    </a>
+    {player.trackerUrl ? (
+      <a
+        class="btn btn--primary btn--sm"
+        href={player.trackerUrl}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+      >
+        {t("tracker")}
+      </a>
+    ) : (
+      <span class="players-admin__muted">{t("no_tracker")}</span>
+    )}
+  </div>
+</section>
+
+{doneMessage && <AdminNotice tone="success" message={doneMessage} />}
+{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+
+<div class="player-detail">
+  <div class="player-detail__main">
+    <form class="pickem-admin__panel" method="post" action="/api/admin/players">
+      <h2 class="pickem-admin__panel-title">{t("ranks_title")}</h2>
+      <p class="pickem-admin__help">{t("ranks_help")}</p>
+      <input type="hidden" name="intent" value="ranks" />
+      <input type="hidden" name="userId" value={target.userId} />
+      <input type="hidden" name="publicId" value={target.publicId} />
+      <table class="pickem-admin__table player-detail__ranks">
+        <thead>
+          <tr>
+            <th scope="col">{t("playlist")}</th>
+            <th scope="col">{t("rank")}</th>
+            <th scope="col">{t("mmr")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {PLAYLISTS.map((playlist) => {
+            const peak = player.ranks.find((item) => item.playlist === playlist);
+            return (
+              <tr>
+                <th scope="row">{playlist}</th>
+                <td>
+                  <select
+                    class="pickem-admin__control"
+                    name={`rank_${playlist}`}
+                    aria-label={`${t("rank")} ${playlist}`}
+                  >
+                    <option value="">{t("no_rank")}</option>
+                    {RL_RANKS.map((rank) => (
+                      <option value={rank} selected={peak?.rank === rank}>
+                        {rankName(rank)}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td>
+                  <input
+                    class="pickem-admin__control player-detail__mmr"
+                    type="number"
+                    name={`mmr_${playlist}`}
+                    min={MMR_MIN}
+                    max={MMR_MAX}
+                    step="1"
+                    inputmode="numeric"
+                    value={peak?.mmr ?? ""}
+                    aria-label={`${t("mmr")} ${playlist}`}
+                  />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <label class="player-detail__check">
+        <input type="checkbox" name="verify" checked />
+        {t("verify_with_ranks")}
+      </label>
+      <button type="submit" class="btn btn--primary btn--md">
+        {t("save_ranks")}
+      </button>
+    </form>
+
+    <section class="pickem-admin__panel" aria-labelledby="player-review">
+      <h2 class="pickem-admin__panel-title" id="player-review">
+        {t("review_title")}
+      </h2>
+      {player.review ? (
+        <dl class="player-detail__facts">
+          <div>
+            <dt>{t("review_current")}</dt>
+            <dd>
+              <span class={`player-status player-status--${reviewStatus}`}>
+                {statusName(reviewStatus)}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>{t("review_sent", { date: date(player.review.submittedAt) })}</dt>
+            <dd>
+              {player.review.reviewedBy && player.review.reviewedAt
+                ? t("review_by", {
+                    who: player.review.reviewedBy,
+                    date: date(player.review.reviewedAt),
+                  })
+                : "—"}
+            </dd>
+          </div>
+          {player.review.reason && (
+            <div class="player-detail__reason">
+              <dd>{t("review_reason", { reason: player.review.reason })}</dd>
+            </div>
+          )}
+        </dl>
+      ) : (
+        <p class="pickem-admin__help">{t("review_none")}</p>
+      )}
+      {player.ranks.length > 0 && (
+        <form class="player-detail__review" method="post" action="/api/admin/players">
+          <input type="hidden" name="intent" value="review" />
+          <input type="hidden" name="userId" value={target.userId} />
+          <input type="hidden" name="publicId" value={target.publicId} />
+          <label class="pickem-admin__field">
+            <span class="pickem-admin__label">{t("review_status")}</span>
+            <select class="pickem-admin__control" name="status">
+              {RANK_REVIEW_STATUSES.map((status) => (
+                <option value={status} selected={status === reviewStatus}>
+                  {statusName(status)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label class="pickem-admin__field">
+            <span class="pickem-admin__label">{t("review_reason_label")}</span>
+            <textarea
+              class="pickem-admin__control"
+              name="reason"
+              rows="2"
+              maxlength={REJECTION_REASON_MAX}
+            >{player.review?.reason ?? ""}</textarea>
+          </label>
+          <p class="pickem-admin__help">{t("review_help")}</p>
+          <button type="submit" class="btn btn--outline btn--md">
+            {t("review_save")}
+          </button>
+        </form>
+      )}
+    </section>
+
+    <form class="pickem-admin__panel" method="post" action="/api/admin/players">
+      <h2 class="pickem-admin__panel-title">{t("profile_title")}</h2>
+      <input type="hidden" name="intent" value="profile" />
+      <input type="hidden" name="userId" value={target.userId} />
+      <input type="hidden" name="publicId" value={target.publicId} />
+      <div class="pickem-admin__fields">
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">{t("display_name")}</span>
+          <input
+            class="pickem-admin__control"
+            name="displayName"
+            value={player.displayName}
+            maxlength={DISPLAY_NAME_MAX}
+            required
+          />
+          <span class="players-admin__muted">{t("display_name_help")}</span>
+        </label>
+        <label class="pickem-admin__field pickem-admin__field--wide">
+          <span class="pickem-admin__label">{t("tracker_url")}</span>
+          <input
+            class="pickem-admin__control"
+            type="url"
+            name="trackerUrl"
+            value={player.trackerUrl ?? ""}
+            maxlength="512"
+          />
+          <span class="players-admin__muted">{t("tracker_help")}</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn--primary btn--md">
+        {t("save_profile")}
+      </button>
+    </form>
+  </div>
+
+  <aside class="player-detail__side">
+    <section class="pickem-admin__panel" aria-labelledby="player-tournaments">
+      <h2 class="pickem-admin__panel-title" id="player-tournaments">
+        {t("tournaments_title")}
+      </h2>
+      {player.tournaments.length === 0 ? (
+        <p class="pickem-admin__help">{t("tournaments_empty")}</p>
+      ) : (
+        <ul class="player-detail__list">
+          {player.tournaments.map((tournament) => (
+            <li>
+              <a href={`/admin/tournaments/${tournament.slug}`}>{tournament.name}</a>
+              <span class="players-admin__muted">
+                {date(tournament.startsAt)} · {t("tournament_team", { team: tournament.entryName })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section class="pickem-admin__panel" aria-labelledby="player-log">
+      <h2 class="pickem-admin__panel-title" id="player-log">
+        {t("log_title")}
+      </h2>
+      {player.log.length === 0 ? (
+        <p class="pickem-admin__help">{t("log_empty")}</p>
+      ) : (
+        <ol class="player-detail__list player-log">
+          {player.log.map((entry) => {
+            const { title, lines } = describePlayerLog(entry, t, rankName, statusName);
+            return (
+              <li>
+                <strong>{title}</strong>
+                {lines.map((line) => (
+                  <span class="player-log__line">{line}</span>
+                ))}
+                <span class="players-admin__muted">
+                  {entry.actor} · {formatDateTime(ADMIN_LOCALE, new Date(entry.createdAt))}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </section>
+
+    {role === "superadmin" && (
+      <form
+        class="pickem-admin__panel player-detail__danger"
+        method="post"
+        action="/api/admin/players"
+        data-confirm={t("confirm_delete", { name: player.displayName })}
+      >
+        <h2 class="pickem-admin__panel-title">{t("danger_title")}</h2>
+        <p class="pickem-admin__help">{t("danger_help")}</p>
+        <input type="hidden" name="intent" value="delete" />
+        <input type="hidden" name="userId" value={target.userId} />
+        <input type="hidden" name="publicId" value={target.publicId} />
+        <button type="submit" class="btn btn--outline btn--md">
+          {t("delete")}
+        </button>
+      </form>
+    )}
+  </aside>
+</div>
+
+<script>
+  import "@/scripts/confirm-forms";
+</script>
