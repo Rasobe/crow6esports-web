@@ -1,5 +1,6 @@
 ---
 import "./team-mark.scss";
+import { logoSrcset } from "@/domain/pickem/team-logo";
 import type { TeamSummary } from "@/domain/teams/team";
 import { createTranslator } from "@/ui/i18n";
 
@@ -12,6 +13,8 @@ const { team, size = "md" } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "teams.team");
 // Sin logo se ven varias letras del tag: con una sola, muchos equipos parecen el mismo
 const initials = team.tag.slice(0, size === "sm" ? 2 : 3);
+// El ancho en pantalla de cada tamaño (team-mark.scss): con él el navegador elige la copia
+const DISPLAY_SIZES = { sm: "28px", md: "44px", lg: "96px", xl: "120px" } as const;
 ---
 
 <span class:list={["team-mark", `team-mark--${size}`, !team.logoUrl && "team-mark--empty"]}>
@@ -19,6 +22,8 @@ const initials = team.tag.slice(0, size === "sm" ? 2 : 3);
     <img
       class="team-mark__image"
       src={team.logoUrl}
+      srcset={logoSrcset(team.logoUrl)}
+      sizes={DISPLAY_SIZES[size]}
       alt={t("logo_alt", { name: team.name })}
       width="256"
       height="256"

@@ -191,6 +191,17 @@ describe("uploadTeamLogo", () => {
     expect(account.setLogo).toHaveBeenCalledWith(TEAM_ID, `${TEAM_ID}-7.png`);
   });
 
+  it("guarda también la copia pequeña junto al logo", async () => {
+    const store = files();
+    const account = fakeAccount({
+      listMine: async () => [
+        { id: TEAM_ID, name: "K", tag: "K1", logoUrl: null, role: "owner", members: 2 },
+      ],
+    });
+    await uploadTeamLogo(account, store, TEAM_ID, png(), 7, png(96));
+    expect(store.save).toHaveBeenCalledWith(`${TEAM_ID}-7-96.webp`, expect.any(Uint8Array));
+  });
+
   it("rechaza imágenes que no son el PNG cuadrado esperado", async () => {
     expect(await uploadTeamLogo(fakeAccount(), files(), TEAM_ID, png(100), 1)).toEqual({
       ok: false,
