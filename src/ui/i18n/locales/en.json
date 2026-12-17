@@ -1722,7 +1722,16 @@
         "rejected_text": "Fix what we point out and save: it will be checked again.",
         "reason": "Reason: {reason}"
       },
-      "legacy_rank": "You declared {rank} before. Enter its MMR to keep it: if you leave it empty, it is removed."
+      "legacy_rank": "You declared {rank} before. Enter its MMR to keep it: if you leave it empty, it is removed.",
+      "guide": {
+        "summary": "How do I get my link?",
+        "step_open": "Go to",
+        "step_search": "Pick your platform (Epic, Steam, PlayStation, Xbox or Switch) and search for your player name as it shows in Rocket League.",
+        "step_copy": "Open your profile and copy the address from the browser bar. On mobile, use the share button and “Copy link”.",
+        "step_paste": "Paste it above and save. It does not matter if it ends in /overview: we only keep your profile.",
+        "example": "It should look like this:",
+        "tip_mmr": "That profile also shows the MMR of each playlist. For your peaks, enter the highest you have ever had in each one, not the current one."
+      }
     },
     "edit_link": "Edit profile",
     "ranks_declared": "Peaks declared by the player, updated on {date}.",
