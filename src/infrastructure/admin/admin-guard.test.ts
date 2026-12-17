@@ -55,11 +55,11 @@ describe("admin guard", () => {
     });
   });
 
-  it("sends a tournament admin back to the tournaments and answers 403 to other APIs", async () => {
+  it("sends a tournament admin back to the alerts and answers 403 to other APIs", async () => {
     const page = await run("/admin/tryouts", "ref@crow6.com");
     const api = await run("/api/admin/staff", "ref@crow6.com");
     if (page.allowed || api.allowed) throw new Error("should be blocked");
-    expect(page.response.headers.get("Location")).toBe("/admin/tournaments");
+    expect(page.response.headers.get("Location")).toBe("/admin/alerts");
     expect(api.response.status).toBe(403);
   });
 

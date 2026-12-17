@@ -1,19 +1,11 @@
-import { siteConfig } from "@config/site";
 import type { APIRoute } from "astro";
-import { runMorningAutomation } from "@/application/pickem/automation";
 import { container } from "@/infrastructure/container";
+import { runSchedule } from "@/infrastructure/cron/scheduled-runs";
 import { createCronHandler } from "@/infrastructure/http/cron-handler";
 
 const handle = createCronHandler(
   () => container.cronSecret,
-  () =>
-    runMorningAutomation({
-      repository: container.pickemRepository,
-      log: container.automationLog,
-      announcer: container.pickemAnnouncer,
-      predictor: container.aiPredictor,
-      playUrl: `${siteConfig.url}/es/predictions/play`,
-    }),
+  () => runSchedule("morning"),
 );
 
 export const GET: APIRoute = ({ request }) => handle(request);

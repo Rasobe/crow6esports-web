@@ -1,0 +1,19 @@
+---
+import { loadStaffAlerts } from "@/infrastructure/admin/staff-alerts-loader";
+import { StaffAlertsPanel } from "@/ui/features/admin/components/staff-alerts";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const now = new Date();
+const alerts = await loadStaffAlerts(Astro.locals.adminRole ?? "tournaments", now);
+const params = Astro.url.searchParams;
+---
+
+<AdminLayout title={adminTranslator("header")("nav.alerts")} current="alerts">
+  <StaffAlertsPanel
+    alerts={alerts}
+    now={now}
+    done={params.get("done")}
+    error={params.get("error")}
+  />
+</AdminLayout>
