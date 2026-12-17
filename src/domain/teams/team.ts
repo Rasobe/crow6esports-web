@@ -1,4 +1,5 @@
-import type { DeclaredRank } from "@/domain/players/rl-profile";
+import type { RankReviewStatus } from "@/domain/players/rank-review";
+import type { DeclaredRank, Playlist, RlRank } from "@/domain/players/rl-profile";
 
 /** Jugadores: titulares (hasta 3 en 3v3) más suplentes, de sobra para cualquier modalidad. */
 export const TEAM_MAX_MEMBERS = 8;
@@ -43,6 +44,8 @@ export interface TeamMember {
   plays: boolean;
   joinedAt: string;
   ranks: DeclaredRank[];
+  /** La revisión del staff de esos rangos; null si nunca los ha enviado. */
+  rankStatus: RankReviewStatus | null;
 }
 
 export interface Team extends TeamSummary {
@@ -144,4 +147,18 @@ export function memberPermissions(
     transfer: isOwner && !isSelf,
     remove: !isSelf && !targetIsOwner && (isOwner || (isManager && target.role === "member")),
   };
+}
+
+/** El modo que enseña la plantilla de un equipo. */
+export const TEAM_RANK_PLAYLIST: Playlist = "2v2";
+
+/** El rango solo se enseña si el staff lo ha verificado; si no, ni el rango declarado. */
+export type TeamMemberRank =
+  { kind: "verified"; rank: RlRank } | { kind: "unverified" } | { kind: "none" };
+
+export function teamMemberRank(member: Pick<TeamMember, "ranks" | "rankStatus">): TeamMemberRank {
+  const declared = member.ranks.find((entry) => entry.playlist === TEAM_RANK_PLAYLIST);
+  if (!declared) return { kind: "none" };
+  if (member.rankStatus !== "verified") return { kind: "unverified" };
+  return { kind: "verified", rank: declared.rank };
 }

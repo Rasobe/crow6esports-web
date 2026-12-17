@@ -456,3 +456,11 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 - **Avisos al staff sin repetir:** cada plazo vencido se apunta en `tournament_escalations` (partido, motivo y vencimiento) antes de avisar. Ya no depende de turnos de 15 minutos, así que da igual la frecuencia, los retrasos o que coincidan dos ejecuciones.
 - **Historial de pg_cron:** se borra lo de más de 7 días cada noche.
 - **Base de datos:** `20270111090000_add_minute_tournament_cron.sql`.
+
+## 38. Rango verificado en la plantilla del equipo
+
+- **Qué se ve:** junto a cada jugador, su rango de 2v2 con la insignia, solo si el staff ha verificado sus rangos. Nunca el MMR.
+- **Sin verificar:** si ha declarado el 2v2 pero la revisión está pendiente, rechazada o no la ha pedido, sale "Rango sin verificar" y no se enseña el rango declarado.
+- **Sin rango:** si no ha declarado el 2v2, sale "Sin rango de 2v2", aunque tenga rango en otros modos.
+- **Quién lo ve:** cualquiera que abra el equipo; la plantilla es pública.
+- **Base de datos:** `20270112090000_add_team_roster_rank_status.sql` (`team_roster` devuelve también `rank_status`).

@@ -1809,7 +1809,8 @@
     "team": {
       "roster": "Plantilla",
       "best_rank": "Mejor rango declarado",
-      "no_rank": "Sin rango declarado",
+      "rank_unverified": "Rango sin verificar",
+      "no_rank_2v2": "Sin rango de 2v2",
       "invite_title": "Invita a tus compañeros",
       "invite_text": "Comparte este enlace por Discord o WhatsApp. Quien lo abra entra con su cuenta y se une al equipo.",
       "invite_copy": "Copiar enlace",

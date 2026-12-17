@@ -1809,7 +1809,8 @@
     "team": {
       "roster": "Roster",
       "best_rank": "Best declared rank",
-      "no_rank": "No declared rank",
+      "rank_unverified": "Rank not verified",
+      "no_rank_2v2": "No 2v2 rank",
       "invite_title": "Invite your teammates",
       "invite_text": "Share this link on Discord or WhatsApp. Whoever opens it signs in and joins the team.",
       "invite_copy": "Copy link",
