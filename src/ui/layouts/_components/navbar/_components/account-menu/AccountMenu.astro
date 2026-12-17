@@ -21,7 +21,8 @@ const editPath = localizePath(locale, PLAYER_EDIT_PATH);
 <!--
   La sesión la resuelve el navegador (GET /api/players/session): así ninguna página depende de
   la cookie y todas se pueden servir desde la caché. Sin sesión, el botón es un icono que abre
-  "Iniciar sesión" y el idioma; con sesión, tu avatar con el menú de tu cuenta.
+  "Iniciar sesión" y el idioma; con sesión, tu avatar con el menú de tu cuenta. Mientras llega
+  se ve el icono de invitado, o tu avatar si ya habías entrado (ver session-snapshot.ts).
 -->
 <account-menu
   class="account-menu"
@@ -91,10 +92,17 @@ const editPath = localizePath(locale, PLAYER_EDIT_PATH);
 
 <script>
   import { loadPlayerSession } from "@/ui/shared/lib/player-session-client";
+  import {
+    clearSessionSnapshot,
+    saveSessionSnapshot,
+    snapshotOf,
+    type SessionSnapshot,
+  } from "@/ui/shared/lib/session-snapshot";
 
   class AccountMenu extends HTMLElement {
     private trigger = this.querySelector<HTMLButtonElement>(".account-menu__trigger")!;
     private panel = this.querySelector<HTMLElement>(".account-menu__panel")!;
+    private avatar = this.querySelector<HTMLImageElement>(".account-menu__avatar")!;
 
     private onDocumentClick = (event: MouseEvent) => {
       if (!this.contains(event.target as Node)) this.toggle(false);
@@ -111,31 +119,25 @@ const editPath = localizePath(locale, PLAYER_EDIT_PATH);
       document.addEventListener("click", this.onDocumentClick);
       document.addEventListener("keydown", this.onKeydown);
 
+      // Si la foto no carga, vuelve la inicial. Puede haber fallado ya con la instantánea
+      this.avatar.addEventListener("error", () => this.dropAvatar());
+      if (this.avatarFailed()) this.dropAvatar();
+
       const session = await loadPlayerSession();
+      // Sin instantánea la cabecera ya enseña al invitado: solo se anima lo que cambia
+      const wasSignedIn = this.dataset.state === "signed-in";
       if (!session.signedIn) {
+        clearSessionSnapshot();
         this.dataset.state = "guest";
+        this.dropAvatar();
+        if (wasSignedIn) this.dataset.fade = "";
         return;
       }
-      this.dataset.state = "signed-in";
+      const snapshot = snapshotOf(session);
+      saveSessionSnapshot(snapshot);
+      this.showMember(snapshot);
+      if (!wasSignedIn) this.dataset.fade = "";
       this.querySelector(".account-menu__name")!.textContent = session.displayName;
-      this.querySelector(".account-menu__initial")!.textContent =
-        session.displayName.trim().charAt(0).toUpperCase() || "?";
-      // Foto de Discord (los animados ya llegan como imagen fija, ver discordAvatarSrc). Si no
-      // carga, vuelve la inicial
-      if (session.avatarUrl) {
-        const avatar = this.querySelector<HTMLImageElement>(".account-menu__avatar")!;
-        avatar.addEventListener(
-          "error",
-          () => {
-            avatar.hidden = true;
-            delete this.dataset.avatar;
-          },
-          { once: true },
-        );
-        avatar.src = session.avatarUrl;
-        avatar.hidden = false;
-        this.dataset.avatar = "";
-      }
       if (session.pendingCheckIns > 0) {
         this.dataset.checkIn = "";
         this.trigger.setAttribute("aria-label", this.dataset.checkInLabel ?? "");
@@ -148,6 +150,33 @@ const editPath = localizePath(locale, PLAYER_EDIT_PATH);
     disconnectedCallback() {
       document.removeEventListener("click", this.onDocumentClick);
       document.removeEventListener("keydown", this.onKeydown);
+    }
+
+    /** Foto de Discord (los animados ya llegan como imagen fija, ver discordAvatarSrc). */
+    private showMember({ initial, avatarUrl }: SessionSnapshot) {
+      this.dataset.state = "signed-in";
+      this.querySelector(".account-menu__initial")!.textContent = initial;
+      if (!avatarUrl) {
+        this.dropAvatar();
+        return;
+      }
+      if (this.avatar.getAttribute("src") !== avatarUrl) this.avatar.src = avatarUrl;
+      else if (this.avatarFailed()) return;
+      this.avatar.hidden = false;
+      this.dataset.avatar = "";
+    }
+
+    private avatarFailed() {
+      return (
+        this.avatar.complete &&
+        Boolean(this.avatar.getAttribute("src")) &&
+        !this.avatar.naturalWidth
+      );
+    }
+
+    private dropAvatar() {
+      this.avatar.hidden = true;
+      delete this.dataset.avatar;
     }
 
     private toggle(open: boolean) {

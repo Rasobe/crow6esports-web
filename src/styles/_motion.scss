@@ -16,6 +16,13 @@
     }
   }
 
+  /* Lo que la cabecera cambia al llegar la sesión (avatar, campana, avisos) entra suave */
+  @keyframes header-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   @keyframes hero-enter {
     from {
       opacity: 0;
@@ -27,6 +34,10 @@
     .btn,
     .cta-button {
       transform: none !important;
+    }
+
+    .navbar * {
+      animation: none !important;
     }
   }
 }

@@ -11,7 +11,7 @@
   }
 
   .account-menu__trigger {
-    display: none;
+    display: grid;
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
@@ -30,11 +30,8 @@
     }
   }
 
-  .account-menu:not([data-state="loading"]) .account-menu__trigger {
-    display: grid;
-  }
-
-  .account-menu[data-state="guest"] .account-menu__trigger {
+  // Mientras llega la sesión se ve como invitado: el hueco no queda vacío
+  .account-menu:not([data-state="signed-in"]) .account-menu__trigger {
     width: 2.5rem;
     height: 2.5rem;
     color: var(--text-secondary);
@@ -71,6 +68,11 @@
     &:hover {
       filter: brightness(1.12);
     }
+  }
+
+  // Solo cuando la sesión cambia lo que ya se veía (sin instantánea, o con una caducada)
+  .account-menu[data-fade] .account-menu__trigger {
+    animation: header-fade-in var(--duration-base) var(--ease-standard);
   }
 
   .account-menu[data-state="signed-in"] .account-menu__guest-icon {

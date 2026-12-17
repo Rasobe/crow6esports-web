@@ -4,6 +4,7 @@ import { navigationConfig, type NavLink } from "@config/navigation";
 import { ROUTES } from "@config/routes";
 import { Button } from "@/ui/shared/components";
 import { createTranslator, localizePath, stripLocale, type Locale } from "@/ui/i18n";
+import { SESSION_SNAPSHOT_KEY } from "@/ui/shared/lib/session-snapshot";
 import { AccountMenu } from "./_components/account-menu";
 import type { MenuItem } from "./_components/menu-item";
 import { MobileMenu } from "./_components/mobile-menu";
@@ -78,6 +79,39 @@ const items: MenuItem[] = navigationConfig.mainNav.map((item) =>
     </div>
   </nav>
 </header>
+
+<!--
+  Antes del primer pintado: si ya habías entrado, tu avatar y la campana salen desde el
+  principio con la última sesión conocida, y la real solo la corrige (ver session-snapshot.ts).
+  En línea para que no espere a los módulos; tras navegar se repite en astro:after-swap.
+-->
+<script is:inline define:vars={{ snapshotKey: SESSION_SNAPSHOT_KEY }}>
+  const applySessionSnapshot = () => {
+    let snapshot;
+    try {
+      snapshot = JSON.parse(localStorage.getItem(snapshotKey) || "null");
+    } catch {
+      return;
+    }
+    const menu = document.querySelector("account-menu");
+    if (!snapshot || typeof snapshot.initial !== "string" || !menu) return;
+    if (menu.dataset.state !== "loading") return;
+    menu.dataset.state = "signed-in";
+    menu.querySelector(".account-menu__initial").textContent = snapshot.initial;
+    if (typeof snapshot.avatarUrl === "string") {
+      const avatar = menu.querySelector(".account-menu__avatar");
+      avatar.src = snapshot.avatarUrl;
+      avatar.hidden = false;
+      menu.dataset.avatar = "";
+    }
+    document.querySelector("notification-bell")?.removeAttribute("hidden");
+  };
+  applySessionSnapshot();
+  if (!window.crow6SessionSnapshot) {
+    window.crow6SessionSnapshot = true;
+    document.addEventListener("astro:after-swap", applySessionSnapshot);
+  }
+</script>
 
 <script>
   const SCROLLED_AFTER_PX = 8;

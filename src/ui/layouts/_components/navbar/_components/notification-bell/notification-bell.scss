@@ -10,6 +10,10 @@
     &[hidden] {
       display: none;
     }
+
+    &[data-fade] {
+      animation: header-fade-in var(--duration-base) var(--ease-standard);
+    }
   }
 
   .notification-bell__trigger {
@@ -53,6 +57,7 @@
     text-align: center;
     background: var(--brand);
     border: 2px solid var(--bg-base);
+    animation: header-fade-in var(--duration-base) var(--ease-standard);
 
     &[hidden] {
       display: none;

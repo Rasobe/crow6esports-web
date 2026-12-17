@@ -40,7 +40,12 @@ class NotificationBell extends HTMLElement {
     );
 
     const session = await loadPlayerSession();
-    if (!session.signedIn) return;
+    // Puede venir ya visible por la instantánea de la sesión (ver session-snapshot.ts)
+    if (!session.signedIn) {
+      this.hidden = true;
+      return;
+    }
+    if (this.hidden) this.dataset.fade = "";
     this.hidden = false;
     this.setUnread(session.unreadNotifications);
   }
