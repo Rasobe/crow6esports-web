@@ -9,8 +9,10 @@ import type { TournamentMatchPage } from "@/application/tournaments/tournaments"
 import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
 import { reportBlocker } from "@/domain/tournaments/match-report";
 import { ROOM_HOST } from "@/domain/tournaments/match-room";
+import { privateDataNotice } from "@/domain/tournaments/data-retention";
 import {
   createTranslator,
+  formatDate,
   formatDateTime,
   formatTime,
   formatWeekdayTime,
@@ -103,6 +105,10 @@ const reporters =
 const names = { a: slots[0]!.name, b: slots[1]!.name };
 const reportDialogId = (slot: string) => `report-dialog-${slot}`;
 const matchHref = localizePath(locale, tournamentMatchPath(tournament.slug, number));
+// Solo interesa a quien ha jugado, pero no es secreto: la política lo cuenta igual
+const retention = privateDataNotice(tournament);
+const retentionText =
+  retention && t(`match.retention_${retention.kind}`, { date: formatDate(locale, retention.on) });
 const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=bracket`;
 ---
 
@@ -240,9 +246,10 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
         </p>
       )}
 
-      {(exits.length > 0 || predicted) && (
+      {(exits.length > 0 || predicted || retentionText) && (
         <ul class="match-page__notes">
           {predicted && <li>{t("match.ai_pick", { name: predicted.name })}</li>}
+          {retentionText && <li>{retentionText}</li>}
           {exits.map(({ text, next }) => (
             <li>
               {text}{" "}

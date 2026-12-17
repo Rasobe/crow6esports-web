@@ -57,6 +57,10 @@ export interface Tournament {
    * hay límite. Lo comprueba la base de datos al inscribirse con el peak verificado.
    */
   maxRank: RlRank | null;
+  /** ISO 8601. Cuándo acabó; null mientras no esté acabado. */
+  finishedAt: string | null;
+  /** ISO 8601. Cuándo se borraron el chat y las pruebas; null si aún no. */
+  dataPurgedAt: string | null;
 }
 
 export type RankCapIssue = "over_rank_cap" | "rank_missing";
@@ -119,7 +123,7 @@ export type TournamentSettings = Pick<
   | "maxRank"
 >;
 
-export type NewTournament = Omit<Tournament, "id" | "status">;
+export type NewTournament = Omit<Tournament, "id" | "status" | "finishedAt" | "dataPurgedAt">;
 
 const SLUG_BASE_MAX = 60;
 

@@ -38,6 +38,8 @@ const tournament: Tournament = {
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: true,
   maxRank: null,
+  finishedAt: null,
+  dataPurgedAt: null,
   swiss: null,
 };
 

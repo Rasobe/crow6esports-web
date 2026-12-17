@@ -2080,7 +2080,9 @@
         "field": "Enlace de ballchasing.com",
         "help": "Sube las partidas a ballchasing.com y pega el enlace de la repetición o del grupo. Déjalo vacío para quitarlo.",
         "save": "Guardar"
-      }
+      },
+      "retention_scheduled": "El chat y las pruebas de este torneo se borran el {date}.",
+      "retention_deleted": "El chat y las pruebas de este torneo se borraron el {date}."
     },
     "tbd": "Por decidir",
     "bye": "Descansa",

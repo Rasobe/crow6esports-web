@@ -19,6 +19,8 @@ const tournament = {
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: true,
   maxRank: null,
+  finishedAt: null,
+  dataPurgedAt: null,
 } as Tournament;
 const entries = ["a", "b", "c", "d"].map((id, index) => ({
   id,
