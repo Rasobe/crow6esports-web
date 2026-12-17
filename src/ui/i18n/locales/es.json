@@ -1600,7 +1600,7 @@
       },
       "processors": {
         "title": "Con quién compartimos tus datos",
-        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts) y Discord (inicio de sesión y avisos internos al canal privado del staff).\n\nVercel y Resend son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
+        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts), Discord (inicio de sesión y avisos internos al canal privado del staff) y Sentry (registro de los errores técnicos de la web, para arreglarlos: la página, el navegador y el error, sin tu nombre ni tu correo).\n\nVercel, Resend y Sentry son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
       },
       "rights": {
         "title": "Tus derechos",

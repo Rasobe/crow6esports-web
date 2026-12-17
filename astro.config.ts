@@ -2,6 +2,7 @@ import { defineConfig, envField, fontProviders } from "astro/config";
 import mdx from "@astrojs/mdx";
 import keystatic from "@keystatic/astro";
 import react from "@astrojs/react";
+import sentry from "@sentry/astro";
 import vercel from "@astrojs/vercel";
 import type { ViteUserConfig } from "astro";
 
@@ -29,11 +30,35 @@ const stubBuildOnlyRolldown: VitePlugin = {
   },
 };
 
+// Sentry solo entra en el build si hay DSN; el token, para subir los source maps, es opcional
+const SENTRY_DSN = process.env.PUBLIC_SENTRY_DSN;
+const SENTRY_AUTH_TOKEN = process.env.SENTRY_AUTH_TOKEN;
+
 export default defineConfig({
   site: process.env.SITE_URL ?? "https://crow6esports.com",
   output: "server",
   adapter: vercel({ webAnalytics: { enabled: true } }),
-  integrations: [mdx(), react(), keystatic()],
+  integrations: [
+    mdx(),
+    react(),
+    keystatic(),
+    sentry({
+      enabled: Boolean(SENTRY_DSN),
+      org: process.env.SENTRY_ORG,
+      project: process.env.SENTRY_PROJECT,
+      authToken: SENTRY_AUTH_TOKEN,
+      sourcemaps: { upload: Boolean(SENTRY_AUTH_TOKEN) },
+      telemetry: false,
+      // Solo errores: fuera el código de rendimiento y de grabación de sesiones que no usamos
+      bundleSizeOptimizations: {
+        excludeDebugStatements: true,
+        excludeTracing: true,
+        excludeReplayShadowDom: true,
+        excludeReplayIframe: true,
+        excludeReplayWorker: true,
+      },
+    }),
+  ],
   env: {
     schema: {
       MAINTENANCE_MODE: envField.boolean({ context: "server", access: "secret", default: false }),
@@ -124,6 +149,12 @@ export default defineConfig({
   ],
   vite: {
     plugins: [stubBuildOnlyRolldown],
+    // Producción o preview en Vercel; en local, development
+    define: {
+      "import.meta.env.PUBLIC_SENTRY_ENVIRONMENT": JSON.stringify(
+        process.env.VERCEL_ENV ?? "development",
+      ),
+    },
     // @vercel/og carga sus binarios (wasm, fuentes) con require de Node: no se puede empaquetar
     ssr: { external: ["@vercel/og"] },
     css: {

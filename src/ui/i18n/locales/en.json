@@ -1600,7 +1600,7 @@
       },
       "processors": {
         "title": "Who we share your data with",
-        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database and match files, with servers in the European Union), Resend (sending the club a notice of each tryout application) and Discord (sign in and internal notices to the staff's private channel).\n\nVercel and Resend are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
+        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database and match files, with servers in the European Union), Resend (sending the club a notice of each tryout application), Discord (sign in and internal notices to the staff's private channel) and Sentry (logging the website's technical errors so we can fix them: the page, the browser and the error, without your name or email).\n\nVercel, Resend and Sentry are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
       },
       "rights": {
         "title": "Your rights",

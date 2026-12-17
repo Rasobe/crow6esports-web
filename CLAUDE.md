@@ -88,6 +88,8 @@ Identidad visual: alto contraste, anguloso, sin border-radius generoso; botones 
 
 Los endpoints viven en `src/pages/api/` y solo orquestan: validan con zod (esquemas en `infrastructure/`), llaman a un caso de uso y devuelven JSON. Tryouts: `POST /api/contact` → `createContactHandler` (`infrastructure/tryouts/contact-handler.ts`: origen, tamaño, campo trampa `website`, validación y límite de envíos) → `submitTryoutApplication` → puerto `TryoutNotifier` → adaptador Resend. El endpoint solo cablea el handler, que se prueba sin Astro con un notificador falso; cualquier método que no sea POST devuelve 405. Los emails escapan siempre el contenido del usuario. Stripe está previsto para la tienda pero aún no está instalado. No hay servidor backend separado.
 
+Errores en Sentry (`@sentry/astro`, `sentry.{client,server}.config.ts`, `config/monitoring.ts`): solo entra en el build si existe `PUBLIC_SENTRY_DSN`. Solo errores, sin datos personales (`SENTRY_DATA_COLLECTION`), y los del navegador pasan por el túnel `/api/monitoring`, así que la CSP no cambia. En el servidor también llega todo lo que se registra con `console.error`.
+
 ### Seguridad y SEO
 
 `src/middleware.ts` solo aplica lo que decide `resolveRequest` (`ui/routing/`, probado) y añade las cabeceras de `infrastructure/http/security-headers.ts`, incluida la CSP: todo limitado al propio dominio salvo el reproductor de `youtube-nocookie.com`. Si añades un recurso externo (script, iframe, imagen, fuente), amplía la CSP o el navegador lo bloqueará; el e2e `quality.spec.ts` falla si aparece una violación en consola. La CSP integrada de Astro no se usa porque no admite `<ClientRouter />`.
