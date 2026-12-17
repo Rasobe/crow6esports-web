@@ -123,8 +123,10 @@
     text-transform: uppercase;
   }
 
+  // Subrayado: dentro de un texto no basta con el color para saber que es un enlace
   .tournament-link {
     color: var(--brand);
+    text-decoration: underline;
     text-underline-offset: 3px;
   }
 
