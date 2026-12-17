@@ -1,7 +1,12 @@
 ---
-import { bestDeclaredRank } from "@/domain/players/player-directory";
 import { discordAvatarSrc } from "@/domain/players/public-player";
-import { memberPermissions, type TeamMember, type TeamRole } from "@/domain/teams/team";
+import {
+  memberPermissions,
+  teamMemberRank,
+  TEAM_RANK_PLAYLIST,
+  type TeamMember,
+  type TeamRole,
+} from "@/domain/teams/team";
 import RankBadge from "@/ui/features/players/components/rank-badge/RankBadge.astro";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { createTranslator, localizePath } from "@/ui/i18n";
@@ -33,7 +38,7 @@ interface MenuAction {
 }
 
 const rows = members.map((member) => {
-  const best = bestDeclaredRank(member.ranks);
+  const rank = teamMemberRank(member);
   const isSelf = member.publicId === viewerPublicId;
   const can = memberPermissions(viewerRole, member, isSelf);
   const name = member.displayName;
@@ -70,8 +75,11 @@ const rows = members.map((member) => {
     href: localizePath(locale, playerPath(member.publicId)),
     avatar: discordAvatarSrc(member.avatarUrl),
     initial: name.trim().charAt(0).toUpperCase() || "?",
-    best,
-    rankText: best ? `${rankLabel(tp, best.rank)} (${best.playlist})` : tt("no_rank"),
+    rank,
+    rankText:
+      rank.kind === "verified"
+        ? `${rankLabel(tp, rank.rank)} (${TEAM_RANK_PLAYLIST})`
+        : tt(rank.kind === "unverified" ? "rank_unverified" : "no_rank_2v2"),
     isSelf,
     actions: allowed,
   };
@@ -117,8 +125,13 @@ const rows = members.map((member) => {
             </span>
           )}
         </span>
-        <span class="team-member__rank">
-          {member.best && <RankBadge rank={member.best.rank} />}
+        <span
+          class:list={[
+            "team-member__rank",
+            member.rank.kind !== "verified" && "team-member__rank--muted",
+          ]}
+        >
+          {member.rank.kind === "verified" && <RankBadge rank={member.rank.rank} />}
           {member.rankText}
         </span>
         <span class="team-member__actions">

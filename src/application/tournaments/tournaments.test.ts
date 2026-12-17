@@ -51,6 +51,7 @@ const member = (publicId: string, plays = true): TeamMember => ({
   plays,
   joinedAt: "2027-01-01T00:00:00Z",
   ranks: [],
+  rankStatus: null,
 });
 const team: Team = {
   id: TEAM_ID,

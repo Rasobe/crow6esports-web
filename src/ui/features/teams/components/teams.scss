@@ -382,6 +382,12 @@
     }
   }
 
+  /* Sin rango verificado no hay insignia: solo el aviso, más apagado */
+  .team-member__rank--muted {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+  }
+
   .team-member__actions {
     justify-self: end;
   }
