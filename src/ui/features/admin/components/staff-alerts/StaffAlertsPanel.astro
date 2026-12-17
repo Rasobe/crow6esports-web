@@ -2,18 +2,21 @@
 import "../pickem/pickem-admin.scss";
 import "./staff-alerts-panel.scss";
 import "@/ui/shared/components/button/button.scss";
-import {
-  countStaffAlerts,
-  type StaffAlerts,
-  type TournamentAlerts,
-} from "@/application/admin/staff-alerts";
+import { countStaffAlerts, type StaffAlerts } from "@/application/admin/staff-alerts";
 import type { JobSchedule } from "@/domain/admin/scheduled-jobs";
-import { SCHEDULED_JOBS } from "@/domain/admin/scheduled-jobs";
+import { needsAttention, SCHEDULED_JOBS } from "@/domain/admin/scheduled-jobs";
+import { discordAvatarSrc } from "@/domain/players/public-player";
 import { daysWaiting, REVIEW_REMINDER_AFTER_DAYS } from "@/domain/players/rank-review";
-import { numberMatches } from "@/domain/tournaments/match-number";
 import { formatDateTime } from "@/ui/i18n";
+import { Icon, type IconName } from "@/ui/shared/components/icons";
 import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
-import { matchAlertText } from "../../lib/match-alerts";
+import {
+  timeAgo,
+  tournamentCards,
+  type AlertCard,
+  type AlertCardKind,
+  type AlertTone,
+} from "../../lib/alert-cards";
 import { CALL_REASON_LABELS } from "../../lib/tournament-labels";
 import { AdminNotice } from "../admin-notice";
 
@@ -30,68 +33,109 @@ const total = countStaffAlerts(alerts);
 const errorMessage = adminErrorMessage("alerts.errors")(error);
 const doneMessage = done === "ran" ? t("done.ran") : null;
 
-/** Cada aviso de un torneo, con su enlace al sitio del panel donde se resuelve. */
-const tournamentItems = ({
-  tournament,
-  entries,
-  matches,
-  needingAdmin,
-  calls,
-  chatReports,
-}: TournamentAlerts) => {
-  const base = `/admin/tournaments/${tournament.slug}`;
-  const numbers = numberMatches(matches);
-  const names = new Map(entries.map((entry) => [entry.id, entry.name]));
-  const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : "?");
-  const alertItems = needingAdmin.map((alert) => ({
-    tone: "danger",
-    text: matchAlertText(alert, numbers, nameOf),
-    detail: null,
-    href: `${base}#partido-${alert.match.id}`,
-  }));
-  const callItems = calls.map(({ matchId, entryId, reason, message, createdAt, takenAt }) => ({
-    tone: takenAt ? "info" : "danger",
-    text: t(takenAt ? "call_taken" : "call", {
-      n: numbers.get(matchId) ?? "?",
-      name: nameOf(entryId),
-      reason: CALL_REASON_LABELS[reason],
-      time: formatDateTime(ADMIN_LOCALE, new Date(createdAt)),
-    }),
-    detail: message || null,
-    href: `${base}#partido-${matchId}`,
-  }));
-  const chatItems =
-    chatReports.length > 0
-      ? [
-          {
-            tone: "warning",
-            text: t(chatReports.length === 1 ? "chat_one" : "chat_many", {
-              count: chatReports.length,
-            }),
-            detail: null,
-            href: `${base}#moderacion`,
-          },
-        ]
-      : [];
-  return [...alertItems, ...callItems, ...chatItems];
+const KIND_ICONS: Record<AlertCardKind, IconName> = {
+  disputed: "alert",
+  missing: "user",
+  both_missing: "user",
+  call: "bell",
+  call_taken: "check",
+  chat: "message",
 };
+
+const groups = alerts.tournaments.map((group) => ({ ...group, cards: tournamentCards(group) }));
+const allCards = groups.flatMap(({ cards }) => cards);
+const countKinds = (...kinds: AlertCardKind[]) =>
+  allCards.filter(({ kind }) => kinds.includes(kind)).length;
+const openCalls = countKinds("call");
+const chatCount = allCards.reduce((sum, { count }) => sum + count, 0);
 
 const overdueReviews = alerts.reviews.filter(
   ({ submittedAt }) => daysWaiting(submittedAt, now) >= REVIEW_REMINDER_AFTER_DAYS,
 ).length;
-const REVIEWS_LISTED = 5;
-const reviewLineKey = (days: number) =>
-  days === 0 ? "review_line_today" : days === 1 ? "review_line_one" : "review_line_many";
+const REVIEWS_LISTED = 6;
+const failingJobs = (alerts.jobs ?? []).filter(({ health }) => needsAttention(health)).length;
+
+interface Stat {
+  key: string;
+  icon: IconName;
+  count: number;
+  tone: AlertTone;
+  href: string;
+}
+const stats: Stat[] = [
+  {
+    key: "matches",
+    icon: "gamepad",
+    count: countKinds("disputed", "missing", "both_missing"),
+    tone: "danger",
+    href: "#torneos",
+  },
+  {
+    key: "calls",
+    icon: "bell",
+    count: countKinds("call", "call_taken"),
+    tone: openCalls > 0 ? "danger" : "info",
+    href: "#torneos",
+  },
+  { key: "chat", icon: "message", count: chatCount, tone: "warning", href: "#torneos" },
+  {
+    key: "reviews",
+    icon: "shield",
+    count: alerts.reviews.length,
+    tone: overdueReviews > 0 ? "warning" : "info",
+    href: "#verificaciones",
+  },
+  ...(alerts.newTryouts === null
+    ? []
+    : [
+        {
+          key: "tryouts",
+          icon: "user",
+          count: alerts.newTryouts,
+          tone: "info",
+          href: "#tryouts",
+        } satisfies Stat,
+      ]),
+  ...(alerts.jobs === null
+    ? []
+    : [
+        {
+          key: "jobs",
+          icon: "refresh",
+          count: failingJobs,
+          tone: "danger",
+          href: "#tareas",
+        } satisfies Stat,
+      ]),
+];
+
+const ago = (iso: string) => {
+  const value = timeAgo(iso, now);
+  if (value.unit === "now") return t("ago.now");
+  if (value.unit === "days" && value.count === 1) return t("ago.days_one");
+  return t(`ago.${value.unit}`, { count: value.count });
+};
+
+const cardText = ({ kind, subject, reason, count }: AlertCard) => {
+  if (kind === "chat") return t(count === 1 ? "texts.chat_one" : "texts.chat_many", { count });
+  if (kind === "call" || kind === "call_taken") {
+    return t(`texts.${kind}`, {
+      name: subject ?? "?",
+      reason: reason ? CALL_REASON_LABELS[reason].toLowerCase() : "",
+    });
+  }
+  return t(`texts.${kind}`, { name: subject ?? "?" });
+};
+
+const waitingLabel = (days: number) =>
+  days === 0 ? t("waiting_today") : days === 1 ? t("waiting_one") : t("waiting_many", { days });
 
 const SCHEDULE_FORMS: readonly JobSchedule[] = ["tick", "morning"];
 const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new Date(iso)) : "—");
 ---
 
 <alerts-refresh>
-  <h1 class="admin__title">
-    {t("title")}
-    {total > 0 && <span class="pickem-admin__count">{total}</span>}
-  </h1>
+  <h1 class="admin__title">{t("title")}</h1>
   <p class="pickem-admin__help">{t("lead")}</p>
 
   {doneMessage && <AdminNotice tone="success" message={doneMessage} />}
@@ -105,27 +149,92 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
     />
   )}
 
+  <nav class="staff-alerts__stats" aria-label={t("stats_label")}>
+    {stats.map(({ key, icon, count, tone, href }) => (
+      <a class="staff-alerts__stat" href={href} data-tone={count > 0 ? tone : "none"}>
+        <span class="staff-alerts__stat-icon">
+          <Icon name={icon} size={18} />
+        </span>
+        <span class="staff-alerts__stat-count">{count}</span>
+        <span class="staff-alerts__stat-label">{t(`stats.${key}`)}</span>
+      </a>
+    ))}
+  </nav>
+
+  {total === 0 && alerts.failed.length === 0 && (
+    <div class="staff-alerts__clear" role="status">
+      <span class="staff-alerts__clear-icon">
+        <Icon name="check" size={28} />
+      </span>
+      <div>
+        <p class="staff-alerts__clear-title">{t("all_clear_title")}</p>
+        <p class="staff-alerts__clear-text">{t("all_clear")}</p>
+      </div>
+    </div>
+  )}
+
   <section class="pickem-admin__section" id="torneos" aria-labelledby="alerts-tournaments">
     <h2 id="alerts-tournaments" class="pickem-admin__section-title">
       {t("sections.tournaments")}
     </h2>
-    {alerts.tournaments.length === 0 ? (
-      <p class="staff-alerts__empty">{t("tournaments_empty")}</p>
+    {groups.length === 0 ? (
+      <p class="staff-alerts__empty">
+        <Icon name="check" size={18} />
+        {t("tournaments_empty")}
+      </p>
     ) : (
       <div class="staff-alerts__groups">
-        {alerts.tournaments.map((group) => (
-          <article class="staff-alerts__group">
-            <h3 class="staff-alerts__group-title">
-              <a href={`/admin/tournaments/${group.tournament.slug}`}>{group.tournament.name}</a>
-              {group.tournament.status === "finished" && (
-                <span class="staff-alerts__tag">{t("finished")}</span>
-              )}
-            </h3>
-            <ul class="staff-alerts__list">
-              {tournamentItems(group).map(({ tone, text, detail, href }) => (
-                <li class="staff-alerts__item" data-tone={tone}>
-                  <a href={href}>{text}</a>
-                  {detail && <p class="staff-alerts__detail">«{detail}»</p>}
+        {groups.map(({ tournament, cards }) => (
+          <article class="staff-alerts__tournament">
+            <header class="staff-alerts__tournament-head">
+              <h3 class="staff-alerts__tournament-name">{tournament.name}</h3>
+              <span class="staff-alerts__status" data-status={tournament.status}>
+                {tournament.status === "live" ? t("live") : t("finished")}
+              </span>
+              <a class="staff-alerts__open" href={`/admin/tournaments/${tournament.slug}`}>
+                {t("open_tournament")}
+                <Icon name="arrow-right" size={16} />
+              </a>
+            </header>
+            <ul class="staff-alerts__cards">
+              {cards.map((card) => (
+                <li class="alert-card" data-tone={card.tone}>
+                  <div class="alert-card__top">
+                    <span class="alert-card__kind">
+                      <Icon name={KIND_ICONS[card.kind]} size={14} />
+                      {t(`kinds.${card.kind}`)}
+                    </span>
+                    {card.since && (
+                      <time
+                        class="alert-card__ago"
+                        datetime={card.since}
+                        title={formatDateTime(ADMIN_LOCALE, new Date(card.since))}
+                      >
+                        <Icon name="clock" size={14} />
+                        {ago(card.since)}
+                      </time>
+                    )}
+                  </div>
+                  <p class="alert-card__title">
+                    {card.matchNumber === null
+                      ? t("chat_title")
+                      : t("match", { n: card.matchNumber })}
+                  </p>
+                  {card.teams && (
+                    <p class="alert-card__teams">
+                      <span>{card.teams[0]}</span>
+                      <span class="alert-card__vs">{t("vs")}</span>
+                      <span>{card.teams[1]}</span>
+                    </p>
+                  )}
+                  <p class="alert-card__text">{cardText(card)}</p>
+                  {card.message && (
+                    <blockquote class="alert-card__quote">«{card.message}»</blockquote>
+                  )}
+                  <a class="alert-card__action" href={card.href}>
+                    {t(`actions.${card.kind}`)}
+                    <Icon name="arrow-right" size={16} />
+                  </a>
                 </li>
               ))}
             </ul>
@@ -140,9 +249,12 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
       {t("sections.reviews")}
     </h2>
     {alerts.reviews.length === 0 ? (
-      <p class="staff-alerts__empty">{t("reviews_empty")}</p>
+      <p class="staff-alerts__empty">
+        <Icon name="check" size={18} />
+        {t("reviews_empty")}
+      </p>
     ) : (
-      <div class="staff-alerts__group">
+      <div class="staff-alerts__panel">
         <p class="staff-alerts__summary">
           {t(alerts.reviews.length === 1 ? "reviews_one" : "reviews_many", {
             count: alerts.reviews.length,
@@ -157,22 +269,49 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
             </strong>
           )}
         </p>
-        <ul class="staff-alerts__list">
-          {alerts.reviews.slice(0, REVIEWS_LISTED).map(({ displayName, submittedAt }) => {
-            const days = daysWaiting(submittedAt, now);
-            return (
-              <li
-                class="staff-alerts__item"
-                data-tone={days >= REVIEW_REMINDER_AFTER_DAYS ? "warning" : "info"}
-              >
-                {t(reviewLineKey(days), { name: displayName, days })}
-              </li>
-            );
-          })}
+        <ul class="staff-alerts__people">
+          {alerts.reviews
+            .slice(0, REVIEWS_LISTED)
+            .map(({ displayName, avatarUrl, submittedAt }) => {
+              const days = daysWaiting(submittedAt, now);
+              const avatar = discordAvatarSrc(avatarUrl);
+              return (
+                <li
+                  class="staff-alerts__person"
+                  data-tone={days >= REVIEW_REMINDER_AFTER_DAYS ? "warning" : "none"}
+                >
+                  <span class="staff-alerts__avatar" aria-hidden="true">
+                    {avatar ? (
+                      <img
+                        src={avatar}
+                        alt=""
+                        width="40"
+                        height="40"
+                        referrerpolicy="no-referrer"
+                      />
+                    ) : (
+                      displayName.trim().charAt(0).toUpperCase() || "?"
+                    )}
+                  </span>
+                  <span class="staff-alerts__person-name">{displayName}</span>
+                  <span class="staff-alerts__waiting">
+                    <Icon name="clock" size={14} />
+                    {waitingLabel(days)}
+                  </span>
+                </li>
+              );
+            })}
         </ul>
-        <a class="btn btn--ghost btn--sm" href="/admin/reviews">
-          {t("reviews_open")}
-        </a>
+        <div class="staff-alerts__panel-foot">
+          {alerts.reviews.length > REVIEWS_LISTED && (
+            <span class="staff-alerts__more">
+              {t("reviews_more", { count: alerts.reviews.length - REVIEWS_LISTED })}
+            </span>
+          )}
+          <a class="btn btn--primary btn--sm" href="/admin/reviews">
+            {t("reviews_open")}
+          </a>
+        </div>
       </div>
     )}
   </section>
@@ -183,15 +322,19 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
         {t("sections.tryouts")}
       </h2>
       {alerts.newTryouts === 0 ? (
-        <p class="staff-alerts__empty">{t("tryouts_empty")}</p>
+        <p class="staff-alerts__empty">
+          <Icon name="check" size={18} />
+          {t("tryouts_empty")}
+        </p>
       ) : (
-        <div class="staff-alerts__group">
+        <div class="staff-alerts__panel staff-alerts__highlight">
+          <span class="staff-alerts__big">{alerts.newTryouts}</span>
           <p class="staff-alerts__summary">
             {t(alerts.newTryouts === 1 ? "tryouts_one" : "tryouts_many", {
               count: alerts.newTryouts,
             })}
           </p>
-          <a class="btn btn--ghost btn--sm" href="/admin/tryouts?status=new">
+          <a class="btn btn--primary btn--sm" href="/admin/tryouts?status=new">
             {t("tryouts_open")}
           </a>
         </div>
