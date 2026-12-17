@@ -21,6 +21,8 @@ export interface StaffAccounts {
   exists(email: string): Promise<boolean>;
   /** La crea, o le cambia la contraseña si ya existe. */
   setPassword(email: string, password: string): Promise<void>;
+  /** Borra su app de autenticación: al entrar configurará otra. False si no hay cuenta. */
+  resetTwoFactor(email: string): Promise<boolean>;
 }
 
 export const STAFF_PASSWORD_MIN = 12;

@@ -157,5 +157,13 @@ export async function createSuperadmin(): Promise<{ email: string; password: str
         email_confirm: true,
       });
   if (error) throw error;
+  // Cada test empieza sin la app configurada: el doble factor de una ejecución anterior se borra
+  const userId = existing?.id;
+  if (userId) {
+    const factors = await client.auth.admin.mfa.listFactors({ userId });
+    for (const factor of factors.data?.factors ?? []) {
+      await client.auth.admin.mfa.deleteFactor({ id: factor.id, userId });
+    }
+  }
   return { email: E2E_SUPERADMIN_EMAIL, password };
 }

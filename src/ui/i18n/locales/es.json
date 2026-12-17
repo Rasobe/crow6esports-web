@@ -1600,7 +1600,7 @@
       },
       "processors": {
         "title": "Con quién compartimos tus datos",
-        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts) y Discord (inicio de sesión y avisos internos al canal privado del staff).\n\nVercel y Resend son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
+        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts), Discord (inicio de sesión y avisos internos al canal privado del staff) y Sentry (registro de los errores técnicos de la web, para arreglarlos: la página, el navegador y el error, sin tu nombre ni tu correo).\n\nVercel, Resend y Sentry son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
       },
       "rights": {
         "title": "Tus derechos",
@@ -2263,6 +2263,8 @@
       "from_env": "—",
       "remove": "Quitar",
       "confirm_remove": "¿Quitar el acceso al panel a {email}? Su cuenta sigue, pero ya no entrará.",
+      "reset_2fa": "Restablecer 2FA",
+      "confirm_reset_2fa": "¿Restablecer el doble factor de {email}? Úsalo si ha perdido el móvil: la próxima vez que entre tendrá que configurar su app de nuevo.",
       "empty": "Todavía no hay nadie más en el staff.",
       "add_title": "Dar acceso",
       "add_help": "Entra con este email y una contraseña en /admin/login. Si aún no tiene cuenta, pon una contraseña de al menos {n} caracteres y pásasela; si ya la tiene, déjala vacía para no cambiarla.",
@@ -2274,13 +2276,15 @@
       },
       "done": {
         "saved": "Acceso guardado.",
-        "removed": "Acceso quitado."
+        "removed": "Acceso quitado.",
+        "reset_2fa": "Doble factor restablecido: lo configurará de nuevo al entrar."
       },
       "errors": {
         "invalid": "Revisa el email y el rol.",
         "is_superadmin": "Ese email ya es superadmin (ADMIN_EMAILS).",
         "password_required": "Ese email no tiene cuenta: pon una contraseña para crearla.",
         "weak_password": "La contraseña es demasiado corta.",
+        "not_staff": "Ese email no está en el staff o no tiene cuenta.",
         "failed": "No se ha podido guardar. Inténtalo de nuevo."
       }
     },
@@ -2442,6 +2446,28 @@
       "submit": "Entrar",
       "rate_limited": "Demasiados intentos. Espera unos minutos antes de volver a probar.",
       "failed": "No se pudo iniciar sesión. Revisa los datos e inténtalo de nuevo."
+    },
+    "two_factor": {
+      "page_title": "Verificación en dos pasos",
+      "claim": "Doble factor",
+      "step_code": "Paso 2 de 2",
+      "step_setup": "Configuración · solo la primera vez",
+      "title": "Código de tu app",
+      "lead": "Abre tu app de autenticación y escribe el código de 6 cifras de Crow6 Esports ({email}).",
+      "setup_title": "Protege tu cuenta",
+      "setup_lead": "El panel pide un segundo paso además de la contraseña. Configúralo una vez con tu móvil.",
+      "setup_app": "Instala una app de autenticación: Google Authenticator, Microsoft Authenticator, 1Password…",
+      "setup_scan": "Escanea este código QR con la app.",
+      "setup_code": "Escribe abajo el código de 6 cifras que te muestra.",
+      "qr_alt": "Código QR para añadir Crow6 Esports a tu app de autenticación",
+      "manual": "¿No puedes escanearlo? Escribe la clave a mano",
+      "code": "Código de 6 cifras",
+      "submit": "Verificar",
+      "activate": "Activar y entrar",
+      "logout": "Cerrar sesión",
+      "invalid_code": "El código no es correcto o ha caducado. Escribe el que muestra ahora la app.",
+      "rate_limited": "Demasiados intentos. Espera unos minutos antes de volver a probar.",
+      "setup_failed": "No se ha podido preparar el doble factor. Inténtalo de nuevo en unos minutos o avisa a un superadmin."
     },
     "overview": {
       "new_tryouts": "Tryouts nuevos",

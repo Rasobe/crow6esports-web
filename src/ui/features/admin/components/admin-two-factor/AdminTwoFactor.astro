@@ -1,0 +1,159 @@
+---
+import "../admin-login/admin-login.scss";
+import "./admin-two-factor.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { TotpEnrollment } from "@/domain/admin/admin-auth";
+import { AdminNotice } from "../admin-notice";
+import { adminTranslator } from "../../lib/admin-i18n";
+
+interface Props {
+  email: string;
+  /** Solo la primera vez: el QR y la clave para darse de alta en la app. */
+  enrollment: TotpEnrollment | null;
+  /** No se pudo empezar el alta (Supabase sin MFA activado o caído). */
+  setupFailed: boolean;
+  error?: "invalid_code" | "rate_limited";
+}
+
+const { email, enrollment, setupFailed, error } = Astro.props;
+const t = adminTranslator("two_factor");
+const secretGroups = enrollment?.secret.match(/.{1,4}/g)?.join(" ");
+---
+
+<div class="admin-login">
+  <aside class="admin-login__brand">
+    <img
+      class="admin-login__wordmark"
+      src="/images/brand/crow6-wordmark.svg"
+      alt="Crow 6 eSports"
+      width="240"
+      height="84"
+    />
+    <img
+      class="admin-login__mascot"
+      src="/images/brand/crow6-mascot-full.svg"
+      alt=""
+      width="520"
+      height="367"
+    />
+    <p class="admin-login__claim">{t("claim")}</p>
+  </aside>
+
+  <section class="admin-login__panel" aria-labelledby="two-factor-title">
+    <p class="two-factor__step">{t(enrollment ? "step_setup" : "step_code")}</p>
+    <h1 class="admin-login__title" id="two-factor-title">
+      {t(enrollment ? "setup_title" : "title")}
+    </h1>
+    <p class="admin-login__lead">{t(enrollment ? "setup_lead" : "lead", { email })}</p>
+
+    {setupFailed && <AdminNotice tone="error" message={t("setup_failed")} />}
+
+    {enrollment && (
+      <ol class="two-factor__steps">
+        <li>{t("setup_app")}</li>
+        <li>
+          {t("setup_scan")}
+          <img
+            class="two-factor__qr"
+            src={enrollment.qrCode}
+            alt={t("qr_alt")}
+            width="200"
+            height="200"
+          />
+          <details class="two-factor__manual">
+            <summary>{t("manual")}</summary>
+            <code class="two-factor__secret" data-testid="totp-secret">
+              {secretGroups}
+            </code>
+          </details>
+        </li>
+        <li>{t("setup_code")}</li>
+      </ol>
+    )}
+
+    {!setupFailed && (
+      <admin-two-factor>
+        <p class="two-factor__error" role="alert" data-error hidden={!error}>
+          {error ? t(error) : ""}
+        </p>
+        <form class="admin-login__form" method="post" action="/api/admin/2fa">
+          <div class="admin-login__field">
+            <label class="admin-login__label" for="two-factor-code">
+              {t("code")}
+            </label>
+            <input
+              class="admin-login__control two-factor__code"
+              id="two-factor-code"
+              name="code"
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              pattern="[0-9 ]{6,7}"
+              maxlength="7"
+              placeholder="000 000"
+              required
+              autofocus
+            />
+          </div>
+          <button type="submit" class="btn btn--primary btn--md admin-login__submit">
+            {t(enrollment ? "activate" : "submit")}
+          </button>
+        </form>
+        <template
+          data-messages
+          data-invalid_code={t("invalid_code")}
+          data-rate_limited={t("rate_limited")}
+        />
+      </admin-two-factor>
+    )}
+
+    <form class="two-factor__logout" method="post" action="/api/admin/logout">
+      <button type="submit" class="two-factor__link">
+        {t("logout")}
+      </button>
+    </form>
+  </section>
+</div>
+
+<script>
+  /**
+   * Manda el código sin recargar: en el alta, recargar la página empezaría otra con un QR nuevo
+   * y el que ya está en el móvil dejaría de servir. Sin JavaScript el formulario funciona igual.
+   */
+  class AdminTwoFactor extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector("form");
+      const error = this.querySelector<HTMLElement>("[data-error]");
+      const messages = this.querySelector<HTMLElement>("[data-messages]")?.dataset ?? {};
+      const input = this.querySelector<HTMLInputElement>("input[name=code]");
+      const submit = this.querySelector<HTMLButtonElement>("button[type=submit]");
+      if (!form || !error || !input || !submit) return;
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        submit.disabled = true;
+        try {
+          const response = await fetch(form.action, {
+            method: "POST",
+            body: new URLSearchParams({ code: input.value }),
+            headers: { Accept: "application/json" },
+          });
+          const body = (await response.json()) as { location?: string; error?: string };
+          if (body.location) {
+            window.location.assign(body.location);
+            return;
+          }
+          error.textContent = messages[body.error ?? "invalid_code"] ?? messages.invalid_code ?? "";
+        } catch {
+          error.textContent = messages.invalid_code ?? "";
+        }
+        error.hidden = false;
+        submit.disabled = false;
+        input.value = "";
+        input.focus();
+      });
+    }
+  }
+
+  customElements.define("admin-two-factor", AdminTwoFactor);
+</script>

@@ -24,7 +24,10 @@ const errorMessage = adminErrorMessage("staff.errors")(error);
 <p class="pickem-admin__help">{t("lead")}</p>
 
 {done && (
-  <AdminNotice tone="success" message={t(`done.${done === "removed" ? "removed" : "saved"}`)} />
+  <AdminNotice
+    tone="success"
+    message={t(`done.${done === "removed" || done === "reset_2fa" ? done : "saved"}`)}
+  />
 )}
 {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
@@ -58,17 +61,30 @@ const errorMessage = adminErrorMessage("staff.errors")(error);
           <td>{t(`roles.${role}`)}</td>
           <td>{formatDate(ADMIN_LOCALE, new Date(createdAt))}</td>
           <td>
-            <form
-              method="post"
-              action="/api/admin/staff"
-              data-confirm={t("confirm_remove", { email })}
-            >
-              <input type="hidden" name="intent" value="remove" />
-              <input type="hidden" name="email" value={email} />
-              <button type="submit" class="btn btn--ghost btn--sm">
-                {t("remove")}
-              </button>
-            </form>
+            <div class="staff-panel__actions">
+              <form
+                method="post"
+                action="/api/admin/staff"
+                data-confirm={t("confirm_reset_2fa", { email })}
+              >
+                <input type="hidden" name="intent" value="reset_2fa" />
+                <input type="hidden" name="email" value={email} />
+                <button type="submit" class="btn btn--ghost btn--sm">
+                  {t("reset_2fa")}
+                </button>
+              </form>
+              <form
+                method="post"
+                action="/api/admin/staff"
+                data-confirm={t("confirm_remove", { email })}
+              >
+                <input type="hidden" name="intent" value="remove" />
+                <input type="hidden" name="email" value={email} />
+                <button type="submit" class="btn btn--ghost btn--sm">
+                  {t("remove")}
+                </button>
+              </form>
+            </div>
           </td>
         </tr>
       ))}

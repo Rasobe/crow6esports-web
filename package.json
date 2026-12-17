@@ -27,6 +27,7 @@
     "@hookform/resolvers": "^7.0.21",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.10",
+    "@sentry/astro": "^11.27.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
     "@vercel/functions": "^4.0.1",

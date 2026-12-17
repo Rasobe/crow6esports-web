@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { AdminRole } from "@/domain/admin/admin-access";
+import type { AdminMfaState, AdminRole } from "@/domain/admin/admin-access";
 import { guardAdminRequest } from "./admin-guard";
 
 const ROLES: Record<string, AdminRole> = {
@@ -8,9 +8,9 @@ const ROLES: Record<string, AdminRole> = {
 };
 const resolveRole = async (email: string) => ROLES[email] ?? null;
 
-function run(pathname: string, email: string | null) {
-  const getVerifiedEmail = vi.fn().mockResolvedValue(email);
-  return guardAdminRequest({ pathname, getVerifiedEmail, resolveRole });
+function run(pathname: string, email: string | null, mfa: AdminMfaState = "verified") {
+  const getSession = vi.fn().mockResolvedValue(email ? { email, mfa } : null);
+  return guardAdminRequest({ pathname, getSession, resolveRole });
 }
 
 describe("admin guard", () => {
@@ -48,6 +48,7 @@ describe("admin guard", () => {
       allowed: true,
       adminEmail: "boss@crow6.com",
       adminRole: "superadmin",
+      adminMfa: "verified",
     });
     expect(await run("/admin/tournaments", "ref@crow6.com")).toMatchObject({
       allowed: true,
@@ -66,19 +67,19 @@ describe("admin guard", () => {
   it("fails closed when the role cannot be read", async () => {
     const result = await guardAdminRequest({
       pathname: "/admin",
-      getVerifiedEmail: async () => "ref@crow6.com",
+      getSession: async () => ({ email: "ref@crow6.com", mfa: "verified" }),
       resolveRole: () => Promise.reject(new Error("down")),
     });
     expect(result.allowed).toBe(false);
   });
 
   it("verifies the session on every request", async () => {
-    const getVerifiedEmail = vi.fn().mockResolvedValue("boss@crow6.com");
+    const getSession = vi.fn().mockResolvedValue({ email: "boss@crow6.com", mfa: "verified" });
 
-    await guardAdminRequest({ pathname: "/admin", getVerifiedEmail, resolveRole });
-    await guardAdminRequest({ pathname: "/admin", getVerifiedEmail, resolveRole });
+    await guardAdminRequest({ pathname: "/admin", getSession, resolveRole });
+    await guardAdminRequest({ pathname: "/admin", getSession, resolveRole });
 
-    expect(getVerifiedEmail).toHaveBeenCalledTimes(2);
+    expect(getSession).toHaveBeenCalledTimes(2);
   });
 
   it("does not expose an email on the public login page for non admins", async () => {
@@ -86,6 +87,23 @@ describe("admin guard", () => {
       allowed: true,
       adminEmail: null,
       adminRole: null,
+      adminMfa: null,
+    });
+  });
+
+  it("sends staff without the second step to /admin/2fa, and answers 401 to the API", async () => {
+    const page = await run("/admin/alerts", "ref@crow6.com", "challenge");
+    const api = await run("/api/admin/tournaments", "ref@crow6.com", "enroll");
+    if (page.allowed || api.allowed) throw new Error("should be blocked");
+    expect(page.response.headers.get("Location")).toBe("/admin/2fa");
+    expect(api.response.status).toBe(401);
+    await expect(api.response.json()).resolves.toEqual({ error: "mfa_required" });
+
+    expect(await run("/admin/2fa", "ref@crow6.com", "enroll")).toEqual({
+      allowed: true,
+      adminEmail: "ref@crow6.com",
+      adminRole: "tournaments",
+      adminMfa: "enroll",
     });
   });
 });

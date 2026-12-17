@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { StaffAccounts, StaffRepository } from "@/domain/admin/staff";
-import { addStaffMember, removeStaffMember, resolveAdminRole } from "./staff";
+import { addStaffMember, removeStaffMember, resetStaffTwoFactor, resolveAdminRole } from "./staff";
 
 const repository = (role: "tournaments" | null = null) =>
   ({
@@ -13,6 +13,7 @@ const accounts = (exists = false) =>
   ({
     exists: vi.fn().mockResolvedValue(exists),
     setPassword: vi.fn().mockResolvedValue(undefined),
+    resetTwoFactor: vi.fn().mockResolvedValue(exists),
   }) satisfies StaffAccounts;
 const SUPER = ["boss@crow6.com"];
 
@@ -71,5 +72,33 @@ describe("removeStaffMember", () => {
     const staff = repository();
     await removeStaffMember(staff, " Ref@crow6.com ");
     expect(staff.remove).toHaveBeenCalledWith("ref@crow6.com");
+  });
+});
+
+describe("resetStaffTwoFactor", () => {
+  it("borra la app de alguien del staff", async () => {
+    const logins = accounts(true);
+    expect(await resetStaffTwoFactor(repository("tournaments"), logins, " Ref@Crow6.com")).toEqual({
+      ok: true,
+    });
+    expect(logins.resetTwoFactor).toHaveBeenCalledWith("ref@crow6.com");
+  });
+
+  it("no toca a quien no está en el staff", async () => {
+    const logins = accounts(true);
+    expect(await resetStaffTwoFactor(repository(null), logins, "boss@crow6.com")).toEqual({
+      ok: false,
+      error: "not_staff",
+    });
+    expect(logins.resetTwoFactor).not.toHaveBeenCalled();
+  });
+
+  it("avisa si el email del staff no tiene cuenta", async () => {
+    expect(
+      await resetStaffTwoFactor(repository("tournaments"), accounts(false), "x@crow6.com"),
+    ).toEqual({
+      ok: false,
+      error: "not_staff",
+    });
   });
 });
