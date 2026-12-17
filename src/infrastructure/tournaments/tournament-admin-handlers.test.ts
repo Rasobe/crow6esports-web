@@ -89,6 +89,8 @@ function setup(
   const repository = {
     create: vi.fn(async (data: NewTournament): Promise<Tournament> => ({
       ...data,
+      finishedAt: null,
+      dataPurgedAt: null,
       id: "t",
       status: "draft",
     })),
