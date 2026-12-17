@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { logoContentType } from "@/domain/pickem/team-logo";
 import {
   isTeamError,
   isTeamRole,
@@ -164,7 +165,7 @@ export function createSupabaseTeamLogoFiles(client: SupabaseClient): TeamLogoFil
     async save(fileName, bytes) {
       const { error } = await client.storage
         .from(LOGO_BUCKET)
-        .upload(fileName, bytes, { contentType: "image/png" });
+        .upload(fileName, bytes, { contentType: logoContentType(bytes) });
       if (error) throw new Error(`Could not save the team logo: ${error.message}`);
     },
     async read(fileName) {

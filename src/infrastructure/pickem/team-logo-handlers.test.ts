@@ -33,11 +33,12 @@ function setup() {
   return { upload, store, save, updateTeamLogo };
 }
 
-function request(bytes: Uint8Array<ArrayBuffer>, origin = ORIGIN) {
+function request(bytes: Uint8Array<ArrayBuffer>, origin = ORIGIN, small?: Uint8Array<ArrayBuffer>) {
   const body = new FormData();
   body.set("slug", "kickoff");
   body.set("teamId", TEAM_ID);
   body.set("logo", new Blob([bytes], { type: "image/png" }), "logo.png");
+  if (small) body.set("logoSmall", new Blob([small]), "logo-small");
   return new Request(`${ORIGIN}/api/admin/pickem/logo`, {
     method: "POST",
     headers: { origin },
@@ -54,6 +55,32 @@ describe("team logo upload", () => {
     expect(response.headers.get("Location")).toContain("saved=1");
     expect(save.mock.calls[0]![0]).toBe(`${TEAM_ID}-42.png`);
     expect(updateTeamLogo).toHaveBeenCalledWith(TEAM_ID, `/api/pickem/logos/${TEAM_ID}-42.png`);
+  });
+
+  it("keeps the small copy next to the logo, and skips one of the wrong size", async () => {
+    const { upload, save } = setup();
+
+    await upload(request(png(256, 256), ORIGIN, png(96, 96)));
+    expect(save.mock.calls.map(([name]) => name)).toEqual([
+      `${TEAM_ID}-42.png`,
+      `${TEAM_ID}-42-96.webp`,
+    ]);
+
+    save.mockClear();
+    const response = await upload(request(png(256, 256), ORIGIN, png(128, 128)));
+    expect(response.headers.get("Location")).toContain("saved=1");
+    expect(save.mock.calls.map(([name]) => name)).toEqual([`${TEAM_ID}-42.png`]);
+  });
+
+  it("saves the logo even if its small copy cannot be stored", async () => {
+    const { upload, save, updateTeamLogo } = setup();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    save.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("mime type"));
+
+    const response = await upload(request(png(256, 256), ORIGIN, png(96, 96)));
+
+    expect(response.headers.get("Location")).toContain("saved=1");
+    expect(updateTeamLogo).toHaveBeenCalled();
   });
 
   it("rejects another size or a file that is not a PNG", async () => {
