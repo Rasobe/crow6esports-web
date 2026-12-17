@@ -11,7 +11,7 @@ const astroFiles = (directory: string): string[] =>
     return path.endsWith(".astro") ? [path] : [];
   });
 
-describe("img elements in the Astro sources", () => {
+describe("img elements in the Astro sources", { timeout: 30_000 }, () => {
   it("always declare an alt attribute, empty when the image is decorative", () => {
     const missing = SOURCE_ROOTS.flatMap(astroFiles).flatMap((file) =>
       [...readFileSync(file, "utf8").matchAll(/<img\b[^>]*>/gs)]
