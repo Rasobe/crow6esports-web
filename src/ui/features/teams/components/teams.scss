@@ -370,20 +370,60 @@
     justify-self: start;
   }
 
-  .team-member__rank {
-    display: flex;
-    gap: var(--space-2);
-    align-items: center;
-    font-size: var(--fs-base);
-    color: var(--text-secondary);
+  .team-member__ranks {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
 
     @include below(md) {
       grid-column: 1 / 2;
     }
   }
 
-  /* Sin rango verificado no hay insignia: solo el aviso, más apagado */
-  .team-member__rank--muted {
+  .rank-slots {
+    display: flex;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  /* Modo arriba, insignia y abreviatura debajo; ancho fijo para que las columnas cuadren */
+  .rank-slot {
+    display: grid;
+    justify-items: center;
+    width: 3.25rem;
+    gap: var(--space-1);
+    font-family: var(--ff-ui);
+    line-height: 1;
+  }
+
+  .rank-slot__mode {
+    font-size: var(--fs-2xs);
+    letter-spacing: var(--tracking-snug);
+    color: var(--text-muted);
+  }
+
+  .rank-slot__short {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+
+  .rank-slot--empty .rank-slot__short {
+    color: var(--text-muted);
+  }
+
+  /* Hueco de la insignia: mismo tamaño y el corte en diagonal de la casa */
+  .rank-slot__blank {
+    width: 2rem;
+    height: 2rem;
+    background: var(--bg-raised);
+    @include angular-cut(0.5rem);
+  }
+
+  .team-member__rank-note {
+    margin: 0;
     font-size: var(--fs-sm);
     color: var(--text-muted);
   }

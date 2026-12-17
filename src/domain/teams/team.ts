@@ -1,5 +1,10 @@
 import type { RankReviewStatus } from "@/domain/players/rank-review";
-import type { DeclaredRank, Playlist, RlRank } from "@/domain/players/rl-profile";
+import {
+  PLAYLISTS,
+  type DeclaredRank,
+  type Playlist,
+  type RlRank,
+} from "@/domain/players/rl-profile";
 
 /** Jugadores: titulares (hasta 3 en 3v3) más suplentes, de sobra para cualquier modalidad. */
 export const TEAM_MAX_MEMBERS = 8;
@@ -149,16 +154,27 @@ export function memberPermissions(
   };
 }
 
-/** El modo que enseña la plantilla de un equipo. */
-export const TEAM_RANK_PLAYLIST: Playlist = "2v2";
+/** Una casilla de la plantilla: el rango de un modo, o null si no lo ha declarado. */
+export interface RankSlot {
+  playlist: Playlist;
+  rank: RlRank | null;
+}
 
-/** El rango solo se enseña si el staff lo ha verificado; si no, ni el rango declarado. */
-export type TeamMemberRank =
-  { kind: "verified"; rank: RlRank } | { kind: "unverified" } | { kind: "none" };
+/**
+ * Lo que enseña la plantilla de los rangos de un jugador: los tres modos solo si el staff los ha
+ * verificado. Mientras no, ni los rangos declarados.
+ */
+export type TeamMemberRanks =
+  { kind: "verified"; slots: RankSlot[] } | { kind: "unverified" } | { kind: "none" };
 
-export function teamMemberRank(member: Pick<TeamMember, "ranks" | "rankStatus">): TeamMemberRank {
-  const declared = member.ranks.find((entry) => entry.playlist === TEAM_RANK_PLAYLIST);
-  if (!declared) return { kind: "none" };
+export function teamMemberRanks(member: Pick<TeamMember, "ranks" | "rankStatus">): TeamMemberRanks {
+  if (member.ranks.length === 0) return { kind: "none" };
   if (member.rankStatus !== "verified") return { kind: "unverified" };
-  return { kind: "verified", rank: declared.rank };
+  return {
+    kind: "verified",
+    slots: PLAYLISTS.map((playlist) => ({
+      playlist,
+      rank: member.ranks.find((entry) => entry.playlist === playlist)?.rank ?? null,
+    })),
+  };
 }
