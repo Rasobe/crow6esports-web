@@ -2329,18 +2329,11 @@
       },
       "finished": "Finished",
       "tournaments_empty": "No tournament needs an admin.",
-      "call": "Match {n}: {name} is asking for an admin ({reason}) · {time}",
-      "call_taken": "Match {n}: call from {name} handled ({reason}) · {time}",
-      "chat_one": "1 reported chat message",
-      "chat_many": "{count} reported chat messages",
       "reviews_empty": "No pending verifications.",
       "reviews_one": "1 pending verification.",
       "reviews_many": "{count} pending verifications.",
       "reviews_overdue_one": "1 has been waiting {days} days or more.",
       "reviews_overdue_many": "{count} have been waiting {days} days or more.",
-      "review_line_today": "{name}, waiting since today",
-      "review_line_one": "{name}, waiting for 1 day",
-      "review_line_many": "{name}, waiting for {days} days",
       "reviews_open": "Go to verifications",
       "tryouts_empty": "No new tryouts.",
       "tryouts_one": "1 unreviewed tryout.",
@@ -2384,7 +2377,60 @@
       "errors": {
         "invalid": "That job does not exist.",
         "job_failed": "A job failed. See the detail in the table."
-      }
+      },
+      "stats_label": "Alerts summary",
+      "stats": {
+        "matches": "Matches",
+        "calls": "Calls",
+        "chat": "Chat",
+        "reviews": "Verifications",
+        "tryouts": "Tryouts",
+        "jobs": "Jobs"
+      },
+      "all_clear_title": "All clear",
+      "all_clear": "Nothing needs the staff right now.",
+      "live": "Live",
+      "open_tournament": "Open tournament",
+      "kinds": {
+        "disputed": "Dispute",
+        "missing": "No-show",
+        "both_missing": "No-show",
+        "call": "Call",
+        "call_taken": "Handled",
+        "chat": "Chat"
+      },
+      "match": "Match {n}",
+      "vs": "vs",
+      "chat_title": "Chat moderation",
+      "texts": {
+        "disputed": "The results do not match: you decide the score.",
+        "missing": "{name} has not confirmed they are in the room.",
+        "both_missing": "Neither team has confirmed they are in the room.",
+        "call": "{name} is asking for an admin: {reason}.",
+        "call_taken": "An admin is already helping {name}: {reason}.",
+        "chat_one": "1 message reported by players.",
+        "chat_many": "{count} messages reported by players."
+      },
+      "actions": {
+        "disputed": "Set result",
+        "missing": "Resolve",
+        "both_missing": "Resolve",
+        "call": "Respond",
+        "call_taken": "See match",
+        "chat": "Review chat"
+      },
+      "ago": {
+        "now": "just now",
+        "minutes": "{count} min ago",
+        "hours": "{count} h ago",
+        "days_one": "1 day ago",
+        "days": "{count} days ago"
+      },
+      "waiting_today": "Today",
+      "waiting_one": "1 day",
+      "waiting_many": "{days} days",
+      "reviews_more": "and {count} more",
+      "review_action": "Review"
     },
     "login": {
       "page_title": "Sign in",

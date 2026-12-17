@@ -2329,18 +2329,11 @@
       },
       "finished": "Terminado",
       "tournaments_empty": "Ningún torneo necesita a un admin.",
-      "call": "Partido {n}: {name} pide un admin ({reason}) · {time}",
-      "call_taken": "Partido {n}: llamada de {name} atendida ({reason}) · {time}",
-      "chat_one": "1 mensaje del chat reportado",
-      "chat_many": "{count} mensajes del chat reportados",
       "reviews_empty": "No hay verificaciones pendientes.",
       "reviews_one": "1 verificación pendiente.",
       "reviews_many": "{count} verificaciones pendientes.",
       "reviews_overdue_one": "1 lleva {days} días o más esperando.",
       "reviews_overdue_many": "{count} llevan {days} días o más esperando.",
-      "review_line_today": "{name}, esperando desde hoy",
-      "review_line_one": "{name}, esperando desde hace 1 día",
-      "review_line_many": "{name}, esperando desde hace {days} días",
       "reviews_open": "Ir a verificaciones",
       "tryouts_empty": "No hay tryouts nuevos.",
       "tryouts_one": "1 tryout sin revisar.",
@@ -2384,7 +2377,60 @@
       "errors": {
         "invalid": "Esa tarea no existe.",
         "job_failed": "Alguna tarea ha fallado. Mira el detalle en la tabla."
-      }
+      },
+      "stats_label": "Resumen de avisos",
+      "stats": {
+        "matches": "Partidos",
+        "calls": "Llamadas",
+        "chat": "Chat",
+        "reviews": "Verificaciones",
+        "tryouts": "Tryouts",
+        "jobs": "Tareas"
+      },
+      "all_clear_title": "Todo en orden",
+      "all_clear": "No hay nada que necesite al staff ahora mismo.",
+      "live": "En juego",
+      "open_tournament": "Abrir torneo",
+      "kinds": {
+        "disputed": "Disputa",
+        "missing": "No se presenta",
+        "both_missing": "No se presenta",
+        "call": "Llamada",
+        "call_taken": "Atendida",
+        "chat": "Chat"
+      },
+      "match": "Partido {n}",
+      "vs": "vs",
+      "chat_title": "Moderación del chat",
+      "texts": {
+        "disputed": "Los resultados no coinciden: decide tú el marcador.",
+        "missing": "{name} no ha confirmado que está en la sala.",
+        "both_missing": "Ningún equipo ha confirmado que está en la sala.",
+        "call": "{name} pide un admin: {reason}.",
+        "call_taken": "Un admin ya atiende a {name}: {reason}.",
+        "chat_one": "1 mensaje reportado por los jugadores.",
+        "chat_many": "{count} mensajes reportados por los jugadores."
+      },
+      "actions": {
+        "disputed": "Poner resultado",
+        "missing": "Resolver",
+        "both_missing": "Resolver",
+        "call": "Atender",
+        "call_taken": "Ver partido",
+        "chat": "Revisar chat"
+      },
+      "ago": {
+        "now": "ahora mismo",
+        "minutes": "hace {count} min",
+        "hours": "hace {count} h",
+        "days_one": "hace 1 día",
+        "days": "hace {count} días"
+      },
+      "waiting_today": "Hoy",
+      "waiting_one": "1 día",
+      "waiting_many": "{days} días",
+      "reviews_more": "y {count} más",
+      "review_action": "Revisar"
     },
     "login": {
       "page_title": "Acceso",
