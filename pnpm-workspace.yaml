@@ -25,3 +25,12 @@ overrides:
   # astro2tsx 0.1.6 (lo usa `astro check`) pide la beta de @emnapi/runtime, que choca con la
   # fijación de arriba; la 0.1.5 usa la 1.11.3 y funciona igual
   "@astrojs/astro2tsx": 0.1.5
+  # Alertas de seguridad en dependencias internas; ninguno de los paquetes que las traen
+  # ha publicado aún una versión con el arreglo
+  # tar y path-to-regexp: solo los usa el adaptador de Vercel al compilar
+  tar@^7: ^8.0.2
+  path-to-regexp@>=4.0.0 <6.3.0: 6.3.0
+  # css-what: svgo (optimización de SVG de Astro) al compilar
+  css-what@^7: ^8.1.0
+  # sharp: libvips, libheif y librsvg con fallos; 0.35.6 los trae corregidos
+  sharp@<0.35.5: ^0.35.6
