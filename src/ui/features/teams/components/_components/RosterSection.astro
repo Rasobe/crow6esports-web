@@ -2,13 +2,14 @@
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import {
   memberPermissions,
-  teamMemberRank,
-  TEAM_RANK_PLAYLIST,
+  teamMemberRanks,
   type TeamMember,
+  type TeamMemberRanks,
   type TeamRole,
 } from "@/domain/teams/team";
+import { PLAYLISTS } from "@/domain/players/rl-profile";
 import RankBadge from "@/ui/features/players/components/rank-badge/RankBadge.astro";
-import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { rankLabel, rankShortLabel } from "@/ui/features/players/lib/rank-label";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { playerPath } from "@/ui/shared/lib/player-path";
 
@@ -37,8 +38,24 @@ interface MenuAction {
   danger?: boolean;
 }
 
+/** Siempre las tres casillas, para que las columnas cuadren entre jugadores. */
+function rankSlots(ranks: TeamMemberRanks) {
+  const slots =
+    ranks.kind === "verified"
+      ? ranks.slots
+      : PLAYLISTS.map((playlist) => ({ playlist, rank: null }));
+  return slots.map(({ playlist, rank }) => ({
+    playlist,
+    rank,
+    short: rank ? rankShortLabel(rank) : null,
+    label: rank
+      ? tt("slot_rank", { mode: playlist, rank: rankLabel(tp, rank) })
+      : tt("slot_empty", { mode: playlist }),
+  }));
+}
+
 const rows = members.map((member) => {
-  const rank = teamMemberRank(member);
+  const ranks = teamMemberRanks(member);
   const isSelf = member.publicId === viewerPublicId;
   const can = memberPermissions(viewerRole, member, isSelf);
   const name = member.displayName;
@@ -75,11 +92,12 @@ const rows = members.map((member) => {
     href: localizePath(locale, playerPath(member.publicId)),
     avatar: discordAvatarSrc(member.avatarUrl),
     initial: name.trim().charAt(0).toUpperCase() || "?",
-    rank,
-    rankText:
-      rank.kind === "verified"
-        ? `${rankLabel(tp, rank.rank)} (${TEAM_RANK_PLAYLIST})`
-        : tt(rank.kind === "unverified" ? "rank_unverified" : "no_rank_2v2"),
+    slots: rankSlots(ranks),
+    ranksVerified: ranks.kind === "verified",
+    rankNote:
+      ranks.kind === "verified"
+        ? null
+        : tt(ranks.kind === "unverified" ? "rank_unverified" : "no_ranks"),
     isSelf,
     actions: allowed,
   };
@@ -125,15 +143,36 @@ const rows = members.map((member) => {
             </span>
           )}
         </span>
-        <span
-          class:list={[
-            "team-member__rank",
-            member.rank.kind !== "verified" && "team-member__rank--muted",
-          ]}
-        >
-          {member.rank.kind === "verified" && <RankBadge rank={member.rank.rank} />}
-          {member.rankText}
-        </span>
+        <div class="team-member__ranks">
+          <ul
+            class="rank-slots"
+            aria-label={
+              member.ranksVerified ? tt("ranks_label", { name: member.displayName }) : undefined
+            }
+            aria-hidden={member.ranksVerified ? undefined : "true"}
+          >
+            {member.slots.map((slot) => (
+              <li
+                class:list={["rank-slot", !slot.rank && "rank-slot--empty"]}
+                title={member.ranksVerified ? slot.label : undefined}
+              >
+                <span class="rank-slot__mode" aria-hidden="true">
+                  {slot.playlist}
+                </span>
+                {slot.rank ? (
+                  <RankBadge rank={slot.rank} size="sm" />
+                ) : (
+                  <span class="rank-slot__blank" aria-hidden="true" />
+                )}
+                <span class="rank-slot__short" aria-hidden="true">
+                  {slot.short ?? "-"}
+                </span>
+                <span class="sr-only">{slot.label}</span>
+              </li>
+            ))}
+          </ul>
+          {member.rankNote && <p class="team-member__rank-note">{member.rankNote}</p>}
+        </div>
         <span class="team-member__actions">
           {member.actions.length > 0 && (
             <details class="member-menu">
