@@ -73,9 +73,13 @@ describe("decideAdminAccess", () => {
     // Verificar rangos también es suyo: sin verificar no se inscribe nadie
     expect(decide("/admin/reviews", "tournaments").kind).toBe("allow");
     expect(decide("/api/admin/reviews", "tournaments").kind).toBe("allow");
+    // Los avisos son su portada; lanzar las tareas automáticas es solo del superadmin
+    expect(decide("/admin/alerts", "tournaments").kind).toBe("allow");
+    expect(decide("/api/admin/alerts", "tournaments").kind).toBe("allow");
+    expect(decide("/api/admin/jobs", "tournaments").kind).toBe("forbidden");
     expect(decide("/admin", "tournaments")).toEqual({
       kind: "home_redirect",
-      path: "/admin/tournaments",
+      path: "/admin/alerts",
     });
     expect(decide("/admin/staff", "tournaments").kind).toBe("home_redirect");
     expect(decide("/api/admin/staff", "tournaments").kind).toBe("forbidden");
@@ -103,7 +107,7 @@ describe("decideAdminAccess", () => {
 describe("canUseAdminPath y adminHomeFor", () => {
   it("cada rol empieza en lo suyo y solo abre eso", () => {
     expect(adminHomeFor("superadmin")).toBe("/admin");
-    expect(adminHomeFor("tournaments")).toBe("/admin/tournaments");
+    expect(adminHomeFor("tournaments")).toBe("/admin/alerts");
     expect(canUseAdminPath("tournaments", "/admin/pickem")).toBe(false);
     expect(canUseAdminPath("superadmin", "/admin/pickem")).toBe(true);
   });

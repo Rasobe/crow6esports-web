@@ -2302,7 +2302,9 @@
       "tag": "Panel",
       "nav_label": "Panel",
       "logout": "Log out",
+      "alerts_pending": "{count} pending alerts",
       "nav": {
+        "alerts": "Alerts",
         "overview": "Overview",
         "tryouts": "Tryouts",
         "coaching": "Coaching",
@@ -2313,6 +2315,75 @@
         "ranks": "MMR ranks",
         "applications": "Applications",
         "competition": "Competition"
+      }
+    },
+    "alerts": {
+      "title": "Alerts",
+      "lead": "What needs someone from the staff right now. The page refreshes itself every minute.",
+      "failed": "Could not load: {sections}. The other alerts are up to date.",
+      "sections": {
+        "tournaments": "Tournaments",
+        "reviews": "Rank verifications",
+        "tryouts": "New tryouts",
+        "jobs": "Scheduled jobs"
+      },
+      "finished": "Finished",
+      "tournaments_empty": "No tournament needs an admin.",
+      "call": "Match {n}: {name} is asking for an admin ({reason}) · {time}",
+      "call_taken": "Match {n}: call from {name} handled ({reason}) · {time}",
+      "chat_one": "1 reported chat message",
+      "chat_many": "{count} reported chat messages",
+      "reviews_empty": "No pending verifications.",
+      "reviews_one": "1 pending verification.",
+      "reviews_many": "{count} pending verifications.",
+      "reviews_overdue_one": "1 has been waiting {days} days or more.",
+      "reviews_overdue_many": "{count} have been waiting {days} days or more.",
+      "review_line_today": "{name}, waiting since today",
+      "review_line_one": "{name}, waiting for 1 day",
+      "review_line_many": "{name}, waiting for {days} days",
+      "reviews_open": "Go to verifications",
+      "tryouts_empty": "No new tryouts.",
+      "tryouts_one": "1 unreviewed tryout.",
+      "tryouts_many": "{count} unreviewed tryouts.",
+      "tryouts_open": "See new tryouts",
+      "jobs_lead": "The jobs that run on their own. If one fails or stops running, it shows up here and the staff channel gets an alert.",
+      "jobs": {
+        "job": "Job",
+        "state": "State",
+        "last_run": "Last run",
+        "detail": "Detail"
+      },
+      "job_names": {
+        "tournaments": "Tournaments and player notices",
+        "pickem": "Predictions",
+        "rankReviews": "Verification reminder",
+        "retention": "Expired data deletion",
+        "pickemMorning": "Daily predictions summary"
+      },
+      "every": {
+        "tick": "every 15 min",
+        "morning": "every morning"
+      },
+      "health": {
+        "ok": "OK",
+        "failing": "Failing",
+        "late": "Late",
+        "never": "No data"
+      },
+      "failing_since": "Failing since {time}: {error}",
+      "late_detail": "It did not run when due. Check the Vercel crons.",
+      "last_ok": "Last OK: {time}",
+      "run": {
+        "tick": "Run the 15-min jobs now",
+        "morning": "Run the daily summary now"
+      },
+      "run_help": "Running them by hand does not change their schedule: it is useful to check they work again.",
+      "done": {
+        "ran": "Jobs ran without errors."
+      },
+      "errors": {
+        "invalid": "That job does not exist.",
+        "job_failed": "A job failed. See the detail in the table."
       }
     },
     "login": {

@@ -1,0 +1,291 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./staff-alerts-panel.scss";
+import "@/ui/shared/components/button/button.scss";
+import {
+  countStaffAlerts,
+  type StaffAlerts,
+  type TournamentAlerts,
+} from "@/application/admin/staff-alerts";
+import type { JobSchedule } from "@/domain/admin/scheduled-jobs";
+import { SCHEDULED_JOBS } from "@/domain/admin/scheduled-jobs";
+import { daysWaiting, REVIEW_REMINDER_AFTER_DAYS } from "@/domain/players/rank-review";
+import { numberMatches } from "@/domain/tournaments/match-number";
+import { formatDateTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
+import { matchAlertText } from "../../lib/match-alerts";
+import { CALL_REASON_LABELS } from "../../lib/tournament-labels";
+import { AdminNotice } from "../admin-notice";
+
+interface Props {
+  alerts: StaffAlerts;
+  now: Date;
+  done: string | null;
+  error: string | null;
+}
+
+const { alerts, now, done, error } = Astro.props;
+const t = adminTranslator("alerts");
+const total = countStaffAlerts(alerts);
+const errorMessage = adminErrorMessage("alerts.errors")(error);
+const doneMessage = done === "ran" ? t("done.ran") : null;
+
+/** Cada aviso de un torneo, con su enlace al sitio del panel donde se resuelve. */
+const tournamentItems = ({
+  tournament,
+  entries,
+  matches,
+  needingAdmin,
+  calls,
+  chatReports,
+}: TournamentAlerts) => {
+  const base = `/admin/tournaments/${tournament.slug}`;
+  const numbers = numberMatches(matches);
+  const names = new Map(entries.map((entry) => [entry.id, entry.name]));
+  const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : "?");
+  const alertItems = needingAdmin.map((alert) => ({
+    tone: "danger",
+    text: matchAlertText(alert, numbers, nameOf),
+    detail: null,
+    href: `${base}#partido-${alert.match.id}`,
+  }));
+  const callItems = calls.map(({ matchId, entryId, reason, message, createdAt, takenAt }) => ({
+    tone: takenAt ? "info" : "danger",
+    text: t(takenAt ? "call_taken" : "call", {
+      n: numbers.get(matchId) ?? "?",
+      name: nameOf(entryId),
+      reason: CALL_REASON_LABELS[reason],
+      time: formatDateTime(ADMIN_LOCALE, new Date(createdAt)),
+    }),
+    detail: message || null,
+    href: `${base}#partido-${matchId}`,
+  }));
+  const chatItems =
+    chatReports.length > 0
+      ? [
+          {
+            tone: "warning",
+            text: t(chatReports.length === 1 ? "chat_one" : "chat_many", {
+              count: chatReports.length,
+            }),
+            detail: null,
+            href: `${base}#moderacion`,
+          },
+        ]
+      : [];
+  return [...alertItems, ...callItems, ...chatItems];
+};
+
+const overdueReviews = alerts.reviews.filter(
+  ({ submittedAt }) => daysWaiting(submittedAt, now) >= REVIEW_REMINDER_AFTER_DAYS,
+).length;
+const REVIEWS_LISTED = 5;
+const reviewLineKey = (days: number) =>
+  days === 0 ? "review_line_today" : days === 1 ? "review_line_one" : "review_line_many";
+
+const SCHEDULE_FORMS: readonly JobSchedule[] = ["tick", "morning"];
+const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new Date(iso)) : "—");
+---
+
+<alerts-refresh>
+  <h1 class="admin__title">
+    {t("title")}
+    {total > 0 && <span class="pickem-admin__count">{total}</span>}
+  </h1>
+  <p class="pickem-admin__help">{t("lead")}</p>
+
+  {doneMessage && <AdminNotice tone="success" message={doneMessage} />}
+  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {alerts.failed.length > 0 && (
+    <AdminNotice
+      tone="error"
+      message={t("failed", {
+        sections: alerts.failed.map((section) => t(`sections.${section}`)).join(", "),
+      })}
+    />
+  )}
+
+  <section class="pickem-admin__section" id="torneos" aria-labelledby="alerts-tournaments">
+    <h2 id="alerts-tournaments" class="pickem-admin__section-title">
+      {t("sections.tournaments")}
+    </h2>
+    {alerts.tournaments.length === 0 ? (
+      <p class="staff-alerts__empty">{t("tournaments_empty")}</p>
+    ) : (
+      <div class="staff-alerts__groups">
+        {alerts.tournaments.map((group) => (
+          <article class="staff-alerts__group">
+            <h3 class="staff-alerts__group-title">
+              <a href={`/admin/tournaments/${group.tournament.slug}`}>{group.tournament.name}</a>
+              {group.tournament.status === "finished" && (
+                <span class="staff-alerts__tag">{t("finished")}</span>
+              )}
+            </h3>
+            <ul class="staff-alerts__list">
+              {tournamentItems(group).map(({ tone, text, detail, href }) => (
+                <li class="staff-alerts__item" data-tone={tone}>
+                  <a href={href}>{text}</a>
+                  {detail && <p class="staff-alerts__detail">«{detail}»</p>}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section class="pickem-admin__section" id="verificaciones" aria-labelledby="alerts-reviews">
+    <h2 id="alerts-reviews" class="pickem-admin__section-title">
+      {t("sections.reviews")}
+    </h2>
+    {alerts.reviews.length === 0 ? (
+      <p class="staff-alerts__empty">{t("reviews_empty")}</p>
+    ) : (
+      <div class="staff-alerts__group">
+        <p class="staff-alerts__summary">
+          {t(alerts.reviews.length === 1 ? "reviews_one" : "reviews_many", {
+            count: alerts.reviews.length,
+          })}
+          {overdueReviews > 0 && (
+            <strong class="staff-alerts__late">
+              {" "}
+              {t(overdueReviews === 1 ? "reviews_overdue_one" : "reviews_overdue_many", {
+                count: overdueReviews,
+                days: REVIEW_REMINDER_AFTER_DAYS,
+              })}
+            </strong>
+          )}
+        </p>
+        <ul class="staff-alerts__list">
+          {alerts.reviews.slice(0, REVIEWS_LISTED).map(({ displayName, submittedAt }) => {
+            const days = daysWaiting(submittedAt, now);
+            return (
+              <li
+                class="staff-alerts__item"
+                data-tone={days >= REVIEW_REMINDER_AFTER_DAYS ? "warning" : "info"}
+              >
+                {t(reviewLineKey(days), { name: displayName, days })}
+              </li>
+            );
+          })}
+        </ul>
+        <a class="btn btn--ghost btn--sm" href="/admin/reviews">
+          {t("reviews_open")}
+        </a>
+      </div>
+    )}
+  </section>
+
+  {alerts.newTryouts !== null && (
+    <section class="pickem-admin__section" id="tryouts" aria-labelledby="alerts-tryouts">
+      <h2 id="alerts-tryouts" class="pickem-admin__section-title">
+        {t("sections.tryouts")}
+      </h2>
+      {alerts.newTryouts === 0 ? (
+        <p class="staff-alerts__empty">{t("tryouts_empty")}</p>
+      ) : (
+        <div class="staff-alerts__group">
+          <p class="staff-alerts__summary">
+            {t(alerts.newTryouts === 1 ? "tryouts_one" : "tryouts_many", {
+              count: alerts.newTryouts,
+            })}
+          </p>
+          <a class="btn btn--ghost btn--sm" href="/admin/tryouts?status=new">
+            {t("tryouts_open")}
+          </a>
+        </div>
+      )}
+    </section>
+  )}
+
+  {alerts.jobs && (
+    <section class="pickem-admin__section" id="tareas" aria-labelledby="alerts-jobs">
+      <h2 id="alerts-jobs" class="pickem-admin__section-title">
+        {t("sections.jobs")}
+      </h2>
+      <p class="pickem-admin__help">{t("jobs_lead")}</p>
+      <div class="pickem-admin__table-wrap">
+        <table class="pickem-admin__table staff-alerts__jobs">
+          <thead>
+            <tr>
+              <th scope="col">{t("jobs.job")}</th>
+              <th scope="col">{t("jobs.state")}</th>
+              <th scope="col">{t("jobs.last_run")}</th>
+              <th scope="col">{t("jobs.detail")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {alerts.jobs.map(({ job, status, health }) => (
+              <tr>
+                <th scope="row">
+                  {t(`job_names.${job}`)}
+                  <span class="staff-alerts__every">
+                    {t(`every.${SCHEDULED_JOBS[job].schedule}`)}
+                  </span>
+                </th>
+                <td>
+                  <span class="staff-alerts__health" data-health={health}>
+                    {t(`health.${health}`)}
+                  </span>
+                </td>
+                <td>{lastRun(status?.lastRunAt ?? null)}</td>
+                <td class="staff-alerts__job-detail">
+                  {health === "failing" && status
+                    ? t("failing_since", {
+                        time: lastRun(status.failingSince),
+                        error: status.lastError ?? "",
+                      })
+                    : health === "late"
+                      ? t("late_detail")
+                      : status?.lastOkAt
+                        ? t("last_ok", { time: lastRun(status.lastOkAt) })
+                        : "—"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="staff-alerts__run">
+        {SCHEDULE_FORMS.map((schedule) => (
+          <form method="post" action="/api/admin/jobs" data-run-job>
+            <input type="hidden" name="schedule" value={schedule} />
+            <button type="submit" class="btn btn--ghost btn--sm">
+              {t(`run.${schedule}`)}
+            </button>
+          </form>
+        ))}
+      </div>
+      <p class="pickem-admin__help">{t("run_help")}</p>
+    </section>
+  )}
+</alerts-refresh>
+
+<script>
+  /** Se recarga sola mientras está a la vista, salvo si se está lanzando una tarea. */
+  const REFRESH_MS = 60_000;
+
+  class AlertsRefresh extends HTMLElement {
+    private timer = 0;
+    private isBusy = false;
+
+    connectedCallback() {
+      this.querySelectorAll("form[data-run-job]").forEach((form) =>
+        form.addEventListener("submit", () => {
+          this.isBusy = true;
+          form.querySelector("button")?.setAttribute("disabled", "");
+        }),
+      );
+      this.timer = window.setInterval(() => {
+        if (!this.isBusy && document.visibilityState === "visible") window.location.reload();
+      }, REFRESH_MS);
+    }
+
+    disconnectedCallback() {
+      window.clearInterval(this.timer);
+    }
+  }
+
+  if (!customElements.get("alerts-refresh")) customElements.define("alerts-refresh", AlertsRefresh);
+</script>

@@ -2302,7 +2302,9 @@
       "tag": "Panel",
       "nav_label": "Panel",
       "logout": "Salir",
+      "alerts_pending": "{count} avisos pendientes",
       "nav": {
+        "alerts": "Avisos",
         "overview": "Resumen",
         "tryouts": "Tryouts",
         "coaching": "Coaching",
@@ -2313,6 +2315,75 @@
         "ranks": "Rangos MMR",
         "applications": "Solicitudes",
         "competition": "Competición"
+      }
+    },
+    "alerts": {
+      "title": "Avisos",
+      "lead": "Lo que necesita a alguien del staff ahora mismo. La página se actualiza sola cada minuto.",
+      "failed": "No se pudo cargar: {sections}. El resto de avisos está al día.",
+      "sections": {
+        "tournaments": "Torneos",
+        "reviews": "Verificaciones de rango",
+        "tryouts": "Tryouts nuevos",
+        "jobs": "Tareas automáticas"
+      },
+      "finished": "Terminado",
+      "tournaments_empty": "Ningún torneo necesita a un admin.",
+      "call": "Partido {n}: {name} pide un admin ({reason}) · {time}",
+      "call_taken": "Partido {n}: llamada de {name} atendida ({reason}) · {time}",
+      "chat_one": "1 mensaje del chat reportado",
+      "chat_many": "{count} mensajes del chat reportados",
+      "reviews_empty": "No hay verificaciones pendientes.",
+      "reviews_one": "1 verificación pendiente.",
+      "reviews_many": "{count} verificaciones pendientes.",
+      "reviews_overdue_one": "1 lleva {days} días o más esperando.",
+      "reviews_overdue_many": "{count} llevan {days} días o más esperando.",
+      "review_line_today": "{name}, esperando desde hoy",
+      "review_line_one": "{name}, esperando desde hace 1 día",
+      "review_line_many": "{name}, esperando desde hace {days} días",
+      "reviews_open": "Ir a verificaciones",
+      "tryouts_empty": "No hay tryouts nuevos.",
+      "tryouts_one": "1 tryout sin revisar.",
+      "tryouts_many": "{count} tryouts sin revisar.",
+      "tryouts_open": "Ver tryouts nuevos",
+      "jobs_lead": "Las tareas que corren solas. Si una falla o deja de ejecutarse, aparece aquí y llega un aviso al canal del staff.",
+      "jobs": {
+        "job": "Tarea",
+        "state": "Estado",
+        "last_run": "Última ejecución",
+        "detail": "Detalle"
+      },
+      "job_names": {
+        "tournaments": "Torneos y avisos a jugadores",
+        "pickem": "Predicciones",
+        "rankReviews": "Recordatorio de verificaciones",
+        "retention": "Borrado de datos caducados",
+        "pickemMorning": "Resumen diario de predicciones"
+      },
+      "every": {
+        "tick": "cada 15 min",
+        "morning": "cada mañana"
+      },
+      "health": {
+        "ok": "Bien",
+        "failing": "Fallando",
+        "late": "Con retraso",
+        "never": "Sin datos"
+      },
+      "failing_since": "Falla desde {time}: {error}",
+      "late_detail": "No se ha ejecutado cuando tocaba. Revisa los cron de Vercel.",
+      "last_ok": "Bien por última vez: {time}",
+      "run": {
+        "tick": "Ejecutar ahora las tareas de 15 min",
+        "morning": "Ejecutar ahora el resumen diario"
+      },
+      "run_help": "Lanzarlas a mano no cambia su calendario: es útil para comprobar que vuelven a funcionar.",
+      "done": {
+        "ran": "Tareas ejecutadas sin errores."
+      },
+      "errors": {
+        "invalid": "Esa tarea no existe.",
+        "job_failed": "Alguna tarea ha fallado. Mira el detalle en la tabla."
       }
     },
     "login": {

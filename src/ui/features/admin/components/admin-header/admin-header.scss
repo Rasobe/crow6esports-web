@@ -118,6 +118,21 @@
     }
   }
 
+  .admin-header__badge {
+    min-width: 1.25rem;
+    padding: 0 var(--space-1);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-2xs);
+    line-height: 1.25rem;
+    text-align: center;
+    color: var(--text-primary);
+    background: var(--danger);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   .admin-header__link--active {
     color: var(--text-primary);
     border-bottom-color: var(--brand);
