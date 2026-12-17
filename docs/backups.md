@@ -14,7 +14,7 @@ GitHub desactiva las tareas programadas de un repositorio público tras 60 días
 
 ## Puesta en marcha (una vez)
 
-1. **Instalar age** en el Mac: `brew install age`.
+1. **Instalar age** en el Mac: `brew install age`. Hace falta la 1.4 o posterior, que genera claves post-cuánticas (`age1pq…`); el workflow usa la misma versión.
 2. **Generar las claves:** `age-keygen -o crow6-backup.key`. El comando muestra la clave pública (`age1…`).
 3. **Guardar la clave privada:** copia el contenido entero de `crow6-backup.key` en una nota segura de Bitwarden y borra el fichero. Sin ella no se puede abrir ninguna copia.
 4. **Configurar GitHub** en Settings → Secrets and variables → Actions:

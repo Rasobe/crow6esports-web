@@ -32,8 +32,19 @@ jobs:
       - uses: actions/checkout@v7
       - uses: supabase/setup-cli@v3
 
+      # La de apt es antigua y no entiende las claves post-cuánticas (age1pq…) de age 1.4
       - name: Instalar age
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq age
+        env:
+          AGE_VERSION: v1.4.0
+          AGE_SHA256: 63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd
+        run: |
+          curl -sSfL -o age.tar.gz \
+            "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz"
+          echo "$AGE_SHA256  age.tar.gz" | sha256sum -c -
+          tar -xzf age.tar.gz
+          sudo install age/age /usr/local/bin/age
+          rm -rf age age.tar.gz
+          age --version
 
       - name: Volcar la base de datos
         run: |
