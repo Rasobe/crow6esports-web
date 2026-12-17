@@ -1554,7 +1554,7 @@
   "privacy": {
     "seo": {
       "title": "Privacy policy: how we handle your data",
-      "description": "Which personal data Crow 6 eSports handles on its website (tryouts, predictions, contact and analytics), why, for how long and how to use your rights."
+      "description": "Which personal data Crow 6 eSports handles on its website (tryouts, predictions, profiles, teams and tournaments), why, for how long and your rights."
     },
     "eyebrow": "Legal",
     "title": "Privacy policy",
@@ -1572,11 +1572,19 @@
       },
       "pickem": {
         "title": "RLCS predictions",
-        "body": "If you play the predictions you sign in with Discord, which sends us your id, name, avatar and email. We also store your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your Discord name and points; the email only identifies your account and we never publish it or use it to contact you.\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account, and you can delete them yourself with the «Delete my data» button in the predictions section. You must be 14 or older to play."
+        "body": "If you play the predictions you sign in with Discord, which sends us your id, name, avatar and email. We also store your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your Discord name and points; the email only identifies your account and we never publish it or use it to contact you.\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account. You must be 14 or older to play."
       },
       "profile": {
-        "title": "Player profile",
-        "body": "When you accept the prediction rules we create your player profile, a single account for everything you do on the site. It is public and shows your Discord name, the date you joined and, for each prediction event, your points, correct picks and rank. Your individual predictions are never published. Your profile also appears in the public player list, with your avatar and your highest rank if you added one.\n\nIf you want, you can add a link to your RL Tracker profile and your rank in each Rocket League playlist. You provide this data yourself, it is optional and your profile shows it as self-reported. We only link to RL Tracker: we never read or store data from that site.\n\nThe legal basis is your consent. You can change or remove this data at any time from «Edit profile», and the «Delete my data» button deletes the whole profile together with your predictions."
+        "title": "Player profile and rank verification",
+        "body": "When you accept the prediction rules we create your player profile, a single account for everything you do on the site: predictions, teams and tournaments. It is public and shows your Discord name and avatar, the date you joined, your prediction results (points, correct picks and position, never your individual picks), your teams and the tournaments you played. You also appear in the public player list.\n\nIf you want, you can add a link to your RL Tracker profile and your peak in each playlist with its MMR. They are optional, but you need them to sign up for tournaments. The staff checks them by hand on RL Tracker, and your profile shows the rank, the MMR and whether they are verified, pending or unverified. We never read or copy data from RL Tracker automatically: we only store the link and what you type.\n\nFor each verification we store when you sent it, the outcome, when and which staff member reviewed it and, if it is rejected, the reason, which we show you in your account. An RL Tracker account can only be verified on one profile; to check this, the staff can see which other profiles use the same link. When you send your ranks, the staff gets a notice with your name in its private Discord channel.\n\nThe legal basis is your consent. You can change or remove this data at any time from «Edit profile»; if you remove your peaks, their verification is deleted too."
+      },
+      "tournaments": {
+        "title": "Teams and tournaments",
+        "body": "If you create or join a team, its name and roster (each player and who the captain is) are public. When a team signs up for a tournament we store the entry, its players, who made it and its check-in. The registered teams, the bracket and the results are published on the tournament page.\n\nDuring matches, both teams and the staff share data that is not public: the game lobby, the match chat, the result each team reports with its screenshot or replay if attached, replay links and calls to the staff. You can report messages from the other team; the staff can hide them or mute their author for the tournament, and every staff decision is written down with its reason in the tournament's internal log.\n\n60 days after a tournament ends we delete its chat, mutes, lobbies, bell notifications and the uploaded screenshots and replays. We keep the registered teams, the bracket, the results and the decision log, so the tournament history stays correct.\n\nThe legal basis is your consent and the rules of the tournament you sign up for."
+      },
+      "notifications": {
+        "title": "Website notifications",
+        "body": "The bell in the header tells you about what affects you: your entries, your matches, staff announcements to the teams of a tournament or the outcome of your verification. Only you see them. A tournament's notifications are deleted 60 days after it ends, and the rest when you delete your account."
       },
       "contact": {
         "title": "Contact",
@@ -1588,23 +1596,23 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "We only use technical cookies, needed for specific parts of the website to work: the predictions session, when you sign in with Discord and the session of the club's internal panel. We use no advertising or tracking cookies, which is why we do not ask for consent with a cookie banner.\n\nThe video on the home page does not load until you click it. When you play it, YouTube serves it in its privacy-enhanced mode and may use its own cookies under its policy."
+        "body": "We only use technical cookies, needed for specific parts of the website to work: your account session when you sign in with Discord and the session of the club's internal panel. We use no advertising or tracking cookies, which is why we do not ask for consent with a cookie banner.\n\nSo the header shows correctly from the start, your browser keeps the initial of your name and the address of your avatar in its local storage. It is sent to no one and is deleted when you sign out.\n\nThe video on the home page does not load until you click it. When you play it, YouTube serves it in its privacy-enhanced mode and may use its own cookies under its policy."
       },
       "processors": {
         "title": "Who we share your data with",
-        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database, with servers in the European Union), Resend (sending the club a notice of each tryout application) and Discord (sign in to the predictions).\n\nVercel and Resend are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
+        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database and match files, with servers in the European Union), Resend (sending the club a notice of each tryout application) and Discord (sign in and internal notices to the staff's private channel).\n\nVercel and Resend are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
       },
       "rights": {
         "title": "Your rights",
-        "body": "You can ask us to access, correct, delete, restrict or port your data, object to its use, and withdraw your consent at any time by writing to {email}. We will reply within one month.\n\nIf you think we handle your data badly, you can complain to the {aepd} (aepd.es)."
+        "body": "The «Delete my data» button, on the predictions page, deletes your whole account: profile, predictions, ranks and their verification, the teams you captain, your place in other teams, your entries, your messages and your notifications. For tournaments already played, the team results and the staff decision log remain.\n\nYou can also ask us to access, correct, delete, restrict or port your data, object to its use, and withdraw your consent at any time by writing to {email}. We will reply within one month.\n\nIf you think we handle your data badly, you can complain to the {aepd} (aepd.es)."
       },
       "minors": {
         "title": "Minors",
-        "body": "The tryouts and the predictions are for people aged 14 or older. If we find out that someone younger has sent us data, we delete it."
+        "body": "To apply to the tryouts or create an account (and with it play the predictions, join teams and enter tournaments) you must be 14 or older: in Spain that is the age from which you can give your own consent. If we find out that someone under 14 has given us data, we delete their account and data. If you are their parent or guardian, write to {email} and we will do it.\n\nYour profile shows your Discord name and avatar. If you are a minor, we recommend they do not show your real name or your face.\n\nThe match chat is only read by both teams and the staff, who moderate it: if a message bothers you, report it and the staff can hide it or mute its author."
       },
       "security": {
         "title": "Security",
-        "body": "The website always runs over an encrypted connection (HTTPS), access to the data is limited to whoever needs it in the club, and the database enforces rules that stop anyone from seeing or changing data that is not theirs."
+        "body": "The website always runs over an encrypted connection (HTTPS), access to the data is limited to whoever needs it in the club, and the database enforces rules that stop anyone from seeing or changing data that is not theirs: for example, a match's lobby and chat are only visible to its two teams and the staff."
       },
       "changes": {
         "title": "Changes",
