@@ -457,10 +457,11 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 - **Historial de pg_cron:** se borra lo de más de 7 días cada noche.
 - **Base de datos:** `20270111090000_add_minute_tournament_cron.sql`.
 
-## 38. Rango verificado en la plantilla del equipo
+## 38. Rangos verificados en la plantilla del equipo
 
-- **Qué se ve:** junto a cada jugador, su rango de 2v2 con la insignia, solo si el staff ha verificado sus rangos. Nunca el MMR.
-- **Sin verificar:** si ha declarado el 2v2 pero la revisión está pendiente, rechazada o no la ha pedido, sale "Rango sin verificar" y no se enseña el rango declarado.
-- **Sin rango:** si no ha declarado el 2v2, sale "Sin rango de 2v2", aunque tenga rango en otros modos.
+- **Qué se ve:** junto a cada jugador, tres casillas fijas (1v1, 2v2 y 3v3), cada una con la insignia y la abreviatura de la comunidad (GC1, C2, D3, SSL), solo si el staff ha verificado sus rangos. El nombre completo sale al pasar el ratón y en el lector de pantalla. Nunca el MMR.
+- **Modo sin rango:** la casilla queda vacía, con el corte en diagonal.
+- **Sin verificar:** si ha declarado algún rango pero la revisión está pendiente, rechazada o no la ha pedido, las tres casillas salen vacías con "Rango sin verificar". No se enseña ningún rango declarado.
+- **Sin rangos:** si no ha declarado ninguno, las casillas vacías con "Sin rangos declarados".
 - **Quién lo ve:** cualquiera que abra el equipo; la plantilla es pública.
 - **Base de datos:** `20270112090000_add_team_roster_rank_status.sql` (`team_roster` devuelve también `rank_status`).

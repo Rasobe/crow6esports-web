@@ -7,7 +7,7 @@ import {
   memberPermissions,
   splitRoster,
   TEAM_MAX_MEMBERS,
-  teamMemberRank,
+  teamMemberRanks,
   validateTeamDraft,
 } from "./team";
 
@@ -127,7 +127,7 @@ it("splitRoster separa jugadores y staff", () => {
   expect(roster.staff.map((item) => item.publicId)).toEqual(["a"]);
 });
 
-describe("teamMemberRank", () => {
+describe("teamMemberRanks", () => {
   const rank = (playlist: "1v1" | "2v2" | "3v3", value: string) => ({
     playlist,
     rank: value,
@@ -135,24 +135,27 @@ describe("teamMemberRank", () => {
     updatedAt: "",
   });
 
-  it("enseña el rango de 2v2 si el staff lo ha verificado", () => {
-    const ranks = [rank("3v3", "champion_1"), rank("2v2", "diamond_2")];
-    expect(teamMemberRank({ ranks, rankStatus: "verified" })).toEqual({
+  it("enseña los tres modos en orden si el staff los ha verificado", () => {
+    const ranks = [rank("3v3", "grand_champion_1"), rank("2v2", "champion_2")];
+    expect(teamMemberRanks({ ranks, rankStatus: "verified" })).toEqual({
       kind: "verified",
-      rank: "diamond_2",
+      slots: [
+        { playlist: "1v1", rank: null },
+        { playlist: "2v2", rank: "champion_2" },
+        { playlist: "3v3", rank: "grand_champion_1" },
+      ],
     });
   });
 
-  it("no enseña el rango declarado mientras no esté verificado", () => {
+  it("no enseña los rangos declarados mientras no estén verificados", () => {
     const ranks = [rank("2v2", "diamond_2")];
     for (const rankStatus of ["pending", "rejected", null] as const) {
-      expect(teamMemberRank({ ranks, rankStatus })).toEqual({ kind: "unverified" });
+      expect(teamMemberRanks({ ranks, rankStatus })).toEqual({ kind: "unverified" });
     }
   });
 
-  it("sin rango de 2v2 no cuenta el de otros modos", () => {
-    const ranks = [rank("3v3", "champion_1")];
-    expect(teamMemberRank({ ranks, rankStatus: "verified" })).toEqual({ kind: "none" });
-    expect(teamMemberRank({ ranks: [], rankStatus: null })).toEqual({ kind: "none" });
+  it("sin rangos declarados no hay nada que enseñar", () => {
+    expect(teamMemberRanks({ ranks: [], rankStatus: null })).toEqual({ kind: "none" });
+    expect(teamMemberRanks({ ranks: [], rankStatus: "verified" })).toEqual({ kind: "none" });
   });
 });
