@@ -1,0 +1,37 @@
+---
+/**
+ * El de `@vercel/speed-insights/astro`, pero sin registrar dos veces su elemento. Si alguien navega
+ * con el router desde una página de un despliegue anterior, llega el script de las dos versiones y
+ * el segundo `customElements.define` lanzaba un error en cada visita así.
+ */
+const params = JSON.stringify(Astro.params);
+---
+
+<vercel-speed-insights
+  data-params={params}
+  data-pathname={Astro.url.pathname}
+></vercel-speed-insights>
+
+<script>
+  import { computeRoute, injectSpeedInsights } from "@vercel/speed-insights";
+
+  const TAG = "vercel-speed-insights";
+
+  class VercelSpeedInsights extends HTMLElement {
+    constructor() {
+      super();
+      const params = JSON.parse(this.dataset.params ?? "{}") as Record<string, string>;
+      // Vercel las define al compilar si el proyecto cambia la ruta o la configuración de la medición
+      injectSpeedInsights(
+        {
+          route: computeRoute(this.dataset.pathname ?? "", params),
+          framework: "astro",
+          basePath: import.meta.env.PUBLIC_VERCEL_OBSERVABILITY_BASEPATH as string | undefined,
+        },
+        import.meta.env.PUBLIC_VERCEL_OBSERVABILITY_CLIENT_CONFIG as string | undefined,
+      );
+    }
+  }
+
+  if (!customElements.get(TAG)) customElements.define(TAG, VercelSpeedInsights);
+</script>

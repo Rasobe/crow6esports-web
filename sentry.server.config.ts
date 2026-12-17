@@ -6,6 +6,9 @@ Sentry.init({
   environment: import.meta.env.PUBLIC_SENTRY_ENVIRONMENT,
   dataCollection: { ...SENTRY_DATA_COLLECTION, httpBodies: [] },
   tracesSampleRate: 0,
+  // Avisos de Node (p. ej. ExperimentalWarning de vm en Node 26) que alguna dependencia escribe en
+  // la consola: captureConsoleIntegration los convertía en incidencias en cada arranque en frío
+  ignoreErrors: [/ExperimentalWarning/],
   integrations: [
     // Reenvía a Sentry lo que manda el navegador a /api/monitoring
     Sentry.serveTunnelIntegration({ path: SENTRY_TUNNEL_PATH }),
