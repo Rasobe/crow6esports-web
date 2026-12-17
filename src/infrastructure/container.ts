@@ -46,6 +46,7 @@ import type { AnnouncementRepository } from "@/domain/tournaments/announcement";
 import type { NotificationOutbox } from "@/domain/players/notification";
 import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { TournamentRetention } from "@/domain/tournaments/data-retention";
+import type { EscalationLedger } from "@/domain/tournaments/match-escalation";
 import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import type { RulesTemplateRepository } from "@/domain/tournaments/rules";
 import { createSupabaseRulesTemplateRepository } from "@/infrastructure/tournaments/rule-templates.supabase-repository";
@@ -104,6 +105,7 @@ import {
   createSupabasePlayerChat,
 } from "./tournaments/match-chat.supabase";
 import { createSupabaseTournamentRetention } from "./tournaments/data-retention.supabase-repository";
+import { createSupabaseEscalationLedger } from "./tournaments/escalation-ledger.supabase";
 import { createSupabaseEvidenceFiles } from "./tournaments/evidence.supabase-files";
 import { createSupabaseTournamentAdminRepository } from "./tournaments/tournament-admin.supabase-repository";
 import {
@@ -287,6 +289,9 @@ export const container = {
   },
   get tournamentRetention(): TournamentRetention {
     return createSupabaseTournamentRetention(resolveSupabaseClient());
+  },
+  get escalationLedger(): EscalationLedger {
+    return createSupabaseEscalationLedger(resolveSupabaseClient());
   },
   get publicPlayerDirectory(): PublicPlayerDirectory {
     return createSupabasePublicPlayerDirectory(resolveSupabaseClient());

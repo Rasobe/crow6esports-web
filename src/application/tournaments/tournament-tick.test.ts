@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { EscalationLedger } from "@/domain/tournaments/match-escalation";
 import type { MatchReport } from "@/domain/tournaments/match-report";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import {
@@ -23,7 +24,16 @@ let matches: TournamentMatch[];
 let reports: MatchReport[];
 let repository: TournamentAdminRepository;
 const notify = vi.fn(async () => {});
-const tick = (at: number) => runTournamentTick({ repository, notify }, minute(at));
+let claimed: Set<string>;
+const ledger: EscalationLedger = {
+  claim: async (matchId, { reason, since }) => {
+    const key = `${matchId}:${reason}:${since.toISOString()}`;
+    if (claimed.has(key)) return false;
+    claimed.add(key);
+    return true;
+  },
+};
+const tick = (at: number) => runTournamentTick({ repository, ledger, notify }, minute(at));
 const report = (slot: "a" | "b", at: number, evidenceFile: string | null = null): MatchReport => ({
   matchId: "m1",
   slot,
@@ -34,6 +44,7 @@ const report = (slot: "a" | "b", at: number, evidenceFile: string | null = null)
 
 beforeEach(() => {
   notify.mockClear();
+  claimed = new Set();
   reports = [];
   let id = 0;
   matches = buildTournamentBracket(
@@ -74,6 +85,11 @@ describe("runTournamentTick", () => {
     for (let at = 30; at <= 120; at += 15) await tick(at + (at % 2 ? 14 : 1));
     expect(notify).toHaveBeenCalledOnce();
     expect(notify).toHaveBeenCalledWith(expect.objectContaining({ reason: "conflict" }));
+  });
+
+  it("avisa una sola vez aunque la tarea corra cada minuto", async () => {
+    for (let at = 0; at <= 40; at++) await tick(at);
+    expect(notify).toHaveBeenCalledOnce();
   });
 
   it("con las dos capturas no repite el aviso", async () => {

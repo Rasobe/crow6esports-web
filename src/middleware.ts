@@ -10,15 +10,33 @@ import {
 } from "@/domain/keystatic/keystatic-access";
 import { guardAdminRequest } from "@/infrastructure/admin/admin-guard";
 import { container } from "@/infrastructure/container";
-import { applySecurityHeaders } from "@/infrastructure/http/security-headers";
+import { inlineScriptHashes } from "@/infrastructure/http/inline-script-hashes";
+import {
+  applyPageSecurityHeaders,
+  applySecurityHeaders,
+} from "@/infrastructure/http/security-headers";
 import { guardKeystaticRequest } from "@/infrastructure/keystatic/keystatic-guard";
 import { resolveGithubSession } from "@/infrastructure/keystatic/github-session";
+import {
+  CDN_CACHE_HEADER,
+  cdnCacheControl,
+  isShareable,
+  pageCachePolicy,
+} from "@/ui/routing/page-cache";
 import { resolveLocale, resolveRequest } from "@/ui/routing/resolve-request";
 
 const PRIVATE_RESPONSE_HEADERS = {
   "X-Robots-Tag": "noindex, nofollow",
   "Cache-Control": "no-store",
 } as const;
+
+const withCdnCache = (response: Response, pathname: string) => {
+  const policy = pageCachePolicy(pathname);
+  if (policy && isShareable(response.status, response.headers.has("Set-Cookie"))) {
+    response.headers.set(CDN_CACHE_HEADER, cdnCacheControl(policy));
+  }
+  return response;
+};
 
 const withPrivateHeaders = (response: Response) => {
   for (const [name, value] of Object.entries(PRIVATE_RESPONSE_HEADERS)) {
@@ -91,6 +109,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
 
   const response = await (route.kind === "rewrite" ? context.rewrite(route.path) : next());
-  const secured = applySecurityHeaders(response, isDev);
-  return isAdminPath(pathname) ? withPrivateHeaders(secured) : secured;
+  const secured = await applyPageSecurityHeaders(response, isDev, inlineScriptHashes);
+  return isAdminPath(pathname) ? withPrivateHeaders(secured) : withCdnCache(secured, pathname);
 });

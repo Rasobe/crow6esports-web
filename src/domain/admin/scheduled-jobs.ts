@@ -1,13 +1,14 @@
-import { TICK_MINUTES } from "@/domain/tournaments/match-escalation";
-
+/** El tick de vercel.json: el plan Hobby no permite ir más a menudo. */
+export const TICK_MINUTES = 15;
 const DAY_MINUTES = 24 * 60;
 
 /**
- * Las tareas programadas y cada cuánto se lanzan. Las cuatro primeras van en el tick de
- * vercel.json; la última, en el aviso diario de las predicciones.
+ * Las tareas programadas y cada cuánto se lanzan. Los torneos van cada minuto desde pg_cron de
+ * Supabase, para cerrar plazos a su hora; el tick de vercel.json los relanza si pg_cron se para.
+ * Las tres siguientes van en el tick, y la última, en el aviso diario de las predicciones.
  */
 export const SCHEDULED_JOBS = {
-  tournaments: { schedule: "tick", everyMinutes: TICK_MINUTES },
+  tournaments: { schedule: "minute", everyMinutes: 1, fallback: "tick" },
   pickem: { schedule: "tick", everyMinutes: TICK_MINUTES },
   rankReviews: { schedule: "tick", everyMinutes: TICK_MINUTES },
   retention: { schedule: "tick", everyMinutes: TICK_MINUTES },
@@ -18,7 +19,7 @@ export type ScheduledJob = keyof typeof SCHEDULED_JOBS;
 export type JobSchedule = (typeof SCHEDULED_JOBS)[ScheduledJob]["schedule"];
 
 export const SCHEDULED_JOB_NAMES = Object.keys(SCHEDULED_JOBS) as ScheduledJob[];
-export const JOB_SCHEDULES: readonly JobSchedule[] = ["tick", "morning"];
+export const JOB_SCHEDULES: readonly JobSchedule[] = ["minute", "tick", "morning"];
 
 export const isJobSchedule = (value: unknown): value is JobSchedule =>
   (JOB_SCHEDULES as readonly unknown[]).includes(value);
@@ -87,6 +88,21 @@ export function jobHealth(job: ScheduledJob, status: JobStatus | null, now: Date
   const lateAfter = (2 * SCHEDULED_JOBS[job].everyMinutes + LATE_MARGIN_MINUTES) * 60_000;
   return now.getTime() - new Date(status.lastRunAt).getTime() > lateAfter ? "late" : "ok";
 }
+
+/**
+ * Una tarea con respaldo también corre en ese otro turno mientras la suya no llega: nunca se ha
+ * ejecutado (pg_cron sin configurar) o lleva tiempo sin hacerlo. Si llega pero falla, no: el
+ * problema no es el turno.
+ */
+export function needsFallback(job: ScheduledJob, status: JobStatus | null, now: Date): boolean {
+  const health = jobHealth(job, status, now);
+  return health === "never" || health === "late";
+}
+
+export const fallbackOf = (job: ScheduledJob): JobSchedule | null => {
+  const definition = SCHEDULED_JOBS[job];
+  return "fallback" in definition ? definition.fallback : null;
+};
 
 /** Las que necesitan a alguien: fallan o se han dejado de ejecutar. */
 export const needsAttention = (health: JobHealth) => health === "failing" || health === "late";
