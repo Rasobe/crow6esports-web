@@ -1,0 +1,28 @@
+---
+import { searchAdminPlayers, toPlayerSearch } from "@/application/players/player-admin";
+import { container } from "@/infrastructure/container";
+import { PlayersList } from "@/ui/features/admin/components/players";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const params = Astro.url.searchParams;
+const search = toPlayerSearch({
+  q: params.get("q"),
+  status: params.get("status"),
+  page: params.get("page"),
+});
+const { players, total } = await searchAdminPlayers(container.playerAdmin, search);
+---
+
+<AdminLayout title={adminTranslator("header")("nav.players")} current="players">
+  <PlayersList
+    players={players}
+    total={total}
+    query={search.query}
+    status={search.status}
+    page={search.page}
+    pageSize={search.pageSize}
+    done={params.get("done")}
+    error={params.get("error")}
+  />
+</AdminLayout>

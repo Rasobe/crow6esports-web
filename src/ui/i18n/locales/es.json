@@ -2272,7 +2272,8 @@
       "save": "Guardar",
       "roles": {
         "superadmin": "Superadmin",
-        "tournaments": "Admin de torneos"
+        "tournaments": "Admin de torneos",
+        "admin": "Admin"
       },
       "done": {
         "saved": "Acceso guardado.",
@@ -2318,7 +2319,8 @@
         "reviews": "Verificaciones",
         "ranks": "Rangos MMR",
         "applications": "Solicitudes",
-        "competition": "Competición"
+        "competition": "Competición",
+        "players": "Jugadores"
       }
     },
     "alerts": {
@@ -3455,6 +3457,108 @@
         "invalid": "Revisa la tabla: en cada modo, números enteros que empiecen en 0 y suban siempre de un rango al siguiente.",
         "failed": "No se ha podido guardar. Inténtalo de nuevo."
       }
+    },
+    "players": {
+      "title": "Jugadores",
+      "lead": "Todos los perfiles de la web. Abre uno para revisar sus datos, corregir rangos y MMR o cambiar su verificación. Cada cambio queda registrado con quién lo hizo.",
+      "search_label": "Buscar por nombre o id",
+      "search_placeholder": "Nombre o id público",
+      "search": "Buscar",
+      "clear": "Limpiar",
+      "filter_label": "Filtrar por verificación",
+      "filters": {
+        "all": "Todos",
+        "pending": "Pendientes",
+        "verified": "Verificados",
+        "rejected": "Rechazados",
+        "none": "Sin rangos"
+      },
+      "results": "{count} jugadores",
+      "results_one": "1 jugador",
+      "empty": "No hay jugadores con esos filtros.",
+      "caption": "Jugadores registrados",
+      "col_player": "Jugador",
+      "col_ranks": "Peaks",
+      "col_status": "Verificación",
+      "col_joined": "Alta",
+      "open": "Abrir",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page} de {pages}",
+      "status": {
+        "pending": "Pendiente",
+        "verified": "Verificado",
+        "rejected": "Rechazado",
+        "none": "Sin rangos"
+      },
+      "back": "Volver a jugadores",
+      "public_profile": "Perfil público",
+      "tracker": "RL Tracker",
+      "no_tracker": "Sin RL Tracker",
+      "joined": "Alta el {date}",
+      "id": "Id público",
+      "ranks_title": "Rangos y MMR",
+      "ranks_help": "Pon el rango, el MMR o los dos. Con solo el MMR, el rango sale de la tabla de cortes. Deja un modo vacío para quitarlo.",
+      "playlist": "Modo",
+      "rank": "Rango",
+      "mmr": "MMR",
+      "no_rank": "Sin rango",
+      "verify_with_ranks": "Dejarlos verificados por mí",
+      "save_ranks": "Guardar rangos",
+      "review_title": "Verificación",
+      "review_none": "Aún no ha enviado sus rangos.",
+      "review_by": "Por {who} el {date}",
+      "review_sent": "Enviada el {date}",
+      "review_reason": "Motivo: {reason}",
+      "review_status": "Nuevo estado",
+      "review_reason_label": "Motivo (solo al rechazar; lo verá el jugador)",
+      "review_save": "Cambiar verificación",
+      "review_help": "Al verificar o rechazar se le avisa en la campana.",
+      "profile_title": "Datos",
+      "display_name": "Nombre",
+      "display_name_help": "Sale de Discord: si lo cambia allí, se actualizará al volver a entrar.",
+      "tracker_url": "Enlace de RL Tracker",
+      "tracker_help": "Si cambias el enlace, la verificación vuelve a pendiente.",
+      "save_profile": "Guardar datos",
+      "tournaments_title": "Torneos jugados",
+      "tournaments_empty": "Todavía no ha jugado ningún torneo público.",
+      "tournament_team": "con {team}",
+      "log_title": "Cambios del staff",
+      "log_empty": "Nadie del staff ha cambiado nada de este jugador.",
+      "log": {
+        "profile": "Cambió sus datos",
+        "ranks": "Cambió sus rangos",
+        "ranks_verified": "Cambió sus rangos y los dejó verificados",
+        "review": "Verificación: {before} → {after}",
+        "name": "Nombre: {before} → {after}",
+        "tracker": "RL Tracker: {before} → {after}",
+        "nothing": "—"
+      },
+      "danger_title": "Borrar cuenta",
+      "danger_help": "Borra su cuenta y todo lo suyo: perfil, rangos, predicciones e inscripciones. No se puede deshacer.",
+      "delete": "Borrar cuenta",
+      "confirm_delete": "¿Borrar la cuenta de {name}? Se borra todo lo suyo y no se puede deshacer.",
+      "done": {
+        "profile": "Datos guardados.",
+        "ranks": "Rangos guardados.",
+        "review_pending": "Verificación devuelta a pendiente.",
+        "review_verified": "Jugador verificado y avisado.",
+        "review_rejected": "Verificación rechazada y jugador avisado.",
+        "deleted": "Cuenta borrada."
+      },
+      "errors": {
+        "invalid": "Revisa los datos del formulario.",
+        "invalid_name": "El nombre no puede estar vacío ni pasar de 64 caracteres.",
+        "invalid_tracker": "Ese enlace no es un perfil de Rocket League en RL Tracker.",
+        "invalid_ranks": "Revisa los rangos: el MMR va de 0 a 3000.",
+        "not_found": "Ese jugador ya no existe.",
+        "tracker_taken": "Ese RL Tracker ya está verificado en otro perfil. Quita antes esa verificación.",
+        "reason_required": "Para rechazar hace falta un motivo.",
+        "no_ranks": "No tiene rangos: no hay nada que verificar.",
+        "forbidden": "Solo un superadmin puede borrar cuentas.",
+        "failed": "No se ha podido guardar. Inténtalo de nuevo."
+      },
+      "review_current": "Estado actual"
     }
   },
   "tournament_history": {
