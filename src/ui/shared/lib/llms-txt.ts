@@ -1,0 +1,116 @@
+import { CLUB } from "@config/club";
+import { COACHING, LAUNCH_PRICE_ENDS } from "@config/coaching";
+import { ROUTES } from "@config/routes";
+import { siteConfig, socialLinks } from "@config/site";
+import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
+import type { IndexableSite } from "@/application/site/get-indexable-site";
+import { yearsSince } from "@/domain/site/years";
+import { createTranslator, formatCurrency, localizePath, type Locale } from "@/ui/i18n";
+
+interface LlmsLink {
+  title: string;
+  url: string;
+  description?: string;
+}
+
+/** El título y la descripción de cada página salen de su SEO: los mismos textos que Google. */
+const SEO_NAMESPACES: Record<string, string> = {
+  [ROUTES.home]: "home.seo",
+  [ROUTES.team]: "team.seo",
+  [ROUTES.matches]: "matches.seo",
+  [ROUTES.news]: "news.seo",
+  [ROUTES.coaching]: "coaching.seo",
+  [ROUTES.store]: "store.seo",
+  [ROUTES.aboutUs]: "about.seo",
+  [ROUTES.tryouts]: "tryouts.seo",
+  [ROUTES.pickem]: "pickem.seo",
+  [`${ROUTES.pickem}/play`]: "pickem.play.seo",
+  [`${ROUTES.pickem}/ranking`]: "pickem.ranking.seo",
+  [`${ROUTES.pickem}/free`]: "pickem.free.seo",
+  [`${ROUTES.pickem}/bases`]: "pickem.play.terms.seo",
+  [ROUTES.players]: "players.directory.seo",
+  [ROUTES.tournaments]: "tournaments.seo",
+  [ROUTES.privacy]: "privacy.seo",
+};
+
+const CLUB_PARAMS = { year: CLUB.foundedYear, city: CLUB.location.city };
+
+/** Las cifras que rellenan las descripciones, como en cada página: salen de la config. */
+function seoParams(locale: Locale) {
+  const { startingPrice } = getCoachingPricing(COACHING.plans, LAUNCH_PRICE_ENDS);
+  return {
+    ...CLUB_PARAMS,
+    years: yearsSince(COACHING.coach.startYear),
+    price: formatCurrency(locale, startingPrice.individual, COACHING.currency),
+    teamPrice: formatCurrency(locale, startingPrice.teams, COACHING.currency),
+  };
+}
+const url = (locale: Locale, path: string) => `${siteConfig.url}${localizePath(locale, path)}`;
+// Los corchetes romperían el enlace en Markdown
+const linkText = (text: string) => text.replace(/[[\]]/g, "");
+
+const linkLine = ({ title, url, description }: LlmsLink) =>
+  `- [${linkText(title)}](${url})${description ? `: ${description}` : ""}`;
+
+const section = (title: string, links: readonly LlmsLink[]) =>
+  links.length === 0 ? [] : [`## ${title}`, "", ...links.map(linkLine), ""];
+
+function pageLink(locale: Locale, route: string): LlmsLink | null {
+  const namespace = SEO_NAMESPACES[route];
+  if (!namespace) return null;
+  const t = createTranslator(locale, namespace);
+  const params = seoParams(locale);
+  return {
+    title: t("title", params),
+    url: url(locale, route),
+    description: t("description", params),
+  };
+}
+
+const isPredictions = (route: string) =>
+  route === ROUTES.pickem || route.startsWith(`${ROUTES.pickem}/`);
+
+/**
+ * El llms.txt (https://llmstxt.org): un resumen en Markdown de la web para los asistentes de IA,
+ * con las mismas páginas públicas que el sitemap. En español, con un apartado en inglés.
+ */
+export function buildLlmsTxt(site: IndexableSite): string {
+  const locale: Locale = "es";
+  const t = createTranslator(locale, "llms");
+  const tEn = createTranslator("en", "llms");
+  const links = (routes: readonly string[], lang: Locale) =>
+    routes.flatMap((route) => pageLink(lang, route) ?? []);
+
+  const main = site.routes.filter((route) => !isPredictions(route) && route !== ROUTES.privacy);
+  const predictions = site.routes.filter(isPredictions);
+  const events = site.predictionEvents.map(({ route, name }) => ({
+    title: t("event", { name }),
+    url: url(locale, route),
+  }));
+  const articlesIn = (lang: Locale) =>
+    site.articles
+      .filter((article) => article.locale === lang)
+      .map((article) => ({
+        title: article.title,
+        url: url(lang, `${ROUTES.news}/${article.slug}`),
+        description: article.excerpt,
+      }));
+  const optional: LlmsLink[] = [
+    ...links(site.routes.includes(ROUTES.privacy) ? [ROUTES.privacy] : [], locale),
+    ...socialLinks.map(({ label, href }) => ({ title: label, url: href })),
+  ];
+
+  return [
+    `# ${siteConfig.name}`,
+    "",
+    `> ${createTranslator(locale, "home.seo")("description", CLUB_PARAMS)}`,
+    "",
+    t("details", { ...CLUB_PARAMS, game: CLUB.game, email: CLUB.email }),
+    "",
+    ...section(t("pages"), links(main, locale)),
+    ...section(t("predictions"), [...links(predictions, locale), ...events]),
+    ...section(t("news"), articlesIn(locale)),
+    ...section(tEn("in_english"), [...links([...main, ...predictions], "en"), ...articlesIn("en")]),
+    ...section("Optional", optional),
+  ].join("\n");
+}
