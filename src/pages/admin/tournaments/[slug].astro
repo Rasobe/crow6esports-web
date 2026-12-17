@@ -13,6 +13,7 @@ import {
   TournamentMatches,
   TournamentModeration,
   TournamentAnnouncements,
+  TournamentResultsArticle,
   TournamentSettings,
 } from "@/ui/features/admin/components";
 import {
@@ -22,6 +23,8 @@ import {
 import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { listRuleTemplates } from "@/application/tournaments/rule-templates";
+import { getTournamentPage } from "@/application/tournaments/tournaments";
+import { buildResultsArticle } from "@/ui/features/admin/lib/results-article";
 import { AdminLayout } from "@/ui/layouts";
 import { CopyLink } from "@/ui/shared/components";
 import { tournamentOverlayPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
@@ -85,6 +88,23 @@ const decisions = await container.decisionLog.list(tournament.id).catch((error: 
   console.error("Decisions could not be loaded", error);
   return [];
 });
+// La noticia con los resultados, solo de un torneo público terminado. Si falla, el panel sigue
+const resultsArticles =
+  tournament.status === "finished" && !tournament.isPrivate
+    ? await getTournamentPage(container.tournamentDirectory, tournament.slug)
+        .then((page) =>
+          page
+            ? (["es", "en"] as const).flatMap((locale) => {
+                const article = buildResultsArticle(page, locale, new Date());
+                return article ? [article] : [];
+              })
+            : [],
+        )
+        .catch((error: unknown) => {
+          console.error("The results article could not be built", error);
+          return [];
+        })
+    : [];
 const t = adminTranslator("tournaments");
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const saved = Astro.url.searchParams.get("saved") === "1";
@@ -106,6 +126,7 @@ const overlays = [
     : []),
 ];
 const sections = [
+  ...(resultsArticles.length > 0 ? [{ id: "noticia", label: t("sections.article") }] : []),
   ...(matches.length > 0
     ? [
         { id: "partidos", label: t("sections.matches") },
@@ -167,6 +188,9 @@ const summary = [
       <a href={`#${id}`}>{label}</a>
     ))}
   </nav>
+  {resultsArticles.length > 0 && (
+    <TournamentResultsArticle tournamentSlug={tournament.slug} articles={resultsArticles} />
+  )}
   {matches.length > 0 && (
     <TournamentMatches
       detail={detail}
