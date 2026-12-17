@@ -1554,7 +1554,7 @@
   "privacy": {
     "seo": {
       "title": "Política de privacidad: tus datos en la web",
-      "description": "Qué datos personales trata Crow 6 eSports en su web (tryouts, predicciones, contacto y analítica), para qué, cuánto tiempo y cómo ejercer tus derechos."
+      "description": "Qué datos trata Crow 6 eSports en su web (tryouts, predicciones, perfil, equipos y torneos), para qué, cuánto tiempo y cómo ejercer tus derechos."
     },
     "eyebrow": "Legal",
     "title": "Política de privacidad",
@@ -1572,11 +1572,19 @@
       },
       "pickem": {
         "title": "Predicciones RLCS",
-        "body": "Si juegas a las predicciones entras con Discord, que nos envía tu identificador, tu nombre, tu avatar y tu email. Guardamos además tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de Discord con tus puntos; el email solo identifica tu cuenta y no lo publicamos ni lo usamos para escribirte.\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta y puedes borrarlos tú mismo con el botón «Borrar mis datos» de las predicciones. Para jugar tienes que tener 14 años o más."
+        "body": "Si juegas a las predicciones entras con Discord, que nos envía tu identificador, tu nombre, tu avatar y tu email. Guardamos además tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de Discord con tus puntos; el email solo identifica tu cuenta y no lo publicamos ni lo usamos para escribirte.\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta. Para jugar tienes que tener 14 años o más."
       },
       "profile": {
-        "title": "Perfil de jugador",
-        "body": "Al aceptar las bases de las predicciones se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web. Es público y muestra tu nombre de Discord, la fecha en que te uniste y, por cada evento de predicciones, tus puntos, aciertos y puesto. Tus predicciones concretas no se publican. Tu perfil sale también en el listado público de jugadores, con tu avatar y tu rango más alto si lo has añadido.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y el rango que tienes en cada modo de Rocket League. Son datos que das tú, son opcionales y salen en tu perfil marcados como declarados por ti. Solo enlazamos a RL Tracker: no leemos ni guardamos datos de esa web.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil», y el botón «Borrar mis datos» borra el perfil entero junto con tus predicciones."
+        "title": "Perfil de jugador y verificación de rangos",
+        "body": "Al aceptar las bases de las predicciones se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web: predicciones, equipos y torneos. Es público y muestra tu nombre y tu avatar de Discord, la fecha en que te uniste, tus resultados en las predicciones (puntos, aciertos y puesto, nunca tus predicciones concretas), tus equipos y los torneos en los que has jugado. También sales en el listado público de jugadores.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y tu peak de cada modo con su MMR. Son opcionales, pero hacen falta para inscribirte en torneos. El staff los comprueba a mano en RL Tracker, y tu perfil enseña el rango, el MMR y si están verificados, pendientes o sin verificar. No leemos ni copiamos datos de RL Tracker de forma automática: solo guardamos el enlace y lo que escribes tú.\n\nDe cada verificación guardamos cuándo la enviaste, el resultado, cuándo y qué miembro del staff la revisó y, si se rechaza, el motivo, que te enseñamos en tu cuenta. Una cuenta de RL Tracker solo puede estar verificada en un perfil; para comprobarlo, el staff ve qué otros perfiles usan el mismo enlace. Cuando envías tus rangos, el staff recibe un aviso con tu nombre en su canal privado de Discord.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil»; si quitas tus peaks, se borra también su verificación."
+      },
+      "tournaments": {
+        "title": "Equipos y torneos",
+        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana y las capturas y repeticiones subidas. Se conservan los equipos inscritos, el cuadro, los resultados y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
+      },
+      "notifications": {
+        "title": "Avisos de la web",
+        "body": "La campana de la cabecera te avisa de lo que te afecta: tus inscripciones, tus partidos, los anuncios del staff a los equipos de un torneo o el resultado de tu verificación. Solo los ves tú. Los avisos de un torneo se borran a los 60 días de que acabe, y el resto, al borrar tu cuenta."
       },
       "contact": {
         "title": "Contacto",
@@ -1588,23 +1596,23 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "Solo usamos cookies técnicas, necesarias para que funcionen partes concretas de la web: la sesión de las predicciones cuando entras con Discord y la del panel interno del club. No usamos cookies publicitarias ni de seguimiento, por eso no te pedimos consentimiento con un aviso de cookies.\n\nEl vídeo de la portada no se carga hasta que pulsas en él. Al reproducirlo, YouTube lo sirve en su modo de privacidad mejorada y puede usar sus propias cookies según su política."
+        "body": "Solo usamos cookies técnicas, necesarias para que funcionen partes concretas de la web: la sesión de tu cuenta cuando entras con Discord y la del panel interno del club. No usamos cookies publicitarias ni de seguimiento, por eso no te pedimos consentimiento con un aviso de cookies.\n\nPara que la cabecera salga bien desde el principio, tu navegador guarda en su almacenamiento local la inicial de tu nombre y la dirección de tu avatar. No se envía a nadie y se borra al cerrar sesión.\n\nEl vídeo de la portada no se carga hasta que pulsas en él. Al reproducirlo, YouTube lo sirve en su modo de privacidad mejorada y puede usar sus propias cookies según su política."
       },
       "processors": {
         "title": "Con quién compartimos tus datos",
-        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts) y Discord (inicio de sesión de las predicciones).\n\nVercel y Resend son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
+        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts) y Discord (inicio de sesión y avisos internos al canal privado del staff).\n\nVercel y Resend son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
       },
       "rights": {
         "title": "Tus derechos",
-        "body": "Puedes pedirnos acceder a tus datos, corregirlos, borrarlos, limitar su uso, oponerte a él o llevártelos a otro sitio, y retirar tu consentimiento cuando quieras, escribiendo a {email}. Te responderemos en un mes como máximo.\n\nSi crees que no tratamos bien tus datos, puedes reclamar ante la {aepd} (aepd.es)."
+        "body": "El botón «Borrar mis datos», en la página de las predicciones, borra tu cuenta entera: el perfil, las predicciones, los rangos y su verificación, los equipos de los que eres capitán, tu sitio en los demás, tus inscripciones, tus mensajes y tus avisos. De los torneos ya jugados quedan los resultados del equipo y el registro de decisiones del staff.\n\nAdemás, puedes pedirnos acceder a tus datos, corregirlos, borrarlos, limitar su uso, oponerte a él o llevártelos a otro sitio, y retirar tu consentimiento cuando quieras, escribiendo a {email}. Te responderemos en un mes como máximo.\n\nSi crees que no tratamos bien tus datos, puedes reclamar ante la {aepd} (aepd.es)."
       },
       "minors": {
         "title": "Menores",
-        "body": "Los tryouts y las predicciones son para personas de 14 años o más. Si descubrimos que alguien menor de esa edad nos ha enviado datos, los borramos."
+        "body": "Para presentarte a los tryouts o crear una cuenta (y con ella jugar a las predicciones, unirte a equipos y entrar en torneos) tienes que tener 14 años o más: en España es la edad a partir de la cual puedes dar tú mismo tu consentimiento. Si descubrimos que alguien menor de 14 años nos ha dado datos, borramos su cuenta y sus datos. Si eres su padre, madre o tutor, escríbenos a {email} y lo haremos.\n\nTu perfil enseña tu nombre y tu avatar de Discord. Si eres menor, te recomendamos que no muestren tu nombre real ni tu cara.\n\nEl chat de los partidos solo lo leen los dos equipos y el staff, que lo modera: si un mensaje te molesta, repórtalo y el staff puede ocultarlo o silenciar a su autor."
       },
       "security": {
         "title": "Seguridad",
-        "body": "La web funciona siempre con conexión cifrada (HTTPS), el acceso a los datos está limitado a quien lo necesita en el club y la base de datos aplica reglas que impiden que nadie vea o cambie datos que no le corresponden."
+        "body": "La web funciona siempre con conexión cifrada (HTTPS), el acceso a los datos está limitado a quien lo necesita en el club y la base de datos aplica reglas que impiden que nadie vea o cambie datos que no le corresponden: por ejemplo, la sala y el chat de un partido solo los ven sus dos equipos y el staff."
       },
       "changes": {
         "title": "Cambios",
