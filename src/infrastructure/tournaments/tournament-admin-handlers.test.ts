@@ -3,6 +3,7 @@ import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { ChatModeration, ModeratedMessage } from "@/domain/tournaments/chat-moderation";
 import type { NotificationOutbox } from "@/domain/players/notification";
+import type { AnnouncementRepository } from "@/domain/tournaments/announcement";
 import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import type { RegistrationError } from "@/domain/tournaments/registration";
@@ -66,7 +67,19 @@ const ADMIN = "admin@crow6.test";
 const outbox = {
   deliver: vi.fn(async () => {}),
   notifyUser: vi.fn(async () => {}),
+  withdraw: vi.fn(async () => {}),
 } satisfies NotificationOutbox;
+
+const announcements = {
+  list: vi.fn(async () => []),
+  add: vi.fn(async (_: string, body: string, createdBy: string) => ({
+    id: 5,
+    body,
+    createdBy,
+    createdAt: "2027-01-10T19:00:00.000Z",
+  })),
+  remove: vi.fn(async () => null),
+} satisfies AnnouncementRepository;
 
 function setup(
   overrides: Partial<TournamentAdminRepository> = {},
@@ -91,6 +104,7 @@ function setup(
     getDecisions: () => decisions,
     getChatModeration: () => moderation,
     getOutbox: () => outbox,
+    getAnnouncements: () => announcements,
     createId: () => "id",
     createCode: () => "a1b2c3d4e5",
     createRoomCode: (length: number) => "K".repeat(length),
@@ -246,6 +260,48 @@ describe("createTournamentActionHandler", () => {
     ]);
   });
 
+  it("publica un anuncio para los inscritos y lo apunta en el registro", async () => {
+    outbox.deliver.mockClear();
+    decisions.add.mockClear();
+    const { act } = setup({
+      findBySlug: async () => ({ ...live, isPrivate: false }),
+      listEntries: async () =>
+        [
+          { id: "e1", status: "accepted", disqualifiedAt: null },
+          { id: "e2", status: "accepted", disqualifiedAt: "2027-01-10T18:00:00.000Z" },
+          { id: "e3", status: "pending", disqualifiedAt: null },
+        ] as TournamentEntry[],
+    });
+    expect(
+      location(await act(post({ intent: "announce", body: " Retraso de 15 minutos " }), "copa")),
+    ).toBe("/admin/tournaments/copa?saved=1#anuncios");
+    expect(announcements.add).toHaveBeenCalledWith("t", "Retraso de 15 minutos", ADMIN);
+    expect(outbox.deliver).toHaveBeenCalledWith("t", [
+      expect.objectContaining({
+        key: "t:announcement:5",
+        kind: "announcement",
+        entryIds: ["e1"],
+        data: { tournament: "Copa", message: "Retraso de 15 minutos" },
+        linkPath: "/tournaments/copa",
+      }),
+    ]);
+    expect(decisions.add).toHaveBeenCalledWith(
+      "t",
+      expect.objectContaining({ summary: "Publica un anuncio: Retraso de 15 minutos" }),
+    );
+    expect(location(await act(post({ intent: "announce", body: "  " }), "copa"))).toContain(
+      "error=invalid",
+    );
+  });
+
+  it("no borra anuncios de otro torneo", async () => {
+    const { act } = setup({ findBySlug: async () => live });
+    expect(
+      location(await act(post({ intent: "delete_announcement", announcementId: "9" }), "copa")),
+    ).toContain("error=announcement_not_found");
+    expect(outbox.withdraw).not.toHaveBeenCalled();
+  });
+
   it("avisa si se pide la predicción sin la IA configurada", async () => {
     const { act } = setup({ findBySlug: async () => live });
     expect(location(await act(post({ intent: "predict" }), "copa"))).toContain(
@@ -284,6 +340,7 @@ describe("createTournamentActionHandler", () => {
       getDecisions: () => decisions,
       getChatModeration: () => createModeration(),
       getOutbox: () => outbox,
+      getAnnouncements: () => announcements,
       createId: () => "id",
       createCode: () => "a1b2c3d4e5",
       createRoomCode: (length: number) => "K".repeat(length),

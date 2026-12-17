@@ -349,6 +349,18 @@
     }
   }
 
+  .tournament-admin__announce {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    max-width: 40rem;
+    margin-bottom: var(--space-4);
+
+    .pickem-admin__field {
+      width: 100%;
+    }
+  }
+
   // Lo escribió un jugador: se cita tal cual, sin confundirlo con el texto del panel
   .tournament-admin__quote {
     padding-left: var(--space-3);

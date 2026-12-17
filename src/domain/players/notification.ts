@@ -5,6 +5,7 @@ export const NOTIFICATION_KINDS = [
   "call_taken",
   "rank_verified",
   "rank_rejected",
+  "announcement",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -20,6 +21,8 @@ export interface NotificationData {
   reporter?: string;
   /** Hasta cuándo se puede responder (ISO). */
   until?: string;
+  /** Texto de un anuncio del staff. */
+  message?: string;
 }
 
 /** Un aviso de la campana. */
@@ -51,6 +54,8 @@ export interface NotificationOutbox {
   /** Entre los jugadores activos de esas inscripciones del torneo. */
   deliver(tournamentId: string, notifications: readonly TournamentNotification[]): Promise<void>;
   notifyUser(userId: string, notification: UserNotification): Promise<void>;
+  /** Quita ese aviso a todos los que lo tengan, como al borrar un anuncio. */
+  withdraw(key: string): Promise<void>;
 }
 
 /** Los avisos de un jugador, con su sesión. */

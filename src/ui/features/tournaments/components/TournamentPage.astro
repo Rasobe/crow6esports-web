@@ -9,10 +9,12 @@ import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } fro
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { podiumImagePath } from "../lib/podium-image-path";
 import { createMatchContext, startText } from "../lib/match-view";
+import type { Announcement } from "@/domain/tournaments/announcement";
 import { parseRules } from "@/domain/tournaments/rules";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { streamEmbedUrl } from "../lib/stream-embed";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
+import TournamentAnnouncements from "./_components/TournamentAnnouncements.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 import TournamentPodium from "./_components/TournamentPodium.astro";
@@ -27,9 +29,11 @@ interface Props {
   teamId: string | null;
   done: string | null;
   error: string | null;
+  /** Los últimos anuncios del staff. */
+  announcements?: readonly Announcement[];
 }
 
-const { page, viewer, tab, teamId, done, error } = Astro.props;
+const { page, viewer, tab, teamId, done, error, announcements = [] } = Astro.props;
 const { tournament, entries, matches, forecast, podium } = page;
 // Con podio, el campeón ya sale en él
 const champion = podium.length > 0 ? null : page.champion;
@@ -141,6 +145,7 @@ const facts = [
   </div>
 
   <TournamentNotice done={done} error={error} />
+  <TournamentAnnouncements announcements={announcements} />
   <RegistrationPanel
     tournament={tournament}
     viewer={viewer}

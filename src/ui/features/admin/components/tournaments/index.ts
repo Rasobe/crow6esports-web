@@ -7,3 +7,4 @@ export { default as TournamentModeration } from "./TournamentModeration.astro";
 export { default as TournamentSettings } from "./TournamentSettings.astro";
 export { default as RuleTemplateEditor } from "./RuleTemplateEditor.astro";
 export { default as RuleTemplates } from "./RuleTemplates.astro";
+export { default as TournamentAnnouncements } from "./TournamentAnnouncements.astro";

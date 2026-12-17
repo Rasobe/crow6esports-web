@@ -1,5 +1,6 @@
 ---
 import { getEditableProfile } from "@/application/players/edit-profile";
+import { ANNOUNCEMENTS_SHOWN } from "@/application/tournaments/announcements";
 import { loadSettled } from "@/application/tournaments/load-settled";
 import { getTournamentPage, getTournamentPlayer } from "@/application/tournaments/tournaments";
 import { container } from "@/infrastructure/container";
@@ -29,6 +30,13 @@ try {
 }
 if (!page) return Astro.rewrite("/404");
 const { tournament } = page;
+// Si fallan, la página sigue sin ellos
+const announcements = await container.announcements
+  .list(tournament.id, ANNOUNCEMENTS_SHOWN)
+  .catch((error: unknown) => {
+    console.error("Announcements could not be loaded", error);
+    return [];
+  });
 
 const context = container.createPlayerContext(Astro.request, Astro.cookies);
 const player = context ? await context.auth.getPlayer() : null;
@@ -86,5 +94,6 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     teamId={params.get("team")}
     done={params.get("done")}
     error={params.get("error")}
+    announcements={announcements}
   />
 </LocaleLayout>

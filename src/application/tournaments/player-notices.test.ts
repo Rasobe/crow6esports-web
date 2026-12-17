@@ -149,7 +149,7 @@ describe("sendPlayerNotices", () => {
 
   const send = () =>
     sendPlayerNotices(
-      { repository, outbox: { deliver, notifyUser: vi.fn() }, links },
+      { repository, outbox: { deliver, notifyUser: vi.fn(), withdraw: vi.fn() }, links },
       base,
       minute(0),
     );
@@ -174,7 +174,7 @@ describe("sendPlayerNotices", () => {
   it("no avisa de nada en un torneo cerrado", async () => {
     expect(
       await sendPlayerNotices(
-        { repository, outbox: { deliver, notifyUser: vi.fn() }, links },
+        { repository, outbox: { deliver, notifyUser: vi.fn(), withdraw: vi.fn() }, links },
         { ...base, status: "finished" },
         minute(0),
       ),

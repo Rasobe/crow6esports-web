@@ -51,7 +51,8 @@
         "result_reported": "{reporter} ha puesto el resultado del partido {match} de {tournament}. Confírmalo o pon el vuestro.",
         "call_taken": "Un admin está atendiendo vuestra llamada en el partido {match} de {tournament}.",
         "rank_verified": "Tus rangos están verificados: ya puedes inscribirte en los torneos.",
-        "rank_rejected": "No hemos podido verificar tus rangos. Mira el motivo en tu perfil y corrígelos."
+        "rank_rejected": "No hemos podido verificar tus rangos. Mira el motivo en tu perfil y corrígelos.",
+        "announcement": "{tournament}: {message}"
       }
     }
   },
@@ -2226,6 +2227,9 @@
       "image_alt": "Podio de {name}: {champion} campeón",
       "image_eyebrow": "Torneo terminado",
       "image_champion": "Campeón"
+    },
+    "announcements": {
+      "title": "Avisos de la organización"
     }
   },
   "admin": {
@@ -2521,7 +2525,8 @@
         "entries": "Inscripciones",
         "decisions": "Decisiones",
         "settings": "Ajustes",
-        "moderation": "Moderación"
+        "moderation": "Moderación",
+        "announcements": "Anuncios"
       },
       "format": {
         "single_elim": "Eliminación simple",
@@ -2601,7 +2606,9 @@
         "confirm_name": "Escribe el nombre exacto del torneo para borrarlo.",
         "message_not_found": "Ese mensaje ya no existe o no es de este torneo.",
         "not_mutable": "Los mensajes de los admins no se pueden silenciar.",
-        "not_muted": "Ese jugador ya puede escribir."
+        "not_muted": "Ese jugador ya puede escribir.",
+        "no_participants": "Aún no hay equipos aceptados a quien avisar.",
+        "announcement_not_found": "Ese anuncio ya no existe."
       },
       "create": {
         "title": "Nuevo torneo",
@@ -2810,6 +2817,14 @@
         "muted_title": "Silenciados",
         "muted_by": "por {admin}",
         "unmute": "Dejar escribir"
+      },
+      "announcements": {
+        "title": "Anuncios",
+        "help": "Llegan a la campana de todos los equipos aceptados que siguen en el torneo y se ven en la página del torneo (los 3 últimos). Quedan en el registro de decisiones. Si borras uno, desaparece de la página y de la campana.",
+        "body": "Mensaje",
+        "placeholder": "Por ejemplo: la ronda 2 empieza con 15 minutos de retraso.",
+        "publish": "Publicar anuncio",
+        "delete": "Borrar"
       }
     },
     "pickem": {
