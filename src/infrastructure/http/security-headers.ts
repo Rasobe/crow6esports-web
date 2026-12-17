@@ -1,4 +1,5 @@
 import { AHREFS_ANALYTICS } from "@config/analytics";
+import { ISLAND_SCRIPT_HASHES } from "./island-script-hashes";
 
 // En producción Vercel sirve sus scripts de analítica desde el propio dominio; en
 // desarrollo las versiones de depuración llegan desde estos.
@@ -24,24 +25,33 @@ const VIDEO_HOSTS = "https://www.youtube-nocookie.com https://player.twitch.tv";
 const VERCEL_DEV_SCRIPT_HOSTS = "https://cdn.vercel-insights.com https://va.vercel-scripts.com";
 
 /**
- * Content Security Policy. Scripts and styles allow 'unsafe-inline' because the hydration
- * script of the islands, the motion bootstrap and the `<ClientRouter />` transitions run
- * inline, and Astro's built-in hashed CSP does not support the ClientRouter. Everything
- * else is locked to the site itself plus the YouTube and Twitch players.
- *
- * The public site also allows `data:` scripts: when a page navigated to with
- * `<ClientRouter />` ends in an inline module script, Astro appends an empty
- * `<script type="module" src="data:application/javascript,">` to know when it has run,
- * and the browser logs a CSP error for it. `'unsafe-inline'` is already allowed, so this
- * adds no meaningful exposure. The Keystatic panel does not use the router.
+ * Scripts of the public site: files from the site itself plus the hash of each inline script
+ * of the page (`inlineScriptHashes`). Vite never inlines scripts (see `astro.config.ts`), so
+ * the only inline ones are the `is:inline` bootstraps of the layout, the same on every page:
+ * that matters because with `<ClientRouter />` the policy of the first page applies to the
+ * whole visit. The island scripts of Astro are allowed on every page for the same reason. In
+ * development Vite injects its own inline scripts, so 'unsafe-inline' stays.
+ * Styles keep 'unsafe-inline' for the `style` attributes of the components.
  */
-function contentSecurityPolicy(isDev: boolean, panel: boolean): string {
+function publicScriptSources(isDev: boolean, scriptHashes: readonly string[]): string {
+  const hashes = new Set([...scriptHashes, ...Object.values(ISLAND_SCRIPT_HASHES)]);
+  const inline = isDev ? "'unsafe-inline'" : [...hashes].join(" ");
+  const devHosts = isDev ? ` ${VERCEL_DEV_SCRIPT_HOSTS}` : "";
+  return ["'self'", inline, ANALYTICS_HOSTS].filter(Boolean).join(" ") + devHosts;
+}
+
+function contentSecurityPolicy(
+  isDev: boolean,
+  panel: boolean,
+  scriptHashes: readonly string[],
+): string {
   const devHosts = isDev ? ` ${VERCEL_DEV_SCRIPT_HOSTS}` : "";
   return [
     "default-src 'self'",
+    // El panel de Keystatic es una aplicación de terceros con sus propios scripts en línea
     panel
       ? `script-src 'self' 'unsafe-inline'${devHosts}`
-      : `script-src 'self' 'unsafe-inline' data: ${ANALYTICS_HOSTS}${devHosts}`,
+      : `script-src ${publicScriptSources(isDev, scriptHashes)}`,
     panel
       ? `style-src 'self' 'unsafe-inline' ${KEYSTATIC_STYLE_HOSTS}`
       : "style-src 'self' 'unsafe-inline'",
@@ -63,9 +73,10 @@ function contentSecurityPolicy(isDev: boolean, panel: boolean): string {
 export function createSecurityHeaders(
   isDev = false,
   panel = false,
+  scriptHashes: readonly string[] = [],
 ): Readonly<Record<string, string>> {
   return {
-    "Content-Security-Policy": contentSecurityPolicy(isDev, panel),
+    "Content-Security-Policy": contentSecurityPolicy(isDev, panel, scriptHashes),
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
@@ -75,9 +86,36 @@ export function createSecurityHeaders(
   };
 }
 
-export function applySecurityHeaders(response: Response, isDev = false, panel = false): Response {
-  for (const [name, value] of Object.entries(createSecurityHeaders(isDev, panel))) {
+export function applySecurityHeaders(
+  response: Response,
+  isDev = false,
+  panel = false,
+  scriptHashes: readonly string[] = [],
+): Response {
+  for (const [name, value] of Object.entries(createSecurityHeaders(isDev, panel, scriptHashes))) {
     if (!response.headers.has(name)) response.headers.set(name, value);
   }
   return response;
+}
+
+const isHtml = (response: Response) =>
+  response.headers.get("Content-Type")?.startsWith("text/html") ?? false;
+
+/**
+ * Like `applySecurityHeaders`, but an HTML page gets the hashes of its inline scripts. The body
+ * has to be read whole to hash it, so the page is no longer streamed.
+ */
+export async function applyPageSecurityHeaders(
+  response: Response,
+  isDev: boolean,
+  hashScripts: (html: string) => Promise<readonly string[]>,
+): Promise<Response> {
+  if (isDev || !isHtml(response) || !response.body) return applySecurityHeaders(response, isDev);
+  const html = await response.text();
+  const page = new Response(html, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+  return applySecurityHeaders(page, isDev, false, await hashScripts(html));
 }
