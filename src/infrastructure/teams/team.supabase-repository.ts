@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logoContentType } from "@/domain/pickem/team-logo";
+import { isRankReviewStatus } from "@/domain/players/rank-review";
 import {
   isTeamError,
   isTeamRole,
@@ -29,6 +30,7 @@ interface RosterRow {
   plays: boolean;
   joined_at: string;
   ranks: RankRow[] | null;
+  rank_status: string | null;
 }
 
 // Un valor inesperado no da permisos: se trata como miembro raso
@@ -72,6 +74,7 @@ export function createSupabaseTeamDirectory(client: SupabaseClient): TeamDirecto
           plays: row.plays,
           joinedAt: row.joined_at,
           ranks: toDeclaredRanks(row.ranks ?? []),
+          rankStatus: isRankReviewStatus(row.rank_status) ? row.rank_status : null,
         })),
       };
     },

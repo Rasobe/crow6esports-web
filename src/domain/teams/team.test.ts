@@ -7,6 +7,7 @@ import {
   memberPermissions,
   splitRoster,
   TEAM_MAX_MEMBERS,
+  teamMemberRank,
   validateTeamDraft,
 } from "./team";
 
@@ -59,6 +60,7 @@ describe("memberPermissions", () => {
     plays,
     joinedAt: "",
     ranks: [],
+    rankStatus: null,
   });
 
   it("el dueño lo puede todo sobre los demás", () => {
@@ -108,6 +110,7 @@ it("splitRoster separa jugadores y staff", () => {
       plays: false,
       joinedAt: "",
       ranks: [],
+      rankStatus: null,
     },
     {
       publicId: "b",
@@ -117,8 +120,39 @@ it("splitRoster separa jugadores y staff", () => {
       plays: true,
       joinedAt: "",
       ranks: [],
+      rankStatus: null,
     },
   ]);
   expect(roster.players.map((item) => item.publicId)).toEqual(["b"]);
   expect(roster.staff.map((item) => item.publicId)).toEqual(["a"]);
+});
+
+describe("teamMemberRank", () => {
+  const rank = (playlist: "1v1" | "2v2" | "3v3", value: string) => ({
+    playlist,
+    rank: value,
+    mmr: 1000,
+    updatedAt: "",
+  });
+
+  it("enseña el rango de 2v2 si el staff lo ha verificado", () => {
+    const ranks = [rank("3v3", "champion_1"), rank("2v2", "diamond_2")];
+    expect(teamMemberRank({ ranks, rankStatus: "verified" })).toEqual({
+      kind: "verified",
+      rank: "diamond_2",
+    });
+  });
+
+  it("no enseña el rango declarado mientras no esté verificado", () => {
+    const ranks = [rank("2v2", "diamond_2")];
+    for (const rankStatus of ["pending", "rejected", null] as const) {
+      expect(teamMemberRank({ ranks, rankStatus })).toEqual({ kind: "unverified" });
+    }
+  });
+
+  it("sin rango de 2v2 no cuenta el de otros modos", () => {
+    const ranks = [rank("3v3", "champion_1")];
+    expect(teamMemberRank({ ranks, rankStatus: "verified" })).toEqual({ kind: "none" });
+    expect(teamMemberRank({ ranks: [], rankStatus: null })).toEqual({ kind: "none" });
+  });
 });

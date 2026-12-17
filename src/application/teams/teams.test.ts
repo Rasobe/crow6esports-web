@@ -48,6 +48,7 @@ const team: Team = {
       plays: true,
       joinedAt: "",
       ranks: [],
+      rankStatus: null,
     },
     {
       publicId: "tidal1",
@@ -57,6 +58,7 @@ const team: Team = {
       plays: true,
       joinedAt: "",
       ranks: [],
+      rankStatus: null,
     },
   ],
 };
