@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { requireLocalSupabase } from "./support/db-test";
+import { createSuperadmin } from "./support/supabase";
 
 const REQUEST_ID = "0b6d5f0e-8f3b-4c43-9a55-6f2a3d8d5c11";
 
@@ -65,17 +67,15 @@ test.describe("admin stays out of the public site", () => {
   });
 });
 
-const adminEmail = process.env.E2E_ADMIN_EMAIL;
-const adminPassword = process.env.E2E_ADMIN_PASSWORD;
-
 test("signs in with real credentials and reaches the panel", async ({ page }) => {
-  test.skip(!adminEmail || !adminPassword, "Needs E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD");
+  requireLocalSupabase();
+  const admin = await createSuperadmin();
 
   await page.goto("/admin/tryouts");
   await expect(page).toHaveURL(/\/admin\/login$/);
 
-  await page.getByLabel("Correo").fill(adminEmail!);
-  await page.getByLabel("Contraseña").fill(adminPassword!);
+  await page.getByLabel("Correo").fill(admin.email);
+  await page.getByLabel("Contraseña").fill(admin.password);
   await page.getByRole("button", { name: "Entrar" }).click();
 
   await expect(page).toHaveURL(/\/admin$/);
