@@ -42,7 +42,8 @@ jobs:
             "https://github.com/FiloSottile/age/releases/download/$AGE_VERSION/age-$AGE_VERSION-linux-amd64.tar.gz"
           echo "$AGE_SHA256  age.tar.gz" | sha256sum -c -
           tar -xzf age.tar.gz
-          sudo install age/age /usr/local/bin/age
+          # El plugin, por si age lo pide para las claves post-cuánticas; viene en el mismo paquete
+          sudo install age/age age/age-plugin-pq /usr/local/bin/
           rm -rf age age.tar.gz
           age --version
 
