@@ -1,18 +1,21 @@
 import {
-  isLogoFileName,
   isValidLogo,
+  isValidSmallLogo,
   LOGO_MAX_BYTES,
+  LOGO_SMALL_MAX_BYTES,
   logoFileName,
   logoPath,
+  smallLogoFileName,
   type TeamLogoStore,
 } from "@/domain/pickem/team-logo";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import { isSameOriginStrict, jsonError, redirectTo } from "@/infrastructure/admin/admin-request";
+import { logoResponse } from "./logo-response";
 import { slugSchema, teamIdSchema } from "./pickem-admin-schemas";
 
 const ADMIN_PAGE = "/admin/pickem";
 // El resto del formulario (ids y separadores) ocupa muy poco junto a la imagen
-const MAX_BODY_BYTES = LOGO_MAX_BYTES + 4 * 1024;
+const MAX_BODY_BYTES = LOGO_MAX_BYTES + LOGO_SMALL_MAX_BYTES + 4 * 1024;
 
 export interface TeamLogoDeps {
   getRepository: () => PickemRepository;
@@ -45,6 +48,9 @@ export function createTeamLogoUploadHandler({ getRepository, getStore, now }: Te
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     if (!isValidLogo(bytes)) return back("error=invalid_logo");
+    // La copia pequeña es opcional: sin ella se sirve el logo entero
+    const smallFile = form.get("logoSmall");
+    const small = smallFile instanceof Blob ? new Uint8Array(await smallFile.arrayBuffer()) : null;
 
     try {
       const repository = getRepository();
@@ -55,6 +61,14 @@ export function createTeamLogoUploadHandler({ getRepository, getStore, now }: Te
       }
       const fileName = logoFileName(team.data.teamId, now());
       await getStore().save(fileName, bytes);
+      if (small && isValidSmallLogo(small)) {
+        // No es imprescindible: si no se guarda, se sirve el logo entero
+        await getStore()
+          .save(smallLogoFileName(fileName), small)
+          .catch((error: unknown) =>
+            console.error("The small team logo could not be saved", error),
+          );
+      }
       await repository.updateTeamLogo(team.data.teamId, logoPath(fileName));
       return back("saved=1#pickem-teams-title");
     } catch (error) {
@@ -64,22 +78,8 @@ export function createTeamLogoUploadHandler({ getRepository, getStore, now }: Te
   };
 }
 
-/** El logo público, servido desde el propio dominio para no abrir la CSP. */
+/** El logo público (o su copia pequeña), servido desde el propio dominio para no abrir la CSP. */
 export function createTeamLogoHandler(getStore: () => TeamLogoStore) {
-  return async (fileName: string | undefined): Promise<Response> => {
-    if (!fileName || !isLogoFileName(fileName)) return jsonError("not_found", 404);
-    try {
-      const logo = await getStore().read(fileName);
-      if (!logo) return jsonError("not_found", 404);
-      return new Response(logo, {
-        headers: {
-          "Content-Type": "image/png",
-          "Cache-Control": "public, max-age=31536000, immutable",
-        },
-      });
-    } catch (error) {
-      console.error("Team logo could not be read", error);
-      return jsonError("unavailable", 503);
-    }
-  };
+  return (fileName: string | undefined): Promise<Response> =>
+    logoResponse(fileName, (name) => getStore().read(name));
 }

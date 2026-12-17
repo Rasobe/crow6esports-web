@@ -174,6 +174,7 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
               accept="image/png,image/jpeg,image/webp"
             />
           </label>
+          <input type="file" name="logoSmall" hidden />
           <span class="teams-block__hint">{tt("logo_hint")}</span>
         </form>
       </div>
@@ -212,22 +213,9 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
 <script>
   import "@/scripts/confirm-forms";
 
-  // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
-  async function toSquarePng(file: File, size: number): Promise<File> {
-    const image = await createImageBitmap(file);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    const scale = size / Math.max(image.width, image.height);
-    const width = image.width * scale;
-    const height = image.height * scale;
-    canvas
-      .getContext("2d")!
-      .drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) throw new Error("The image could not be converted");
-    return new File([blob], "logo.png", { type: "image/png" });
-  }
+  import { fillLogoFields } from "@/ui/shared/lib/logo-upload";
 
+  // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
   document.addEventListener("change", async (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || !input.matches(".team-logo-form__input")) return;
@@ -235,9 +223,7 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
     const file = input.files?.[0];
     if (!form || !file) return;
     try {
-      const transfer = new DataTransfer();
-      transfer.items.add(await toSquarePng(file, Number(form.dataset.logoSize)));
-      input.files = transfer.files;
+      await fillLogoFields(form, file);
       form.requestSubmit();
     } catch {
       input.value = "";

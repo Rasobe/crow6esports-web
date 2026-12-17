@@ -3,6 +3,7 @@ import "./predictions-hub.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PredictionEvents } from "@/application/pickem/prediction-events";
+import { logoSrcset } from "@/domain/pickem/team-logo";
 import { createTranslator, formatDate, formatShortDate, localizePath } from "@/ui/i18n";
 import PickemShell from "./PickemShell.astro";
 import { predictionPagePath } from "../lib/prediction-paths";
@@ -59,6 +60,8 @@ const sections = events
                       {event.champion.logoUrl && (
                         <img
                           src={event.champion.logoUrl}
+                          srcset={logoSrcset(event.champion.logoUrl)}
+                          sizes="28px"
                           alt=""
                           width="28"
                           height="28"

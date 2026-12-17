@@ -1,4 +1,9 @@
-import { isValidLogo, logoFileName } from "@/domain/pickem/team-logo";
+import {
+  isValidLogo,
+  isValidSmallLogo,
+  logoFileName,
+  smallLogoFileName,
+} from "@/domain/pickem/team-logo";
 import {
   canManageTeam,
   isInviteToken,
@@ -102,12 +107,23 @@ export function runMemberAction(
   });
 }
 
+/** La copia pequeña no es imprescindible: si no se guarda, se sirve el logo entero. */
+async function saveSmallCopy(files: TeamLogoFiles, fileName: string, bytes: Uint8Array) {
+  try {
+    await files.save(fileName, bytes);
+  } catch (error) {
+    console.error("The small team logo could not be saved", error);
+  }
+}
+
 export async function uploadTeamLogo(
   account: TeamAccount,
   files: TeamLogoFiles,
   teamId: string,
   bytes: Uint8Array,
   now: number,
+  /** La copia pequeña; si falta o no vale, se sirve el logo entero en su lugar. */
+  small: Uint8Array | null = null,
 ): Promise<TeamResult> {
   if (!isTeamId(teamId)) return fail("not_found");
   if (!isValidLogo(bytes)) return fail("invalid_logo");
@@ -117,6 +133,8 @@ export async function uploadTeamLogo(
   }
   const fileName = logoFileName(teamId, now);
   await files.save(fileName, bytes);
+  if (small && isValidSmallLogo(small))
+    await saveSmallCopy(files, smallLogoFileName(fileName), small);
   return attempt(() => account.setLogo(teamId, fileName));
 }
 

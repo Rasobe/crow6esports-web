@@ -9,7 +9,7 @@ import {
   type MemberAction,
   type TeamResult,
 } from "@/application/teams/teams";
-import { isLogoFileName, LOGO_MAX_BYTES } from "@/domain/pickem/team-logo";
+import { LOGO_MAX_BYTES, LOGO_SMALL_MAX_BYTES } from "@/domain/pickem/team-logo";
 import type { TeamLogoFiles } from "@/domain/teams/team.repository";
 import {
   isSameOriginStrict,
@@ -17,6 +17,7 @@ import {
   readFormFields,
   redirectTo,
 } from "@/infrastructure/admin/admin-request";
+import { logoResponse } from "@/infrastructure/pickem/logo-response";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 
 const COMMUNITY_TEAMS_PATH = `${ROUTES.players}/teams`;
@@ -24,7 +25,7 @@ const ACCOUNT_TEAMS_PATH = "/account/teams";
 const MEMBER_ACTION_SET = new Set<string>(MEMBER_ACTIONS);
 // Tras estas acciones el equipo deja de existir o de ser del jugador: se vuelve a la lista
 const BACK_TO_LIST = new Set<string>(["leave", "delete"]);
-const MAX_LOGO_BODY = LOGO_MAX_BYTES + 4 * 1024;
+const MAX_LOGO_BODY = LOGO_MAX_BYTES + LOGO_SMALL_MAX_BYTES + 4 * 1024;
 
 const localeOf = (raw: string | undefined) => (raw === "en" ? "en" : "es");
 const listPath = (locale: string) => `/${locale}${ACCOUNT_TEAMS_PATH}`;
@@ -111,7 +112,17 @@ export function createTeamLogoUploadHandler(getFiles: () => TeamLogoFiles, now =
 
     try {
       const bytes = new Uint8Array(await file.arrayBuffer());
-      const result = await uploadTeamLogo(context.teamsFor(), getFiles(), teamId, bytes, now());
+      const smallFile = form.get("logoSmall");
+      const small =
+        smallFile instanceof Blob ? new Uint8Array(await smallFile.arrayBuffer()) : null;
+      const result = await uploadTeamLogo(
+        context.teamsFor(),
+        getFiles(),
+        teamId,
+        bytes,
+        now(),
+        small,
+      );
       return outcome(back, result);
     } catch (error) {
       console.error("Team logo could not be uploaded", error);
@@ -120,22 +131,8 @@ export function createTeamLogoUploadHandler(getFiles: () => TeamLogoFiles, now =
   };
 }
 
-/** El logo público, servido desde el propio dominio para no abrir la CSP. */
+/** El logo público (o su copia pequeña), servido desde el propio dominio. */
 export function createTeamLogoHandler(getFiles: () => TeamLogoFiles) {
-  return async (fileName: string | undefined): Promise<Response> => {
-    if (!fileName || !isLogoFileName(fileName)) return jsonError("not_found", 404);
-    try {
-      const logo = await getFiles().read(fileName);
-      if (!logo) return jsonError("not_found", 404);
-      return new Response(logo, {
-        headers: {
-          "Content-Type": "image/png",
-          "Cache-Control": "public, max-age=31536000, immutable",
-        },
-      });
-    } catch (error) {
-      console.error("Team logo could not be read", error);
-      return jsonError("unavailable", 503);
-    }
-  };
+  return (fileName: string | undefined): Promise<Response> =>
+    logoResponse(fileName, (name) => getFiles().read(name));
 }

@@ -3,7 +3,7 @@ import "./pickem-admin.scss";
 import "./team-sheet.scss";
 import "@/ui/shared/components/button/button.scss";
 import { PLAYERS_MAX, PLAYERS_MIN, type PickemTeam } from "@/domain/pickem/pickem-event";
-import { LOGO_SIZE } from "@/domain/pickem/team-logo";
+import { LOGO_SIZE, logoSrcset } from "@/domain/pickem/team-logo";
 import { teamProfile } from "@/domain/pickem/team-profile";
 import { adminTranslator } from "../../lib/admin-i18n";
 import TeamSheetUpload from "./TeamSheetUpload.astro";
@@ -65,7 +65,13 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                   <input type="hidden" name="slug" value={eventSlug} />
                   <input type="hidden" name="teamId" value={team.id} />
                   {team.logoUrl && (
-                    <img class="pickem-admin__logo-image" src={team.logoUrl} alt="" />
+                    <img
+                      class="pickem-admin__logo-image"
+                      src={team.logoUrl}
+                      srcset={logoSrcset(team.logoUrl)}
+                      sizes="40px"
+                      alt=""
+                    />
                   )}
                   <label class="btn btn--ghost btn--sm pickem-admin__logo-button">
                     {t(team.logoUrl ? "change_logo" : "upload_logo")}
@@ -77,6 +83,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                       accept="image/png,image/jpeg,image/webp"
                     />
                   </label>
+                  <input type="file" name="logoSmall" hidden />
                 </form>
               </td>
               <th scope="row">
@@ -195,33 +202,19 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
 </section>
 
 <script>
-  // Al elegir la imagen se ajusta a un cuadrado del tamaño fijo, centrada y sin deformar, y se envía
-  async function toSquarePng(file: File, size: number): Promise<File> {
-    const image = await createImageBitmap(file);
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = size;
-    const scale = size / Math.max(image.width, image.height);
-    const width = image.width * scale;
-    const height = image.height * scale;
-    canvas
-      .getContext("2d")!
-      .drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) throw new Error("The image could not be converted");
-    return new File([blob], "logo.png", { type: "image/png" });
-  }
+  import { fillLogoFields } from "@/ui/shared/lib/logo-upload";
+
+  // Al elegir la imagen se ajusta al tamaño fijo (y a su copia pequeña) y se envía
 
   // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
   document.addEventListener("change", async (event) => {
     const input = event.target;
-    if (!(input instanceof HTMLInputElement) || input.type !== "file") return;
+    if (!(input instanceof HTMLInputElement) || input.name !== "logo") return;
     const form = input.closest<HTMLFormElement>("form[data-logo-size]");
     const file = input.files?.[0];
     if (!form || !file) return;
     try {
-      const transfer = new DataTransfer();
-      transfer.items.add(await toSquarePng(file, Number(form.dataset.logoSize)));
-      input.files = transfer.files;
+      await fillLogoFields(form, file);
       form.requestSubmit();
     } catch {
       input.value = "";
