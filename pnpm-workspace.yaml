@@ -22,3 +22,6 @@ overrides:
   # astro 7.4.11 arrastra una beta de @emnapi/runtime que no es compatible con @emnapi/core 1.x
   # y rompe `astro check`; se fija a la versión estable que ya usaba el resto del árbol
   "@emnapi/runtime": 1.11.3
+  # astro2tsx 0.1.6 (lo usa `astro check`) pide la beta de @emnapi/runtime, que choca con la
+  # fijación de arriba; la 0.1.5 usa la 1.11.3 y funciona igual
+  "@astrojs/astro2tsx": 0.1.5
