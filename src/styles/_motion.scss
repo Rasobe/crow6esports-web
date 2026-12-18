@@ -16,6 +16,33 @@
     }
   }
 
+  /* Imágenes con `data-fade`: mientras llegan, su hueco late como un esqueleto; al llegar entran
+     con un fundido. Las que ya estaban no se animan (ver scripts/motion/image-fade.ts). */
+  [data-motion] img[data-fade]:not([data-loaded]) {
+    background: var(--bg-raised);
+    animation: image-skeleton 1.2s var(--ease-smooth) infinite alternate;
+  }
+
+  [data-motion] img[data-fade][data-loaded="late"] {
+    animation: image-in var(--duration-slower) var(--ease-out);
+  }
+
+  @keyframes image-skeleton {
+    from {
+      opacity: 0.35;
+    }
+
+    to {
+      opacity: 0.8;
+    }
+  }
+
+  @keyframes image-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   /* Lo que la cabecera cambia al llegar la sesión (avatar, campana, avisos) entra suave */
   @keyframes header-fade-in {
     from {

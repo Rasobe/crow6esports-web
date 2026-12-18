@@ -8,3 +8,6 @@ export const MOTION_ATTRIBUTE = "data-motion";
 export const REVEALED_CLASS = "is-revealed";
 export const REVEAL_SELECTOR = "[data-reveal]";
 export const COUNTER_SELECTOR = "[data-count-to]";
+export const IMAGE_FADE_SELECTOR = "img[data-fade]";
+/** "" si ya estaba al arrancar (sin animación); "late" si llegó después (entra con fundido). */
+export const IMAGE_LOADED_ATTRIBUTE = "data-loaded";

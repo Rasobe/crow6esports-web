@@ -41,6 +41,7 @@ const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "U
         loading={featured ? "eager" : "lazy"}
         fetchpriority={featured ? "high" : "auto"}
         decoding="async"
+        data-fade
       />
     </div>
     <div class="article-card__body">
