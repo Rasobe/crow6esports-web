@@ -67,8 +67,10 @@ const { locale } = Astro.locals;
     <slot />
     <script>
       import { captureBrowserAttribution } from "@/scripts/attribution";
+      import { initMonitoring } from "@/scripts/monitoring";
       import { initMotion } from "@/scripts/motion";
 
+      initMonitoring();
       // Primera página de la sesión: queda en sessionStorage, sin cookies
       captureBrowserAttribution();
       initMotion();
