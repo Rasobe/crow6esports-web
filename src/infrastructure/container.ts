@@ -4,6 +4,7 @@ import {
   CRON_SECRET,
   DISCORD_PICKEM_WEBHOOK_URL,
   DISCORD_STAFF_WEBHOOK_URL,
+  DISCORD_ANNOUNCEMENTS_WEBHOOK_URL,
   KEYSTATIC_GITHUB_CLIENT_ID,
   KEYSTATIC_GITHUB_CLIENT_SECRET,
   KEYSTATIC_SECRET,
@@ -64,6 +65,8 @@ import type { PickemAnnouncer } from "@/domain/pickem/announcements";
 import { createDiscordWebhookAnnouncer } from "./pickem/discord-webhook-announcer";
 import { createClaudeAiPredictor } from "./pickem/claude-ai-predictor";
 import type { AutomationLog } from "@/domain/pickem/automation";
+import type { AnnouncementLog, PublicAnnouncer } from "@/domain/announcements/public-announcement";
+import { createSupabaseAnnouncementLog } from "./announcements/announcement-log.supabase";
 import { createSupabaseAutomationLog } from "./pickem/automation-log.supabase";
 import type { TournamentSource } from "@/domain/pickem/tournament-source";
 import { createLiquipediaTournamentSource } from "./pickem/liquipedia-tournament-source";
@@ -312,6 +315,15 @@ export const container = {
     return createSupabaseAccountRemover(resolveSupabaseClient());
   },
   createPlayerContext,
+  /** Null sin DISCORD_ANNOUNCEMENTS_WEBHOOK_URL: no se anuncia nada en el canal público. */
+  get publicAnnouncer(): PublicAnnouncer | null {
+    return DISCORD_ANNOUNCEMENTS_WEBHOOK_URL
+      ? createDiscordWebhookAnnouncer(DISCORD_ANNOUNCEMENTS_WEBHOOK_URL)
+      : null;
+  },
+  get announcementLog(): AnnouncementLog {
+    return createSupabaseAnnouncementLog(resolveSupabaseClient());
+  },
   /** Null sin DISCORD_PICKEM_WEBHOOK_URL: el panel avisa de que falta. */
   get pickemAnnouncer(): PickemAnnouncer | null {
     return DISCORD_PICKEM_WEBHOOK_URL
