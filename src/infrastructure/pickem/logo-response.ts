@@ -2,8 +2,9 @@ import { logoContentType, logoFilesToTry } from "@/domain/pickem/team-logo";
 import { jsonError } from "@/infrastructure/admin/admin-request";
 
 const FOREVER = "public, max-age=31536000, immutable";
-// El logo entero en lugar de la copia pequeña: un día, por si la copia aparece después
-const FALLBACK = "public, max-age=86400";
+// El logo entero en lugar de la copia pequeña: poco rato, porque la copia puede generarse
+// después desde el panel y el CDN la serviría tarde
+const FALLBACK = "public, max-age=600";
 
 /**
  * Sirve un logo desde el propio dominio para no abrir la CSP. Una copia pequeña que no existe

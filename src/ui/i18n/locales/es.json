@@ -3344,7 +3344,12 @@
         "logo_url": "Logo (URL, opcional)",
         "players_field": "Jugadores ({min} o {max}, uno por línea)",
         "add_submit": "Añadir equipo",
-        "image_error": "No se pudo leer la imagen. Prueba con un PNG, JPG o WebP."
+        "image_error": "No se pudo leer la imagen. Prueba con un PNG, JPG o WebP.",
+        "small_logos": "Generar copias ligeras de los logos ({count})",
+        "small_logos_help": "Los logos subidos antes de las copias ligeras se descargan enteros en listas y cuadros. Genéralas una vez y la página pesará mucho menos; no cambia nada visible.",
+        "small_logos_progress": "Generando {done} de {total}…",
+        "small_logos_done": "Copias generadas: {done}.",
+        "small_logos_failed": "{failed} no se pudieron generar: vuelve a intentarlo."
       },
       "sheet": {
         "title": "Importar desde una hoja",

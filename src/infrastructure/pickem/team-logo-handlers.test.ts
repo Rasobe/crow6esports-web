@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { TeamLogoStore } from "@/domain/pickem/team-logo";
-import { createTeamLogoHandler, createTeamLogoUploadHandler } from "./team-logo-handlers";
+import {
+  createSmallLogoHandler,
+  createTeamLogoHandler,
+  createTeamLogoUploadHandler,
+} from "./team-logo-handlers";
 
 const TEAM_ID = "0647c4bf-75c6-4e20-bb83-7135562aa65e";
 const ORIGIN = "https://crow6esports.com";
@@ -107,5 +111,54 @@ describe("team logo download", () => {
 
     expect((await read("../secret.png")).status).toBe(404);
     expect((await read(`${TEAM_ID}-1.png`)).status).toBe(404);
+  });
+});
+
+describe("small copy of an uploaded logo", () => {
+  function smallSetup(logoUrl: string | null) {
+    const save = vi.fn().mockResolvedValue(undefined);
+    const repository = {
+      getEventBySlug: vi.fn().mockResolvedValue({ id: "event" }),
+      listTeams: vi.fn().mockResolvedValue([{ id: TEAM_ID, logoUrl }]),
+    } as unknown as PickemRepository;
+    const handle = createSmallLogoHandler({
+      getRepository: () => repository,
+      getStore: () => ({ save, read: vi.fn() }),
+    });
+    return { handle, save };
+  }
+
+  function smallRequest(bytes: Uint8Array<ArrayBuffer>, origin = ORIGIN) {
+    const body = new FormData();
+    body.set("slug", "kickoff");
+    body.set("teamId", TEAM_ID);
+    body.set("logoSmall", new Blob([bytes]), "logo-small");
+    return new Request(`${ORIGIN}/api/admin/pickem/logo-small`, {
+      method: "POST",
+      headers: { origin },
+      body,
+    });
+  }
+
+  it("stores it next to the logo of the team, replacing an older copy", async () => {
+    const { handle, save } = smallSetup(`/api/pickem/logos/${TEAM_ID}-7.png`);
+
+    const response = await handle(smallRequest(png(96, 96)));
+
+    expect(response.status).toBe(200);
+    expect(save).toHaveBeenCalledWith(`${TEAM_ID}-7-96.webp`, expect.any(Uint8Array), {
+      replace: true,
+    });
+  });
+
+  it("refuses teams without an uploaded logo, wrong sizes and other sites", async () => {
+    const external = smallSetup("https://example.com/logo.png");
+    expect((await external.handle(smallRequest(png(96, 96)))).status).toBe(404);
+    expect((await smallSetup(null).handle(smallRequest(png(96, 96)))).status).toBe(404);
+
+    const { handle, save } = smallSetup(`/api/pickem/logos/${TEAM_ID}-7.png`);
+    expect((await handle(smallRequest(png(256, 256)))).status).toBe(400);
+    expect((await handle(smallRequest(png(96, 96), "https://evil.example"))).status).toBe(403);
+    expect(save).not.toHaveBeenCalled();
   });
 });

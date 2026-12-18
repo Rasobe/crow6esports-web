@@ -15,6 +15,11 @@ async function drawSquare(image: ImageBitmap, size: number, type: string): Promi
   return blob;
 }
 
+/** La copia pequeña de un logo (WebP; PNG en Safari), a partir de cualquier imagen. */
+export async function smallLogoBlob(source: Blob): Promise<Blob> {
+  return drawSquare(await createImageBitmap(source), LOGO_SMALL_SIZE, "image/webp");
+}
+
 /**
  * El logo entero (PNG) y su copia pequeña (WebP; Safari devuelve PNG porque no sabe generarlo),
  * puestos en los campos `logo` y `logoSmall` del formulario.
