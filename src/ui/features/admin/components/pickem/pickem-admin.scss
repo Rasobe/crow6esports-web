@@ -321,14 +321,67 @@
           color: var(--text-muted);
         }
 
+        // Plantilla: un jugador por fila, numerado, con el MMR alineado a la derecha
         .team-sheet__players {
-          gap: var(--space-2);
+          display: grid;
+          gap: 0;
+          background: var(--bg-raised);
+          counter-reset: player;
         }
 
         li {
-          padding: var(--space-1) var(--space-2);
+          display: flex;
+          align-items: baseline;
+          gap: var(--space-3);
+          padding: var(--space-2) var(--space-3);
+          counter-increment: player;
+
+          & + li {
+            border-top: var(--line-subtle);
+          }
+
+          &::before {
+            content: counter(player);
+            min-width: 1ch;
+            font-family: var(--ff-ui);
+            font-size: var(--fs-xs);
+            font-weight: 700;
+            color: var(--brand);
+          }
+        }
+
+        .team-sheet__mmr {
+          margin-left: auto;
+          font-family: var(--ff-ui);
           font-size: var(--fs-sm);
-          background: var(--bg-raised);
+          font-weight: 700;
+        }
+
+        // El suplente se distingue con su etiqueta visible y una línea discontinua
+        .team-sheet__sub {
+          border-top-style: dashed;
+
+          &::before {
+            color: var(--text-muted);
+          }
+
+          .pickem-admin__sr {
+            position: static;
+            order: 1;
+            width: auto;
+            height: auto;
+            padding: 0 var(--space-1);
+            font-family: var(--ff-ui);
+            font-size: var(--fs-xs);
+            letter-spacing: var(--tracking-wide);
+            text-transform: uppercase;
+            border: var(--line-subtle);
+            clip-path: none;
+          }
+
+          .team-sheet__mmr {
+            order: 2;
+          }
         }
       }
 
