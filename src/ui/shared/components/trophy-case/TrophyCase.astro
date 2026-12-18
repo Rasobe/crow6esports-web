@@ -1,0 +1,75 @@
+---
+import "./trophy-case.scss";
+import type { TournamentHistory as History } from "@/application/tournaments/tournament-history";
+import type { Playlist } from "@/domain/players/rl-profile";
+import type { TournamentStatus } from "@/domain/tournaments/tournament";
+import { trophiesOf } from "@/domain/tournaments/trophies";
+import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
+import { placeLabel } from "@/ui/shared/lib/place-label";
+import { HALL_OF_FAME_PATH, tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { Icon } from "../icons";
+
+interface Item {
+  slug: string;
+  name: string;
+  mode: Playlist;
+  status: TournamentStatus;
+  startsAt: string;
+  entryName: string;
+}
+
+interface Props {
+  history: History<Item>;
+  headingId: string;
+  /** En el perfil de un jugador se dice con qué equipo lo ganó; en el de un equipo sobra. */
+  showEntry?: boolean;
+}
+
+const { history, headingId, showEntry = false } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "trophy_case");
+const trophies = trophiesOf(history.items);
+const MEDALS = ["gold", "silver", "bronze"] as const;
+
+const label = (place: number, placeTo: number) =>
+  place === 1
+    ? t("champion")
+    : place === 2
+      ? t("runner_up")
+      : t("place", { place: placeLabel(locale, place, placeTo) });
+---
+
+{trophies.length > 0 && (
+  <section class="trophy-case" aria-labelledby={headingId}>
+    <div class="trophy-case__head">
+      <h2 id={headingId} class="trophy-case__title">
+        {t("title")}
+      </h2>
+      <a class="trophy-case__more" href={localizePath(locale, HALL_OF_FAME_PATH)}>
+        {t("hall_of_fame")} →
+      </a>
+    </div>
+    <ul class="trophy-case__grid">
+      {trophies.map(({ slug, name, mode, startsAt, entryName, record }) => (
+        <li class="trophy" data-medal={MEDALS[record.place - 1]}>
+          <a class="trophy__link" href={localizePath(locale, tournamentPath(slug))}>
+            <span class="trophy__icon" aria-hidden="true">
+              <Icon name={record.place === 1 ? "trophy" : "medal"} size={40} />
+            </span>
+            <span class="trophy__place">{label(record.place, record.placeTo ?? record.place)}</span>
+            <span class="trophy__name">{name}</span>
+            <span class="trophy__meta">
+              {[
+                mode,
+                showEntry && mode !== "1v1" && entryName,
+                formatDate(locale, new Date(startsAt)),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}

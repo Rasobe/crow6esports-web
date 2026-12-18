@@ -7,7 +7,7 @@ import type { PlayerPage } from "@/application/players/get-player-page";
 import type { PlayedTournament } from "@/domain/tournaments/tournament.repository";
 import type { TournamentHistory as History } from "@/application/tournaments/tournament-history";
 import type { PlayerTeam } from "@/application/teams/teams";
-import { TeamMark, TournamentHistory } from "@/ui/shared/components";
+import { TeamMark, TournamentHistory, TrophyCase } from "@/ui/shared/components";
 import { teamPath } from "@/ui/shared/lib/team-path";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
@@ -155,6 +155,7 @@ const versusAi = (points: number, aiPoints: number) => {
   </header>
 
   <div class="player-body">
+    {tournaments && <TrophyCase history={tournaments} headingId="player-trophies" showEntry />}
     {teams.length > 0 && (
       <section class="player-section" aria-labelledby="player-teams">
         <h2 id="player-teams" class="player-section__title">
