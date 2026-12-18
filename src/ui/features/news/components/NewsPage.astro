@@ -19,8 +19,10 @@ const [latest, ...rest] = articles;
 ) : (
   <section class="news-list" aria-label={t("list_label")}>
     <ul class="news-list__grid">
+      {/* La destacada, sin reveal: es lo primero que se ve y lo que mide el LCP. Oculta hasta que
+          llegaba el JavaScript, la página tardaba más de 3 s en enseñarla en un móvil */}
       {latest && (
-        <li class="news-list__item news-list__item--featured" data-reveal>
+        <li class="news-list__item news-list__item--featured">
           <ArticleCard article={latest} headingLevel={2} featured />
         </li>
       )}
