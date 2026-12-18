@@ -3344,7 +3344,12 @@
         "logo_url": "Logo (URL, optional)",
         "players_field": "Players ({min} or {max}, one per line)",
         "add_submit": "Add team",
-        "image_error": "The image could not be read. Try a PNG, JPG or WebP."
+        "image_error": "The image could not be read. Try a PNG, JPG or WebP.",
+        "small_logos": "Create light copies of the logos ({count})",
+        "small_logos_help": "Logos uploaded before light copies existed are downloaded whole in lists and brackets. Create them once and the page gets much lighter; nothing visible changes.",
+        "small_logos_progress": "Creating {done} of {total}…",
+        "small_logos_done": "Copies created: {done}.",
+        "small_logos_failed": "{failed} could not be created: try again."
       },
       "sheet": {
         "title": "Import from a sheet",

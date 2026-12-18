@@ -22,13 +22,13 @@ describe("logoResponse", () => {
     expect(response.headers.get("Cache-Control")).toContain("immutable");
   });
 
-  it("serves the whole logo, for a day, when an older logo has no small copy", async () => {
+  it("serves the whole logo, for a few minutes, when an older logo has no small copy", async () => {
     const read = storeWith({ [`${ID}-1.png`]: PNG });
     const response = await logoResponse(`${ID}-1-96.webp`, read);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("image/png");
-    expect(response.headers.get("Cache-Control")).toBe("public, max-age=86400");
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=600");
     expect(read).toHaveBeenLastCalledWith(`${ID}-1.png`);
   });
 

@@ -5,6 +5,7 @@ import {
   LOGO_SMALL_MAX_BYTES,
   logoFileName,
   logoPath,
+  pickemLogoFileName,
   smallLogoFileName,
   type TeamLogoStore,
 } from "@/domain/pickem/team-logo";
@@ -74,6 +75,42 @@ export function createTeamLogoUploadHandler({ getRepository, getStore, now }: Te
     } catch (error) {
       console.error("Team logo could not be uploaded", error);
       return back("error=failed");
+    }
+  };
+}
+
+/**
+ * Solo la copia pequeña del logo que ya tiene un equipo del evento: la genera el navegador del
+ * admin para los logos subidos antes de que existieran las copias. Responde en JSON.
+ */
+export function createSmallLogoHandler({
+  getRepository,
+  getStore,
+}: Pick<TeamLogoDeps, "getRepository" | "getStore">) {
+  return async (request: Request): Promise<Response> => {
+    if (!isSameOriginStrict(request)) return jsonError("forbidden", 403);
+    const form = await readForm(request);
+    const slug = slugSchema.safeParse(form?.get("slug"));
+    const team = teamIdSchema.safeParse({ teamId: form?.get("teamId") });
+    const file = form?.get("logoSmall");
+    if (!slug.success || !team.success || !(file instanceof Blob)) {
+      return jsonError("invalid_request", 400);
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (!isValidSmallLogo(bytes)) return jsonError("invalid_logo", 400);
+
+    try {
+      const repository = getRepository();
+      const event = await repository.getEventBySlug(slug.data);
+      const teams = event ? await repository.listTeams(event.id) : [];
+      const logoUrl = teams.find((item) => item.id === team.data.teamId)?.logoUrl ?? null;
+      const fileName = pickemLogoFileName(logoUrl);
+      if (!fileName) return jsonError("not_found", 404);
+      await getStore().save(smallLogoFileName(fileName), bytes, { replace: true });
+      return Response.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+    } catch (error) {
+      console.error("The small team logo could not be saved", error);
+      return jsonError("failed", 503);
     }
   };
 }
