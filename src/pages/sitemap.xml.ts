@@ -5,6 +5,7 @@ import { siteConfig } from "@config/site";
 import { getIndexableSite } from "@/application/site/get-indexable-site";
 import { getSitemapGroups } from "@/application/site/get-sitemap-groups";
 import { container } from "@/infrastructure/container";
+import { HALL_OF_FAME_PATH } from "@/ui/shared/lib/tournament-path";
 import { DEFAULT_LOCALE, LOCALES, localizePath } from "@/ui/i18n";
 import { buildSitemap } from "@/ui/shared/lib/sitemap";
 
@@ -16,7 +17,7 @@ export const GET: APIRoute = async () => {
       pickem: () => container.pickemRepository,
       tournaments: () => container.tournamentDirectory,
     },
-    { ...ROUTES, live: [...LIVE_ROUTES, ...LIVE_SUBROUTES] },
+    { ...ROUTES, hallOfFame: HALL_OF_FAME_PATH, live: [...LIVE_ROUTES, ...LIVE_SUBROUTES] },
   );
 
   const xml = buildSitemap({

@@ -11,6 +11,7 @@ const ROUTES = {
   matches: "/matches",
   players: "/community",
   tournaments: "/tournaments",
+  hallOfFame: "/tournaments/hall-of-fame",
   pickem: "/predictions",
 };
 
@@ -47,6 +48,15 @@ describe("getIndexableSite", () => {
         startsAt: "2027-01-16T17:00:00.000Z",
       },
     ]);
+  });
+
+  it("offers the hall of fame once a public tournament has finished", async () => {
+    const finished = { ...copa, status: "finished" as const };
+    const site = await getIndexableSite(
+      sources({ listEvents: async () => [] }, [finished]),
+      ROUTES,
+    );
+    expect(site.routes).toEqual(["/", "/tournaments", "/news", "/tournaments/hall-of-fame"]);
   });
 
   it("still answers without the database, without the events or tournaments", async () => {

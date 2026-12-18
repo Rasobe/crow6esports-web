@@ -23,6 +23,8 @@ export interface IndexableSiteRoutes {
   matches: string;
   players: string;
   tournaments: string;
+  /** El palmarés: solo con algún torneo acabado. */
+  hallOfFame: string;
   pickem: string;
 }
 
@@ -47,7 +49,7 @@ export async function getIndexableSite(
   sources: IndexableSiteSources,
   routes: IndexableSiteRoutes,
 ): Promise<IndexableSite> {
-  const [articles, { upcoming, results }, predictionEvents, tournaments] = await Promise.all([
+  const [articles, { upcoming, results }, predictionEvents, publicTournaments] = await Promise.all([
     getAllArticles(sources.articles),
     getMatchSchedule(sources.matches),
     Promise.resolve()
@@ -61,25 +63,27 @@ export async function getIndexableSite(
       .catch(() => []),
     Promise.resolve()
       .then(() => listPublicTournaments(sources.tournaments()))
-      .then((list) =>
-        list.map(({ slug, name, mode, format, startsAt }) => ({
-          route: `${routes.tournaments}/${slug}`,
-          name,
-          mode,
-          format,
-          startsAt,
-        })),
-      )
       .catch(() => []),
   ]);
   const hasMatches = upcoming.length + results.length > 0;
+  const tournaments = publicTournaments.map(({ slug, name, mode, format, startsAt }) => ({
+    route: `${routes.tournaments}/${slug}`,
+    name,
+    mode,
+    format,
+    startsAt,
+  }));
+  const hasChampions = publicTournaments.some(({ status }) => status === "finished");
   return {
-    routes: routes.live.filter(
-      (route) =>
-        (hasMatches || route !== routes.matches) &&
-        route !== routes.players &&
-        (tournaments.length > 0 || route !== routes.tournaments),
-    ),
+    routes: [
+      ...routes.live.filter(
+        (route) =>
+          (hasMatches || route !== routes.matches) &&
+          route !== routes.players &&
+          (tournaments.length > 0 || route !== routes.tournaments),
+      ),
+      ...(hasChampions ? [routes.hallOfFame] : []),
+    ],
     predictionEvents,
     tournaments,
     articles,

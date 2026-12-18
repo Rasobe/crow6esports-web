@@ -180,6 +180,15 @@ describe("createTournament", () => {
     expect(await create(false)).toEqual({ ok: false, error: "slug_taken" });
   });
 
+  it("pone el código si el nombre taparía una ruta fija, como el palmarés", async () => {
+    const created = await createTournament(
+      repository,
+      { ...draft, name: "Hall of Fame", isPrivate: false },
+      () => "a1b2",
+    );
+    expect(created).toMatchObject({ value: { slug: "hall-of-fame-a1b2" } });
+  });
+
   it("rechaza plazas que no caben en el formato", async () => {
     const data = { ...draft, format: "swiss", swiss, capacity: 32 } as const;
     expect(await createTournament(repository, data, () => "x")).toEqual({

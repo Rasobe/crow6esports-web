@@ -128,6 +128,10 @@ export type NewTournament = Omit<Tournament, "id" | "status" | "finishedAt" | "d
 const SLUG_BASE_MAX = 60;
 
 /** "Copa de Ñu 2027" → "copa-de-nu-2027". */
+/** Rutas fijas bajo /tournaments: un torneo con ese nombre lleva código para no taparlas. */
+export const HALL_OF_FAME_SLUG = "hall-of-fame";
+export const isReservedSlug = (slug: string) => slug === HALL_OF_FAME_SLUG;
+
 export const slugFromName = (name: string): string =>
   name
     .normalize("NFD")
