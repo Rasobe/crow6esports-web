@@ -49,7 +49,7 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
 
   {teams.length > 0 && (
     <div class="pickem-admin__table-wrap">
-      <table class="pickem-admin__table">
+      <table class="pickem-admin__table pickem-admin__table--cards">
         <thead>
           <tr>
             <th scope="col">{t("seed")}</th>
@@ -68,8 +68,8 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
         <tbody>
           {rows.map(({ team, profile }) => (
             <tr>
-              <td>{team.seed}</td>
-              <td>
+              <td class="pickem-admin__cell-seed">{team.seed}</td>
+              <td data-label={t("logo")}>
                 <form
                   class="pickem-admin__logo"
                   method="post"
@@ -102,13 +102,17 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
                   <input type="file" name="logoSmall" hidden />
                 </form>
               </td>
-              <th scope="row">
+              <th scope="row" class="pickem-admin__cell-name">
                 {team.name}
                 {profile.tag && <span class="team-sheet__tag">{profile.tag}</span>}
               </th>
-              {hasMmr && <td class="team-sheet__average">{profile.averageMmr ?? "-"}</td>}
-              <td>{team.region}</td>
-              <td>
+              {hasMmr && (
+                <td class="team-sheet__average" data-label={t("average_mmr")}>
+                  {profile.averageMmr ?? "-"}
+                </td>
+              )}
+              <td data-label={t("region")}>{team.region}</td>
+              <td data-label={t("players")}>
                 <ul class="team-sheet__players">
                   {profile.roster.map((member) => (
                     <li class:list={{ "team-sheet__sub": member.substitute }}>
@@ -120,7 +124,7 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
                 </ul>
               </td>
               {!locked && (
-                <td>
+                <td class="pickem-admin__cell-actions">
                   <form method="post" action={action}>
                     <input type="hidden" name="intent" value="delete_team" />
                     <input type="hidden" name="teamId" value={team.id} />
