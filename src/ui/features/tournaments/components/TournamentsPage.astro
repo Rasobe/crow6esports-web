@@ -3,7 +3,7 @@ import "./tournaments.scss";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
-import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { HALL_OF_FAME_PATH, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import RowDate from "./_components/RowDate.astro";
 
 interface Props {
@@ -13,11 +13,17 @@ interface Props {
 const { tournaments } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
+const hasChampions = tournaments.some(({ status }) => status === "finished");
 ---
 
 <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
 
 <div class="tournaments">
+  {hasChampions && (
+    <a class="tournaments__hall-of-fame" href={localizePath(locale, HALL_OF_FAME_PATH)}>
+      {t("hall_of_fame.link")} →
+    </a>
+  )}
   {tournaments.length === 0 ? (
     <p class="tournaments__empty">{t("empty")}</p>
   ) : (

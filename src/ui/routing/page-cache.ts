@@ -1,5 +1,6 @@
 import { ROUTES } from "@config/routes";
 import { isLocale, stripLocale } from "@/ui/i18n";
+import { HALL_OF_FAME_PATH } from "@/ui/shared/lib/tournament-path";
 
 export interface CachePolicy {
   /** Segundos que la CDN sirve la copia sin preguntar. */
@@ -29,7 +30,7 @@ const CONTENT_PATHS = new Set<string>([
   `${ROUTES.pickem}/bases`,
 ]);
 
-const LIVE_DATA_PATHS = new Set<string>([ROUTES.tournaments, ROUTES.pickem]);
+const LIVE_DATA_PATHS = new Set<string>([ROUTES.tournaments, HALL_OF_FAME_PATH, ROUTES.pickem]);
 
 /** Un segmento más bajo la sección, sin las subpáginas con nombre propio. */
 const NEWS_ARTICLE = new RegExp(`^${ROUTES.news}/[a-z0-9-]+$`);

@@ -1,0 +1,35 @@
+---
+import { ROUTES } from "@config/routes";
+import { getHallOfFame, type HallOfFame } from "@/application/tournaments/hall-of-fame";
+import { container } from "@/infrastructure/container";
+import { HallOfFamePage } from "@/ui/features/tournaments/components";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
+import { HALL_OF_FAME_PATH } from "@/ui/shared/lib/tournament-path";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.hall_of_fame");
+let hallOfFame: HallOfFame = { champions: [], ranking: [] };
+try {
+  hallOfFame = await getHallOfFame(container.tournamentDirectory);
+} catch (error) {
+  console.error("The hall of fame could not be loaded", error);
+}
+
+const breadcrumbs = pageBreadcrumbs(locale, [
+  { name: createTranslator(locale, "nav")("tournaments"), path: ROUTES.tournaments },
+  { name: t("title"), path: HALL_OF_FAME_PATH },
+]);
+---
+
+<LocaleLayout
+  title={t("seo.title")}
+  description={t("seo.description")}
+  path={HALL_OF_FAME_PATH}
+  noindex={hallOfFame.champions.length === 0}
+>
+  <JsonLd slot="head" data={breadcrumbs} />
+  <HallOfFamePage hallOfFame={hallOfFame} />
+</LocaleLayout>

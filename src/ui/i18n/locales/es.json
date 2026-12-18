@@ -2253,6 +2253,31 @@
     },
     "announcements": {
       "title": "Avisos de la organización"
+    },
+    "hall_of_fame": {
+      "seo": {
+        "title": "Palmarés de torneos",
+        "description": "Campeones y podios de los torneos de la comunidad de Crow 6 eSports, y el ranking de los jugadores con más títulos."
+      },
+      "eyebrow": "Torneos",
+      "title": "Palmarés",
+      "description": "Quién ha ganado cada torneo de la comunidad y quién suma más títulos.",
+      "link": "Ver el palmarés",
+      "empty": "Todavía no ha acabado ningún torneo. El primer campeón saldrá aquí.",
+      "ranking_title": "Ranking de jugadores",
+      "ranking_help": "Ordenado por títulos, luego podios y luego series ganadas. En los torneos por equipos, cada jugador suma el resultado de su equipo.",
+      "position": "Puesto",
+      "player": "Jugador",
+      "titles": "Títulos",
+      "podiums": "Podios",
+      "tournaments": "Torneos",
+      "series": "Series",
+      "record": "{wins}-{losses}",
+      "record_label": "{wins} ganadas y {losses} perdidas",
+      "champions_title": "Campeones",
+      "champion": "Campeón",
+      "view_bracket": "Ver cuadro de {name}",
+      "view_bracket_short": "Ver cuadro"
     }
   },
   "admin": {

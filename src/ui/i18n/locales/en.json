@@ -2253,6 +2253,31 @@
     },
     "announcements": {
       "title": "Announcements from the organisers"
+    },
+    "hall_of_fame": {
+      "seo": {
+        "title": "Tournament hall of fame",
+        "description": "Champions and podiums of the Crow 6 eSports community tournaments, and the ranking of the players with the most titles."
+      },
+      "eyebrow": "Tournaments",
+      "title": "Hall of fame",
+      "description": "Who won each community tournament and who has the most titles.",
+      "link": "See the hall of fame",
+      "empty": "No tournament has finished yet. The first champion will show up here.",
+      "ranking_title": "Player ranking",
+      "ranking_help": "Ordered by titles, then podiums, then series won. In team tournaments, each player gets their team's result.",
+      "position": "Rank",
+      "player": "Player",
+      "titles": "Titles",
+      "podiums": "Podiums",
+      "tournaments": "Tournaments",
+      "series": "Series",
+      "record": "{wins}-{losses}",
+      "record_label": "{wins} won and {losses} lost",
+      "champions_title": "Champions",
+      "champion": "Champion",
+      "view_bracket": "See the {name} bracket",
+      "view_bracket_short": "See bracket"
     }
   },
   "admin": {

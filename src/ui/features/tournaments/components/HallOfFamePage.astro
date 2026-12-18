@@ -1,0 +1,139 @@
+---
+import "./tournaments.scss";
+import "./hall-of-fame.scss";
+import type { HallOfFame } from "@/application/tournaments/hall-of-fame";
+import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
+import { PageHeader, TeamMark } from "@/ui/shared/components";
+import { placeLabel } from "@/ui/shared/lib/place-label";
+import { playerPath } from "@/ui/shared/lib/player-path";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+
+interface Props {
+  hallOfFame: HallOfFame;
+}
+
+const { champions, ranking } = Astro.props.hallOfFame;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.hall_of_fame");
+const MEDALS = ["gold", "silver", "bronze"] as const;
+const medalOf = (place: number | null) => (place && place <= 3 ? MEDALS[place - 1] : undefined);
+---
+
+<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+
+<div class="tournaments hall-of-fame">
+  {champions.length === 0 ? (
+    <p class="tournaments__empty">{t("empty")}</p>
+  ) : (
+    <>
+      {ranking.length > 0 && (
+        <section class="hall-of-fame__section" aria-labelledby="hall-of-fame-ranking">
+          <h2 id="hall-of-fame-ranking" class="hall-of-fame__title">
+            {t("ranking_title")}
+          </h2>
+          <p class="hall-of-fame__help">{t("ranking_help")}</p>
+          <div class="hall-of-fame__table-wrap">
+            <table class="hof-ranking">
+              <thead>
+                <tr>
+                  <th scope="col">{t("position")}</th>
+                  <th scope="col">{t("player")}</th>
+                  <th scope="col">{t("titles")}</th>
+                  <th scope="col">{t("podiums")}</th>
+                  <th scope="col" class="hof-ranking__wide">
+                    {t("tournaments")}
+                  </th>
+                  <th scope="col" class="hof-ranking__wide">
+                    {t("series")}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {ranking.map((player) => (
+                  <tr data-medal={medalOf(player.position)}>
+                    <td class="hof-ranking__position">{player.position}</td>
+                    <th scope="row" class="hof-ranking__player">
+                      <a href={localizePath(locale, playerPath(player.publicId))}>{player.name}</a>
+                    </th>
+                    <td class="hof-ranking__titles">{player.titles}</td>
+                    <td>{player.podiums}</td>
+                    <td class="hof-ranking__wide">{player.tournaments}</td>
+                    <td class="hof-ranking__wide">
+                      <span
+                        aria-label={t("record_label", { wins: player.wins, losses: player.losses })}
+                      >
+                        {t("record", { wins: player.wins, losses: player.losses })}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <section class="hall-of-fame__section" aria-labelledby="hall-of-fame-champions">
+        <h2 id="hall-of-fame-champions" class="hall-of-fame__title">
+          {t("champions_title")}
+        </h2>
+        <ul class="hof-champions">
+          {champions.map(({ tournament, podium }) => {
+            const [first, ...rest] = podium;
+            const isSolo = tournament.mode === "1v1";
+            const starters = first?.entry.players.filter((player) => player.isStarter) ?? [];
+            return (
+              <li class="hof-card">
+                <p class="hof-card__meta">
+                  {formatDate(locale, new Date(tournament.finishedAt ?? tournament.startsAt))} ·{" "}
+                  {tournament.mode}
+                </p>
+                <h3 class="hof-card__name">{tournament.name}</h3>
+                {first && (
+                  <div class="hof-card__champion">
+                    {!isSolo && first.entry.tag && (
+                      <TeamMark
+                        team={{
+                          name: first.entry.name,
+                          tag: first.entry.tag,
+                          logoUrl: first.entry.logoUrl,
+                        }}
+                        size="md"
+                      />
+                    )}
+                    <div class="hof-card__winner">
+                      <span class="hof-card__label">{t("champion")}</span>
+                      <strong class="hof-card__winner-name">{first.entry.name}</strong>
+                      {!isSolo && starters.length > 0 && (
+                        <span class="hof-card__players">
+                          {starters.map((player) => player.displayName).join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+                {rest.length > 0 && (
+                  <ol class="hof-card__rest">
+                    {rest.map(({ entry, place, placeTo }) => (
+                      <li data-medal={medalOf(place)}>
+                        <span class="hof-card__place">{placeLabel(locale, place!, placeTo!)}</span>
+                        <span class="hof-card__rest-name">{entry.name}</span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <a
+                  class="hof-card__link"
+                  href={localizePath(locale, tournamentPath(tournament.slug))}
+                  aria-label={t("view_bracket", { name: tournament.name })}
+                >
+                  {t("view_bracket_short")} →
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </>
+  )}
+</div>

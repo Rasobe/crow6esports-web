@@ -1,6 +1,10 @@
+import { HALL_OF_FAME_SLUG } from "@/domain/tournaments/tournament";
 import { ROUTES } from "@config/routes";
 
 export const tournamentPath = (slug: string) => `${ROUTES.tournaments}/${slug}`;
+
+/** El palmarés: campeones de cada torneo y ranking de jugadores. */
+export const HALL_OF_FAME_PATH = tournamentPath(HALL_OF_FAME_SLUG);
 
 export const tournamentMatchPath = (slug: string, number: number) =>
   `${tournamentPath(slug)}/m/${number}`;
