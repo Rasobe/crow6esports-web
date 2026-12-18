@@ -1,7 +1,7 @@
 ---
 import "./leaderboard.scss";
 import { pointsAgainstAi, type RankedEntry } from "@/domain/pickem/player";
-import { discordAvatarSrc } from "@/domain/players/public-player";
+import { discordAvatarAt, discordAvatarSrc } from "@/domain/players/public-player";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { playerPath } from "@/ui/shared/lib/player-path";
 
@@ -59,8 +59,9 @@ const duel = gap === null ? null : t(duelKey(), { n: Math.abs(gap) });
               {!entry.isAi && discordAvatarSrc(entry.avatarUrl) && (
                 <img
                   class="leaderboard__avatar-image"
-                  src={discordAvatarSrc(entry.avatarUrl)}
+                  src={discordAvatarAt(discordAvatarSrc(entry.avatarUrl)!, 128)}
                   alt=""
+                  data-fade
                   width="40"
                   height="40"
                   loading="lazy"

@@ -24,6 +24,7 @@ const DISPLAY_SIZES = { sm: "28px", md: "44px", lg: "96px", xl: "120px" } as con
       src={team.logoUrl}
       srcset={logoSrcset(team.logoUrl)}
       sizes={DISPLAY_SIZES[size]}
+      data-fade
       alt={t("logo_alt", { name: team.name })}
       width="256"
       height="256"
