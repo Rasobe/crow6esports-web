@@ -11,6 +11,7 @@ export const GET: APIRoute = async () => {
       articles: container.articleRepository,
       matches: container.clubMatchRepository,
       pickem: () => container.pickemRepository,
+      tournaments: () => container.tournamentDirectory,
     },
     { ...ROUTES, live: [...LIVE_ROUTES, ...LIVE_SUBROUTES] },
   );
