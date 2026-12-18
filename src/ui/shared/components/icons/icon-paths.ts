@@ -28,7 +28,9 @@ export type IconName =
   | "user"
   | "bell"
   | "message"
-  | "shield";
+  | "shield"
+  | "trophy"
+  | "medal";
 
 export type StrokedIconName =
   | "arrow-left"
@@ -53,7 +55,9 @@ export type StrokedIconName =
   | "user"
   | "bell"
   | "message"
-  | "shield";
+  | "shield"
+  | "trophy"
+  | "medal";
 export type FilledIconName = Exclude<IconName, StrokedIconName>;
 
 /** Filled 16x16 glyphs rendered with currentColor. */
@@ -165,6 +169,22 @@ export const STROKED_ICONS: Record<StrokedIconName, { strokeWidth: number; paths
       "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3",
       "M12 9v4",
       "M12 17h.01",
+    ],
+  },
+  trophy: {
+    strokeWidth: 1.75,
+    paths: [
+      "M7 3h10v6a5 5 0 0 1-10 0V3z",
+      "M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10M17 5h3v1.5a3.5 3.5 0 0 1-3.5 3.5",
+      "M12 14v4M8 21h8M9.5 18h5",
+    ],
+  },
+  medal: {
+    strokeWidth: 1.75,
+    paths: [
+      "M8 2l3 7M16 2l-3 7M6.5 2h3M14.5 2h3",
+      "M12 22a6 6 0 1 0 0-12 6 6 0 0 0 0 12z",
+      "M12 13.5v5",
     ],
   },
   gamepad: {

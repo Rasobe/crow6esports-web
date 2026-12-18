@@ -13,7 +13,7 @@ import {
   TEAM_NAME_MAX,
 } from "@/domain/teams/team";
 import { createTranslator, localizePath } from "@/ui/i18n";
-import { CopyLink, TeamMark, TournamentHistory } from "@/ui/shared/components";
+import { CopyLink, TeamMark, TournamentHistory, TrophyCase } from "@/ui/shared/components";
 import { TextField } from "@/ui/shared/components/text-field";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
@@ -63,6 +63,8 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
       </p>
     </div>
   </header>
+
+  {history && <TrophyCase history={history} headingId="team-trophies" />}
 
   {manages && inviteUrl && (
     <section class="team-invite" aria-labelledby="team-invite-title">

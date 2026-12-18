@@ -3674,5 +3674,12 @@
     "tournaments": "Community tournaments",
     "news": "News",
     "in_english": "In English"
+  },
+  "trophy_case": {
+    "title": "Trophy cabinet",
+    "hall_of_fame": "See the hall of fame",
+    "champion": "Champion",
+    "runner_up": "Runner-up",
+    "place": "{place} place"
   }
 }

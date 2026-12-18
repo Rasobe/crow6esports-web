@@ -3674,5 +3674,12 @@
     "tournaments": "Torneos de la comunidad",
     "news": "Noticias",
     "in_english": "En inglés"
+  },
+  "trophy_case": {
+    "title": "Vitrina de trofeos",
+    "hall_of_fame": "Ver el palmarés",
+    "champion": "Campeón",
+    "runner_up": "Subcampeón",
+    "place": "{place} puesto"
   }
 }
