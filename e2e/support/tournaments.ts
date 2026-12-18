@@ -124,3 +124,52 @@ export async function createFinishedSoloTournament(
   if (!finished.ok) throw new Error(`The tournament could not finish: ${finished.error}`);
   return { ...tournament, status: "finished" };
 }
+
+export interface TestTeam {
+  id: string;
+  name: string;
+  tag: string;
+}
+
+/** Un equipo con este capitán, como lo crearía desde su perfil. */
+export async function createTeam(
+  captain: TestPlayer,
+  name: string,
+  tag: string,
+): Promise<TestTeam> {
+  const { data, error } = await serviceClient()
+    .from("teams")
+    .insert({ name, tag, captain_id: captain.userId })
+    .select("id")
+    .single();
+  if (error) throw new Error(`teams: ${error.message}`);
+  return { id: data.id, name, tag };
+}
+
+/**
+ * Un torneo 2v2 ya jugado y cerrado entre estos dos equipos: el primero gana la final. Se juega
+ * como el de jugadores sueltos y luego cada inscripción pasa a ser la del equipo de su capitán.
+ */
+export async function createFinishedTeamTournament(
+  teams: readonly [
+    { team: TestTeam; captain: TestPlayer },
+    { team: TestTeam; captain: TestPlayer },
+  ],
+): Promise<Tournament> {
+  const tournament = await createFinishedSoloTournament([teams[0].captain, teams[1].captain]);
+  const client = serviceClient();
+  const { error } = await client
+    .from("tournaments")
+    .update({ mode: "2v2" })
+    .eq("id", tournament.id);
+  if (error) throw new Error(`tournaments: ${error.message}`);
+  for (const { team, captain } of teams) {
+    const { error: entryError } = await client
+      .from("tournament_entries")
+      .update({ team_id: team.id, name: team.name, tag: team.tag })
+      .eq("tournament_id", tournament.id)
+      .eq("registered_by", captain.userId);
+    if (entryError) throw new Error(`tournament_entries: ${entryError.message}`);
+  }
+  return { ...tournament, mode: "2v2" };
+}

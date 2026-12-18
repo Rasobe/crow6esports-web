@@ -6,13 +6,14 @@ import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
 import { PageHeader, TeamMark } from "@/ui/shared/components";
 import { placeLabel } from "@/ui/shared/lib/place-label";
 import { playerPath } from "@/ui/shared/lib/player-path";
+import { teamPath } from "@/ui/shared/lib/team-path";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
 
 interface Props {
   hallOfFame: HallOfFame;
 }
 
-const { champions, ranking } = Astro.props.hallOfFame;
+const { champions, ranking, teams } = Astro.props.hallOfFame;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.hall_of_fame");
 const MEDALS = ["gold", "silver", "bronze"] as const;
@@ -26,6 +27,52 @@ const medalOf = (place: number | null) => (place && place <= 3 ? MEDALS[place - 
     <p class="tournaments__empty">{t("empty")}</p>
   ) : (
     <>
+      {teams.length > 0 && (
+        <section class="hall-of-fame__section" aria-labelledby="hall-of-fame-showcase">
+          <h2 id="hall-of-fame-showcase" class="hall-of-fame__title">
+            {t("showcase_title")}
+          </h2>
+          <p class="hall-of-fame__help">{t("showcase_help")}</p>
+          <ol class="hof-showcase">
+            {teams.map((team) => (
+              <li class="hof-team" data-medal={medalOf(team.position)}>
+                <span
+                  class="hof-team__position"
+                  aria-label={t("position_label", { position: team.position })}
+                >
+                  {team.position}
+                </span>
+                <TeamMark
+                  team={{
+                    name: team.name,
+                    tag: team.tag ?? team.name.slice(0, 3).toUpperCase(),
+                    logoUrl: team.logoUrl,
+                  }}
+                  size="lg"
+                />
+                <h3 class="hof-team__name">
+                  <a href={localizePath(locale, teamPath(team.teamId))}>{team.name}</a>
+                </h3>
+                <dl class="hof-team__stats">
+                  <div class="hof-team__stat hof-team__stat--titles">
+                    <dt>{t("titles")}</dt>
+                    <dd>{team.titles}</dd>
+                  </div>
+                  <div class="hof-team__stat">
+                    <dt>{t("podiums")}</dt>
+                    <dd>{team.podiums}</dd>
+                  </div>
+                  <div class="hof-team__stat">
+                    <dt>{t("tournaments")}</dt>
+                    <dd>{team.tournaments}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       {ranking.length > 0 && (
         <section class="hall-of-fame__section" aria-labelledby="hall-of-fame-ranking">
           <h2 id="hall-of-fame-ranking" class="hall-of-fame__title">

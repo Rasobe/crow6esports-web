@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PublicEntry } from "./entry";
-import { rankPlayers } from "./hall-of-fame";
+import { rankPlayers, rankTeams } from "./hall-of-fame";
 import type { EntryRecord } from "./standings";
 
 const player = (publicId: string | null, displayName: string, isStarter = true) => ({
@@ -93,5 +93,57 @@ describe("rankPlayers", () => {
       },
     ]);
     expect(ranking[0]?.name).toBe("Ana Nueva");
+  });
+});
+
+describe("rankTeams", () => {
+  it("follows a team across tournaments by its id and shows its latest name and logo", () => {
+    const ranking = rankTeams([
+      {
+        finishedAt: "2027-01-10T20:00:00.000Z",
+        entries: [
+          entry("a", [], { name: "Old Crows", tag: "OC", teamId: "crows" }),
+          entry("b", [], { name: "Wolves", tag: "WLF", teamId: "wolves" }),
+          entry("c", [], { name: "Mix", tag: null, teamId: null }),
+        ],
+        records: [record("a", 1, 3, 0), record("b", 2, 2, 1), record("c", 3, 1, 1)],
+      },
+      {
+        finishedAt: "2027-01-17T20:00:00.000Z",
+        entries: [
+          entry("x", [], { name: "Crows", tag: "CRW", logoUrl: "/crows.webp", teamId: "crows" }),
+          entry("y", [], { name: "Wolves", tag: "WLF", teamId: "wolves" }),
+        ],
+        records: [record("x", 1, 2, 0), record("y", 2, 0, 2)],
+      },
+    ]);
+
+    expect(ranking).toEqual([
+      {
+        teamId: "crows",
+        name: "Crows",
+        tag: "CRW",
+        logoUrl: "/crows.webp",
+        position: 1,
+        titles: 2,
+        podiums: 2,
+        tournaments: 2,
+        wins: 5,
+        losses: 0,
+      },
+      expect.objectContaining({ teamId: "wolves", position: 2, titles: 0, podiums: 2 }),
+    ]);
+  });
+
+  it("leaves out entries without a team, like solo tournaments", () => {
+    const ranking = rankTeams([
+      {
+        finishedAt: "2027-01-10T20:00:00.000Z",
+        entries: [entry("a", [player("ana", "Ana")])],
+        records: [record("a", 1, 1, 0)],
+      },
+    ]);
+
+    expect(ranking).toEqual([]);
   });
 });

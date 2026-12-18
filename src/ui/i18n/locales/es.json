@@ -2277,7 +2277,10 @@
       "champions_title": "Campeones",
       "champion": "Campeón",
       "view_bracket": "Ver cuadro de {name}",
-      "view_bracket_short": "Ver cuadro"
+      "view_bracket_short": "Ver cuadro",
+      "showcase_title": "Vitrina de equipos",
+      "showcase_help": "Los equipos con más títulos en los torneos por equipos; luego cuentan los podios y las series ganadas.",
+      "position_label": "Puesto {position}"
     }
   },
   "admin": {

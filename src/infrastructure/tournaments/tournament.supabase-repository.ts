@@ -22,6 +22,8 @@ import {
 
 interface PublicEntryRow {
   id: string;
+  /** Falta si no está su migración. */
+  team_id?: string | null;
   name: string;
   tag: string | null;
   logo_file: string | null;
@@ -85,6 +87,7 @@ const toSummary = (row: SummaryRow) => ({
 
 const toEntry = (row: PublicEntryRow): PublicEntry => ({
   id: row.id,
+  teamId: row.team_id ?? null,
   name: row.name,
   tag: row.tag,
   logoUrl: row.logo_file ? teamLogoPath(row.logo_file) : null,

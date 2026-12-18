@@ -2277,7 +2277,10 @@
       "champions_title": "Champions",
       "champion": "Champion",
       "view_bracket": "See the {name} bracket",
-      "view_bracket_short": "See bracket"
+      "view_bracket_short": "See bracket",
+      "showcase_title": "Team showcase",
+      "showcase_help": "The teams with the most titles in team tournaments; podiums and series won break ties.",
+      "position_label": "Rank {position}"
     }
   },
   "admin": {

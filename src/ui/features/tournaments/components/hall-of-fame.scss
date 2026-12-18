@@ -25,6 +25,144 @@
     color: var(--text-secondary);
   }
 
+  // Vitrina de equipos -------------------------------------------------------------------
+  .hof-showcase {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: var(--space-4);
+    align-items: end;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .hof-team {
+    --medal: var(--text-muted);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-8) var(--space-6) var(--space-6);
+    text-align: center;
+    background:
+      linear-gradient(to bottom, rgb(var(--white-rgb) / 0.04), transparent 60%), var(--bg-surface);
+    border: var(--line-subtle);
+    border-top: 3px solid var(--medal);
+
+    @include below(sm) {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      text-align: left;
+    }
+
+    &[data-medal="gold"] {
+      --medal: var(--medal-gold);
+
+      // El campeón, un poco más alto que los demás
+      padding-top: var(--space-12);
+      border-color: var(--medal-gold);
+      box-shadow: 0 0 0 1px var(--medal-gold);
+
+      @include below(sm) {
+        padding-top: var(--space-4);
+      }
+    }
+
+    &[data-medal="silver"] {
+      --medal: var(--medal-silver);
+    }
+
+    &[data-medal="bronze"] {
+      --medal: var(--medal-bronze);
+    }
+  }
+
+  .hof-team__position {
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-4);
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: 1;
+    color: var(--medal);
+
+    @include below(sm) {
+      position: static;
+      min-width: 2ch;
+      font-size: var(--fs-2xl);
+    }
+  }
+
+  .hof-team__name {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+
+    @include below(sm) {
+      flex: 1;
+      min-width: 0;
+      font-size: var(--fs-xl);
+    }
+
+    a {
+      color: var(--text-primary);
+      text-decoration: none;
+
+      &:hover {
+        color: var(--brand);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .hof-team__stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+    width: 100%;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hof-team__stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--space-1);
+    align-items: center;
+    padding: var(--space-2);
+    background: var(--bg-raised);
+
+    dt {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      letter-spacing: var(--tracking-wide);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    dd {
+      margin: 0;
+      font-family: var(--ff-display);
+      font-size: var(--fs-xl);
+      line-height: 1;
+    }
+  }
+
+  .hof-team__stat--titles dd {
+    color: var(--brand);
+  }
+
   // Ranking ------------------------------------------------------------------------------
   .hall-of-fame__table-wrap {
     overflow-x: auto;

@@ -13,6 +13,11 @@ export interface EntryPlayer {
 /** Inscripción con la copia del equipo tal como era al inscribirse. */
 export interface TournamentEntry {
   id: string;
+  /**
+   * El equipo que se inscribió; null en 1v1 o si el equipo ya no existe. Solo lo trae la lista
+   * pública de inscritos.
+   */
+  teamId?: string | null;
   name: string;
   tag: string | null;
   logoUrl: string | null;

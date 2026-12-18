@@ -9,11 +9,8 @@ export interface FinishedResult {
   records: readonly EntryRecord[];
 }
 
-export interface RankedPlayer {
-  publicId: string;
-  name: string;
-  /** Puesto en el ranking; lo comparten los empatados en todo. */
-  position: number;
+/** Lo que suma cada uno en el palmarés. */
+export interface HonoursTotals {
   titles: number;
   podiums: number;
   tournaments: number;
@@ -21,47 +18,54 @@ export interface RankedPlayer {
   losses: number;
 }
 
-type Totals = Omit<RankedPlayer, "position">;
+type Ranked<T> = T & HonoursTotals & { position: number };
 
-const byRanking = (a: Totals, b: Totals) =>
+export type RankedPlayer = Ranked<{ publicId: string; name: string }>;
+
+export type RankedTeam = Ranked<{
+  teamId: string;
+  name: string;
+  tag: string | null;
+  logoUrl: string | null;
+}>;
+
+/** Quién suma con una inscripción, y cómo se le enseña. */
+type Member<T> = { id: string; profile: T };
+
+const EMPTY: HonoursTotals = { titles: 0, podiums: 0, tournaments: 0, wins: 0, losses: 0 };
+
+const byRanking = (a: HonoursTotals & { name: string }, b: HonoursTotals & { name: string }) =>
   b.titles - a.titles ||
   b.podiums - a.podiums ||
   b.wins - a.wins ||
   a.losses - b.losses ||
   a.name.localeCompare(b.name);
 
-const tied = (a: Totals, b: Totals) =>
+const tied = (a: HonoursTotals, b: HonoursTotals) =>
   a.titles === b.titles && a.podiums === b.podiums && a.wins === b.wins && a.losses === b.losses;
 
 /**
- * El ranking de jugadores de los torneos acabados: títulos, luego podios, luego series ganadas y
- * por último menos perdidas. Cada jugador de un equipo se lleva el resultado del equipo, también
- * los suplentes. Sin perfil (cuenta borrada) no se puede sumar a nadie y no sale.
+ * Suma el resultado de cada inscripción a quien corresponda y ordena: títulos, luego podios, luego
+ * series ganadas y por último menos perdidas. Los empatados en todo comparten puesto. Cada uno se
+ * enseña como en su torneo más reciente (su nombre, su logo).
  */
-export function rankPlayers(results: readonly FinishedResult[]): RankedPlayer[] {
-  const totals = new Map<string, Totals>();
-  /** Cuándo acabó el último torneo de cada uno: su nombre de entonces es el que se enseña. */
+function rank<T extends { name: string }>(
+  results: readonly FinishedResult[],
+  membersOf: (entry: PublicEntry) => Member<T>[],
+): Ranked<T>[] {
+  const totals = new Map<string, T & HonoursTotals>();
   const lastSeen = new Map<string, string>();
   for (const { finishedAt, entries, records } of results) {
     for (const entry of entries.filter(isParticipant)) {
       const record = records.find((item) => item.entryId === entry.id);
       if (!record) continue;
-      for (const player of entry.players) {
-        if (!player.publicId) continue;
-        const current = totals.get(player.publicId) ?? {
-          publicId: player.publicId,
-          name: player.displayName,
-          titles: 0,
-          podiums: 0,
-          tournaments: 0,
-          wins: 0,
-          losses: 0,
-        };
-        const newer = finishedAt >= (lastSeen.get(player.publicId) ?? "");
-        if (newer) lastSeen.set(player.publicId, finishedAt);
-        totals.set(player.publicId, {
+      for (const { id, profile } of membersOf(entry)) {
+        const current = totals.get(id) ?? { ...profile, ...EMPTY };
+        const newer = finishedAt >= (lastSeen.get(id) ?? "");
+        if (newer) lastSeen.set(id, finishedAt);
+        totals.set(id, {
           ...current,
-          name: newer ? player.displayName : current.name,
+          ...(newer ? profile : {}),
           titles: current.titles + (record.place === 1 ? 1 : 0),
           podiums: current.podiums + (record.place !== null && record.place <= 3 ? 1 : 0),
           tournaments: current.tournaments + 1,
@@ -72,9 +76,29 @@ export function rankPlayers(results: readonly FinishedResult[]): RankedPlayer[] 
     }
   }
   const sorted = [...totals.values()].sort(byRanking);
-  return sorted.map((player, index) => {
+  return sorted.map((item, index) => {
     let position = index + 1;
-    for (let i = index - 1; i >= 0 && tied(sorted[i]!, player); i--) position = i + 1;
-    return { ...player, position };
+    for (let i = index - 1; i >= 0 && tied(sorted[i]!, item); i--) position = i + 1;
+    return { ...item, position };
   });
 }
+
+/**
+ * El ranking de jugadores. Cada jugador de un equipo se lleva el resultado del equipo, también los
+ * suplentes. Sin perfil (cuenta borrada) no se puede sumar a nadie y no sale.
+ */
+export const rankPlayers = (results: readonly FinishedResult[]): RankedPlayer[] =>
+  rank(results, (entry) =>
+    entry.players.flatMap(({ publicId, displayName }) =>
+      publicId ? [{ id: publicId, profile: { publicId, name: displayName } }] : [],
+    ),
+  );
+
+/**
+ * El ranking de equipos: solo los torneos por equipos, sumando por equipo aunque cambie de nombre.
+ * Un equipo borrado ya no tiene ficha y no sale.
+ */
+export const rankTeams = (results: readonly FinishedResult[]): RankedTeam[] =>
+  rank(results, ({ teamId, name, tag, logoUrl }) =>
+    teamId ? [{ id: teamId, profile: { teamId, name, tag, logoUrl } }] : [],
+  );

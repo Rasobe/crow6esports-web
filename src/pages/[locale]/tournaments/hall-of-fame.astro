@@ -11,7 +11,7 @@ import { HALL_OF_FAME_PATH } from "@/ui/shared/lib/tournament-path";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.hall_of_fame");
-let hallOfFame: HallOfFame = { champions: [], ranking: [] };
+let hallOfFame: HallOfFame = { champions: [], ranking: [], teams: [] };
 try {
   hallOfFame = await getHallOfFame(container.tournamentDirectory);
 } catch (error) {
