@@ -71,4 +71,14 @@ describe("two-factor handler", () => {
     expect(blocked.headers.get("Location")).toBe("/admin/2fa?error=rate_limited");
     expect(verify).toHaveBeenCalledTimes(2);
   });
+
+  it("counts the attempts of each account apart", async () => {
+    const { handle, verify } = setup({ limit: 1, verify: vi.fn().mockResolvedValue(false) });
+
+    await handle(codeRequest("000000"), "ana@crow6esports.com");
+    const other = await handle(codeRequest("000000"), "bea@crow6esports.com");
+
+    expect(other.headers.get("Location")).toBe("/admin/2fa?error=invalid_code");
+    expect(verify).toHaveBeenCalledTimes(2);
+  });
 });

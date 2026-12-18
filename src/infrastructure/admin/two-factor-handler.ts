@@ -17,7 +17,8 @@ const CODE = /^\d{6}$/;
  * no se recarga y el QR del alta sigue siendo el mismo; sin él, un formulario normal y redirección.
  */
 export function createTwoFactorHandler({ limiter, verify }: TwoFactorHandlerDeps) {
-  return async (request: Request, clientAddress: string): Promise<Response> => {
+  /** `attemptKey`: de quién son los intentos (la cuenta, o la IP si no se sabe). */
+  return async (request: Request, attemptKey: string): Promise<Response> => {
     const wantsJson = (request.headers.get("accept") ?? "").includes("application/json");
     const answer = (failure?: Failure): Response => {
       if (!wantsJson) {
@@ -32,7 +33,7 @@ export function createTwoFactorHandler({ limiter, verify }: TwoFactorHandlerDeps
 
     if (!isSameOriginStrict(request)) return answer("invalid_code");
     // Cada intento cuenta: un código de 6 cifras no aguanta muchos intentos seguidos
-    if (limiter.hit(clientAddress) > 0) return answer("rate_limited");
+    if (limiter.hit(attemptKey) > 0) return answer("rate_limited");
 
     const code = (await readFormFields(request))?.code?.replace(/\s+/g, "") ?? "";
     if (!CODE.test(code)) return answer("invalid_code");
