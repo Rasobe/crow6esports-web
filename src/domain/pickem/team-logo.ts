@@ -97,10 +97,20 @@ export function logoSrcset(logoUrl: string): string | undefined {
   return `${logoUrl.replace(/\.png$/, SMALL_SUFFIX)} ${LOGO_SMALL_SIZE}w, ${logoUrl} ${LOGO_SIZE}w`;
 }
 
-export const logoPath = (fileName: string) => `/api/pickem/logos/${fileName}`;
+const PICKEM_LOGOS = "/api/pickem/logos/";
+
+export const logoPath = (fileName: string) => `${PICKEM_LOGOS}${fileName}`;
+
+/** El fichero de un logo subido al Pick'em a partir de su URL; null para los de fuera. */
+export function pickemLogoFileName(logoUrl: string | null): string | null {
+  if (!logoUrl?.startsWith(PICKEM_LOGOS)) return null;
+  const fileName = logoUrl.slice(PICKEM_LOGOS.length);
+  return FILE_NAME.test(fileName) ? fileName : null;
+}
 
 export interface TeamLogoStore {
-  save(fileName: string, bytes: Uint8Array): Promise<void>;
+  /** `replace` sobrescribe un fichero que ya exista: solo para las copias pequeñas. */
+  save(fileName: string, bytes: Uint8Array, options?: { replace?: boolean }): Promise<void>;
   /** Null si no existe. */
   read(fileName: string): Promise<Blob | null>;
 }

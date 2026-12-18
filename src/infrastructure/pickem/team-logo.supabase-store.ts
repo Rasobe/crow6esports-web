@@ -5,10 +5,11 @@ const BUCKET = "pickem-logos";
 
 export function createSupabaseTeamLogoStore(client: SupabaseClient): TeamLogoStore {
   return {
-    async save(fileName, bytes) {
-      const { error } = await client.storage
-        .from(BUCKET)
-        .upload(fileName, bytes, { contentType: logoContentType(bytes) });
+    async save(fileName, bytes, options) {
+      const { error } = await client.storage.from(BUCKET).upload(fileName, bytes, {
+        contentType: logoContentType(bytes),
+        upsert: options?.replace ?? false,
+      });
       if (error) throw new Error(`Could not save the team logo: ${error.message}`);
     },
 

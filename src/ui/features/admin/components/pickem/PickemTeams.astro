@@ -3,7 +3,7 @@ import "./pickem-admin.scss";
 import "./team-sheet.scss";
 import "@/ui/shared/components/button/button.scss";
 import { PLAYERS_MAX, PLAYERS_MIN, type PickemTeam } from "@/domain/pickem/pickem-event";
-import { LOGO_SIZE, logoSrcset } from "@/domain/pickem/team-logo";
+import { LOGO_SIZE, logoSrcset, pickemLogoFileName } from "@/domain/pickem/team-logo";
 import { teamProfile } from "@/domain/pickem/team-profile";
 import { adminTranslator } from "../../lib/admin-i18n";
 import TeamSheetUpload from "./TeamSheetUpload.astro";
@@ -23,6 +23,7 @@ const t = adminTranslator("pickem.teams");
 const nextSeed = teams.reduce((max, team) => Math.max(max, team.seed), 0) + 1;
 const rows = teams.map((team) => ({ team, profile: teamProfile(team) }));
 const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member.mmr !== null));
+const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).length;
 ---
 
 <section class="pickem-admin__section" aria-labelledby="pickem-teams-title">
@@ -30,10 +31,25 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
     {t("title")} <span class="pickem-admin__count">{teams.length}</span>
   </h2>
   {teams.length > 0 && <p class="pickem-admin__help">{t("logo_help", { size: LOGO_SIZE })}</p>}
+  {uploadedLogos > 0 && (
+    <small-logos
+      class="pickem-admin__small-logos"
+      data-slug={eventSlug}
+      data-progress={t("small_logos_progress")}
+      data-done={t("small_logos_done")}
+      data-failed={t("small_logos_failed")}
+    >
+      <button type="button" class="btn btn--ghost btn--sm">
+        {t("small_logos", { count: uploadedLogos })}
+      </button>
+      <p class="pickem-admin__help">{t("small_logos_help")}</p>
+      <p class="pickem-admin__small-logos-status" role="status" aria-live="polite"></p>
+    </small-logos>
+  )}
 
   {teams.length > 0 && (
-    <div class="pickem-admin__table-wrap">
-      <table class="pickem-admin__table">
+    <div class="pickem-admin__table-wrap pickem-admin__table-wrap--cards">
+      <table class="pickem-admin__table pickem-admin__table--cards">
         <thead>
           <tr>
             <th scope="col">{t("seed")}</th>
@@ -52,8 +68,8 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
         <tbody>
           {rows.map(({ team, profile }) => (
             <tr>
-              <td>{team.seed}</td>
-              <td>
+              <td class="pickem-admin__cell-seed">{team.seed}</td>
+              <td class="pickem-admin__cell-logo">
                 <form
                   class="pickem-admin__logo"
                   method="post"
@@ -64,7 +80,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                 >
                   <input type="hidden" name="slug" value={eventSlug} />
                   <input type="hidden" name="teamId" value={team.id} />
-                  {team.logoUrl && (
+                  {team.logoUrl ? (
                     <img
                       class="pickem-admin__logo-image"
                       src={team.logoUrl}
@@ -72,6 +88,10 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                       sizes="40px"
                       alt=""
                     />
+                  ) : (
+                    <span class="pickem-admin__logo-empty" aria-hidden="true">
+                      {team.name.charAt(0)}
+                    </span>
                   )}
                   <label class="btn btn--ghost btn--sm pickem-admin__logo-button">
                     {t(team.logoUrl ? "change_logo" : "upload_logo")}
@@ -86,13 +106,22 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                   <input type="file" name="logoSmall" hidden />
                 </form>
               </td>
-              <th scope="row">
+              <th scope="row" class="pickem-admin__cell-name">
                 {team.name}
                 {profile.tag && <span class="team-sheet__tag">{profile.tag}</span>}
               </th>
-              {hasMmr && <td class="team-sheet__average">{profile.averageMmr ?? "-"}</td>}
-              <td>{team.region}</td>
-              <td>
+              {hasMmr && (
+                <td
+                  class="team-sheet__average pickem-admin__cell-mmr"
+                  data-label={t("average_mmr")}
+                >
+                  {profile.averageMmr ?? "-"}
+                </td>
+              )}
+              <td class="pickem-admin__cell-region" data-label={t("region")}>
+                {team.region}
+              </td>
+              <td class="pickem-admin__cell-players" data-label={t("players")}>
                 <ul class="team-sheet__players">
                   {profile.roster.map((member) => (
                     <li class:list={{ "team-sheet__sub": member.substitute }}>
@@ -104,7 +133,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
                 </ul>
               </td>
               {!locked && (
-                <td>
+                <td class="pickem-admin__cell-actions">
                   <form method="post" action={action}>
                     <input type="hidden" name="intent" value="delete_team" />
                     <input type="hidden" name="teamId" value={team.id} />
@@ -202,10 +231,9 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
 </section>
 
 <script>
-  import { fillLogoFields } from "@/ui/shared/lib/logo-upload";
+  import { fillLogoFields, smallLogoBlob } from "@/ui/shared/lib/logo-upload";
 
-  // Al elegir la imagen se ajusta al tamaño fijo (y a su copia pequeña) y se envía
-
+  // Al elegir la imagen se ajusta al tamaño fijo (y a su copia pequeña) y se envía.
   // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
   document.addEventListener("change", async (event) => {
     const input = event.target;
@@ -221,4 +249,57 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
       window.alert(form.dataset.error ?? "");
     }
   });
+
+  const fill = (template: string, values: Record<string, number>) =>
+    template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ""));
+
+  /**
+   * Genera, desde el navegador, la copia pequeña de cada logo ya subido: los anteriores a las
+   * copias no la tienen y la web les sirve el logo entero.
+   */
+  class SmallLogos extends HTMLElement {
+    connectedCallback() {
+      this.querySelector("button")?.addEventListener("click", () => void this.generate());
+    }
+
+    async generate() {
+      const button = this.querySelector("button")!;
+      const status = this.querySelector("[role=status]")!;
+      const { slug = "", progress = "", done = "", failed = "" } = this.dataset;
+      const section = this.closest("section")!;
+      const logos = [...section.querySelectorAll<HTMLFormElement>("form[data-logo-size]")].flatMap(
+        (form) => {
+          const src = form.querySelector("img")?.getAttribute("src");
+          const teamId = form.querySelector<HTMLInputElement>("[name=teamId]")?.value;
+          return src?.startsWith("/api/pickem/logos/") && teamId ? [{ src, teamId }] : [];
+        },
+      );
+      button.disabled = true;
+      let ok = 0;
+      let errors = 0;
+      for (const [index, { src, teamId }] of logos.entries()) {
+        status.textContent = fill(progress, { done: index + 1, total: logos.length });
+        try {
+          const logo = await fetch(src);
+          if (!logo.ok) throw new Error(`The logo could not be read: ${logo.status}`);
+          const body = new FormData();
+          body.set("slug", slug);
+          body.set("teamId", teamId);
+          body.set("logoSmall", await smallLogoBlob(await logo.blob()), "logo-small");
+          const saved = await fetch("/api/admin/pickem/logo-small", { method: "POST", body });
+          if (!saved.ok) throw new Error(`The small logo could not be saved: ${saved.status}`);
+          ok += 1;
+        } catch {
+          errors += 1;
+        }
+      }
+      status.textContent = [
+        fill(done, { done: ok }),
+        errors > 0 ? fill(failed, { failed: errors }) : "",
+      ].join(" ");
+      button.disabled = false;
+    }
+  }
+
+  if (!customElements.get("small-logos")) customElements.define("small-logos", SmallLogos);
 </script>

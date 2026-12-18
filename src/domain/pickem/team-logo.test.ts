@@ -5,6 +5,7 @@ import {
   logoContentType,
   logoFilesToTry,
   logoSrcset,
+  pickemLogoFileName,
   smallLogoFileName,
 } from "./team-logo";
 
@@ -97,6 +98,14 @@ describe("logo files", () => {
     expect(logoFilesToTry(`${ID}-42-96.webp`)).toEqual([`${ID}-42-96.webp`, `${ID}-42.png`]);
     expect(logoFilesToTry("../secret.png")).toEqual([]);
     expect(logoFilesToTry(`${ID}-42-96.png`)).toEqual([]);
+  });
+
+  it("finds the file of a logo uploaded to the predictions", () => {
+    expect(pickemLogoFileName(`/api/pickem/logos/${ID}-42.png`)).toBe(`${ID}-42.png`);
+    expect(pickemLogoFileName(`/api/teams/logos/${ID}-42.png`)).toBeNull();
+    expect(pickemLogoFileName("https://example.com/logo.png")).toBeNull();
+    expect(pickemLogoFileName("/api/pickem/logos/../secret.png")).toBeNull();
+    expect(pickemLogoFileName(null)).toBeNull();
   });
 
   it("offers both copies to the browser only for our own logos", () => {
