@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import type { ArticleRepository } from "@/domain/news/article.repository";
 import type { ClubMatchRepository } from "@/domain/matches/club-match.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import { getIndexableSite } from "./get-indexable-site";
 
 const ROUTES = {
@@ -12,11 +14,20 @@ const ROUTES = {
   pickem: "/predictions",
 };
 
-const sources = (pickem: Partial<PickemRepository>) => ({
+const sources = (pickem: Partial<PickemRepository>, tournaments: Partial<Tournament>[] = []) => ({
   articles: { findAll: async () => [] } as unknown as ArticleRepository,
   matches: { findAll: async () => [] } as unknown as ClubMatchRepository,
   pickem: () => pickem as PickemRepository,
+  tournaments: () => ({ listPublic: async () => tournaments }) as unknown as TournamentDirectory,
 });
+
+const copa: Partial<Tournament> = {
+  slug: "copa-huesca",
+  name: "Copa Huesca",
+  mode: "3v3",
+  format: "double_elim",
+  startsAt: "2027-01-16T17:00:00.000Z",
+};
 
 describe("getIndexableSite", () => {
   it("leaves out the pages in noindex: no matches, players and tournaments", async () => {
@@ -24,16 +35,30 @@ describe("getIndexableSite", () => {
     expect(site.routes).toEqual(["/", "/news"]);
   });
 
-  it("still answers without the database, without the prediction events", async () => {
-    const site = await getIndexableSite(
+  it("offers the tournaments page and each public tournament once there is one", async () => {
+    const site = await getIndexableSite(sources({ listEvents: async () => [] }, [copa]), ROUTES);
+    expect(site.routes).toEqual(["/", "/tournaments", "/news"]);
+    expect(site.tournaments).toEqual([
       {
-        ...sources({}),
-        pickem: () => {
-          throw new Error("SUPABASE_URL is not configured");
-        },
+        route: "/tournaments/copa-huesca",
+        name: "Copa Huesca",
+        mode: "3v3",
+        format: "double_elim",
+        startsAt: "2027-01-16T17:00:00.000Z",
       },
+    ]);
+  });
+
+  it("still answers without the database, without the events or tournaments", async () => {
+    const missing = () => {
+      throw new Error("SUPABASE_URL is not configured");
+    };
+    const site = await getIndexableSite(
+      { ...sources({}), pickem: missing, tournaments: missing },
       ROUTES,
     );
     expect(site.predictionEvents).toEqual([]);
+    expect(site.tournaments).toEqual([]);
+    expect(site.routes).toEqual(["/", "/news"]);
   });
 });

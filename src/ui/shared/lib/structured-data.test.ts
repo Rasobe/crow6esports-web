@@ -9,6 +9,7 @@ import {
   coachingServiceData,
   newsCollectionData,
   rosterTeamData,
+  tournamentEventData,
 } from "./structured-data";
 
 const CLUB = {
@@ -277,6 +278,46 @@ describe("faqPageData", () => {
         name: "¿Hay permanencia?",
         acceptedAnswer: { "@type": "Answer", text: "No." },
       },
+    ]);
+  });
+});
+
+describe("tournamentEventData", () => {
+  const event = {
+    name: "Copa Huesca",
+    description: "3v3 · Doble eliminación",
+    url: "https://crow6esports.com/es/tournaments/copa-huesca",
+    sport: "Rocket League",
+    siteUrl: "https://crow6esports.com",
+    inLanguage: "es",
+    startDate: "2027-01-16T17:00:00.000Z",
+    endDate: null,
+    competitors: ["Halcones", "Nebula"],
+  };
+
+  it("is an online sports event organized by the club, with its teams", () => {
+    const data = tournamentEventData(event);
+    expect(data["@type"]).toBe("SportsEvent");
+    expect(data.eventAttendanceMode).toBe("https://schema.org/OnlineEventAttendanceMode");
+    expect(data.location).toEqual({ "@type": "VirtualLocation", url: event.url });
+    expect(data.organizer).toEqual({ "@id": clubNodeIds(event.siteUrl).organization });
+    expect(data.competitor).toEqual([
+      { "@type": "SportsTeam", name: "Halcones" },
+      { "@type": "SportsTeam", name: "Nebula" },
+    ]);
+    expect(data).not.toHaveProperty("endDate");
+    expect(data).not.toHaveProperty("image");
+  });
+
+  it("adds the end and the podium image once it is over", () => {
+    const data = tournamentEventData({
+      ...event,
+      endDate: "2027-01-16T21:00:00.000Z",
+      image: "https://crow6esports.com/api/tournaments/podium-image?s=copa-huesca&l=es",
+    });
+    expect(data.endDate).toBe("2027-01-16T21:00:00.000Z");
+    expect(data.image).toEqual([
+      "https://crow6esports.com/api/tournaments/podium-image?s=copa-huesca&l=es",
     ]);
   });
 });

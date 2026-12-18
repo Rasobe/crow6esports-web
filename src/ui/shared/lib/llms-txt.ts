@@ -5,7 +5,7 @@ import { siteConfig, socialLinks } from "@config/site";
 import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
 import type { IndexableSite } from "@/application/site/get-indexable-site";
 import { yearsSince } from "@/domain/site/years";
-import { createTranslator, formatCurrency, localizePath, type Locale } from "@/ui/i18n";
+import { createTranslator, formatCurrency, formatDate, localizePath, type Locale } from "@/ui/i18n";
 
 interface LlmsLink {
   title: string;
@@ -87,6 +87,12 @@ export function buildLlmsTxt(site: IndexableSite): string {
     title: t("event", { name }),
     url: url(locale, route),
   }));
+  const tFormats = createTranslator(locale, "tournaments.formats");
+  const tournaments = site.tournaments.map(({ route, name, mode, format, startsAt }) => ({
+    title: name,
+    url: url(locale, route),
+    description: [mode, tFormats(format), formatDate(locale, new Date(startsAt))].join(" · "),
+  }));
   const articlesIn = (lang: Locale) =>
     site.articles
       .filter((article) => article.locale === lang)
@@ -109,6 +115,7 @@ export function buildLlmsTxt(site: IndexableSite): string {
     "",
     ...section(t("pages"), links(main, locale)),
     ...section(t("predictions"), [...links(predictions, locale), ...events]),
+    ...section(t("tournaments"), tournaments),
     ...section(t("news"), articlesIn(locale)),
     ...section(tEn("in_english"), [...links([...main, ...predictions], "en"), ...articlesIn("en")]),
     ...section("Optional", optional),

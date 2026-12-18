@@ -31,6 +31,7 @@ const site = {
     "/privacy",
   ],
   predictionEvents: [{ route: "/predictions/rlcs-kickoff", name: "RLCS Kick-Off" }],
+  tournaments: [],
   articles: [article, { ...article, slug: "copa-results", locale: "en" as const }],
 };
 
@@ -61,7 +62,29 @@ describe("buildLlmsTxt", () => {
     expect(text).toContain("(https://crow6esports.com/en/news/copa-results)");
   });
 
+  it("lists each public tournament with its mode, format and date", () => {
+    const withTournaments = buildLlmsTxt({
+      ...site,
+      routes: [...site.routes, "/tournaments"],
+      tournaments: [
+        {
+          route: "/tournaments/copa-huesca",
+          name: "Copa Huesca",
+          mode: "3v3",
+          format: "double_elim",
+          startsAt: "2027-01-16T17:00:00.000Z",
+        },
+      ],
+    });
+    expect(withTournaments).toMatch(/^## Torneos de la comunidad$/m);
+    expect(withTournaments).toMatch(
+      /^- \[Copa Huesca\]\(https:\/\/crow6esports\.com\/es\/tournaments\/copa-huesca\): 3v3 · Doble eliminación · 16 de enero de 2027$/m,
+    );
+    expect(withTournaments).toContain("(https://crow6esports.com/es/tournaments)");
+  });
+
   it("leaves out what the site does not offer", () => {
+    expect(text).not.toMatch(/^## Torneos/m);
     expect(text).not.toContain("/tournaments");
     expect(text).not.toContain("/community");
     // Cada descripción con sus cifras rellenas (precios del coaching, año, ciudad)
