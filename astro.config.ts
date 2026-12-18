@@ -81,6 +81,12 @@ export default defineConfig({
         access: "secret",
         optional: true,
       }),
+      // Webhook del canal público de anuncios: inscripciones abiertas, podios y noticias nuevas
+      DISCORD_ANNOUNCEMENTS_WEBHOOK_URL: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
       // Clave con la que Vercel firma las tareas programadas del Pick'em (/api/cron/*)
       CRON_SECRET: envField.string({ context: "server", access: "secret", optional: true }),
       SUPABASE_URL: envField.string({ context: "server", access: "secret", optional: true }),

@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { publicAnnouncementMessage } from "./public-messages";
+
+const SITE = "https://crow6esports.com";
+
+describe("publicAnnouncementMessage", () => {
+  it("opens registration with the format, the Spanish date and the link", () => {
+    const text = publicAnnouncementMessage(
+      {
+        kind: "registration_open",
+        tournament: {
+          id: "t1",
+          slug: "copa-huesca",
+          name: "Copa Huesca",
+          mode: "3v3",
+          format: "double_elim",
+          startsAt: "2027-01-16T17:00:00.000Z",
+        },
+      },
+      SITE,
+    );
+    expect(text).toBe(
+      [
+        "🏆 **Inscripciones abiertas: Copa Huesca**",
+        "3v3 · Doble eliminación · sábado, 16 de enero, 18:00 CET",
+        "Apúntate aquí: https://crow6esports.com/es/tournaments/copa-huesca",
+      ].join("\n"),
+    );
+  });
+
+  it("lists the podium with medals and escapes the team names", () => {
+    const text = publicAnnouncementMessage(
+      {
+        kind: "podium",
+        tournament: { id: "t1", slug: "copa", name: "Copa" },
+        podium: ["Halcones", "**Nebula**", "Turbo"],
+      },
+      SITE,
+    );
+    expect(text).toContain("🥇 Halcones\n🥈 \\*\\*Nebula\\*\\*\n🥉 Turbo");
+    expect(text).toContain("https://crow6esports.com/es/tournaments/copa");
+  });
+
+  it("links the article in its own language", () => {
+    const text = publicAnnouncementMessage(
+      {
+        kind: "article",
+        article: { slug: "cup", title: "Cup results", excerpt: "The podium.", locale: "en" },
+      },
+      SITE,
+    );
+    expect(text).toBe("📰 **Cup results**\nThe podium.\nhttps://crow6esports.com/en/news/cup");
+  });
+});

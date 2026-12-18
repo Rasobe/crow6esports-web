@@ -1,5 +1,6 @@
 import { siteConfig } from "@config/site";
 import { runScheduledJobs } from "@/application/admin/scheduled-jobs";
+import { announcePublicNews } from "@/application/announcements/announce-public";
 import { runMorningAutomation, runTickAutomation } from "@/application/pickem/automation";
 import { remindOverdueReviews } from "@/application/players/rank-reviews";
 import { purgeExpiredTournamentData } from "@/application/tournaments/data-retention";
@@ -11,6 +12,7 @@ import {
   type JobSchedule,
   type ScheduledJob,
 } from "@/domain/admin/scheduled-jobs";
+import { publicAnnouncementMessage } from "@/infrastructure/announcements/public-messages";
 import { container } from "@/infrastructure/container";
 import { reviewReminderMessage } from "@/infrastructure/players/rank-review-messages";
 import { escalationMessage } from "@/infrastructure/tournaments/staff-messages";
@@ -84,6 +86,21 @@ const JOBS: Record<ScheduledJob, () => Promise<unknown>> = {
       new Date(),
     ),
   pickemMorning: () => runMorningAutomation(pickemDeps()),
+  announcements: () => {
+    const announcer = container.publicAnnouncer;
+    return announcer
+      ? announcePublicNews(
+          {
+            tournaments: container.tournamentDirectory,
+            articles: container.articleRepository,
+            log: container.announcementLog,
+            announcer,
+            message: (announcement) => publicAnnouncementMessage(announcement, siteConfig.url),
+          },
+          new Date(),
+        )
+      : Promise.resolve({ skipped: "no_webhook" });
+  },
 };
 
 const isOwnJob = (schedule: JobSchedule) => (job: ScheduledJob) =>
