@@ -5,6 +5,7 @@ import { siteConfig, socialLinks } from "@config/site";
 import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
 import type { IndexableSite } from "@/application/site/get-indexable-site";
 import { yearsSince } from "@/domain/site/years";
+import { HALL_OF_FAME_PATH } from "./tournament-path";
 import { createTranslator, formatCurrency, formatDate, localizePath, type Locale } from "@/ui/i18n";
 
 interface LlmsLink {
@@ -30,6 +31,7 @@ const SEO_NAMESPACES: Record<string, string> = {
   [`${ROUTES.pickem}/bases`]: "pickem.play.terms.seo",
   [ROUTES.players]: "players.directory.seo",
   [ROUTES.tournaments]: "tournaments.seo",
+  [HALL_OF_FAME_PATH]: "tournaments.hall_of_fame.seo",
   [ROUTES.privacy]: "privacy.seo",
 };
 

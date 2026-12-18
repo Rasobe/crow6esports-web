@@ -18,6 +18,23 @@
     border: 1px dashed var(--border-soft);
   }
 
+  .tournaments__hall-of-fame {
+    align-self: flex-start;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    color: var(--brand);
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
   .tournaments__list {
     display: grid;
     gap: var(--space-3);

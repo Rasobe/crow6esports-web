@@ -23,6 +23,7 @@ import {
   canChangeStatus,
   MIN_CAPACITY,
   maxCapacity,
+  isReservedSlug,
   slugFromName,
   type NewTournament,
   type Tournament,
@@ -76,8 +77,10 @@ export async function createTournament(
   const base = slugFromName(draft.name);
   const withCode = () => `${base}-${createCode()}`;
   const created =
-    (await repository.create({ ...draft, slug: draft.isPrivate ? withCode() : base })) ??
-    (await repository.create({ ...draft, slug: withCode() }));
+    (await repository.create({
+      ...draft,
+      slug: draft.isPrivate || isReservedSlug(base) ? withCode() : base,
+    })) ?? (await repository.create({ ...draft, slug: withCode() }));
   return created ? ok(created) : fail("slug_taken");
 }
 

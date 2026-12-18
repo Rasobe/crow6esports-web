@@ -13,12 +13,14 @@ describe("pageCachePolicy", () => {
     expect(pageCachePolicy(path)).toEqual({ maxAge: 3600, staleWhileRevalidate: 86400 });
   });
 
-  it.each(["/es/tournaments", "/en/predictions", "/es/predictions/rlcs-2027"])(
-    "keeps pages with live data for a minute: %s",
-    (path) => {
-      expect(pageCachePolicy(path)).toEqual({ maxAge: 60, staleWhileRevalidate: 300 });
-    },
-  );
+  it.each([
+    "/es/tournaments",
+    "/es/tournaments/hall-of-fame",
+    "/en/predictions",
+    "/es/predictions/rlcs-2027",
+  ])("keeps pages with live data for a minute: %s", (path) => {
+    expect(pageCachePolicy(path)).toEqual({ maxAge: 60, staleWhileRevalidate: 300 });
+  });
 
   it.each([
     "/",

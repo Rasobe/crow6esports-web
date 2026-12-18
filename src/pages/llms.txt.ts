@@ -3,6 +3,7 @@ import { LIVE_ROUTES, LIVE_SUBROUTES } from "@config/pages";
 import { ROUTES } from "@config/routes";
 import { getIndexableSite } from "@/application/site/get-indexable-site";
 import { container } from "@/infrastructure/container";
+import { HALL_OF_FAME_PATH } from "@/ui/shared/lib/tournament-path";
 import { buildLlmsTxt } from "@/ui/shared/lib/llms-txt";
 
 export const GET: APIRoute = async () => {
@@ -13,7 +14,7 @@ export const GET: APIRoute = async () => {
       pickem: () => container.pickemRepository,
       tournaments: () => container.tournamentDirectory,
     },
-    { ...ROUTES, live: [...LIVE_ROUTES, ...LIVE_SUBROUTES] },
+    { ...ROUTES, hallOfFame: HALL_OF_FAME_PATH, live: [...LIVE_ROUTES, ...LIVE_SUBROUTES] },
   );
 
   return new Response(buildLlmsTxt(site), {
