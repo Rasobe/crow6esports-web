@@ -1,0 +1,152 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+
+@layer components {
+  .trophy-case {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .trophy-case__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .trophy-case__title {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+  }
+
+  .trophy-case__more {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    color: var(--brand);
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .trophy-case__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+    gap: var(--space-3);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .trophy {
+    --medal: var(--medal-bronze);
+
+    &[data-medal="gold"] {
+      --medal: var(--medal-gold);
+    }
+
+    &[data-medal="silver"] {
+      --medal: var(--medal-silver);
+    }
+  }
+
+  .trophy__link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    align-items: center;
+    height: 100%;
+    padding: var(--space-6) var(--space-4) var(--space-5);
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    background:
+      radial-gradient(
+        circle at 50% 0,
+        color-mix(in srgb, var(--medal) 16%, transparent),
+        transparent 70%
+      ),
+      var(--bg-surface);
+    border: var(--line-subtle);
+    border-bottom: 3px solid var(--medal);
+    transition: border-color var(--duration-fast) var(--ease-out);
+
+    &:hover {
+      border-color: var(--medal);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    @include below(sm) {
+      display: grid;
+      grid-template-areas:
+        "icon place"
+        "icon name"
+        "icon meta";
+      grid-template-columns: auto 1fr;
+      column-gap: var(--space-4);
+      align-items: center;
+      padding: var(--space-4);
+      text-align: left;
+      background:
+        radial-gradient(
+          circle at 0 50%,
+          color-mix(in srgb, var(--medal) 16%, transparent),
+          transparent 60%
+        ),
+        var(--bg-surface);
+    }
+  }
+
+  .trophy__icon {
+    grid-area: icon;
+    display: grid;
+    place-items: center;
+    margin-bottom: var(--space-3);
+    color: var(--medal);
+
+    @include below(sm) {
+      margin: 0;
+    }
+  }
+
+  .trophy__place {
+    grid-area: place;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-eyebrow);
+    color: var(--medal);
+    text-transform: uppercase;
+  }
+
+  .trophy__name {
+    grid-area: name;
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .trophy__meta {
+    grid-area: meta;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+}

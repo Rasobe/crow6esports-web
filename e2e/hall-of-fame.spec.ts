@@ -69,4 +69,10 @@ test("the team showcase shows the teams with the most titles", async ({ page }) 
   // Crows suma dos títulos, así que el primero de la vitrina tiene al menos esos
   const leaderTitles = Number(await cards.first().getByRole("definition").first().textContent());
   expect(leaderTitles).toBeGreaterThanOrEqual(2);
+
+  // Los dos títulos salen también en la vitrina de trofeos del equipo
+  await page.goto(`/es/community/teams/${crows.team.id}`);
+  const trophies = page.getByRole("region", { name: "Vitrina de trofeos" }).getByRole("listitem");
+  await expect(trophies).toHaveCount(2);
+  await expect(trophies.filter({ hasText: "Campeón" })).toHaveCount(2);
 });
