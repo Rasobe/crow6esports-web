@@ -1,4 +1,5 @@
 ---
+import { newsCoverFallback, newsCoverSrcset } from "@/ui/shared/lib/responsive-image";
 import "./article-detail.scss";
 import { ROUTES } from "@config/routes";
 import type { Article } from "@/domain/news/article";
@@ -40,7 +41,9 @@ const formatDate = (date: Date) =>
   <figure class="article-detail__cover">
     <img
       class="article-detail__image"
-      src={article.cover}
+      src={newsCoverFallback(article.cover)}
+      srcset={newsCoverSrcset(article.cover)}
+      sizes="(min-width: 52rem) 52rem, 100vw"
       alt={article.coverAlt}
       width="1200"
       height="630"

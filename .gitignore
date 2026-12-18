@@ -50,3 +50,6 @@ barrel-builder.config.json
 # artículos de prueba locales (borradores que no deben llegar a producción)
 content/news/borrador-*
 public/images/news/borrador-*
+
+# Copias WebP de las portadas de noticias: las genera scripts/news-cover-variants.mjs
+/public/images/news/**/*-[0-9]*.webp

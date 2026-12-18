@@ -180,10 +180,19 @@ const panelAttributes = (id: string): HTMLAttributes<"div"> =>
     }
 
     /** Las fotos viven en paneles ocultos y el navegador no descarga las diferidas: se piden
-        en cuanto el escenario se ve, para que al cambiar de pestaña ya estén listas. */
+        en cuanto el escenario se ve, para que al cambiar de pestaña ya estén listas. Si la página
+        aún carga, esperan a que acabe para no quitarle red al póster. */
     private preloadImages() {
       if (this.preloaded) return;
       this.preloaded = true;
+      if (document.readyState !== "complete") {
+        window.addEventListener("load", () => this.loadImages(), { once: true });
+        return;
+      }
+      this.loadImages();
+    }
+
+    private loadImages() {
       this.querySelectorAll<HTMLImageElement>(".jersey-stage__image").forEach((image) => {
         image.loading = "eager";
         void image.decode().catch(() => undefined);

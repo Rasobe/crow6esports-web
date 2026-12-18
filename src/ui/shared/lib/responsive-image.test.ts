@@ -1,7 +1,12 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import products from "@content/stock.json";
-import { storeImageSrcset, storeImageVariants } from "./responsive-image";
+import {
+  newsCoverFallback,
+  newsCoverSrcset,
+  storeImageSrcset,
+  storeImageVariants,
+} from "./responsive-image";
 
 describe("storeImageSrcset", () => {
   it("lists the width variants of an image", () => {
@@ -15,5 +20,16 @@ describe("storeImageSrcset", () => {
     for (const variant of images.flatMap(storeImageVariants)) {
       expect(existsSync(`public${variant}`), variant).toBe(true);
     }
+  });
+});
+
+describe("newsCoverSrcset", () => {
+  it("lists the WebP copies of a news cover", () => {
+    expect(newsCoverSrcset("/images/news/copa/cover.jpg")).toBe(
+      "/images/news/copa/cover-480.webp 480w, /images/news/copa/cover-800.webp 800w, /images/news/copa/cover-1200.webp 1200w",
+    );
+    expect(newsCoverFallback("/images/news/copa/cover.PNG")).toBe(
+      "/images/news/copa/cover-800.webp",
+    );
   });
 });

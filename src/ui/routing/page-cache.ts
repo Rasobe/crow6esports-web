@@ -30,7 +30,12 @@ const CONTENT_PATHS = new Set<string>([
   `${ROUTES.pickem}/bases`,
 ]);
 
-const LIVE_DATA_PATHS = new Set<string>([ROUTES.tournaments, HALL_OF_FAME_PATH, ROUTES.pickem]);
+const LIVE_DATA_PATHS = new Set<string>([
+  ROUTES.tournaments,
+  HALL_OF_FAME_PATH,
+  ROUTES.pickem,
+  ROUTES.players,
+]);
 
 /** Un segmento más bajo la sección, sin las subpáginas con nombre propio. */
 const NEWS_ARTICLE = new RegExp(`^${ROUTES.news}/[a-z0-9-]+$`);

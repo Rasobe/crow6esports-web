@@ -29,3 +29,16 @@ export function discordAvatarSrc(url: string | null): string | null {
   if (url === null || !DISCORD_AVATAR.test(url)) return null;
   return url.replace(/(\/a_[0-9a-f]+)\.(?:gif|png)(?=$|\?)/, "$1.webp");
 }
+
+const UPLOADED_AVATAR =
+  /^(https:\/\/cdn\.discordapp\.com\/avatars\/[^?]+)\.(?:png|gif|webp)(?:\?.*)?$/;
+
+/**
+ * Un avatar ya validado con `discordAvatarSrc`, pedido a Discord en WebP y a este tamaño (potencia
+ * de 2): el PNG original pesa diez veces más. Los avatares por defecto (`embed/avatars`) solo
+ * existen en PNG y se quedan como están.
+ */
+export function discordAvatarAt(src: string, size: 64 | 128 | 256): string {
+  const match = UPLOADED_AVATAR.exec(src);
+  return match ? `${match[1]}.webp?size=${size}` : src;
+}
