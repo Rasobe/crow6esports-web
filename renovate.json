@@ -5,6 +5,8 @@
   "timezone": "Europe/Madrid",
   "schedule": ["* 0-8 * * 1"],
   "labels": ["dependencies"],
+  "minimumReleaseAge": "1 day",
+  "internalChecksFilter": "strict",
   "platformAutomerge": false,
   "packageRules": [
     {
