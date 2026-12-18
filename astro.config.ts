@@ -30,7 +30,9 @@ const stubBuildOnlyRolldown: VitePlugin = {
   },
 };
 
-// Sentry solo entra en el build si hay DSN; el token, para subir los source maps, es opcional
+// Sentry solo entra en el build si hay DSN; el token, para subir los source maps, es opcional.
+// En el navegador no lo mete la integración en cada página: lo carga src/scripts/monitoring al
+// primer error
 const SENTRY_DSN = process.env.PUBLIC_SENTRY_DSN;
 const SENTRY_AUTH_TOKEN = process.env.SENTRY_AUTH_TOKEN;
 
@@ -43,7 +45,7 @@ export default defineConfig({
     react(),
     keystatic(),
     sentry({
-      enabled: Boolean(SENTRY_DSN),
+      enabled: Boolean(SENTRY_DSN) && { client: false, server: true },
       org: process.env.SENTRY_ORG,
       project: process.env.SENTRY_PROJECT,
       authToken: SENTRY_AUTH_TOKEN,
