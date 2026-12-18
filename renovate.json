@@ -25,6 +25,16 @@
       "description": "@vercel/og 1.x llama a require(\"fs\") al cargarse y rompe las imágenes en la función de Vercel",
       "matchPackageNames": ["@vercel/og"],
       "allowedVersions": "<1.0.0"
+    },
+    {
+      "description": "TypeScript 7.0 es el compilador nativo, sin la API de JavaScript: astro check y typescript-eslint aún no lo admiten. Revisar con TS 7.1 (ts-content-mapper de Astro)",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7.0.0"
+    },
+    {
+      "description": "@astrojs/astro2tsx va fijado en los overrides de pnpm-workspace.yaml: la 0.1.6 rompe astro check (convertToTsx is not a function). Se libera cuando @emnapi/runtime 2 sea estable",
+      "matchPackageNames": ["@astrojs/astro2tsx"],
+      "enabled": false
     }
   ]
 }
