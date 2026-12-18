@@ -122,6 +122,46 @@ export function aboutPageData(page: {
   };
 }
 
+interface TournamentEvent {
+  name: string;
+  description: string;
+  /** URL absoluta de la página del torneo. */
+  url: string;
+  sport: string;
+  siteUrl: string;
+  inLanguage: string;
+  /** ISO 8601. */
+  startDate: string;
+  /** ISO 8601; null mientras no haya acabado. */
+  endDate: string | null;
+  /** URL absoluta de la imagen (el podio), si la hay. */
+  image?: string;
+  /** Los equipos aceptados. */
+  competitors: readonly string[];
+}
+
+/** Un torneo de la comunidad como evento deportivo en línea, organizado por el club. */
+export function tournamentEventData(event: TournamentEvent): StructuredData {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SportsEvent",
+    "@id": event.url,
+    name: event.name,
+    description: event.description,
+    url: event.url,
+    sport: event.sport,
+    inLanguage: event.inLanguage,
+    startDate: event.startDate,
+    ...(event.endDate ? { endDate: event.endDate } : {}),
+    eventStatus: "https://schema.org/EventScheduled",
+    eventAttendanceMode: "https://schema.org/OnlineEventAttendanceMode",
+    location: { "@type": "VirtualLocation", url: event.url },
+    organizer: { "@id": clubNodeIds(event.siteUrl).organization },
+    ...(event.image ? { image: [event.image] } : {}),
+    competitor: event.competitors.map((name) => ({ "@type": "SportsTeam", name })),
+  };
+}
+
 interface NewsCollection {
   name: string;
   description: string;

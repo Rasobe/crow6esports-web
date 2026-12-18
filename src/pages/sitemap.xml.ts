@@ -14,6 +14,7 @@ export const GET: APIRoute = async () => {
       articles: container.articleRepository,
       matches: container.clubMatchRepository,
       pickem: () => container.pickemRepository,
+      tournaments: () => container.tournamentDirectory,
     },
     { ...ROUTES, live: [...LIVE_ROUTES, ...LIVE_SUBROUTES] },
   );
@@ -25,7 +26,11 @@ export const GET: APIRoute = async () => {
     localizePath,
     groups: getSitemapGroups({
       locales: LOCALES,
-      liveRoutes: [...site.routes, ...site.predictionEvents.map(({ route }) => route)],
+      liveRoutes: [
+        ...site.routes,
+        ...site.predictionEvents.map(({ route }) => route),
+        ...site.tournaments.map(({ route }) => route),
+      ],
       newsRoute: ROUTES.news,
       homeRoute: ROUTES.home,
       articles: site.articles,
