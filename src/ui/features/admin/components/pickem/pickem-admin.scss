@@ -174,7 +174,19 @@
     color: var(--brand);
   }
 
-  // En móvil cada fila es una tarjeta: seed y nombre arriba, el resto debajo con su etiqueta
+  // En móvil cada equipo es una tarjeta: logo, nombre y seed arriba; datos y botones debajo
+  .pickem-admin__logo-empty {
+    display: none;
+  }
+
+  .pickem-admin__table-wrap--cards {
+    @include below(md) {
+      overflow: visible;
+      background: none;
+      border: 0;
+    }
+  }
+
   .pickem-admin__table--cards {
     @include below(md) {
       thead {
@@ -185,60 +197,144 @@
         clip-path: inset(50%);
       }
 
-      tbody,
+      tbody {
+        display: grid;
+        gap: var(--space-3);
+      }
+
       th,
       td {
         display: block;
-      }
-
-      tr {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        gap: var(--space-3) var(--space-3);
-        align-items: center;
-        padding: var(--space-4);
-        border-bottom: var(--line-subtle);
-      }
-
-      th,
-      td {
-        grid-column: 1 / -1;
         padding: 0;
         border: 0;
       }
 
-      [data-label]::before {
-        content: attr(data-label);
-        display: block;
-        margin-bottom: var(--space-1);
-        font-family: var(--ff-ui);
-        font-size: var(--fs-xs);
-        font-weight: 700;
-        letter-spacing: var(--tracking-wide);
-        text-transform: uppercase;
+      tr {
+        display: grid;
+        grid-template-areas:
+          "logo name seed"
+          "logo region mmr"
+          "players players players"
+          "change change remove";
+        grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+        gap: var(--space-2) var(--space-3);
+        align-items: center;
+        padding: var(--space-4);
+        background: var(--bg-surface);
+        border: var(--line-subtle);
+        border-left: 2px solid var(--brand);
+      }
+
+      // El logo y su botón van a sitios distintos de la tarjeta
+      .pickem-admin__cell-logo,
+      .pickem-admin__logo {
+        display: contents;
+      }
+
+      .pickem-admin__logo-image,
+      .pickem-admin__logo-empty {
+        grid-area: logo;
+        width: 3.5rem;
+        height: 3.5rem;
+      }
+
+      .pickem-admin__logo-empty {
+        display: grid;
+        place-items: center;
+        font-family: var(--ff-display);
+        font-size: var(--fs-xl);
         color: var(--text-muted);
+        text-transform: uppercase;
+        background: var(--bg-raised);
+      }
+
+      .pickem-admin__logo-button {
+        grid-area: change;
+        justify-self: start;
+      }
+
+      .pickem-admin__cell-name {
+        grid-area: name;
+        overflow-wrap: anywhere;
+        font-family: var(--ff-display);
+        font-size: var(--fs-lg);
+        line-height: 1.1;
+        text-transform: uppercase;
       }
 
       .pickem-admin__cell-seed {
-        grid-column: 1;
-        grid-row: 1;
+        grid-area: seed;
+        align-self: start;
+        padding: var(--space-1) var(--space-2);
         font-family: var(--ff-ui);
+        font-size: var(--fs-sm);
         font-weight: 700;
         color: var(--brand);
+        border: var(--line-strong);
 
         &::before {
           content: "#";
         }
       }
 
-      .pickem-admin__cell-name {
-        grid-column: 2;
-        grid-row: 1;
-        font-size: var(--fs-md);
+      .pickem-admin__cell-region,
+      .pickem-admin__cell-mmr {
+        display: flex;
+        align-items: baseline;
+        gap: var(--space-2);
+        font-family: var(--ff-ui);
+        font-size: var(--fs-sm);
+        font-weight: 700;
+
+        &::before {
+          content: attr(data-label);
+          font-size: var(--fs-xs);
+          letter-spacing: var(--tracking-wide);
+          text-transform: uppercase;
+          color: var(--text-muted);
+        }
+      }
+
+      .pickem-admin__cell-region {
+        grid-area: region;
+      }
+
+      .pickem-admin__cell-mmr {
+        grid-area: mmr;
+        justify-self: end;
+      }
+
+      .pickem-admin__cell-players {
+        grid-area: players;
+        padding-top: var(--space-3);
+        border-top: var(--line-subtle);
+
+        &::before {
+          content: attr(data-label);
+          display: block;
+          margin-bottom: var(--space-2);
+          font-family: var(--ff-ui);
+          font-size: var(--fs-xs);
+          font-weight: 700;
+          letter-spacing: var(--tracking-wide);
+          text-transform: uppercase;
+          color: var(--text-muted);
+        }
+
+        .team-sheet__players {
+          gap: var(--space-2);
+        }
+
+        li {
+          padding: var(--space-1) var(--space-2);
+          font-size: var(--fs-sm);
+          background: var(--bg-raised);
+        }
       }
 
       .pickem-admin__cell-actions {
-        justify-self: start;
+        grid-area: remove;
+        justify-self: end;
       }
     }
   }

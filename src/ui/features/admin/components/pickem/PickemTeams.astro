@@ -48,7 +48,7 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
   )}
 
   {teams.length > 0 && (
-    <div class="pickem-admin__table-wrap">
+    <div class="pickem-admin__table-wrap pickem-admin__table-wrap--cards">
       <table class="pickem-admin__table pickem-admin__table--cards">
         <thead>
           <tr>
@@ -69,7 +69,7 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
           {rows.map(({ team, profile }) => (
             <tr>
               <td class="pickem-admin__cell-seed">{team.seed}</td>
-              <td data-label={t("logo")}>
+              <td class="pickem-admin__cell-logo">
                 <form
                   class="pickem-admin__logo"
                   method="post"
@@ -80,7 +80,7 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
                 >
                   <input type="hidden" name="slug" value={eventSlug} />
                   <input type="hidden" name="teamId" value={team.id} />
-                  {team.logoUrl && (
+                  {team.logoUrl ? (
                     <img
                       class="pickem-admin__logo-image"
                       src={team.logoUrl}
@@ -88,6 +88,10 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
                       sizes="40px"
                       alt=""
                     />
+                  ) : (
+                    <span class="pickem-admin__logo-empty" aria-hidden="true">
+                      {team.name.charAt(0)}
+                    </span>
                   )}
                   <label class="btn btn--ghost btn--sm pickem-admin__logo-button">
                     {t(team.logoUrl ? "change_logo" : "upload_logo")}
@@ -107,12 +111,17 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
                 {profile.tag && <span class="team-sheet__tag">{profile.tag}</span>}
               </th>
               {hasMmr && (
-                <td class="team-sheet__average" data-label={t("average_mmr")}>
+                <td
+                  class="team-sheet__average pickem-admin__cell-mmr"
+                  data-label={t("average_mmr")}
+                >
                   {profile.averageMmr ?? "-"}
                 </td>
               )}
-              <td data-label={t("region")}>{team.region}</td>
-              <td data-label={t("players")}>
+              <td class="pickem-admin__cell-region" data-label={t("region")}>
+                {team.region}
+              </td>
+              <td class="pickem-admin__cell-players" data-label={t("players")}>
                 <ul class="team-sheet__players">
                   {profile.roster.map((member) => (
                     <li class:list={{ "team-sheet__sub": member.substitute }}>
