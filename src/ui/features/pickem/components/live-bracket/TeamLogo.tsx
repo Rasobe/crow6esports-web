@@ -24,6 +24,7 @@ export function TeamLogo({ team, size = "sm" }: TeamLogoProps) {
           sizes={DISPLAY_SIZES[size]}
           alt=""
           loading="lazy"
+          data-fade=""
         />
       ) : (
         (team && teamInitials(team.name)) || "?"
