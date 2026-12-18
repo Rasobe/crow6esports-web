@@ -7,8 +7,8 @@
     "node": "^26.0.0"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node scripts/news-cover-variants.mjs && astro dev",
+    "build": "node scripts/news-cover-variants.mjs && astro build",
     "preview": "astro preview",
     "lint": "eslint .",
     "typecheck": "astro check",
@@ -59,6 +59,7 @@
     "prettier": "^3.10.3",
     "prettier-plugin-astro": "^1.1.2",
     "sass": "^2.1.0",
+    "sharp": "^0.35.6",
     "supabase": "^3.6.0",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.76.0",

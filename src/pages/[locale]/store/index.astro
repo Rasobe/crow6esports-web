@@ -20,5 +20,13 @@ const breadcrumbs = pageBreadcrumbs(locale, [
   path={ROUTES.store}
 >
   <JsonLd slot="head" data={breadcrumbs} />
+  {/* El póster del vídeo es lo más grande de la página: se pide antes que el resto */}
+  <link
+    slot="head"
+    rel="preload"
+    as="image"
+    href="/images/jersey-video-poster.webp"
+    fetchpriority="high"
+  />
   <StorePage />
 </LocaleLayout>

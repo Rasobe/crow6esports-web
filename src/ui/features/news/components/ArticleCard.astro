@@ -1,4 +1,5 @@
 ---
+import { newsCoverFallback, newsCoverSrcset } from "@/ui/shared/lib/responsive-image";
 import "./article-card.scss";
 import { ROUTES } from "@config/routes";
 import type { Article } from "@/domain/news/article";
@@ -27,7 +28,13 @@ const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "U
     <div class="article-card__media">
       <img
         class="article-card__image"
-        src={article.cover}
+        src={newsCoverFallback(article.cover)}
+        srcset={newsCoverSrcset(article.cover)}
+        sizes={
+          featured
+            ? "(min-width: 80rem) 47rem, (min-width: 48rem) 58vw, 100vw"
+            : "(min-width: 64rem) 26rem, (min-width: 40rem) 50vw, 100vw"
+        }
         alt={article.coverAlt}
         width="640"
         height="360"

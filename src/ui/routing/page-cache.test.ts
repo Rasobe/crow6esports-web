@@ -16,6 +16,7 @@ describe("pageCachePolicy", () => {
   it.each([
     "/es/tournaments",
     "/es/tournaments/hall-of-fame",
+    "/es/community",
     "/en/predictions",
     "/es/predictions/rlcs-2027",
   ])("keeps pages with live data for a minute: %s", (path) => {
@@ -27,7 +28,7 @@ describe("pageCachePolicy", () => {
     "/team",
     "/es/account",
     "/es/sign-in",
-    "/es/community",
+    "/es/community/abc123",
     "/es/tournaments/copa-abc",
     "/es/tournaments/copa/m/1",
     "/es/predictions/play",
