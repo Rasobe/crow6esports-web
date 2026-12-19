@@ -9,6 +9,21 @@
     margin-top: var(--space-6);
   }
 
+  .join-path-page__icon {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    background: var(--bg-raised);
+    color: var(--text-muted);
+    @include angular-cut(8px);
+  }
+
+  .join-path-page__icon--open {
+    background: var(--brand);
+    color: var(--brand-fg);
+  }
+
   .join-path-page__back {
     display: inline-flex;
     align-items: center;
