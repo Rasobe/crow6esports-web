@@ -37,6 +37,7 @@ import MatchHelp from "./_components/MatchHelp.astro";
 import MatchDialog from "./_components/MatchDialog.astro";
 import MatchReplays from "./_components/MatchReplays.astro";
 import ReportForm from "./_components/ReportForm.astro";
+import StreamPlayer from "./_components/StreamPlayer.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 
 interface Props {
@@ -50,11 +51,14 @@ interface Props {
   /** Equipos del partido de quien mira que pueden poner sus repeticiones. */
   replaySeats: readonly MatchSeat[];
   isSignedIn: boolean;
+  /** La serie sale ahora en la retransmisión del torneo. */
+  isOnAir: boolean;
   done: string | null;
   error: string | null;
 }
 
-const { page, desk, help, canChat, replays, replaySeats, isSignedIn, done, error } = Astro.props;
+const { page, desk, help, canChat, replays, replaySeats, isSignedIn, isOnAir, done, error } =
+  Astro.props;
 const { tournament, matches, match, number } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
@@ -134,6 +138,15 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
   </a>
 
   <TournamentNotice done={done} error={error} />
+
+  {/* Fuera de las zonas que se refrescan: si no, el vídeo volvería a cargar cada pocos segundos */}
+  {isOnAir && tournament.streamUrl && (
+    <StreamPlayer
+      streamUrl={tournament.streamUrl}
+      tournamentName={tournament.name}
+      label={t("match.on_air")}
+    />
+  )}
 
   <div class="match-page">
     <div class="match-page" data-live-region="match">

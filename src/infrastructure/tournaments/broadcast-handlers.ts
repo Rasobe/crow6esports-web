@@ -1,5 +1,9 @@
 import { z } from "zod";
 import {
+  announceSeriesOnAir,
+  type PublicAnnouncementDeps,
+} from "@/application/announcements/announce-public";
+import {
   putOnAir,
   recordLiveGame,
   setBroadcastOptions,
@@ -19,6 +23,8 @@ import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 export interface BroadcastDeps {
   getRepository: () => TournamentAdminRepository;
   getBroadcasts: () => BroadcastRepository;
+  /** Para avisar en Discord de la serie que sale en antena. */
+  getAnnouncements?: () => Pick<PublicAnnouncementDeps, "log" | "announcer" | "message">;
 }
 
 const flag = z.enum(["true", "false"]).transform((value) => value === "true");
@@ -40,17 +46,40 @@ const reply = (result: BroadcastResult): Response =>
       })
     : jsonError(result.error, result.error === "busy" ? 409 : 422);
 
+async function goOnAir(
+  tournament: Tournament,
+  matchId: string,
+  { getRepository, getBroadcasts, getAnnouncements }: BroadcastDeps,
+): Promise<BroadcastResult> {
+  const repository = getRepository();
+  const listMatches = (id: string) => repository.listMatches(id);
+  const result = await putOnAir({ broadcasts: getBroadcasts(), listMatches }, tournament, matchId);
+  if (result.ok && getAnnouncements) {
+    const deps = {
+      ...getAnnouncements(),
+      listMatches,
+      listEntries: () => repository.listEntries(tournament),
+    };
+    // La serie ya está en antena: si Discord falla, la mesa sigue
+    await announceSeriesOnAir(deps, tournament, matchId).catch((error: unknown) =>
+      console.error("The on-air notice could not reach Discord", error),
+    );
+  }
+  return result;
+}
+
 function runBroadcastAction(
   action: BroadcastAction,
   tournament: Tournament,
-  { getRepository, getBroadcasts }: BroadcastDeps,
+  allDeps: BroadcastDeps,
 ): Promise<BroadcastResult> {
+  const { getRepository, getBroadcasts } = allDeps;
   const broadcasts = getBroadcasts();
   const repository = getRepository();
   const deps = { broadcasts, listMatches: (id: string) => repository.listMatches(id) };
   switch (action.intent) {
     case "on_air":
-      return putOnAir(deps, tournament, action.matchId);
+      return goOnAir(tournament, action.matchId, allDeps);
     case "off_air":
       return putOnAir(deps, tournament, null);
     case "game":

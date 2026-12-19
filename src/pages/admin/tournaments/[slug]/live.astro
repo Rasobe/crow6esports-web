@@ -5,10 +5,10 @@ import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { AdminNotice, BroadcastDesk } from "@/ui/features/admin/components";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { obsSources } from "@/ui/features/admin/lib/obs-sources";
 import { tournamentErrorMessage } from "@/ui/features/admin/lib/tournament-labels";
 import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
 import { AdminLayout } from "@/ui/layouts";
-import { tournamentOverlayPath, tournamentScorebugPath } from "@/ui/shared/lib/tournament-path";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
 const detail = slug.success
@@ -25,12 +25,7 @@ const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"))
 const saved = Astro.url.searchParams.get("saved") === "1";
 const absolute = (path: string) =>
   new URL(localizePath(DEFAULT_LOCALE, path), Astro.url.origin).toString();
-const scorebugUrl = absolute(tournamentScorebugPath(tournament.slug));
-const obsLinks = [
-  { label: t("obs.horizontal"), url: scorebugUrl },
-  { label: t("obs.vertical"), url: `${scorebugUrl}?layout=vertical` },
-  { label: t("obs.bracket"), url: absolute(tournamentOverlayPath(tournament.slug)) },
-];
+const obsGroups = obsSources(tournament.slug, absolute);
 ---
 
 <AdminLayout title={t("title", { name: tournament.name })} current="tournaments">
@@ -49,7 +44,7 @@ const obsLinks = [
       matches={matches}
       broadcast={broadcast}
       requestedId={Astro.url.searchParams.get("m")}
-      obsLinks={obsLinks}
+      obsGroups={obsGroups}
     />
   )}
 </AdminLayout>

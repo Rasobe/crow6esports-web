@@ -20,7 +20,7 @@ const post = (fields: Record<string, string>, origin = ORIGIN) =>
     body: new URLSearchParams(fields),
   });
 
-function setup() {
+function setup(announce?: (message: string) => Promise<void>) {
   let state: BroadcastState = OFF_AIR;
   const games = new Map<string, ("a" | "b")[]>();
   const broadcasts: BroadcastRepository = {
@@ -34,15 +34,34 @@ function setup() {
       return true;
     },
   };
-  const tournament = { id: "t1", slug: "copa", status: "live" } as Tournament;
+  const tournament = {
+    id: "t1",
+    slug: "copa",
+    name: "Copa",
+    status: "live",
+    isPrivate: false,
+    streamUrl: "https://twitch.tv/crow6",
+  } as Tournament;
   const match = { id: MATCH, bestOf: 3, status: "pending", teamAId: "x", teamBId: "y" };
   const repository = {
     findBySlug: async (slug: string) => (slug === "copa" ? tournament : null),
     listMatches: async () => [match as TournamentMatch],
+    listEntries: async () => [
+      { id: "x", name: "Halcones" },
+      { id: "y", name: "Nebula" },
+    ],
   } as unknown as TournamentAdminRepository;
+  const claimed = new Set<string>();
   const handle = createBroadcastActionHandler({
     getRepository: () => repository,
     getBroadcasts: () => broadcasts,
+    getAnnouncements: () => ({
+      log: {
+        claim: async (key) => !claimed.has(key) && Boolean(claimed.add(key)),
+      },
+      announcer: announce ? { publish: announce } : null,
+      message: (announcement) => announcement.kind,
+    }),
   });
   return { handle, games, state: () => state };
 }
@@ -65,6 +84,25 @@ describe("createBroadcastActionHandler", () => {
     await handle(post({ intent: "on_air", matchId: MATCH }), "copa", ADMIN);
     await handle(post({ intent: "options", isSwapped: "true", isHidden: "false" }), "copa", ADMIN);
     expect(state()).toEqual({ matchId: MATCH, isSwapped: true, isHidden: false });
+  });
+
+  it("tells Discord once when a series goes on air", async () => {
+    const published: string[] = [];
+    const { handle } = setup(async (message) => void published.push(message));
+    const onAir = post({ intent: "on_air", matchId: MATCH });
+    await handle(onAir, "copa", ADMIN);
+    await handle(post({ intent: "off_air" }), "copa", ADMIN);
+    await handle(post({ intent: "on_air", matchId: MATCH }), "copa", ADMIN);
+    expect(published).toEqual(["on_air"]);
+  });
+
+  it("keeps the series on air when Discord fails", async () => {
+    const { handle, state } = setup(async () => {
+      throw new Error("Discord is down");
+    });
+    const response = await handle(post({ intent: "on_air", matchId: MATCH }), "copa", ADMIN);
+    expect(response.status).toBe(200);
+    expect(state().matchId).toBe(MATCH);
   });
 
   it("explains why an action was refused", async () => {

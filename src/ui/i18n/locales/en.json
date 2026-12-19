@@ -2308,7 +2308,8 @@
       },
       "retention_scheduled": "This tournament's chat and evidence are deleted on {date}.",
       "retention_deleted": "This tournament's chat and evidence were deleted on {date}.",
-      "live": "Live"
+      "live": "Live",
+      "on_air": "This series is live on stream"
     },
     "tbd": "TBD",
     "bye": "Bye",
@@ -2511,6 +2512,18 @@
       "upcoming": "Starting soon",
       "game": "Game {n}",
       "wins": "{wins} of {need} games won"
+    },
+    "scene": {
+      "starting": "Starting soon",
+      "brb": "Be right back",
+      "next": "Next match",
+      "podium": "Podium",
+      "first_series": "First series",
+      "vs": "vs",
+      "best_of": "Best of {n}",
+      "place": "#{n}",
+      "place_range": "#{from}-{to}",
+      "no_series": "To be decided"
     }
   },
   "admin": {
@@ -3329,12 +3342,29 @@
           "off_air": "Take off air"
         },
         "obs": {
-          "title": "Links for OBS",
-          "help": "Add them as a browser source. Transparent background and they update on their own.",
-          "horizontal": "Horizontal scorebug (1920 × 1080)",
-          "vertical": "Vertical scorebug for mobile (1080 × 1920)",
-          "bracket": "Full bracket",
-          "copy": "Copy",
+          "title": "OBS guide",
+          "help": "Each link is a browser source and refreshes on its own. To add one:",
+          "steps": {
+            "add": "In the OBS scene, add a \"Browser\" source.",
+            "size": "Paste the link and set the width and height of its format: 1920 × 1080 or 1080 × 1920.",
+            "refresh": "Tick \"Refresh browser when scene becomes active\".",
+            "vertical": "For TikTok, build the scenes on a vertical 1080 × 1920 canvas."
+          },
+          "groups": {
+            "game": "During the game",
+            "scenes": "Full screen scenes"
+          },
+          "sources": {
+            "scorebug": "Scorebug: the series on air, over the game.",
+            "bracket": "Bracket: to show how the tournament is going.",
+            "starting": "Starting soon: before the stream, with the first series.",
+            "brb": "Be right back: for breaks.",
+            "next": "Next match: between series. It moves on when the series on air is closed.",
+            "podium": "Podium: when the tournament ends."
+          },
+          "bare": "Scenes come with a dark background. Once we have the designer's art, add ?bare to the end of the link (or &bare if it already has ?layout) to remove it and lay them on top.",
+          "copy_horizontal": "Copy horizontal",
+          "copy_vertical": "Copy vertical",
           "copied": "Copied"
         },
         "keys": {
@@ -3353,7 +3383,35 @@
           "not_found": "That series no longer exists.",
           "offline": "No connection. Check the network and try again.",
           "failed": "Could not save. Try again."
-        }
+        },
+        "casters_link": "Caster sheet"
+      },
+      "casters": {
+        "title": "Caster sheet: {name}",
+        "back": "Back to the desk",
+        "pick": "Series",
+        "pick_submit": "Show",
+        "on_air": "on air",
+        "empty": "There is no series on air with both teams. Pick one above.",
+        "series": "Series {n}",
+        "best_of": "Best of {n}",
+        "head_to_head": "Head to head in this tournament",
+        "head_to_head_none": "They have not met yet in this tournament.",
+        "seed": "Seed {n}",
+        "here": "In this tournament",
+        "record": "{wins} series won and {losses} lost",
+        "path_none": "No series closed yet.",
+        "path_win": "Series {n}: beats {opponent}",
+        "path_loss": "Series {n}: loses to {opponent}",
+        "roster": "Roster",
+        "substitute": "substitute",
+        "career": "Previous tournaments",
+        "career_none": "This is their first tournament with us.",
+        "career_unknown": "No history: they do not play as a team from the site.",
+        "career_summary": "{tournaments} tournaments, {titles} titles and {podiums} podiums. Series: {wins} won and {losses} lost.",
+        "place": "#{n}",
+        "place_range": "#{from}-{to}",
+        "no_place": "no place"
       }
     },
     "pickem": {

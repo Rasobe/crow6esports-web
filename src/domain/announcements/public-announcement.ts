@@ -1,5 +1,7 @@
 import { findTranslation, type Article } from "@/domain/news/article";
+import type { PublicEntry } from "@/domain/tournaments/entry";
 import type { Tournament } from "@/domain/tournaments/tournament";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 
 /** Lo que se anuncia en el canal público de Discord. */
 export type PublicAnnouncement =
@@ -13,7 +15,16 @@ export type PublicAnnouncement =
       /** Los nombres en orden: campeón, segundo y tercero (los que haya). */
       podium: readonly string[];
     }
-  | { kind: "article"; article: Pick<Article, "slug" | "title" | "excerpt" | "locale"> };
+  | { kind: "article"; article: Pick<Article, "slug" | "title" | "excerpt" | "locale"> }
+  | {
+      kind: "on_air";
+      tournament: Pick<Tournament, "id" | "slug" | "name">;
+      matchId: string;
+      /** El número de la serie en el torneo, como en la web. */
+      number: number;
+      teams: readonly [string, string];
+      streamUrl: string;
+    };
 
 export interface PublicAnnouncer {
   publish(message: string): Promise<void>;
@@ -39,6 +50,8 @@ export function announcementKey(announcement: PublicAnnouncement): string {
       return `tournament:${announcement.tournament.id}:podium`;
     case "article":
       return `article:${announcement.article.slug}`;
+    case "on_air":
+      return `tournament:${announcement.tournament.id}:on-air:${announcement.matchId}`;
   }
 }
 
@@ -66,4 +79,35 @@ export function articlesToAnnounce(articles: readonly Article[], now: Date): Art
       isRecent(article.date, now) &&
       (article.locale === "es" || !findTranslation(article, articles)),
   );
+}
+
+type OnAirTournament = Pick<
+  Tournament,
+  "id" | "slug" | "name" | "isPrivate" | "status" | "streamUrl"
+>;
+
+/**
+ * El aviso de que una serie sale en antena; null si no toca: torneo privado o sin directo, o serie
+ * sin sus dos equipos.
+ */
+export function onAirAnnouncement(
+  tournament: OnAirTournament,
+  match: Pick<TournamentMatch, "id" | "teamAId" | "teamBId">,
+  number: number,
+  entries: readonly Pick<PublicEntry, "id" | "name">[],
+): PublicAnnouncement | null {
+  const { streamUrl } = tournament;
+  if (tournament.isPrivate || tournament.status !== "live" || !streamUrl) return null;
+  const nameOf = (id: string | null) => entries.find((entry) => entry.id === id)?.name;
+  const a = nameOf(match.teamAId);
+  const b = nameOf(match.teamBId);
+  if (!a || !b) return null;
+  return {
+    kind: "on_air",
+    tournament: { id: tournament.id, slug: tournament.slug, name: tournament.name },
+    matchId: match.id,
+    number,
+    teams: [a, b],
+    streamUrl,
+  };
 }

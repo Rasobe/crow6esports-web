@@ -10,3 +10,4 @@ export { default as RuleTemplates } from "./RuleTemplates.astro";
 export { default as TournamentAnnouncements } from "./TournamentAnnouncements.astro";
 export { default as TournamentResultsArticle } from "./TournamentResultsArticle.astro";
 export { default as BroadcastDesk } from "./BroadcastDesk.astro";
+export { default as CasterSheet } from "./CasterSheet.astro";

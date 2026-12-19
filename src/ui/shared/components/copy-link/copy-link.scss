@@ -16,6 +16,12 @@
     }
   }
 
+  .copy-link--compact {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
   .copy-link__url {
     min-width: 0;
     overflow-wrap: anywhere;

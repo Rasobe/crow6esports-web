@@ -13,6 +13,7 @@ import { scorebugView, winPips } from "@/ui/features/tournaments/lib/scorebug-vi
 import { createTranslator } from "@/ui/i18n";
 import CopyLink from "@/ui/shared/components/copy-link/CopyLink.astro";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import type { ObsGroup } from "../../lib/obs-sources";
 import {
   deskQueues,
   screenSlots,
@@ -26,10 +27,10 @@ interface Props {
   matches: readonly TournamentMatch[];
   broadcast: BroadcastSnapshot;
   requestedId: string | null;
-  obsLinks: readonly { label: string; url: string }[];
+  obsGroups: readonly ObsGroup[];
 }
 
-const { tournament, entries, matches, broadcast, requestedId, obsLinks } = Astro.props;
+const { tournament, entries, matches, broadcast, requestedId, obsGroups } = Astro.props;
 const t = adminTranslator("tournaments.broadcast");
 const tPublic = createTranslator(ADMIN_LOCALE, "tournaments");
 const { state } = broadcast;
@@ -69,6 +70,7 @@ const errorMessages = Object.fromEntries(
     "failed",
   ].map((code) => [code, t(`errors.${code}`)]),
 );
+const obsSteps = ["add", "size", "refresh", "vertical"] as const;
 const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
 ---
 
@@ -130,6 +132,14 @@ const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
               <p class:list={["desk__status", { "is-on-air": isSelectedOnAir }]}>
                 {isSelectedOnAir ? t("stage.on_air") : t("stage.preview")}
               </p>
+              <a
+                class="desk__casters"
+                href={`/admin/tournaments/${tournament.slug}/casters?m=${selected.id}`}
+                target="_blank"
+                rel="noopener"
+              >
+                {t("casters_link")}
+              </a>
             </div>
             {!isSelectedOnAir && (
               <form method="post" action={deskAction} data-desk-action>
@@ -288,12 +298,38 @@ const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
       <details class="desk__links">
         <summary class="desk__heading">{t("obs.title")}</summary>
         <p class="desk__help">{t("obs.help")}</p>
-        {obsLinks.map(({ label, url }) => (
-          <div class="desk__link">
-            <p>{label}</p>
-            <CopyLink url={url} label={t("obs.copy")} copiedLabel={t("obs.copied")} />
-          </div>
+        <ol class="desk__steps">
+          {obsSteps.map((step) => (
+            <li>{t(`obs.steps.${step}`)}</li>
+          ))}
+        </ol>
+        {obsGroups.map(({ id, sources }) => (
+          <section class="desk__obs-group">
+            <h3 class="desk__subheading">{t(`obs.groups.${id}`)}</h3>
+            {sources.map((source) => (
+              <div class="desk__link">
+                <p>{t(`obs.sources.${source.id}`)}</p>
+                <div class="desk__copy">
+                  <CopyLink
+                    url={source.horizontal}
+                    label={t("obs.copy_horizontal")}
+                    copiedLabel={t("obs.copied")}
+                    isCompact
+                  />
+                  {source.vertical && (
+                    <CopyLink
+                      url={source.vertical}
+                      label={t("obs.copy_vertical")}
+                      copiedLabel={t("obs.copied")}
+                      isCompact
+                    />
+                  )}
+                </div>
+              </div>
+            ))}
+          </section>
         ))}
+        <p class="desk__help">{t("obs.bare")}</p>
       </details>
     </aside>
   </div>

@@ -1,0 +1,31 @@
+---
+import { createTranslator } from "@/ui/i18n";
+import { streamEmbedUrl } from "../../lib/stream-embed";
+
+interface Props {
+  streamUrl: string;
+  tournamentName: string;
+  label: string;
+}
+
+const { streamUrl, tournamentName, label } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments");
+// Twitch exige el dominio que lo incrusta; un enlace de otro sitio solo se enlaza
+const embed = streamEmbedUrl(streamUrl, Astro.url.hostname);
+---
+
+<section class="tournament-stream" aria-label={label}>
+  {embed && (
+    <iframe
+      class="tournament-stream__player"
+      src={embed}
+      title={t("stream_title", { name: tournamentName })}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allowfullscreen
+    />
+  )}
+  <a class="tournament-link" href={streamUrl} target="_blank" rel="noopener noreferrer">
+    {t("stream_open")}
+  </a>
+</section>

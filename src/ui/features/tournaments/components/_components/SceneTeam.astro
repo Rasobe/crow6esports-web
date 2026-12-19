@@ -1,0 +1,22 @@
+---
+import { teamMonogram, type SceneTeam } from "../../lib/scene-view";
+
+interface Props {
+  team: SceneTeam;
+}
+
+const { team } = Astro.props;
+---
+
+<div class="scene__team">
+  <span class="scene__emblem">
+    {team.logoUrl ? (
+      <img src={team.logoUrl} alt="" width="192" height="192" />
+    ) : (
+      <span class="scene__monogram" aria-hidden="true">
+        {teamMonogram(team)}
+      </span>
+    )}
+  </span>
+  <span class="scene__team-name">{team.name}</span>
+</div>
