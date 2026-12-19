@@ -2,6 +2,7 @@
 import "./join-page.scss";
 import { ROUTES } from "@config/routes";
 import type { RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
+import { PATH_ICONS } from "@/ui/features/tryouts/lib/recruitment";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { Icon, PageHeader } from "@/ui/shared/components";
 import { PathStatus } from "../path-status";
@@ -31,23 +32,37 @@ const [player, ...others] = statuses;
         href={hrefFor(player)}
         data-path={player.path}
       >
-        <div class="join-featured__head">
-          <h2 class="join-featured__name">{t(`paths.${player.path}.name`)}</h2>
-          <PathStatus status={player} size="lg" />
+        <div class="join-featured__body">
+          <div class="join-featured__head">
+            <h2 class="join-featured__name">{t(`paths.${player.path}.name`)}</h2>
+            <PathStatus status={player} size="lg" />
+          </div>
+          <p class="join-featured__lead">{t(`paths.${player.path}.lead`)}</p>
+          {summaryOf(player) && (
+            <p class="join-featured__summary">
+              <strong>{t("now_looking")}</strong> {summaryOf(player)}
+            </p>
+          )}
+          {!player.open && (
+            <p class="join-featured__hint">{t(`paths.${player.path}.closed_hint`)}</p>
+          )}
+          {player.open && (
+            <span class="join-featured__cta">
+              {t(`paths.${player.path}.cta`)}
+              <Icon name="arrow-right" size={18} />
+            </span>
+          )}
         </div>
-        <p class="join-featured__lead">{t(`paths.${player.path}.lead`)}</p>
-        {summaryOf(player) && (
-          <p class="join-featured__summary">
-            <strong>{t("now_looking")}</strong> {summaryOf(player)}
-          </p>
-        )}
-        {!player.open && <p class="join-featured__hint">{t(`paths.${player.path}.closed_hint`)}</p>}
-        {player.open && (
-          <span class="join-featured__cta">
-            {t(`paths.${player.path}.cta`)}
-            <Icon name="arrow-right" size={18} />
-          </span>
-        )}
+        <div class="join-featured__visual" aria-hidden="true">
+          <img
+            class="join-featured__car"
+            src="/images/cars/octane-side.webp"
+            alt=""
+            width="1538"
+            height="750"
+            decoding="async"
+          />
+        </div>
       </a>
     )}
 
@@ -59,7 +74,15 @@ const [player, ...others] = statuses;
             href={hrefFor(status)}
             data-path={status.path}
           >
-            <PathStatus status={status} />
+            <span class="join-path__watermark" aria-hidden="true">
+              <Icon name={PATH_ICONS[status.path]} size={200} />
+            </span>
+            <div class="join-path__top">
+              <span class="join-path__icon" aria-hidden="true">
+                <Icon name={PATH_ICONS[status.path]} size={30} />
+              </span>
+              <PathStatus status={status} />
+            </div>
             <h2 class="join-path__name">{t(`paths.${status.path}.name`)}</h2>
             <p class="join-path__lead">{t(`paths.${status.path}.lead`)}</p>
             {summaryOf(status) && (

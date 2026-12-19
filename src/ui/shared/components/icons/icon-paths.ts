@@ -30,7 +30,9 @@ export type IconName =
   | "message"
   | "shield"
   | "trophy"
-  | "medal";
+  | "medal"
+  | "headset"
+  | "video";
 
 export type StrokedIconName =
   | "arrow-left"
@@ -57,7 +59,9 @@ export type StrokedIconName =
   | "message"
   | "shield"
   | "trophy"
-  | "medal";
+  | "medal"
+  | "headset"
+  | "video";
 export type FilledIconName = Exclude<IconName, StrokedIconName>;
 
 /** Filled 16x16 glyphs rendered with currentColor. */
@@ -151,6 +155,20 @@ export const STROKED_ICONS: Record<StrokedIconName, { strokeWidth: number; paths
   bell: {
     strokeWidth: 1.75,
     paths: ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9", "M10.3 21a1.94 1.94 0 0 0 3.4 0"],
+  },
+  headset: {
+    strokeWidth: 1.75,
+    paths: [
+      "M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3",
+      "M21 19a4 4 0 0 1-4 4h-3",
+    ],
+  },
+  video: {
+    strokeWidth: 1.75,
+    paths: [
+      "m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5",
+      "M4 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+    ],
   },
   message: {
     strokeWidth: 1.75,
