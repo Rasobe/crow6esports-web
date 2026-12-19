@@ -32,18 +32,18 @@ const backHref = localizePath(locale, ROUTES.join);
     title={t(`paths.${path}.name`)}
     description={t(`paths.${path}.lead`)}
   >
+    <a slot="before" class="join-path-page__back" href={backHref}>
+      <Icon name="arrow-left" size={16} />
+      {t("back")}
+    </a>
     <div class="join-path-page__meta">
       <span
         class:list={["join-path-page__icon", status.open && "join-path-page__icon--open"]}
         aria-hidden="true"
       >
-        <Icon name={PATH_ICONS[path]} size={26} />
+        <Icon name={PATH_ICONS[path]} size={22} />
       </span>
       <PathStatus status={status} size="lg" />
-      <a class="join-path-page__back" href={backHref}>
-        <Icon name="arrow-left" size={16} />
-        {t("back")}
-      </a>
     </div>
   </PageHeader>
 

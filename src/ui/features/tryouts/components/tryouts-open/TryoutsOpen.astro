@@ -20,12 +20,12 @@ const tJoin = createTranslator(locale, "join");
 
 <div class="tryouts-open">
   <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("desc")}>
+    <a slot="before" class="tryouts-open__back" href={localizePath(locale, ROUTES.join)}>
+      <Icon name="arrow-left" size={16} />
+      {tJoin("back")}
+    </a>
     <div class="tryouts-open__meta">
       <PathStatus status={status} size="lg" />
-      <a class="tryouts-open__back" href={localizePath(locale, ROUTES.join)}>
-        <Icon name="arrow-left" size={16} />
-        {tJoin("back")}
-      </a>
     </div>
     {status.summary[locale] && <p class="tryouts-open__summary">{status.summary[locale]}</p>}
   </PageHeader>

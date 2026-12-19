@@ -34,8 +34,8 @@ const [player, ...others] = statuses;
       >
         <div class="join-featured__body">
           <div class="join-featured__head">
-            <h2 class="join-featured__name">{t(`paths.${player.path}.name`)}</h2>
             <PathStatus status={player} size="lg" />
+            <h2 class="join-featured__name">{t(`paths.${player.path}.name`)}</h2>
           </div>
           <p class="join-featured__lead">{t(`paths.${player.path}.lead`)}</p>
           {summaryOf(player) && (
