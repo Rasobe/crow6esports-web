@@ -1,4 +1,5 @@
 ---
+import { withLiveGames } from "@/application/tournaments/broadcast";
 import { CLUB } from "@config/club";
 import { ROUTES } from "@config/routes";
 import { siteConfig } from "@config/site";
@@ -35,6 +36,12 @@ try {
   console.error("Tournament could not be loaded", error);
 }
 if (!page) return Astro.rewrite("/404");
+// Sin el marcador en vivo, la página sigue con los resultados de siempre
+const settled = page;
+page = await withLiveGames(container.broadcasts, settled).catch((error: unknown) => {
+  console.error("Live games could not be loaded", error);
+  return settled;
+});
 const { tournament } = page;
 // Si fallan, la página sigue sin ellos
 const announcements = await container.announcements

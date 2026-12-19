@@ -106,6 +106,7 @@ const resultsArticles =
         })
     : [];
 const t = adminTranslator("tournaments");
+const tDesk = adminTranslator("tournaments.broadcast");
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const saved = Astro.url.searchParams.get("saved") === "1";
 const publicUrl = new URL(
@@ -168,6 +169,14 @@ const summary = [
     <section aria-label={t("link_label")}>
       <p class="pickem-admin__help">{t("link_help")}</p>
       <CopyLink url={publicUrl} label={t("copy_link")} copiedLabel={t("link_copied")} />
+    </section>
+  )}
+  {matches.length > 0 && (
+    <section class="tournament-admin__desk" aria-label={tDesk("open")}>
+      <a class="btn btn--primary btn--md" href={`/admin/tournaments/${tournament.slug}/live`}>
+        {tDesk("open")}
+      </a>
+      <p class="pickem-admin__help">{tDesk("open_help")}</p>
     </section>
   )}
   {matches.length > 0 && (

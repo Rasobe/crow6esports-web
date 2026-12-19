@@ -1,0 +1,424 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  // Más ancha que el panel: en directo se mira de un vistazo, sin bajar
+  .desk {
+    position: relative;
+    left: 50%;
+    display: block;
+    width: min(105rem, calc(100vw - 2 * var(--gutter) - 1rem));
+    translate: -50% 0;
+
+    &[aria-busy] {
+      cursor: progress;
+    }
+
+    kbd {
+      padding: 0 var(--space-1-5);
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      border: 1px solid currentcolor;
+      opacity: 0.75;
+    }
+  }
+
+  .desk__message:not(:empty),
+  .desk__notice {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    color: var(--danger-soft);
+    background: var(--danger-bg);
+    border-left: 3px solid var(--danger);
+  }
+
+  .desk__notice {
+    color: var(--warning);
+    background: var(--warning-bg);
+    border-left-color: var(--warning);
+  }
+
+  .desk__grid {
+    display: grid;
+    grid-template-columns: minmax(16rem, 1fr) minmax(0, 2.4fr) minmax(19rem, 1.2fr);
+    gap: var(--space-4);
+    align-items: start;
+
+    @include below(lg) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .desk__queues,
+  .desk__stage,
+  .desk__program {
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+  }
+
+  .desk__queues {
+    max-height: calc(100vh - 12rem);
+    overflow-y: auto;
+
+    @include below(lg) {
+      max-height: 22rem;
+    }
+  }
+
+  .desk__queue + .desk__queue {
+    border-top: var(--line-subtle);
+  }
+
+  .desk__heading {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .desk__count {
+    color: var(--brand);
+  }
+
+  .desk__empty {
+    margin: 0;
+    padding: 0 var(--space-4) var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .desk__empty--stage {
+    padding: var(--space-16) var(--space-6);
+    text-align: center;
+  }
+
+  .desk__series-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .desk__series {
+    position: relative;
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    color: var(--text-primary);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+
+    &:hover {
+      background: var(--bg-raised);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+
+    &.is-selected {
+      background: var(--bg-raised);
+      border-left-color: var(--brand);
+    }
+
+    &.is-on-air {
+      border-left-color: var(--danger);
+    }
+  }
+
+  .desk__series-number,
+  .desk__series-round {
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+  }
+
+  .desk__series-teams {
+    font-family: var(--ff-ui);
+    font-weight: 700;
+
+    em {
+      color: var(--brand);
+      font-style: normal;
+    }
+  }
+
+  // Piloto rojo de "en antena", como en una mesa de vídeo
+  .desk__tally {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-4);
+    padding: 0 var(--space-2);
+    color: var(--text-primary);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-normal);
+    text-transform: uppercase;
+    background: var(--danger);
+  }
+
+  .desk__stage {
+    display: grid;
+    gap: var(--space-6);
+    padding: var(--space-6);
+  }
+
+  .desk__stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .desk__kicker {
+    margin: 0 0 var(--space-1);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .desk__status {
+    display: inline-block;
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--success);
+    background: var(--success-bg);
+
+    &.is-on-air {
+      color: var(--text-primary);
+      background: var(--danger);
+    }
+  }
+
+  .desk__score {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+
+    @include below(sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .desk__team {
+    --side: var(--team-blue);
+
+    display: grid;
+    gap: var(--space-3);
+    justify-items: center;
+    padding: var(--space-6) var(--space-4);
+    text-align: center;
+    background: var(--bg-raised);
+    border-top: 4px solid var(--side);
+  }
+
+  .desk__team--right {
+    --side: var(--team-orange);
+  }
+
+  .desk__pips {
+    display: flex;
+    gap: var(--space-1-5);
+  }
+
+  .desk__pip {
+    width: 1.75rem;
+    height: 0.875rem;
+    border: 2px solid var(--side);
+    transform: skewX(-20deg);
+
+    &.is-won {
+      background: var(--side);
+    }
+  }
+
+  .desk__team-name {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .desk__team-score {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: clamp(4rem, 8vw, 6.5rem);
+    line-height: 1;
+    color: var(--text-primary);
+  }
+
+  .desk__win {
+    width: 100%;
+    min-height: 3.5rem;
+  }
+
+  .desk__games {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .desk__game {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    border: var(--line-subtle);
+
+    strong {
+      color: var(--text-secondary);
+      font-family: var(--ff-ui);
+    }
+
+    &.is-left,
+    &.is-right {
+      color: var(--text-secondary);
+      border-color: var(--border-soft);
+      box-shadow: inset 0 3px 0 var(--team-blue);
+
+      strong {
+        color: var(--text-primary);
+      }
+    }
+
+    &.is-right {
+      box-shadow: inset 0 3px 0 var(--team-orange);
+    }
+  }
+
+  .desk__stage-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .desk__close {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+
+    p {
+      margin: 0;
+      color: var(--text-secondary);
+    }
+  }
+
+  .desk__closed {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .desk__program > * + * {
+    border-top: var(--line-subtle);
+  }
+
+  // Lo que ve el público: el marcador real, encogido para que quepa
+  .desk__monitor {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+
+  .desk__monitor-frame {
+    position: relative;
+    height: 6rem;
+    overflow: hidden;
+    background:
+      linear-gradient(45deg, var(--bg-raised) 25%, transparent 25%) 0 0 / 1rem 1rem,
+      var(--bg-base);
+    border: var(--line);
+
+    // scale no cambia lo que ocupa: se centra a mano
+    .scorebug {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+      scale: 0.22;
+    }
+  }
+
+  .desk__monitor-note {
+    margin: var(--space-2) 0 0;
+    color: var(--warning);
+    font-size: var(--fs-sm);
+  }
+
+  .desk__program-actions {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0 var(--space-4) var(--space-4);
+
+    .btn {
+      width: 100%;
+    }
+  }
+
+  .desk__danger {
+    color: var(--danger-soft);
+  }
+
+  .desk__links {
+    padding-bottom: var(--space-2);
+
+    > summary {
+      cursor: pointer;
+      list-style: none;
+
+      &::after {
+        margin-left: auto;
+        color: var(--brand);
+        content: "+";
+      }
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    &[open] > summary::after {
+      content: "−";
+    }
+  }
+
+  .desk__help,
+  .desk__link p {
+    margin: 0 var(--space-4) var(--space-2);
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+
+  .desk__link {
+    padding: 0 var(--space-4) var(--space-3);
+
+    p {
+      margin-inline: 0;
+    }
+  }
+
+  .desk__shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    padding-top: var(--space-4);
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    border-top: var(--line-subtle);
+  }
+}

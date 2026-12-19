@@ -1,0 +1,85 @@
+---
+import "./scorebug.scss";
+import { createTranslator, type Locale } from "@/ui/i18n";
+import { winPips, type ScorebugTeam, type ScorebugView } from "../lib/scorebug-view";
+
+export type ScorebugLayout = "horizontal" | "vertical";
+
+interface Props {
+  view: ScorebugView | null;
+  layout: ScorebugLayout;
+  isHidden: boolean;
+  /** El del panel, que siempre va en español; por defecto, el de la página. */
+  locale?: Locale;
+}
+
+const { view, layout, isHidden, locale = Astro.locals.locale } = Astro.props;
+const t = createTranslator(locale, "tournaments.scorebug");
+
+const isDecided = view !== null && Math.max(view.left.score, view.right.score) >= view.winsNeeded;
+const stateText = (current: ScorebugView): string => {
+  if (current.phase === "final" || isDecided) return t("final");
+  if (current.phase === "upcoming") return t("upcoming");
+  return t("game", { n: current.games.length + 1 });
+};
+const initials = (team: ScorebugTeam) => (team.tag ?? team.name).slice(0, 3);
+// En vertical el marcador es una cabecera estrecha: el tag cabe siempre
+const label = (team: ScorebugTeam) => (layout === "vertical" ? (team.tag ?? team.name) : team.name);
+const sides = view
+  ? ([
+      ["left", view.left],
+      ["right", view.right],
+    ] as const)
+  : [];
+---
+
+{/*
+  En horizontal los dos equipos flanquean el marcador del juego, que nunca se tapa, y la ronda
+  cuelga debajo. En vertical es la cabecera de la escena, encima de la partida.
+  La serie se cuenta en segmentos: tantos como victorias hacen falta.
+*/}
+<div
+  class:list={[
+    "scorebug",
+    `scorebug--${layout}`,
+    { "is-hidden": isHidden || !view, "is-decided": isDecided },
+  ]}
+  data-phase={view?.phase}
+  aria-hidden={isHidden || !view ? "true" : undefined}
+>
+  {view && (
+    <>
+      {sides.map(([side, team]) => (
+        <div
+          class:list={[
+            "scorebug__side",
+            `scorebug__side--${side}`,
+            { "is-loser": isDecided && team.score < view.winsNeeded },
+          ]}
+        >
+          <span class="scorebug__logo">
+            {team.logoUrl ? (
+              <img src={team.logoUrl} alt="" width="64" height="64" />
+            ) : (
+              initials(team)
+            )}
+          </span>
+          <span class="scorebug__name">{label(team)}</span>
+          <span
+            class="scorebug__wins"
+            role="img"
+            aria-label={t("wins", { wins: team.score, need: view.winsNeeded })}
+          >
+            {winPips(view, team.score).map((isWon) => (
+              <span class:list={["scorebug__win", { "is-won": isWon }]} />
+            ))}
+          </span>
+        </div>
+      ))}
+      <p class="scorebug__info">
+        <span class="scorebug__round">{view.round}</span>
+        <span class="scorebug__state">{stateText(view)}</span>
+      </p>
+    </>
+  )}
+</div>

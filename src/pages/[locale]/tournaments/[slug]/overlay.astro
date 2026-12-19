@@ -1,4 +1,5 @@
 ---
+import { withLiveGames } from "@/application/tournaments/broadcast";
 import { loadSettled } from "@/application/tournaments/load-settled";
 import { getTournamentPage } from "@/application/tournaments/tournaments";
 import { container } from "@/infrastructure/container";
@@ -22,6 +23,12 @@ try {
   return new Response(null, { status: 503 });
 }
 if (!page) return Astro.rewrite("/404");
+// Sin el marcador en vivo, la página sigue con los resultados de siempre
+const settled = page;
+page = await withLiveGames(container.broadcasts, settled).catch((error: unknown) => {
+  console.error("Live games could not be loaded", error);
+  return settled;
+});
 Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 

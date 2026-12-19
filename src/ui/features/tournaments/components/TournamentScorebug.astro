@@ -1,0 +1,20 @@
+---
+import type { ScorebugView } from "../lib/scorebug-view";
+import Scorebug, { type ScorebugLayout } from "./Scorebug.astro";
+
+interface Props {
+  view: ScorebugView | null;
+  layout: ScorebugLayout;
+  isHidden: boolean;
+}
+
+const { view, layout, isHidden } = Astro.props;
+---
+
+<scorebug-live class:list={["scorebug-overlay", `scorebug-overlay--${layout}`]}>
+  <Scorebug view={view} layout={layout} isHidden={isHidden} />
+</scorebug-live>
+
+<script>
+  import "../lib/scorebug-live";
+</script>

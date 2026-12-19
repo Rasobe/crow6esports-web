@@ -3,7 +3,7 @@ import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { TeamMark } from "@/ui/shared/components";
 import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
-import { isBye, slotView, startText, type MatchContext } from "../../lib/match-view";
+import { isBye, isLiveMatch, slotView, startText, type MatchContext } from "../../lib/match-view";
 
 interface Props {
   match: TournamentMatch;
@@ -19,15 +19,20 @@ const slots = (["a", "b"] as const).map((slot) => slotView(match, slot, context,
 const hasPage = !isBye(match);
 const Tag = hasPage ? "a" : "div";
 const href = hasPage ? localizePath(locale, tournamentMatchPath(context.slug, number)) : undefined;
+const isLive = isLiveMatch(match, context);
 const time =
-  match.status === "finished"
+  match.status === "finished" || isLive
     ? null
     : startText(match, context, (date) => formatWeekdayTime(locale, date), t);
 ---
 
-<Tag class:list={["match-card", isMine && "match-card--mine"]} href={href}>
+<Tag
+  class:list={["match-card", isMine && "match-card--mine", isLive && "match-card--live"]}
+  href={href}
+>
   <span class="match-card__meta">
     <span>{t("match.title", { n: number })}</span>
+    {isLive && <span class="match-card__live">{t("match.live")}</span>}
     <span>{[time, `Bo${match.bestOf}`].filter(Boolean).join(" · ")}</span>
   </span>
   {slots.map(({ entry, name, score, result }) => (

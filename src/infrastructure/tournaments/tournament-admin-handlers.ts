@@ -98,6 +98,7 @@ export interface TournamentAdminDeps {
 
 export const TOURNAMENTS_ADMIN_PAGE = "/admin/tournaments";
 const tournamentPage = (slug: string) => `${TOURNAMENTS_ADMIN_PAGE}/${slug}`;
+export const broadcastDeskPage = (slug: string) => `${tournamentPage(slug)}/live`;
 
 type Fields = Record<string, string>;
 type Outcome = { ok: true } | { ok: false; error: string };
@@ -506,7 +507,9 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
     const slug = slugSchema.safeParse(rawSlug);
     if (!slug.success) return jsonError("not_found", 404);
 
-    const page = tournamentPage(slug.data);
+    // Cerrar una serie desde la mesa de realización vuelve a la mesa
+    const page =
+      fields.returnTo === "live" ? broadcastDeskPage(slug.data) : tournamentPage(slug.data);
     try {
       const repository = deps.getRepository();
       const tournament = await repository.findBySlug(slug.data);
