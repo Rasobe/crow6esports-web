@@ -19,6 +19,7 @@ const { eyebrow, title, description, compact = false } = Astro.props;
   </span>
 
   <div class="page-header__inner">
+    <slot name="before" />
     {eyebrow && (
       <p class="page-header__eyebrow" data-hero style="--hero-step: 0">
         {eyebrow}

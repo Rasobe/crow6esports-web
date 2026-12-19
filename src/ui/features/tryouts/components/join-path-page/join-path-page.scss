@@ -1,11 +1,12 @@
 @use "styles/layers";
 @use "styles/mixins" as *;
 @layer components {
+  // Icono y estado a la misma altura, como una sola pieza
   .join-path-page__meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-4) var(--space-6);
+    align-items: stretch;
+    gap: var(--space-3);
     margin-top: var(--space-6);
   }
 
@@ -13,7 +14,6 @@
     display: grid;
     place-items: center;
     width: 3.25rem;
-    height: 3.25rem;
     background: var(--bg-raised);
     color: var(--text-muted);
     @include angular-cut(8px);
@@ -26,12 +26,13 @@
 
   .join-path-page__back {
     display: inline-flex;
+    align-self: flex-start;
     align-items: center;
     gap: var(--space-2);
     font-family: var(--ff-ui);
     font-size: var(--fs-sm);
     font-weight: 700;
-    color: var(--text-secondary);
+    color: var(--text-muted);
     text-decoration: none;
 
     &:hover,

@@ -166,8 +166,6 @@
     background: var(--bg-surface);
     border: var(--line-subtle);
     border-top: 3px solid var(--brand);
-    // Esquina inferior derecha cortada, como el resto de la identidad
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.5rem), calc(100% - 1.5rem) 100%, 0 100%);
   }
 
   .tryouts-panel__header {

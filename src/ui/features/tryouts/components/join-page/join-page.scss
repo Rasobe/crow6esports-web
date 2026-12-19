@@ -21,7 +21,6 @@
     background: var(--bg-surface);
     color: inherit;
     text-decoration: none;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.5rem), calc(100% - 1.5rem) 100%, 0 100%);
     transition: border-color var(--duration-base) var(--ease-standard);
 
     @include below(md) {
@@ -58,6 +57,7 @@
     align-self: stretch;
     display: flex;
     align-items: center;
+    justify-content: flex-end;
     min-height: 14rem;
 
     // Franja diagonal de marca detrás del coche
@@ -83,11 +83,12 @@
 
   .join-featured__car {
     position: relative;
-    width: 118%;
-    max-width: none;
+    width: 100%;
+    max-width: 44rem;
     height: auto;
-    margin-right: -14%;
-    filter: grayscale(0.85) brightness(0.55);
+    margin-right: -6%;
+    padding-block: var(--space-6);
+    filter: grayscale(1) brightness(0.5);
     transform: translateX(4%);
     transition:
       transform var(--duration-slower) var(--ease-out),
@@ -115,9 +116,8 @@
 
   .join-featured__head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-4);
   }
 
