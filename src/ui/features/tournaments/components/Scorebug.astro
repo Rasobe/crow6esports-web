@@ -56,11 +56,16 @@ const sides = view
             { "is-loser": isDecided && team.score < view.winsNeeded },
           ]}
         >
-          {team.logoUrl && (
-            <span class="scorebug__logo">
+          <span class="scorebug__logo">
+            {team.logoUrl ? (
               <img src={team.logoUrl} alt="" width="64" height="64" />
-            </span>
-          )}
+            ) : (
+              <svg class="scorebug__crest" viewBox="0 0 64 72" aria-hidden="true">
+                <path d="M10 4h44l6 7v29L32 68 4 40V11z" />
+                <path d="M20 26l12 12 12-12" />
+              </svg>
+            )}
+          </span>
           <span class="scorebug__name">{label(team)}</span>
           <span
             class="scorebug__wins"

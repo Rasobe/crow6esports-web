@@ -32,7 +32,7 @@
     }
   }
 
-  // El logo tal cual, con sus colores; sin logo, solo el nombre
+  // El logo tal cual, con sus colores; sin logo, un escudo neutro
   .scorebug__logo {
     display: flex;
     flex: none;
@@ -47,6 +47,16 @@
       height: var(--scorebug-logo-h);
       object-fit: contain;
     }
+  }
+
+  // Escudo neutro para el equipo sin logo: ocupa el mismo hueco y no compite con los reales
+  .scorebug__crest {
+    width: auto;
+    height: calc(var(--scorebug-logo-h) * 0.8);
+    fill: rgb(var(--white-rgb) / 0.08);
+    stroke: rgb(var(--white-rgb) / 0.4);
+    stroke-width: 3;
+    stroke-linejoin: miter;
   }
 
   .scorebug__name {
