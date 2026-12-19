@@ -1,0 +1,26 @@
+---
+import { TournamentScene } from "@/ui/features/tournaments/components";
+import { isSceneKind, type SceneView } from "@/ui/features/tournaments/lib/scene-view";
+import { OverlayLayout } from "@/ui/layouts";
+
+const kind = Astro.url.searchParams.get("kind") ?? "next";
+if (!isSceneKind(kind)) return Astro.rewrite("/404");
+const crow = { name: "Crow 6 eSports", tag: "C6", logoUrl: "/images/brand/crow6-mascot-full.svg" };
+const rival = { name: "Nightfall Academy", tag: "NFA", logoUrl: null };
+const third = { name: "Vortex", tag: null, logoUrl: null };
+const view: SceneView = {
+  kind,
+  tournament: "Copa de invierno Crow 6",
+  series: { round: "Gran final", bestOf: 5, a: crow, b: rival },
+  podium: [
+    { place: 1, placeTo: null, team: crow },
+    { place: 2, placeTo: null, team: rival },
+    { place: 3, placeTo: 4, team: third },
+  ],
+};
+const layout = Astro.url.searchParams.get("layout") === "vertical" ? "vertical" : "horizontal";
+---
+
+<OverlayLayout title="mock">
+  <TournamentScene view={view} layout={layout} isBare={false} />
+</OverlayLayout>

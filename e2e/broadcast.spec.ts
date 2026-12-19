@@ -72,6 +72,13 @@ test.describe.serial("broadcast desk", () => {
     const admin = await browser.newPage({ baseURL });
     await signInStaff(admin, staff);
     await admin.goto(`/admin/tournaments/${tournament.slug}/live`);
+    await admin.getByText("Guía de OBS").click();
+    const guide = admin.locator(".desk__links");
+    await expect(
+      guide.locator(
+        `[data-copy-link$="/tournaments/${tournament.slug}/scene/next?layout=vertical"]`,
+      ),
+    ).toBeVisible();
     await admin.waitForFunction(() => customElements.get("broadcast-desk"));
     await admin.keyboard.press("a");
     await expect(admin.locator(".desk__team--left .desk__team-score")).toHaveText("1");

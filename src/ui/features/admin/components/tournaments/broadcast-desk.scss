@@ -411,6 +411,37 @@
     }
   }
 
+  .desk__steps {
+    display: grid;
+    gap: var(--space-1-5);
+    margin: 0 var(--space-4) var(--space-4);
+    padding-left: var(--space-5);
+    color: var(--text-secondary);
+    list-style: decimal;
+    font-size: var(--fs-sm);
+  }
+
+  .desk__obs-group {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .desk__subheading {
+    margin: 0 var(--space-4) var(--space-3);
+    color: var(--text-primary);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .desk__copy {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
   .desk__shortcuts {
     display: flex;
     flex-wrap: wrap;

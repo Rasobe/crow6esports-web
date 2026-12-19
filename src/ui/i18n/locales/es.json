@@ -3341,12 +3341,29 @@
           "off_air": "Quitar de antena"
         },
         "obs": {
-          "title": "Enlaces para OBS",
-          "help": "Añádelos como fuente de navegador. Fondo transparente y se actualizan solos.",
-          "horizontal": "Marcador horizontal (1920 × 1080)",
-          "vertical": "Marcador vertical para móvil (1080 × 1920)",
-          "bracket": "Cuadro entero",
-          "copy": "Copiar",
+          "title": "Guía de OBS",
+          "help": "Cada enlace es una fuente de navegador y se actualiza sola. Así se añade:",
+          "steps": {
+            "add": "En la escena de OBS, añade una fuente «Navegador».",
+            "size": "Pega el enlace y pon el ancho y el alto de su formato: 1920 × 1080 o 1080 × 1920.",
+            "refresh": "Marca «Actualizar el navegador cuando la escena se active».",
+            "vertical": "Para TikTok, monta las escenas en un lienzo vertical de 1080 × 1920."
+          },
+          "groups": {
+            "game": "Durante la partida",
+            "scenes": "Escenas a pantalla completa"
+          },
+          "sources": {
+            "scorebug": "Marcador: la serie en antena, encima del juego.",
+            "bracket": "Cuadro: para enseñar cómo va el torneo.",
+            "starting": "Empezamos pronto: antes del directo, con la primera serie.",
+            "brb": "Volvemos enseguida: para las pausas.",
+            "next": "Siguiente partido: entre series. Cambia sola al cerrar la serie en antena.",
+            "podium": "Podio: al acabar el torneo."
+          },
+          "bare": "Las escenas llevan un fondo oscuro. Cuando tengamos el arte del diseñador, añade ?bare al final del enlace (o &bare si ya lleva ?layout) para quitarlo y ponerlas encima.",
+          "copy_horizontal": "Copiar horizontal",
+          "copy_vertical": "Copiar vertical",
           "copied": "Copiado"
         },
         "keys": {

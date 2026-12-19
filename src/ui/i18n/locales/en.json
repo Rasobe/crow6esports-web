@@ -3341,12 +3341,29 @@
           "off_air": "Take off air"
         },
         "obs": {
-          "title": "Links for OBS",
-          "help": "Add them as a browser source. Transparent background and they update on their own.",
-          "horizontal": "Horizontal scorebug (1920 × 1080)",
-          "vertical": "Vertical scorebug for mobile (1080 × 1920)",
-          "bracket": "Full bracket",
-          "copy": "Copy",
+          "title": "OBS guide",
+          "help": "Each link is a browser source and refreshes on its own. To add one:",
+          "steps": {
+            "add": "In the OBS scene, add a \"Browser\" source.",
+            "size": "Paste the link and set the width and height of its format: 1920 × 1080 or 1080 × 1920.",
+            "refresh": "Tick \"Refresh browser when scene becomes active\".",
+            "vertical": "For TikTok, build the scenes on a vertical 1080 × 1920 canvas."
+          },
+          "groups": {
+            "game": "During the game",
+            "scenes": "Full screen scenes"
+          },
+          "sources": {
+            "scorebug": "Scorebug: the series on air, over the game.",
+            "bracket": "Bracket: to show how the tournament is going.",
+            "starting": "Starting soon: before the stream, with the first series.",
+            "brb": "Be right back: for breaks.",
+            "next": "Next match: between series. It moves on when the series on air is closed.",
+            "podium": "Podium: when the tournament ends."
+          },
+          "bare": "Scenes come with a dark background. Once we have the designer's art, add ?bare to the end of the link (or &bare if it already has ?layout) to remove it and lay them on top.",
+          "copy_horizontal": "Copy horizontal",
+          "copy_vertical": "Copy vertical",
           "copied": "Copied"
         },
         "keys": {
