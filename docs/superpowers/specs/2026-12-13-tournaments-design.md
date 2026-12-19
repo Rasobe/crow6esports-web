@@ -465,3 +465,14 @@ Migración `20270102090000_add_tournament_rank_cap.sql`.
 - **Sin rangos:** si no ha declarado ninguno, las casillas vacías con "Sin rangos declarados".
 - **Quién lo ve:** cualquiera que abra el equipo; la plantilla es pública.
 - **Base de datos:** `20270112090000_add_team_roster_rank_status.sql` (`team_roster` devuelve también `rank_status`).
+
+## 39. Calendario y recordatorios por correo
+
+- **Añadir al calendario:** en cada torneo que no ha acabado, un enlace a Google Calendar con el evento relleno y un `.ics` (Apple, Outlook y otros) con aviso una hora antes. El evento dura 3 horas, o hasta `finished_at` si ya acabó. El `UID` es estable (`tournament-<id>@crow6esports.com`), así que al descargarlo de nuevo se actualiza en vez de duplicarse.
+- **Suscripción:** `/api/tournaments/calendar.ics?l=<idioma>` da todos los torneos públicos (sin borradores ni privados); la página de torneos lo enlaza con `webcal://` para que el sistema se suscriba. Sin `s=` es el feed; con `s=<slug>` es un solo torneo. La CDN lo guarda 5 minutos.
+- **Recordatorios por correo:** opcionales y desactivados por defecto; cada jugador los activa en "Mi cuenta" (`profiles.reminder_locale`, el idioma en que los quiere, o null). Llegan al correo de su cuenta de Discord.
+- **Cuándo:** `day_before`, en las 24 horas antes de `starts_at` con el torneo en inscripción o check-in, a los jugadores activos de las inscripciones aceptadas; `check_in_open`, en cuanto el staff abre el check-in, a quien aún no lo ha hecho. Los manda la tarea `tournaments` (cada minuto por pg_cron, §37).
+- **Sin repetir:** cada envío se apunta antes en `tournament_reminder_log` (torneo, persona, tipo). Si Resend falla, se borra el apunte y se reintenta en la pasada siguiente. Se envía en lotes de 100, cada correo a un solo destinatario.
+- **Privacidad:** la función `tournament_reminder_recipients` solo la llama el servidor con la clave de servicio; el correo nunca sale de ahí. El correo trae un enlace a la cuenta para desactivarlos. Se actualizaron la política de privacidad y las bases del Pick'em, que decían que el email no se usaba para escribir.
+- **Sin `RESEND_API_KEY`:** no se manda nada. El remitente es `TRYOUT_EMAIL_FROM`.
+- **Base de datos:** `20270115090000_add_tournament_email_reminders.sql`.

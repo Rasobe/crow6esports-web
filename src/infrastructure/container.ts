@@ -22,9 +22,11 @@ import type { ScheduledJobLog } from "@/domain/admin/scheduled-job-log.repositor
 import type { MmrCutoffsRepository } from "@/domain/players/mmr-cutoffs.repository";
 import type { TeamDirectory, TeamLogoFiles } from "@/domain/teams/team.repository";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
+import type { ReminderLog, ReminderMailer } from "@/domain/tournaments/tournament-reminder";
 import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PICKEM_DISCORD_ROLE_ID } from "@config/pickem";
+import { siteConfig } from "@config/site";
 import { resolveAdminRole } from "@/application/admin/staff";
 import { parseAllowedEmails, type AdminRole } from "@/domain/admin/admin-access";
 import type { AdminAuth } from "@/domain/admin/admin-auth";
@@ -119,6 +121,9 @@ import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
 import { createResendTryoutNotifier } from "./tryouts/tryout.resend-notifier";
+import { createSupabaseReminderPreferences } from "./players/reminder-preferences.supabase";
+import { createSupabaseReminderLog } from "./tournaments/reminder-log.supabase";
+import { createResendReminderMailer } from "./tournaments/reminder.resend-mailer";
 
 let tryoutNotifier: TryoutNotifier | undefined;
 let supabaseClient: SupabaseClient | undefined;
@@ -195,6 +200,7 @@ function createPlayerContext(request: Request, cookies: AstroCookies): PlayerCon
     tournamentsFor: () => createSupabaseTournamentAccount(client),
     chatFor: () => createSupabasePlayerChat(client),
     notificationsFor: () => createSupabaseNotificationInbox(client),
+    remindersFor: (userId) => createSupabaseReminderPreferences(client, userId),
   };
 }
 
@@ -323,6 +329,19 @@ export const container = {
   },
   get announcementLog(): AnnouncementLog {
     return createSupabaseAnnouncementLog(resolveSupabaseClient());
+  },
+  get reminderLog(): ReminderLog {
+    return createSupabaseReminderLog(resolveSupabaseClient());
+  },
+  /** Null sin RESEND_API_KEY: no se manda ningún recordatorio por correo. */
+  get reminderMailer(): ReminderMailer | null {
+    return RESEND_API_KEY
+      ? createResendReminderMailer({
+          apiKey: RESEND_API_KEY,
+          from: TRYOUT_EMAIL_FROM,
+          siteUrl: siteConfig.url,
+        })
+      : null;
   },
   /** Null sin DISCORD_PICKEM_WEBHOOK_URL: el panel avisa de que falta. */
   get pickemAnnouncer(): PickemAnnouncer | null {

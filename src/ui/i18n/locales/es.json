@@ -1213,7 +1213,7 @@
       },
       "guest": {
         "title": "Entra para jugar",
-        "text": "Usamos tu cuenta de Discord para identificarte. En el ranking solo aparece tu nombre de Discord; Discord también nos envía tu email, que no publicamos ni usamos para escribirte.",
+        "text": "Usamos tu cuenta de Discord para identificarte. En el ranking solo aparece tu nombre de Discord; Discord también nos envía tu email, que no publicamos. Solo te escribimos si activas los recordatorios de torneos en tu cuenta.",
         "cta": "Entrar con Discord"
       },
       "consent": {
@@ -1355,7 +1355,7 @@
           },
           "data": {
             "title": "Tus datos",
-            "body": "Al entrar con Discord recibimos tu identificador, tu nombre, tu avatar y tu email, y guardamos tus predicciones y la fecha en que aceptas estas bases. Los usamos solo para el juego y el ranking (el email solo identifica tu cuenta: no lo publicamos ni te escribimos), con tu consentimiento como base legal. Los guardamos mientras tengas la cuenta y se alojan en Supabase (servidores en la Unión Europea) y Vercel. Puedes borrarlos cuando quieras con el botón «Borrar mis datos», y también pedir acceso, rectificación o supresión escribiéndonos. Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos."
+            "body": "Al entrar con Discord recibimos tu identificador, tu nombre, tu avatar y tu email, y guardamos tus predicciones y la fecha en que aceptas estas bases. Los usamos solo para el juego y el ranking (el email identifica tu cuenta y no lo publicamos; solo te escribimos si activas los recordatorios de torneos en tu cuenta), con tu consentimiento como base legal. Los guardamos mientras tengas la cuenta y se alojan en Supabase (servidores en la Unión Europea) y Vercel. Puedes borrarlos cuando quieras con el botón «Borrar mis datos», y también pedir acceso, rectificación o supresión escribiéndonos. Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos."
           },
           "conduct": {
             "title": "Juego limpio",
@@ -1572,7 +1572,7 @@
       },
       "pickem": {
         "title": "Predicciones RLCS",
-        "body": "Si juegas a las predicciones entras con Discord, que nos envía tu identificador, tu nombre, tu avatar y tu email. Guardamos además tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de Discord con tus puntos; el email solo identifica tu cuenta y no lo publicamos ni lo usamos para escribirte.\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta. Para jugar tienes que tener 14 años o más."
+        "body": "Si juegas a las predicciones entras con Discord, que nos envía tu identificador, tu nombre, tu avatar y tu email. Guardamos además tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de Discord con tus puntos; el email identifica tu cuenta y no lo publicamos. Solo lo usamos para escribirte si activas los recordatorios de torneos (más abajo).\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta. Para jugar tienes que tener 14 años o más."
       },
       "profile": {
         "title": "Perfil de jugador y verificación de rangos",
@@ -1585,6 +1585,10 @@
       "notifications": {
         "title": "Avisos de la web",
         "body": "La campana de la cabecera te avisa de lo que te afecta: tus inscripciones, tus partidos, los anuncios del staff a los equipos de un torneo o el resultado de tu verificación. Solo los ves tú. Los avisos de un torneo se borran a los 60 días de que acabe, y el resto, al borrar tu cuenta."
+      },
+      "reminders": {
+        "title": "Recordatorios de torneos por correo",
+        "body": "Son opcionales y vienen desactivados. Si los activas en tu cuenta, te escribimos al correo de tu cuenta de Discord el día antes de cada torneo en el que juegas y cuando se abre su check-in, en el idioma en que los activaste. Guardamos esa preferencia y qué recordatorio te hemos enviado de cada torneo, para no repetirlo. No usamos el correo para nada más.\n\nLa base legal es tu consentimiento. Puedes retirarlo cuando quieras desactivándolos en tu cuenta (cada correo trae el enlace). El registro de envíos se borra al borrar tu cuenta o el torneo."
       },
       "contact": {
         "title": "Contacto",
@@ -1600,7 +1604,7 @@
       },
       "processors": {
         "title": "Con quién compartimos tus datos",
-        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts), Discord (inicio de sesión y avisos internos al canal privado del staff) y Sentry (registro de los errores técnicos de la web, para arreglarlos: la página, el navegador y el error, sin tu nombre ni tu correo).\n\nVercel, Resend y Sentry son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
+        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts y de los recordatorios de torneos a quien los activa), Discord (inicio de sesión y avisos internos al canal privado del staff) y Sentry (registro de los errores técnicos de la web, para arreglarlos: la página, el navegador y el error, sin tu nombre ni tu correo).\n\nVercel, Resend y Sentry son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
       },
       "rights": {
         "title": "Tus derechos",
@@ -1739,6 +1743,13 @@
         "step_paste": "Pégala aquí arriba y guarda. Da igual que acabe en /overview: nos quedamos solo con tu perfil.",
         "example": "Tiene que parecerse a esto:",
         "tip_mmr": "En ese perfil también ves el MMR de cada modo. Para tus peaks, pon el más alto que hayas tenido en cada uno, no el de ahora."
+      },
+      "reminders": {
+        "title": "Recordatorios por correo",
+        "text": "Te escribimos al correo de tu cuenta de Discord el día antes de cada torneo en el que juegas y cuando se abre su check-in. Nada más: sin publicidad ni boletines.",
+        "label": "Avisarme por correo de los torneos en los que juego",
+        "save": "Guardar preferencia",
+        "unavailable": "Ahora mismo no se puede consultar esta opción. Vuelve a intentarlo más tarde."
       }
     },
     "edit_link": "Editar perfil",
@@ -1915,6 +1926,14 @@
     "title": "Torneos",
     "description": "Apunta a tu equipo, haz el check-in y sigue el cuadro partido a partido.",
     "empty": "Ahora mismo no hay torneos abiertos al público. Si te han invitado a uno, entra con el enlace que te han pasado.",
+    "calendar": {
+      "feed_name": "Torneos de Crow 6 eSports",
+      "label": "Añadir al calendario",
+      "google": "Google Calendar",
+      "download": "Apple, Outlook y otros (.ics)",
+      "subscribe": "Suscribirse al calendario de torneos",
+      "subscribe_hint": "Los torneos nuevos aparecen solos en tu calendario."
+    },
     "formats": {
       "single_elim": "Eliminación simple",
       "double_elim": "Doble eliminación",

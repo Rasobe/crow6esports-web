@@ -1213,7 +1213,7 @@
       },
       "guest": {
         "title": "Sign in to play",
-        "text": "We use your Discord account to identify you. Only your Discord name appears in the leaderboard; Discord also sends us your email, which we never publish or use to contact you.",
+        "text": "We use your Discord account to identify you. Only your Discord name appears in the leaderboard; Discord also sends us your email, which we never publish. We only email you if you turn on tournament reminders in your account.",
         "cta": "Sign in with Discord"
       },
       "consent": {
@@ -1355,7 +1355,7 @@
           },
           "data": {
             "title": "Your data",
-            "body": "When you sign in with Discord we receive your id, name, avatar and email, and we store your predictions and the date you accept these rules. We use them only for the game and the leaderboard (the email only identifies your account: we never publish it or write to you), with your consent as legal basis. We keep them while you have the account, hosted on Supabase (servers in the European Union) and Vercel. You can delete them at any time with the «Delete my data» button, and ask for access, correction or deletion by writing to us. If you think we handle your data badly, you can complain to the Spanish Data Protection Agency (AEPD)."
+            "body": "When you sign in with Discord we receive your id, name, avatar and email, and we store your predictions and the date you accept these rules. We use them only for the game and the leaderboard (the email identifies your account and we never publish it; we only write to you if you turn on tournament reminders in your account), with your consent as legal basis. We keep them while you have the account, hosted on Supabase (servers in the European Union) and Vercel. You can delete them at any time with the «Delete my data» button, and ask for access, correction or deletion by writing to us. If you think we handle your data badly, you can complain to the Spanish Data Protection Agency (AEPD)."
           },
           "conduct": {
             "title": "Fair play",
@@ -1572,7 +1572,7 @@
       },
       "pickem": {
         "title": "RLCS predictions",
-        "body": "If you play the predictions you sign in with Discord, which sends us your id, name, avatar and email. We also store your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your Discord name and points; the email only identifies your account and we never publish it or use it to contact you.\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account. You must be 14 or older to play."
+        "body": "If you play the predictions you sign in with Discord, which sends us your id, name, avatar and email. We also store your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your Discord name and points; the email identifies your account and we never publish it. We only use it to write to you if you turn on tournament reminders (see below).\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account. You must be 14 or older to play."
       },
       "profile": {
         "title": "Player profile and rank verification",
@@ -1585,6 +1585,10 @@
       "notifications": {
         "title": "Website notifications",
         "body": "The bell in the header tells you about what affects you: your entries, your matches, staff announcements to the teams of a tournament or the outcome of your verification. Only you see them. A tournament's notifications are deleted 60 days after it ends, and the rest when you delete your account."
+      },
+      "reminders": {
+        "title": "Tournament email reminders",
+        "body": "They are optional and off by default. If you turn them on in your account, we email the address on your Discord account the day before each tournament you play in and when its check-in opens, in the language you turned them on in. We store that preference and which reminder we sent you for each tournament, so we never repeat it. We do not use your email for anything else.\n\nThe legal basis is your consent. You can withdraw it at any time by turning them off in your account (every email includes the link). The sending log is deleted when you delete your account or the tournament."
       },
       "contact": {
         "title": "Contact",
@@ -1600,7 +1604,7 @@
       },
       "processors": {
         "title": "Who we share your data with",
-        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database and match files, with servers in the European Union), Resend (sending the club a notice of each tryout application), Discord (sign in and internal notices to the staff's private channel) and Sentry (logging the website's technical errors so we can fix them: the page, the browser and the error, without your name or email).\n\nVercel, Resend and Sentry are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
+        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database and match files, with servers in the European Union), Resend (sending the club a notice of each tryout application, and tournament reminders to those who turn them on), Discord (sign in and internal notices to the staff's private channel) and Sentry (logging the website's technical errors so we can fix them: the page, the browser and the error, without your name or email).\n\nVercel, Resend and Sentry are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
       },
       "rights": {
         "title": "Your rights",
@@ -1739,6 +1743,13 @@
         "step_paste": "Paste it above and save. It does not matter if it ends in /overview: we only keep your profile.",
         "example": "It should look like this:",
         "tip_mmr": "That profile also shows the MMR of each playlist. For your peaks, enter the highest you have ever had in each one, not the current one."
+      },
+      "reminders": {
+        "title": "Email reminders",
+        "text": "We email the address on your Discord account the day before each tournament you play in and when its check-in opens. Nothing else: no ads or newsletters.",
+        "label": "Email me about the tournaments I play in",
+        "save": "Save preference",
+        "unavailable": "This option can’t be loaded right now. Try again later."
       }
     },
     "edit_link": "Edit profile",
@@ -1915,6 +1926,14 @@
     "title": "Tournaments",
     "description": "Sign up your team, check in and follow the bracket match by match.",
     "empty": "There are no public tournaments right now. If you were invited to one, open the link you were sent.",
+    "calendar": {
+      "feed_name": "Crow 6 eSports tournaments",
+      "label": "Add to calendar",
+      "google": "Google Calendar",
+      "download": "Apple, Outlook and others (.ics)",
+      "subscribe": "Subscribe to the tournament calendar",
+      "subscribe_hint": "New tournaments show up in your calendar on their own."
+    },
     "formats": {
       "single_elim": "Single elimination",
       "double_elim": "Double elimination",

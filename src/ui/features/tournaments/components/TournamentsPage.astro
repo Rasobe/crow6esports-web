@@ -4,6 +4,7 @@ import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
 import { HALL_OF_FAME_PATH, tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { calendarSubscriptionUrl } from "../lib/tournament-calendar";
 import RowDate from "./_components/RowDate.astro";
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 const { tournaments } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
+const tc = createTranslator(locale, "tournaments.calendar");
 const hasChampions = tournaments.some(({ status }) => status === "finished");
 ---
 
@@ -46,5 +48,11 @@ const hasChampions = tournaments.some(({ status }) => status === "finished");
         </li>
       ))}
     </ul>
+  )}
+  {tournaments.length > 0 && (
+    <p class="tournaments__subscribe">
+      <a href={calendarSubscriptionUrl(locale)}>{tc("subscribe")}</a>
+      <span>{tc("subscribe_hint")}</span>
+    </p>
   )}
 </div>

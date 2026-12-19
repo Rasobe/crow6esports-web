@@ -18,6 +18,7 @@ import type { TeamAccount } from "@/domain/teams/team.repository";
 import type { TournamentAccount } from "@/domain/tournaments/tournament.repository";
 import type { NotificationInbox } from "@/domain/players/notification";
 import type { PlayerMatchChat } from "@/domain/tournaments/match-chat";
+import type { ReminderPreferences } from "@/domain/tournaments/tournament-reminder";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 
 /** Lo que el endpoint monta por petición: la sesión del jugador (null sin SUPABASE_ANON_KEY). */
@@ -34,6 +35,8 @@ export interface PlayerContext {
   chatFor: () => PlayerMatchChat;
   /** Sus avisos de la campana, con su sesión. */
   notificationsFor: () => NotificationInbox;
+  /** Si quiere recordatorios de torneos por correo, con su sesión. */
+  remindersFor: (userId: string) => ReminderPreferences;
 }
 
 export interface PlayDeps {

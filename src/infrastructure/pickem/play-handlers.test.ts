@@ -44,6 +44,7 @@ function context(overrides: Partial<PlayerAuth> = {}, repository: Partial<Player
     teamsFor: vi.fn(),
     chatFor: vi.fn(),
     notificationsFor: vi.fn(),
+    remindersFor: vi.fn(),
     tournamentsFor: vi.fn(),
   };
   return { ctx, auth, repo };

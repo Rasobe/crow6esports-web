@@ -5,6 +5,7 @@ import { runMorningAutomation, runTickAutomation } from "@/application/pickem/au
 import { remindOverdueReviews } from "@/application/players/rank-reviews";
 import { purgeExpiredTournamentData } from "@/application/tournaments/data-retention";
 import { runTournamentTick } from "@/application/tournaments/tournament-tick";
+import { sendTournamentReminders } from "@/application/tournaments/tournament-reminders";
 import {
   fallbackOf,
   needsFallback,
@@ -32,6 +33,7 @@ const runTournaments = async () => ({
     new Date(),
   )),
   players: await runPlayerNotices(),
+  reminders: await runReminders(),
 });
 
 /**
@@ -52,6 +54,33 @@ const runPlayerNotices = async () => {
     }
   }
   return { due };
+};
+
+/** Sin RESEND_API_KEY no hay correo: se salta sin leer nada. */
+const runReminders = async () => {
+  const mailer = container.reminderMailer;
+  if (!mailer) return { skipped: "no_mailer" };
+  const now = new Date();
+  const upcoming = (await container.tournamentAdminRepository.list()).filter(
+    ({ status }) => status === "registration" || status === "check_in",
+  );
+  const deps = {
+    repository: container.tournamentAdminRepository,
+    log: container.reminderLog,
+    mailer,
+  };
+  const total = { sent: 0, failed: 0 };
+  for (const tournament of upcoming) {
+    try {
+      const outcome = await sendTournamentReminders(deps, tournament, now);
+      total.sent += outcome.sent;
+      total.failed += outcome.failed;
+    } catch (error) {
+      console.error(`The email reminders of ${tournament.slug} failed`, error);
+    }
+  }
+  if (total.failed > 0) console.error(`${total.failed} tournament reminder emails failed`);
+  return total;
 };
 
 const pickemDeps = () => ({

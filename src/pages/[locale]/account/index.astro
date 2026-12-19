@@ -2,6 +2,7 @@
 import { MMR_CUTOFFS } from "@config/rl-ranks";
 import { getEditableProfile } from "@/application/players/edit-profile";
 import { getMmrCutoffs } from "@/application/players/mmr-cutoffs";
+import { getReminderPreference } from "@/application/tournaments/tournament-reminders";
 import { container } from "@/infrastructure/container";
 import { PlayerEditPage } from "@/ui/features/players/components";
 import type { PlayerEditState } from "@/ui/features/players/components/PlayerEditPage.astro";
@@ -16,13 +17,20 @@ const player = context ? await context.auth.getPlayer() : null;
 
 let state: PlayerEditState = { kind: "guest" };
 let cutoffs = MMR_CUTOFFS;
+let reminders: boolean | null = null;
 if (context && player) {
-  const [profile, view] = await Promise.all([
+  const [profile, view, reminderLocale] = await Promise.all([
     getEditableProfile(context.accountFor(player.userId)),
     getMmrCutoffs(container.mmrCutoffs, MMR_CUTOFFS),
+    // Si falla, el resto de la página sigue funcionando
+    getReminderPreference(context.remindersFor(player.userId)).catch((error: unknown) => {
+      console.error("Reminder preference could not be read", error);
+      return undefined;
+    }),
   ]);
   state = profile ? { kind: "ready", profile } : { kind: "no_profile" };
   cutoffs = view.cutoffs;
+  reminders = reminderLocale === undefined ? null : reminderLocale !== null;
 }
 
 const params = Astro.url.searchParams;
@@ -36,5 +44,6 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     saved={params.get("saved") === "1"}
     error={params.get("error")}
     cutoffs={cutoffs}
+    reminders={reminders}
   />
 </LocaleLayout>
