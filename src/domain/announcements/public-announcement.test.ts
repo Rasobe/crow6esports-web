@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { Article } from "@/domain/news/article";
 import type { Tournament } from "@/domain/tournaments/tournament";
-import { announcementKey, articlesToAnnounce, tournamentsToAnnounce } from "./public-announcement";
+import {
+  announcementKey,
+  articlesToAnnounce,
+  onAirAnnouncement,
+  tournamentsToAnnounce,
+} from "./public-announcement";
 
 const now = new Date("2027-01-16T12:00:00.000Z");
 const hoursAgo = (hours: number) => new Date(now.getTime() - hours * 3_600_000).toISOString();
@@ -66,5 +71,32 @@ describe("announcementKey", () => {
       }),
     ).toBe("tournament:t1:registration");
     expect(announcementKey({ kind: "article", article: article({}) })).toBe("article:noticia");
+  });
+});
+
+describe("onAirAnnouncement", () => {
+  const live = tournament({ status: "live", streamUrl: "https://twitch.tv/crow6" });
+  const match = { id: "m1", teamAId: "x", teamBId: "y" };
+  const entries = [
+    { id: "x", name: "Halcones" },
+    { id: "y", name: "Nebula" },
+  ];
+
+  it("announces a public live series with its stream, keyed by the series", () => {
+    const announcement = onAirAnnouncement(live, match, 3, entries);
+    expect(announcement).toMatchObject({
+      kind: "on_air",
+      number: 3,
+      teams: ["Halcones", "Nebula"],
+      streamUrl: "https://twitch.tv/crow6",
+    });
+    expect(announcementKey(announcement!)).toBe("tournament:t1:on-air:m1");
+  });
+
+  it("stays quiet for private tournaments, without a stream or without both teams", () => {
+    expect(onAirAnnouncement({ ...live, isPrivate: true }, match, 1, entries)).toBeNull();
+    expect(onAirAnnouncement({ ...live, streamUrl: null }, match, 1, entries)).toBeNull();
+    expect(onAirAnnouncement({ ...live, status: "check_in" }, match, 1, entries)).toBeNull();
+    expect(onAirAnnouncement(live, { ...match, teamBId: null }, 1, entries)).toBeNull();
   });
 });
