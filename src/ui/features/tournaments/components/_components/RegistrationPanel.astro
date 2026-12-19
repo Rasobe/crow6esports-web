@@ -148,6 +148,13 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
       </details>
     )}
 
+    {canRegister && selected && !selected.logoUrl && (
+      <p class="tournament-register__text">
+        {t("no_logo", { name: selected.name })}{" "}
+        <a href={localizePath(locale, teamPath(selected.id))}>{t("upload_logo")}</a>
+      </p>
+    )}
+
     {canRegister && shortTeam && (
       <>
         <p class="tournament-register__text">
