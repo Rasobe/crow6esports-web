@@ -19,15 +19,16 @@ const PUBLIC_ID = /^[a-z0-9]{6,32}$/;
 export const isPublicId = (value: string) => PUBLIC_ID.test(value);
 
 const DISCORD_AVATAR = /^https:\/\/cdn\.discordapp\.com\/(avatars|embed\/avatars)\//;
+const ANIMATED_AVATAR = /(\/a_[0-9a-f]+)\.(?:gif|png|webp)(?:\?.*)?$/;
 
 /**
  * La URL con la que se pinta un avatar, o null si no viene del CDN de Discord (el único origen
- * que permite la CSP). Los animados (hash `a_…`) Discord solo los sirve ya en .webp (su primer
- * fotograma): ni .gif ni .png, así que se pide el .webp.
+ * que permite la CSP). Los animados (hash `a_…`) Discord solo los sirve como .webp sin parámetros
+ * (su primer fotograma): con .gif, .png o `?size=` responde 404.
  */
 export function discordAvatarSrc(url: string | null): string | null {
   if (url === null || !DISCORD_AVATAR.test(url)) return null;
-  return url.replace(/(\/a_[0-9a-f]+)\.(?:gif|png)(?=$|\?)/, "$1.webp");
+  return url.replace(ANIMATED_AVATAR, "$1.webp");
 }
 
 const UPLOADED_AVATAR =
@@ -35,10 +36,11 @@ const UPLOADED_AVATAR =
 
 /**
  * Un avatar ya validado con `discordAvatarSrc`, pedido a Discord en WebP y a este tamaño (potencia
- * de 2): el PNG original pesa diez veces más. Los avatares por defecto (`embed/avatars`) solo
- * existen en PNG y se quedan como están.
+ * de 2): el PNG original pesa diez veces más. Se quedan como están los avatares por defecto
+ * (`embed/avatars`), que solo existen en PNG, y los animados, que con `?size=` dan 404.
  */
 export function discordAvatarAt(src: string, size: 64 | 128 | 256): string {
+  if (ANIMATED_AVATAR.test(src)) return src;
   const match = UPLOADED_AVATAR.exec(src);
   return match ? `${match[1]}.webp?size=${size}` : src;
 }
