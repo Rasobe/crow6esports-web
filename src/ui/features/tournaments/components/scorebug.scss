@@ -32,17 +32,19 @@
     }
   }
 
-  // Los logos van en blanco; sin logo, las siglas
+  // El logo tal cual, con sus colores; sin logo, solo el nombre
   .scorebug__logo {
-    display: grid;
+    display: flex;
     flex: none;
-    place-items: center;
-    color: var(--text-secondary);
-    font-family: var(--ff-display);
+    align-items: center;
+    justify-content: center;
 
+    // Alto fijo y ancho libre: un logo apaisado no se encoge
     img {
-      width: 100%;
-      height: 100%;
+      display: block;
+      width: auto;
+      max-width: var(--scorebug-logo-max-w);
+      height: var(--scorebug-logo-h);
       object-fit: contain;
     }
   }
@@ -120,9 +122,8 @@
     }
 
     .scorebug__logo {
-      width: 2.75rem;
-      height: 2.75rem;
-      font-size: var(--fs-xl);
+      --scorebug-logo-h: var(--scorebug-h);
+      --scorebug-logo-max-w: 7rem;
     }
 
     .scorebug__name {
@@ -157,18 +158,22 @@
     }
   }
 
-  // Vertical (1080 × 1920): cabecera de la escena, encima de la partida entera
+  // Vertical (1080 × 1920): cabecera de la escena, encima de la partida entera.
+  // Emblema, nombre y victorias en filas fijas para que los dos equipos queden nivelados
   .scorebug--vertical {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     width: 62rem;
     padding: var(--space-10) var(--space-12);
-    background: rgb(var(--white-rgb) / 0.04);
+    background: var(--scorebug-panel);
     border-top: 2px solid var(--brand);
 
     .scorebug__side {
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: 9rem auto auto;
       gap: var(--space-4);
+      justify-items: center;
+      min-width: 0;
     }
 
     .scorebug__side--right {
@@ -176,14 +181,20 @@
     }
 
     .scorebug__logo {
-      width: 7rem;
-      height: 7rem;
-      font-size: 3rem;
+      --scorebug-logo-h: 9rem;
+      --scorebug-logo-max-w: 16rem;
+    }
+
+    .scorebug__monogram {
+      color: var(--text-secondary);
+      font-family: var(--ff-display);
+      font-size: 6.5rem;
+      line-height: 1;
     }
 
     .scorebug__name {
       max-width: 100%;
-      font-size: 4.5rem;
+      font-size: 2.5rem;
     }
 
     .scorebug__win {
