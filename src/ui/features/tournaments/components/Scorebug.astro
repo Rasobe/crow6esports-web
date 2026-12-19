@@ -22,7 +22,6 @@ const stateText = (current: ScorebugView): string => {
   if (current.phase === "upcoming") return t("upcoming");
   return t("game", { n: current.games.length + 1 });
 };
-const initials = (team: ScorebugTeam) => (team.tag ?? team.name).slice(0, 3);
 // En vertical el marcador es una cabecera estrecha: el tag cabe siempre
 const label = (team: ScorebugTeam) => (layout === "vertical" ? (team.tag ?? team.name) : team.name);
 const sides = view
@@ -57,13 +56,11 @@ const sides = view
             { "is-loser": isDecided && team.score < view.winsNeeded },
           ]}
         >
-          <span class="scorebug__logo">
-            {team.logoUrl ? (
+          {team.logoUrl && (
+            <span class="scorebug__logo">
               <img src={team.logoUrl} alt="" width="64" height="64" />
-            ) : (
-              initials(team)
-            )}
-          </span>
+            </span>
+          )}
           <span class="scorebug__name">{label(team)}</span>
           <span
             class="scorebug__wins"

@@ -32,13 +32,11 @@
     }
   }
 
-  // Los logos van en blanco; sin logo, las siglas
+  // El logo tal cual, con sus colores; sin logo, solo el nombre
   .scorebug__logo {
     display: grid;
     flex: none;
     place-items: center;
-    color: var(--text-secondary);
-    font-family: var(--ff-display);
 
     img {
       width: 100%;
@@ -122,7 +120,6 @@
     .scorebug__logo {
       width: 2.75rem;
       height: 2.75rem;
-      font-size: var(--fs-xl);
     }
 
     .scorebug__name {
@@ -178,7 +175,6 @@
     .scorebug__logo {
       width: 7rem;
       height: 7rem;
-      font-size: 3rem;
     }
 
     .scorebug__name {
