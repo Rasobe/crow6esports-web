@@ -20,7 +20,8 @@ class TournamentPageElement extends HTMLElement {
     const { signal } = this.controller;
     this.addEventListener("click", (event) => this.goToRound(event), { signal });
     if (this.dataset.live === "true") {
-      this.timer = window.setInterval(() => void this.refresh(signal), REFRESH_MS);
+      const refreshMs = Number(this.dataset.refreshMs) || REFRESH_MS;
+      this.timer = window.setInterval(() => void this.refresh(signal), refreshMs);
     }
   }
 

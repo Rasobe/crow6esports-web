@@ -20,6 +20,11 @@
     color: var(--text-secondary);
     background: var(--bg-raised);
 
+    &[data-status="live"] {
+      color: var(--text-primary);
+      background: var(--danger);
+    }
+
     &[data-status="ready"] {
       color: var(--brand-fg);
       background: var(--brand);

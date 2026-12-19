@@ -11,3 +11,6 @@ export const tournamentMatchPath = (slug: string, number: number) =>
 
 /** Solo el cuadro, sobre fondo transparente, para OBS. */
 export const tournamentOverlayPath = (slug: string) => `${tournamentPath(slug)}/overlay`;
+
+/** El marcador de la serie en antena, para OBS. */
+export const tournamentScorebugPath = (slug: string) => `${tournamentPath(slug)}/scorebug`;

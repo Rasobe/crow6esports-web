@@ -34,6 +34,8 @@ import type {
   TournamentDirectory,
 } from "@/domain/tournaments/tournament.repository";
 
+import type { LiveGames } from "@/domain/tournaments/broadcast";
+
 export interface TournamentPage {
   tournament: Tournament;
   entries: PublicEntry[];
@@ -47,6 +49,8 @@ export interface TournamentPage {
   totals: ReturnType<typeof tournamentTotals>;
   /** Lo que predijo la IA; null si no hay predicción. */
   forecast: (BracketForecast & { champion: PublicEntry }) | null;
+  /** Quién ganó cada partida de las series que se están jugando; solo si se han cargado. */
+  liveGames?: ReadonlyMap<string, LiveGames>;
 }
 
 export const listPublicTournaments = (directory: TournamentDirectory): Promise<Tournament[]> =>

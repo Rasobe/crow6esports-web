@@ -10,7 +10,7 @@ import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-
 import { podiumImagePath } from "../lib/podium-image-path";
 import { calendarEventFor, tournamentCalendarPath } from "../lib/tournament-calendar";
 import { googleCalendarUrl } from "@/ui/shared/lib/icalendar";
-import { createMatchContext, startText } from "../lib/match-view";
+import { createMatchContext, liveRefreshMs, startText } from "../lib/match-view";
 import type { Announcement } from "@/domain/tournaments/announcement";
 import { parseRules } from "@/domain/tournaments/rules";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
@@ -94,7 +94,11 @@ const facts = [
 ];
 ---
 
-<tournament-page class="tournament" data-live={String(tournament.status === "live")}>
+<tournament-page
+  class="tournament"
+  data-live={String(tournament.status === "live")}
+  data-refresh-ms={liveRefreshMs(context)}
+>
   <div class="tournament__head" data-live-region="head">
     <header class="tournament-hero">
       <span class="tournament-status" data-status={tournament.status}>
