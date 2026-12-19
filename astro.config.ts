@@ -64,7 +64,6 @@ export default defineConfig({
   env: {
     schema: {
       MAINTENANCE_MODE: envField.boolean({ context: "server", access: "secret", default: false }),
-      TRYOUTS_OPEN: envField.boolean({ context: "server", access: "secret", default: false }),
       // Solo `true` en el entorno Production de Vercel: se lee en tiempo de ejecución, así que
       // un despliegue de preview promovido a producción también lo recoge
       ANALYTICS_ENABLED: envField.boolean({ context: "server", access: "secret", default: false }),

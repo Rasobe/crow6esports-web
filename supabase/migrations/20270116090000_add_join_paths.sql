@@ -11,7 +11,7 @@ create table public.recruitment_paths (
   updated_at timestamptz not null default now()
 );
 
--- Los tryouts empiezan cerrados, como hasta ahora sin TRYOUTS_OPEN; las vías nuevas, abiertas
+-- Los tryouts empiezan cerrados; las vías nuevas, abiertas
 insert into public.recruitment_paths (path, is_open) values
   ('player', false),
   ('staff', true),

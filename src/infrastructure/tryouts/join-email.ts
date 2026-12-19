@@ -7,7 +7,7 @@ import type {
 } from "@/domain/tryouts/join-request";
 import { escapeHtml } from "./html";
 
-export const JOIN_PATH_LABELS: Record<JoinPath, string> = {
+const JOIN_PATH_LABELS: Record<JoinPath, string> = {
   staff: "Staff",
   creator: "Creador de contenido",
   game: "Nuevo juego",
