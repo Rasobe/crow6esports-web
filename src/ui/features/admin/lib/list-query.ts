@@ -18,10 +18,12 @@ export function parseListQuery(params: URLSearchParams): ListQuery {
   };
 }
 
+/** La ruta puede traer ya su propio filtro (`/admin/join?path=staff`): se conserva. */
 export function listHref(basePath: string, { status, page }: Partial<ListQuery>): string {
-  const params = new URLSearchParams();
+  const [path, existing] = basePath.split("?");
+  const params = new URLSearchParams(existing);
   if (status) params.set("status", status);
   if (page && page > 1) params.set("page", String(page));
   const query = params.toString();
-  return query ? `${basePath}?${query}` : basePath;
+  return query ? `${path}?${query}` : path;
 }

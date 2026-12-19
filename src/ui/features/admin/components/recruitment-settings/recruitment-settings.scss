@@ -1,0 +1,81 @@
+@use "styles/layers";
+@layer components {
+  .recruitment-settings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .recruitment-settings__title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    letter-spacing: var(--tracking-display);
+    text-transform: uppercase;
+  }
+
+  .recruitment-settings__help {
+    max-width: 48rem;
+    color: var(--text-secondary);
+  }
+
+  .recruitment-settings__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+    gap: var(--space-4);
+  }
+
+  .recruitment-path__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .recruitment-path__state {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border-soft);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .recruitment-path__state--open {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: var(--success);
+  }
+
+  .recruitment-path__state--expired {
+    border-color: var(--warning);
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  .recruitment-path__check {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 700;
+    cursor: pointer;
+
+    input {
+      width: 1.125rem;
+      height: 1.125rem;
+      accent-color: var(--brand);
+    }
+  }
+
+  .recruitment-path__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .recruitment-path__link {
+    color: var(--brand);
+    font-weight: 700;
+  }
+}

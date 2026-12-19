@@ -30,7 +30,11 @@ const PAGES = [
   { namespace: "team", absolute: false },
   { namespace: "news", absolute: false },
   { namespace: "store", absolute: false },
-  { namespace: "tryouts", absolute: false },
+  { namespace: "join", absolute: false },
+  { namespace: "join.paths.player", absolute: false },
+  { namespace: "join.paths.staff", absolute: false },
+  { namespace: "join.paths.creator", absolute: false },
+  { namespace: "join.paths.game", absolute: false },
   { namespace: "coaching", absolute: false },
   { namespace: "about", absolute: false },
   { namespace: "pickem", absolute: false },
@@ -41,9 +45,11 @@ const PAGES = [
 
 const PARAMS = { year: CLUB.foundedYear, city: CLUB.location.city, years: 6, price: "40 €" };
 
-// Tryouts cambia de título según estén abiertos o cerrados, y la tienda de descripción
+// Los tryouts cambian de título según estén abiertos o cerrados, y la tienda de descripción
 // según haya stock: las dos variantes tienen que cumplir los mismos límites.
-const TITLE_KEYS: Record<string, readonly string[]> = { tryouts: ["title", "title_closed"] };
+const TITLE_KEYS: Record<string, readonly string[]> = {
+  "join.paths.player": ["title", "title_closed"],
+};
 const DESCRIPTION_KEYS: Record<string, readonly string[]> = {
   store: ["description", "description_in_stock"],
 };

@@ -54,7 +54,7 @@ const SECTIONS = [
   { route: "/coaching", label: { es: "Coaching", en: "Coaching" } },
   { route: "/store", label: { es: "Tienda", en: "Store" } },
   { route: "/about-us", label: { es: "Sobre nosotros", en: "About us" } },
-  { route: "/tryouts", label: { es: "Tryouts", en: "Tryouts" } },
+  { route: "/join", label: { es: "Únete", en: "Join" } },
 ] as const;
 
 for (const locale of ["es", "en"] as const) {

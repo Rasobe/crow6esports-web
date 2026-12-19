@@ -1,0 +1,79 @@
+---
+import "./join-page.scss";
+import { ROUTES } from "@config/routes";
+import type { RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { Icon, PageHeader } from "@/ui/shared/components";
+import { PathStatus } from "../path-status";
+
+interface Props {
+  statuses: RecruitmentStatus[];
+}
+
+const { statuses } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "join");
+
+const hrefFor = (status: RecruitmentStatus) =>
+  localizePath(locale, `${ROUTES.join}/${status.path}`);
+const summaryOf = (status: RecruitmentStatus) => (status.open ? status.summary[locale] : null);
+
+const [player, ...others] = statuses;
+---
+
+<div class="join-page">
+  <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+
+  <div class="join-page__content">
+    {player && (
+      <a
+        class:list={["join-featured", player.open && "join-featured--open"]}
+        href={hrefFor(player)}
+        data-path={player.path}
+      >
+        <div class="join-featured__head">
+          <h2 class="join-featured__name">{t(`paths.${player.path}.name`)}</h2>
+          <PathStatus status={player} size="lg" />
+        </div>
+        <p class="join-featured__lead">{t(`paths.${player.path}.lead`)}</p>
+        {summaryOf(player) && (
+          <p class="join-featured__summary">
+            <strong>{t("now_looking")}</strong> {summaryOf(player)}
+          </p>
+        )}
+        {!player.open && <p class="join-featured__hint">{t(`paths.${player.path}.closed_hint`)}</p>}
+        {player.open && (
+          <span class="join-featured__cta">
+            {t(`paths.${player.path}.cta`)}
+            <Icon name="arrow-right" size={18} />
+          </span>
+        )}
+      </a>
+    )}
+
+    <ul class="join-paths" role="list">
+      {others.map((status) => (
+        <li class="join-paths__item">
+          <a
+            class:list={["join-path", status.open && "join-path--open"]}
+            href={hrefFor(status)}
+            data-path={status.path}
+          >
+            <PathStatus status={status} />
+            <h2 class="join-path__name">{t(`paths.${status.path}.name`)}</h2>
+            <p class="join-path__lead">{t(`paths.${status.path}.lead`)}</p>
+            {summaryOf(status) && (
+              <p class="join-path__summary">
+                <strong>{t("now_looking")}</strong> {summaryOf(status)}
+              </p>
+            )}
+            <span class="join-path__cta">
+              {status.open ? t(`paths.${status.path}.cta`) : t("closed.see")}
+              <Icon name="arrow-right" size={16} />
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>

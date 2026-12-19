@@ -27,7 +27,15 @@ test("does not expose the internal under construction route", async ({ page }) =
 
 test("lists every published page in the sitemap", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
-  for (const route of ["tryouts", "team", "coaching", "store", "about-us"]) {
+  for (const route of [
+    "join",
+    "join/player",
+    "join/staff",
+    "team",
+    "coaching",
+    "store",
+    "about-us",
+  ]) {
     expect(xml).toContain(`/es/${route}`);
     expect(xml).toContain(`/en/${route}`);
   }

@@ -1,7 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
+import { requireLocalSupabase } from "./support/db-test";
+import { setRecruitmentPath } from "./support/recruitment";
+
+// El formulario solo sale con la vía de jugador abierta, y su estado vive en la base de datos.
+// Ningún otro spec la cierra, así que los tests en paralelo la ven siempre abierta.
+test.beforeAll(async () => {
+  if (process.env.E2E_SUPABASE_URL) await setRecruitmentPath("player");
+});
+
+test.beforeEach(() => requireLocalSupabase());
 
 async function openTryouts(page: Page) {
-  await page.goto("/es/tryouts");
+  await page.goto("/es/join/player");
   await page.locator("astro-island:not([ssr])").waitFor();
 }
 
@@ -130,7 +140,7 @@ test("only accepts POST at the contact API", async ({ request }) => {
 });
 
 test("validates each step of the form in English", async ({ page }) => {
-  await page.goto("/en/tryouts");
+  await page.goto("/en/join/player");
   await page.locator("astro-island:not([ssr])").waitFor();
 
   await page.getByRole("button", { name: "Next" }).click();

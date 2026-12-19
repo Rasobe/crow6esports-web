@@ -5,6 +5,7 @@ import { siteConfig, socialLinks } from "@config/site";
 import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
 import type { IndexableSite } from "@/application/site/get-indexable-site";
 import { yearsSince } from "@/domain/site/years";
+import { RECRUITMENT_PATHS } from "@/domain/tryouts/recruitment-path";
 import { HALL_OF_FAME_PATH } from "./tournament-path";
 import { createTranslator, formatCurrency, formatDate, localizePath, type Locale } from "@/ui/i18n";
 
@@ -23,7 +24,10 @@ const SEO_NAMESPACES: Record<string, string> = {
   [ROUTES.coaching]: "coaching.seo",
   [ROUTES.store]: "store.seo",
   [ROUTES.aboutUs]: "about.seo",
-  [ROUTES.tryouts]: "tryouts.seo",
+  [ROUTES.join]: "join.seo",
+  ...Object.fromEntries(
+    RECRUITMENT_PATHS.map((path) => [`${ROUTES.join}/${path}`, `join.paths.${path}.seo`]),
+  ),
   [ROUTES.pickem]: "pickem.seo",
   [`${ROUTES.pickem}/play`]: "pickem.play.seo",
   [`${ROUTES.pickem}/ranking`]: "pickem.ranking.seo",

@@ -1,0 +1,98 @@
+---
+import "./join-path-page.scss";
+import { DISCORD_URL } from "@config/site";
+import { ROUTES } from "@config/routes";
+import type { JoinPath } from "@/domain/tryouts/join-request";
+import type { RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
+import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
+import { Button, Icon, PageHeader } from "@/ui/shared/components";
+import { PathStatus } from "../path-status";
+import { JoinForm } from "./_components/join-form";
+
+interface Props {
+  path: JoinPath;
+  status: RecruitmentStatus;
+}
+
+const { path, status } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "join");
+// Tres puntos por lista en los textos de cada vía
+const LIST_ITEMS = [1, 2, 3];
+const lookFor = LIST_ITEMS.map((index) => t(`paths.${path}.look_for.${index}`));
+const offer = LIST_ITEMS.map((index) => t(`paths.${path}.offer.${index}`));
+const summary = status.summary[locale];
+const backHref = localizePath(locale, ROUTES.join);
+---
+
+<div class="join-path-page">
+  <PageHeader
+    eyebrow={t("eyebrow")}
+    title={t(`paths.${path}.name`)}
+    description={t(`paths.${path}.lead`)}
+  >
+    <div class="join-path-page__meta">
+      <PathStatus status={status} size="lg" />
+      <a class="join-path-page__back" href={backHref}>
+        <Icon name="arrow-left" size={16} />
+        {t("back")}
+      </a>
+    </div>
+  </PageHeader>
+
+  <div class="join-path-page__content">
+    <aside class="join-path-page__aside">
+      {status.open && summary && (
+        <section class="join-path-page__summary">
+          <h2 class="join-path-page__heading">{t("now_looking")}</h2>
+          <p>{summary}</p>
+        </section>
+      )}
+      <section>
+        <h2 class="join-path-page__heading">{t("look_for")}</h2>
+        <ul class="join-path-page__list">
+          {lookFor.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 class="join-path-page__heading">{t("offer")}</h2>
+        <ul class="join-path-page__list">
+          {offer.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    </aside>
+
+    <div class="join-path-page__main">
+      {status.open ? (
+        <JoinForm
+          client:load
+          path={path}
+          locale={locale}
+          messages={getMessages(locale, "join.form")}
+        />
+      ) : (
+        <section class="join-closed" aria-labelledby="join-closed-title">
+          <span class="join-closed__icon" aria-hidden="true">
+            <Icon name="lock" size={24} />
+          </span>
+          <h2 id="join-closed-title" class="join-closed__title">
+            {t("closed.title")}
+          </h2>
+          <p class="join-closed__desc">{t("closed.desc")}</p>
+          <div class="join-closed__actions">
+            <Button href={DISCORD_URL} size="lg">
+              {t("closed.cta")}
+            </Button>
+            <Button href={ROUTES.join} variant="outline" size="lg">
+              {t("back")}
+            </Button>
+          </div>
+        </section>
+      )}
+    </div>
+  </div>
+</div>

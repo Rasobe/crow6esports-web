@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from "vitest";
-import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
 import { createReviewHandler } from "./review-handler";
 
 const ORIGIN = "https://crow6esports.com";
@@ -13,8 +12,7 @@ const reviewRequest = (fields: Record<string, string>, headers: Record<string, s
   });
 
 function setup(updateReview = vi.fn().mockResolvedValue(true)) {
-  const repository = { updateReview } as unknown as TryoutRequestRepository;
-  return { handle: createReviewHandler({ getRepository: () => repository }), updateReview };
+  return { handle: createReviewHandler({ review: updateReview }), updateReview };
 }
 
 describe("review handler", () => {
@@ -91,5 +89,14 @@ describe("review handler", () => {
     const response = await handle(reviewRequest({ status: "new", notes: "" }), ID);
 
     expect(response.headers.get("Location")).toBe(`/admin/tryouts/${ID}?error=failed`);
+  });
+
+  it("goes back to the list it was given", async () => {
+    const handle = createReviewHandler({
+      review: vi.fn().mockResolvedValue(true),
+      listPath: "/admin/join",
+    });
+    const response = await handle(reviewRequest({ status: "accepted", notes: "" }), ID);
+    expect(response.headers.get("Location")).toBe(`/admin/join/${ID}?saved=1`);
   });
 });

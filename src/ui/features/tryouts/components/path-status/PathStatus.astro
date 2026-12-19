@@ -1,0 +1,29 @@
+---
+import "./path-status.scss";
+import type { RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
+import { createTranslator } from "@/ui/i18n";
+import { formatClosesOn } from "@/ui/features/tryouts/lib/recruitment";
+
+interface Props {
+  status: RecruitmentStatus;
+  size?: "md" | "lg";
+}
+
+const { status, size = "md" } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "join.status");
+
+const label = !status.open
+  ? t("closed")
+  : status.closesOn
+    ? t("open_until", { date: formatClosesOn(locale, status.closesOn) })
+    : t("open");
+---
+
+<span
+  class:list={["path-status", `path-status--${size}`, status.open && "path-status--open"]}
+  data-path-status={status.open ? "open" : "closed"}
+>
+  <span class="path-status__dot" aria-hidden="true"></span>
+  {label}
+</span>

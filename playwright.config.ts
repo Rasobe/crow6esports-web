@@ -30,7 +30,6 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     env: {
-      TRYOUTS_OPEN: "true",
       ...(supabase && {
         SUPABASE_URL: supabase.url,
         SUPABASE_ANON_KEY: supabase.anonKey,

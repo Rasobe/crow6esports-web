@@ -23,7 +23,7 @@ const t = createTranslator(Astro.locals.locale, "home.tryoutsBanner");
 
     <div class="tryouts-banner__content">
       <p class="tryouts-banner__description">{t("description")}</p>
-      <Button href={ROUTES.tryouts} size="lg" class="tryouts-banner__cta">
+      <Button href={ROUTES.join} size="lg" class="tryouts-banner__cta">
         {t("cta")}
         <Icon name="arrow-right" size={18} />
       </Button>

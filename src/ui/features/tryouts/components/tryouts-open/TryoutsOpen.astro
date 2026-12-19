@@ -1,16 +1,34 @@
 ---
 import "./tryouts-open.scss";
-import { createTranslator, getMessages } from "@/ui/i18n";
-import { PageHeader } from "@/ui/shared/components";
+import { ROUTES } from "@config/routes";
+import type { RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
+import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
+import { Icon, PageHeader } from "@/ui/shared/components";
+import { PathStatus } from "../path-status";
 import { TryoutsForm } from "./_components/tryouts-form";
 import { TryoutsProcess } from "./_components/tryouts-process";
 
+interface Props {
+  status: RecruitmentStatus;
+}
+
+const { status } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tryouts.open");
+const tJoin = createTranslator(locale, "join");
 ---
 
 <div class="tryouts-open">
-  <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("desc")} />
+  <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("desc")}>
+    <div class="tryouts-open__meta">
+      <PathStatus status={status} size="lg" />
+      <a class="tryouts-open__back" href={localizePath(locale, ROUTES.join)}>
+        <Icon name="arrow-left" size={16} />
+        {tJoin("back")}
+      </a>
+    </div>
+    {status.summary[locale] && <p class="tryouts-open__summary">{status.summary[locale]}</p>}
+  </PageHeader>
   <div class="tryouts-open__content">
     <TryoutsForm client:load locale={locale} messages={getMessages(locale, "tryouts.open")} />
   </div>

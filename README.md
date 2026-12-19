@@ -87,7 +87,6 @@ Copia `.env.example` a `.env` y rellénalo:
 ```env
 SITE_URL=https://crow6esports.com
 MAINTENANCE_MODE=false
-TRYOUTS_OPEN=true
 RESEND_API_KEY=re_...
 TRYOUT_EMAIL_FROM="Crow 6 eSports <noreply@crow6esports.com>"  # dominio verificado en Resend
 TRYOUT_EMAIL_TO=crow6esports@gmail.com
@@ -98,7 +97,7 @@ ADMIN_EMAILS=tu@correo.com,otro@correo.com   # quién puede entrar en /admin
 
 Nunca subas `.env.local` al repositorio. Está incluido en `.gitignore`.
 
-**`TRYOUTS_OPEN`:** Con `true` la página `/tryouts` muestra el formulario de solicitud; en cualquier otro caso muestra el estado cerrado. Las solicitudes se validan en `/api/contact`, se guardan en Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) y después se avisa por email con Resend (`RESEND_API_KEY`, `TRYOUT_EMAIL_FROM`, `TRYOUT_EMAIL_TO`). Si el guardado falla, la API responde 500 y no se envía el email; si solo falla el email, la solicitud queda guardada, se responde éxito y el error se registra.
+**Solicitudes para entrar en el club:** las vías (jugador, staff, creador de contenido y nuevo juego) se abren y cierran desde `/admin/join`. Los tryouts se validan en `/api/contact` y el resto en `/api/join`; las solicitudes se guardan en Supabase (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) y después se avisa por email con Resend (`RESEND_API_KEY`, `TRYOUT_EMAIL_FROM`, `TRYOUT_EMAIL_TO`). Si el guardado falla, la API responde 500 y no se envía el email; si solo falla el email, la solicitud queda guardada, se responde éxito y el error se registra.
 
 **`MAINTENANCE_MODE`:** Si se define como `true`, todas las rutas se reescriben a `/coming-soon` excepto la propia página de mantenimiento. Útil para desactivar el sitio temporalmente sin desplegar. Para restaurar el comportamiento normal, desactívalo o asígnale cualquier otro valor. Configurable tanto en `.env.local` como en el panel de Vercel.
 
