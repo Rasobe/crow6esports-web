@@ -2371,6 +2371,8 @@
       "submit": "Inscribir a {name}",
       "short_team": "{name} necesita al menos {n} jugadores para inscribirse. Invítalos con el enlace del equipo.",
       "invite_players": "Invitar jugadores",
+      "no_logo": "{name} no tiene logo. Súbelo en la página del equipo para que salga en el marcador de las retransmisiones.",
+      "upload_logo": "Subir el logo",
       "no_team": "Para inscribirte necesitas ser dueño o manager de un equipo. Créalo, invita a tus compañeros y vuelve a este enlace.",
       "create_team": "Crear equipo",
       "check_in": "Hacer check-in",

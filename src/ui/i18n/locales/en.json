@@ -2371,6 +2371,8 @@
       "submit": "Register {name}",
       "short_team": "{name} needs at least {n} players to register. Invite them with the team link.",
       "invite_players": "Invite players",
+      "no_logo": "{name} has no logo. Upload it on the team page so it shows on the broadcast scorebug.",
+      "upload_logo": "Upload the logo",
       "no_team": "You need to be the owner or a manager of a team to register. Create it, invite your teammates and come back to this link.",
       "create_team": "Create team",
       "check_in": "Check in",
