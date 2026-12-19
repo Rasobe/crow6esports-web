@@ -1,0 +1,70 @@
+---
+import "./scene.scss";
+import { createTranslator } from "@/ui/i18n";
+import type { SceneView } from "../lib/scene-view";
+import SceneTeam from "./_components/SceneTeam.astro";
+
+export type SceneLayout = "horizontal" | "vertical";
+
+interface Props {
+  view: SceneView;
+  layout: SceneLayout;
+  /** Sin fondo propio, para ponerla encima del arte de la escena. */
+  isBare: boolean;
+}
+
+const { view, layout, isBare } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments.scene");
+const { kind, series, podium } = view;
+const showsSeries = kind === "starting" || kind === "next";
+const placeLabel = (place: number, placeTo: number | null) =>
+  placeTo ? t("place_range", { from: place, to: placeTo }) : t("place", { n: place });
+---
+
+<scene-live class="scene-overlay">
+  <section
+    class:list={["scene", `scene--${kind}`, `scene--${layout}`, { "scene--bare": isBare }]}
+    aria-label={t(kind)}
+  >
+    <header class="scene__head">
+      <p class="scene__tournament">{view.tournament}</p>
+      <h1 class="scene__title">{t(kind)}</h1>
+    </header>
+
+    {showsSeries && (
+      <div class="scene__series">
+        {series ? (
+          <>
+            <p class="scene__meta">
+              {kind === "starting" && <span>{t("first_series")}</span>}
+              <span>{series.round}</span>
+              <span>{t("best_of", { n: series.bestOf })}</span>
+            </p>
+            <div class="scene__matchup">
+              <SceneTeam team={series.a} />
+              <span class="scene__vs">{t("vs")}</span>
+              <SceneTeam team={series.b} />
+            </div>
+          </>
+        ) : (
+          <p class="scene__meta">{t("no_series")}</p>
+        )}
+      </div>
+    )}
+
+    {kind === "podium" && podium.length > 0 && (
+      <ol class="scene__podium">
+        {podium.map(({ place, placeTo, team }) => (
+          <li class:list={["scene__place", `scene__place--${place}`]}>
+            <span class="scene__rank">{placeLabel(place, placeTo)}</span>
+            <SceneTeam team={team} />
+          </li>
+        ))}
+      </ol>
+    )}
+  </section>
+</scene-live>
+
+<script>
+  import "../lib/scene-live";
+</script>

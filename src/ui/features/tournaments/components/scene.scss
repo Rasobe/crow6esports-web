@@ -1,0 +1,227 @@
+@use "styles/layers";
+@layer components {
+  // Escenas a pantalla completa para OBS (1920 × 1080 o 1080 × 1920). Las medidas son ópticas,
+  // pensadas para leerse en un directo, como las del marcador
+  .scene-overlay {
+    position: fixed;
+    inset: 0;
+  }
+
+  .scene {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: var(--space-20) 8rem;
+    color: var(--text-primary);
+    background: var(--bg-base);
+
+    &.scene--bare {
+      background: transparent;
+    }
+  }
+
+  .scene__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+    border-top: 2px solid var(--brand);
+    max-width: 75rem;
+  }
+
+  .scene__tournament {
+    margin: 0;
+    color: var(--text-secondary);
+    font-family: var(--ff-ui);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .scene__title {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: 8rem;
+    line-height: 0.95;
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+  }
+
+  .scene__series {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .scene__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-8);
+    margin: 0;
+    color: var(--text-muted);
+    font-family: var(--ff-ui);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+
+    span:first-child {
+      color: var(--brand);
+    }
+  }
+
+  .scene__matchup {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-12);
+    align-items: center;
+    max-width: 90rem;
+  }
+
+  .scene__vs {
+    color: var(--text-muted);
+    font-family: var(--ff-display);
+    font-size: 3rem;
+    text-transform: uppercase;
+  }
+
+  .scene__team {
+    display: grid;
+    grid-template-rows: 12rem auto;
+    gap: var(--space-6);
+    justify-items: center;
+    min-width: 0;
+    text-align: center;
+  }
+
+  // Alto fijo y ancho libre, como en el marcador: un logo apaisado no se encoge
+  .scene__emblem {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+
+    img {
+      display: block;
+      width: auto;
+      max-width: 20rem;
+      height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .scene__monogram {
+    color: var(--text-secondary);
+    font-family: var(--ff-display);
+    font-size: 8rem;
+    line-height: 1;
+  }
+
+  .scene__team-name {
+    max-width: 100%;
+    overflow: hidden;
+    font-family: var(--ff-display);
+    font-size: 3rem;
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  // El campeón en el centro y más alto; segundo a su izquierda y tercero a su derecha
+  .scene__podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-12);
+    align-items: end;
+    max-width: 100rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scene__place {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    align-items: center;
+    min-width: 0;
+    padding-top: var(--space-8);
+    border-top: 2px solid var(--line-strong);
+  }
+
+  .scene__place--1 {
+    order: 2;
+    padding-bottom: var(--space-16);
+    border-top-color: var(--brand);
+
+    .scene__rank {
+      color: var(--brand);
+    }
+
+    .scene__team {
+      grid-template-rows: 15rem auto;
+    }
+  }
+
+  .scene__place--2 {
+    order: 1;
+  }
+
+  .scene__place--3 {
+    order: 3;
+  }
+
+  // En Barlow: el ordinal de Anton sale tan alto como la cifra
+  .scene__rank {
+    color: var(--text-muted);
+    font-family: var(--ff-ui);
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+  }
+
+  // Vertical: todo centrado en el hueco que dejan la cabecera y los comentarios de TikTok
+  .scene--vertical {
+    align-items: center;
+    padding: 15rem var(--space-12) 20rem;
+    text-align: center;
+
+    .scene__head {
+      align-items: center;
+    }
+
+    .scene__title {
+      font-size: 6.5rem;
+    }
+
+    .scene__meta {
+      justify-content: center;
+    }
+
+    .scene__matchup {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      width: 100%;
+    }
+
+    .scene__team {
+      grid-template-rows: 10rem auto;
+    }
+
+    .scene__podium {
+      grid-template-columns: 1fr;
+      gap: var(--space-8);
+      width: 100%;
+    }
+
+    .scene__place {
+      order: 0;
+      padding-bottom: 0;
+    }
+  }
+}

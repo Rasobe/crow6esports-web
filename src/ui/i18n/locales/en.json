@@ -2511,6 +2511,18 @@
       "upcoming": "Starting soon",
       "game": "Game {n}",
       "wins": "{wins} of {need} games won"
+    },
+    "scene": {
+      "starting": "Starting soon",
+      "brb": "Be right back",
+      "next": "Next match",
+      "podium": "Podium",
+      "first_series": "First series",
+      "vs": "vs",
+      "best_of": "Best of {n}",
+      "place": "#{n}",
+      "place_range": "#{from}-{to}",
+      "no_series": "To be decided"
     }
   },
   "admin": {

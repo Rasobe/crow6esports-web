@@ -2511,6 +2511,18 @@
       "upcoming": "A punto de empezar",
       "game": "Partida {n}",
       "wins": "{wins} de {need} partidas ganadas"
+    },
+    "scene": {
+      "starting": "Empezamos pronto",
+      "brb": "Volvemos enseguida",
+      "next": "Siguiente partido",
+      "podium": "Podio",
+      "first_series": "Primera serie",
+      "vs": "vs",
+      "best_of": "Al mejor de {n}",
+      "place": "{n}.º",
+      "place_range": "{from}.º-{to}.º",
+      "no_series": "Por decidir"
     }
   },
   "admin": {

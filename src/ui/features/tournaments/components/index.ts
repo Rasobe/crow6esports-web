@@ -5,4 +5,5 @@ export { default as TournamentMatchPage } from "./TournamentMatchPage.astro";
 export { default as TournamentOverlay } from "./TournamentOverlay.astro";
 export { default as HallOfFamePage } from "./HallOfFamePage.astro";
 export { default as TournamentScorebug } from "./TournamentScorebug.astro";
+export { default as TournamentScene } from "./TournamentScene.astro";
 export { default as Scorebug } from "./Scorebug.astro";
