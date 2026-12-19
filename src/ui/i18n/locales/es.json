@@ -3382,7 +3382,35 @@
           "not_found": "Esa serie ya no existe.",
           "offline": "Sin conexión. Revisa la red y vuelve a intentarlo.",
           "failed": "No se ha podido guardar. Vuelve a intentarlo."
-        }
+        },
+        "casters_link": "Hoja para casters"
+      },
+      "casters": {
+        "title": "Hoja para casters: {name}",
+        "back": "Volver a la mesa",
+        "pick": "Serie",
+        "pick_submit": "Ver",
+        "on_air": "en antena",
+        "empty": "No hay ninguna serie en antena con sus dos equipos. Elige una arriba.",
+        "series": "Serie {n}",
+        "best_of": "Al mejor de {n}",
+        "head_to_head": "Cara a cara en este torneo",
+        "head_to_head_none": "Es la primera vez que se cruzan en este torneo.",
+        "seed": "Cabeza de serie {n}",
+        "here": "En este torneo",
+        "record": "{wins} series ganadas y {losses} perdidas",
+        "path_none": "Aún no ha cerrado ninguna serie.",
+        "path_win": "Serie {n}: gana a {opponent}",
+        "path_loss": "Serie {n}: pierde con {opponent}",
+        "roster": "Plantilla",
+        "substitute": "suplente",
+        "career": "Torneos anteriores",
+        "career_none": "Es su primer torneo con nosotros.",
+        "career_unknown": "Sin historial: no juega con un equipo de la web.",
+        "career_summary": "{tournaments} torneos, {titles} títulos y {podiums} podios. Series: {wins} ganadas y {losses} perdidas.",
+        "place": "{n}.º",
+        "place_range": "{from}.º-{to}.º",
+        "no_place": "sin puesto"
       }
     },
     "pickem": {

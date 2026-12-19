@@ -132,6 +132,14 @@ const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
               <p class:list={["desk__status", { "is-on-air": isSelectedOnAir }]}>
                 {isSelectedOnAir ? t("stage.on_air") : t("stage.preview")}
               </p>
+              <a
+                class="desk__casters"
+                href={`/admin/tournaments/${tournament.slug}/casters?m=${selected.id}`}
+                target="_blank"
+                rel="noopener"
+              >
+                {t("casters_link")}
+              </a>
             </div>
             {!isSelectedOnAir && (
               <form method="post" action={deskAction} data-desk-action>

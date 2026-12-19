@@ -3382,7 +3382,35 @@
           "not_found": "That series no longer exists.",
           "offline": "No connection. Check the network and try again.",
           "failed": "Could not save. Try again."
-        }
+        },
+        "casters_link": "Caster sheet"
+      },
+      "casters": {
+        "title": "Caster sheet: {name}",
+        "back": "Back to the desk",
+        "pick": "Series",
+        "pick_submit": "Show",
+        "on_air": "on air",
+        "empty": "There is no series on air with both teams. Pick one above.",
+        "series": "Series {n}",
+        "best_of": "Best of {n}",
+        "head_to_head": "Head to head in this tournament",
+        "head_to_head_none": "They have not met yet in this tournament.",
+        "seed": "Seed {n}",
+        "here": "In this tournament",
+        "record": "{wins} series won and {losses} lost",
+        "path_none": "No series closed yet.",
+        "path_win": "Series {n}: beats {opponent}",
+        "path_loss": "Series {n}: loses to {opponent}",
+        "roster": "Roster",
+        "substitute": "substitute",
+        "career": "Previous tournaments",
+        "career_none": "This is their first tournament with us.",
+        "career_unknown": "No history: they do not play as a team from the site.",
+        "career_summary": "{tournaments} tournaments, {titles} titles and {podiums} podiums. Series: {wins} won and {losses} lost.",
+        "place": "#{n}",
+        "place_range": "#{from}-{to}",
+        "no_place": "no place"
       }
     },
     "pickem": {
