@@ -23,12 +23,15 @@ interface Props {
   error: string | null;
   /** La tabla con la que se calcula el rango: la del panel o la del código. */
   cutoffs: MmrCutoffs;
+  /** Si tiene activados los recordatorios por correo; null si no se ha podido leer. */
+  reminders: boolean | null;
 }
 
-const { state, saved, error, cutoffs } = Astro.props;
+const { state, saved, error, cutoffs, reminders } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const te = createTranslator(locale, "players.edit");
+const tr = createTranslator(locale, "players.edit.reminders");
 const next = localizePath(locale, PLAYER_EDIT_PATH);
 const errorText = error ? te(`errors.${error}`) : null;
 const knownError = errorText && errorText !== `players.edit.errors.${error}`;
@@ -216,6 +219,27 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
         </button>
       </form>
     </div>
+  )}
+
+  {state.kind === "ready" && (
+    <section id="reminders" class="player-panel player-reminders">
+      <h2 class="player-profile__block-title">{tr("title")}</h2>
+      <p class="player-profile__note">{tr("text")}</p>
+      {reminders === null ? (
+        <p class="player-profile__note">{tr("unavailable")}</p>
+      ) : (
+        <form class="player-reminders__form" method="post" action="/api/players/reminders">
+          <input type="hidden" name="locale" value={locale} />
+          <label class="player-reminders__check">
+            <input type="checkbox" name="reminders" checked={reminders} />
+            <span>{tr("label")}</span>
+          </label>
+          <button type="submit" class="btn btn--outline btn--md">
+            {tr("save")}
+          </button>
+        </form>
+      )}
+    </section>
   )}
 </div>
 

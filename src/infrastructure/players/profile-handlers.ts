@@ -1,8 +1,10 @@
 import { updateProfileDetails } from "@/application/players/edit-profile";
 import { getPlayerSession } from "@/application/players/player-session";
+import { setReminderPreference } from "@/application/tournaments/tournament-reminders";
 import { countPendingCheckIns } from "@/application/tournaments/tournaments";
 import type { MmrCutoffs } from "@/domain/players/mmr-ranks";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
+import { isReminderLocale } from "@/domain/tournaments/tournament-reminder";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 
@@ -60,6 +62,34 @@ async function announce(
   } catch (error) {
     console.error("The rank review announcement failed", error);
   }
+}
+
+/**
+ * Activa o desactiva los recordatorios de torneos por correo. Se guardan en el idioma de la página
+ * desde la que se activan.
+ */
+export function createReminderPreferenceHandler() {
+  return async (request: Request, context: PlayerContext | null): Promise<Response> => {
+    if (!isSameOriginStrict(request)) {
+      return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
+    const fields = (await readFormFields(request)) ?? {};
+    const locale = isReminderLocale(fields.locale) ? fields.locale : "es";
+    const back = editPage(locale);
+    const player = await context?.auth.getPlayer();
+    if (!context || !player) return redirect(`${back}?error=login_required`);
+
+    try {
+      await setReminderPreference(
+        context.remindersFor(player.userId),
+        fields.reminders === "on" ? locale : null,
+      );
+      return redirect(`${back}?saved=1`);
+    } catch (error) {
+      console.error("Reminder preference could not be saved", error);
+      return redirect(`${back}?error=failed`);
+    }
+  };
 }
 
 /** Quién está mirando, para el menú de cuenta. Nunca se guarda en una caché compartida. */

@@ -2,7 +2,8 @@ import { MMR_CUTOFFS } from "@config/rl-ranks";
 import { describe, expect, it, vi } from "vitest";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
-import { createProfileDetailsHandler } from "./profile-handlers";
+import type { ReminderPreferences } from "@/domain/tournaments/tournament-reminder";
+import { createProfileDetailsHandler, createReminderPreferenceHandler } from "./profile-handlers";
 
 const ORIGIN = "https://crow6esports.com";
 
@@ -98,5 +99,52 @@ describe("profile details handler", () => {
     const { context, handle } = setup(false);
     expect(location(await handle(post({}), context))).toBe("/es/account?error=login_required");
     expect((await handle(post({}, "https://evil.example"), context)).status).toBe(403);
+  });
+});
+
+describe("reminder preference handler", () => {
+  function reminders(loggedIn = true, fails = false) {
+    const preferences: ReminderPreferences = {
+      get: vi.fn().mockResolvedValue(null),
+      set: fails
+        ? vi.fn().mockRejectedValue(new Error("down"))
+        : vi.fn().mockResolvedValue(undefined),
+    };
+    const context = {
+      auth: {
+        getPlayer: vi
+          .fn()
+          .mockResolvedValue(
+            loggedIn ? { userId: "u", displayName: "Zen", avatarUrl: null } : null,
+          ),
+      },
+      remindersFor: () => preferences,
+    } as unknown as PlayerContext;
+    return { preferences, context, handle: createReminderPreferenceHandler() };
+  }
+
+  it("turns reminders on in the language of the page", async () => {
+    const { preferences, context, handle } = reminders();
+    const response = await handle(post({ locale: "en", reminders: "on" }), context);
+    expect(preferences.set).toHaveBeenCalledWith("en");
+    expect(location(response)).toBe("/en/account?saved=1");
+  });
+
+  it("turns them off when the box is unticked", async () => {
+    const { preferences, context, handle } = reminders();
+    await handle(post({ locale: "es" }), context);
+    expect(preferences.set).toHaveBeenCalledWith(null);
+  });
+
+  it("asks to sign in, refuses other origins and reports failures", async () => {
+    const guest = reminders(false);
+    expect(location(await guest.handle(post({}), guest.context))).toBe(
+      "/es/account?error=login_required",
+    );
+    expect((await guest.handle(post({}, "https://evil.example"), guest.context)).status).toBe(403);
+    const broken = reminders(true, true);
+    expect(location(await broken.handle(post({ reminders: "on" }), broken.context))).toBe(
+      "/es/account?error=failed",
+    );
   });
 });
