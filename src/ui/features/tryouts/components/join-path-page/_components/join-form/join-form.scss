@@ -7,7 +7,6 @@
     border: var(--line-subtle);
     border-top: 3px solid var(--brand);
     background: var(--bg-surface);
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.5rem), calc(100% - 1.5rem) 100%, 0 100%);
   }
 
   .join-form__honeypot {
