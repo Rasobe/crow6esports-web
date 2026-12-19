@@ -1,0 +1,61 @@
+---
+import { listJoinRequests } from "@/application/admin/join-requests";
+import { getRecruitment } from "@/application/tryouts/recruitment";
+import { totalPages } from "@/domain/admin/pagination";
+import { isJoinPath } from "@/domain/tryouts/join-request";
+import { container } from "@/infrastructure/container";
+import {
+  JoinRequestsTable,
+  Pagination,
+  PathFilter,
+  RecruitmentSettings,
+  StatusFilter,
+} from "@/ui/features/admin/components";
+import { adminErrorMessage, adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { listHref, parseListQuery } from "@/ui/features/admin/lib/list-query";
+import { AdminLayout } from "@/ui/layouts";
+
+const PANEL = "/admin/join";
+const { searchParams } = Astro.url;
+const { status, page } = parseListQuery(searchParams);
+const pathParam = searchParams.get("path");
+const path = isJoinPath(pathParam) ? pathParam : undefined;
+const basePath = path ? `${PANEL}?path=${path}` : PANEL;
+
+const [statuses, result] = await Promise.all([
+  getRecruitment(container.recruitmentRepository, new Date()),
+  listJoinRequests(container.joinRequestRepository, { path, status, page }),
+]);
+
+const lastPage = totalPages(result.total, result.pageSize);
+if (page > lastPage) return Astro.redirect(listHref(basePath, { status, page: lastPage }));
+
+const t = adminTranslator("join");
+const error = adminErrorMessage("join.errors")(searchParams.get("error"));
+---
+
+<AdminLayout title={adminTranslator("header")("nav.join")} current="join">
+  <h1 class="admin__title">{t("title")}</h1>
+
+  <RecruitmentSettings statuses={statuses} saved={searchParams.get("saved")} error={error} />
+
+  <h2 class="admin__title" id="requests">
+    {t("requests_title")}
+  </h2>
+  <div class="admin__toolbar">
+    <PathFilter basePath={PANEL} active={path} status={status} />
+    <StatusFilter basePath={basePath} active={status} />
+  </div>
+  <JoinRequestsTable
+    requests={result.items}
+    caption={t(result.total === 1 ? "caption_one" : "caption_other", { count: result.total })}
+    emptyMessage={t("empty")}
+  />
+  <Pagination
+    basePath={basePath}
+    status={status}
+    page={result.page}
+    total={result.total}
+    pageSize={result.pageSize}
+  />
+</AdminLayout>

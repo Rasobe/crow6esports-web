@@ -16,7 +16,7 @@ const PAGE_STATUS: Record<PageKey, PageStatus> = {
   coaching: "live",
   store: "live",
   aboutUs: "live",
-  tryouts: "live",
+  join: "live",
   pickem: "live",
   players: "live",
   tournaments: "live",
@@ -32,6 +32,7 @@ export const LIVE_ROUTES: readonly string[] = PAGES.filter(isLive).map((page) =>
 /** Subpáginas indexables de cada sección: salen en el sitemap si su sección está live. */
 const SUBPAGES: Partial<Record<PageKey, readonly string[]>> = {
   pickem: ["play", "ranking", "free", "bases"],
+  join: ["player", "staff", "creator", "game"],
 };
 
 export const LIVE_SUBROUTES: readonly string[] = PAGES.filter(isLive).flatMap((page) =>

@@ -1,16 +1,17 @@
-import type { TryoutRequestRepository } from "@/domain/tryouts/tryout-request.repository";
-import { reviewTryoutRequest } from "@/application/admin/tryout-requests";
+import type { TryoutReview } from "@/domain/tryouts/tryout-request";
 import { isSameOriginStrict, jsonError, readFormFields, redirectTo } from "./admin-request";
 import { requestIdSchema, reviewSchema } from "./admin-schemas";
 
 interface ReviewHandlerDeps {
-  getRepository: () => TryoutRequestRepository;
+  /** Guarda la revisión; false si la solicitud no existe. */
+  review: (id: string, review: TryoutReview) => Promise<boolean>;
+  /** La lista de solicitudes: la ficha de cada una cuelga de ahí. */
+  listPath?: string;
 }
 
-const detailPath = (id: string) => `/admin/tryouts/${id}`;
-
 /** The session was already checked by the middleware: this only validates and writes. */
-export function createReviewHandler({ getRepository }: ReviewHandlerDeps) {
+export function createReviewHandler({ review, listPath = "/admin/tryouts" }: ReviewHandlerDeps) {
+  const detailPath = (id: string) => `${listPath}/${id}`;
   return async (request: Request, rawId: string | undefined): Promise<Response> => {
     if (!isSameOriginStrict(request)) return jsonError("forbidden", 403);
 
@@ -21,10 +22,10 @@ export function createReviewHandler({ getRepository }: ReviewHandlerDeps) {
     if (!parsed.success) return redirectTo(`${detailPath(id.data)}?error=invalid`);
 
     try {
-      const found = await reviewTryoutRequest(getRepository(), id.data, parsed.data);
-      return redirectTo(found ? `${detailPath(id.data)}?saved=1` : "/admin/tryouts");
+      const found = await review(id.data, parsed.data);
+      return redirectTo(found ? `${detailPath(id.data)}?saved=1` : listPath);
     } catch (error) {
-      console.error("Tryout review could not be saved", error);
+      console.error("Request review could not be saved", error);
       return redirectTo(`${detailPath(id.data)}?error=failed`);
     }
   };

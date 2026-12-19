@@ -1,6 +1,7 @@
 ---
 import "./tryouts-closed.scss";
 import { DISCORD_URL } from "@config/site";
+import { ROUTES } from "@config/routes";
 import { createTranslator } from "@/ui/i18n";
 import { Button, Icon } from "@/ui/shared/components";
 
@@ -15,8 +16,13 @@ const t = createTranslator(Astro.locals.locale, "tryouts.closed");
     <p class="section-label">{t("eyebrow")}</p>
     <h1 class="tryouts-closed__title">{t("title")}</h1>
     <p class="tryouts-closed__desc">{t("desc")}</p>
-    <Button href={DISCORD_URL} size="lg">
-      {t("cta")}
-    </Button>
+    <div class="tryouts-closed__actions">
+      <Button href={DISCORD_URL} size="lg">
+        {t("cta")}
+      </Button>
+      <Button href={ROUTES.join} variant="outline" size="lg">
+        {t("other_paths")}
+      </Button>
+    </div>
   </div>
 </div>

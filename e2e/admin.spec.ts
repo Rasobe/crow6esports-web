@@ -61,7 +61,7 @@ test.describe("admin stays out of the public site", () => {
   });
 
   test("is not linked from the public pages", async ({ page }) => {
-    for (const path of ["/es", "/es/tryouts", "/es/coaching"]) {
+    for (const path of ["/es", "/es/join", "/es/coaching"]) {
       await page.goto(path);
       await expect(page.locator('a[href^="/admin"]')).toHaveCount(0);
     }

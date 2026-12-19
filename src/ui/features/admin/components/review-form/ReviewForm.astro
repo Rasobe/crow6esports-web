@@ -7,14 +7,16 @@ import { adminTranslator } from "../../lib/admin-i18n";
 import { STATUS_OPTIONS } from "../../lib/tryout-labels";
 
 interface Props {
-  request: TryoutRequest;
+  request: Pick<TryoutRequest, "id" | "status" | "notes">;
+  /** Adónde se manda; por defecto, la API de tryouts. */
+  action?: string;
 }
 
-const { request } = Astro.props;
+const { request, action = `/api/admin/tryouts/${Astro.props.request.id}` } = Astro.props;
 const t = adminTranslator("tryouts.review");
 ---
 
-<form class="review-form" method="post" action={`/api/admin/tryouts/${request.id}`}>
+<form class="review-form" method="post" action={action}>
   <h2 class="review-form__title">{t("title")}</h2>
 
   <div class="review-form__field">

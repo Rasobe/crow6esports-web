@@ -64,11 +64,16 @@ const attributionText = (max: number) =>
     .optional()
     .transform((value) => value || undefined);
 
-export const tryoutSubmissionSchema = tryoutApplicationSchema.safeExtend({
-  locale: z.enum(SUBMISSION_LOCALES),
+/** De dónde llega quien manda una solicitud; lo comparten todos los formularios para entrar. */
+export const attributionFields = {
   sourcePage: attributionText(ATTRIBUTION_MAX.page),
   referrer: attributionText(ATTRIBUTION_MAX.referrer),
   utmSource: attributionText(ATTRIBUTION_MAX.utm),
   utmMedium: attributionText(ATTRIBUTION_MAX.utm),
   utmCampaign: attributionText(ATTRIBUTION_MAX.utm),
+};
+
+export const tryoutSubmissionSchema = tryoutApplicationSchema.safeExtend({
+  locale: z.enum(SUBMISSION_LOCALES),
+  ...attributionFields,
 });

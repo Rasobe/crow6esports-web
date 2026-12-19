@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import { readNewsFiles } from "./support/news-content";
 
-const PUBLIC_ROUTES = ["", "/team", "/coaching", "/news", "/store", "/about-us", "/tryouts"];
+const PUBLIC_ROUTES = ["", "/team", "/coaching", "/news", "/store", "/about-us", "/join"];
 const LOCALES = ["es", "en"] as const;
 
 const switcherLinks = (page: Page) =>

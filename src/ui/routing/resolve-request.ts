@@ -37,6 +37,7 @@ const TRAILING_SLASHES = /\/+$/;
 /** Direcciones antiguas que siguen llegando por enlaces compartidos y mensajes de Discord. */
 const LEGACY_PREFIXES: readonly (readonly [RegExp, string])[] = [
   [/^(\/(?:es|en))?\/pickem(?=\/|$)/, "$1/predictions"],
+  [/^(\/(?:es|en))?\/tryouts(?=\/|$)/, "$1/join/player"],
 ];
 
 /**

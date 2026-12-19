@@ -1,5 +1,6 @@
 import { ROUTES } from "@config/routes";
 import { isLocale, stripLocale } from "@/ui/i18n";
+import { RECRUITMENT_PATHS } from "@/domain/tryouts/recruitment-path";
 import { HALL_OF_FAME_PATH } from "@/ui/shared/lib/tournament-path";
 
 export interface CachePolicy {
@@ -18,19 +19,21 @@ const CONTENT: CachePolicy = { maxAge: HOUR, staleWhileRevalidate: DAY };
 const LIVE_DATA: CachePolicy = { maxAge: 60, staleWhileRevalidate: 5 * 60 };
 
 const CONTENT_PATHS = new Set<string>([
-  ROUTES.home,
   ROUTES.team,
   ROUTES.matches,
   ROUTES.news,
   ROUTES.coaching,
   ROUTES.store,
   ROUTES.aboutUs,
-  ROUTES.tryouts,
   ROUTES.privacy,
   `${ROUTES.pickem}/bases`,
 ]);
 
 const LIVE_DATA_PATHS = new Set<string>([
+  // El ticker de la portada dice si los tryouts están abiertos
+  ROUTES.home,
+  ROUTES.join,
+  ...RECRUITMENT_PATHS.map((path) => `${ROUTES.join}/${path}`),
   ROUTES.tournaments,
   HALL_OF_FAME_PATH,
   ROUTES.pickem,

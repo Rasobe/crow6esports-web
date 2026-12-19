@@ -4,7 +4,7 @@ import { hasNews } from "./support/news-content";
 import { getCoachingPricing } from "../src/application/coaching/get-coaching-pricing";
 
 const ORIGIN = "https://crow6esports.com";
-const PUBLIC_ROUTES = ["", "/team", "/coaching", "/store", "/about-us", "/tryouts"];
+const PUBLIC_ROUTES = ["", "/team", "/coaching", "/store", "/about-us", "/join"];
 
 const meta = (page: Page, selector: string) =>
   page.locator(selector).first().getAttribute("content");

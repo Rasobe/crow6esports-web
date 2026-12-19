@@ -1,0 +1,90 @@
+---
+import "../request-detail/request-detail.scss";
+import type { JoinRequest } from "@/domain/tryouts/join-request";
+import { adminTranslator } from "../../lib/admin-i18n";
+import { gameRosterLabel, platformLabels, staffRoleLabel } from "../../lib/join-labels";
+import { LOCALE_LABELS, formatBirthDate, formatDateTime } from "../../lib/tryout-labels";
+
+interface Props {
+  request: JoinRequest;
+}
+
+type Field = { label: string; value?: string | null; long?: boolean };
+
+const { request } = Astro.props;
+const t = adminTranslator("join");
+const f = (key: string) => t(`detail.fields.${key}`);
+
+const pathFields: Field[] =
+  request.path === "staff"
+    ? [{ label: f("staff_role"), value: staffRoleLabel(request.staffRole) }]
+    : request.path === "creator"
+      ? [{ label: f("platforms"), value: platformLabels(request.platforms) }]
+      : [
+          { label: f("game"), value: request.game },
+          { label: f("game_roster"), value: gameRosterLabel(request.gameRoster) },
+        ];
+
+const sections: { title: string; fields: Field[] }[] = [
+  {
+    title: t("detail.sections.contact"),
+    fields: [
+      { label: f("discord"), value: request.discord },
+      { label: f("birth_date"), value: formatBirthDate(request.birthDate) },
+      { label: f("country"), value: request.country },
+      { label: f("availability"), value: request.availability },
+    ],
+  },
+  {
+    title: t("detail.sections.profile"),
+    fields: [
+      { label: f("path"), value: t(`path_names.${request.path}`) },
+      ...pathFields,
+      { label: f("links"), value: request.links, long: true },
+    ],
+  },
+  {
+    title: t("detail.sections.answers"),
+    fields: [
+      { label: f("experience"), value: request.experience, long: true },
+      { label: f("motivation"), value: request.motivation, long: true },
+    ],
+  },
+  {
+    title: t("detail.sections.source"),
+    fields: [
+      { label: f("source_page"), value: request.sourcePage },
+      { label: f("referrer"), value: request.referrer },
+      { label: f("utm_source"), value: request.utmSource },
+      { label: f("utm_medium"), value: request.utmMedium },
+      { label: f("utm_campaign"), value: request.utmCampaign },
+    ],
+  },
+];
+---
+
+<article class="request-detail">
+  <p class="request-detail__meta">
+    {t("detail.received")}
+    <time datetime={request.createdAt}>{formatDateTime(request.createdAt)}</time>{" "}
+    {t("detail.received_in", { language: LOCALE_LABELS[request.locale] })}
+  </p>
+
+  {sections
+    .filter((section) => section.fields.some((field) => field.value))
+    .map((section) => (
+      <section class="request-detail__section">
+        <h2 class="request-detail__title">{section.title}</h2>
+        <dl class="request-detail__list">
+          {section.fields
+            .filter((field) => field.value)
+            .map((field) => (
+              <div class:list={["request-detail__row", field.long && "request-detail__row--long"]}>
+                <dt>{field.label}</dt>
+                <dd>{field.value}</dd>
+              </div>
+            ))}
+        </dl>
+      </section>
+    ))}
+</article>

@@ -23,6 +23,8 @@ import type { MmrCutoffsRepository } from "@/domain/players/mmr-cutoffs.reposito
 import type { TeamDirectory, TeamLogoFiles } from "@/domain/teams/team.repository";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { ReminderLog, ReminderMailer } from "@/domain/tournaments/tournament-reminder";
+import type { JoinNotifier, JoinRequestRepository } from "@/domain/tryouts/join-request";
+import type { RecruitmentRepository } from "@/domain/tryouts/recruitment-path";
 import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { PICKEM_DISCORD_ROLE_ID } from "@config/pickem";
@@ -121,6 +123,9 @@ import { createSupabaseClient } from "./supabase/supabase";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
 import { createResendTryoutNotifier } from "./tryouts/tryout.resend-notifier";
+import { createSupabaseJoinRequestRepository } from "./tryouts/join-request.supabase-repository";
+import { createResendJoinNotifier } from "./tryouts/join.resend-notifier";
+import { createSupabaseRecruitmentRepository } from "./tryouts/recruitment.supabase-repository";
 import { createSupabaseReminderPreferences } from "./players/reminder-preferences.supabase";
 import { createSupabaseReminderLog } from "./tournaments/reminder-log.supabase";
 import { createResendReminderMailer } from "./tournaments/reminder.resend-mailer";
@@ -228,6 +233,12 @@ export const container = {
   },
   get tryoutRequestRepository(): TryoutRequestRepository {
     return resolveTryoutRequestRepository();
+  },
+  get recruitmentRepository(): RecruitmentRepository {
+    return createSupabaseRecruitmentRepository(resolveSupabaseClient());
+  },
+  get joinRequestRepository(): JoinRequestRepository {
+    return createSupabaseJoinRequestRepository(resolveSupabaseClient());
   },
   get pickemRepository(): PickemRepository {
     return resolvePickemRepository();
@@ -384,5 +395,14 @@ export const container = {
   createAdminAuth,
   get tryoutNotifier(): TryoutNotifier {
     return resolveTryoutNotifier();
+  },
+  /** Mismo remitente y destino que los tryouts: el aviso llega al mismo buzón del club. */
+  get joinNotifier(): JoinNotifier {
+    if (!RESEND_API_KEY) throw new Error("RESEND_API_KEY is not configured");
+    return createResendJoinNotifier({
+      apiKey: RESEND_API_KEY,
+      from: TRYOUT_EMAIL_FROM,
+      to: TRYOUT_EMAIL_TO,
+    });
   },
 };

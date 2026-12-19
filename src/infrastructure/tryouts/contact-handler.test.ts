@@ -39,11 +39,13 @@ function setup({
   limit = 5,
   notify = vi.fn().mockResolvedValue(undefined),
   save = vi.fn().mockResolvedValue(undefined),
+  open = true,
 } = {}) {
   const notifier: TryoutNotifier = { notify };
   const repository: TryoutRepository = { save };
   const handle = createContactHandler({
     limiter: createRateLimiter({ limit, windowMs: 60_000 }),
+    isOpen: async () => open,
     getRepository: () => repository,
     getNotifier: () => notifier,
   });
@@ -163,5 +165,16 @@ describe("contact handler", () => {
     await handle(request({ ...payload, [HONEYPOT_FIELD]: "spam" }), CLIENT);
 
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it("refuses applications while the tryouts are closed", async () => {
+    const { handle, save, notify } = setup({ open: false });
+
+    const response = await handle(request(payload), CLIENT);
+
+    expect(response.status).toBe(409);
+    await expect(response.json()).resolves.toEqual({ error: "closed" });
+    expect(save).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
   });
 });

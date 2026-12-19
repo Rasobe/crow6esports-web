@@ -1,0 +1,42 @@
+---
+import { getJoinRequest } from "@/application/admin/join-requests";
+import { requestIdSchema } from "@/infrastructure/admin/admin-schemas";
+import { container } from "@/infrastructure/container";
+import {
+  AdminNotice,
+  JoinRequestDetail,
+  ReviewForm,
+  StatusBadge,
+} from "@/ui/features/admin/components";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const id = requestIdSchema.safeParse(Astro.params.id);
+const request = id.success ? await getJoinRequest(container.joinRequestRepository, id.data) : null;
+if (!request) return Astro.redirect("/admin/join");
+
+const { searchParams } = Astro.url;
+const saved = searchParams.get("saved") === "1";
+const error = searchParams.get("error");
+const t = adminTranslator("join");
+const tCommon = adminTranslator("common");
+const errorMessage =
+  error === "invalid" ? t("invalid") : error ? tCommon("save_failed") : undefined;
+---
+
+<AdminLayout title={request.discord} current="join">
+  <a class="admin__back" href="/admin/join">
+    {t("back")}
+  </a>
+  <h1 class="admin__title">
+    {request.discord} <StatusBadge status={request.status} />
+  </h1>
+  <div class="admin__split">
+    <JoinRequestDetail request={request} />
+    <div class="admin__aside">
+      {saved && <AdminNotice tone="success" message={tCommon("saved")} />}
+      {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+      <ReviewForm request={request} action={`/api/admin/join/${request.id}`} />
+    </div>
+  </div>
+</AdminLayout>
