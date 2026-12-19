@@ -3,12 +3,17 @@ import { getTournamentPage, listPublicTournaments } from "@/application/tourname
 import {
   announcementKey,
   articlesToAnnounce,
+  onAirAnnouncement,
   tournamentsToAnnounce,
   type AnnouncementLog,
   type PublicAnnouncement,
   type PublicAnnouncer,
 } from "@/domain/announcements/public-announcement";
 import type { ArticleRepository } from "@/domain/news/article.repository";
+import type { TournamentEntry } from "@/domain/tournaments/entry";
+import { numberMatches } from "@/domain/tournaments/match-number";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 
 export interface PublicAnnouncementDeps {
@@ -54,14 +59,46 @@ export async function announcePublicNews(
   deps: PublicAnnouncementDeps,
   now: Date,
 ): Promise<{ announced: string[] }> {
-  const { announcer } = deps;
-  if (!announcer) return { announced: [] };
+  if (!deps.announcer) return { announced: [] };
   const announced: string[] = [];
   for (const announcement of await dueAnnouncements(deps, now)) {
-    const key = announcementKey(announcement);
-    if (!(await deps.log.claim(key))) continue;
-    await announcer.publish(deps.message(announcement));
-    announced.push(key);
+    if (await publishOnce(deps, announcement)) announced.push(announcementKey(announcement));
   }
   return { announced };
+}
+
+/** Lo publica si nadie lo ha publicado antes; false si ya estaba o no hay webhook. */
+export async function publishOnce(
+  { log, announcer, message }: Pick<PublicAnnouncementDeps, "log" | "announcer" | "message">,
+  announcement: PublicAnnouncement,
+): Promise<boolean> {
+  if (!announcer || !(await log.claim(announcementKey(announcement)))) return false;
+  await announcer.publish(message(announcement));
+  return true;
+}
+
+export type OnAirDeps = Pick<PublicAnnouncementDeps, "log" | "announcer" | "message"> & {
+  listMatches: (tournamentId: string) => Promise<TournamentMatch[]>;
+  listEntries: () => Promise<TournamentEntry[]>;
+};
+
+/**
+ * Avisa en el canal público de que una serie sale en antena, con el enlace al directo. Una vez por
+ * serie: volver a ponerla en antena tras una pausa no repite el aviso.
+ */
+export async function announceSeriesOnAir(
+  deps: OnAirDeps,
+  tournament: Tournament,
+  matchId: string,
+): Promise<boolean> {
+  if (!deps.announcer || tournament.isPrivate || !tournament.streamUrl) return false;
+  const [matches, entries] = await Promise.all([
+    deps.listMatches(tournament.id),
+    deps.listEntries(),
+  ]);
+  const match = matches.find((item) => item.id === matchId);
+  if (!match) return false;
+  const number = numberMatches(matches).get(match.id) ?? 0;
+  const announcement = onAirAnnouncement(tournament, match, number, entries);
+  return announcement ? publishOnce(deps, announcement) : false;
 }

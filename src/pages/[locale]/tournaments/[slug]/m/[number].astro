@@ -78,6 +78,17 @@ if (context && player) {
     }),
   ]);
 }
+// Sin la mesa, la serie se ve igual, solo sin el directo
+const onAirId =
+  tournament.status === "live" && tournament.streamUrl
+    ? await container.broadcasts
+        .findState(tournament.id)
+        .then((state) => state.matchId)
+        .catch((error: unknown) => {
+          console.error("The broadcast state could not be loaded", error);
+          return null;
+        })
+    : null;
 const params = Astro.url.searchParams;
 const names = [match.teamAId, match.teamBId].map(
   (id) => entries.find((entry) => entry.id === id)?.name ?? t("tbd"),
@@ -99,6 +110,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     replays={replays}
     replaySeats={replaySeats}
     isSignedIn={player !== null}
+    isOnAir={onAirId === match.id && match.status !== "finished"}
     done={params.get("done")}
     error={params.get("error")}
   />

@@ -1,0 +1,31 @@
+---
+import { getCasterSheet } from "@/application/tournaments/caster-sheet";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { CasterSheet } from "@/ui/features/admin/components";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+const sheet = slug.success
+  ? await getCasterSheet(
+      container.tournamentDirectory,
+      container.broadcasts,
+      slug.data,
+      Astro.url.searchParams.get("m"),
+    )
+  : null;
+if (!sheet) return Astro.redirect("/admin/tournaments");
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+const t = adminTranslator("tournaments.casters");
+const { tournament } = sheet.page;
+---
+
+<AdminLayout title={t("title", { name: tournament.name })} current="tournaments">
+  <a class="admin__back" href={`/admin/tournaments/${tournament.slug}/live`}>
+    {t("back")}
+  </a>
+  <h1 class="admin__title">{t("title", { name: tournament.name })}</h1>
+  <CasterSheet sheet={sheet} path={`/admin/tournaments/${tournament.slug}/casters`} />
+</AdminLayout>

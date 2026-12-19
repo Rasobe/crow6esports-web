@@ -51,4 +51,25 @@ describe("publicAnnouncementMessage", () => {
     );
     expect(text).toBe("📰 **Cup results**\nThe podium.\nhttps://crow6esports.com/en/news/cup");
   });
+
+  it("sends people to the stream when a series goes on air", () => {
+    const text = publicAnnouncementMessage(
+      {
+        kind: "on_air",
+        tournament: { id: "t1", slug: "copa", name: "Copa" },
+        matchId: "m1",
+        number: 3,
+        teams: ["Halcones", "_Nebula_"],
+        streamUrl: "https://twitch.tv/crow6",
+      },
+      SITE,
+    );
+    expect(text).toBe(
+      [
+        "🔴 **En directo: Halcones contra \\_Nebula\\_**",
+        "Serie 3 de Copa",
+        "Míralo aquí: https://twitch.tv/crow6",
+      ].join("\n"),
+    );
+  });
 });

@@ -55,5 +55,14 @@ export function publicAnnouncementMessage(
         `${siteUrl}/${article.locale}/news/${article.slug}`,
       ].join("\n");
     }
+    case "on_air": {
+      const { tournament, number, teams, streamUrl } = announcement;
+      const [a, b] = teams.map(escapeMarkdown);
+      return [
+        `🔴 **En directo: ${a} contra ${b}**`,
+        `Serie ${number} de ${escapeMarkdown(tournament.name)}`,
+        `Míralo aquí: ${streamUrl}`,
+      ].join("\n");
+    }
   }
 }

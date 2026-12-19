@@ -7,16 +7,19 @@ interface Props {
   label: string;
   /** Lo que dice el botón un momento después de copiar. */
   copiedLabel: string;
+  /** Solo el botón, para listas con muchos enlaces; la dirección va en su título. */
+  isCompact?: boolean;
 }
 
-const { url, label, copiedLabel } = Astro.props;
+const { url, label, copiedLabel, isCompact = false } = Astro.props;
 ---
 
-<div class="copy-link">
-  <code class="copy-link__url">{url}</code>
+<div class:list={["copy-link", { "copy-link--compact": isCompact }]}>
+  {!isCompact && <code class="copy-link__url">{url}</code>}
   <button
     type="button"
     class="btn btn--primary btn--sm"
+    title={isCompact ? url : undefined}
     data-copy-link={url}
     data-copied={copiedLabel}
   >

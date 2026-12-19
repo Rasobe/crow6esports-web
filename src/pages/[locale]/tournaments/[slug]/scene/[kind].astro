@@ -1,0 +1,33 @@
+---
+import { getBroadcastPage } from "@/application/tournaments/broadcast";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { TournamentScene } from "@/ui/features/tournaments/components";
+import { isSceneKind, sceneView } from "@/ui/features/tournaments/lib/scene-view";
+import { createTranslator } from "@/ui/i18n";
+import { OverlayLayout } from "@/ui/layouts";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+const { kind } = Astro.params;
+if (!slug.success || !isSceneKind(kind)) return Astro.rewrite("/404");
+
+let loaded: Awaited<ReturnType<typeof getBroadcastPage>>;
+try {
+  loaded = await getBroadcastPage(container.tournamentDirectory, container.broadcasts, slug.data);
+} catch (error) {
+  console.error("Tournament scene could not be loaded", error);
+  // Con un error, OBS conserva la última escena que tenía
+  return new Response(null, { status: 503 });
+}
+if (!loaded) return Astro.rewrite("/404");
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+const { page, broadcast } = loaded;
+const layout = Astro.url.searchParams.get("layout") === "vertical" ? "vertical" : "horizontal";
+const t = createTranslator(Astro.locals.locale, "tournaments");
+const view = sceneView(page, broadcast, kind, t);
+---
+
+<OverlayLayout title={page.tournament.name}>
+  <TournamentScene view={view} layout={layout} isBare={Astro.url.searchParams.has("bare")} />
+</OverlayLayout>
