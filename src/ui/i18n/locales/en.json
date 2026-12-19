@@ -2308,7 +2308,8 @@
       },
       "retention_scheduled": "This tournament's chat and evidence are deleted on {date}.",
       "retention_deleted": "This tournament's chat and evidence were deleted on {date}.",
-      "live": "Live"
+      "live": "Live",
+      "on_air": "This series is live on stream"
     },
     "tbd": "TBD",
     "bye": "Bye",

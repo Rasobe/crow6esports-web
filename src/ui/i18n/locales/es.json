@@ -2308,7 +2308,8 @@
       },
       "retention_scheduled": "El chat y las pruebas de este torneo se borran el {date}.",
       "retention_deleted": "El chat y las pruebas de este torneo se borraron el {date}.",
-      "live": "En directo"
+      "live": "En directo",
+      "on_air": "Esta serie se está retransmitiendo en directo"
     },
     "tbd": "Por decidir",
     "bye": "Descansa",

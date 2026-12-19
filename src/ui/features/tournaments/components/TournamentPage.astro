@@ -14,13 +14,13 @@ import { createMatchContext, liveRefreshMs, startText } from "../lib/match-view"
 import type { Announcement } from "@/domain/tournaments/announcement";
 import { parseRules } from "@/domain/tournaments/rules";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
-import { streamEmbedUrl } from "../lib/stream-embed";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
 import TournamentAnnouncements from "./_components/TournamentAnnouncements.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 import TournamentPodium from "./_components/TournamentPodium.astro";
 import TournamentTeams from "./_components/TournamentTeams.astro";
+import StreamPlayer from "./_components/StreamPlayer.astro";
 
 interface Props {
   page: TournamentPageData;
@@ -70,7 +70,6 @@ const nextDetail = next && [nextTime, `Bo${next.bestOf}`].filter(Boolean).join("
 const calendarEvent =
   tournament.status === "finished" ? null : calendarEventFor(tournament, locale);
 const tc = createTranslator(locale, "tournaments.calendar");
-const embed = tournament.streamUrl && streamEmbedUrl(tournament.streamUrl, Astro.url.hostname);
 const facts = [
   { label: t("facts.mode"), value: tournament.mode },
   { label: t("facts.format"), value: t(`formats.${tournament.format}`) },
@@ -187,26 +186,11 @@ const facts = [
   </nav>
 
   {current === "stream" && tournament.streamUrl && (
-    <section class="tournament-stream" aria-label={t("tabs.stream")}>
-      {embed && (
-        <iframe
-          class="tournament-stream__player"
-          src={embed}
-          title={t("stream_title", { name: tournament.name })}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-          referrerpolicy="strict-origin-when-cross-origin"
-          allowfullscreen
-        />
-      )}
-      <a
-        class="tournament-link"
-        href={tournament.streamUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {t("stream_open")}
-      </a>
-    </section>
+    <StreamPlayer
+      streamUrl={tournament.streamUrl}
+      tournamentName={tournament.name}
+      label={t("tabs.stream")}
+    />
   )}
 
   {current === "rules" && (
