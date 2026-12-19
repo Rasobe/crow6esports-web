@@ -158,7 +158,8 @@
     }
   }
 
-  // Vertical (1080 × 1920): cabecera de la escena, encima de la partida entera
+  // Vertical (1080 × 1920): cabecera de la escena, encima de la partida entera.
+  // Emblema, nombre y victorias en filas fijas para que los dos equipos queden nivelados
   .scorebug--vertical {
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
@@ -168,8 +169,11 @@
     border-top: 2px solid var(--brand);
 
     .scorebug__side {
-      flex-direction: column;
+      display: grid;
+      grid-template-rows: 9rem auto auto;
       gap: var(--space-4);
+      justify-items: center;
+      min-width: 0;
     }
 
     .scorebug__side--right {
@@ -177,13 +181,20 @@
     }
 
     .scorebug__logo {
-      --scorebug-logo-h: 11rem;
+      --scorebug-logo-h: 9rem;
       --scorebug-logo-max-w: 16rem;
+    }
+
+    .scorebug__monogram {
+      color: var(--text-secondary);
+      font-family: var(--ff-display);
+      font-size: 6.5rem;
+      line-height: 1;
     }
 
     .scorebug__name {
       max-width: 100%;
-      font-size: 4.5rem;
+      font-size: 2.5rem;
     }
 
     .scorebug__win {
