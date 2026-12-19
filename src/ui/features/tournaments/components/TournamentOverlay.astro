@@ -5,7 +5,7 @@ import "./tournament-overlay.scss";
 import type { TournamentPage } from "@/application/tournaments/tournaments";
 import { createTranslator } from "@/ui/i18n";
 import { bracketSections } from "../lib/bracket-view";
-import { createMatchContext } from "../lib/match-view";
+import { createMatchContext, liveRefreshMs } from "../lib/match-view";
 import { visibleSections } from "../lib/overlay-view";
 import BracketRounds from "./_components/BracketRounds.astro";
 import SwissTable from "./_components/SwissTable.astro";
@@ -27,7 +27,10 @@ const groupTitle = (index: number) =>
 ---
 
 {/* Se refresca también antes de empezar: OBS suele estar listo antes que el cuadro */}
-<tournament-page data-live={String(tournament.status !== "finished")}>
+<tournament-page
+  data-live={String(tournament.status !== "finished")}
+  data-refresh-ms={liveRefreshMs(context)}
+>
   <bracket-overlay class="bracket-overlay">
     <div class="bracket-overlay__content" data-live-region="overlay">
       {sections.map((section) => (

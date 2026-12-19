@@ -6,6 +6,7 @@ import { numberMatches } from "@/domain/tournaments/match-number";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Translate } from "@/ui/i18n";
+import { displayScore, type LiveGames } from "@/domain/tournaments/broadcast";
 
 /** Lo que necesita cualquier partido para pintarse, calculado una vez por página. */
 export interface MatchContext {
@@ -18,16 +19,19 @@ export interface MatchContext {
   sources: ReadonlyMap<string, SlotSource>;
   /** Hora aproximada de los que aún no la tienen. Vacío si el torneo no se está jugando. */
   estimates: ReadonlyMap<string, string>;
+  /** Las partidas de las series a medias. */
+  liveGames: ReadonlyMap<string, LiveGames>;
 }
 
 interface MatchesPage {
   tournament: Pick<Tournament, "slug" | "mode" | "status">;
   entries: readonly PublicEntry[];
   matches: readonly TournamentMatch[];
+  liveGames?: ReadonlyMap<string, LiveGames>;
 }
 
 export const createMatchContext = (
-  { tournament, entries, matches }: MatchesPage,
+  { tournament, entries, matches, liveGames = new Map() }: MatchesPage,
   mine: ReadonlySet<string> = new Set(),
 ): MatchContext => ({
   slug: tournament.slug,
@@ -37,7 +41,20 @@ export const createMatchContext = (
   numbers: numberMatches(matches),
   sources: slotSources(matches),
   estimates: tournament.status === "live" ? estimateStartTimes(matches, new Date()) : new Map(),
+  liveGames,
 });
+
+/** Se está jugando: lleva alguna partida y aún no se ha cerrado. */
+export const isLiveMatch = (
+  match: TournamentMatch,
+  { liveGames }: Pick<MatchContext, "liveGames">,
+) => match.status !== "finished" && (liveGames.get(match.id)?.length ?? 0) > 0;
+
+/** Con series a medias, la página se refresca más a menudo. */
+export const liveRefreshMs = ({
+  liveGames,
+}: Pick<MatchContext, "liveGames">): number | undefined =>
+  liveGames.size > 0 ? 10_000 : undefined;
 
 /** La hora del partido o, si aún no la tiene, la aproximada ("aprox. sáb, 18:45"). */
 export function startText(
@@ -63,12 +80,19 @@ export interface SlotView {
   result: "won" | "lost" | undefined;
 }
 
+function scoreOf(match: TournamentMatch, slot: SeriesSlot, context: MatchContext): number | null {
+  if (!isLiveMatch(match, context)) return slot === "a" ? match.scoreA : match.scoreB;
+  const { scoreA, scoreB } = displayScore(match, context.liveGames.get(match.id) ?? []);
+  return slot === "a" ? scoreA : scoreB;
+}
+
 export function slotView(
   match: TournamentMatch,
   slot: SeriesSlot,
-  { entries, sources, numbers }: MatchContext,
+  context: MatchContext,
   t: Translate,
 ): SlotView {
+  const { entries, sources, numbers } = context;
   const id = slot === "a" ? match.teamAId : match.teamBId;
   const entry = id ? entries.get(id) : undefined;
   const source = sources.get(`${match.id}:${slot}`);
@@ -79,7 +103,7 @@ export function slotView(
   return {
     entry,
     name: entry?.name ?? (isBye(match) ? t("bye") : pending),
-    score: slot === "a" ? match.scoreA : match.scoreB,
+    score: scoreOf(match, slot, context),
     result: isDecided ? (id === match.winnerId ? "won" : "lost") : undefined,
   };
 }

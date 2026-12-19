@@ -22,7 +22,13 @@ import { TeamMark } from "@/ui/shared/components";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { matchRoundTitle } from "../lib/bracket-view";
-import { createMatchContext, slotView, startText } from "../lib/match-view";
+import {
+  createMatchContext,
+  isLiveMatch,
+  liveRefreshMs,
+  slotView,
+  startText,
+} from "../lib/match-view";
 import { reportFormState } from "../lib/report-view";
 import MatchChat from "./MatchChat.astro";
 import EntryRoster from "./_components/EntryRoster.astro";
@@ -56,7 +62,13 @@ const context = createMatchContext(page);
 
 const isFinished = match.status === "finished";
 const canPlay = isPlayable(match);
-const status = isFinished ? "finished" : canPlay ? "ready" : "waiting";
+const status = isFinished
+  ? "finished"
+  : isLiveMatch(match, context)
+    ? "live"
+    : canPlay
+      ? "ready"
+      : "waiting";
 const slots = (["a", "b"] as const).map((slot) => ({
   ...slotView(match, slot, context, t),
   checkedInAt: readyAt(match, slot),
@@ -112,7 +124,11 @@ const retentionText =
 const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=bracket`;
 ---
 
-<tournament-page class="tournament" data-live={String(tournament.status === "live")}>
+<tournament-page
+  class="tournament"
+  data-live={String(tournament.status === "live")}
+  data-refresh-ms={liveRefreshMs(context)}
+>
   <a class="tournament-link match-page__back" href={backHref}>
     ← {tournament.name}
   </a>

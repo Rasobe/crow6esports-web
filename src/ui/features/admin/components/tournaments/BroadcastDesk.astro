@@ -1,0 +1,304 @@
+---
+import "./broadcast-desk.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { BroadcastSnapshot } from "@/application/tournaments/broadcast";
+import { closingScore } from "@/domain/tournaments/broadcast";
+import type { TournamentEntry } from "@/domain/tournaments/entry";
+import { numberMatches } from "@/domain/tournaments/match-number";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import Scorebug from "@/ui/features/tournaments/components/Scorebug.astro";
+import { matchRoundTitle } from "@/ui/features/tournaments/lib/bracket-view";
+import { scorebugView, winPips } from "@/ui/features/tournaments/lib/scorebug-view";
+import { createTranslator } from "@/ui/i18n";
+import CopyLink from "@/ui/shared/components/copy-link/CopyLink.astro";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import {
+  deskQueues,
+  screenSlots,
+  selectedSeriesId,
+  type DeskSeries,
+} from "../../lib/broadcast-desk";
+
+interface Props {
+  tournament: Tournament;
+  entries: readonly TournamentEntry[];
+  matches: readonly TournamentMatch[];
+  broadcast: BroadcastSnapshot;
+  requestedId: string | null;
+  obsLinks: readonly { label: string; url: string }[];
+}
+
+const { tournament, entries, matches, broadcast, requestedId, obsLinks } = Astro.props;
+const t = adminTranslator("tournaments.broadcast");
+const tPublic = createTranslator(ADMIN_LOCALE, "tournaments");
+const { state } = broadcast;
+const deskAction = `/api/admin/tournaments/broadcast/${tournament.slug}`;
+const panelAction = `/api/admin/tournaments/${tournament.slug}`;
+const deskPath = `/admin/tournaments/${tournament.slug}/live`;
+const isLive = tournament.status === "live";
+
+const numbers = numberMatches(matches);
+const queues = deskQueues(matches, numbers, broadcast);
+const selectedId = selectedSeriesId(requestedId, queues, state.matchId);
+const selected = matches.find((match) => match.id === selectedId) ?? null;
+const view = scorebugView({ entries, matches }, selectedId, broadcast, tPublic);
+const onAir = scorebugView({ entries, matches }, state.matchId, broadcast, tPublic);
+const isSelectedOnAir = selectedId !== null && selectedId === state.matchId;
+const slots = screenSlots(isSelectedOnAir && state.isSwapped);
+const selectedGames = (selectedId && broadcast.liveGames.get(selectedId)) || [];
+const closing = selected ? closingScore(selected.bestOf, selectedGames) : null;
+const isOpen = isLive && selected !== null && selected.status !== "finished";
+
+const names = new Map(entries.map((entry) => [entry.id, entry.tag ?? entry.name]));
+const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : "?");
+const queueSections = [
+  { id: "live", title: t("queues.live"), items: queues.live },
+  { id: "next", title: t("queues.next"), items: queues.next },
+  { id: "finished", title: t("queues.finished"), items: queues.finished },
+] as const;
+const errorMessages = Object.fromEntries(
+  [
+    "series_decided",
+    "match_closed",
+    "no_games",
+    "busy",
+    "wrong_status",
+    "not_found",
+    "offline",
+    "failed",
+  ].map((code) => [code, t(`errors.${code}`)]),
+);
+const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
+---
+
+<broadcast-desk class="desk" data-refresh-ms="4000" data-errors={JSON.stringify(errorMessages)}>
+  <p class="desk__message" role="status" data-desk-message></p>
+  {!isLive && <p class="desk__notice">{t("not_live")}</p>}
+
+  <div class="desk__grid">
+    <nav class="desk__queues" aria-label={t("queues.label")} data-desk-region="queues">
+      {queueSections.map(({ id, title, items }) => (
+        <section class="desk__queue" data-queue={id}>
+          <h2 class="desk__heading">
+            {title} <span class="desk__count">{items.length}</span>
+          </h2>
+          {items.length === 0 ? (
+            <p class="desk__empty">{t(`queues.empty_${id}`)}</p>
+          ) : (
+            <ul class="desk__series-list">
+              {items.map((item) => (
+                <li>
+                  <a
+                    class:list={[
+                      "desk__series",
+                      { "is-selected": item.match.id === selectedId, "is-on-air": item.isOnAir },
+                    ]}
+                    href={seriesHref(item)}
+                    aria-current={item.match.id === selectedId ? "true" : undefined}
+                    data-desk-select
+                  >
+                    <span class="desk__series-number">
+                      {t("series_number", { n: item.number })}
+                    </span>
+                    <span class="desk__series-teams">
+                      {nameOf(item.match.teamAId)} <em>{item.scoreA}</em>
+                      <span aria-hidden="true">:</span>
+                      <em>{item.scoreB}</em> {nameOf(item.match.teamBId)}
+                    </span>
+                    <span class="desk__series-round">
+                      {matchRoundTitle(item.match, matches, tPublic)}
+                    </span>
+                    {item.isOnAir && <span class="desk__tally">{t("on_air")}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </nav>
+
+    <section class="desk__stage" aria-label={t("stage.label")} data-desk-region="stage">
+      {view && selected ? (
+        <>
+          <header class="desk__stage-head">
+            <div>
+              <p class="desk__kicker">
+                {t("series_number", { n: view.number })} · {view.round} · BO{view.bestOf}
+              </p>
+              <p class:list={["desk__status", { "is-on-air": isSelectedOnAir }]}>
+                {isSelectedOnAir ? t("stage.on_air") : t("stage.preview")}
+              </p>
+            </div>
+            {!isSelectedOnAir && (
+              <form method="post" action={deskAction} data-desk-action>
+                <input type="hidden" name="intent" value="on_air" />
+                <input type="hidden" name="matchId" value={selected.id} />
+                <button class="btn btn--primary btn--md" type="submit" data-key="p">
+                  {t("stage.take")} <kbd>P</kbd>
+                </button>
+              </form>
+            )}
+          </header>
+
+          <div class="desk__score">
+            {(["left", "right"] as const).map((side) => {
+              const team = view[side];
+              const key = side === "left" ? "a" : "l";
+              return (
+                <div class:list={["desk__team", `desk__team--${side}`]}>
+                  <p class="desk__team-name">{team.name}</p>
+                  <p class="desk__team-score">{team.score}</p>
+                  <span class="desk__pips" aria-hidden="true">
+                    {winPips(view, team.score).map((isWon) => (
+                      <span class:list={["desk__pip", { "is-won": isWon }]} />
+                    ))}
+                  </span>
+                  <form method="post" action={deskAction} data-desk-action>
+                    <input type="hidden" name="intent" value="game" />
+                    <input type="hidden" name="matchId" value={selected.id} />
+                    <input type="hidden" name="winner" value={slots[side]} />
+                    <button
+                      class="btn btn--primary btn--md desk__win"
+                      type="submit"
+                      data-key={key}
+                      disabled={!isOpen || closing !== null}
+                      aria-label={t("stage.win", { team: team.name })}
+                    >
+                      {t("stage.add_game")} <kbd>{key.toUpperCase()}</kbd>
+                    </button>
+                  </form>
+                </div>
+              );
+            })}
+          </div>
+
+          <ol class="desk__games" aria-label={t("stage.games")}>
+            {Array.from({ length: view.bestOf }, (_, index) => {
+              const winner = view.games[index];
+              return (
+                <li class:list={["desk__game", winner && `is-${winner}`]}>
+                  <span>{t("stage.game", { n: index + 1 })}</span>
+                  <strong>
+                    {winner ? (view[winner].tag ?? view[winner].name) : t("stage.game_pending")}
+                  </strong>
+                </li>
+              );
+            })}
+          </ol>
+
+          <div class="desk__stage-actions">
+            <form method="post" action={deskAction} data-desk-action>
+              <input type="hidden" name="intent" value="undo" />
+              <input type="hidden" name="matchId" value={selected.id} />
+              <button
+                class="btn btn--ghost btn--md"
+                type="submit"
+                data-key="z"
+                disabled={!isOpen || selectedGames.length === 0}
+              >
+                {t("stage.undo")} <kbd>Z</kbd>
+              </button>
+            </form>
+            {isOpen && closing && (
+              <form method="post" action={panelAction} class="desk__close">
+                <input type="hidden" name="intent" value="result" />
+                <input type="hidden" name="matchId" value={selected.id} />
+                <input type="hidden" name="scoreA" value={closing.scoreA} />
+                <input type="hidden" name="scoreB" value={closing.scoreB} />
+                <input type="hidden" name="returnTo" value="live" />
+                <p>{t("stage.decided")}</p>
+                <button class="btn btn--primary btn--md" type="submit">
+                  {t("stage.close", { score: `${closing.scoreA}-${closing.scoreB}` })}
+                </button>
+              </form>
+            )}
+            {selected.status === "finished" && <p class="desk__closed">{t("stage.closed")}</p>}
+          </div>
+          <p class="desk__shortcuts">
+            <span>
+              <kbd>A</kbd> <kbd>L</kbd> {t("keys.win")}
+            </span>
+            <span>
+              <kbd>Z</kbd> {t("keys.undo")}
+            </span>
+            <span>
+              <kbd>P</kbd> {t("keys.take")}
+            </span>
+            <span>
+              <kbd>S</kbd> {t("keys.swap")}
+            </span>
+            <span>
+              <kbd>H</kbd> {t("keys.hide")}
+            </span>
+          </p>
+        </>
+      ) : (
+        <p class="desk__empty desk__empty--stage">{t("stage.empty")}</p>
+      )}
+    </section>
+
+    <aside class="desk__program" aria-label={t("program.label")}>
+      <div data-desk-region="program">
+        <h2 class="desk__heading">{t("program.title")}</h2>
+        <div class="desk__monitor">
+          {onAir ? (
+            <div class="desk__monitor-frame">
+              <Scorebug
+                view={onAir}
+                layout="horizontal"
+                isHidden={state.isHidden}
+                locale={ADMIN_LOCALE}
+              />
+            </div>
+          ) : (
+            <p class="desk__empty">{t("program.nothing")}</p>
+          )}
+          {onAir && state.isHidden && <p class="desk__monitor-note">{t("program.hidden_note")}</p>}
+        </div>
+        {onAir && (
+          <div class="desk__program-actions">
+            <form method="post" action={deskAction} data-desk-action>
+              <input type="hidden" name="intent" value="options" />
+              <input type="hidden" name="isSwapped" value={String(!state.isSwapped)} />
+              <input type="hidden" name="isHidden" value={String(state.isHidden)} />
+              <button class="btn btn--outline btn--md" type="submit" data-key="s">
+                {t("program.swap")} <kbd>S</kbd>
+              </button>
+            </form>
+            <form method="post" action={deskAction} data-desk-action>
+              <input type="hidden" name="intent" value="options" />
+              <input type="hidden" name="isSwapped" value={String(state.isSwapped)} />
+              <input type="hidden" name="isHidden" value={String(!state.isHidden)} />
+              <button class="btn btn--outline btn--md" type="submit" data-key="h">
+                {state.isHidden ? t("program.show") : t("program.hide")} <kbd>H</kbd>
+              </button>
+            </form>
+            <form method="post" action={deskAction} data-desk-action>
+              <input type="hidden" name="intent" value="off_air" />
+              <button class="btn btn--ghost btn--md desk__danger" type="submit">
+                {t("program.off_air")}
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
+
+      <details class="desk__links">
+        <summary class="desk__heading">{t("obs.title")}</summary>
+        <p class="desk__help">{t("obs.help")}</p>
+        {obsLinks.map(({ label, url }) => (
+          <div class="desk__link">
+            <p>{label}</p>
+            <CopyLink url={url} label={t("obs.copy")} copiedLabel={t("obs.copied")} />
+          </div>
+        ))}
+      </details>
+    </aside>
+  </div>
+</broadcast-desk>
+
+<script>
+  import "../../lib/broadcast-desk-element";
+</script>

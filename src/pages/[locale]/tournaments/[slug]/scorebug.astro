@@ -1,0 +1,32 @@
+---
+import { getBroadcastPage } from "@/application/tournaments/broadcast";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { TournamentScorebug } from "@/ui/features/tournaments/components";
+import { scorebugView } from "@/ui/features/tournaments/lib/scorebug-view";
+import { createTranslator } from "@/ui/i18n";
+import { OverlayLayout } from "@/ui/layouts";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+let loaded: Awaited<ReturnType<typeof getBroadcastPage>> = null;
+try {
+  if (slug.success) {
+    loaded = await getBroadcastPage(container.tournamentDirectory, container.broadcasts, slug.data);
+  }
+} catch (error) {
+  console.error("Tournament scorebug could not be loaded", error);
+  // Con un error, OBS conserva el último marcador que tenía
+  return new Response(null, { status: 503 });
+}
+if (!loaded) return Astro.rewrite("/404");
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+const { page, broadcast } = loaded;
+const layout = Astro.url.searchParams.get("layout") === "vertical" ? "vertical" : "horizontal";
+const t = createTranslator(Astro.locals.locale, "tournaments");
+const view = scorebugView(page, broadcast.state.matchId, broadcast, t);
+---
+
+<OverlayLayout title={page.tournament.name}>
+  <TournamentScorebug view={view} layout={layout} isHidden={broadcast.state.isHidden} />
+</OverlayLayout>

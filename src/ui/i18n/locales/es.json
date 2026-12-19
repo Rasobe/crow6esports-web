@@ -2187,7 +2187,8 @@
       "status": {
         "waiting": "Esperando rivales",
         "ready": "Por jugar",
-        "finished": "Terminado"
+        "finished": "Terminado",
+        "live": "En juego"
       },
       "forfeit": "Gana: el rival no apareció",
       "disqualified": "Gana: el rival está descalificado",
@@ -2306,7 +2307,8 @@
         "save": "Guardar"
       },
       "retention_scheduled": "El chat y las pruebas de este torneo se borran el {date}.",
-      "retention_deleted": "El chat y las pruebas de este torneo se borraron el {date}."
+      "retention_deleted": "El chat y las pruebas de este torneo se borraron el {date}.",
+      "live": "En directo"
     },
     "tbd": "Por decidir",
     "bye": "Descansa",
@@ -2501,6 +2503,12 @@
       "showcase_title": "Vitrina de equipos",
       "showcase_help": "Los equipos con más títulos en los torneos por equipos; luego cuentan los podios y las series ganadas.",
       "position_label": "Puesto {position}"
+    },
+    "scorebug": {
+      "final": "Final",
+      "upcoming": "A punto de empezar",
+      "game": "Partida {n}",
+      "wins": "{wins} de {need} partidas ganadas"
     }
   },
   "admin": {
@@ -3272,6 +3280,78 @@
         "copy": "Copiar",
         "copy_body": "Copiar cuerpo",
         "copied": "Copiado"
+      },
+      "broadcast": {
+        "title": "Realización · {name}",
+        "back": "Volver al torneo",
+        "open": "Abrir la mesa de realización",
+        "open_help": "Marcador en directo partida a partida, serie en antena y enlaces para OBS.",
+        "no_matches": "El cuadro aún no está creado. Cuando empiece el torneo, aquí podrás llevar el directo.",
+        "not_live": "El torneo no está en juego: puedes preparar qué sale en antena, pero no apuntar partidas.",
+        "closed_notice": "Serie cerrada. El cuadro ya ha avanzado.",
+        "on_air": "En antena",
+        "series_number": "Partido {n}",
+        "queues": {
+          "label": "Series del torneo",
+          "live": "En juego",
+          "next": "Siguientes",
+          "finished": "Acabadas",
+          "empty_live": "Ninguna serie a medias.",
+          "empty_next": "No hay series esperando con sus dos equipos.",
+          "empty_finished": "Todavía no ha acabado ninguna."
+        },
+        "stage": {
+          "label": "Serie elegida",
+          "on_air": "En antena",
+          "preview": "Vista previa",
+          "take": "Poner en antena",
+          "win": "Partida para {team}",
+          "games": "Partidas de la serie",
+          "game": "Partida {n}",
+          "game_pending": "Sin jugar",
+          "undo": "Deshacer la última",
+          "decided": "Serie decidida.",
+          "close": "Cerrar la serie {score}",
+          "closed": "Serie cerrada. Para corregirla, hazlo desde la gestión del torneo.",
+          "empty": "Elige una serie de la lista para llevarla.",
+          "add_game": "+1 partida"
+        },
+        "program": {
+          "label": "Salida en directo",
+          "title": "Lo que ve el público",
+          "nothing": "No hay ninguna serie en antena: el marcador de OBS está vacío.",
+          "hidden_note": "El marcador está escondido en OBS.",
+          "swap": "Cambiar lados",
+          "hide": "Esconder el marcador",
+          "show": "Enseñar el marcador",
+          "off_air": "Quitar de antena"
+        },
+        "obs": {
+          "title": "Enlaces para OBS",
+          "help": "Añádelos como fuente de navegador. Fondo transparente y se actualizan solos.",
+          "horizontal": "Marcador horizontal (1920 × 1080)",
+          "vertical": "Marcador vertical para móvil (1080 × 1920)",
+          "bracket": "Cuadro entero",
+          "copy": "Copiar",
+          "copied": "Copiado"
+        },
+        "keys": {
+          "win": "partida izquierda / derecha",
+          "undo": "deshacer",
+          "take": "poner en antena",
+          "swap": "cambiar lados",
+          "hide": "esconder o enseñar"
+        },
+        "errors": {
+          "series_decided": "La serie ya está decidida: ciérrala o deshaz la última partida.",
+          "match_closed": "Esa serie ya está cerrada o aún no tiene sus dos equipos.",
+          "no_games": "No hay ninguna partida que deshacer.",
+          "busy": "Otra persona acaba de cambiar el marcador. Ya ves el actual: vuelve a intentarlo si hace falta.",
+          "wrong_status": "El torneo no está en juego.",
+          "not_found": "Esa serie ya no existe.",
+          "offline": "Sin conexión. Revisa la red y vuelve a intentarlo.",
+          "failed": "No se ha podido guardar. Vuelve a intentarlo."
+        }
       }
     },
     "pickem": {

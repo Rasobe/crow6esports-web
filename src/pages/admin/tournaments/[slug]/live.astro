@@ -1,0 +1,55 @@
+---
+import { getBroadcast } from "@/application/tournaments/broadcast";
+import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { AdminNotice, BroadcastDesk } from "@/ui/features/admin/components";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { tournamentErrorMessage } from "@/ui/features/admin/lib/tournament-labels";
+import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
+import { AdminLayout } from "@/ui/layouts";
+import { tournamentOverlayPath, tournamentScorebugPath } from "@/ui/shared/lib/tournament-path";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+const detail = slug.success
+  ? await getTournamentAdminDetail(container.tournamentAdminRepository, slug.data)
+  : null;
+if (!detail) return Astro.redirect("/admin/tournaments");
+
+const { tournament, entries, matches } = detail;
+const broadcast = await getBroadcast(container.broadcasts, tournament.id);
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+const t = adminTranslator("tournaments.broadcast");
+const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
+const saved = Astro.url.searchParams.get("saved") === "1";
+const absolute = (path: string) =>
+  new URL(localizePath(DEFAULT_LOCALE, path), Astro.url.origin).toString();
+const scorebugUrl = absolute(tournamentScorebugPath(tournament.slug));
+const obsLinks = [
+  { label: t("obs.horizontal"), url: scorebugUrl },
+  { label: t("obs.vertical"), url: `${scorebugUrl}?layout=vertical` },
+  { label: t("obs.bracket"), url: absolute(tournamentOverlayPath(tournament.slug)) },
+];
+---
+
+<AdminLayout title={t("title", { name: tournament.name })} current="tournaments">
+  <a class="admin__back" href={`/admin/tournaments/${tournament.slug}`}>
+    {t("back")}
+  </a>
+  <h1 class="admin__title">{t("title", { name: tournament.name })}</h1>
+  {saved && <AdminNotice tone="success" message={t("closed_notice")} />}
+  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {matches.length === 0 ? (
+    <p class="pickem-admin__help">{t("no_matches")}</p>
+  ) : (
+    <BroadcastDesk
+      tournament={tournament}
+      entries={entries}
+      matches={matches}
+      broadcast={broadcast}
+      requestedId={Astro.url.searchParams.get("m")}
+      obsLinks={obsLinks}
+    />
+  )}
+</AdminLayout>
