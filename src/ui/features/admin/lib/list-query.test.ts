@@ -29,4 +29,11 @@ describe("listHref", () => {
       "/admin/tryouts?status=new&page=2",
     );
   });
+
+  it("keeps a filter that comes in the base path", () => {
+    expect(listHref("/admin/join?path=staff", { status: "new", page: 2 })).toBe(
+      "/admin/join?path=staff&status=new&page=2",
+    );
+    expect(listHref("/admin/join?path=game", {})).toBe("/admin/join?path=game");
+  });
 });

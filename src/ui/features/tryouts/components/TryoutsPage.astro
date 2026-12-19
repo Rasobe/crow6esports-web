@@ -1,7 +1,13 @@
 ---
-import { TRYOUTS_OPEN } from "astro:env/server";
+import type { RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
 import { TryoutsClosed } from "./tryouts-closed";
 import { TryoutsOpen } from "./tryouts-open";
+
+interface Props {
+  status: RecruitmentStatus;
+}
+
+const { status } = Astro.props;
 ---
 
-{TRYOUTS_OPEN ? <TryoutsOpen /> : <TryoutsClosed />}
+{status.open ? <TryoutsOpen status={status} /> : <TryoutsClosed />}

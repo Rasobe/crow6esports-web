@@ -1,0 +1,19 @@
+---
+import { ROUTES } from "@config/routes";
+import { JoinPage } from "@/ui/features/tryouts/components";
+import { loadRecruitment } from "@/ui/features/tryouts/lib/recruitment";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "join");
+const statuses = await loadRecruitment();
+const breadcrumbs = pageBreadcrumbs(locale, [{ name: t("breadcrumb"), path: ROUTES.join }]);
+---
+
+<LocaleLayout title={t("seo.title")} description={t("seo.description")} path={ROUTES.join}>
+  <JsonLd slot="head" data={breadcrumbs} />
+  <JoinPage statuses={statuses} />
+</LocaleLayout>

@@ -63,8 +63,8 @@ for (const locale of ["es", "en"] as const) {
   });
 }
 
-test("does not show the testimonials on tryouts", async ({ page }) => {
-  for (const path of ["/es/tryouts", "/en/tryouts"]) {
+test("does not show the testimonials on the tryouts page", async ({ page }) => {
+  for (const path of ["/es/join/player", "/en/join/player"]) {
     await page.goto(path);
     await expect(page.locator(".testimonials")).toHaveCount(0);
   }

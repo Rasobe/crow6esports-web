@@ -147,7 +147,12 @@ export async function createStaff(
 export const E2E_SUPERADMIN_EMAIL = "superadmin@e2e.crow6.test";
 /** Uno por fichero de tests: los ficheros corren en paralelo y cada uno cambia la contraseña y el 2FA del suyo. */
 export const E2E_PLAYERS_SUPERADMIN_EMAIL = "superadmin-players@e2e.crow6.test";
-export const E2E_SUPERADMIN_EMAILS = [E2E_SUPERADMIN_EMAIL, E2E_PLAYERS_SUPERADMIN_EMAIL];
+export const E2E_JOIN_SUPERADMIN_EMAIL = "superadmin-join@e2e.crow6.test";
+export const E2E_SUPERADMIN_EMAILS = [
+  E2E_SUPERADMIN_EMAIL,
+  E2E_PLAYERS_SUPERADMIN_EMAIL,
+  E2E_JOIN_SUPERADMIN_EMAIL,
+];
 
 /** Crea (o reutiliza) al superadmin con una contraseña nueva para este test. */
 export async function createSuperadmin(

@@ -128,12 +128,12 @@
       "featured_badge": "Destacado"
     },
     "tryoutsBanner": {
-      "eyebrow": "Proceso de selección",
+      "eyebrow": "Únete al club",
       "title_line_1": "Únete a",
       "title_line_2": "los cuervos.",
-      "description": "Crow 6 eSports busca jugadores comprometidos con ganas de competir. Rellena el formulario y te contactamos.",
-      "cta": "Inscribirme",
-      "watermark": "Tryouts"
+      "description": "Jugadores, staff, creadores de contenido o tu propio juego: hay varias formas de entrar en Crow 6.",
+      "cta": "Ver cómo entrar",
+      "watermark": "Únete"
     },
     "newsHighlight": {
       "eyebrow": "Últimas noticias",
@@ -374,11 +374,6 @@
     }
   },
   "tryouts": {
-    "seo": {
-      "title": "Tryouts de Rocket League: únete al equipo",
-      "title_closed": "Tryouts de Rocket League: cuándo abren",
-      "description": "Consulta cómo es el proceso de selección de jugadores de Rocket League de Crow 6 y entra en el Discord para saber cuándo abren los tryouts."
-    },
     "open": {
       "eyebrow": "Proceso de selección",
       "title": "ÚNETE A CROW 6",
@@ -605,7 +600,8 @@
       "eyebrow": "Proceso de selección",
       "title": "TRYOUTS CERRADOS",
       "desc": "Ahora mismo no hay ningún proceso abierto. Síguenos en Discord y te avisaremos cuando abramos el siguiente.",
-      "cta": "Ir al Discord"
+      "cta": "Ir al Discord",
+      "other_paths": "Ver otras vías"
     },
     "process": {
       "eyebrow": "Después de enviarla",
@@ -633,6 +629,212 @@
         }
       },
       "note": "Si tu perfil queda muy lejos de los requisitos mínimos, es posible que no recibas respuesta."
+    }
+  },
+  "join": {
+    "seo": {
+      "title": "Únete: jugadores, staff, creadores y juegos",
+      "description": "Las formas de entrar en Crow 6 eSports: tryouts de Rocket League, staff, creadores de contenido y nuevas secciones de otros juegos."
+    },
+    "eyebrow": "Únete a Crow 6",
+    "title": "Hay más de una forma de ser cuervo",
+    "description": "Compite con nosotros, ayuda a llevar el club, crea contenido con la marca o trae tu juego. Cada vía tiene su propio formulario.",
+    "status": {
+      "open": "Abierto",
+      "open_until": "Abierto hasta el {date}",
+      "closed": "Cerrado"
+    },
+    "breadcrumb": "Únete",
+    "back": "Ver todas las vías",
+    "now_looking": "Ahora buscamos",
+    "look_for": "Qué buscamos",
+    "offer": "Qué ofrecemos",
+    "closed": {
+      "title": "Esta vía está cerrada ahora mismo",
+      "desc": "Síguenos en Discord y te avisaremos cuando volvamos a abrirla. Mientras tanto, mira si encajas en otra.",
+      "cta": "Ir al Discord",
+      "see": "Ver detalles"
+    },
+    "paths": {
+      "player": {
+        "name": "Jugador",
+        "lead": "Compite con la camiseta de Crow 6 en 2v2 y 3v3.",
+        "cta": "Hacer el tryout",
+        "closed_hint": "Los tryouts están cerrados. Avisamos en Discord cuando abren.",
+        "seo": {
+          "title": "Tryouts de Rocket League: únete al equipo",
+          "description": "Cómo es el proceso de selección de jugadores de Rocket League de Crow 6 eSports, qué buscamos en un tryout y cuándo abrimos el siguiente.",
+          "title_closed": "Tryouts de Rocket League: cuándo abren"
+        }
+      },
+      "staff": {
+        "name": "Staff",
+        "lead": "Coaches, analistas, organización de torneos, moderación, diseño, edición y redes.",
+        "cta": "Quiero ayudar",
+        "look_for": {
+          "1": "Constancia: pocas horas a la semana, pero todas las semanas.",
+          "2": "Experiencia en tu área o ganas reales de aprender.",
+          "3": "Buen trato con jugadores y comunidad."
+        },
+        "offer": {
+          "1": "Formar parte del equipo que lleva el club.",
+          "2": "Trabajo real que puedes enseñar en tu portfolio.",
+          "3": "Un club que crece contigo."
+        },
+        "seo": {
+          "title": "Staff: coaches, torneos, diseño y redes",
+          "description": "Ayuda a llevar Crow 6 eSports como coach, analista, organizador de torneos, moderador, diseñador, editor o en redes sociales."
+        }
+      },
+      "creator": {
+        "name": "Creador de contenido",
+        "lead": "Streamers y creadores de Rocket League que quieran crecer con el club.",
+        "cta": "Quiero crear",
+        "look_for": {
+          "1": "Publicas con regularidad en Twitch, YouTube, TikTok u otra plataforma.",
+          "2": "Contenido de Rocket League o de eSports.",
+          "3": "Buen ambiente en tu canal."
+        },
+        "offer": {
+          "1": "Difusión en las redes del club.",
+          "2": "Llevar la marca de Crow 6 en tu contenido.",
+          "3": "Presencia en nuestros torneos y eventos."
+        },
+        "seo": {
+          "title": "Creadores de contenido: streams y vídeos",
+          "description": "Si haces streams o vídeos de Rocket League, crece con Crow 6 eSports: difusión en nuestras redes y la marca del club en tu contenido."
+        }
+      },
+      "game": {
+        "name": "Nuevo juego",
+        "lead": "¿Compites en otro juego y quieres abrir sección en Crow 6?",
+        "cta": "Hablemos",
+        "look_for": {
+          "1": "Un jugador o un equipo con nivel competitivo en su juego.",
+          "2": "Ganas de construir una sección a largo plazo.",
+          "3": "Encajar con la forma de hacer las cosas del club."
+        },
+        "offer": {
+          "1": "La marca y las redes de Crow 6.",
+          "2": "Ayuda para organizar la sección.",
+          "3": "Una comunidad que ya compite."
+        },
+        "seo": {
+          "title": "Abre una sección de otro juego en Crow 6",
+          "description": "Si compites en otro juego, solo o con tu equipo, cuéntanos tu proyecto para abrir una nueva sección dentro del club Crow 6 eSports."
+        }
+      }
+    },
+    "form": {
+      "title": "Tu solicitud",
+      "required_legend": "Campos obligatorios",
+      "discord": {
+        "label": "Usuario de Discord",
+        "placeholder": "tu_usuario",
+        "hint": "Tu nombre de usuario, no el nombre visible. Te contactaremos por aquí."
+      },
+      "birth_date": {
+        "label": "Fecha de nacimiento",
+        "day": "Día",
+        "month": "Mes",
+        "year": "Año"
+      },
+      "country": {
+        "label": "País o región",
+        "placeholder": "España"
+      },
+      "staff_role": {
+        "label": "¿En qué te gustaría ayudar?",
+        "options": {
+          "coach": "Coach",
+          "analyst": "Analista",
+          "tournaments": "Organización de torneos",
+          "moderation": "Moderación y comunidad",
+          "design": "Diseño gráfico",
+          "video": "Edición de vídeo",
+          "social": "Redes sociales",
+          "other": "Otra cosa"
+        }
+      },
+      "platforms": {
+        "label": "¿Dónde publicas?",
+        "options": {
+          "twitch": "Twitch",
+          "youtube": "YouTube",
+          "tiktok": "TikTok",
+          "kick": "Kick",
+          "instagram": "Instagram",
+          "x": "X",
+          "other": "Otra"
+        }
+      },
+      "game": {
+        "label": "¿A qué juego?",
+        "placeholder": "Valorant, League of Legends, EA FC..."
+      },
+      "game_roster": {
+        "label": "¿Vienes solo o con equipo?",
+        "options": {
+          "solo": "Solo",
+          "team": "Con mi equipo"
+        }
+      },
+      "links": {
+        "staff": {
+          "label": "Portfolio o trabajos",
+          "placeholder": "Enlaces a lo que hayas hecho"
+        },
+        "creator": {
+          "label": "Enlaces a tus canales",
+          "placeholder": "https://twitch.tv/tu_canal, https://youtube.com/@tu_canal"
+        },
+        "game": {
+          "label": "Enlaces",
+          "placeholder": "Perfiles, resultados, redes del equipo..."
+        }
+      },
+      "availability": {
+        "label": "Disponibilidad",
+        "placeholder": "Por ejemplo: 5 horas a la semana, por las tardes"
+      },
+      "experience": {
+        "staff": "¿Qué experiencia tienes en ese rol?",
+        "creator": "Cuéntanos sobre tu contenido",
+        "game": "¿Cuál es vuestro nivel y experiencia?"
+      },
+      "motivation": {
+        "label": "¿Qué te gustaría aportar a Crow 6?"
+      },
+      "long_text_hint": "Mínimo 10 caracteres.",
+      "optional": "opcional",
+      "privacy_before": "Al enviar la solicitud aceptas que tratemos tus datos para valorarla, como explicamos en la",
+      "privacy_link": "política de privacidad",
+      "submit": "Enviar solicitud",
+      "submitting": "Enviando...",
+      "validation": {
+        "discord_required": "El usuario de Discord es obligatorio",
+        "discord_invalid": "Usa tu nombre de usuario de Discord: de 2 a 32 caracteres, solo letras, números, _ y .",
+        "birth_date_required": "La fecha de nacimiento es obligatoria",
+        "birth_date_invalid": "Introduce una fecha de nacimiento válida",
+        "country_required": "El país es obligatorio",
+        "staff_role_required": "Elige un rol",
+        "platforms_required": "Elige al menos una plataforma",
+        "links_required": "Pon al menos un enlace a tu canal",
+        "game_required": "Escribe el juego",
+        "game_roster_required": "Elige una opción",
+        "long_text_required": "Respuesta demasiado corta: mínimo 10 caracteres",
+        "too_long": "El texto es demasiado largo"
+      },
+      "error": {
+        "submit_failed": "No se pudo enviar la solicitud. Inténtalo de nuevo en unos minutos.",
+        "rate_limited": "Has enviado demasiadas solicitudes seguidas. Espera unos minutos antes de volver a intentarlo.",
+        "closed": "Esta vía se acaba de cerrar. Recarga la página para ver las que siguen abiertas."
+      },
+      "success": {
+        "title": "Solicitud enviada",
+        "desc": "La hemos recibido. La revisamos y, si encajas, te escribimos por Discord.",
+        "back": "Ver otras vías"
+      }
     }
   },
   "coaching": {
@@ -1567,8 +1769,8 @@
         "body": "El responsable de los datos que se recogen en esta web es Crow 6 eSports, club de Rocket League con sede en Huesca (España). Para cualquier cuestión sobre tus datos, escríbenos a {email}."
       },
       "tryouts": {
-        "title": "Tryouts",
-        "body": "Cuando te presentas a las pruebas guardamos lo que rellenas en el formulario: tu usuario de Discord, fecha de nacimiento, país y zona horaria, disponibilidad, perfil de RL Tracker, rango, horas de juego, estilo, experiencia competitiva y tus respuestas sobre cómo juegas. También guardamos desde qué página enviaste la solicitud y, si llegaste por un enlace, su origen, para saber cómo nos conoces.\n\nLos usamos solo para valorar tu solicitud y contactarte por Discord. La base legal es tu consentimiento al enviar el formulario. Los conservamos hasta 12 meses después de cerrar el proceso de pruebas, por si encajas en una convocatoria posterior, y después los borramos.\n\nPara presentarte tienes que tener 14 años o más."
+        "title": "Solicitudes para entrar en el club",
+        "body": "Cuando te presentas a las pruebas guardamos lo que rellenas en el formulario: tu usuario de Discord, fecha de nacimiento, país y zona horaria, disponibilidad, perfil de RL Tracker, rango, horas de juego, estilo, experiencia competitiva y tus respuestas sobre cómo juegas. Si te presentas como staff, creador de contenido o para un nuevo juego, guardamos tu usuario de Discord, fecha de nacimiento y país, el rol, las plataformas o el juego que elijas, los enlaces que nos pases, tu disponibilidad y tus respuestas. En los dos casos guardamos también desde qué página enviaste la solicitud y, si llegaste por un enlace, su origen, para saber cómo nos conoces.\n\nLos usamos solo para valorar tu solicitud y contactarte por Discord. La base legal es tu consentimiento al enviar el formulario. Los conservamos hasta 12 meses después de cerrar el proceso, por si encajas en una convocatoria posterior, y después los borramos.\n\nPara presentarte tienes que tener 14 años o más."
       },
       "pickem": {
         "title": "Predicciones RLCS",
@@ -2371,7 +2573,8 @@
         "ranks": "Rangos MMR",
         "applications": "Solicitudes",
         "competition": "Competición",
-        "players": "Jugadores"
+        "players": "Jugadores",
+        "join": "Únete"
       }
     },
     "alerts": {
@@ -3645,6 +3848,82 @@
         "failed": "No se ha podido guardar. Inténtalo de nuevo."
       },
       "review_current": "Estado actual"
+    },
+    "join": {
+      "title": "Únete al club",
+      "paths_title": "Vías de entrada",
+      "paths_help": "Abre o cierra cada vía. Si pones una fecha, la vía se cierra sola al acabar ese día (hora de España).",
+      "path_names": {
+        "player": "Jugador (tryouts)",
+        "staff": "Staff",
+        "creator": "Creador de contenido",
+        "game": "Nuevo juego"
+      },
+      "fields": {
+        "is_open": "Abierta",
+        "closes_on": "Último día abierto",
+        "closes_on_help": "Opcional.",
+        "summary_es": "Qué buscamos ahora (español)",
+        "summary_en": "Qué buscamos ahora (inglés)",
+        "summary_help": "Opcional. Se ve en la web mientras la vía esté abierta. Máximo {max} caracteres."
+      },
+      "state": {
+        "open": "Abierta",
+        "closed": "Cerrada",
+        "expired": "Cerrada: ya pasó la fecha"
+      },
+      "view_page": "Ver página",
+      "saved": "Vía guardada.",
+      "errors": {
+        "invalid": "Esa vía no existe.",
+        "invalid_date": "La fecha no es válida.",
+        "summary_too_long": "El texto de lo que buscáis es demasiado largo."
+      },
+      "requests_title": "Solicitudes",
+      "caption_one": "{count} solicitud",
+      "caption_other": "{count} solicitudes",
+      "empty": "No hay solicitudes con este filtro.",
+      "back": "Volver a Únete",
+      "invalid": "Revisa el estado y las notas.",
+      "filter_path_label": "Filtrar por vía",
+      "all_paths": "Todas las vías",
+      "table": {
+        "date": "Fecha",
+        "discord": "Discord",
+        "path": "Vía",
+        "detail": "Rol, plataformas o juego",
+        "status": "Estado",
+        "view": " (ver solicitud)"
+      },
+      "detail": {
+        "received": "Recibida el",
+        "received_in": "en {language}",
+        "sections": {
+          "contact": "Contacto",
+          "profile": "Perfil",
+          "answers": "Respuestas",
+          "source": "Origen"
+        },
+        "fields": {
+          "discord": "Discord",
+          "birth_date": "Fecha de nacimiento",
+          "country": "País",
+          "path": "Vía",
+          "staff_role": "Rol",
+          "platforms": "Plataformas",
+          "game": "Juego",
+          "game_roster": "Solo o con equipo",
+          "links": "Enlaces",
+          "availability": "Disponibilidad",
+          "experience": "Experiencia",
+          "motivation": "Qué quiere aportar",
+          "source_page": "Página de entrada",
+          "referrer": "Referrer",
+          "utm_source": "utm_source",
+          "utm_medium": "utm_medium",
+          "utm_campaign": "utm_campaign"
+        }
+      }
     }
   },
   "tournament_history": {

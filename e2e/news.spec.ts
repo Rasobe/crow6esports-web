@@ -135,7 +135,7 @@ test.describe("Keystatic stays private", () => {
   });
 
   test("is not linked from the public pages", async ({ page }) => {
-    for (const path of ["/es", "/es/news", "/es/tryouts", "/en/store"]) {
+    for (const path of ["/es", "/es/news", "/es/join", "/en/store"]) {
       await page.goto(path);
       await expect(page.locator('a[href*="keystatic"]')).toHaveCount(0);
     }

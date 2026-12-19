@@ -1,9 +1,10 @@
 import type { APIRoute } from "astro";
+import { reviewTryoutRequest } from "@/application/admin/tryout-requests";
 import { container } from "@/infrastructure/container";
 import { createReviewHandler } from "@/infrastructure/admin/review-handler";
 
 const handleReview = createReviewHandler({
-  getRepository: () => container.tryoutRequestRepository,
+  review: (id, review) => reviewTryoutRequest(container.tryoutRequestRepository, id, review),
 });
 
 export const POST: APIRoute = ({ request, params }) => handleReview(request, params.id);

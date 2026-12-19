@@ -1,0 +1,42 @@
+---
+import "../status-filter/status-filter.scss";
+import { JOIN_PATHS, type JoinPath } from "@/domain/tryouts/join-request";
+import type { RequestStatus } from "@/domain/tryouts/tryout-application";
+import { adminTranslator } from "../../lib/admin-i18n";
+import { listHref } from "../../lib/list-query";
+
+interface Props {
+  basePath: string;
+  active?: JoinPath;
+  /** Se mantiene al cambiar de vía. */
+  status?: RequestStatus;
+}
+
+const { basePath, active, status } = Astro.props;
+const t = adminTranslator("join");
+const options = [
+  { value: undefined, label: t("all_paths") },
+  ...JOIN_PATHS.map((path) => ({ value: path, label: t(`path_names.${path}`) })),
+];
+const hrefFor = (path?: JoinPath) =>
+  listHref(path ? `${basePath}?path=${path}` : basePath, { status });
+---
+
+<nav class="status-filter" aria-label={t("filter_path_label")}>
+  <ul class="status-filter__list">
+    {options.map((option) => (
+      <li>
+        <a
+          class:list={[
+            "status-filter__link",
+            option.value === active && "status-filter__link--active",
+          ]}
+          href={hrefFor(option.value)}
+          aria-current={option.value === active ? "true" : undefined}
+        >
+          {option.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

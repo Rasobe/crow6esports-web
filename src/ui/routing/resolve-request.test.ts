@@ -43,6 +43,15 @@ describe("resolveRequest", () => {
     expect(route("/admin/pickem")).toEqual({ kind: "next" });
   });
 
+  it("redirects the old tryouts address to the player path", () => {
+    expect(route("/es/tryouts")).toEqual({ kind: "redirect", path: "/es/join/player" });
+    expect(route("/tryouts")).toEqual({ kind: "redirect", path: "/join/player" });
+    expect(route("/es/tryouts-extra")).not.toEqual({
+      kind: "redirect",
+      path: "/es/join/player-extra",
+    });
+  });
+
   it("redirects a trailing slash to the same page without it", () => {
     expect(route("/es/team/")).toEqual({ kind: "redirect", path: "/es/team" });
     expect(route("/es/")).toEqual({ kind: "redirect", path: "/es" });
