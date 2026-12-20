@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { OFF_AIR, type BroadcastRepository } from "@/domain/tournaments/broadcast";
 import type { PublicEntry } from "@/domain/tournaments/entry";
+import type { SeriesForecastRepository } from "@/domain/tournaments/series-forecast";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
@@ -65,6 +66,10 @@ const directory = {
   ],
 } as unknown as TournamentDirectory;
 
+const noForecasts: SeriesForecastRepository = {
+  listByTournament: async () => [],
+  save: async () => {},
+};
 const broadcasts = (matchId: string | null) =>
   ({
     findState: async () => ({ ...OFF_AIR, matchId }),
@@ -73,7 +78,7 @@ const broadcasts = (matchId: string | null) =>
 
 describe("getCasterSheet", () => {
   it("follows the series on air and tells how each team got there", async () => {
-    const sheet = await getCasterSheet(directory, broadcasts("now"), "copa", null);
+    const sheet = await getCasterSheet(directory, broadcasts("now"), noForecasts, "copa", null);
     expect(sheet?.match?.id).toBe("now");
     const [halcones, nebula] = sheet!.teams!;
     expect(halcones.path).toMatchObject([{ opponentId: "y", scoreFor: 2, isWin: true }]);
@@ -82,7 +87,7 @@ describe("getCasterSheet", () => {
   });
 
   it("keeps the past finished tournaments out of the current one", async () => {
-    const sheet = await getCasterSheet(directory, broadcasts(null), "copa", "now");
+    const sheet = await getCasterSheet(directory, broadcasts(null), noForecasts, "copa", "now");
     const [halcones, nebula] = sheet!.teams!;
     expect(halcones.career?.tournaments).toEqual([
       { slug: "otono", name: "Otoño", startsAt: "2026-10-01", place: 1, placeTo: 1 },
@@ -92,9 +97,9 @@ describe("getCasterSheet", () => {
   });
 
   it("has no teams when the series asked for does not exist", async () => {
-    const sheet = await getCasterSheet(directory, broadcasts(null), "copa", null);
+    const sheet = await getCasterSheet(directory, broadcasts(null), noForecasts, "copa", null);
     expect(sheet?.match).toBeNull();
     expect(sheet?.teams).toBeNull();
-    expect(await getCasterSheet(directory, broadcasts(null), "nada", null)).toBeNull();
+    expect(await getCasterSheet(directory, broadcasts(null), noForecasts, "nada", null)).toBeNull();
   });
 });

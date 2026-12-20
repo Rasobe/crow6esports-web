@@ -1,0 +1,33 @@
+---
+import { forecastOutcome, type SeriesForecast } from "@/domain/tournaments/series-forecast";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  forecast: SeriesForecast;
+  match: TournamentMatch;
+  /** Nombre de cada inscripción del partido. */
+  names: { a: string; b: string };
+}
+
+const { forecast, match, names } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.match.forecast");
+const favourite = forecast.winnerId === match.teamAId ? names.a : names.b;
+const outcome = forecastOutcome(forecast, match);
+---
+
+<section class="match-forecast" aria-label={t("label")} data-outcome={outcome ?? "pending"}>
+  <p class="match-forecast__label">
+    {t("label")}
+    {outcome && <span class="match-forecast__outcome">{t(`outcome.${outcome}`)}</span>}
+  </p>
+  <p class="match-forecast__pick">
+    {t("pick", {
+      team: favourite,
+      score: `${forecast.winnerMaps}-${forecast.loserMaps}`,
+      chance: forecast.chance,
+    })}
+  </p>
+  <p class="match-forecast__reason">{forecast.reason[locale]}</p>
+</section>

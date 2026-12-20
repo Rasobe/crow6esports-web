@@ -1,0 +1,42 @@
+---
+import { createTranslator } from "@/ui/i18n";
+import { teamMonogram, type SceneSeries } from "../../lib/scene-view";
+
+interface Props {
+  series: SceneSeries;
+}
+
+const { series } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments.scene");
+const { forecast } = series;
+const chanceOf = (slot: "a" | "b") =>
+  forecast ? (forecast.favourite === slot ? forecast.chance : 100 - forecast.chance) : 50;
+const favourite = forecast ? series[forecast.favourite] : null;
+---
+
+<section class="scene__forecast" aria-label={t("forecast_label")}>
+  <p class="scene__forecast-label">{t("forecast_label")}</p>
+  {forecast && favourite ? (
+    <>
+      <div class="scene__forecast-bar" style={`--chance-a: ${chanceOf("a")}%`}>
+        <span class:list={["scene__forecast-side", { "is-favourite": forecast.favourite === "a" }]}>
+          <span class="scene__forecast-team">{teamMonogram(series.a)}</span>
+          <span class="scene__forecast-chance">{chanceOf("a")} %</span>
+        </span>
+        <span class:list={["scene__forecast-side", { "is-favourite": forecast.favourite === "b" }]}>
+          <span class="scene__forecast-chance">{chanceOf("b")} %</span>
+          <span class="scene__forecast-team">{teamMonogram(series.b)}</span>
+        </span>
+      </div>
+      <p class="scene__forecast-pick">
+        {t("forecast_pick", {
+          team: favourite.name,
+          score: `${forecast.winnerMaps}-${forecast.loserMaps}`,
+        })}
+      </p>
+      <p class="scene__forecast-reason">{forecast.reason}</p>
+    </>
+  ) : (
+    <p class="scene__forecast-reason">{t("forecast_pending")}</p>
+  )}
+</section>

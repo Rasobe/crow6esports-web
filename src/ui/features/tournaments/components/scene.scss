@@ -132,6 +132,138 @@
     text-overflow: ellipsis;
   }
 
+  // Siguiente partido: cabecera más baja para que quepan plantillas y predicción
+  .scene--next {
+    gap: var(--space-10);
+
+    .scene__title {
+      font-size: 5.5rem;
+    }
+  }
+
+  .scene__matchup--detailed {
+    align-items: start;
+
+    .scene__team {
+      grid-template-rows: 9rem auto;
+    }
+
+    .scene__vs {
+      align-self: center;
+    }
+  }
+
+  .scene__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    align-items: center;
+    min-width: 0;
+  }
+
+  .scene__record {
+    margin: 0;
+    color: var(--text-muted);
+    font-family: var(--ff-ui);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .scene__players {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scene__player {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: center;
+    font-family: var(--ff-ui);
+    font-size: 1.75rem;
+    font-weight: 600;
+
+    .rank-badge {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+  }
+
+  .scene__player-rank {
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .scene__forecast {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    max-width: 90rem;
+    padding-top: var(--space-6);
+    border-top: 2px solid var(--border-soft);
+  }
+
+  .scene__forecast-label {
+    margin: 0;
+    color: var(--brand);
+    font-family: var(--ff-ui);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  // Una barra partida: el ancho de cada lado es su probabilidad
+  .scene__forecast-bar {
+    display: grid;
+    grid-template-columns: var(--chance-a) 1fr;
+    height: 3.5rem;
+    font-family: var(--ff-display);
+    font-size: 1.75rem;
+    text-transform: uppercase;
+  }
+
+  .scene__forecast-side {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    padding: 0 var(--space-4);
+    overflow: hidden;
+    color: var(--text-secondary);
+    background: rgb(var(--white-rgb) / 0.08);
+    white-space: nowrap;
+
+    & + & {
+      justify-content: flex-end;
+    }
+
+    &.is-favourite {
+      color: var(--bg-base);
+      background: var(--brand);
+    }
+  }
+
+  .scene__forecast-pick {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: 2.25rem;
+    text-transform: uppercase;
+  }
+
+  .scene__forecast-reason {
+    margin: 0;
+    color: var(--text-secondary);
+    font-family: var(--ff-body);
+    font-size: 1.75rem;
+    line-height: 1.35;
+  }
+
   // El campeón en el centro y más alto; segundo a su izquierda y tercero a su derecha
   .scene__podium {
     display: grid;
@@ -151,7 +283,7 @@
     align-items: center;
     min-width: 0;
     padding-top: var(--space-8);
-    border-top: 2px solid var(--line-strong);
+    border-top: 2px solid var(--border-soft);
   }
 
   .scene__place--1 {
@@ -206,6 +338,10 @@
     .scene__matchup {
       grid-template-columns: 1fr;
       gap: var(--space-8);
+      width: 100%;
+    }
+
+    .scene__forecast {
       width: 100%;
     }
 

@@ -10,6 +10,7 @@ import { reportsOf } from "@/domain/tournaments/match-report";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Tournament } from "@/domain/tournaments/tournament";
+import { forecastOpenSeries, type ForecastDeps } from "./forecast-series";
 import { settleDueMatches } from "./settle-due-matches";
 
 export interface EscalatedMatch {
@@ -24,6 +25,8 @@ export interface TournamentTickDeps {
   repository: TournamentAdminRepository;
   ledger: EscalationLedger;
   notify: (escalated: EscalatedMatch) => Promise<void>;
+  /** Sin IA configurada, las series se juegan sin predicción. */
+  forecasts?: ForecastDeps;
 }
 
 export interface TournamentTickReport {
@@ -33,7 +36,7 @@ export interface TournamentTickReport {
 }
 
 async function tickTournament(
-  { repository, ledger, notify }: TournamentTickDeps,
+  { repository, ledger, notify, forecasts }: TournamentTickDeps,
   tournament: Tournament,
   now: Date,
 ) {
@@ -63,6 +66,12 @@ async function tickTournament(
       // El partido ya sale en el panel: un aviso fallido no puede dejar sin avisar de los demás
       console.error(`The staff notice of match ${match.id} failed`, error);
     }
+  }
+  if (forecasts) {
+    // La predicción es un extra: si la IA falla, el resto del tick sigue y se reintenta en el próximo
+    await forecastOpenSeries(forecasts, { tournament, entries, matches }).catch((error: unknown) =>
+      console.error(`The series forecasts of ${tournament.slug} failed`, error),
+    );
   }
   return { hasChanged, notified };
 }

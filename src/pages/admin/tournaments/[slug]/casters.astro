@@ -11,6 +11,7 @@ const sheet = slug.success
   ? await getCasterSheet(
       container.tournamentDirectory,
       container.broadcasts,
+      container.seriesForecasts,
       slug.data,
       Astro.url.searchParams.get("m"),
     )

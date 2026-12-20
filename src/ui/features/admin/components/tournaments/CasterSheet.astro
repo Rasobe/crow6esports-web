@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { sheet, path } = Astro.props;
-const { page, broadcast, match, teams } = sheet;
+const { page, broadcast, match, teams, forecast } = sheet;
 const t = adminTranslator("tournaments.casters");
 const tPublic = createTranslator(ADMIN_LOCALE, "tournaments");
 const tPlayers = createTranslator(ADMIN_LOCALE, "players");
@@ -89,6 +89,17 @@ const playerDetail = (player: CasterTeam["entry"]["players"][number]) =>
                     `${t(result.isWin ? "path_win" : "path_loss", { n: result.number, opponent: teams[1].entry.name })}${resultScore(result.scoreFor, result.scoreAgainst)}`,
                 )
                 .join(". ")}
+        </p>
+        <p class="casters__forecast">
+          <strong>{t("forecast")}:</strong>{" "}
+          {forecast
+            ? t("forecast_pick", {
+                team: nameOf(forecast.winnerId),
+                score: `${forecast.winnerMaps}-${forecast.loserMaps}`,
+                chance: forecast.chance,
+                reason: forecast.reason.es,
+              })
+            : t("forecast_none")}
         </p>
       </header>
 

@@ -6,6 +6,7 @@ import { loadSettled } from "@/application/tournaments/load-settled";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { canCallAdmin } from "@/domain/tournaments/admin-call";
 import { canAddReplay, type MatchReplay } from "@/domain/tournaments/match-replay";
+import { forecastFor } from "@/domain/tournaments/series-forecast";
 import { container } from "@/infrastructure/container";
 import { matchTargetSchema } from "@/infrastructure/tournaments/match-schemas";
 import { createRoomCode } from "@/infrastructure/tournaments/random-code";
@@ -89,6 +90,17 @@ const onAirId =
           return null;
         })
     : null;
+// La predicción es un extra: sin ella, la serie se ve igual
+const forecast =
+  match.teamAId && match.teamBId
+    ? await container.seriesForecasts
+        .listByTournament(tournament.id)
+        .then((forecasts) => forecastFor(forecasts, match))
+        .catch((error: unknown) => {
+          console.error("The series forecast could not be loaded", error);
+          return null;
+        })
+    : null;
 const params = Astro.url.searchParams;
 const names = [match.teamAId, match.teamBId].map(
   (id) => entries.find((entry) => entry.id === id)?.name ?? t("tbd"),
@@ -111,6 +123,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     replaySeats={replaySeats}
     isSignedIn={player !== null}
     isOnAir={onAirId === match.id && match.status !== "finished"}
+    forecast={forecast}
     done={params.get("done")}
     error={params.get("error")}
   />

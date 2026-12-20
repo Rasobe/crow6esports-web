@@ -21,6 +21,11 @@ import { jobAlertMessage } from "./job-messages";
 
 const playUrl = () => `${siteConfig.url}/es/predictions/play`;
 
+const forecastDeps = () => {
+  const forecaster = container.seriesForecaster;
+  return forecaster ? { forecaster, forecasts: container.seriesForecasts } : undefined;
+};
+
 const runTournaments = async () => ({
   ...(await runTournamentTick(
     {
@@ -29,6 +34,7 @@ const runTournaments = async () => ({
       notify: async ({ reason, ...page }) => {
         await container.staffNotifier?.publish(escalationMessage(page, reason, siteConfig.url));
       },
+      forecasts: forecastDeps(),
     },
     new Date(),
   )),

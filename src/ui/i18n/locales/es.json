@@ -2309,7 +2309,16 @@
       "retention_scheduled": "El chat y las pruebas de este torneo se borran el {date}.",
       "retention_deleted": "El chat y las pruebas de este torneo se borraron el {date}.",
       "live": "En directo",
-      "on_air": "Esta serie se está retransmitiendo en directo"
+      "on_air": "Esta serie se está retransmitiendo en directo",
+      "forecast": {
+        "label": "Predicción IA",
+        "pick": "{team} gana {score} ({chance} %)",
+        "outcome": {
+          "exact": "Clavó el marcador",
+          "hit": "Acertó el ganador",
+          "miss": "Falló"
+        }
+      }
     },
     "tbd": "Por decidir",
     "bye": "Descansa",
@@ -2523,7 +2532,11 @@
       "best_of": "Al mejor de {n}",
       "place": "{n}.º",
       "place_range": "{from}.º-{to}.º",
-      "no_series": "Por decidir"
+      "no_series": "Por decidir",
+      "record": "{wins}-{losses} en el torneo",
+      "forecast_label": "Predicción IA",
+      "forecast_pick": "{team} gana {score}",
+      "forecast_pending": "La IA aún no ha dado su predicción"
     }
   },
   "admin": {
@@ -3411,7 +3424,10 @@
         "career_summary": "{tournaments} torneos, {titles} títulos y {podiums} podios. Series: {wins} ganadas y {losses} perdidas.",
         "place": "{n}.º",
         "place_range": "{from}.º-{to}.º",
-        "no_place": "sin puesto"
+        "no_place": "sin puesto",
+        "forecast": "Predicción IA",
+        "forecast_pick": "{team} gana {score} ({chance} %). {reason}",
+        "forecast_none": "La IA aún no ha dado su predicción para esta serie."
       }
     },
     "pickem": {
