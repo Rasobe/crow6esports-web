@@ -1,0 +1,30 @@
+---
+import RankBadge from "@/ui/features/players/components/rank-badge/RankBadge.astro";
+import { rankShortLabel } from "@/ui/features/players/lib/rank-label";
+import { createTranslator } from "@/ui/i18n";
+import type { SceneSide } from "../../lib/scene-view";
+import SceneTeam from "./SceneTeam.astro";
+
+interface Props {
+  side: SceneSide;
+}
+
+const { side } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments.scene");
+---
+
+<div class="scene__side">
+  <SceneTeam team={side} />
+  <p class="scene__record">{t("record", { wins: side.wins, losses: side.losses })}</p>
+  {side.players.length > 0 && (
+    <ul class="scene__players">
+      {side.players.map(({ name, rank }) => (
+        <li class="scene__player">
+          {rank && <RankBadge rank={rank} size="sm" />}
+          <span class="scene__player-name">{name}</span>
+          {rank && <span class="scene__player-rank">{rankShortLabel(rank)}</span>}
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

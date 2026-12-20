@@ -5,6 +5,7 @@ import "@/ui/shared/components/button/button.scss";
 import type { MatchHelp as MatchHelpData } from "@/application/tournaments/admin-calls";
 import type { MatchDesk as MatchDeskData, MatchSeat } from "@/application/tournaments/match-desk";
 import type { MatchReplay } from "@/domain/tournaments/match-replay";
+import type { SeriesForecast } from "@/domain/tournaments/series-forecast";
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
 import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
 import { reportBlocker } from "@/domain/tournaments/match-report";
@@ -37,6 +38,7 @@ import MatchHelp from "./_components/MatchHelp.astro";
 import MatchDialog from "./_components/MatchDialog.astro";
 import MatchReplays from "./_components/MatchReplays.astro";
 import ReportForm from "./_components/ReportForm.astro";
+import MatchForecast from "./_components/MatchForecast.astro";
 import StreamPlayer from "./_components/StreamPlayer.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 
@@ -53,12 +55,25 @@ interface Props {
   isSignedIn: boolean;
   /** La serie sale ahora en la retransmisión del torneo. */
   isOnAir: boolean;
+  /** La predicción de la IA para los equipos que la juegan; null si no la hay. */
+  forecast: SeriesForecast | null;
   done: string | null;
   error: string | null;
 }
 
-const { page, desk, help, canChat, replays, replaySeats, isSignedIn, isOnAir, done, error } =
-  Astro.props;
+const {
+  page,
+  desk,
+  help,
+  canChat,
+  replays,
+  replaySeats,
+  isSignedIn,
+  isOnAir,
+  forecast,
+  done,
+  error,
+} = Astro.props;
 const { tournament, matches, match, number } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
@@ -236,6 +251,14 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
             />
           </MatchDialog>
         ))}
+
+      {forecast && (
+        <MatchForecast
+          forecast={forecast}
+          match={match}
+          names={{ a: slots[0]!.name, b: slots[1]!.name }}
+        />
+      )}
 
       {isFinished && match.games && (
         <ol class="match-games" aria-label={t("match.games")}>

@@ -1,11 +1,13 @@
 import type { BroadcastSnapshot } from "@/application/tournaments/broadcast";
 import type { TournamentPage } from "@/application/tournaments/tournaments";
-import type { BestOf } from "@/domain/brackets/series";
+import type { BestOf, SeriesSlot } from "@/domain/brackets/series";
 import type { PublicEntry } from "@/domain/tournaments/entry";
 import { isPlayable } from "@/domain/tournaments/match-check-in";
 import { numberMatches } from "@/domain/tournaments/match-number";
+import { forecastFor, type SeriesForecast } from "@/domain/tournaments/series-forecast";
+import { tournamentStandings } from "@/domain/tournaments/standings";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
-import type { Translate } from "@/ui/i18n";
+import type { Locale, Translate } from "@/ui/i18n";
 import { matchRoundTitle } from "./bracket-view";
 
 export const SCENE_KINDS = ["starting", "brb", "next", "podium"] as const;
@@ -20,11 +22,35 @@ export interface SceneTeam {
   logoUrl: string | null;
 }
 
+export interface ScenePlayer {
+  name: string;
+  rank: string | null;
+}
+
+/** Un equipo de la serie que se anuncia, con lo que hace falta para comentarla. */
+export interface SceneSide extends SceneTeam {
+  /** Los titulares. */
+  players: ScenePlayer[];
+  wins: number;
+  losses: number;
+}
+
+export interface SceneForecast {
+  favourite: SeriesSlot;
+  /** Probabilidad del favorito, de 50 a 99. */
+  chance: number;
+  winnerMaps: number;
+  loserMaps: number;
+  reason: string;
+}
+
 export interface SceneSeries {
   round: string;
   bestOf: BestOf;
-  a: SceneTeam;
-  b: SceneTeam;
+  a: SceneSide;
+  b: SceneSide;
+  /** La de la IA; null si aún no la hay. */
+  forecast: SceneForecast | null;
 }
 
 export interface ScenePlace {
@@ -42,6 +68,12 @@ export interface SceneView {
 }
 
 type SceneSource = Pick<TournamentPage, "tournament" | "entries" | "matches" | "podium">;
+
+export interface SceneContext {
+  t: Translate;
+  locale: Locale;
+  forecasts: readonly SeriesForecast[];
+}
 
 const sceneTeam = ({ name, tag, logoUrl }: PublicEntry): SceneTeam => ({ name, tag, logoUrl });
 
@@ -64,20 +96,48 @@ export function featuredMatch(
   );
 }
 
+function sceneForecast(
+  forecast: SeriesForecast | null,
+  match: TournamentMatch,
+  locale: Locale,
+): SceneForecast | null {
+  if (!forecast) return null;
+  return {
+    favourite: forecast.winnerId === match.teamAId ? "a" : "b",
+    chance: forecast.chance,
+    winnerMaps: forecast.winnerMaps,
+    loserMaps: forecast.loserMaps,
+    reason: forecast.reason[locale],
+  };
+}
+
 function seriesOf(
   { entries, matches }: SceneSource,
   broadcast: BroadcastSnapshot,
-  t: Translate,
+  { t, locale, forecasts }: SceneContext,
 ): SceneSeries | null {
   const match = featuredMatch(matches, broadcast);
   const a = entries.find((entry) => entry.id === match?.teamAId);
   const b = entries.find((entry) => entry.id === match?.teamBId);
   if (!match || !a || !b) return null;
+  const standings = tournamentStandings(matches, [a.id, b.id]);
+  const side = (entry: PublicEntry): SceneSide => {
+    const record = standings.find(({ entryId }) => entryId === entry.id);
+    return {
+      ...sceneTeam(entry),
+      players: entry.players
+        .filter(({ isStarter }) => isStarter)
+        .map(({ displayName, rank }) => ({ name: displayName, rank })),
+      wins: record?.wins ?? 0,
+      losses: record?.losses ?? 0,
+    };
+  };
   return {
     round: matchRoundTitle(match, matches, t),
     bestOf: match.bestOf,
-    a: sceneTeam(a),
-    b: sceneTeam(b),
+    a: side(a),
+    b: side(b),
+    forecast: sceneForecast(forecastFor(forecasts, match), match, locale),
   };
 }
 
@@ -85,12 +145,12 @@ export function sceneView(
   source: SceneSource,
   broadcast: BroadcastSnapshot,
   kind: SceneKind,
-  t: Translate,
+  context: SceneContext,
 ): SceneView {
   return {
     kind,
     tournament: source.tournament.name,
-    series: seriesOf(source, broadcast, t),
+    series: seriesOf(source, broadcast, context),
     podium: source.podium.flatMap(({ place, placeTo, entry }) =>
       place === null ? [] : [{ place, placeTo, team: sceneTeam(entry) }],
     ),

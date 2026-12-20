@@ -46,6 +46,10 @@ import type { MatchReplayRepository } from "@/domain/tournaments/match-replay";
 import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
+import type {
+  SeriesForecaster,
+  SeriesForecastRepository,
+} from "@/domain/tournaments/series-forecast";
 import type { ChatModeration } from "@/domain/tournaments/chat-moderation";
 import type { AnnouncementRepository } from "@/domain/tournaments/announcement";
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
@@ -109,6 +113,8 @@ import { createPlayerNoticeSender } from "./tournaments/notify-players";
 import { createSupabaseDecisionLog } from "./tournaments/decision-log.supabase";
 import { createSupabaseRosterChangeRepository } from "./tournaments/roster-change.supabase-repository";
 import { createClaudeBracketPredictor } from "./tournaments/claude-bracket-predictor";
+import { createClaudeSeriesForecaster } from "./tournaments/claude-series-forecaster";
+import { createSupabaseSeriesForecastRepository } from "./tournaments/series-forecast.supabase-repository";
 import {
   createSupabaseAdminChat,
   createSupabasePlayerChat,
@@ -281,6 +287,9 @@ export const container = {
   get broadcasts(): BroadcastRepository {
     return createSupabaseBroadcastRepository(resolveSupabaseClient());
   },
+  get seriesForecasts(): SeriesForecastRepository {
+    return createSupabaseSeriesForecastRepository(resolveSupabaseClient());
+  },
   get chatModeration(): ChatModeration {
     return createSupabaseChatModeration(resolveSupabaseClient());
   },
@@ -371,6 +380,10 @@ export const container = {
   /** Null sin ANTHROPIC_API_KEY: el torneo se juega igual, sin predicción. */
   get bracketPredictor(): BracketPredictor | null {
     return ANTHROPIC_API_KEY ? createClaudeBracketPredictor({ apiKey: ANTHROPIC_API_KEY }) : null;
+  },
+  /** Null sin ANTHROPIC_API_KEY: las series se juegan sin predicción. */
+  get seriesForecaster(): SeriesForecaster | null {
+    return ANTHROPIC_API_KEY ? createClaudeSeriesForecaster({ apiKey: ANTHROPIC_API_KEY }) : null;
   },
   get automationLog(): AutomationLog {
     return createSupabaseAutomationLog(resolveSupabaseClient());

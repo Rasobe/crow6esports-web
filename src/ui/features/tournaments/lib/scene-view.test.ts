@@ -7,8 +7,18 @@ import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { featuredMatch, isSceneKind, sceneView, teamMonogram } from "./scene-view";
 
 const t = (key: string) => key;
+const context = { t, locale: "es" as const, forecasts: [] };
 const entry = (id: string, name: string, tag: string | null = null) =>
-  ({ id, name, tag, logoUrl: null }) as PublicEntry;
+  ({
+    id,
+    name,
+    tag,
+    logoUrl: null,
+    players: [
+      { publicId: null, displayName: `${name} 1`, isStarter: true, rank: "diamond_2" },
+      { publicId: null, displayName: `${name} sub`, isStarter: false, rank: null },
+    ],
+  }) as PublicEntry;
 const series = (id: string, position: number, extra: Partial<TournamentMatch> = {}) =>
   ({
     id,
@@ -61,7 +71,7 @@ describe("sceneView", () => {
   };
 
   it("carries the tournament, the featured series and the podium", () => {
-    const view = sceneView(source, idle, "next", t);
+    const view = sceneView(source, idle, "next", context);
     expect(view).toMatchObject({
       kind: "next",
       tournament: "Copa",
@@ -74,7 +84,57 @@ describe("sceneView", () => {
   });
 
   it("has no series when none can be played", () => {
-    expect(sceneView({ ...source, matches: [] }, idle, "starting", t).series).toBeNull();
+    expect(sceneView({ ...source, matches: [] }, idle, "starting", context).series).toBeNull();
+  });
+
+  it("brings the starters, the record and the forecast for those teams", () => {
+    const played = series("m0", 1, {
+      teamAId: "x",
+      teamBId: "z",
+      winnerId: "x",
+      status: "finished",
+    });
+    const forecast = {
+      matchId: "m1",
+      teamAId: "x",
+      teamBId: "y",
+      winnerId: "y",
+      winnerMaps: 2,
+      loserMaps: 1,
+      chance: 58,
+      reason: { es: "Llega en forma.", en: "In form." },
+    };
+    const view = sceneView({ ...source, matches: [series("m1", 0), played] }, onAir("m1"), "next", {
+      ...context,
+      forecasts: [forecast],
+    });
+    expect(view.series?.a).toMatchObject({
+      players: [{ name: "Crow 1", rank: "diamond_2" }],
+      wins: 1,
+      losses: 0,
+    });
+    expect(view.series?.forecast).toEqual({
+      favourite: "b",
+      chance: 58,
+      winnerMaps: 2,
+      loserMaps: 1,
+      reason: "Llega en forma.",
+    });
+  });
+
+  it("ignores a forecast made for other teams", () => {
+    const stale = {
+      matchId: "m1",
+      teamAId: "x",
+      teamBId: "z",
+      winnerId: "x",
+      winnerMaps: 2,
+      loserMaps: 0,
+      chance: 80,
+      reason: { es: "-", en: "-" },
+    };
+    const view = sceneView(source, idle, "next", { ...context, forecasts: [stale] });
+    expect(view.series?.forecast).toBeNull();
   });
 });
 

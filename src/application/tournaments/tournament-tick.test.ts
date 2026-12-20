@@ -117,4 +117,18 @@ describe("runTournamentTick", () => {
     };
     expect(await tick(35)).toMatchObject({ settled: ["copa"], failed: ["roto"] });
   });
+
+  it("predice las series abiertas y sigue aunque la IA falle", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const forecast = vi.fn(async () => {
+      throw new Error("IA caída");
+    });
+    const forecasts = { listByTournament: async () => [], save: vi.fn(async () => {}) };
+    const result = await runTournamentTick(
+      { repository, ledger, notify, forecasts: { forecaster: { forecast }, forecasts } },
+      minute(0),
+    );
+    expect(forecast).toHaveBeenCalledOnce();
+    expect(result).toEqual({ settled: [], notified: 0, failed: [] });
+  });
 });

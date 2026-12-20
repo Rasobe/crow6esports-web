@@ -2,6 +2,11 @@ import { seriesPath, type SeriesResult } from "@/domain/tournaments/caster-sheet
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
 import type { PublicEntry } from "@/domain/tournaments/entry";
 import {
+  forecastFor,
+  type SeriesForecast,
+  type SeriesForecastRepository,
+} from "@/domain/tournaments/series-forecast";
+import {
   careerSummary,
   tournamentStandings,
   type CareerSummary,
@@ -36,6 +41,8 @@ export interface CasterSheet {
   broadcast: BroadcastSnapshot;
   match: TournamentMatch | null;
   teams: [CasterTeam, CasterTeam] | null;
+  /** La predicción de la IA para la serie; null si aún no la hay. */
+  forecast: SeriesForecast | null;
 }
 
 /** Cuántos torneos anteriores se enseñan; el resumen los cuenta todos. */
@@ -90,6 +97,7 @@ const pickMatch = (
 export async function getCasterSheet(
   directory: TournamentDirectory,
   broadcasts: BroadcastRepository,
+  forecasts: SeriesForecastRepository,
   slug: string,
   requestedId: string | null,
 ): Promise<CasterSheet | null> {
@@ -99,7 +107,7 @@ export async function getCasterSheet(
   const match = pickMatch(page.matches, requestedId, broadcast.state.matchId);
   const a = page.entries.find((entry) => entry.id === match?.teamAId);
   const b = page.entries.find((entry) => entry.id === match?.teamBId);
-  if (!match || !a || !b) return { page, broadcast, match, teams: null };
+  if (!match || !a || !b) return { page, broadcast, match, teams: null, forecast: null };
 
   const standings = tournamentStandings(
     page.matches,
@@ -114,6 +122,15 @@ export async function getCasterSheet(
       return null;
     }),
   });
-  const teams = await Promise.all([teamOf(a), teamOf(b)]);
-  return { page, broadcast, match, teams: [teams[0], teams[1]] };
+  const forecastOf = async () =>
+    forecastFor(await forecasts.listByTournament(page.tournament.id), match);
+  const [teamA, teamB, forecast] = await Promise.all([
+    teamOf(a),
+    teamOf(b),
+    forecastOf().catch((error: unknown) => {
+      console.error("A caster sheet forecast could not be read", error);
+      return null;
+    }),
+  ]);
+  return { page, broadcast, match, teams: [teamA, teamB], forecast };
 }

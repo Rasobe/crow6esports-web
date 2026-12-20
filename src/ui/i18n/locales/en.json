@@ -2309,7 +2309,16 @@
       "retention_scheduled": "This tournament's chat and evidence are deleted on {date}.",
       "retention_deleted": "This tournament's chat and evidence were deleted on {date}.",
       "live": "Live",
-      "on_air": "This series is live on stream"
+      "on_air": "This series is live on stream",
+      "forecast": {
+        "label": "AI forecast",
+        "pick": "{team} wins {score} ({chance} %)",
+        "outcome": {
+          "exact": "Exact score",
+          "hit": "Right winner",
+          "miss": "Missed"
+        }
+      }
     },
     "tbd": "TBD",
     "bye": "Bye",
@@ -2523,7 +2532,11 @@
       "best_of": "Best of {n}",
       "place": "#{n}",
       "place_range": "#{from}-{to}",
-      "no_series": "To be decided"
+      "no_series": "To be decided",
+      "record": "{wins}-{losses} in the tournament",
+      "forecast_label": "AI forecast",
+      "forecast_pick": "{team} wins {score}",
+      "forecast_pending": "The AI has not made its forecast yet"
     }
   },
   "admin": {
@@ -3411,7 +3424,10 @@
         "career_summary": "{tournaments} tournaments, {titles} titles and {podiums} podiums. Series: {wins} won and {losses} lost.",
         "place": "#{n}",
         "place_range": "#{from}-{to}",
-        "no_place": "no place"
+        "no_place": "no place",
+        "forecast": "AI forecast",
+        "forecast_pick": "{team} wins {score} ({chance} %). {reason}",
+        "forecast_none": "The AI has not made its forecast for this series yet."
       }
     },
     "pickem": {

@@ -1,5 +1,6 @@
 ---
 import { getBroadcastPage } from "@/application/tournaments/broadcast";
+import type { SeriesForecast } from "@/domain/tournaments/series-forecast";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { TournamentScene } from "@/ui/features/tournaments/components";
@@ -12,8 +13,12 @@ const { kind } = Astro.params;
 if (!slug.success || !isSceneKind(kind)) return Astro.rewrite("/404");
 
 let loaded: Awaited<ReturnType<typeof getBroadcastPage>>;
+let forecasts: SeriesForecast[] = [];
 try {
   loaded = await getBroadcastPage(container.tournamentDirectory, container.broadcasts, slug.data);
+  if (loaded && kind === "next") {
+    forecasts = await container.seriesForecasts.listByTournament(loaded.page.tournament.id);
+  }
 } catch (error) {
   console.error("Tournament scene could not be loaded", error);
   // Con un error, OBS conserva la última escena que tenía
@@ -25,7 +30,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
 const { page, broadcast } = loaded;
 const layout = Astro.url.searchParams.get("layout") === "vertical" ? "vertical" : "horizontal";
 const t = createTranslator(Astro.locals.locale, "tournaments");
-const view = sceneView(page, broadcast, kind, t);
+const view = sceneView(page, broadcast, kind, { t, locale: Astro.locals.locale, forecasts });
 ---
 
 <OverlayLayout title={page.tournament.name}>

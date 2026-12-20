@@ -21,4 +21,5 @@ test("the desk opens the caster sheet of the selected series", async ({ page }) 
   await expect(teams).toHaveCount(2);
   await expect(teams.first().getByRole("heading", { name: "Plantilla" })).toBeVisible();
   await expect(page.getByText("Es la primera vez que se cruzan en este torneo.")).toBeVisible();
+  await expect(page.locator(".casters__forecast")).toContainText("aún no ha dado su predicción");
 });

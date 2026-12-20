@@ -2,6 +2,8 @@
 import "./scene.scss";
 import { createTranslator } from "@/ui/i18n";
 import type { SceneView } from "../lib/scene-view";
+import SceneForecastBar from "./_components/SceneForecastBar.astro";
+import SceneSideCard from "./_components/SceneSideCard.astro";
 import SceneTeam from "./_components/SceneTeam.astro";
 
 export type SceneLayout = "horizontal" | "vertical";
@@ -40,11 +42,22 @@ const placeLabel = (place: number, placeTo: number | null) =>
               <span>{series.round}</span>
               <span>{t("best_of", { n: series.bestOf })}</span>
             </p>
-            <div class="scene__matchup">
-              <SceneTeam team={series.a} />
-              <span class="scene__vs">{t("vs")}</span>
-              <SceneTeam team={series.b} />
-            </div>
+            {kind === "next" ? (
+              <>
+                <div class="scene__matchup scene__matchup--detailed">
+                  <SceneSideCard side={series.a} />
+                  <span class="scene__vs">{t("vs")}</span>
+                  <SceneSideCard side={series.b} />
+                </div>
+                <SceneForecastBar series={series} />
+              </>
+            ) : (
+              <div class="scene__matchup">
+                <SceneTeam team={series.a} />
+                <span class="scene__vs">{t("vs")}</span>
+                <SceneTeam team={series.b} />
+              </div>
+            )}
           </>
         ) : (
           <p class="scene__meta">{t("no_series")}</p>
