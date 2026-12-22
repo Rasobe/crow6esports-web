@@ -8,7 +8,7 @@ import { JsonLd } from "@/ui/shared/components";
 import { clubGraphData } from "@/ui/shared/lib/structured-data";
 
 const t = createTranslator(Astro.locals.locale, "home.seo");
-const description = t("description", { year: CLUB.foundedYear, city: CLUB.location.city });
+const description = t("description", { year: CLUB.foundedYear });
 const club = clubGraphData({
   name: siteConfig.name,
   url: siteConfig.url,
@@ -18,7 +18,7 @@ const club = clubGraphData({
   foundingYear: CLUB.foundedYear,
   description,
   alternateName: CLUB.alternateNames,
-  location: CLUB.location,
+  country: CLUB.country,
   sameAs: socialUrls,
 });
 ---

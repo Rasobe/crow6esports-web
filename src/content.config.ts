@@ -3,6 +3,7 @@ import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
 const EXCERPT_MAX = 160;
+const SEO_TITLE_MAX = 60;
 
 /**
  * Los artículos los edita Keystatic (ver keystatic.config.tsx): un fichero MDX por artículo.
@@ -12,6 +13,7 @@ const news = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./content/news" }),
   schema: z.object({
     title: z.string(),
+    seoTitle: z.string().max(SEO_TITLE_MAX).nullish(),
     locale: z.enum(["es", "en"]),
     date: z.coerce.date(),
     updated: z.coerce.date().nullish(),

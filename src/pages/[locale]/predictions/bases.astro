@@ -3,10 +3,21 @@ import { ROUTES } from "@config/routes";
 import { PickemTermsPage } from "@/ui/features/pickem/components";
 import { LocaleLayout } from "@/ui/layouts";
 import { createTranslator } from "@/ui/i18n";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
 
-const t = createTranslator(Astro.locals.locale, "pickem.play.terms.seo");
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "pickem.play.terms.seo");
+const breadcrumbs = pageBreadcrumbs(locale, [
+  { name: createTranslator(locale, "nav")("pickem"), path: ROUTES.pickem },
+  {
+    name: createTranslator(locale, "pickem.breadcrumbs")("bases"),
+    path: `${ROUTES.pickem}/bases`,
+  },
+]);
 ---
 
 <LocaleLayout title={t("title")} description={t("description")} path={`${ROUTES.pickem}/bases`}>
+  <JsonLd slot="head" data={breadcrumbs} />
   <PickemTermsPage />
 </LocaleLayout>

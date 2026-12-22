@@ -8,10 +8,14 @@ const pages: PageDefinition<"home" | "team" | "store">[] = [
   { key: "store", route: "/store", status: "soon" },
 ];
 
-const route = (pathname: string, overrides: { localeParam?: string; maintenance?: boolean } = {}) =>
+const route = (
+  pathname: string,
+  overrides: { localeParam?: string; locale?: "es" | "en"; maintenance?: boolean } = {},
+) =>
   resolveRequest({
     pathname,
     localeParam: overrides.localeParam,
+    locale: overrides.locale ?? "es",
     maintenance: overrides.maintenance ?? false,
     pages,
   });
@@ -38,14 +42,18 @@ describe("resolveRequest", () => {
       kind: "redirect",
       path: "/en/predictions/ranking",
     });
-    expect(route("/pickem/play")).toEqual({ kind: "redirect", path: "/predictions/play" });
+    expect(route("/pickem/play")).toEqual({ kind: "redirect", path: "/es/predictions/play" });
     expect(route("/es/pickemx")).toEqual({ kind: "next" });
     expect(route("/admin/pickem")).toEqual({ kind: "next" });
   });
 
   it("redirects the old tryouts address to the player path", () => {
     expect(route("/es/tryouts")).toEqual({ kind: "redirect", path: "/es/join/player" });
-    expect(route("/tryouts")).toEqual({ kind: "redirect", path: "/join/player" });
+    expect(route("/tryouts")).toEqual({ kind: "redirect", path: "/es/join/player" });
+    expect(route("/tryouts", { locale: "en" })).toEqual({
+      kind: "redirect",
+      path: "/en/join/player",
+    });
     expect(route("/es/tryouts-extra")).not.toEqual({
       kind: "redirect",
       path: "/es/join/player-extra",

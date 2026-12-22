@@ -58,7 +58,7 @@
   "home": {
     "seo": {
       "title": "Crow 6 eSports | Organización y coaching de Rocket League",
-      "description": "Crow 6 eSports es una organización competitiva de Rocket League fundada en {year} en {city}. Plantilla, coaching y tryouts del club."
+      "description": "Crow 6 eSports es una organización competitiva de Rocket League fundada en España en {year}. Plantilla, coaching, tryouts y torneos del club."
     },
     "hero": {
       "title": {
@@ -85,7 +85,7 @@
       "eyebrow": "Roster oficial",
       "title_lead": "La",
       "title_accent": "plantilla",
-      "intro": "Fundado en {city} en {year}, Crow 6 compite en Rocket League con una plantilla propia que no deja de crecer.",
+      "intro": "Fundado en {year}, Crow 6 compite en Rocket League con una plantilla propia que no deja de crecer.",
       "cta_view_more": "Plantilla completa"
     },
     "coachingBanner": {
@@ -152,7 +152,7 @@
     "aboutClub": {
       "eyebrow": "El club",
       "title": "Club de Rocket League, coaching y tryouts",
-      "intro": "Crow 6 eSports nació en {year} en {city} con una idea sencilla: competir en Rocket League al máximo nivel sin perder el ambiente de club.",
+      "intro": "Crow 6 eSports nació en {year} con una idea sencilla: competir en Rocket League al máximo nivel sin perder el ambiente de club.",
       "cards": {
         "team": {
           "title": "Plantilla competitiva",
@@ -175,8 +175,8 @@
   },
   "team": {
     "seo": {
-      "title": "Plantilla de Rocket League en Huesca",
-      "description": "Conoce la plantilla de Crow 6 eSports, equipo de Rocket League en Huesca: jugadores titulares, suplentes y staff del equipo competitivo."
+      "title": "Plantilla y staff de Rocket League",
+      "description": "Conoce la plantilla de Crow 6 eSports, equipo español de Rocket League: jugadores titulares, suplentes y staff del equipo competitivo."
     },
     "meta": {
       "title": "Plantilla",
@@ -1024,7 +1024,7 @@
   "about": {
     "seo": {
       "title": "Sobre nosotros: historia y valores del club",
-      "description": "Descubre la historia, los valores y el contacto de Crow 6 eSports, organización competitiva de Rocket League nacida en {year} en {city}."
+      "description": "Descubre la historia, los valores y el contacto de Crow 6 eSports, organización competitiva de Rocket League nacida en España en {year}."
     },
     "meta": {
       "description": "La historia, los valores y la gente de Crow 6 eSports."
@@ -1148,7 +1148,7 @@
     "contact": {
       "title": "Contacto"
     },
-    "brand_description": "Crow 6 eSports: organización competitiva de Rocket League en Huesca.",
+    "brand_description": "Crow 6 eSports: organización competitiva de Rocket League.",
     "rights": "Todos los derechos reservados",
     "founded": "Fundado en {year}",
     "social_aria": "Crow 6 en {network}",
@@ -1253,6 +1253,12 @@
     "figure_mmr": "MMR de sus alumnos"
   },
   "pickem": {
+    "breadcrumbs": {
+      "play": "Predecir",
+      "ranking": "Ranking",
+      "free": "Modo libre",
+      "bases": "Bases"
+    },
     "seo": {
       "title": "Reta a la IA: predice el cuadro de la RLCS",
       "description": "Predice el ganador y el marcador de cada serie de la RLCS, sigue el cuadro en directo y compite en el ranking contra la IA de Crow 6. Gratis."
@@ -1400,7 +1406,7 @@
     },
     "play": {
       "seo": {
-        "title": "Reta a la IA: predice cada serie de la RLCS",
+        "title": "Haz tus predicciones de la RLCS gratis",
         "description": "Predice el ganador y el marcador de cada serie de la RLCS, entra con Discord y compite en el ranking contra la IA de Crow 6. Gratis y sin apuestas."
       },
       "intro": "Predice cada serie, suma puntos y mide tu ojo contra la IA de Crow 6. Gratis, sin apuestas y sin dinero de por medio.",
@@ -1529,7 +1535,7 @@
       "terms": {
         "seo": {
           "title": "Bases de las predicciones RLCS de Crow 6",
-          "description": "Bases de las predicciones de Crow 6 eSports: quién puede jugar, cómo se puntúa y qué datos usamos."
+          "description": "Bases de las predicciones de la RLCS de Crow 6 eSports: quién puede jugar, cómo se puntúa cada serie, el ranking y qué datos usamos. Gratis."
         },
         "title": "Bases de las predicciones",
         "updated": "Última actualización: {date}",
@@ -1745,10 +1751,10 @@
       "mine": "Mis predicciones"
     },
     "event_page": {
-      "title": "{event}: predicciones y cuadro",
+      "title": "{event}: predicciones",
       "description": {
-        "current": "Cuadro de la {event} en directo con las predicciones de la IA de Crow 6 y de la comunidad, gráficas del torneo y el ranking de quién le gana a la IA.",
-        "finished": "Cómo acabó la {event}: el cuadro con cada resultado, lo que predijeron la IA de Crow 6 y la comunidad, y la clasificación final de las predicciones."
+        "current": "Cuadro de la {event} en directo con las predicciones de la IA de Crow 6 y de la comunidad, gráficas y el ranking de quién le gana a la IA.",
+        "finished": "Cómo acabó la {event}: el cuadro con cada resultado, lo que predijeron la IA de Crow 6 y la comunidad, y la clasificación de las predicciones."
       }
     }
   },
@@ -1765,7 +1771,7 @@
     "sections": {
       "controller": {
         "title": "Quién es el responsable",
-        "body": "El responsable de los datos que se recogen en esta web es Crow 6 eSports, club de Rocket League con sede en Huesca (España). Para cualquier cuestión sobre tus datos, escríbenos a {email}."
+        "body": "El responsable de los datos que se recogen en esta web es Crow 6 eSports, club de Rocket League con sede en España. Para cualquier cuestión sobre tus datos, escríbenos a {email}."
       },
       "tryouts": {
         "title": "Solicitudes para entrar en el club",
@@ -4120,7 +4126,7 @@
     "bracket": "Tienes el cuadro completo, partido a partido, en la [página del torneo]({tournamentUrl}). ¿Quieres jugar el próximo? Mira los [torneos abiertos]({listUrl})."
   },
   "llms": {
-    "details": "Organización competitiva de {game} fundada en {year} en {city} (España), con plantilla propia, coaching, tryouts, torneos para la comunidad y predicciones de la RLCS. La web está en español y en inglés. Contacto: {email}.",
+    "details": "Organización competitiva de {game} fundada en España en {year}, con plantilla propia, coaching, tryouts, torneos para la comunidad y predicciones de la RLCS. La web está en español y en inglés. Contacto: {email}.",
     "pages": "Páginas",
     "predictions": "Predicciones de la RLCS",
     "event": "Predicciones de {name}",

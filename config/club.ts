@@ -2,7 +2,7 @@ export const CLUB = {
   foundedYear: 2020,
   email: "contacto@crow6esports.com",
   game: "Rocket League",
-  location: { city: "Huesca", country: "ES" },
+  country: "ES",
   alternateNames: [
     "Crow6",
     "Crow 6",

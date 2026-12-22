@@ -24,9 +24,7 @@ const players = [...getActivePlayers(playerRepository), ...getSubstitutePlayers(
       linkLabel={t("cta_view_more")}
     />
 
-    <p class="team-highlight__intro">
-      {t("intro", { year: CLUB.foundedYear, city: CLUB.location.city })}
-    </p>
+    <p class="team-highlight__intro">{t("intro", { year: CLUB.foundedYear })}</p>
 
     <div class="team-highlight__grid">
       {players.map((player, index) => (

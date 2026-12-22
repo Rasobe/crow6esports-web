@@ -40,10 +40,13 @@ const PAGES = [
   { namespace: "pickem", absolute: false },
   { namespace: "privacy", absolute: false },
   { namespace: "pickem.ranking", absolute: false },
+  { namespace: "pickem.play", absolute: false },
+  { namespace: "pickem.free", absolute: false },
+  { namespace: "pickem.play.terms", absolute: false },
   { namespace: "tournaments", absolute: false },
 ] as const;
 
-const PARAMS = { year: CLUB.foundedYear, city: CLUB.location.city, years: 6, price: "40 €" };
+const PARAMS = { year: CLUB.foundedYear, years: 6, price: "40 €" };
 
 // Los tryouts cambian de título según estén abiertos o cerrados, y la tienda de descripción
 // según haya stock: las dos variantes tienen que cumplir los mismos límites.
