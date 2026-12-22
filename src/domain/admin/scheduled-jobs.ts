@@ -5,7 +5,7 @@ const DAY_MINUTES = 24 * 60;
 /**
  * Las tareas programadas y cada cuánto se lanzan. Los torneos van cada minuto desde pg_cron de
  * Supabase, para cerrar plazos a su hora; el tick de vercel.json los relanza si pg_cron se para.
- * Las cuatro siguientes van en el tick, y la última, en el aviso diario de las predicciones.
+ * Las cinco siguientes van en el tick, y la última, en el aviso diario de las predicciones.
  */
 export const SCHEDULED_JOBS = {
   tournaments: { schedule: "minute", everyMinutes: 1, fallback: "tick" },
@@ -13,6 +13,7 @@ export const SCHEDULED_JOBS = {
   rankReviews: { schedule: "tick", everyMinutes: TICK_MINUTES },
   retention: { schedule: "tick", everyMinutes: TICK_MINUTES },
   announcements: { schedule: "tick", everyMinutes: TICK_MINUTES },
+  indexing: { schedule: "tick", everyMinutes: TICK_MINUTES },
   pickemMorning: { schedule: "morning", everyMinutes: DAY_MINUTES },
 } as const;
 
