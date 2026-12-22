@@ -40,6 +40,9 @@ const PAGES = [
   { namespace: "pickem", absolute: false },
   { namespace: "privacy", absolute: false },
   { namespace: "pickem.ranking", absolute: false },
+  { namespace: "pickem.play", absolute: false },
+  { namespace: "pickem.free", absolute: false },
+  { namespace: "pickem.play.terms", absolute: false },
   { namespace: "tournaments", absolute: false },
 ] as const;
 

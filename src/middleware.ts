@@ -96,6 +96,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const route = resolveRequest({
     pathname,
     localeParam: context.params.locale,
+    locale: context.locals.locale,
     maintenance: MAINTENANCE_MODE,
     pages: PAGES,
   });

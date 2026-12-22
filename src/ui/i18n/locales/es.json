@@ -1253,6 +1253,12 @@
     "figure_mmr": "MMR de sus alumnos"
   },
   "pickem": {
+    "breadcrumbs": {
+      "play": "Predecir",
+      "ranking": "Ranking",
+      "free": "Modo libre",
+      "bases": "Bases"
+    },
     "seo": {
       "title": "Reta a la IA: predice el cuadro de la RLCS",
       "description": "Predice el ganador y el marcador de cada serie de la RLCS, sigue el cuadro en directo y compite en el ranking contra la IA de Crow 6. Gratis."
@@ -1400,7 +1406,7 @@
     },
     "play": {
       "seo": {
-        "title": "Reta a la IA: predice cada serie de la RLCS",
+        "title": "Haz tus predicciones de la RLCS gratis",
         "description": "Predice el ganador y el marcador de cada serie de la RLCS, entra con Discord y compite en el ranking contra la IA de Crow 6. Gratis y sin apuestas."
       },
       "intro": "Predice cada serie, suma puntos y mide tu ojo contra la IA de Crow 6. Gratis, sin apuestas y sin dinero de por medio.",
@@ -1529,7 +1535,7 @@
       "terms": {
         "seo": {
           "title": "Bases de las predicciones RLCS de Crow 6",
-          "description": "Bases de las predicciones de Crow 6 eSports: quién puede jugar, cómo se puntúa y qué datos usamos."
+          "description": "Bases de las predicciones de la RLCS de Crow 6 eSports: quién puede jugar, cómo se puntúa cada serie, el ranking y qué datos usamos. Gratis."
         },
         "title": "Bases de las predicciones",
         "updated": "Última actualización: {date}",
@@ -1745,10 +1751,10 @@
       "mine": "Mis predicciones"
     },
     "event_page": {
-      "title": "{event}: predicciones y cuadro",
+      "title": "{event}: predicciones",
       "description": {
-        "current": "Cuadro de la {event} en directo con las predicciones de la IA de Crow 6 y de la comunidad, gráficas del torneo y el ranking de quién le gana a la IA.",
-        "finished": "Cómo acabó la {event}: el cuadro con cada resultado, lo que predijeron la IA de Crow 6 y la comunidad, y la clasificación final de las predicciones."
+        "current": "Cuadro de la {event} en directo con las predicciones de la IA de Crow 6 y de la comunidad, gráficas y el ranking de quién le gana a la IA.",
+        "finished": "Cómo acabó la {event}: el cuadro con cada resultado, lo que predijeron la IA de Crow 6 y la comunidad, y la clasificación de las predicciones."
       }
     }
   },

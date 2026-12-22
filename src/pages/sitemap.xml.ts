@@ -41,8 +41,8 @@ export const GET: APIRoute = async () => {
   return new Response(xml, {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
-      // Solo cambia con cada despliegue, y Vercel purga su caché al desplegar
-      "Cache-Control": "public, max-age=3600, s-maxage=86400",
+      // Los eventos y torneos salen de la base de datos: una hora como mucho para que aparezcan
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
     },
   });
 };

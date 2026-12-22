@@ -1,7 +1,7 @@
 import { isAdminPath } from "@/domain/admin/admin-access";
 import { isKeystaticPath } from "@/domain/keystatic/keystatic-access";
 import { findPage, type PageDefinition } from "@/domain/site/page-status";
-import { detectLocale, isLocale, stripLocale, type Locale } from "@/ui/i18n";
+import { detectLocale, isLocale, localizePath, stripLocale, type Locale } from "@/ui/i18n";
 
 export const COMING_SOON_PATH = "/coming-soon";
 export const NOT_FOUND_PATH = "/404";
@@ -17,6 +17,8 @@ interface RouteInput<Key extends string> {
   pathname: string;
   /** El parámetro `[locale]` de la ruta, si la ruta lo tiene. */
   localeParam: string | undefined;
+  /** Idioma de quien visita: el de las direcciones antiguas que llegan sin prefijo. */
+  locale: Locale;
   maintenance: boolean;
   pages: readonly PageDefinition<Key>[];
 }
@@ -48,6 +50,7 @@ const LEGACY_PREFIXES: readonly (readonly [RegExp, string])[] = [
 export function resolveRequest<Key extends string>({
   pathname,
   localeParam,
+  locale,
   maintenance,
   pages,
 }: RouteInput<Key>): RequestRoute<Key> {
@@ -59,7 +62,12 @@ export function resolveRequest<Key extends string>({
 
   for (const [pattern, replacement] of LEGACY_PREFIXES) {
     if (pattern.test(pathname)) {
-      return { kind: "redirect", path: pathname.replace(pattern, replacement) };
+      const path = pathname.replace(pattern, replacement);
+      // Sin prefijo de idioma no existe ninguna página: la redirección acabaría en un 404
+      return {
+        kind: "redirect",
+        path: isLocale(firstSegmentOf(path)) ? path : localizePath(locale, path),
+      };
     }
   }
 

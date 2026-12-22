@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
   return new Response(buildLlmsTxt(site), {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Cache-Control": "public, max-age=3600, s-maxage=86400",
+      "Cache-Control": "public, max-age=3600, s-maxage=3600",
     },
   });
 };

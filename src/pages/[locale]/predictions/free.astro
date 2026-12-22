@@ -7,6 +7,8 @@ import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { PickemFreePage } from "@/ui/features/pickem/components";
 import { LocaleLayout } from "@/ui/layouts";
 import { createTranslator } from "@/ui/i18n";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem.free.seo");
@@ -39,6 +41,13 @@ const social =
         imageAlt: t("image_alt", { champion }),
       }
     : { title: t("title") };
+const breadcrumbs = pageBreadcrumbs(locale, [
+  { name: createTranslator(locale, "nav")("pickem"), path: ROUTES.pickem },
+  {
+    name: createTranslator(locale, "pickem.breadcrumbs")("free"),
+    path: `${ROUTES.pickem}/free`,
+  },
+]);
 ---
 
 <LocaleLayout
@@ -48,5 +57,6 @@ const social =
   image={"image" in social ? social.image : undefined}
   imageAlt={"imageAlt" in social ? social.imageAlt : undefined}
 >
+  <JsonLd slot="head" data={breadcrumbs} />
   <PickemFreePage field={field} shared={shared} />
 </LocaleLayout>
