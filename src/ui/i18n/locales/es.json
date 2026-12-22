@@ -2653,6 +2653,7 @@
         "rankReviews": "Recordatorio de verificaciones",
         "retention": "Borrado de datos caducados",
         "announcements": "Anuncios en Discord",
+        "indexing": "Aviso a buscadores",
         "pickemMorning": "Resumen diario de predicciones"
       },
       "every": {

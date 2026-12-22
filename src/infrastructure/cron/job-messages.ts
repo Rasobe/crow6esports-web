@@ -11,6 +11,7 @@ export const JOB_LABELS: Record<ScheduledJob, string> = {
   rankReviews: "Recordatorio de verificaciones de rango",
   retention: "Borrado de datos de torneos acabados",
   announcements: "Anuncios en el canal público de Discord",
+  indexing: "Aviso de páginas nuevas a los buscadores",
   pickemMorning: "Predicciones (aviso diario)",
 };
 
