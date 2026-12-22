@@ -1,8 +1,10 @@
+import { ROUTES } from "@config/routes";
 import { siteConfig } from "@config/site";
 import { runScheduledJobs } from "@/application/admin/scheduled-jobs";
 import { announcePublicNews } from "@/application/announcements/announce-public";
 import { runMorningAutomation, runTickAutomation } from "@/application/pickem/automation";
 import { remindOverdueReviews } from "@/application/players/rank-reviews";
+import { notifySearchEngines } from "@/application/site/notify-search-engines";
 import { purgeExpiredTournamentData } from "@/application/tournaments/data-retention";
 import { runTournamentTick } from "@/application/tournaments/tournament-tick";
 import { sendTournamentReminders } from "@/application/tournaments/tournament-reminders";
@@ -15,6 +17,7 @@ import {
 } from "@/domain/admin/scheduled-jobs";
 import { publicAnnouncementMessage } from "@/infrastructure/announcements/public-messages";
 import { container } from "@/infrastructure/container";
+import { loadPublicPages } from "@/infrastructure/site/public-pages";
 import { reviewReminderMessage } from "@/infrastructure/players/rank-review-messages";
 import { escalationMessage } from "@/infrastructure/tournaments/staff-messages";
 import { jobAlertMessage } from "./job-messages";
@@ -111,6 +114,20 @@ const runRankReminders = () => {
   );
 };
 
+/** Bing y los demás buscadores de IndexNow; Google no lo usa y sigue con el sitemap. */
+const runIndexing = async () => {
+  const indexer = container.searchIndexer;
+  if (!indexer) return { skipped: "not_production" };
+  const groups = await loadPublicPages(["es", "en"]);
+  const pages = groups.flatMap(({ versions }) =>
+    versions.map(({ locale, path, lastmod }) => ({
+      url: `${siteConfig.url}/${locale}${path === ROUTES.home ? "" : path}`,
+      lastmod,
+    })),
+  );
+  return notifySearchEngines({ log: container.indexingLog, indexer }, pages);
+};
+
 const JOBS: Record<ScheduledJob, () => Promise<unknown>> = {
   tournaments: runTournaments,
   pickem: () => runTickAutomation(pickemDeps()),
@@ -121,6 +138,7 @@ const JOBS: Record<ScheduledJob, () => Promise<unknown>> = {
       new Date(),
     ),
   pickemMorning: () => runMorningAutomation(pickemDeps()),
+  indexing: runIndexing,
   announcements: () => {
     const announcer = container.publicAnnouncer;
     return announcer

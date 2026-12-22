@@ -1,5 +1,6 @@
 import {
   ADMIN_EMAILS,
+  ANALYTICS_ENABLED,
   ANTHROPIC_API_KEY,
   CRON_SECRET,
   DISCORD_PICKEM_WEBHOOK_URL,
@@ -27,6 +28,7 @@ import type { JoinNotifier, JoinRequestRepository } from "@/domain/tryouts/join-
 import type { RecruitmentRepository } from "@/domain/tryouts/recruitment-path";
 import type { AstroCookies } from "astro";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { INDEXNOW_KEY } from "@config/indexnow";
 import { PICKEM_DISCORD_ROLE_ID } from "@config/pickem";
 import { siteConfig } from "@config/site";
 import { resolveAdminRole } from "@/application/admin/staff";
@@ -76,6 +78,9 @@ import { createClaudeAiPredictor } from "./pickem/claude-ai-predictor";
 import type { AutomationLog } from "@/domain/pickem/automation";
 import type { AnnouncementLog, PublicAnnouncer } from "@/domain/announcements/public-announcement";
 import { createSupabaseAnnouncementLog } from "./announcements/announcement-log.supabase";
+import type { IndexingLog, SearchIndexer } from "@/domain/site/search-indexing";
+import { createSupabaseIndexingLog } from "./site/indexing-log.supabase";
+import { createIndexNowIndexer } from "./site/indexnow-indexer";
 import { createSupabaseAutomationLog } from "./pickem/automation-log.supabase";
 import type { TournamentSource } from "@/domain/pickem/tournament-source";
 import { createLiquipediaTournamentSource } from "./pickem/liquipedia-tournament-source";
@@ -354,6 +359,13 @@ export const container = {
   },
   get announcementLog(): AnnouncementLog {
     return createSupabaseAnnouncementLog(resolveSupabaseClient());
+  },
+  /** Null fuera de producción (ANALYTICS_ENABLED): una preview puede tener páginas sin publicar. */
+  get searchIndexer(): SearchIndexer | null {
+    return ANALYTICS_ENABLED ? createIndexNowIndexer(siteConfig.url, INDEXNOW_KEY) : null;
+  },
+  get indexingLog(): IndexingLog {
+    return createSupabaseIndexingLog(resolveSupabaseClient());
   },
   get reminderLog(): ReminderLog {
     return createSupabaseReminderLog(resolveSupabaseClient());
