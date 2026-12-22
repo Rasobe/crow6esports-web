@@ -21,7 +21,7 @@ const CLUB = {
   foundingYear: 2020,
   description: "Competitive Rocket League organization.",
   alternateName: ["Crow6", "Crow 6", "C6 eSports"],
-  location: { city: "Huesca", country: "ES" },
+  country: "ES",
   sameAs: ["https://x.com/crow6esports", "https://www.instagram.com/crow6esports"],
 };
 
@@ -41,7 +41,7 @@ describe("clubGraphData", () => {
       logo: { "@type": "ImageObject", url: "https://crow6esports.com/icon-512.png" },
       description: "Competitive Rocket League organization.",
       foundingDate: "2020",
-      address: { "@type": "PostalAddress", addressLocality: "Huesca", addressCountry: "ES" },
+      address: { "@type": "PostalAddress", addressCountry: "ES" },
       sameAs: CLUB.sameAs,
     });
     expect((organization.logo as Node).url).toMatch(/^https:\/\//);

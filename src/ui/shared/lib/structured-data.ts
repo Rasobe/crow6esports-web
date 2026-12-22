@@ -10,7 +10,8 @@ interface Club {
   foundingYear: number;
   description: string;
   alternateName: readonly string[];
-  location: { city: string; country: string };
+  /** Código ISO del país. */
+  country: string;
   sameAs: readonly string[];
 }
 
@@ -44,8 +45,7 @@ export function clubGraphData(club: Club): StructuredData {
         email: club.email,
         address: {
           "@type": "PostalAddress",
-          addressLocality: club.location.city,
-          addressCountry: club.location.country,
+          addressCountry: club.country,
         },
         sameAs: [...club.sameAs],
       },

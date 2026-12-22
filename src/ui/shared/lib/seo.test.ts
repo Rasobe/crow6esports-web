@@ -46,7 +46,7 @@ const PAGES = [
   { namespace: "tournaments", absolute: false },
 ] as const;
 
-const PARAMS = { year: CLUB.foundedYear, city: CLUB.location.city, years: 6, price: "40 €" };
+const PARAMS = { year: CLUB.foundedYear, years: 6, price: "40 €" };
 
 // Los tryouts cambian de título según estén abiertos o cerrados, y la tienda de descripción
 // según haya stock: las dos variantes tienen que cumplir los mismos límites.

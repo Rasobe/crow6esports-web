@@ -39,7 +39,7 @@ const SEO_NAMESPACES: Record<string, string> = {
   [ROUTES.privacy]: "privacy.seo",
 };
 
-const CLUB_PARAMS = { year: CLUB.foundedYear, city: CLUB.location.city };
+const CLUB_PARAMS = { year: CLUB.foundedYear };
 
 /** Las cifras que rellenan las descripciones, como en cada página: salen de la config. */
 function seoParams(locale: Locale) {

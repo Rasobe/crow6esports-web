@@ -58,7 +58,7 @@
   "home": {
     "seo": {
       "title": "Crow 6 eSports | Rocket League Organization & Coaching",
-      "description": "Crow 6 eSports is a competitive Rocket League organization founded in {year} in {city}, Spain. Roster, coaching and tryouts of the club."
+      "description": "Crow 6 eSports is a competitive Rocket League organization founded in Spain in {year}. Roster, coaching, tryouts and tournaments of the club."
     },
     "hero": {
       "title": {
@@ -85,7 +85,7 @@
       "eyebrow": "Official roster",
       "title_lead": "The",
       "title_accent": "roster",
-      "intro": "Founded in {city} in {year}, Crow 6 competes in Rocket League with its own roster that keeps growing.",
+      "intro": "Founded in {year}, Crow 6 competes in Rocket League with its own roster that keeps growing.",
       "cta_view_more": "Full roster"
     },
     "coachingBanner": {
@@ -152,7 +152,7 @@
     "aboutClub": {
       "eyebrow": "The club",
       "title": "Rocket League club, coaching and tryouts",
-      "intro": "Crow 6 eSports was born in {year} in {city} with a simple idea: compete in Rocket League at the highest level while keeping a real club atmosphere.",
+      "intro": "Crow 6 eSports was born in {year} with a simple idea: compete in Rocket League at the highest level while keeping a real club atmosphere.",
       "cards": {
         "team": {
           "title": "Competitive roster",
@@ -175,8 +175,8 @@
   },
   "team": {
     "seo": {
-      "title": "Rocket League Roster from Huesca, Spain",
-      "description": "Meet the Crow 6 eSports roster, a Rocket League team from Huesca: starting players, substitutes and coaching staff of our competitive squad."
+      "title": "Rocket League Roster, Players & Staff",
+      "description": "Meet the Crow 6 eSports roster, a Rocket League team from Spain: starting players, substitutes and coaching staff of our competitive squad."
     },
     "meta": {
       "title": "Team",
@@ -1024,7 +1024,7 @@
   "about": {
     "seo": {
       "title": "About Us: Our Story, Values and Contact",
-      "description": "Discover the story, values and contact details of Crow 6 eSports, a competitive Rocket League organization founded in {year} in {city}."
+      "description": "Discover the story, values and contact details of Crow 6 eSports, a competitive Rocket League organization founded in Spain in {year}."
     },
     "meta": {
       "description": "The story, values and people of Crow 6 eSports."
@@ -1148,7 +1148,7 @@
     "contact": {
       "title": "Contact"
     },
-    "brand_description": "Crow 6 eSports: competitive Rocket League organization from Huesca, Spain.",
+    "brand_description": "Crow 6 eSports: competitive Rocket League organization from Spain.",
     "rights": "All rights reserved",
     "founded": "Founded in {year}",
     "social_aria": "Crow 6 on {network}",
@@ -1771,7 +1771,7 @@
     "sections": {
       "controller": {
         "title": "Who is responsible",
-        "body": "The data collected on this website is handled by Crow 6 eSports, a Rocket League club based in Huesca (Spain). For any question about your data, write to {email}."
+        "body": "The data collected on this website is handled by Crow 6 eSports, a Rocket League club based in Spain. For any question about your data, write to {email}."
       },
       "tryouts": {
         "title": "Applications to join the club",
@@ -4126,7 +4126,7 @@
     "bracket": "The full bracket, match by match, is on the [tournament page]({tournamentUrl}). Want to play the next one? Check the [open tournaments]({listUrl})."
   },
   "llms": {
-    "details": "Competitive {game} organisation founded in {year} in {city} (Spain), with its own roster, coaching, tryouts, community tournaments and RLCS predictions. The site is in Spanish and English. Contact: {email}.",
+    "details": "Competitive {game} organisation founded in Spain in {year}, with its own roster, coaching, tryouts, community tournaments and RLCS predictions. The site is in Spanish and English. Contact: {email}.",
     "pages": "Pages",
     "predictions": "RLCS predictions",
     "event": "{name} predictions",
