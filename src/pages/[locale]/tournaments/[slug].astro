@@ -13,6 +13,7 @@ import { TournamentPage } from "@/ui/features/tournaments/components";
 import type { TournamentViewer } from "@/ui/features/tournaments/components/_components/RegistrationPanel.astro";
 import { createTranslator, formatDateTime, localizePath } from "@/ui/i18n";
 import { LocaleLayout } from "@/ui/layouts";
+import { asUnavailable } from "@/ui/routing/unavailable";
 import { JsonLd } from "@/ui/shared/components";
 import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
 import { tournamentEventData } from "@/ui/shared/lib/structured-data";
@@ -24,6 +25,7 @@ const t = createTranslator(locale, "tournaments");
 const slug = slugSchema.safeParse(Astro.params.slug);
 
 let page: Awaited<ReturnType<typeof getTournamentPage>> = null;
+let failed = false;
 try {
   if (slug.success) {
     page = await loadSettled(
@@ -33,9 +35,13 @@ try {
     );
   }
 } catch (error) {
+  failed = true;
   console.error("Tournament could not be loaded", error);
 }
-if (!page) return Astro.rewrite("/404");
+if (!page) {
+  const notFound = await Astro.rewrite("/404");
+  return failed ? asUnavailable(notFound) : notFound;
+}
 // Sin el marcador en vivo, la página sigue con los resultados de siempre
 const settled = page;
 page = await withLiveGames(container.broadcasts, settled).catch((error: unknown) => {

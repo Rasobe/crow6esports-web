@@ -5,6 +5,8 @@ import { container } from "@/infrastructure/container";
 import { PredictionsHubPage } from "@/ui/features/pickem/components";
 import { LocaleLayout } from "@/ui/layouts";
 import { createTranslator } from "@/ui/i18n";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
@@ -17,6 +19,9 @@ try {
 } catch (error) {
   console.error("Prediction events could not be listed", error);
 }
+const breadcrumbs = pageBreadcrumbs(locale, [
+  { name: createTranslator(locale, "nav")("pickem"), path: ROUTES.pickem },
+]);
 ---
 
 <LocaleLayout
@@ -26,5 +31,6 @@ try {
   image={`/api/pickem/live-image?l=${locale}`}
   imageAlt={t("live_image.alt")}
 >
+  <JsonLd slot="head" data={breadcrumbs} />
   <PredictionsHubPage events={events} />
 </LocaleLayout>

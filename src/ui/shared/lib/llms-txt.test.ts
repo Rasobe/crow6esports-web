@@ -39,7 +39,7 @@ describe("buildLlmsTxt", () => {
   const text = buildLlmsTxt(site);
 
   it("follows the llms.txt layout: title, summary and link sections", () => {
-    expect(text).toMatch(/^# Crow 6 eSports\n\n> .+Huesca.+\n/);
+    expect(text).toMatch(/^# Crow 6 eSports\n\n> .+España.+\n/);
     expect(text).toContain("contacto@crow6esports.com");
     expect(text).toMatch(/^## Páginas$/m);
     expect(text).toMatch(/^## Optional$/m);

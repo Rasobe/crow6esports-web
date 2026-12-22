@@ -4,6 +4,8 @@ export type Article = {
   /** Nombre del fichero: va en la URL y es único entre todos los idiomas. */
   slug: string;
   title: string;
+  /** Título para buscadores cuando el titular no cabe en los 60 caracteres que enseña Google. */
+  seoTitle?: string;
   locale: ArticleLocale;
   /** Se usa como meta description. */
   excerpt: string;

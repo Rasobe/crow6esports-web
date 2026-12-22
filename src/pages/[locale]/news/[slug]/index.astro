@@ -52,7 +52,7 @@ const breadcrumbs = pageBreadcrumbs(locale, [
 ---
 
 <LocaleLayout
-  title={article.title}
+  title={article.seoTitle ?? article.title}
   description={article.excerpt}
   path={path}
   ogType="article"

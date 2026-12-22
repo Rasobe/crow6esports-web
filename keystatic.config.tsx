@@ -2,6 +2,7 @@ import { collection, config, fields } from "@keystatic/core";
 import { REPOSITORY } from "./config/repository";
 
 export const EXCERPT_MAX = 160;
+export const SEO_TITLE_MAX = 60;
 
 export default config({
   // Local en desarrollo; en producción commitea al repositorio con login de GitHub
@@ -24,6 +25,11 @@ export default config({
             description:
               "Va en la URL. Debe ser único entre todos los idiomas: usa uno distinto por traducción.",
           },
+        }),
+        seoTitle: fields.text({
+          label: "Título para Google",
+          description: `Opcional, máximo ${SEO_TITLE_MAX} caracteres. Úsalo si el titular es más largo: Google lo cortaría.`,
+          validation: { length: { max: SEO_TITLE_MAX } },
         }),
         locale: fields.select({
           label: "Idioma",

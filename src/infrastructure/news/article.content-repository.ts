@@ -8,6 +8,7 @@ async function loadArticles(): Promise<Article[]> {
   return entries.map(({ id, data, body }) => ({
     slug: id,
     title: data.title,
+    seoTitle: data.seoTitle || undefined,
     locale: data.locale,
     excerpt: data.excerpt,
     date: data.date,

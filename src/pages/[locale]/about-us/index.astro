@@ -11,7 +11,7 @@ import { aboutPageData } from "@/ui/shared/lib/structured-data";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "about.seo");
-const description = t("description", { year: CLUB.foundedYear, city: CLUB.location.city });
+const description = t("description", { year: CLUB.foundedYear });
 
 const about = aboutPageData({
   name: t("title"),

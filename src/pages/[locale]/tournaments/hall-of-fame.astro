@@ -12,11 +12,16 @@ import { HALL_OF_FAME_PATH } from "@/ui/shared/lib/tournament-path";
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.hall_of_fame");
 let hallOfFame: HallOfFame = { champions: [], ranking: [], teams: [] };
+let failed = false;
 try {
   hallOfFame = await getHallOfFame(container.tournamentDirectory);
 } catch (error) {
+  failed = true;
   console.error("The hall of fame could not be loaded", error);
 }
+
+// Un fallo puntual de la base de datos no debe sacar la página del índice: solo si está vacía
+const isEmpty = !failed && hallOfFame.champions.length === 0;
 
 const breadcrumbs = pageBreadcrumbs(locale, [
   { name: createTranslator(locale, "nav")("tournaments"), path: ROUTES.tournaments },
@@ -28,7 +33,7 @@ const breadcrumbs = pageBreadcrumbs(locale, [
   title={t("seo.title")}
   description={t("seo.description")}
   path={HALL_OF_FAME_PATH}
-  noindex={hallOfFame.champions.length === 0}
+  noindex={isEmpty}
 >
   <JsonLd slot="head" data={breadcrumbs} />
   <HallOfFamePage hallOfFame={hallOfFame} />

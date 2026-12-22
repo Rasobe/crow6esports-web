@@ -82,7 +82,7 @@ for (const locale of ["es", "en"]) {
       url: ORIGIN,
       logo: { url: `${ORIGIN}/icon-512.png` },
       foundingDate: "2020",
-      address: { "@type": "PostalAddress", addressLocality: "Huesca", addressCountry: "ES" },
+      address: { "@type": "PostalAddress", addressCountry: "ES" },
       alternateName: expect.arrayContaining(["Crow6", "C6 eSports"]),
     });
     expect(organization.description).toMatch(/^Crow 6 eSports/);
