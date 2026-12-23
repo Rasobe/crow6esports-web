@@ -50,12 +50,13 @@ const timeOf = (match: TournamentMatch) =>
         {items.map((match) => {
           const href = hrefOf(match);
           const Tag = href ? "a" : "div";
-          const isOnAir = match.id === onAirId;
+          // Una serie acabada puede seguir en antena, pero ya no está en directo
+          const isLive = match.id === onAirId && match.status !== "finished";
           const time = id === "next" || id === "pending" ? timeOf(match) : null;
           return (
             <li>
               <Tag
-                class:list={["caster-series__item", isOnAir && "is-on-air"]}
+                class:list={["caster-series__item", isLive && "is-on-air"]}
                 href={href ?? undefined}
                 aria-current={href && match.id === selectedId ? "true" : undefined}
                 data-caster-select={href ? "" : undefined}
@@ -65,7 +66,7 @@ const timeOf = (match: TournamentMatch) =>
                     {tTournaments("match.title", { n: context.numbers.get(match.id)! })} ·{" "}
                     {matchRoundTitle(match, matches, tTournaments)}
                   </span>
-                  {isOnAir ? (
+                  {isLive ? (
                     <span class="caster-series__tally">{t("state.on_air")}</span>
                   ) : (
                     time && <span>{time}</span>
