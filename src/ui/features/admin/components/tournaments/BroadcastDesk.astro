@@ -11,7 +11,6 @@ import Scorebug from "@/ui/features/tournaments/components/Scorebug.astro";
 import { matchRoundTitle } from "@/ui/features/tournaments/lib/bracket-view";
 import { scorebugView, winPips } from "@/ui/features/tournaments/lib/scorebug-view";
 import { createTranslator } from "@/ui/i18n";
-import CopyLink from "@/ui/shared/components/copy-link/CopyLink.astro";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import type { ObsGroup } from "../../lib/obs-sources";
 import {
@@ -20,6 +19,7 @@ import {
   selectedSeriesId,
   type DeskSeries,
 } from "../../lib/broadcast-desk";
+import ObsLinks from "./ObsLinks.astro";
 
 interface Props {
   tournament: Tournament;
@@ -304,33 +304,7 @@ const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
             <li>{t(`obs.steps.${step}`)}</li>
           ))}
         </ol>
-        {obsGroups.map(({ id, sources }) => (
-          <section class="desk__obs-group">
-            <h3 class="desk__subheading">{t(`obs.groups.${id}`)}</h3>
-            {sources.map((source) => (
-              <div class="desk__link">
-                <p>{t(`obs.sources.${source.id}`)}</p>
-                <div class="desk__copy">
-                  <CopyLink
-                    url={source.horizontal}
-                    label={t("obs.copy_horizontal")}
-                    copiedLabel={t("obs.copied")}
-                    isCompact
-                  />
-                  {source.vertical && (
-                    <CopyLink
-                      url={source.vertical}
-                      label={t("obs.copy_vertical")}
-                      copiedLabel={t("obs.copied")}
-                      isCompact
-                    />
-                  )}
-                </div>
-              </div>
-            ))}
-          </section>
-        ))}
-        <p class="desk__help">{t("obs.bare")}</p>
+        <ObsLinks groups={obsGroups} />
       </details>
     </aside>
   </div>

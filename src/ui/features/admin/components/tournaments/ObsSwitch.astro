@@ -1,0 +1,22 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  /** La primera sale elegida. */
+  options: readonly { value: string; label: string }[];
+}
+
+const { name, label, options } = Astro.props;
+---
+
+<fieldset class="obs-switch">
+  <legend class="obs-switch__label">{label}</legend>
+  <div class="obs-switch__options">
+    {options.map((option, index) => (
+      <label class="obs-switch__option">
+        <input type="radio" name={name} value={option.value} checked={index === 0} />
+        <span>{option.label}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>

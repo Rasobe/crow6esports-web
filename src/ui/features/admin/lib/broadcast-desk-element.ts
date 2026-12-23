@@ -10,8 +10,10 @@ function formBody(form: HTMLFormElement): URLSearchParams {
   return body;
 }
 
+// Un interruptor marcado se queda con el foco, pero no se escribe en él: los atajos siguen
 const isTyping = (target: EventTarget | null): boolean =>
   target instanceof HTMLElement &&
+  !(target instanceof HTMLInputElement && target.type === "radio") &&
   (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
 
 /**

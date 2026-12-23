@@ -1,0 +1,36 @@
+---
+import "./tournament-sections.scss";
+import { adminTranslator } from "../../lib/admin-i18n";
+
+interface Props {
+  sections: readonly {
+    id: string;
+    label: string;
+    count?: string | number;
+    /** Hay algo que atender. */
+    isAlert?: boolean;
+  }[];
+}
+
+const { sections } = Astro.props;
+const t = adminTranslator("tournaments");
+---
+
+<section-nav class="tournament-sections">
+  <nav aria-label={t("sections_label")}>
+    {sections.map(({ id, label, count, isAlert }) => (
+      <a href={`#${id}`}>
+        {label}
+        {count !== undefined && (
+          <span class="tournament-sections__count" data-alert={isAlert || undefined}>
+            {count}
+          </span>
+        )}
+      </a>
+    ))}
+  </nav>
+</section-nav>
+
+<script>
+  import "../../lib/section-nav-element";
+</script>

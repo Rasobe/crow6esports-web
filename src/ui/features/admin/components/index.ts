@@ -32,9 +32,11 @@ export {
   TournamentCreate,
   TournamentDecisions,
   TournamentEntries,
+  TournamentHeader,
   TournamentMatches,
   TournamentModeration,
   TournamentAnnouncements,
   TournamentResultsArticle,
+  TournamentSections,
   TournamentSettings,
 } from "./tournaments";

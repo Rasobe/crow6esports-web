@@ -1,0 +1,222 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  // Dispone los bloques de la página de un torneo; los que comparte con Pick'em solo cambian aquí
+  .tournament-panel {
+    .pickem-actions {
+      margin-top: var(--space-6);
+    }
+
+    .pickem-actions__lifecycle {
+      row-gap: var(--space-5);
+
+      @include below(sm) {
+        padding: var(--space-4);
+      }
+    }
+
+    // En móvil caben las cinco fases en una barra, con el nombre de la actual debajo
+    .pickem-actions__steps {
+      @include below(sm) {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: var(--space-1);
+        width: 100%;
+      }
+    }
+
+    .pickem-actions__step {
+      @include below(sm) {
+        height: 0.5rem;
+        padding: 0;
+        overflow: hidden;
+        font-size: 0;
+
+        &,
+        &:first-child {
+          clip-path: none;
+        }
+
+        &[data-state="done"] {
+          background: var(--border-strong);
+        }
+      }
+    }
+
+    .pickem-actions__phase {
+      display: none;
+
+      @include below(sm) {
+        display: block;
+        width: 100%;
+        margin: 0;
+        font-family: var(--ff-ui);
+        font-size: var(--fs-lg);
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--brand);
+      }
+    }
+
+    // Lo que toca ahora, a la izquierda; los botones, a la derecha
+    .pickem-actions__now {
+      flex: 1 1 auto;
+      gap: var(--space-3);
+
+      .pickem-actions__hint {
+        margin-right: auto;
+      }
+
+      @include below(sm) {
+        width: 100%;
+
+        form,
+        .btn {
+          width: 100%;
+        }
+
+        .btn {
+          min-height: 2.75rem;
+        }
+      }
+    }
+
+    .pickem-admin__section {
+      margin-top: var(--space-10);
+      scroll-margin-top: var(--space-20);
+    }
+
+    .pickem-admin__section-title {
+      font-size: var(--fs-xl);
+    }
+
+    .pickem-admin__side-title {
+      font-size: var(--fs-md);
+      color: var(--text-secondary);
+    }
+
+    .series-board__side + .series-board__side {
+      margin-top: var(--space-6);
+    }
+
+    .tournament-admin__row,
+    .pickem-actions__settings {
+      scroll-margin-top: var(--space-20);
+    }
+
+    // Los desplegables se reconocen por la misma flecha que las rondas del cuadro
+    .pickem-actions__summary {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      padding: var(--space-4) var(--space-5);
+      list-style: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::before {
+        content: "";
+        width: 0.5rem;
+        height: 0.5rem;
+        border-right: 2px solid var(--text-muted);
+        border-bottom: 2px solid var(--text-muted);
+        transform: rotate(-45deg);
+        transition: transform var(--duration-base) var(--ease-standard);
+      }
+    }
+
+    .pickem-actions__settings[open] > .pickem-actions__summary::before {
+      transform: rotate(45deg);
+    }
+
+    .pickem-actions__settings {
+      background: var(--bg-surface);
+
+      .pickem-admin__panel {
+        gap: var(--space-6);
+        padding: var(--space-5);
+        border-width: 1px 0 0;
+      }
+    }
+
+    // Acciones de cada inscripción: botones pequeños que abren su formulario debajo
+    .tournament-admin__roster {
+      display: inline-block;
+      margin: 0 var(--space-2) var(--space-1) 0;
+      vertical-align: top;
+
+      > summary {
+        padding: var(--space-1-5) var(--space-3);
+        font-family: var(--ff-ui);
+        font-weight: 700;
+        color: var(--text-secondary);
+        list-style: none;
+        border: 1px solid var(--border-soft);
+
+        &::-webkit-details-marker {
+          display: none;
+        }
+
+        &:hover {
+          color: var(--text-primary);
+          border-color: var(--border-hover);
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--brand);
+          outline-offset: 2px;
+        }
+      }
+    }
+
+    .tournament-admin__filter {
+      margin-bottom: var(--space-5);
+
+      .pickem-admin__control {
+        height: 2.75rem;
+      }
+    }
+  }
+
+  // Avisar a los equipos y vigilar el chat, uno al lado del otro
+  .tournament-panel__pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 0 var(--space-10);
+    align-items: start;
+  }
+
+  .tournament-panel__folds {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-10);
+
+    .pickem-admin__section {
+      gap: var(--space-3);
+      margin-top: 0;
+    }
+  }
+
+  .tournament-panel__group {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-bottom: var(--space-3);
+      padding: 0;
+      font-family: var(--ff-ui);
+      font-size: var(--fs-md);
+      font-weight: 700;
+      color: var(--brand);
+    }
+  }
+
+  .tournament-panel__delete > .pickem-actions__summary {
+    color: var(--danger-soft);
+  }
+}
