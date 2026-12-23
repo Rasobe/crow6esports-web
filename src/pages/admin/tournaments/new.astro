@@ -1,0 +1,31 @@
+---
+import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
+import { defaultRulesOf, listRuleTemplates } from "@/application/tournaments/rule-templates";
+import { container } from "@/infrastructure/container";
+import { AdminNotice, TournamentCreate } from "@/ui/features/admin/components";
+import { tournamentErrorMessage } from "@/ui/features/admin/lib/tournament-labels";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const { searchParams } = Astro.url;
+const from = searchParams.get("from");
+const [source, templates] = await Promise.all([
+  from ? container.tournamentAdminRepository.findBySlug(from) : null,
+  listRuleTemplates(container.rulesTemplates),
+]);
+const errorMessage = tournamentErrorMessage(searchParams.get("error"));
+const t = adminTranslator("tournaments");
+---
+
+<AdminLayout title={t("create.title")} current="tournaments">
+  <a class="admin__back" href="/admin/tournaments">
+    {t("back")}
+  </a>
+  <h1 class="admin__title">{t("create.title")}</h1>
+  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  <TournamentCreate
+    source={source ?? undefined}
+    defaultRules={defaultRulesOf(templates, DEFAULT_TOURNAMENT_RULES)}
+    templates={templates}
+  />
+</AdminLayout>

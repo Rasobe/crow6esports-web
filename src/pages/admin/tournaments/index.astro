@@ -1,9 +1,7 @@
 ---
-import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
-import { defaultRulesOf, listRuleTemplates } from "@/application/tournaments/rule-templates";
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
-import { AdminNotice, TournamentCreate } from "@/ui/features/admin/components";
+import { AdminListActions, AdminNotice } from "@/ui/features/admin/components";
 import {
   TOURNAMENT_FORMAT_LABELS,
   TOURNAMENT_STATUS_LABELS,
@@ -12,12 +10,7 @@ import {
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
 
-const [tournaments, templates] = await Promise.all([
-  container.tournamentAdminRepository.list(),
-  listRuleTemplates(container.rulesTemplates),
-]);
-const from = Astro.url.searchParams.get("from");
-const source = tournaments.find((tournament) => tournament.slug === from);
+const tournaments = await container.tournamentAdminRepository.list();
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const deleted = Astro.url.searchParams.get("deleted") === "1";
 const t = adminTranslator("tournaments");
@@ -25,11 +18,14 @@ const t = adminTranslator("tournaments");
 
 <AdminLayout title={t("title")} current="tournaments">
   <h1 class="admin__title">{t("title")}</h1>
-  <p class="tournament-admin__links">
+  <AdminListActions>
+    <a class="btn btn--primary btn--sm" href="/admin/tournaments/new">
+      {t("create.submit")}
+    </a>
     <a class="btn btn--ghost btn--sm" href="/admin/tournaments/rules">
       {t("rule_templates.link")}
     </a>
-  </p>
+  </AdminListActions>
   {deleted && <AdminNotice tone="success" message={t("deleted")} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
@@ -58,7 +54,7 @@ const t = adminTranslator("tournaments");
               <td>{TOURNAMENT_STATUS_LABELS[tournament.status]}</td>
               <td>
                 <a
-                  href={`?from=${tournament.slug}#nuevo`}
+                  href={`/admin/tournaments/new?from=${tournament.slug}`}
                   aria-label={t("duplicate_label", { name: tournament.name })}
                 >
                   {t("duplicate")}
@@ -72,12 +68,4 @@ const t = adminTranslator("tournaments");
   ) : (
     <p>{t("empty")}</p>
   )}
-
-  <div class="pickem-admin__section">
-    <TournamentCreate
-      source={source}
-      defaultRules={defaultRulesOf(templates, DEFAULT_TOURNAMENT_RULES)}
-      templates={templates}
-    />
-  </div>
 </AdminLayout>

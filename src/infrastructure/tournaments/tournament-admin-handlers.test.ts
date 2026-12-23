@@ -139,8 +139,21 @@ describe("createTournamentHandler", () => {
         isPrivate: true,
         grandFinalReset: false,
         maxRank: null,
+        registrationClosesAt: "2027-01-08T18:00:00.000Z",
       }),
     );
+  });
+
+  it("respeta el cierre elegido y no deja que sea después de empezar", async () => {
+    const { create, repository } = setup();
+    await create(post({ ...form, registrationClosesAt: "2027-01-09T22:00" }));
+    expect(repository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ registrationClosesAt: "2027-01-09T21:00:00.000Z" }),
+    );
+    expect(
+      location(await create(post({ ...form, registrationClosesAt: "2027-01-10T19:01" }))),
+    ).toBe("/admin/tournaments/new?error=invalid_deadline");
+    expect(repository.create).toHaveBeenCalledOnce();
   });
 
   it("rechaza otro origen y datos no válidos", async () => {

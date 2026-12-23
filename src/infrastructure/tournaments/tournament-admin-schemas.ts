@@ -73,6 +73,12 @@ const settingsFields = {
   capacity: z.coerce.number().int(),
   approval: z.enum(APPROVAL_MODES),
   startsAt: localDateTime,
+  /** Vacío: sin fecha límite; al crear, el margen por defecto. */
+  registrationClosesAt: z
+    .literal("")
+    .transform(() => null)
+    .or(localDateTime)
+    .default(null),
   courtesyMinutes: z.coerce
     .number()
     .int()

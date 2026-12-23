@@ -38,6 +38,7 @@ const tournament: Tournament = {
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: true,
   maxRank: null,
+  registrationClosesAt: null,
   finishedAt: null,
   dataPurgedAt: null,
   swiss: null,
@@ -96,6 +97,8 @@ describe("getTournamentPage", () => {
   });
 });
 
+const NOW = new Date("2027-01-01T12:00:00.000Z");
+
 describe("getTournamentPlayer", () => {
   const mine = [
     { ...team, role: "manager", members: 3 },
@@ -104,7 +107,7 @@ describe("getTournamentPlayer", () => {
   const teamAccount = { listMine: async () => mine } as unknown as TeamAccount;
 
   it("solo ofrece los equipos que gestiona", async () => {
-    const player = await getTournamentPlayer(account(), teamAccount, teams, tournament);
+    const player = await getTournamentPlayer(account(), teamAccount, teams, tournament, NOW);
     expect(player.teams).toEqual([team]);
   });
 
@@ -117,11 +120,13 @@ describe("getTournamentPlayer", () => {
       canManage: true,
     };
     const registered = account({ myEntries: async () => [entry as never] });
-    expect((await getTournamentPlayer(registered, teamAccount, teams, tournament)).teams).toEqual(
+    expect(
+      (await getTournamentPlayer(registered, teamAccount, teams, tournament, NOW)).teams,
+    ).toEqual([]);
+    const closed = { ...tournament, status: "live" as const };
+    expect((await getTournamentPlayer(account(), teamAccount, teams, closed, NOW)).teams).toEqual(
       [],
     );
-    const closed = { ...tournament, status: "live" as const };
-    expect((await getTournamentPlayer(account(), teamAccount, teams, closed)).teams).toEqual([]);
   });
 
   it("solo pide los rosters que puede cambiar: los suyos, antes del check-in", async () => {
@@ -129,15 +134,31 @@ describe("getTournamentPlayer", () => {
     const myRosterOptions = vi.fn().mockResolvedValue(rosters);
     const entry = { id: "e", name: "K", status: "accepted", checkedInAt: null, canManage: true };
     const mine = account({ myEntries: async () => [entry as never], myRosterOptions });
-    expect((await getTournamentPlayer(mine, teamAccount, teams, tournament)).rosters).toBe(rosters);
+    expect((await getTournamentPlayer(mine, teamAccount, teams, tournament, NOW)).rosters).toBe(
+      rosters,
+    );
     const done = account({
       myEntries: async () => [{ ...entry, checkedInAt: "2027-01-01" } as never],
       myRosterOptions,
     });
-    expect((await getTournamentPlayer(done, teamAccount, teams, tournament)).rosters).toEqual([]);
+    expect((await getTournamentPlayer(done, teamAccount, teams, tournament, NOW)).rosters).toEqual(
+      [],
+    );
     const live = { ...tournament, status: "live" as const };
-    expect((await getTournamentPlayer(mine, teamAccount, teams, live)).rosters).toEqual([]);
+    expect((await getTournamentPlayer(mine, teamAccount, teams, live, NOW)).rosters).toEqual([]);
     expect(myRosterOptions).toHaveBeenCalledOnce();
+  });
+
+  it("pasada la fecha límite no deja inscribir equipos ni cambiar los jugadores", async () => {
+    const closed = { ...tournament, registrationClosesAt: NOW.toISOString() };
+    expect((await getTournamentPlayer(account(), teamAccount, teams, closed, NOW)).teams).toEqual(
+      [],
+    );
+    const myRosterOptions = vi.fn();
+    const entry = { id: "e", name: "K", status: "accepted", checkedInAt: null, canManage: true };
+    const mine = account({ myEntries: async () => [entry as never], myRosterOptions });
+    expect((await getTournamentPlayer(mine, teamAccount, teams, closed, NOW)).rosters).toEqual([]);
+    expect(myRosterOptions).not.toHaveBeenCalled();
   });
 });
 
@@ -211,9 +232,17 @@ describe("getMyTournaments y countPendingCheckIns", () => {
   });
 
   it("separa los terminados y ordena por cercanía", async () => {
-    const { active, finished } = await getMyTournaments(mine);
+    const { active, finished } = await getMyTournaments(mine, directory());
     expect(active.map(({ slug }) => slug)).toEqual(["pendiente", "hecho", "lejano"]);
     expect(finished.map(({ slug }) => slug)).toEqual(["reciente", "viejo"]);
+  });
+
+  it("trae la fecha límite de los que tienen la inscripción abierta", async () => {
+    const closesAt = "2027-02-27T12:00:00.000Z";
+    const findBySlug = vi.fn(async () => ({ ...tournament, registrationClosesAt: closesAt }));
+    const { active } = await getMyTournaments(mine, { findBySlug });
+    expect(active.map((entry) => entry.registrationClosesAt)).toEqual([null, null, closesAt]);
+    expect(findBySlug).toHaveBeenCalledOnce();
   });
 
   it("solo cuenta los check-in abiertos y sin hacer", async () => {

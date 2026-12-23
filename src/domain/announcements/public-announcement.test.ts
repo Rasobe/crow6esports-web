@@ -35,6 +35,7 @@ describe("tournamentsToAnnounce", () => {
         open,
         justFinished,
         tournament({ id: "private", status: "registration", isPrivate: true }),
+        tournament({ id: "closed", status: "registration", registrationClosesAt: hoursAgo(1) }),
         tournament({ id: "old", status: "finished", finishedAt: hoursAgo(72) }),
         tournament({ id: "live", status: "live" }),
       ],
@@ -67,7 +68,13 @@ describe("announcementKey", () => {
     expect(
       announcementKey({
         kind: "registration_open",
-        tournament: { ...t, mode: "3v3", format: "swiss", startsAt: now.toISOString() },
+        tournament: {
+          ...t,
+          mode: "3v3",
+          format: "swiss",
+          startsAt: now.toISOString(),
+          registrationClosesAt: null,
+        },
       }),
     ).toBe("tournament:t1:registration");
     expect(announcementKey({ kind: "article", article: article({}) })).toBe("article:noticia");

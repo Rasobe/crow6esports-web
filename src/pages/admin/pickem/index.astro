@@ -1,7 +1,7 @@
 ---
 import { listPickemEvents } from "@/application/pickem/pickem-admin";
 import { container } from "@/infrastructure/container";
-import { AdminNotice, PickemEventCreate } from "@/ui/features/admin/components";
+import { AdminListActions, AdminNotice } from "@/ui/features/admin/components";
 import {
   EVENT_STATUS_LABELS,
   FORMAT_LABELS,
@@ -18,6 +18,11 @@ const t = adminTranslator("pickem");
 
 <AdminLayout title={t("title")} current="pickem">
   <h1 class="admin__title">{t("title")}</h1>
+  <AdminListActions>
+    <a class="btn btn--primary btn--sm" href="/admin/pickem/new">
+      {t("create.submit")}
+    </a>
+  </AdminListActions>
   {deleted && <AdminNotice tone="success" message={t("deleted")} />}
   {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
 
@@ -49,8 +54,4 @@ const t = adminTranslator("pickem");
   ) : (
     <p>{t("empty")}</p>
   )}
-
-  <div class="pickem-admin__section">
-    <PickemEventCreate />
-  </div>
 </AdminLayout>
