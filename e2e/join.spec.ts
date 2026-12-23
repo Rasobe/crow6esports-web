@@ -167,6 +167,7 @@ test.describe.serial("join paths with the database", () => {
     await page.goto("/admin/join");
 
     const creator = page.locator('[data-recruitment-path="creator"]');
+    await creator.getByRole("heading", { name: "Creador de contenido" }).click();
     await creator.getByLabel("Abierta").check();
     await creator.getByLabel("Último día abierto").fill("2099-12-31");
     await creator.getByLabel("Qué buscamos ahora (español)").fill("Streamers de Rocket League");

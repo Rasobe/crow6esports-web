@@ -12,8 +12,15 @@
     top: 0;
     z-index: 1;
     display: flex;
-    justify-content: flex-end;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
     padding: var(--space-2) 0;
+
+    .btn {
+      flex: none;
+    }
+
     background: var(--bg-base);
   }
 

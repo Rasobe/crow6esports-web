@@ -4,6 +4,7 @@ import "../review-form/review-form.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import { SUMMARY_MAX, type RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
+import { formatClosesOn } from "@/ui/features/tryouts/lib/recruitment";
 import { localizePath } from "@/ui/i18n";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import { Toast } from "@/ui/shared/components/toast";
@@ -22,9 +23,13 @@ const stateOf = (status: RecruitmentStatus) => {
   if (status.open) return "open";
   return status.isOpen ? "expired" : "closed";
 };
+const stateLabel = (status: RecruitmentStatus) =>
+  status.open && status.closesOn
+    ? t("state.open_until", { date: formatClosesOn(ADMIN_LOCALE, status.closesOn) })
+    : t(`state.${stateOf(status)}`);
 ---
 
-<section class="recruitment-settings" aria-labelledby="recruitment-settings-title">
+<section class="recruitment-settings" id="paths" aria-labelledby="recruitment-settings-title">
   <h2 id="recruitment-settings-title" class="recruitment-settings__title">
     {t("paths_title")}
   </h2>
@@ -33,74 +38,88 @@ const stateOf = (status: RecruitmentStatus) => {
 
   <div class="recruitment-settings__grid">
     {statuses.map((status) => (
-      <form
-        class="review-form recruitment-path"
+      <details
+        class="recruitment-path"
         id={`path-${status.path}`}
-        method="post"
-        action="/api/admin/recruitment"
         data-recruitment-path={status.path}
+        open={saved === status.path}
       >
-        <input type="hidden" name="path" value={status.path} />
-        <div class="recruitment-path__head">
-          <h3 class="review-form__title">{t(`path_names.${status.path}`)}</h3>
+        <summary class="recruitment-path__head">
+          <h3 class="recruitment-path__name">{t(`path_names.${status.path}`)}</h3>
           <span
             class:list={["recruitment-path__state", `recruitment-path__state--${stateOf(status)}`]}
           >
-            {t(`state.${stateOf(status)}`)}
+            {stateLabel(status)}
           </span>
-        </div>
+        </summary>
+        <form
+          class="review-form recruitment-path__form"
+          method="post"
+          action="/api/admin/recruitment"
+        >
+          <input type="hidden" name="path" value={status.path} />
+          {saved === status.path && <Toast tone="success" message={t("saved")} />}
 
-        {saved === status.path && <Toast tone="success" message={t("saved")} />}
-
-        <label class="recruitment-path__check">
-          <input type="checkbox" name="isOpen" checked={status.isOpen} />
-          <span>{t("fields.is_open")}</span>
-        </label>
-
-        <div class="review-form__field">
-          <label class="review-form__label" for={`closes-${status.path}`}>
-            {t("fields.closes_on")}
+          <label class="recruitment-path__check">
+            <input type="checkbox" name="isOpen" checked={status.isOpen} />
+            <span>{t("fields.is_open")}</span>
           </label>
-          <input
-            class="review-form__control"
-            type="date"
-            id={`closes-${status.path}`}
-            name="closesOn"
-            value={status.closesOn ?? ""}
-          />
-          <p class="review-form__help">{t("fields.closes_on_help")}</p>
-        </div>
 
-        {(["es", "en"] as const).map((locale) => (
           <div class="review-form__field">
-            <label class="review-form__label" for={`summary-${locale}-${status.path}`}>
-              {t(`fields.summary_${locale}`)}
+            <label class="review-form__label" for={`closes-${status.path}`}>
+              {t("fields.closes_on")}
             </label>
-            <textarea
-              class="review-form__control review-form__control--notes"
-              id={`summary-${locale}-${status.path}`}
-              name={locale === "es" ? "summaryEs" : "summaryEn"}
-              rows="3"
-              maxlength={SUMMARY_MAX}
-            >{status.summary[locale] ?? ""}</textarea>
+            <input
+              class="review-form__control"
+              type="date"
+              id={`closes-${status.path}`}
+              name="closesOn"
+              value={status.closesOn ?? ""}
+            />
+            <p class="review-form__help">{t("fields.closes_on_help")}</p>
           </div>
-        ))}
-        <p class="review-form__help">{t("fields.summary_help", { max: SUMMARY_MAX })}</p>
 
-        <div class="recruitment-path__actions">
-          <button type="submit" class="btn btn--primary btn--md">
-            {adminTranslator("common")("save")}
-          </button>
-          <a
-            class="recruitment-path__link"
-            href={localizePath(ADMIN_LOCALE, `${ROUTES.join}/${status.path}`)}
-            target="_blank"
-            rel="noopener"
-          >
-            {t("view_page")}
-          </a>
-        </div>
-      </form>
+          {(["es", "en"] as const).map((locale) => (
+            <div class="review-form__field">
+              <label class="review-form__label" for={`summary-${locale}-${status.path}`}>
+                {t(`fields.summary_${locale}`)}
+              </label>
+              <textarea
+                class="review-form__control review-form__control--notes"
+                id={`summary-${locale}-${status.path}`}
+                name={locale === "es" ? "summaryEs" : "summaryEn"}
+                rows="3"
+                maxlength={SUMMARY_MAX}
+              >{status.summary[locale] ?? ""}</textarea>
+            </div>
+          ))}
+          <p class="review-form__help">{t("fields.summary_help", { max: SUMMARY_MAX })}</p>
+
+          <div class="recruitment-path__actions">
+            <button type="submit" class="btn btn--primary btn--md">
+              {adminTranslator("common")("save")}
+            </button>
+            <a
+              class="recruitment-path__link"
+              href={localizePath(ADMIN_LOCALE, `${ROUTES.join}/${status.path}`)}
+              target="_blank"
+              rel="noopener"
+            >
+              {t("view_page")}
+            </a>
+          </div>
+        </form>
+      </details>
     ))}
   </div>
 </section>
+
+<script>
+  // Tras un error se vuelve a la vía que se estaba guardando: hay que abrirla
+  const openTarget = () => {
+    const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  };
+  document.addEventListener("astro:page-load", openTarget);
+  openTarget();
+</script>

@@ -64,6 +64,10 @@ Rutas bajo `src/pages/[locale]/…` con locales `es` (default) y `en`. `src/midd
 
 El resultado de una acción (guardado, borrado, error al enviar) sale como aviso flotante: `<Toast tone message />` en la página a la que vuelve el formulario, o `showToast()` (`toast/toast-region.ts`) desde el navegador. `ToastRegion`, en `LocaleLayout` y `AdminLayout`, los saca arriba a la derecha y quita `?saved`, `?done`, `?error`… de la dirección; los de éxito se quitan solos y los errores se quedan hasta cerrarlos. Lo que describe el estado de la página (`AdminNotice`) y los errores de un campo o de un formulario que no recarga se quedan en su sitio.
 
+### Listados y fichas del panel
+
+Una tabla del panel lleva `pickem-admin__table--stack` y `data-label` en cada celda: en móvil cada fila pasa a ser una tarjeta. Torneos y Predicciones comparten `EventLists` (activos y terminados aparte). La ficha de un torneo y la de un evento de predicciones comparten diseño: cabecera (`tournament-header`), fases, barra de secciones (`TournamentSections`) y desplegables, dentro de `.tournament-panel`. `/community` pagina en el navegador (24 por página) para que el buscador encuentre a todos.
+
 ### Estado de las páginas
 
 `config/pages.ts` define si cada ruta está `live` o `soon`. El middleware reescribe las rutas en `soon` (y sus subrutas) a `src/pages/[locale]/under-construction.astro`, que muestra el aviso "en construcción" con `noindex`; el sitemap solo incluye las `live`. La URL no cambia y la implementación de la página se conserva, así que publicar una página es cambiar su estado a `live`. Hoy todas están `live`. Dentro de componentes usa `Astro.originPathname` (no `Astro.url.pathname`) para conocer la ruta pedida, porque tras un `rewrite` la segunda apunta a la ruta interna.
@@ -74,7 +78,7 @@ No hay base de datos. `content/players.json` y `content/stock.json` son los dato
 
 ### Datos de negocio y flags
 
-Los datos viven en `config/` (`club.ts`, `coaching.ts`, `site.ts`, `store.ts`, `announcements.ts`, `about.ts`). Los años de trayectoria se calculan (`yearsSince`), y plantilla y peak MMR salen de `players.json` (`getRosterStats`). `STORE_ENABLED` (config/store.ts) es el interruptor único de la tienda; con `false` no hay stock: se mantiene el vídeo, sin precios ni compra, con el aviso "Sin stock por ahora / Próximamente" y enlaces a Discord e Instagram. Las vías para entrar en el club (jugador, staff, creador de contenido y nuevo juego) se abren y cierran desde `/admin/join` (tabla `recruitment_paths`, con último día opcional y un texto de "qué buscamos ahora" por idioma); el texto de tryouts del ticker sale de la vía de jugador.
+Los datos viven en `config/` (`club.ts`, `coaching.ts`, `site.ts`, `store.ts`, `announcements.ts`, `about.ts`). Los años de trayectoria se calculan (`yearsSince`), y plantilla y peak MMR salen de `players.json` (`getRosterStats`). `STORE_ENABLED` (config/store.ts) es el interruptor único de la tienda; con `false` no hay stock: se mantiene el vídeo, sin precios ni compra, con el aviso "Sin stock por ahora / Próximamente" y enlaces a Discord e Instagram. Las vías para entrar en el club (jugador, staff, creador de contenido y nuevo juego) se abren y cierran desde `/admin/join` (tabla `recruitment_paths`, con último día opcional y un texto de "qué buscamos ahora" por idioma); el texto de tryouts del ticker y las llamadas de Plantilla y Sobre nosotros salen de la vía de jugador (por eso su caché es de un minuto).
 
 ### Motion
 

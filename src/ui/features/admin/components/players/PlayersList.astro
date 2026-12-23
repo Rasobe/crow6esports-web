@@ -142,8 +142,8 @@ const hasFilters =
 {players.length === 0 ? (
   <p class="pickem-admin__panel players-admin__empty">{t("empty")}</p>
 ) : (
-  <div class="pickem-admin__table-wrap">
-    <table class="pickem-admin__table players-admin__table">
+  <div class="pickem-admin__table-wrap pickem-admin__table-wrap--cards">
+    <table class="pickem-admin__table pickem-admin__table--stack players-admin__table">
       <caption class="pickem-admin__sr">{t("caption")}</caption>
       <thead>
         <tr>
@@ -181,10 +181,10 @@ const hasFilters =
                   </span>
                 </a>
               </td>
-              <td>
+              <td data-label={t("col_team")}>
                 <PlayerTeams teams={player.teams} />
               </td>
-              <td>
+              <td data-label={t("col_ranks")}>
                 <ul class="players-admin__peaks">
                   {PLAYLISTS.flatMap((playlist) => {
                     const peak = player.ranks.find((item) => item.playlist === playlist);
@@ -203,7 +203,7 @@ const hasFilters =
                   {player.ranks.length === 0 && <li class="players-admin__muted">—</li>}
                 </ul>
               </td>
-              <td>
+              <td data-label={t("col_status")}>
                 <span class={`player-status player-status--${reviewStatus}`}>
                   {t(`status.${reviewStatus}`)}
                 </span>
@@ -211,7 +211,7 @@ const hasFilters =
                   <span class="player-status player-status--rejected">{t("banned")}</span>
                 )}
               </td>
-              <td class="players-admin__muted">
+              <td class="players-admin__muted" data-label={t("col_joined")}>
                 {formatDate(ADMIN_LOCALE, new Date(player.createdAt))}
               </td>
             </tr>

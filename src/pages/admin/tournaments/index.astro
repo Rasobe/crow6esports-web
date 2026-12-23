@@ -1,13 +1,13 @@
 ---
 import { container } from "@/infrastructure/container";
-import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
-import { AdminListActions } from "@/ui/features/admin/components";
+import { AdminListActions, EventLists } from "@/ui/features/admin/components";
 import {
   TOURNAMENT_FORMAT_LABELS,
   TOURNAMENT_STATUS_LABELS,
   tournamentErrorMessage,
 } from "@/ui/features/admin/lib/tournament-labels";
-import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { ADMIN_LOCALE, adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { formatDayAndTime } from "@/ui/i18n";
 import { AdminLayout } from "@/ui/layouts";
 import { Toast } from "@/ui/shared/components/toast";
 
@@ -31,41 +31,22 @@ const t = adminTranslator("tournaments");
   {errorMessage && <Toast tone="error" message={errorMessage} />}
 
   {tournaments.length > 0 ? (
-    <div class="pickem-admin__table-wrap">
-      <table class="pickem-admin__table">
-        <thead>
-          <tr>
-            <th scope="col">{t("columns.tournament")}</th>
-            <th scope="col">{t("columns.starts")}</th>
-            <th scope="col">{t("columns.format")}</th>
-            <th scope="col">{t("columns.status")}</th>
-            <th scope="col">{t("columns.actions")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tournaments.map((tournament) => (
-            <tr>
-              <th scope="row">
-                <a href={`/admin/tournaments/${tournament.slug}`}>{tournament.name}</a>
-              </th>
-              <td>{isoToMadridLocal(tournament.startsAt).replace("T", " ")}</td>
-              <td>
-                {tournament.mode} · {TOURNAMENT_FORMAT_LABELS[tournament.format]}
-              </td>
-              <td>{TOURNAMENT_STATUS_LABELS[tournament.status]}</td>
-              <td>
-                <a
-                  href={`/admin/tournaments/new?from=${tournament.slug}`}
-                  aria-label={t("duplicate_label", { name: tournament.name })}
-                >
-                  {t("duplicate")}
-                </a>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <EventLists
+      rows={tournaments.map((tournament) => ({
+        name: tournament.name,
+        href: `/admin/tournaments/${tournament.slug}`,
+        startsAt: tournament.startsAt,
+        dates: formatDayAndTime(ADMIN_LOCALE, new Date(tournament.startsAt)),
+        format: `${tournament.mode} · ${TOURNAMENT_FORMAT_LABELS[tournament.format]}`,
+        status: tournament.status,
+        statusLabel: TOURNAMENT_STATUS_LABELS[tournament.status],
+        duplicate: {
+          href: `/admin/tournaments/new?from=${tournament.slug}`,
+          text: t("duplicate"),
+          label: t("duplicate_label", { name: tournament.name }),
+        },
+      }))}
+    />
   ) : (
     <p>{t("empty")}</p>
   )}

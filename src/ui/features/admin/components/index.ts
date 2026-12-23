@@ -4,6 +4,7 @@ export { AdminTwoFactor } from "./admin-two-factor";
 export { AttributionSummary } from "./attribution-summary";
 export { AdminNotice } from "./admin-notice";
 export { AdminOverview } from "./admin-overview";
+export { EventLists } from "./event-lists";
 export { JoinRequestDetail } from "./join-request-detail";
 export { JoinRequestsTable } from "./join-requests-table";
 export { Pagination } from "./pagination";
@@ -16,8 +17,10 @@ export { StatusBadge } from "./status-badge";
 export { StatusFilter } from "./status-filter";
 export {
   PickemEventActions,
+  PickemEventSettings,
   PickemEventCreate,
   PickemGroupStage,
+  PickemHeader,
   PickemSwissStage,
   PickemSeriesBoard,
   PickemTeams,

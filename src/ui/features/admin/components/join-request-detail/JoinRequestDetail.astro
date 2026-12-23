@@ -65,7 +65,7 @@ const sections: { title: string; fields: Field[] }[] = [
 
 <article class="request-detail">
   <p class="request-detail__meta">
-    {t("detail.received")}
+    {t("detail.received")}{" "}
     <time datetime={request.createdAt}>{formatDateTime(request.createdAt)}</time>{" "}
     {t("detail.received_in", { language: LOCALE_LABELS[request.locale] })}
   </p>
