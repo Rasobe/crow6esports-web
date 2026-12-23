@@ -3,29 +3,52 @@ import "../pickem/pickem-admin.scss";
 import "./players-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { AdminRole } from "@/domain/admin/admin-access";
-import { DISPLAY_NAME_MAX, type AdminPlayerDetail } from "@/domain/players/player-admin";
+import {
+  BAN_REASON_MAX,
+  BAN_REASON_MIN,
+  canDeleteNote,
+  DISPLAY_NAME_MAX,
+  isBanActive,
+  PLAYER_NOTE_MAX,
+  type AdminPlayerDetail,
+} from "@/domain/players/player-admin";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { REJECTION_REASON_MAX, RANK_REVIEW_STATUSES } from "@/domain/players/rank-review";
 import { MMR_MAX, MMR_MIN, PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
+import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
 import { createTranslator, formatDate, formatDateTime } from "@/ui/i18n";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { playerPath } from "@/ui/shared/lib/player-path";
 import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
 import { describePlayerLog } from "../../lib/player-log";
 import { AdminNotice } from "../admin-notice";
+import PlayerTeams from "./PlayerTeams.astro";
 
 interface Props {
   player: AdminPlayerDetail;
   role: AdminRole;
+  /** De quien mira la ficha: decide qué notas puede borrar. */
+  email: string;
+  now: Date;
   done: string | null;
   error: string | null;
 }
 
-const { player, role, done, error } = Astro.props;
+const { player, role, email, now, done, error } = Astro.props;
 const t = adminTranslator("players");
 const tp = createTranslator(ADMIN_LOCALE, "players");
 const errorMessage = adminErrorMessage("players.errors")(error);
-const doneKeys = ["profile", "ranks", "review_pending", "review_verified", "review_rejected"];
+const doneKeys = [
+  "profile",
+  "ranks",
+  "review_pending",
+  "review_verified",
+  "review_rejected",
+  "note",
+  "note_deleted",
+  "ban",
+  "unban",
+];
 const doneMessage = done && doneKeys.includes(done) ? t(`done.${done}`) : undefined;
 
 const avatar = discordAvatarSrc(player.avatarUrl);
@@ -33,6 +56,8 @@ const reviewStatus = player.review?.status ?? "none";
 const date = (iso: string) => formatDate(ADMIN_LOCALE, new Date(iso));
 const rankName = (rank: string) => rankLabel(tp, rank);
 const statusName = (status: string) => t(`status.${status}`);
+const ban = player.ban && isBanActive(player.ban, now) ? player.ban : null;
+const banUntil = ban?.endsAt ? t("ban_until", { date: date(ban.endsAt) }) : t("ban_until_lifted");
 const target = { userId: player.userId, publicId: player.publicId };
 ---
 
@@ -55,6 +80,7 @@ const target = { userId: player.userId, publicId: player.publicId };
     </p>
   </div>
   <span class={`player-status player-status--${reviewStatus}`}>{statusName(reviewStatus)}</span>
+  {ban && <span class="player-status player-status--rejected">{t("banned")}</span>}
   <div class="player-head__links">
     <a
       class="btn btn--ghost btn--sm"
@@ -247,6 +273,166 @@ const target = { userId: player.userId, publicId: player.publicId };
   </div>
 
   <aside class="player-detail__side">
+    <section class="pickem-admin__panel" aria-labelledby="player-team">
+      <h2 class="pickem-admin__panel-title" id="player-team">
+        {t("team_title")}
+      </h2>
+      <PlayerTeams teams={player.teams} />
+    </section>
+
+    <section class="pickem-admin__panel" aria-labelledby="player-conduct">
+      <h2 class="pickem-admin__panel-title" id="player-conduct">
+        {t("conduct_title")}
+      </h2>
+      {player.incidents.length === 0 ? (
+        <p class="pickem-admin__help">{t("conduct_empty")}</p>
+      ) : (
+        <ul class="player-detail__list">
+          {player.incidents.map((incident) => (
+            <li>
+              <strong>{t(`incidents.${incident.kind}`)}</strong>
+              <a href={`/admin/tournaments/${incident.tournament.slug}`}>
+                {incident.tournament.name}
+              </a>
+              {incident.reason && <span class="player-log__line">{incident.reason}</span>}
+              <span class="players-admin__muted">
+                {date(incident.at)}
+                {incident.entryName && ` · ${t("tournament_team", { team: incident.entryName })}`}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p class="players-admin__muted">{t("conduct_help")}</p>
+    </section>
+
+    <section class="pickem-admin__panel" aria-labelledby="player-notes">
+      <h2 class="pickem-admin__panel-title" id="player-notes">
+        {t("notes_title")}
+      </h2>
+      <form class="player-detail__review" method="post" action="/api/admin/players">
+        <input type="hidden" name="intent" value="note" />
+        <input type="hidden" name="userId" value={target.userId} />
+        <input type="hidden" name="publicId" value={target.publicId} />
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">{t("note_label")}</span>
+          <textarea
+            class="pickem-admin__control"
+            name="body"
+            rows="3"
+            required
+            maxlength={PLAYER_NOTE_MAX}
+          />
+          <span class="players-admin__muted">{t("note_help")}</span>
+        </label>
+        <button type="submit" class="btn btn--outline btn--sm">
+          {t("note_save")}
+        </button>
+      </form>
+      {player.notes.length > 0 && (
+        <ul class="player-detail__list">
+          {player.notes.map((note) => (
+            <li>
+              <span class="player-note__body">{note.body}</span>
+              <span class="players-admin__muted">
+                {note.author} · {formatDateTime(ADMIN_LOCALE, new Date(note.createdAt))}
+              </span>
+              {canDeleteNote(note, { email, isSuperadmin: role === "superadmin" }) && (
+                <form
+                  method="post"
+                  action="/api/admin/players"
+                  data-confirm={t("confirm_delete_note")}
+                >
+                  <input type="hidden" name="intent" value="delete_note" />
+                  <input type="hidden" name="userId" value={target.userId} />
+                  <input type="hidden" name="publicId" value={target.publicId} />
+                  <input type="hidden" name="noteId" value={note.id} />
+                  <button type="submit" class="btn btn--ghost btn--sm">
+                    {t("note_delete")}
+                  </button>
+                </form>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section class="pickem-admin__panel player-detail__danger" aria-labelledby="player-ban">
+      <h2 class="pickem-admin__panel-title" id="player-ban">
+        {t("ban_title")}
+      </h2>
+      {ban && (
+        <>
+          <p class="player-log__line">
+            <strong>{t("ban_current", { until: banUntil })}</strong>
+            <br />
+            {t("review_reason", { reason: ban.reason })}
+            <br />
+            <span class="players-admin__muted">
+              {t("review_by", { who: ban.bannedBy, date: date(ban.bannedAt) })}
+            </span>
+          </p>
+          <form method="post" action="/api/admin/players">
+            <input type="hidden" name="intent" value="unban" />
+            <input type="hidden" name="userId" value={target.userId} />
+            <input type="hidden" name="publicId" value={target.publicId} />
+            <button type="submit" class="btn btn--primary btn--sm">
+              {t("unban")}
+            </button>
+          </form>
+          {player.openEntries.length > 0 && (
+            <div class="player-log__line" role="note">
+              {t("ban_open_entries")}
+              <ul>
+                {player.openEntries.map((entry) => (
+                  <li>
+                    <a href={`/admin/tournaments/${entry.slug}`}>{entry.name}</a>
+                    {" · "}
+                    {t("tournament_team", { team: entry.entryName })}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </>
+      )}
+      <form
+        class="player-detail__review"
+        method="post"
+        action="/api/admin/players"
+        data-confirm={t("confirm_ban", { name: player.displayName })}
+      >
+        <input type="hidden" name="intent" value="ban" />
+        <input type="hidden" name="userId" value={target.userId} />
+        <input type="hidden" name="publicId" value={target.publicId} />
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">{t("ban_reason")}</span>
+          <textarea
+            class="pickem-admin__control"
+            name="reason"
+            rows="2"
+            required
+            minlength={BAN_REASON_MIN}
+            maxlength={BAN_REASON_MAX}
+          >{ban?.reason ?? ""}</textarea>
+        </label>
+        <label class="pickem-admin__field">
+          <span class="pickem-admin__label">{t("ban_last_day")}</span>
+          <input
+            class="pickem-admin__control"
+            type="date"
+            name="lastDay"
+            value={ban?.endsAt ? isoToMadridLocal(ban.endsAt).slice(0, 10) : ""}
+          />
+        </label>
+        <p class="pickem-admin__help">{t("ban_help")}</p>
+        <button type="submit" class="btn btn--outline btn--md">
+          {ban ? t("ban_change") : t("ban_save")}
+        </button>
+      </form>
+    </section>
+
     <section class="pickem-admin__panel" aria-labelledby="player-tournaments">
       <h2 class="pickem-admin__panel-title" id="player-tournaments">
         {t("tournaments_title")}
@@ -276,7 +462,7 @@ const target = { userId: player.userId, publicId: player.publicId };
       ) : (
         <ol class="player-detail__list player-log">
           {player.log.map((entry) => {
-            const { title, lines } = describePlayerLog(entry, t, rankName, statusName);
+            const { title, lines } = describePlayerLog(entry, t, rankName, statusName, date);
             return (
               <li>
                 <strong>{title}</strong>

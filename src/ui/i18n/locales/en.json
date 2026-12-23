@@ -51,7 +51,8 @@
         "call_taken": "An admin is handling your call in match {match} of {tournament}.",
         "rank_verified": "Your ranks are verified: you can now sign up for tournaments.",
         "rank_rejected": "We couldn't verify your ranks. Check the reason in your profile and fix them.",
-        "announcement": "{tournament}: {message}"
+        "announcement": "{tournament}: {message}",
+        "tournament_ban": "You can't play Crow 6 tournaments for now. Reason: {message}"
       }
     }
   },
@@ -1791,7 +1792,7 @@
       },
       "tournaments": {
         "title": "Teams and tournaments",
-        "body": "If you create or join a team, its name and roster (each player and who the captain is) are public. When a team signs up for a tournament we store the entry, its players, who made it and its check-in. The registered teams, the bracket and the results are published on the tournament page.\n\nDuring matches, both teams and the staff share data that is not public: the game lobby, the match chat, the result each team reports with its screenshot or replay if attached, replay links and calls to the staff. You can report messages from the other team; the staff can hide them or mute their author for the tournament, and every staff decision is written down with its reason in the tournament's internal log.\n\n60 days after a tournament ends we delete its chat, mutes, lobbies, bell notifications and the uploaded screenshots and replays. We keep the registered teams, the bracket, the results and the decision log, so the tournament history stays correct.\n\nThe legal basis is your consent and the rules of the tournament you sign up for."
+        "body": "If you create or join a team, its name and roster (each player and who the captain is) are public. When a team signs up for a tournament we store the entry, its players, who made it and its check-in. The registered teams, the bracket and the results are published on the tournament page.\n\nDuring matches, both teams and the staff share data that is not public: the game lobby, the match chat, the result each team reports with its screenshot or replay if attached, replay links and calls to the staff. You can report messages from the other team; the staff can hide them or mute their author for the tournament, and every staff decision is written down with its reason in the tournament's internal log. Staff can write internal notes about incidents in tournaments and ban a player with a reason, which the player is told. Notes and bans are not public, you can ask us for yours, and they are deleted with your account.\n\n60 days after a tournament ends we delete its chat, mutes, lobbies, bell notifications and the uploaded screenshots and replays. We keep the registered teams, the bracket, the results and the decision log, so the tournament history stays correct.\n\nThe legal basis is your consent and the rules of the tournament you sign up for."
       },
       "notifications": {
         "title": "Website notifications",
@@ -2456,7 +2457,8 @@
       "invalid_replay": "That link is not a ballchasing.com replay or group.",
       "not_verified": "Every player needs their ranks verified by staff. Whoever is missing can ask for it from Edit profile.",
       "over_rank_cap": "A player in the roster is above the tournament's highest rank (their verified peak in this mode counts).",
-      "rank_missing": "This tournament has a highest rank and a player has no peak in this mode. They can add it from Edit profile."
+      "rank_missing": "This tournament has a highest rank and a player has no peak in this mode. They can add it from Edit profile.",
+      "player_banned": "A player is banned from tournaments when this one starts. Their team has to play with someone else."
     },
     "mine": {
       "seo": {
@@ -3076,7 +3078,8 @@
         "not_mutable": "Admin messages can't be muted.",
         "not_muted": "That player can already write.",
         "no_participants": "There are no accepted teams to notify yet.",
-        "announcement_not_found": "That announcement no longer exists."
+        "announcement_not_found": "That announcement no longer exists.",
+        "player_banned": "That player, or someone in that team, is banned from tournaments."
       },
       "create": {
         "title": "New tournament",
@@ -3926,7 +3929,8 @@
         "pending": "Pending",
         "verified": "Verified",
         "rejected": "Rejected",
-        "none": "No ranks"
+        "none": "No ranks",
+        "banned": "Banned"
       },
       "results": "{count} players",
       "results_one": "1 player",
@@ -3987,7 +3991,9 @@
         "review": "Verification: {before} → {after}",
         "name": "Name: {before} → {after}",
         "tracker": "RL Tracker: {before} → {after}",
-        "nothing": "—"
+        "nothing": "—",
+        "ban": "Banned from tournaments: {until}",
+        "unban": "Lifted their ban"
       },
       "danger_title": "Delete account",
       "danger_help": "Deletes their account and everything that is theirs: profile, ranks, predictions and entries. It cannot be undone.",
@@ -3999,7 +4005,11 @@
         "review_pending": "Verification set back to pending.",
         "review_verified": "Player verified and notified.",
         "review_rejected": "Verification rejected and player notified.",
-        "deleted": "Account deleted."
+        "deleted": "Account deleted.",
+        "note": "Note saved.",
+        "note_deleted": "Note deleted.",
+        "ban": "Player banned from tournaments and notified.",
+        "unban": "Ban lifted."
       },
       "errors": {
         "invalid": "Check the form.",
@@ -4011,9 +4021,54 @@
         "reason_required": "Rejecting needs a reason.",
         "no_ranks": "They have no ranks: there is nothing to verify.",
         "forbidden": "Only a superadmin can delete accounts.",
-        "failed": "It could not be saved. Try again."
+        "failed": "It could not be saved. Try again.",
+        "invalid_note": "The note cannot be empty or longer than 1000 characters.",
+        "note_not_deleted": "Not deleted: you can only delete your own notes.",
+        "invalid_ban_reason": "A ban needs a reason of 3 to 300 characters.",
+        "invalid_ban_end": "The last day of the ban has to be today or later.",
+        "ban_not_found": "That player was no longer banned."
       },
-      "review_current": "Current status"
+      "review_current": "Current status",
+      "any_playlist": "Any",
+      "min_mmr": "Min. MMR",
+      "max_mmr": "Max. MMR",
+      "sort": "Sort by",
+      "sorts": {
+        "newest": "Newest",
+        "mmr": "Highest MMR"
+      },
+      "col_team": "Team",
+      "no_team": "No team",
+      "captain": "Captain",
+      "team_staff": "Staff",
+      "banned": "Banned",
+      "team_title": "Team",
+      "conduct_title": "Tournament conduct",
+      "conduct_empty": "No incidents in tournaments.",
+      "conduct_help": "Mutes are deleted 60 days after the tournament ends.",
+      "incidents": {
+        "no_check_in": "Did not check in",
+        "disqualified": "Disqualified",
+        "muted": "Muted in chat"
+      },
+      "notes_title": "Staff notes",
+      "note_label": "New note",
+      "note_help": "Only staff can see it. Write facts, not opinions: the player can ask for their data.",
+      "note_save": "Save note",
+      "note_delete": "Delete note",
+      "confirm_delete_note": "Delete this note?",
+      "ban_title": "Tournament ban",
+      "ban_current": "Banned: {until}",
+      "ban_until": "until {date}",
+      "ban_until_lifted": "until lifted",
+      "ban_reason": "Reason for the ban (the player will see it)",
+      "ban_last_day": "Last day of the ban (empty: until you lift it)",
+      "ban_help": "They cannot play tournaments that start up to that day. They are notified in the bell with the reason.",
+      "ban_open_entries": "They had already signed up. They cannot check in, but the entry is still there: remove it or change the player in each tournament.",
+      "ban_save": "Ban",
+      "ban_change": "Change ban",
+      "unban": "Lift ban",
+      "confirm_ban": "Ban {name} from tournaments? They will be notified with the reason."
     },
     "join": {
       "title": "Join the club",

@@ -6,6 +6,7 @@ export const NOTIFICATION_KINDS = [
   "rank_verified",
   "rank_rejected",
   "announcement",
+  "tournament_ban",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -21,7 +22,7 @@ export interface NotificationData {
   reporter?: string;
   /** Hasta cuándo se puede responder (ISO). */
   until?: string;
-  /** Texto de un anuncio del staff. */
+  /** Texto de un anuncio del staff o motivo de un veto. */
   message?: string;
 }
 
