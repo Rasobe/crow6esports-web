@@ -1,25 +1,70 @@
 @use "styles/layers";
 @layer components {
   // Escenas a pantalla completa para OBS (1920 × 1080 o 1080 × 1920). Las medidas son ópticas,
-  // pensadas para leerse en un directo, como las del marcador
+  // pensadas para leerse en un directo, como las del marcador.
+  // El rem se ajusta a la ventana: la escena se ve entera, y igual, en OBS y en el navegador.
+  // Un OBS antiguo sin :has() se queda en 16 px, que es lo justo a esos dos tamaños
+  html:has(.scene--horizontal) {
+    font-size: min(100vw / 120, 100vh / 67.5);
+  }
+
+  html:has(.scene--vertical) {
+    font-size: min(100vw / 67.5, 100vh / 120);
+  }
+
   .scene-overlay {
     position: fixed;
     inset: 0;
+    display: grid;
+    place-content: center;
+    background: var(--bg-base);
+
+    &.scene-overlay--bare {
+      background: transparent;
+    }
   }
 
   .scene {
+    --scene-shade: linear-gradient(
+      90deg,
+      rgb(var(--bg-base-rgb) / 0.9) 20%,
+      rgb(var(--bg-base-rgb) / 0.35) 60%,
+      transparent
+    );
+
     display: flex;
     flex-direction: column;
     gap: var(--space-16);
     justify-content: center;
-    width: 100%;
-    height: 100%;
+    width: 120rem;
+    height: 67.5rem;
     padding: var(--space-20) 8rem;
+    overflow: hidden;
     color: var(--text-primary);
-    background: var(--bg-base);
+    background:
+      var(--scene-shade),
+      url("/images/hero-bg-1731.webp") 50% 50% / cover no-repeat;
 
     &.scene--bare {
-      background: transparent;
+      background: none;
+    }
+  }
+
+  // Con equipos encima, el estadio se queda en penumbra para que manden ellos
+  .scene--next,
+  .scene--podium {
+    --scene-shade: linear-gradient(rgb(var(--bg-base-rgb) / 0.82), rgb(var(--bg-base-rgb) / 0.82));
+  }
+
+  // Las de espera son casi solo el titular: en dos líneas, sobre la parte oscura de la imagen
+  .scene--starting,
+  .scene--brb {
+    .scene__head {
+      max-width: 45rem;
+    }
+
+    .scene__title {
+      font-size: 10rem;
     }
   }
 
@@ -79,7 +124,7 @@
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     gap: var(--space-12);
     align-items: center;
-    max-width: 90rem;
+    max-width: 60rem;
   }
 
   .scene__vs {
@@ -90,8 +135,9 @@
   }
 
   .scene__team {
+    --emblem-h: 12rem;
+
     display: grid;
-    grid-template-rows: 12rem auto;
     gap: var(--space-6);
     justify-items: center;
     min-width: 0;
@@ -100,25 +146,29 @@
 
   // Alto fijo y ancho libre, como en el marcador: un logo apaisado no se encoge
   .scene__emblem {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
+    height: var(--emblem-h);
 
     img {
       display: block;
       width: auto;
-      max-width: 20rem;
+      max-width: calc(var(--emblem-h) * 1.7);
       height: 100%;
       object-fit: contain;
     }
   }
 
+  // Sin logo, la misma placa con el tag que lleva el equipo en el cuadro
   .scene__monogram {
-    color: var(--text-secondary);
+    display: grid;
+    place-items: center;
+    width: var(--emblem-h);
+    height: 100%;
+    color: var(--scene-accent, var(--brand));
     font-family: var(--ff-display);
-    font-size: 8rem;
+    font-size: calc(var(--emblem-h) * 0.42);
     line-height: 1;
+    background: var(--bg-raised);
+    border: 2px solid;
   }
 
   .scene__team-name {
@@ -144,8 +194,10 @@
   .scene__matchup--detailed {
     align-items: start;
 
+    max-width: none;
+
     .scene__team {
-      grid-template-rows: 9rem auto;
+      --emblem-h: 9rem;
     }
 
     .scene__vs {
@@ -204,7 +256,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
-    max-width: 90rem;
     padding-top: var(--space-6);
     border-top: 2px solid var(--border-soft);
   }
@@ -264,71 +315,231 @@
     line-height: 1.35;
   }
 
-  // El campeón en el centro y más alto; segundo a su izquierda y tercero a su derecha
+  // Podio: escalones apoyados en el borde de abajo, con el campeón en el centro y más alto
+  .scene--podium {
+    gap: 0;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-12) 8rem 0;
+    // El arco y el coche del medio, justo detrás del campeón
+    background-position:
+      center,
+      98% 35%;
+    background-size: cover, 165%;
+
+    .scene__head {
+      align-items: center;
+      text-align: center;
+    }
+
+    .scene__title {
+      font-size: 5rem;
+    }
+
+    // Aún sin campeón: el aviso, en el hueco del podio
+    > .scene__meta {
+      margin-block: auto;
+      font-size: 2.5rem;
+    }
+
+    // Un nombre largo pasa a una segunda línea antes que cortarse
+    .scene__team-name {
+      display: -webkit-box;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+
   .scene__podium {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-12);
     align-items: end;
-    max-width: 100rem;
+    width: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .scene__place {
+  .scene__step {
+    --scene-accent: var(--medal-bronze);
+    --step-h: 8rem;
+    --step-delay: 0s;
+
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
-    align-items: center;
+    gap: var(--space-8);
     min-width: 0;
-    padding-top: var(--space-8);
-    border-top: 2px solid var(--border-soft);
-  }
-
-  .scene__place--1 {
-    order: 2;
-    padding-bottom: var(--space-16);
-    border-top-color: var(--brand);
-
-    .scene__rank {
-      color: var(--brand);
-    }
 
     .scene__team {
-      grid-template-rows: 15rem auto;
+      --emblem-h: 10rem;
+
+      gap: var(--space-5);
     }
   }
 
-  .scene__place--2 {
+  .scene__step--1 {
+    --scene-accent: var(--medal-gold);
+    --step-h: 17rem;
+    --step-delay: 0.8s;
+
+    order: 2;
+
+    .scene__team {
+      --emblem-h: 15rem;
+    }
+
+    .scene__team-name {
+      font-size: 4.5rem;
+    }
+  }
+
+  .scene__step--2 {
+    --scene-accent: var(--medal-silver);
+    --step-h: 12rem;
+    --step-delay: 0.4s;
+
     order: 1;
   }
 
-  .scene__place--3 {
+  .scene__step--3 {
     order: 3;
   }
 
-  // En Barlow: el ordinal de Anton sale tan alto como la cifra
-  .scene__rank {
-    color: var(--text-muted);
+  .scene__finishers {
+    display: flex;
+    gap: var(--space-6);
+    justify-content: center;
+    padding: 0 var(--space-4);
+    animation: scene-finisher-in var(--duration-slower) var(--ease-out)
+      calc(var(--step-delay) + 0.3s) backwards;
+  }
+
+  .scene__finisher {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    align-items: center;
+    min-width: 0;
+  }
+
+  .scene__lineup {
+    margin: 0;
+    color: var(--text-secondary);
     font-family: var(--ff-ui);
-    font-size: 2.25rem;
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
+    font-size: 1.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  // La cifra del puesto en el frontal del escalón
+  .scene__rank {
+    display: grid;
+    place-items: center;
+    height: var(--step-h);
+    color: var(--scene-accent);
+    font-family: var(--ff-display);
+    font-size: calc(var(--step-h) * 0.55);
+    line-height: 1;
+    background: linear-gradient(var(--bg-raised), var(--bg-surface));
+    border-top: 0.5rem solid;
+    animation: scene-step-in var(--duration-slower) var(--ease-out) var(--step-delay) backwards;
+  }
+
+  .scene__step--1 .scene__rank {
+    color: var(--brand-fg);
+    background: var(--grad-brand);
+    border-top-color: var(--brand-hover);
+  }
+
+  // Un puesto compartido: los equipos caben juntos en su escalón
+  .scene__step.is-shared {
+    .scene__team {
+      --emblem-h: 7.5rem;
+    }
+
+    .scene__team-name {
+      font-size: 2.25rem;
+    }
+
+    .scene__lineup {
+      font-size: 1.375rem;
+    }
+  }
+
+  .scene__step.is-crowded {
+    .scene__finishers {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-4);
+    }
+
+    .scene__team {
+      --emblem-h: 4rem;
+
+      gap: var(--space-2);
+    }
+
+    .scene__team-name {
+      font-size: 1.5rem;
+    }
+
+    .scene__lineup {
+      display: none;
+    }
+  }
+
+  @keyframes scene-step-in {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes scene-finisher-in {
+    from {
+      opacity: 0;
+      transform: translateY(2rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scene__finishers,
+    .scene__rank {
+      animation: none;
+    }
   }
 
   // Vertical: todo centrado en el hueco que dejan la cabecera y los comentarios de TikTok
   .scene--vertical {
     align-items: center;
+    width: 67.5rem;
+    height: 120rem;
     padding: 15rem var(--space-12) 20rem;
     text-align: center;
+    background-position:
+      center,
+      69% 50%;
+    background-size: cover;
+
+    &.scene--starting,
+    &.scene--brb {
+      --scene-shade: linear-gradient(
+        rgb(var(--bg-base-rgb) / 0.75) 40%,
+        rgb(var(--bg-base-rgb) / 0.45)
+      );
+    }
 
     .scene__head {
       align-items: center;
     }
 
-    .scene__title {
-      font-size: 6.5rem;
+    &.scene--next,
+    &.scene--podium {
+      .scene__title {
+        font-size: 6.5rem;
+      }
     }
 
     .scene__meta {
@@ -341,23 +552,140 @@
       width: 100%;
     }
 
+    // Con las plantillas debajo, uno al lado del otro: apilados no caben en el hueco
+    .scene__matchup--detailed {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--space-4);
+
+      .scene__team {
+        --emblem-h: 13rem;
+      }
+    }
+
+    .scene__series,
     .scene__forecast {
       width: 100%;
     }
 
-    .scene__team {
-      grid-template-rows: 10rem auto;
+    &.scene--podium {
+      gap: var(--space-16);
+      justify-content: center;
     }
 
+    // El campeón arriba, a lo grande; los demás, en filas a todo el ancho
     .scene__podium {
       grid-template-columns: 1fr;
-      gap: var(--space-8);
-      width: 100%;
+      gap: var(--space-5);
     }
 
-    .scene__place {
+    .scene__step {
+      --step-h: 10rem;
+
       order: 0;
-      padding-bottom: 0;
+    }
+
+    .scene__step:not(.scene__step--1) {
+      display: grid;
+      grid-template-columns: 11rem minmax(0, 1fr);
+      gap: 0;
+      background: var(--bg-surface);
+
+      .scene__rank {
+        order: -1;
+        height: 100%;
+        min-height: var(--step-h);
+        font-size: 5rem;
+        background: var(--bg-raised);
+        border-top: 0;
+        border-left: 0.5rem solid;
+      }
+
+      .scene__finishers {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 0;
+      }
+
+      .scene__finisher {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--space-2) var(--space-6);
+        align-content: center;
+        justify-items: start;
+        min-height: var(--step-h);
+        padding: var(--space-4) var(--space-8);
+
+        & + .scene__finisher {
+          border-top: 2px solid var(--border-soft);
+        }
+      }
+
+      // El logo a la izquierda; a su lado, el nombre y, debajo, la plantilla
+      .scene__team {
+        --emblem-h: 6.5rem;
+
+        display: contents;
+      }
+
+      .scene__emblem {
+        grid-row: span 2;
+      }
+
+      .scene__team-name {
+        align-self: end;
+        font-size: 3rem;
+        text-align: left;
+        -webkit-line-clamp: 1;
+      }
+
+      .scene__team:only-child .scene__team-name {
+        grid-row: span 2;
+        align-self: center;
+      }
+
+      .scene__lineup {
+        font-size: 1.75rem;
+      }
+
+      &.is-crowded {
+        .scene__finishers {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          align-content: center;
+        }
+
+        .scene__finisher {
+          min-height: 6rem;
+          padding: var(--space-3) var(--space-5);
+          border-top: 0;
+        }
+
+        .scene__team {
+          --emblem-h: 4rem;
+        }
+
+        .scene__team-name {
+          grid-row: span 2;
+          align-self: center;
+          font-size: 2rem;
+        }
+      }
+    }
+
+    .scene__step--1 {
+      --step-h: 8rem;
+
+      .scene__team {
+        --emblem-h: 15rem;
+      }
+
+      .scene__team-name {
+        font-size: 6rem;
+      }
+
+      .scene__lineup {
+        font-size: 2.25rem;
+      }
     }
   }
 }

@@ -2542,8 +2542,6 @@
       "first_series": "First series",
       "vs": "vs",
       "best_of": "Best of {n}",
-      "place": "#{n}",
-      "place_range": "#{from}-{to}",
       "no_series": "To be decided",
       "record": "{wins}-{losses} in the tournament",
       "forecast_label": "AI forecast",

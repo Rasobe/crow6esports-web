@@ -1,0 +1,40 @@
+---
+import { placeLabel } from "@/ui/shared/lib/place-label";
+import { stepNumber, type ScenePodiumStep } from "../../lib/scene-view";
+import SceneTeam from "./SceneTeam.astro";
+
+interface Props {
+  steps: ScenePodiumStep[];
+}
+
+const { steps } = Astro.props;
+const { locale } = Astro.locals;
+---
+
+<ol class="scene__podium">
+  {steps.map((step) => (
+    <li
+      class:list={[
+        "scene__step",
+        `scene__step--${step.place}`,
+        { "is-shared": step.teams.length > 1, "is-crowded": step.teams.length > 2 },
+      ]}
+    >
+      <div class="scene__finishers">
+        {step.teams.map((team) => (
+          <div class="scene__finisher">
+            <SceneTeam team={team} />
+            {team.players.length > 0 && <p class="scene__lineup">{team.players.join(" · ")}</p>}
+          </div>
+        ))}
+      </div>
+      <span
+        class="scene__rank"
+        role="img"
+        aria-label={placeLabel(locale, step.place, step.placeTo)}
+      >
+        {stepNumber(step)}
+      </span>
+    </li>
+  ))}
+</ol>

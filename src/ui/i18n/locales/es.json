@@ -2542,8 +2542,6 @@
       "first_series": "Primera serie",
       "vs": "vs",
       "best_of": "Al mejor de {n}",
-      "place": "{n}.º",
-      "place_range": "{from}.º-{to}.º",
       "no_series": "Por decidir",
       "record": "{wins}-{losses} en el torneo",
       "forecast_label": "Predicción IA",
