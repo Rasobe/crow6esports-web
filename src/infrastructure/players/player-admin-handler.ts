@@ -1,8 +1,13 @@
+import { ROUTES } from "@config/routes";
 import { z } from "zod";
 import {
+  addPlayerNote,
+  banPlayer,
   deletePlayer,
+  deletePlayerNote,
   editPlayerProfile,
   editPlayerRanks,
+  liftPlayerBan,
   setPlayerReview,
 } from "@/application/players/player-admin";
 import type { AdminRole } from "@/domain/admin/admin-access";
@@ -16,9 +21,11 @@ import {
   readFormFields,
   redirectTo,
 } from "@/infrastructure/admin/admin-request";
+import { madridLocalToIso } from "@/infrastructure/pickem/madrid-time";
 
 const LIST_PAGE = "/admin/players";
 const ACCOUNT_PATH = "/account";
+const TOURNAMENTS_PATH = ROUTES.tournaments;
 
 const target = {
   userId: z.uuid(),
@@ -38,6 +45,20 @@ const requestSchema = z.discriminatedUnion("intent", [
     status: z.string().max(16),
     reason: z.string().max(2000).default(""),
   }),
+  z.object({ intent: z.literal("note"), ...target, body: z.string().max(4000).default("") }),
+  z.object({
+    intent: z.literal("delete_note"),
+    ...target,
+    noteId: z.coerce.number().int().positive(),
+  }),
+  z.object({
+    intent: z.literal("ban"),
+    ...target,
+    reason: z.string().max(2000).default(""),
+    /** Último día del veto (AAAA-MM-DD), incluido; vacío, sin fecha de fin. */
+    lastDay: z.string().max(10).default(""),
+  }),
+  z.object({ intent: z.literal("unban"), ...target }),
   z.object({ intent: z.literal("delete"), ...target }),
 ]);
 
@@ -86,6 +107,34 @@ export function createPlayerAdminHandler(deps: PlayerAdminHandlerDeps) {
             deps.now(),
           );
           return back(result.ok ? `done=review_${parsed.data.status}` : `error=${result.error}`);
+        }
+        case "note": {
+          const result = await addPlayerNote(repository, userId, parsed.data.body, email);
+          return back(result.ok ? "done=note" : `error=${result.error}`);
+        }
+        case "delete_note": {
+          const result = await deletePlayerNote(repository, userId, parsed.data.noteId, {
+            email,
+            role,
+          });
+          return back(result.ok ? "done=note_deleted" : `error=${result.error}`);
+        }
+        case "ban": {
+          const { reason, lastDay } = parsed.data;
+          const endsAt = lastDay ? madridLocalToIso(`${lastDay}T23:59`) : null;
+          if (lastDay && !endsAt) return back("error=invalid_ban_end");
+          const result = await banPlayer(
+            { repository, outbox: deps.getOutbox(), tournamentsPath: TOURNAMENTS_PATH },
+            userId,
+            { reason, endsAt },
+            email,
+            deps.now(),
+          );
+          return back(result.ok ? "done=ban" : `error=${result.error}`);
+        }
+        case "unban": {
+          const result = await liftPlayerBan(repository, userId, email);
+          return back(result.ok ? "done=unban" : `error=${result.error}`);
         }
         default: {
           const result = await deletePlayer(deps.getRemover(), role, userId);

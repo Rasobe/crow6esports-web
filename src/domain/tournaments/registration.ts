@@ -34,6 +34,8 @@ export const REGISTRATION_ERRORS = [
   "over_rank_cap",
   /** El torneo tiene rango máximo y algún jugador no tiene peak en esa modalidad. */
   "rank_missing",
+  /** Algún jugador está vetado de los torneos cuando empieza este. */
+  "player_banned",
 ] as const;
 export type RegistrationError = (typeof REGISTRATION_ERRORS)[number];
 

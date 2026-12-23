@@ -2,9 +2,13 @@ import { MMR_CUTOFFS } from "@config/rl-ranks";
 import { describe, expect, it, vi } from "vitest";
 import type { PlayerAdminRepository } from "@/domain/players/player-admin.repository";
 import {
+  addPlayerNote,
+  banPlayer,
   deletePlayer,
+  deletePlayerNote,
   editPlayerProfile,
   editPlayerRanks,
+  liftPlayerBan,
   setPlayerReview,
   toPlayerSearch,
 } from "./player-admin";
@@ -16,6 +20,10 @@ const repository = (overrides: Partial<PlayerAdminRepository> = {}) =>
     updateProfile: vi.fn().mockResolvedValue("saved"),
     updateRanks: vi.fn().mockResolvedValue("saved"),
     setReview: vi.fn().mockResolvedValue("saved"),
+    addNote: vi.fn().mockResolvedValue(undefined),
+    deleteNote: vi.fn().mockResolvedValue(true),
+    setBan: vi.fn().mockResolvedValue("saved"),
+    liftBan: vi.fn().mockResolvedValue("saved"),
     ...overrides,
   }) satisfies PlayerAdminRepository;
 
@@ -38,6 +46,20 @@ describe("toPlayerSearch", () => {
       query: "",
       status: "all",
       page: 1,
+      playlist: null,
+      minMmr: null,
+      maxMmr: null,
+      sort: "newest",
+    });
+  });
+
+  it("reads the playlist, the MMR limits and the order", () => {
+    expect(
+      toPlayerSearch({ playlist: "2v2", min: "1900", max: "9999", sort: "mmr" }),
+    ).toMatchObject({ playlist: "2v2", minMmr: 1900, maxMmr: null, sort: "mmr" });
+    expect(toPlayerSearch({ playlist: "4v4", sort: "name" })).toMatchObject({
+      playlist: null,
+      sort: "newest",
     });
   });
 });
@@ -127,6 +149,69 @@ describe("setPlayerReview", () => {
     expect(
       await setPlayerReview(deps, "u1", { status: "rejected", reason: "Falso" }, STAFF, NOW),
     ).toEqual({ ok: true });
+  });
+});
+
+describe("staff notes", () => {
+  it("saves a clean note and refuses an empty one", async () => {
+    const players = repository();
+    expect(await addPlayerNote(players, "u1", "  No avisó. ", STAFF)).toEqual({ ok: true });
+    expect(players.addNote).toHaveBeenCalledWith("u1", "No avisó.", STAFF);
+    expect(await addPlayerNote(players, "u1", "  ", STAFF)).toEqual({
+      ok: false,
+      error: "invalid_note",
+    });
+  });
+
+  it("lets each one delete their own, and the superadmin any", async () => {
+    const players = repository();
+    await deletePlayerNote(players, "u1", 7, { email: STAFF, role: "admin" });
+    expect(players.deleteNote).toHaveBeenLastCalledWith("u1", 7, STAFF);
+    await deletePlayerNote(players, "u1", 7, { email: STAFF, role: "superadmin" });
+    expect(players.deleteNote).toHaveBeenLastCalledWith("u1", 7, null);
+  });
+});
+
+describe("tournament ban", () => {
+  const deps = (players = repository(), notices = outbox()) => ({
+    repository: players,
+    outbox: notices,
+    tournamentsPath: "/tournaments",
+  });
+
+  it("bans with a reason and tells the player", async () => {
+    const all = deps();
+    const fields = { reason: " No se presenta ", endsAt: "2027-01-01T22:59:00.000Z" };
+    expect(await banPlayer(all, "u1", fields, STAFF, NOW)).toEqual({ ok: true });
+    expect(all.repository.setBan).toHaveBeenCalledWith(
+      "u1",
+      "No se presenta",
+      fields.endsAt,
+      STAFF,
+    );
+    expect(all.outbox.notifyUser).toHaveBeenCalledWith(
+      "u1",
+      expect.objectContaining({ kind: "tournament_ban", data: { message: "No se presenta" } }),
+    );
+  });
+
+  it("needs a reason and an end in the future", async () => {
+    const all = deps();
+    expect(await banPlayer(all, "u1", { reason: "", endsAt: null }, STAFF, NOW)).toEqual({
+      ok: false,
+      error: "invalid_ban_reason",
+    });
+    expect(
+      await banPlayer(all, "u1", { reason: "Trampas", endsAt: NOW.toISOString() }, STAFF, NOW),
+    ).toEqual({ ok: false, error: "invalid_ban_end" });
+    expect(all.repository.setBan).not.toHaveBeenCalled();
+    expect(all.outbox.notifyUser).not.toHaveBeenCalled();
+  });
+
+  it("says when there was no ban to lift", async () => {
+    expect(await liftPlayerBan(repository(), "u1", STAFF)).toEqual({ ok: true });
+    const none = repository({ liftBan: vi.fn().mockResolvedValue("not_found") });
+    expect(await liftPlayerBan(none, "u1", STAFF)).toEqual({ ok: false, error: "ban_not_found" });
   });
 });
 
