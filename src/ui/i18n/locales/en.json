@@ -2547,8 +2547,6 @@
       "first_series": "First series",
       "vs": "vs",
       "best_of": "Best of {n}",
-      "place": "#{n}",
-      "place_range": "#{from}-{to}",
       "no_series": "To be decided",
       "record": "{wins}-{losses} in the tournament",
       "forecast_label": "AI forecast",
@@ -3390,7 +3388,8 @@
           },
           "groups": {
             "game": "During the game",
-            "scenes": "Full screen scenes"
+            "scenes": "Full screen scenes",
+            "bare_scenes": "The same ones, with your own background"
           },
           "sources": {
             "scorebug": "Scorebug: the series on air, over the game.",
@@ -3400,7 +3399,7 @@
             "next": "Next match: between series. It moves on when the series on air is closed.",
             "podium": "Podium: when the tournament ends."
           },
-          "bare": "Scenes come with a dark background. Once we have the designer's art, add ?bare to the end of the link (or &bare if it already has ?layout) to remove it and lay them on top.",
+          "bare": "To change the background without touching the website, use the links under \"The same ones, with your own background\" and put any image or video below that source in OBS.",
           "copy_horizontal": "Copy horizontal",
           "copy_vertical": "Copy vertical",
           "copied": "Copied"

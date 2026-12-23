@@ -2547,8 +2547,6 @@
       "first_series": "Primera serie",
       "vs": "vs",
       "best_of": "Al mejor de {n}",
-      "place": "{n}.º",
-      "place_range": "{from}.º-{to}.º",
       "no_series": "Por decidir",
       "record": "{wins}-{losses} en el torneo",
       "forecast_label": "Predicción IA",
@@ -3390,7 +3388,8 @@
           },
           "groups": {
             "game": "Durante la partida",
-            "scenes": "Escenas a pantalla completa"
+            "scenes": "Escenas a pantalla completa",
+            "bare_scenes": "Las mismas, con tu propio fondo"
           },
           "sources": {
             "scorebug": "Marcador: la serie en antena, encima del juego.",
@@ -3400,7 +3399,7 @@
             "next": "Siguiente partido: entre series. Cambia sola al cerrar la serie en antena.",
             "podium": "Podio: al acabar el torneo."
           },
-          "bare": "Las escenas llevan un fondo oscuro. Cuando tengamos el arte del diseñador, añade ?bare al final del enlace (o &bare si ya lleva ?layout) para quitarlo y ponerlas encima.",
+          "bare": "Para cambiar el fondo sin tocar la web, usa los enlaces de «Las mismas, con tu propio fondo» y pon en OBS, debajo de esa fuente, la imagen o el vídeo que quieras.",
           "copy_horizontal": "Copiar horizontal",
           "copy_vertical": "Copiar vertical",
           "copied": "Copiado"

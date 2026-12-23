@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { requireLocalSupabase } from "./support/db-test";
 import { createSupabaseSeriesForecastRepository } from "@/infrastructure/tournaments/series-forecast.supabase-repository";
 import { createPlayer, serviceClient, unique } from "./support/supabase";
-import { createLiveSoloTournament } from "./support/tournaments";
+import { createFinishedSoloTournament, createLiveSoloTournament } from "./support/tournaments";
 
 requireLocalSupabase();
 
@@ -65,4 +65,28 @@ test("the next series scene and the series page show the AI forecast", async ({ 
   await expect(card).toContainText("Predicción IA");
   await expect(card).toContainText("gana 2-1 (61 %)");
   await expect(card).toContainText("Llega con mejor rango.");
+});
+
+test("the podium scene fits any window, with the champion on the first step", async ({ page }) => {
+  const ana = await createPlayer(unique("Ana"));
+  const bea = await createPlayer(unique("Bea"));
+  const { slug } = await createFinishedSoloTournament([ana, bea]);
+
+  for (const { layout, width, height } of [
+    { layout: "horizontal", width: 1920, height: 1080 },
+    { layout: "horizontal", width: 1536, height: 730 },
+    { layout: "vertical", width: 1080, height: 1920 },
+    { layout: "vertical", width: 1536, height: 730 },
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/es/tournaments/${slug}/scene/podium?layout=${layout}`);
+    const steps = page.locator(".scene__step");
+    await expect(steps).toHaveCount(2);
+    await expect(steps.first()).toContainText(ana.name);
+    await expect(steps.first().getByRole("img", { name: "1.º", exact: true })).toBeVisible();
+    await expect(steps.nth(1)).toContainText(bea.name);
+    for (const part of [page.getByRole("heading"), steps.first(), steps.nth(1)]) {
+      await expect(part).toBeInViewport({ ratio: 1 });
+    }
+  }
 });

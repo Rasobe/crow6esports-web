@@ -3,6 +3,7 @@ import "./scene.scss";
 import { createTranslator } from "@/ui/i18n";
 import type { SceneView } from "../lib/scene-view";
 import SceneForecastBar from "./_components/SceneForecastBar.astro";
+import ScenePodium from "./_components/ScenePodium.astro";
 import SceneSideCard from "./_components/SceneSideCard.astro";
 import SceneTeam from "./_components/SceneTeam.astro";
 
@@ -19,11 +20,9 @@ const { view, layout, isBare } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "tournaments.scene");
 const { kind, series, podium } = view;
 const showsSeries = kind === "starting" || kind === "next";
-const placeLabel = (place: number, placeTo: number | null) =>
-  placeTo ? t("place_range", { from: place, to: placeTo }) : t("place", { n: place });
 ---
 
-<scene-live class="scene-overlay">
+<scene-live class:list={["scene-overlay", { "scene-overlay--bare": isBare }]}>
   <section
     class:list={["scene", `scene--${kind}`, `scene--${layout}`, { "scene--bare": isBare }]}
     aria-label={t(kind)}
@@ -65,16 +64,12 @@ const placeLabel = (place: number, placeTo: number | null) =>
       </div>
     )}
 
-    {kind === "podium" && podium.length > 0 && (
-      <ol class="scene__podium">
-        {podium.map(({ place, placeTo, team }) => (
-          <li class:list={["scene__place", `scene__place--${place}`]}>
-            <span class="scene__rank">{placeLabel(place, placeTo)}</span>
-            <SceneTeam team={team} />
-          </li>
-        ))}
-      </ol>
-    )}
+    {kind === "podium" &&
+      (podium.length > 0 ? (
+        <ScenePodium steps={podium} />
+      ) : (
+        <p class="scene__meta">{t("no_series")}</p>
+      ))}
   </section>
 </scene-live>
 

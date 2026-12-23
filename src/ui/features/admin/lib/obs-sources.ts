@@ -16,15 +16,26 @@ export interface ObsSource {
 }
 
 export interface ObsGroup {
-  id: "game" | "scenes";
+  id: "game" | "scenes" | "bare_scenes";
   sources: ObsSource[];
 }
 
 const verticalOf = (url: string) => `${url}?layout=vertical`;
 
+/** La misma escena sin su imagen, para poner debajo en OBS cualquier otra o un vídeo. */
+const bareOf = ({ id, horizontal, vertical }: ObsSource): ObsSource => ({
+  id,
+  horizontal: `${horizontal}?bare`,
+  vertical: vertical && `${vertical}&bare`,
+});
+
 /** Las fuentes de navegador de un torneo, agrupadas como se montan las escenas en OBS. */
 export function obsSources(slug: string, absolute: (path: string) => string): ObsGroup[] {
   const scorebug = absolute(tournamentScorebugPath(slug));
+  const scenes = SCENE_KINDS.map((kind): ObsSource => {
+    const url = absolute(tournamentScenePath(slug, kind));
+    return { id: kind, horizontal: url, vertical: verticalOf(url) };
+  });
   return [
     {
       id: "game",
@@ -33,12 +44,7 @@ export function obsSources(slug: string, absolute: (path: string) => string): Ob
         { id: "bracket", horizontal: absolute(tournamentOverlayPath(slug)), vertical: null },
       ],
     },
-    {
-      id: "scenes",
-      sources: SCENE_KINDS.map((kind) => {
-        const url = absolute(tournamentScenePath(slug, kind));
-        return { id: kind, horizontal: url, vertical: verticalOf(url) };
-      }),
-    },
+    { id: "scenes", sources: scenes },
+    { id: "bare_scenes", sources: scenes.map(bareOf) },
   ];
 }
