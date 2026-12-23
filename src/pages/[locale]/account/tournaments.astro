@@ -14,7 +14,10 @@ const player = context ? await context.auth.getPlayer() : null;
 let state: MyTournamentsState = { kind: "guest" };
 if (context && player) {
   try {
-    state = { kind: "ready", tournaments: await getMyTournaments(context.tournamentsFor()) };
+    state = {
+      kind: "ready",
+      tournaments: await getMyTournaments(context.tournamentsFor(), container.tournamentDirectory),
+    };
   } catch (error) {
     console.error("Player tournaments could not be loaded", error);
     state = { kind: "unavailable" };

@@ -164,17 +164,30 @@ export async function getTournamentPlayer(
   return { entries, teams: teams.filter((team) => team !== null), rosters };
 }
 
+/** `registrationClosesAt` solo se busca con la inscripción abierta: después ya no cambia nada. */
+export type MyTournamentItem = MyTournament & Pick<Tournament, "registrationClosesAt">;
+
 export interface MyTournaments {
   /** Por jugar o en juego, el más cercano primero. */
-  active: MyTournament[];
+  active: MyTournamentItem[];
   /** Terminados, el más reciente primero. */
-  finished: MyTournament[];
+  finished: MyTournamentItem[];
 }
 
-export async function getMyTournaments(account: TournamentAccount): Promise<MyTournaments> {
-  const all = (await account.myTournaments()).toSorted((a, b) =>
-    a.startsAt.localeCompare(b.startsAt),
-  );
+export async function getMyTournaments(
+  account: TournamentAccount,
+  directory: Pick<TournamentDirectory, "findBySlug">,
+): Promise<MyTournaments> {
+  const mine = await account.myTournaments();
+  const all = (
+    await Promise.all(
+      mine.map(async (item) => {
+        const tournament =
+          item.status === "registration" ? await directory.findBySlug(item.slug) : null;
+        return { ...item, registrationClosesAt: tournament?.registrationClosesAt ?? null };
+      }),
+    )
+  ).toSorted((a, b) => a.startsAt.localeCompare(b.startsAt));
   return {
     active: all.filter((item) => item.status !== "finished"),
     finished: all.filter((item) => item.status === "finished").reverse(),

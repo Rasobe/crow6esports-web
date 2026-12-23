@@ -232,9 +232,17 @@ describe("getMyTournaments y countPendingCheckIns", () => {
   });
 
   it("separa los terminados y ordena por cercanía", async () => {
-    const { active, finished } = await getMyTournaments(mine);
+    const { active, finished } = await getMyTournaments(mine, directory());
     expect(active.map(({ slug }) => slug)).toEqual(["pendiente", "hecho", "lejano"]);
     expect(finished.map(({ slug }) => slug)).toEqual(["reciente", "viejo"]);
+  });
+
+  it("trae la fecha límite de los que tienen la inscripción abierta", async () => {
+    const closesAt = "2027-02-27T12:00:00.000Z";
+    const findBySlug = vi.fn(async () => ({ ...tournament, registrationClosesAt: closesAt }));
+    const { active } = await getMyTournaments(mine, { findBySlug });
+    expect(active.map((entry) => entry.registrationClosesAt)).toEqual([null, null, closesAt]);
+    expect(findBySlug).toHaveBeenCalledOnce();
   });
 
   it("solo cuenta los check-in abiertos y sin hacer", async () => {
