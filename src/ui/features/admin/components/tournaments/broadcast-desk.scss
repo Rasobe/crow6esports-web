@@ -174,14 +174,8 @@
     font-size: var(--fs-sm);
   }
 
-  .desk__status-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-5);
-    align-items: center;
-  }
-
   .desk__status {
+    width: fit-content;
     margin: 0;
     padding: var(--space-1) var(--space-3);
     font-family: var(--ff-ui);
@@ -402,8 +396,20 @@
   }
 
   .desk__casters {
-    color: var(--brand);
-    font-size: var(--fs-sm);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+
+    p {
+      flex: 1 1 20rem;
+      margin: 0;
+      color: var(--text-secondary);
+    }
   }
 
   .desk__steps {

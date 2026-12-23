@@ -1,0 +1,78 @@
+---
+import { createTranslator } from "@/ui/i18n";
+import { TeamMark } from "@/ui/shared/components";
+import type { ScorebugView } from "../../lib/scorebug-view";
+
+interface Props {
+  /** La serie en antena, con los lados como en la pantalla; null si no hay ninguna. */
+  view: ScorebugView | null;
+  tournament: string;
+  /** Para volver a su ficha cuando se está mirando otra serie. */
+  liveHref: string | null;
+}
+
+const { view, tournament, liveHref } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.casters");
+const tMatch = createTranslator(locale, "tournaments.match");
+const tScorebug = createTranslator(locale, "tournaments.scorebug");
+const PHASES = { upcoming: tScorebug("upcoming"), live: t("live"), final: tScorebug("final") };
+---
+
+<header class="caster-live" data-phase={view?.phase ?? "off"}>
+  <div class="caster-live__info">
+    <p class="caster-live__phase">{view ? PHASES[view.phase] : t("off_air")}</p>
+    <h1 class="caster-live__tournament">{tournament}</h1>
+    {view && (
+      <p class="caster-live__round">
+        {tMatch("title", { n: view.number })} · {view.round} · {t("best_of", { n: view.bestOf })}
+      </p>
+    )}
+  </div>
+
+  {view ? (
+    <>
+      <div class="caster-live__score">
+        {(["left", "right"] as const).map((side) => (
+          <p class:list={["caster-live__team", `is-${side}`, view[side].isWinner && "is-winner"]}>
+            <span class="caster-live__logo" aria-hidden="true">
+              <TeamMark
+                team={{ ...view[side], tag: view[side].tag ?? view[side].name }}
+                size="md"
+              />
+            </span>
+            <span class="caster-live__name">{view[side].name}</span>
+            <strong class="caster-live__goals" data-score={`live-${view.matchId}-${side}`}>
+              {view[side].score}
+            </strong>
+          </p>
+        ))}
+      </div>
+      <div class="caster-live__aside">
+        <ol class="caster-live__games" aria-label={t("games")}>
+          {Array.from({ length: view.bestOf }, (_, index) => {
+            const winner = view.games[index];
+            const n = index + 1;
+            return (
+              <li class:list={["caster-live__game", winner && `is-${winner}`]}>
+                <span aria-hidden="true">{t("game", { n })}</span>
+                <span class="sr-only">
+                  {winner
+                    ? t("game_won", { n, team: view[winner].name })
+                    : t("game_pending", { n })}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+        {liveHref && (
+          <a class="caster-live__back" href={liveHref} data-caster-select>
+            {t("back_live")}
+          </a>
+        )}
+      </div>
+    </>
+  ) : (
+    <p class="caster-live__empty">{t("off_air_text")}</p>
+  )}
+</header>

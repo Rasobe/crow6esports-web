@@ -1,0 +1,43 @@
+---
+import type { CasterSheet, CasterTeam } from "@/application/tournaments/caster-sheet";
+import { meetingsOf } from "@/domain/tournaments/caster-sheet";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  sheet: CasterSheet;
+  /** En el orden del partido. */
+  teams: readonly [CasterTeam, CasterTeam];
+}
+
+const { sheet, teams } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments.casters");
+const [a, b] = teams.map(({ entry }) => entry) as [CasterTeam["entry"], CasterTeam["entry"]];
+const here = meetingsOf(sheet.page.matches, a.id, b.id)
+  .filter(({ matchId }) => matchId !== sheet.match?.id)
+  .reverse()
+  .map((meeting) => ({ ...meeting, tournament: t("this_tournament") }));
+const meetings = [...here, ...sheet.meetings].map(({ winner, scoreA, scoreB, tournament }) => {
+  const [won, lost] = winner === "a" ? [scoreA, scoreB] : [scoreB, scoreA];
+  return {
+    tournament,
+    team: winner === "a" ? a.name : b.name,
+    score: won === null || lost === null ? "" : `${won}-${lost}`,
+  };
+});
+---
+
+<h3 class="caster__label">{t("head_to_head")}</h3>
+{meetings.length === 0 ? (
+  <p class="caster__muted">{t("head_to_head_none")}</p>
+) : (
+  <ul class="caster-list">
+    {meetings.map(({ tournament, team, score }) => (
+      <li>
+        <span>{tournament}</span>
+        <strong>
+          {t("meeting", { team })} {score}
+        </strong>
+      </li>
+    ))}
+  </ul>
+)}

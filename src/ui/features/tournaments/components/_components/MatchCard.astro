@@ -16,9 +16,10 @@ const t = createTranslator(locale, "tournaments");
 const number = context.numbers.get(match.id)!;
 const isMine = [match.teamAId, match.teamBId].some((id) => id !== null && context.mine.has(id));
 const slots = (["a", "b"] as const).map((slot) => slotView(match, slot, context, t));
-const hasPage = !isBye(match);
-const Tag = hasPage ? "a" : "div";
-const href = hasPage ? localizePath(locale, tournamentMatchPath(context.slug, number)) : undefined;
+const pageHref = () =>
+  isBye(match) ? null : localizePath(locale, tournamentMatchPath(context.slug, number));
+const href = context.hrefOf ? context.hrefOf(match) : pageHref();
+const Tag = href ? "a" : "div";
 const isLive = isLiveMatch(match, context);
 const time =
   match.status === "finished" || isLive
@@ -28,7 +29,7 @@ const time =
 
 <Tag
   class:list={["match-card", isMine && "match-card--mine", isLive && "match-card--live"]}
-  href={href}
+  href={href ?? undefined}
 >
   <span class="match-card__meta">
     <span>{t("match.title", { n: number })}</span>

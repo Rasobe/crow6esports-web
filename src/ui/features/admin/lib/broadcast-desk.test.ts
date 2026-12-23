@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { OFF_AIR } from "@/domain/tournaments/broadcast";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
-import { deskQueues, screenSlots, selectedSeriesId } from "./broadcast-desk";
+import { seriesQueues } from "@/ui/features/tournaments/lib/series-queues";
+import { screenSlots, selectedSeriesId } from "./broadcast-desk";
 
 const match = (id: string, extra: Partial<TournamentMatch> = {}): TournamentMatch =>
   ({
@@ -28,9 +29,9 @@ const broadcast = {
   liveGames: new Map([["live", ["a" as const]]]),
 };
 
-describe("deskQueues", () => {
+describe("seriesQueues", () => {
   it("splits the series into in play, up next and finished, without byes", () => {
-    const queues = deskQueues(matches, numbers, broadcast);
+    const queues = seriesQueues(matches, numbers, broadcast);
     expect(queues.live.map(({ match }) => match.id)).toEqual(["live"]);
     expect(queues.next.map(({ match }) => match.id)).toEqual(["next"]);
     expect(queues.finished.map(({ match }) => match.id)).toEqual(["done"]);
@@ -40,7 +41,7 @@ describe("deskQueues", () => {
 });
 
 describe("selectedSeriesId", () => {
-  const queues = deskQueues(matches, numbers, broadcast);
+  const queues = seriesQueues(matches, numbers, broadcast);
 
   it("prefers the requested series, then the one on air, then the first in play", () => {
     expect(selectedSeriesId("done", queues, "next")).toBe("done");

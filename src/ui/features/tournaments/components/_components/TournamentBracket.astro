@@ -3,7 +3,7 @@ import "../tournament-bracket.scss";
 import type { TournamentPage } from "@/application/tournaments/tournaments";
 import { createTranslator } from "@/ui/i18n";
 import { bracketSections, groupRounds } from "../../lib/bracket-view";
-import { createMatchContext } from "../../lib/match-view";
+import { createMatchContext, type MatchContext } from "../../lib/match-view";
 import BracketRounds from "./BracketRounds.astro";
 import SwissTable from "./SwissTable.astro";
 
@@ -11,12 +11,13 @@ interface Props {
   page: TournamentPage;
   /** Las inscripciones de quien mira, para resaltar sus partidos. */
   mine: ReadonlySet<string>;
+  hrefOf?: MatchContext["hrefOf"];
 }
 
-const { page, mine } = Astro.props;
+const { page, mine, hrefOf } = Astro.props;
 const { matches, groups } = page;
 const t = createTranslator(Astro.locals.locale, "tournaments");
-const context = createMatchContext(page, mine);
+const context: MatchContext = { ...createMatchContext(page, mine), hrefOf };
 const sections = bracketSections(matches, t);
 
 const sectionTitle = (id: string) => {

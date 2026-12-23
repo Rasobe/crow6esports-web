@@ -9,6 +9,7 @@ import { obsSources } from "@/ui/features/admin/lib/obs-sources";
 import { tournamentErrorMessage } from "@/ui/features/admin/lib/tournament-labels";
 import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { tournamentCastersPath } from "@/ui/shared/lib/tournament-path";
 import { Toast } from "@/ui/shared/components/toast";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
@@ -46,6 +47,7 @@ const obsGroups = obsSources(tournament.slug, absolute);
       broadcast={broadcast}
       requestedId={Astro.url.searchParams.get("m")}
       obsGroups={obsGroups}
+      castersUrl={absolute(tournamentCastersPath(tournament.slug))}
     />
   )}
 </AdminLayout>
