@@ -4,7 +4,7 @@ import { OFF_AIR } from "@/domain/tournaments/broadcast";
 import type { PublicEntry } from "@/domain/tournaments/entry";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
-import { featuredMatch, isSceneKind, sceneView, teamMonogram } from "./scene-view";
+import { featuredMatch, isSceneKind, sceneView, stepNumber, teamMonogram } from "./scene-view";
 
 const t = (key: string) => key;
 const context = { t, locale: "es" as const, forecasts: [] };
@@ -61,12 +61,12 @@ describe("featuredMatch", () => {
 
 describe("sceneView", () => {
   const source = {
-    tournament: { name: "Copa" } as Tournament,
+    tournament: { name: "Copa", mode: "3v3" } as Tournament,
     entries: [entry("x", "Crow", "C6"), entry("y", "Rival")],
     matches: [series("m1", 0)],
     podium: [
-      { entry: entry("x", "Crow"), wins: 2, losses: 0, place: 1, placeTo: null },
-      { entry: entry("y", "Rival"), wins: 1, losses: 1, place: 2, placeTo: null },
+      { entry: entry("x", "Crow"), wins: 2, losses: 0, place: 1, placeTo: 1 },
+      { entry: entry("y", "Rival"), wins: 1, losses: 1, place: 2, placeTo: 2 },
     ] as TournamentPage["podium"],
   };
 
@@ -77,10 +77,32 @@ describe("sceneView", () => {
       tournament: "Copa",
       series: { bestOf: 3, a: { name: "Crow", tag: "C6" }, b: { name: "Rival" } },
     });
-    expect(view.podium.map(({ place, team }) => [place, team.name])).toEqual([
+    expect(view.podium.map(({ place, teams }) => [place, teams[0].name])).toEqual([
       [1, "Crow"],
       [2, "Rival"],
     ]);
+  });
+
+  it("puts the teams tied on a place on the same step", () => {
+    const semifinalist = (id: string, name: string) => ({
+      entry: entry(id, name),
+      wins: 0,
+      losses: 1,
+      place: 3,
+      placeTo: 4,
+    });
+    const podium = [...source.podium, semifinalist("z", "Nova"), semifinalist("w", "Kraken")];
+    const steps = sceneView({ ...source, podium }, idle, "podium", context).podium;
+    expect(steps.map(stepNumber)).toEqual(["1", "2", "3–4"]);
+    expect(steps[2].teams.map(({ name }) => name)).toEqual(["Nova", "Kraken"]);
+  });
+
+  it("names the starters on the podium, except in 1v1", () => {
+    const players = (mode: Tournament["mode"]) =>
+      sceneView({ ...source, tournament: { ...source.tournament, mode } }, idle, "podium", context)
+        .podium[0].teams[0].players;
+    expect(players("3v3")).toEqual(["Crow 1"]);
+    expect(players("1v1")).toEqual([]);
   });
 
   it("has no series when none can be played", () => {

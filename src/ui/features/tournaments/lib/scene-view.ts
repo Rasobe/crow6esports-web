@@ -53,10 +53,16 @@ export interface SceneSeries {
   forecast: SceneForecast | null;
 }
 
-export interface ScenePlace {
+export interface ScenePodiumTeam extends SceneTeam {
+  /** Los titulares; vacío en 1v1, donde el equipo ya es el jugador. */
+  players: string[];
+}
+
+/** Un escalón del podio: lo comparten los que caen en la misma ronda (dos semifinalistas). */
+export interface ScenePodiumStep {
   place: number;
-  placeTo: number | null;
-  team: SceneTeam;
+  placeTo: number;
+  teams: ScenePodiumTeam[];
 }
 
 export interface SceneView {
@@ -64,7 +70,8 @@ export interface SceneView {
   tournament: string;
   /** La serie que toca anunciar; null si no hay ninguna con sus dos equipos. */
   series: SceneSeries | null;
-  podium: ScenePlace[];
+  /** De mejor a peor; vacío hasta que hay campeón. */
+  podium: ScenePodiumStep[];
 }
 
 type SceneSource = Pick<TournamentPage, "tournament" | "entries" | "matches" | "podium">;
@@ -141,6 +148,21 @@ function seriesOf(
   };
 }
 
+function podiumSteps({ tournament, podium }: SceneSource): ScenePodiumStep[] {
+  const steps = new Map<number, ScenePodiumStep>();
+  for (const { place, placeTo, entry } of podium) {
+    if (place === null) continue;
+    const step = steps.get(place) ?? { place, placeTo: placeTo ?? place, teams: [] };
+    const starters = entry.players.filter(({ isStarter }) => isStarter);
+    step.teams.push({
+      ...sceneTeam(entry),
+      players: tournament.mode === "1v1" ? [] : starters.map(({ displayName }) => displayName),
+    });
+    steps.set(place, step);
+  }
+  return [...steps.values()];
+}
+
 export function sceneView(
   source: SceneSource,
   broadcast: BroadcastSnapshot,
@@ -151,11 +173,13 @@ export function sceneView(
     kind,
     tournament: source.tournament.name,
     series: seriesOf(source, broadcast, context),
-    podium: source.podium.flatMap(({ place, placeTo, entry }) =>
-      place === null ? [] : [{ place, placeTo, team: sceneTeam(entry) }],
-    ),
+    podium: podiumSteps(source),
   };
 }
+
+/** Lo que se lee en el escalón: "1" o, si lo comparten, "3–4". */
+export const stepNumber = ({ place, placeTo }: ScenePodiumStep): string =>
+  placeTo > place ? `${place}–${placeTo}` : String(place);
 
 /** Sin logo, el tag; sin tag, las tres primeras letras. */
 export const teamMonogram = ({ name, tag }: SceneTeam): string =>
