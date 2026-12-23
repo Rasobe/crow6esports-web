@@ -4,45 +4,41 @@ import "./players-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import { totalPages } from "@/domain/admin/pagination";
 import {
+  isBanActive,
   PLAYER_SEARCH_MAX,
+  PLAYER_SORTS,
   PLAYER_STATUS_FILTERS,
   type AdminPlayerSummary,
-  type PlayerStatusFilter,
 } from "@/domain/players/player-admin";
+import type { PlayerSearch } from "@/domain/players/player-admin.repository";
 import { discordAvatarSrc } from "@/domain/players/public-player";
-import { PLAYLISTS } from "@/domain/players/rl-profile";
+import { MMR_MAX, MMR_MIN, PLAYLISTS } from "@/domain/players/rl-profile";
 import { createTranslator, formatDate } from "@/ui/i18n";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
+import { playersHref } from "../../lib/players-href";
 import { AdminNotice } from "../admin-notice";
+import PlayerTeams from "./PlayerTeams.astro";
 
 interface Props {
   players: readonly AdminPlayerSummary[];
   total: number;
-  query: string;
-  status: PlayerStatusFilter;
-  page: number;
-  pageSize: number;
+  search: PlayerSearch;
+  now: Date;
   done: string | null;
   error: string | null;
 }
 
-const { players, total, query, status, page, pageSize, done, error } = Astro.props;
+const { players, total, search, now, done, error } = Astro.props;
+const { query, status, playlist, minMmr, maxMmr, sort, page, pageSize } = search;
 const t = adminTranslator("players");
 const tp = createTranslator(ADMIN_LOCALE, "players");
 const errorMessage = adminErrorMessage("players.errors")(error);
 const pages = totalPages(total, pageSize);
 
-const href = (next: { status?: PlayerStatusFilter; page?: number; q?: string }) => {
-  const params = new URLSearchParams();
-  const q = next.q ?? query;
-  if (q) params.set("q", q);
-  const nextStatus = next.status ?? status;
-  if (nextStatus !== "all") params.set("status", nextStatus);
-  if ((next.page ?? 1) > 1) params.set("page", String(next.page));
-  const search = params.toString();
-  return `/admin/players${search ? `?${search}` : ""}`;
-};
+const href = (next: Partial<PlayerSearch>) => playersHref({ ...search, page: 1, ...next });
+const hasFilters =
+  Boolean(query) || playlist !== null || minMmr !== null || maxMmr !== null || sort !== "newest";
 ---
 
 <h1 class="admin__title">{t("title")}</h1>
@@ -66,14 +62,64 @@ const href = (next: { status?: PlayerStatusFilter; page?: number; q?: string }) 
       placeholder={t("search_placeholder")}
     />
     {status !== "all" && <input type="hidden" name="status" value={status} />}
-    <button type="submit" class="btn btn--primary btn--sm">
-      {t("search")}
-    </button>
-    {query && (
-      <a class="btn btn--ghost btn--sm" href={href({ q: "" })}>
-        {t("clear")}
-      </a>
-    )}
+    <div class="players-admin__ranges">
+      <label class="players-admin__field">
+        <span>{t("playlist")}</span>
+        <select class="pickem-admin__control" name="playlist">
+          <option value="">{t("any_playlist")}</option>
+          {PLAYLISTS.map((item) => (
+            <option value={item} selected={item === playlist}>
+              {item}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label class="players-admin__field">
+        <span>{t("min_mmr")}</span>
+        <input
+          class="pickem-admin__control"
+          type="number"
+          name="min"
+          min={MMR_MIN}
+          max={MMR_MAX}
+          inputmode="numeric"
+          value={minMmr ?? ""}
+        />
+      </label>
+      <label class="players-admin__field">
+        <span>{t("max_mmr")}</span>
+        <input
+          class="pickem-admin__control"
+          type="number"
+          name="max"
+          min={MMR_MIN}
+          max={MMR_MAX}
+          inputmode="numeric"
+          value={maxMmr ?? ""}
+        />
+      </label>
+      <label class="players-admin__field">
+        <span>{t("sort")}</span>
+        <select class="pickem-admin__control" name="sort">
+          {PLAYER_SORTS.map((item) => (
+            <option value={item} selected={item === sort}>
+              {t(`sorts.${item}`)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" class="btn btn--primary btn--sm">
+        {t("search")}
+      </button>
+      {hasFilters && (
+        <a
+          class="btn btn--ghost btn--sm"
+          href={href({ query: "", playlist: null, minMmr: null, maxMmr: null, sort: "newest" })}
+        >
+          {t("clear")}
+        </a>
+      )}
+    </div>
   </form>
 
   <nav class="players-admin__filters" aria-label={t("filter_label")}>
@@ -102,6 +148,7 @@ const href = (next: { status?: PlayerStatusFilter; page?: number; q?: string }) 
       <thead>
         <tr>
           <th scope="col">{t("col_player")}</th>
+          <th scope="col">{t("col_team")}</th>
           <th scope="col">{t("col_ranks")}</th>
           <th scope="col">{t("col_status")}</th>
           <th scope="col">{t("col_joined")}</th>
@@ -135,6 +182,9 @@ const href = (next: { status?: PlayerStatusFilter; page?: number; q?: string }) 
                 </a>
               </td>
               <td>
+                <PlayerTeams teams={player.teams} />
+              </td>
+              <td>
                 <ul class="players-admin__peaks">
                   {PLAYLISTS.flatMap((playlist) => {
                     const peak = player.ranks.find((item) => item.playlist === playlist);
@@ -157,6 +207,9 @@ const href = (next: { status?: PlayerStatusFilter; page?: number; q?: string }) 
                 <span class={`player-status player-status--${reviewStatus}`}>
                   {t(`status.${reviewStatus}`)}
                 </span>
+                {player.ban && isBanActive(player.ban, now) && (
+                  <span class="player-status player-status--rejected">{t("banned")}</span>
+                )}
               </td>
               <td class="players-admin__muted">
                 {formatDate(ADMIN_LOCALE, new Date(player.createdAt))}

@@ -10,6 +10,10 @@ const search = toPlayerSearch({
   q: params.get("q"),
   status: params.get("status"),
   page: params.get("page"),
+  playlist: params.get("playlist"),
+  min: params.get("min"),
+  max: params.get("max"),
+  sort: params.get("sort"),
 });
 const { players, total } = await searchAdminPlayers(container.playerAdmin, search);
 ---
@@ -18,10 +22,8 @@ const { players, total } = await searchAdminPlayers(container.playerAdmin, searc
   <PlayersList
     players={players}
     total={total}
-    query={search.query}
-    status={search.status}
-    page={search.page}
-    pageSize={search.pageSize}
+    search={search}
+    now={new Date()}
     done={params.get("done")}
     error={params.get("error")}
   />

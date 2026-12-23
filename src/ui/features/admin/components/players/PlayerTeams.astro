@@ -1,0 +1,29 @@
+---
+import type { AdminPlayerTeam } from "@/domain/players/player-admin";
+import { localizePath } from "@/ui/i18n";
+import { teamPath } from "@/ui/shared/lib/team-path";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+
+interface Props {
+  teams: readonly AdminPlayerTeam[];
+}
+
+const { teams } = Astro.props;
+const t = adminTranslator("players");
+---
+
+{teams.length === 0 ? (
+  <span class="players-admin__muted">{t("no_team")}</span>
+) : (
+  <ul class="players-admin__peaks">
+    {teams.map((team) => (
+      <li>
+        <a href={localizePath(ADMIN_LOCALE, teamPath(team.id))} target="_blank" rel="noopener">
+          {team.name}
+        </a>
+        {team.isCaptain && <span class="players-admin__muted"> · {t("captain")}</span>}
+        {!team.plays && <span class="players-admin__muted"> · {t("team_staff")}</span>}
+      </li>
+    ))}
+  </ul>
+)}
