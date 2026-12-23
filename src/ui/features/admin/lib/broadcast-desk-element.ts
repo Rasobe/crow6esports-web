@@ -1,5 +1,6 @@
+import { showToast } from "@/ui/shared/components/toast/toast-region";
+
 const DESK_REFRESH_MS = 4_000;
-const DESK_MESSAGE_MS = 5_000;
 
 function formBody(form: HTMLFormElement): URLSearchParams {
   const body = new URLSearchParams();
@@ -19,7 +20,6 @@ const isTyping = (target: EventTarget | null): boolean =>
  */
 class BroadcastDeskElement extends HTMLElement {
   private timer = 0;
-  private messageTimer = 0;
   private isBusy = false;
   private controller = new AbortController();
 
@@ -36,7 +36,6 @@ class BroadcastDeskElement extends HTMLElement {
   disconnectedCallback() {
     this.controller.abort();
     window.clearInterval(this.timer);
-    window.clearTimeout(this.messageTimer);
   }
 
   private async onSubmit(event: SubmitEvent) {
@@ -54,11 +53,11 @@ class BroadcastDeskElement extends HTMLElement {
       });
       if (!response.ok) {
         const { error } = (await response.json().catch(() => ({}))) as { error?: string };
-        this.showMessage(error ?? "failed");
+        this.showError(error ?? "failed");
       }
       await this.refresh();
     } catch {
-      this.showMessage("offline");
+      this.showError("offline");
     } finally {
       this.isBusy = false;
       this.toggleAttribute("aria-busy", false);
@@ -85,15 +84,9 @@ class BroadcastDeskElement extends HTMLElement {
     button.form?.requestSubmit(button);
   }
 
-  private showMessage(code: string) {
-    const target = this.querySelector<HTMLElement>("[data-desk-message]");
-    if (!target) return;
+  private showError(code: string) {
     const messages = JSON.parse(this.dataset.errors ?? "{}") as Record<string, string>;
-    target.textContent = messages[code] ?? messages.failed ?? code;
-    window.clearTimeout(this.messageTimer);
-    this.messageTimer = window.setTimeout(() => {
-      target.textContent = "";
-    }, DESK_MESSAGE_MS);
+    showToast({ tone: "error", message: messages[code] ?? messages.failed ?? code });
   }
 
   private async refresh() {

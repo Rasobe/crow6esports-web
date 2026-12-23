@@ -21,7 +21,7 @@ import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { playerPath } from "@/ui/shared/lib/player-path";
 import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
 import { describePlayerLog } from "../../lib/player-log";
-import { AdminNotice } from "../admin-notice";
+import { Toast } from "@/ui/shared/components/toast";
 import PlayerTeams from "./PlayerTeams.astro";
 
 interface Props {
@@ -105,8 +105,8 @@ const target = { userId: player.userId, publicId: player.publicId };
   </div>
 </section>
 
-{doneMessage && <AdminNotice tone="success" message={doneMessage} />}
-{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+{doneMessage && <Toast tone="success" message={doneMessage} />}
+{errorMessage && <Toast tone="error" message={errorMessage} />}
 
 <div class="player-detail">
   <div class="player-detail__main">

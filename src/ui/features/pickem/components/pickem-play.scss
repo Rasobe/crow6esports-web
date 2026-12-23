@@ -7,20 +7,6 @@
     gap: var(--space-10);
   }
 
-  .pickem-play__notice {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    color: var(--danger-soft);
-    background: var(--danger-bg-subtle);
-    border-left: 3px solid var(--danger);
-  }
-
-  .pickem-play__notice--ok {
-    color: var(--success);
-    background: var(--success-bg);
-    border-left-color: var(--success);
-  }
-
   .pickem-play__panel {
     display: flex;
     flex-direction: column;

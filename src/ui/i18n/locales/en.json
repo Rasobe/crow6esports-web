@@ -3,7 +3,8 @@
     "image_alt": "Yellow and black Crow 6 eSports cars with the crow emblem in a Rocket League stadium, beneath the ball",
     "description": "Competitive Rocket League organization.",
     "logo_alt": "Crow 6 eSports logo",
-    "new_tab": "opens in a new tab"
+    "new_tab": "opens in a new tab",
+    "close_notice": "Dismiss notice"
   },
   "nav": {
     "team": "Team",

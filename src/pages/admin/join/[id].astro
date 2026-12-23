@@ -2,14 +2,10 @@
 import { getJoinRequest } from "@/application/admin/join-requests";
 import { requestIdSchema } from "@/infrastructure/admin/admin-schemas";
 import { container } from "@/infrastructure/container";
-import {
-  AdminNotice,
-  JoinRequestDetail,
-  ReviewForm,
-  StatusBadge,
-} from "@/ui/features/admin/components";
+import { JoinRequestDetail, ReviewForm, StatusBadge } from "@/ui/features/admin/components";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
 
 const id = requestIdSchema.safeParse(Astro.params.id);
 const request = id.success ? await getJoinRequest(container.joinRequestRepository, id.data) : null;
@@ -34,8 +30,8 @@ const errorMessage =
   <div class="admin__split">
     <JoinRequestDetail request={request} />
     <div class="admin__aside">
-      {saved && <AdminNotice tone="success" message={tCommon("saved")} />}
-      {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+      {saved && <Toast tone="success" message={tCommon("saved")} />}
+      {errorMessage && <Toast tone="error" message={errorMessage} />}
       <ReviewForm request={request} action={`/api/admin/join/${request.id}`} />
     </div>
   </div>

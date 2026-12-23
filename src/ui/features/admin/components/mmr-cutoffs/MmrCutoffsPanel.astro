@@ -9,7 +9,7 @@ import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { rankIconSrc } from "@/ui/features/players/components/rank-badge/rank-icon";
 import { createTranslator, formatDate } from "@/ui/i18n";
 import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
-import { AdminNotice } from "../admin-notice";
+import { Toast } from "@/ui/shared/components/toast";
 
 interface Props {
   view: CutoffsView;
@@ -32,8 +32,8 @@ const doneMessage =
 <h1 class="admin__title">{t("title")}</h1>
 <p class="pickem-admin__help">{t("lead")}</p>
 
-{doneMessage && <AdminNotice tone="success" message={doneMessage} />}
-{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+{doneMessage && <Toast tone="success" message={doneMessage} />}
+{errorMessage && <Toast tone="error" message={errorMessage} />}
 
 <p class="mmr-cutoffs__source">
   {view.saved

@@ -61,24 +61,6 @@
     list-style: none;
   }
 
-  /* ---------- Avisos ---------- */
-  .teams-notice {
-    padding: var(--space-3) var(--space-4);
-    margin: 0;
-    font-size: var(--fs-base);
-    border-left: 3px solid;
-  }
-
-  .teams-notice--ok {
-    color: var(--success);
-    background: var(--success-bg);
-  }
-
-  .teams-notice--error {
-    color: var(--danger-soft);
-    background: var(--danger-bg);
-  }
-
   /* ---------- Bloques ---------- */
   .teams-block {
     padding: var(--space-6);
@@ -602,12 +584,6 @@
 
     @include below(sm) {
       padding: var(--space-8) var(--space-5) var(--space-6);
-    }
-
-    .teams-notice {
-      width: 100%;
-      margin-top: var(--space-6);
-      text-align: left;
     }
   }
 

@@ -5,10 +5,10 @@ import { getPickemEventDetail } from "@/application/pickem/pickem-admin";
 import { possibleScores } from "@/domain/pickem/pickem-series";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
-import { AdminNotice } from "@/ui/features/admin/components";
 import { pickemErrorMessage } from "@/ui/features/admin/lib/pickem-labels";
 import { ADMIN_LOCALE, adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
 const detail = slug.success
@@ -54,8 +54,8 @@ const errorMessage = pickemErrorMessage(searchParams.get("error"));
   <h1 class="admin__title">{t("title")}</h1>
   <p class="pickem-admin__help">{t("help")}</p>
 
-  {saved && <AdminNotice tone="success" message={t("saved")} />}
-  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {saved && <Toast tone="success" message={t("saved")} />}
+  {errorMessage && <Toast tone="error" message={errorMessage} />}
 
   {playable.length === 0 && <p class="pickem-admin__help">{t("empty")}</p>}
 

@@ -3,12 +3,13 @@ import { getBroadcast } from "@/application/tournaments/broadcast";
 import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
-import { AdminNotice, BroadcastDesk } from "@/ui/features/admin/components";
+import { BroadcastDesk } from "@/ui/features/admin/components";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { obsSources } from "@/ui/features/admin/lib/obs-sources";
 import { tournamentErrorMessage } from "@/ui/features/admin/lib/tournament-labels";
 import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
 const detail = slug.success
@@ -33,8 +34,8 @@ const obsGroups = obsSources(tournament.slug, absolute);
     {t("back")}
   </a>
   <h1 class="admin__title">{t("title", { name: tournament.name })}</h1>
-  {saved && <AdminNotice tone="success" message={t("closed_notice")} />}
-  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {saved && <Toast tone="success" message={t("closed_notice")} />}
+  {errorMessage && <Toast tone="error" message={errorMessage} />}
   {matches.length === 0 ? (
     <p class="pickem-admin__help">{t("no_matches")}</p>
   ) : (

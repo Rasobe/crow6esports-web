@@ -14,7 +14,7 @@ import { createTranslator, formatDate } from "@/ui/i18n";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { playerPath } from "@/ui/shared/lib/player-path";
 import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
-import { AdminNotice } from "../admin-notice";
+import { Toast } from "@/ui/shared/components/toast";
 
 interface Props {
   reviews: readonly PendingReview[];
@@ -37,8 +37,8 @@ const doneMessage =
 </h1>
 <p class="pickem-admin__help">{t("lead")}</p>
 
-{doneMessage && <AdminNotice tone="success" message={doneMessage} />}
-{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+{doneMessage && <Toast tone="success" message={doneMessage} />}
+{errorMessage && <Toast tone="error" message={errorMessage} />}
 
 {reviews.length === 0 ? (
   <p class="pickem-admin__panel rank-reviews__empty">{t("empty")}</p>

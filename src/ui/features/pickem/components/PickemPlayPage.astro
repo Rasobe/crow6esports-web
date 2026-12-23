@@ -26,7 +26,6 @@ const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 const next = localizePath(locale, predictionPagePath("play", view?.event.slug));
 const noticeText = notice ? t(`play.notices.${notice}`) : null;
-const noticeOk = notice === "deleted";
 const me =
   state.kind === "ready"
     ? view?.leaderboard.find(
@@ -35,6 +34,7 @@ const me =
     : undefined;
 const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
 const playerCount = view?.leaderboard.filter((entry) => !entry.isAi).length ?? 0;
+import { Toast } from "@/ui/shared/components/toast";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 ---
 
@@ -44,14 +44,7 @@ import { signInHref } from "@/ui/shared/lib/sign-in";
   lead={t("play.intro")}
 >
   <div class="pickem-play">
-    {noticeText && (
-      <p
-        class:list={["pickem-play__notice", noticeOk && "pickem-play__notice--ok"]}
-        role={noticeOk ? "status" : "alert"}
-      >
-        {noticeText}
-      </p>
-    )}
+    {noticeText && <Toast tone={notice === "deleted" ? "success" : "error"} message={noticeText} />}
 
     {state.kind === "guest" && (
       <section class="pickem-play__panel" aria-labelledby="pickem-guest-title">

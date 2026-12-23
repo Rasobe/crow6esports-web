@@ -6,7 +6,7 @@ import "@/ui/shared/components/button/button.scss";
 import { parseRules, type RulesTemplate } from "@/domain/tournaments/rules";
 import { adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
 import { Icon } from "@/ui/shared/components/icons";
-import { AdminNotice } from "../admin-notice";
+import { Toast } from "@/ui/shared/components/toast";
 
 interface Props {
   templates: readonly RulesTemplate[];
@@ -40,8 +40,8 @@ const PREVIEW_TITLES = 4;
   </a>
 </div>
 
-{done && doneMessages[done] && <AdminNotice tone="success" message={doneMessages[done]} />}
-{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+{done && doneMessages[done] && <Toast tone="success" message={doneMessages[done]} />}
+{errorMessage && <Toast tone="error" message={errorMessage} />}
 
 {templates.length === 0 ? (
   <p class="rule-templates__empty">{t("empty")}</p>

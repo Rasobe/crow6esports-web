@@ -1,7 +1,7 @@
 ---
 import { container } from "@/infrastructure/container";
 import { isoToMadridLocal } from "@/infrastructure/pickem/madrid-time";
-import { AdminListActions, AdminNotice } from "@/ui/features/admin/components";
+import { AdminListActions } from "@/ui/features/admin/components";
 import {
   TOURNAMENT_FORMAT_LABELS,
   TOURNAMENT_STATUS_LABELS,
@@ -9,6 +9,7 @@ import {
 } from "@/ui/features/admin/lib/tournament-labels";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
 
 const tournaments = await container.tournamentAdminRepository.list();
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
@@ -26,8 +27,8 @@ const t = adminTranslator("tournaments");
       {t("rule_templates.link")}
     </a>
   </AdminListActions>
-  {deleted && <AdminNotice tone="success" message={t("deleted")} />}
-  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {deleted && <Toast tone="success" message={t("deleted")} />}
+  {errorMessage && <Toast tone="error" message={errorMessage} />}
 
   {tournaments.length > 0 ? (
     <div class="pickem-admin__table-wrap">
