@@ -1939,8 +1939,8 @@
       "review": {
         "pending_title": "Waiting for verification",
         "pending_text": "Staff are checking your peaks on RL Tracker. We will let you know in the notification bell on the site.",
+        "recheck": "If you change the link or any peak, it will be reviewed again.",
         "verified_title": "Verified",
-        "verified_text": "You can now sign up for tournaments. If you change the link or a peak, it will be checked again.",
         "rejected_title": "Not verified",
         "rejected_text": "Fix what we point out and save: it will be checked again.",
         "reason": "Reason: {reason}"
