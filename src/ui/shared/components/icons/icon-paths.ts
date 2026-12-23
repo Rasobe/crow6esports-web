@@ -32,7 +32,8 @@ export type IconName =
   | "trophy"
   | "medal"
   | "headset"
-  | "video";
+  | "video"
+  | "book";
 
 export type StrokedIconName =
   | "arrow-left"
@@ -61,7 +62,8 @@ export type StrokedIconName =
   | "trophy"
   | "medal"
   | "headset"
-  | "video";
+  | "video"
+  | "book";
 export type FilledIconName = Exclude<IconName, StrokedIconName>;
 
 /** Filled 16x16 glyphs rendered with currentColor. */
@@ -111,6 +113,10 @@ export const STROKED_ICONS: Record<StrokedIconName, { strokeWidth: number; paths
   },
   "arrow-left": { strokeWidth: 2.5, paths: ["M19 12H5M12 5l-7 7 7 7"] },
   "arrow-right": { strokeWidth: 2.5, paths: ["M5 12h14M12 5l7 7-7 7"] },
+  book: {
+    strokeWidth: 2,
+    paths: ["M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"],
+  },
   mail: {
     strokeWidth: 2,
     paths: [

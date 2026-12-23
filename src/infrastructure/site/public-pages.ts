@@ -31,7 +31,7 @@ export async function loadPublicPages<L extends string>(locales: readonly L[]) {
     homeRoute: ROUTES.home,
     sections: [
       { route: ROUTES.news, articles: site.articles },
-      { route: ROUTES.guides, articles: site.guides },
+      { route: ROUTES.guides, articles: site.guides, unlisted: true },
     ],
   });
 }

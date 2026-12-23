@@ -175,7 +175,7 @@ const rows = members.map((member) => {
         </div>
         <span class="team-member__actions">
           {member.actions.length > 0 && (
-            <details class="member-menu">
+            <details class="member-menu" data-dismissible>
               <summary class="member-menu__trigger">
                 {tt("manage")}
                 <span class="member-menu__sr">{member.displayName}</span>

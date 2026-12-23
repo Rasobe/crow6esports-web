@@ -1,5 +1,6 @@
 ---
 import "./join-page.scss";
+import { TRYOUTS_GUIDE } from "@config/guides";
 import { ROUTES } from "@config/routes";
 import type { RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
 import { PATH_ICONS } from "@/ui/features/tryouts/lib/recruitment";
@@ -19,51 +20,60 @@ const hrefFor = (status: RecruitmentStatus) =>
   localizePath(locale, `${ROUTES.join}/${status.path}`);
 const summaryOf = (status: RecruitmentStatus) => (status.open ? status.summary[locale] : null);
 
+const guideHref = localizePath(locale, `${ROUTES.guides}/${TRYOUTS_GUIDE[locale]}`);
+
 const [player, ...others] = statuses;
 ---
 
 <div class="join-page">
-  <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+  <PageHeader compact title={t("title")} />
 
   <div class="join-page__content">
     {player && (
-      <a
-        class:list={["join-featured", player.open && "join-featured--open"]}
-        href={hrefFor(player)}
-        data-path={player.path}
-      >
-        <div class="join-featured__body">
-          <div class="join-featured__head">
-            <PathStatus status={player} size="lg" />
-            <h2 class="join-featured__name">{t(`paths.${player.path}.name`)}</h2>
+      <div class="join-player">
+        <a
+          class:list={["join-featured", player.open && "join-featured--open"]}
+          href={hrefFor(player)}
+          data-path={player.path}
+        >
+          <div class="join-featured__body">
+            <div class="join-featured__head">
+              <PathStatus status={player} size="lg" />
+              <h2 class="join-featured__name">{t(`paths.${player.path}.name`)}</h2>
+            </div>
+            <p class="join-featured__lead">{t(`paths.${player.path}.lead`)}</p>
+            {summaryOf(player) && (
+              <p class="join-featured__summary">
+                <strong>{t("now_looking")}</strong> {summaryOf(player)}
+              </p>
+            )}
+            {!player.open && (
+              <p class="join-featured__hint">{t(`paths.${player.path}.closed_hint`)}</p>
+            )}
+            {player.open && (
+              <span class="join-featured__cta">
+                {t(`paths.${player.path}.cta`)}
+                <Icon name="arrow-right" size={18} />
+              </span>
+            )}
           </div>
-          <p class="join-featured__lead">{t(`paths.${player.path}.lead`)}</p>
-          {summaryOf(player) && (
-            <p class="join-featured__summary">
-              <strong>{t("now_looking")}</strong> {summaryOf(player)}
-            </p>
-          )}
-          {!player.open && (
-            <p class="join-featured__hint">{t(`paths.${player.path}.closed_hint`)}</p>
-          )}
-          {player.open && (
-            <span class="join-featured__cta">
-              {t(`paths.${player.path}.cta`)}
-              <Icon name="arrow-right" size={18} />
-            </span>
-          )}
-        </div>
-        <div class="join-featured__visual" aria-hidden="true">
-          <img
-            class="join-featured__car"
-            src="/images/cars/octane-side.webp"
-            alt=""
-            width="1538"
-            height="750"
-            decoding="async"
-          />
-        </div>
-      </a>
+          <div class="join-featured__visual" aria-hidden="true">
+            <img
+              class="join-featured__car"
+              src="/images/cars/octane-side.webp"
+              alt=""
+              width="1538"
+              height="750"
+              decoding="async"
+            />
+          </div>
+        </a>
+        {/* Fuera de la card: un enlace no puede ir dentro de otro */}
+        <a class="join-player__guide" href={guideHref}>
+          <Icon name="book" size={20} />
+          {t("guide")}
+        </a>
+      </div>
     )}
 
     <ul class="join-paths" role="list">

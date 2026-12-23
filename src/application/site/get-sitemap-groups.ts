@@ -12,10 +12,12 @@ export interface SitemapPageGroup<L extends string> {
   versions: GroupVersion<L>[];
 }
 
-/** Una sección con listado y artículos: las noticias o las guías. */
+/** Una sección de artículos: las noticias o las guías. */
 export interface SitemapSection {
   route: string;
   articles: readonly Article[];
+  /** Sin página de listado: sus artículos salen aunque la ruta de la sección no se publique. */
+  unlisted?: boolean;
 }
 
 interface SitemapInput<L extends string> {
@@ -34,7 +36,7 @@ const ARTICLE_PRIORITY = "0.6";
  * - Las páginas fijas salen en todos los idiomas sin lastmod: no hay una fecha fiable de su
  *   último cambio, y la del despliegue cambiaría en cada publicación aunque la página no
  *   cambie (Google deja de fiarse del lastmod de un sitio si no es exacto).
- * - El listado de noticias o guías de un idioma solo sale si hay artículos en ese idioma (vacío se
+ * - El listado de noticias de un idioma solo sale si hay artículos en ese idioma (vacío se
  *   queda en noindex y fuera), con la fecha de su artículo más reciente.
  * - Cada artículo sale con su fecha real (actualización o publicación). Solo se enlaza con su
  *   traducción cuando existe; sin ella es una página suelta, sin hreflang.
@@ -57,7 +59,7 @@ export function getSitemapGroups<L extends string>({
   });
 
   const articles = sections
-    .filter(({ route }) => liveRoutes.includes(route))
+    .filter(({ route, unlisted }) => unlisted || liveRoutes.includes(route))
     .flatMap((section) => articleGroups(section, locales));
 
   return [...pages, ...articles];

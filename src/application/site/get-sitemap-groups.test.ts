@@ -150,6 +150,19 @@ describe("getSitemapGroups with articles", () => {
     expect(paths([article({})], ["/"])).toEqual(["es:/", "en:/"]);
   });
 
+  it("lists the articles of a section without its own page", () => {
+    const groups = getSitemapGroups({
+      locales: ["es"],
+      liveRoutes: ["/"],
+      homeRoute: "/",
+      sections: [{ route: "/guides", articles: [article({ slug: "guia" })], unlisted: true }],
+    });
+    expect(groups.flatMap(({ versions }) => versions.map(({ path }) => path))).toEqual([
+      "/",
+      "/guides/guia",
+    ]);
+  });
+
   it("keeps each section under its own route", () => {
     const groups = getSitemapGroups({
       locales: ["es"],

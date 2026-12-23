@@ -45,7 +45,7 @@ export interface IndexableSite {
  * noindex:
  * - Partidos solo si hay alguno: vacía es un aviso.
  * - Jugadores lleva noindex como los perfiles: está en el menú pero no se ofrece.
- * - Guías solo si hay alguna.
+ * - Guías no tiene listado: solo salen las guías, cada una con su página.
  * - Torneos solo si hay alguno público: si no, la página está vacía y en noindex.
  * Sin base de datos sigue saliendo todo lo demás, sin las páginas de cada evento ni torneo.
  */
@@ -86,7 +86,7 @@ export async function getIndexableSite(
         (route) =>
           (hasMatches || route !== routes.matches) &&
           route !== routes.players &&
-          (guides.length > 0 || route !== routes.guides) &&
+          route !== routes.guides &&
           (tournaments.length > 0 || route !== routes.tournaments),
       ),
       ...(hasChampions ? [routes.hallOfFame] : []),
