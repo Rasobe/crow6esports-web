@@ -166,9 +166,9 @@ test("serves a sitemap with real lastmod dates, hreflang alternates and the publ
   }));
 
   expect(response.status()).toBe(200);
-  // Solo las noticias tienen una fecha fiable; las páginas fijas no declaran lastmod
+  // Solo las noticias y las guías tienen una fecha fiable; las páginas fijas no declaran lastmod
   for (const { loc, lastmod } of entries) {
-    if (loc.includes("/news")) expect(lastmod, loc).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    if (/\/(news|guides)(\/|$)/.test(loc)) expect(lastmod, loc).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     else expect(lastmod, loc).toBeUndefined();
   }
   expect(xml).toContain('hreflang="es"');
