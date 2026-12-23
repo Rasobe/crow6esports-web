@@ -2,7 +2,7 @@
 @layer components {
   // Escenas a pantalla completa para OBS (1920 × 1080 o 1080 × 1920). Las medidas son ópticas,
   // pensadas para leerse en un directo, como las del marcador.
-  // El rem se ajusta a la ventana: la escena se ve entera, y igual, en OBS y en el navegador.
+  // El rem se ajusta a la ventana: la escena se ve entera, e igual, en OBS y en el navegador.
   // Un OBS antiguo sin :has() se queda en 16 px, que es lo justo a esos dos tamaños
   html:has(.scene--horizontal) {
     font-size: min(100vw / 120, 100vh / 67.5);
@@ -44,16 +44,38 @@
     background:
       var(--scene-shade),
       url("/images/hero-bg-1731.webp") 50% 50% / cover no-repeat;
-
-    &.scene--bare {
-      background: none;
-    }
   }
 
   // Con equipos encima, el estadio se queda en penumbra para que manden ellos
   .scene--next,
   .scene--podium {
     --scene-shade: linear-gradient(rgb(var(--bg-base-rgb) / 0.82), rgb(var(--bg-base-rgb) / 0.82));
+  }
+
+  // Sin imagen, para poner debajo en OBS cualquier otra o un vídeo. Queda un velo oscuro y una
+  // sombra en los textos: se leen también sobre un fondo blanco
+  .scene--bare {
+    --scene-shade: linear-gradient(
+      90deg,
+      rgb(var(--bg-base-rgb) / 0.8) 20%,
+      rgb(var(--bg-base-rgb) / 0.6) 60%,
+      transparent
+    );
+    --text-muted: var(--text-secondary);
+
+    background: var(--scene-shade);
+    text-shadow: 0 0.125rem 0.75rem rgb(var(--bg-base-rgb) / 0.8);
+
+    &.scene--next,
+    &.scene--podium {
+      --scene-shade: linear-gradient(rgb(var(--bg-base-rgb) / 0.6), rgb(var(--bg-base-rgb) / 0.6));
+    }
+
+    .scene__rank,
+    .scene__monogram,
+    .is-favourite {
+      text-shadow: none;
+    }
   }
 
   // Las de espera son casi solo el titular: en dos líneas, sobre la parte oscura de la imagen
