@@ -80,12 +80,19 @@ test.describe.serial("broadcast desk", () => {
     await admin.goto(`/admin/tournaments/${tournament.slug}/live`);
     await admin.getByText("Guía de OBS").click();
     const guide = admin.locator(".desk__links");
-    await expect(
-      guide.locator(
-        `[data-copy-link$="/tournaments/${tournament.slug}/scene/next?layout=vertical"]`,
-      ),
-    ).toBeVisible();
-    await admin.waitForFunction(() => customElements.get("broadcast-desk"));
+    const nextScene = `/tournaments/${tournament.slug}/scene/next`;
+    await admin.waitForFunction(
+      () => customElements.get("broadcast-desk") && customElements.get("obs-links"),
+    );
+    await expect(guide.locator(`[data-copy-link$="${nextScene}"]`)).toBeVisible();
+    await guide.getByRole("radio", { name: "Vertical" }).check();
+    await expect(guide.locator(`[data-copy-link$="${nextScene}?layout=vertical"]`)).toBeVisible();
+    await guide.getByRole("radio", { name: "Sin fondo (transparente)" }).check();
+    await expect(guide.locator(`a[href$="${nextScene}?layout=vertical&bare"]`)).toBeVisible();
+    // El cuadro solo existe en horizontal y ya es transparente
+    await expect(guide.locator('[data-copy-link$="/overlay"]')).toBeVisible();
+
+    // Los atajos de la mesa siguen funcionando después de tocar un interruptor
     await admin.keyboard.press("a");
     await expect(admin.locator(".desk__team--left .desk__team-score")).toHaveText("1");
 

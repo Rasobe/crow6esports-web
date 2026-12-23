@@ -17,8 +17,8 @@ const { decisions, matches } = Astro.props;
 const t = adminTranslator("tournaments.decisions");
 ---
 
-<section class="pickem-admin__section" id="decisiones" aria-label={t("label")}>
-  <details class="pickem-actions__settings">
+<section class="pickem-admin__section" aria-label={t("label")}>
+  <details class="pickem-actions__settings" id="decisiones">
     <summary class="pickem-actions__summary">{t("label")}</summary>
     <div class="tournament-admin__log">
       <p class="pickem-admin__help">{t("help")}</p>

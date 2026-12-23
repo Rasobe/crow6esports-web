@@ -1,0 +1,114 @@
+---
+import "./tournament-header.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { formatDateTime } from "@/ui/i18n";
+import CopyLink from "@/ui/shared/components/copy-link/CopyLink.astro";
+import { Icon } from "@/ui/shared/components/icons";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import { TOURNAMENT_FORMAT_LABELS } from "../../lib/tournament-labels";
+
+interface Props {
+  tournament: Tournament;
+  /** Página pública; null en borrador, que aún no la tiene. */
+  publicUrl: string | null;
+  /** Enlaces del cuadro para OBS; vacío mientras no hay partidos, igual que la mesa. */
+  overlays: readonly { label: string; url: string }[];
+}
+
+const { tournament, publicUrl, overlays } = Astro.props;
+const t = adminTranslator("tournaments");
+const hasMatches = overlays.length > 0;
+const facts = [
+  tournament.mode,
+  TOURNAMENT_FORMAT_LABELS[tournament.format],
+  t(tournament.isPrivate ? "private" : "public"),
+  formatDateTime(ADMIN_LOCALE, new Date(tournament.startsAt)),
+];
+---
+
+<header class="tournament-header">
+  <div class="tournament-header__info">
+    <h1 class="admin__title tournament-header__title">{tournament.name}</h1>
+    <ul class="tournament-header__facts">
+      {facts.map((fact) => (
+        <li>{fact}</li>
+      ))}
+    </ul>
+  </div>
+  <div class="tournament-header__actions">
+    {hasMatches && (
+      <a
+        class:list={[
+          "btn btn--sm tournament-header__desk",
+          tournament.status === "live" ? "btn--primary" : "btn--outline",
+        ]}
+        href={`/admin/tournaments/${tournament.slug}/live`}
+      >
+        {t("broadcast.open")}
+      </a>
+    )}
+    {publicUrl && (
+      <>
+        <a class="btn btn--ghost btn--sm" href={publicUrl}>
+          {t("open_page")}
+        </a>
+        <CopyLink
+          url={publicUrl}
+          label={t("copy_link")}
+          copiedLabel={t("link_copied")}
+          isCompact
+          variant="ghost"
+        />
+      </>
+    )}
+    {hasMatches && (
+      <button type="button" class="btn btn--ghost btn--sm" popovertarget="obs-bracket">
+        {t("obs.title")}
+      </button>
+    )}
+    <a
+      class="btn btn--ghost btn--sm"
+      href={`/admin/tournaments/new?from=${tournament.slug}`}
+      aria-label={t("duplicate_label", { name: tournament.name })}
+    >
+      {t("duplicate")}
+    </a>
+  </div>
+  {hasMatches && (
+    <div
+      id="obs-bracket"
+      class="tournament-header__obs"
+      popover
+      role="dialog"
+      aria-labelledby="obs-bracket-title"
+    >
+      <div class="tournament-header__obs-head">
+        <h2 id="obs-bracket-title">{t("obs.title")}</h2>
+        <button
+          type="button"
+          popovertarget="obs-bracket"
+          popovertargetaction="hide"
+          aria-label={t("obs.close")}
+        >
+          <Icon name="close" size={20} />
+        </button>
+      </div>
+      <p>{t("obs.help")}</p>
+      <ul>
+        {overlays.map(({ label, url }) => (
+          <li>
+            <span>{label}</span>
+            <CopyLink
+              url={url}
+              label={t("copy_link")}
+              copiedLabel={t("link_copied")}
+              isCompact
+              variant="ghost"
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+</header>

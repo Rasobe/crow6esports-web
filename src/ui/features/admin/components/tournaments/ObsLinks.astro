@@ -1,0 +1,68 @@
+---
+import "./obs-links.scss";
+import CopyLink from "@/ui/shared/components/copy-link/CopyLink.astro";
+import { adminTranslator } from "../../lib/admin-i18n";
+import type { ObsGroup } from "../../lib/obs-sources";
+import ObsSwitch from "./ObsSwitch.astro";
+
+interface Props {
+  groups: readonly ObsGroup[];
+}
+
+const { groups } = Astro.props;
+const t = adminTranslator("tournaments.broadcast.obs");
+---
+
+<obs-links class="obs-links">
+  <ObsSwitch
+    name="obs-format"
+    label={t("format.label")}
+    options={[
+      { value: "horizontal", label: t("format.horizontal") },
+      { value: "vertical", label: t("format.vertical") },
+    ]}
+  />
+  {groups.map(({ id, hasBackground, sources }) => (
+    <section class="obs-links__group">
+      <h3 class="obs-links__title">{t(`groups.${id}`)}</h3>
+      {hasBackground && (
+        <>
+          <ObsSwitch
+            name="obs-background"
+            label={t("background.label")}
+            options={[
+              { value: "image", label: t("background.image") },
+              { value: "bare", label: t("background.bare") },
+            ]}
+          />
+          <p class="obs-links__help">{t("background.help")}</p>
+        </>
+      )}
+      <ul class="obs-links__list">
+        {sources.map((source) => (
+          <li
+            class="obs-links__source"
+            data-obs-url={source.url}
+            data-has-vertical={source.hasVertical || undefined}
+            data-has-background={hasBackground || undefined}
+          >
+            <p>
+              <strong>{t(`sources.${source.id}.name`)}</strong>
+              {t(`sources.${source.id}.use`)}
+            </p>
+            <div class="obs-links__actions">
+              <a class="btn btn--outline btn--sm" href={source.url} target="_blank" rel="noopener">
+                {t("open")}
+              </a>
+              <CopyLink url={source.url} label={t("copy")} copiedLabel={t("copied")} isCompact />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</obs-links>
+
+<script>
+  import "../../lib/obs-links-element";
+</script>
