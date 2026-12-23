@@ -4,7 +4,16 @@ import { expect, test, type Page } from "@playwright/test";
 import { COACHING, LAUNCH_PRICE_ENDS } from "../config/coaching";
 import { getCoachingPricing } from "../src/application/coaching/get-coaching-pricing";
 
-const PUBLIC_ROUTES = ["", "/team", "/news", "/coaching", "/store", "/about-us", "/join"];
+const PUBLIC_ROUTES = [
+  "",
+  "/team",
+  "/news",
+  "/guides",
+  "/coaching",
+  "/store",
+  "/about-us",
+  "/join",
+];
 
 // The Vite dev server answers with a 504 while it re-optimizes dependencies. It is a
 // dev tooling artifact, not a site error, so it is ignored; the beforeAll warm-up

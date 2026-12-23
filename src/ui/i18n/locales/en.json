@@ -9,6 +9,7 @@
     "team": "Team",
     "matches": "Matches",
     "news": "News",
+    "guides": "Guides",
     "store": "Store",
     "coaching": "Coaching",
     "about_us": "About us",
@@ -322,6 +323,21 @@
       "description": "News, results and announcements from the club."
     }
   },
+  "guides": {
+    "seo": {
+      "title": "Rocket League guides to compete as a team",
+      "description": "Rocket League guides written by the Head Coach of Crow 6 eSports: tryouts, team play and how to make the jump to competitive Rocket League."
+    },
+    "title": "Guides",
+    "eyebrow": "Learn to compete",
+    "description": "What we teach our own players, explained step by step.",
+    "list_label": "List of guides",
+    "back": "Back to guides",
+    "read_more": "Read guide",
+    "byline": "By {name}, Head Coach",
+    "author_role": "Head Coach",
+    "empty": "We are preparing the first guides."
+  },
   "store": {
     "seo": {
       "title": "Official Merch Store and Team Jersey",
@@ -600,7 +616,8 @@
       "title": "TRYOUTS CLOSED",
       "desc": "There is no open process right now. Follow us on Discord and we will let you know when the next one opens.",
       "cta": "Go to Discord",
-      "other_paths": "See other paths"
+      "other_paths": "See other paths",
+      "guide": "How to prepare for the next tryout"
     },
     "process": {
       "eyebrow": "After you apply",
@@ -1138,6 +1155,7 @@
       "team": "Team",
       "matches": "Matches",
       "news": "News",
+      "guides": "Guides",
       "store": "Store",
       "coaching": "Coaching",
       "about_us": "About us",
@@ -4129,6 +4147,7 @@
   "llms": {
     "details": "Competitive {game} organisation founded in Spain in {year}, with its own roster, coaching, tryouts, community tournaments and RLCS predictions. The site is in Spanish and English. Contact: {email}.",
     "pages": "Pages",
+    "guides": "Guides",
     "predictions": "RLCS predictions",
     "event": "{name} predictions",
     "tournaments": "Community tournaments",

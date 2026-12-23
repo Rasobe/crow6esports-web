@@ -1,9 +1,9 @@
 import { getCollection } from "astro:content";
-import { estimateReadingTime, type Article } from "@/domain/news/article";
+import { estimateReadingTime, type Article, type ArticleSection } from "@/domain/news/article";
 import type { ArticleRepository } from "@/domain/news/article.repository";
 
-async function loadArticles(): Promise<Article[]> {
-  const entries = await getCollection("news");
+async function loadArticles(collection: ArticleSection): Promise<Article[]> {
+  const entries = await getCollection(collection);
 
   return entries.map(({ id, data, body }) => ({
     slug: id,
@@ -20,6 +20,8 @@ async function loadArticles(): Promise<Article[]> {
   }));
 }
 
-export function createContentArticleRepository(): ArticleRepository {
-  return { findAll: loadArticles };
+export function createContentArticleRepository(
+  collection: ArticleSection = "news",
+): ArticleRepository {
+  return { findAll: () => loadArticles(collection) };
 }

@@ -245,8 +245,9 @@ interface ArticleInput {
   datePublished: Date;
   dateModified: Date;
   inLanguage: string;
-  /** El club firma sus noticias: autor y editor son la misma organización. */
   publisher: Publisher;
+  /** Quien firma una guía. Sin autor firma el club, como en las noticias. */
+  author?: { name: string; jobTitle: string; url: string };
 }
 
 export function articleData(article: ArticleInput): StructuredData {
@@ -266,7 +267,7 @@ export function articleData(article: ArticleInput): StructuredData {
     dateModified: article.dateModified.toISOString(),
     inLanguage: article.inLanguage,
     mainEntityOfPage: { "@type": "WebPage", "@id": article.url },
-    author: organization,
+    author: article.author ? { "@type": "Person", ...article.author } : organization,
     publisher: {
       ...organization,
       logo: { "@type": "ImageObject", url: article.publisher.logo },

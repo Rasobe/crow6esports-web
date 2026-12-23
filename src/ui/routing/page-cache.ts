@@ -22,6 +22,7 @@ const CONTENT_PATHS = new Set<string>([
   ROUTES.team,
   ROUTES.matches,
   ROUTES.news,
+  ROUTES.guides,
   ROUTES.coaching,
   ROUTES.store,
   ROUTES.aboutUs,
@@ -41,12 +42,12 @@ const LIVE_DATA_PATHS = new Set<string>([
 ]);
 
 /** Un segmento más bajo la sección, sin las subpáginas con nombre propio. */
-const NEWS_ARTICLE = new RegExp(`^${ROUTES.news}/[a-z0-9-]+$`);
+const ARTICLE = new RegExp(`^(?:${ROUTES.news}|${ROUTES.guides})/[a-z0-9-]+$`);
 const PICKEM_RESERVED = new Set(["play", "ranking", "free", "bases"]);
 const PICKEM_EVENT = new RegExp(`^${ROUTES.pickem}/([a-z0-9-]+)$`);
 
 function policyFor(path: string): CachePolicy | null {
-  if (CONTENT_PATHS.has(path) || NEWS_ARTICLE.test(path)) return CONTENT;
+  if (CONTENT_PATHS.has(path) || ARTICLE.test(path)) return CONTENT;
   if (LIVE_DATA_PATHS.has(path)) return LIVE_DATA;
   const event = PICKEM_EVENT.exec(path)?.[1];
   return event && !PICKEM_RESERVED.has(event) ? LIVE_DATA : null;

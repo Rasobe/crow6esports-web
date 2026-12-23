@@ -4,6 +4,75 @@ import { REPOSITORY } from "./config/repository";
 export const EXCERPT_MAX = 160;
 export const SEO_TITLE_MAX = 60;
 
+/** Noticias y guías comparten campos: solo cambian la carpeta y el nombre. */
+const articleCollection = (key: "news" | "guides", label: string) =>
+  collection({
+    label,
+    slugField: "title",
+    path: `content/${key}/*`,
+    format: { contentField: "content" },
+    entryLayout: "content",
+    schema: {
+      title: fields.slug({
+        name: { label: "Título", validation: { length: { min: 1, max: 120 } } },
+        slug: {
+          label: "Slug",
+          description:
+            "Va en la URL. Debe ser único entre todos los idiomas: usa uno distinto por traducción.",
+        },
+      }),
+      seoTitle: fields.text({
+        label: "Título para Google",
+        description: `Opcional, máximo ${SEO_TITLE_MAX} caracteres. Úsalo si el titular es más largo: Google lo cortaría.`,
+        validation: { length: { max: SEO_TITLE_MAX } },
+      }),
+      locale: fields.select({
+        label: "Idioma",
+        description: "Un artículo por idioma. Se muestra solo en /es o /en según este valor.",
+        options: [
+          { label: "Español", value: "es" },
+          { label: "English", value: "en" },
+        ],
+        defaultValue: "es",
+      }),
+      date: fields.date({
+        label: "Fecha de publicación",
+        defaultValue: { kind: "today" },
+        validation: { isRequired: true },
+      }),
+      updated: fields.date({
+        label: "Última actualización",
+        description:
+          "Opcional. Si editas el artículo de forma relevante, pon aquí la fecha: se usa en el sitemap y en los buscadores.",
+      }),
+      excerpt: fields.text({
+        label: "Resumen",
+        description: `Máximo ${EXCERPT_MAX} caracteres. Se usa como meta description en Google.`,
+        multiline: true,
+        validation: { isRequired: true, length: { max: EXCERPT_MAX } },
+      }),
+      cover: fields.image({
+        label: "Imagen de portada",
+        description:
+          "JPG de 1200x630 y menos de 200 KB (un test falla con más de 300 KB). Se usa también al compartir en redes.",
+        directory: `public/images/${key}`,
+        publicPath: `/images/${key}/`,
+        validation: { isRequired: true },
+      }),
+      coverAlt: fields.text({
+        label: "Texto alternativo de la portada",
+        description: "Describe la imagen para personas que no la ven.",
+        validation: { isRequired: true, length: { max: 200 } },
+      }),
+      translationSlug: fields.relationship({
+        label: "Traducción (translationSlug)",
+        description: "Opcional. El mismo artículo en el otro idioma, para enlazar las versiones.",
+        collection: key,
+      }),
+      content: fields.mdx({ label: "Cuerpo" }),
+    },
+  });
+
 export default config({
   // Local en desarrollo; en producción commitea al repositorio con login de GitHub
   storage: import.meta.env.PROD
@@ -11,72 +80,8 @@ export default config({
     : { kind: "local" },
   ui: { brand: { name: "Crow 6 eSports" } },
   collections: {
-    news: collection({
-      label: "Noticias",
-      slugField: "title",
-      path: "content/news/*",
-      format: { contentField: "content" },
-      entryLayout: "content",
-      schema: {
-        title: fields.slug({
-          name: { label: "Título", validation: { length: { min: 1, max: 120 } } },
-          slug: {
-            label: "Slug",
-            description:
-              "Va en la URL. Debe ser único entre todos los idiomas: usa uno distinto por traducción.",
-          },
-        }),
-        seoTitle: fields.text({
-          label: "Título para Google",
-          description: `Opcional, máximo ${SEO_TITLE_MAX} caracteres. Úsalo si el titular es más largo: Google lo cortaría.`,
-          validation: { length: { max: SEO_TITLE_MAX } },
-        }),
-        locale: fields.select({
-          label: "Idioma",
-          description: "Un artículo por idioma. Se muestra solo en /es o /en según este valor.",
-          options: [
-            { label: "Español", value: "es" },
-            { label: "English", value: "en" },
-          ],
-          defaultValue: "es",
-        }),
-        date: fields.date({
-          label: "Fecha de publicación",
-          defaultValue: { kind: "today" },
-          validation: { isRequired: true },
-        }),
-        updated: fields.date({
-          label: "Última actualización",
-          description:
-            "Opcional. Si editas el artículo de forma relevante, pon aquí la fecha: se usa en el sitemap y en los buscadores.",
-        }),
-        excerpt: fields.text({
-          label: "Resumen",
-          description: `Máximo ${EXCERPT_MAX} caracteres. Se usa como meta description en Google.`,
-          multiline: true,
-          validation: { isRequired: true, length: { max: EXCERPT_MAX } },
-        }),
-        cover: fields.image({
-          label: "Imagen de portada",
-          description:
-            "JPG de 1200x630 y menos de 200 KB (un test falla con más de 300 KB). Se usa también al compartir en redes.",
-          directory: "public/images/news",
-          publicPath: "/images/news/",
-          validation: { isRequired: true },
-        }),
-        coverAlt: fields.text({
-          label: "Texto alternativo de la portada",
-          description: "Describe la imagen para personas que no la ven.",
-          validation: { isRequired: true, length: { max: 200 } },
-        }),
-        translationSlug: fields.relationship({
-          label: "Traducción (translationSlug)",
-          description: "Opcional. El mismo artículo en el otro idioma, para enlazar las versiones.",
-          collection: "news",
-        }),
-        content: fields.mdx({ label: "Cuerpo" }),
-      },
-    }),
+    news: articleCollection("news", "Noticias"),
+    guides: articleCollection("guides", "Guías"),
     matches: collection({
       label: "Partidos",
       slugField: "opponent",

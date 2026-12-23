@@ -10,6 +10,7 @@ export async function loadPublicPages<L extends string>(locales: readonly L[]) {
   const site = await getIndexableSite(
     {
       articles: container.articleRepository,
+      guides: container.guideRepository,
       matches: container.clubMatchRepository,
       pickem: () => container.pickemRepository,
       tournaments: () => container.tournamentDirectory,
@@ -27,8 +28,10 @@ export async function loadPublicPages<L extends string>(locales: readonly L[]) {
       ...site.predictionEvents.map(({ route }) => route),
       ...site.tournaments.map(({ route }) => route),
     ],
-    newsRoute: ROUTES.news,
     homeRoute: ROUTES.home,
-    articles: site.articles,
+    sections: [
+      { route: ROUTES.news, articles: site.articles },
+      { route: ROUTES.guides, articles: site.guides },
+    ],
   });
 }

@@ -10,6 +10,7 @@ export const GET: APIRoute = async () => {
   const site = await getIndexableSite(
     {
       articles: container.articleRepository,
+      guides: container.guideRepository,
       matches: container.clubMatchRepository,
       pickem: () => container.pickemRepository,
       tournaments: () => container.tournamentDirectory,

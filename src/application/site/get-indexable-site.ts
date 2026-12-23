@@ -11,6 +11,7 @@ import { listPublicTournaments } from "@/application/tournaments/tournaments";
 
 export interface IndexableSiteSources {
   articles: ArticleRepository;
+  guides: ArticleRepository;
   matches: ClubMatchRepository;
   /** Función: sin base de datos el contenedor falla al pedirlo, y eso no debe tumbar el resto. */
   pickem: () => PickemRepository;
@@ -22,6 +23,7 @@ export interface IndexableSiteRoutes {
   live: readonly string[];
   matches: string;
   players: string;
+  guides: string;
   tournaments: string;
   /** El palmarés: solo con algún torneo acabado. */
   hallOfFame: string;
@@ -35,6 +37,7 @@ export interface IndexableSite {
   /** Cada torneo público (sin borradores ni privados), con su página. */
   tournaments: (Pick<Tournament, "name" | "mode" | "format" | "startsAt"> & { route: string })[];
   articles: Article[];
+  guides: Article[];
 }
 
 /**
@@ -42,6 +45,7 @@ export interface IndexableSite {
  * noindex:
  * - Partidos solo si hay alguno: vacía es un aviso.
  * - Jugadores lleva noindex como los perfiles: está en el menú pero no se ofrece.
+ * - Guías solo si hay alguna.
  * - Torneos solo si hay alguno público: si no, la página está vacía y en noindex.
  * Sin base de datos sigue saliendo todo lo demás, sin las páginas de cada evento ni torneo.
  */
@@ -49,22 +53,24 @@ export async function getIndexableSite(
   sources: IndexableSiteSources,
   routes: IndexableSiteRoutes,
 ): Promise<IndexableSite> {
-  const [articles, { upcoming, results }, predictionEvents, publicTournaments] = await Promise.all([
-    getAllArticles(sources.articles),
-    getMatchSchedule(sources.matches),
-    Promise.resolve()
-      .then(() => listPredictionEvents(sources.pickem()))
-      .then(({ live, open, finished }) =>
-        [...live, ...open, ...finished].map((event) => ({
-          route: `${routes.pickem}/${event.slug}`,
-          name: event.name,
-        })),
-      )
-      .catch(() => []),
-    Promise.resolve()
-      .then(() => listPublicTournaments(sources.tournaments()))
-      .catch(() => []),
-  ]);
+  const [articles, guides, { upcoming, results }, predictionEvents, publicTournaments] =
+    await Promise.all([
+      getAllArticles(sources.articles),
+      getAllArticles(sources.guides),
+      getMatchSchedule(sources.matches),
+      Promise.resolve()
+        .then(() => listPredictionEvents(sources.pickem()))
+        .then(({ live, open, finished }) =>
+          [...live, ...open, ...finished].map((event) => ({
+            route: `${routes.pickem}/${event.slug}`,
+            name: event.name,
+          })),
+        )
+        .catch(() => []),
+      Promise.resolve()
+        .then(() => listPublicTournaments(sources.tournaments()))
+        .catch(() => []),
+    ]);
   const hasMatches = upcoming.length + results.length > 0;
   const tournaments = publicTournaments.map(({ slug, name, mode, format, startsAt }) => ({
     route: `${routes.tournaments}/${slug}`,
@@ -80,6 +86,7 @@ export async function getIndexableSite(
         (route) =>
           (hasMatches || route !== routes.matches) &&
           route !== routes.players &&
+          (guides.length > 0 || route !== routes.guides) &&
           (tournaments.length > 0 || route !== routes.tournaments),
       ),
       ...(hasChampions ? [routes.hallOfFame] : []),
@@ -87,5 +94,6 @@ export async function getIndexableSite(
     predictionEvents,
     tournaments,
     articles,
+    guides,
   };
 }

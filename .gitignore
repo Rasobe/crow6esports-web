@@ -53,3 +53,4 @@ public/images/news/borrador-*
 
 # Copias WebP de las portadas de noticias: las genera scripts/news-cover-variants.mjs
 /public/images/news/**/*-[0-9]*.webp
+/public/images/guides/**/*-[0-9]*.webp

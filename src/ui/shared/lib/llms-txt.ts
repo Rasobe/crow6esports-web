@@ -4,6 +4,7 @@ import { ROUTES } from "@config/routes";
 import { siteConfig, socialLinks } from "@config/site";
 import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
 import type { IndexableSite } from "@/application/site/get-indexable-site";
+import type { Article } from "@/domain/news/article";
 import { yearsSince } from "@/domain/site/years";
 import { RECRUITMENT_PATHS } from "@/domain/tryouts/recruitment-path";
 import { HALL_OF_FAME_PATH } from "./tournament-path";
@@ -21,6 +22,7 @@ const SEO_NAMESPACES: Record<string, string> = {
   [ROUTES.team]: "team.seo",
   [ROUTES.matches]: "matches.seo",
   [ROUTES.news]: "news.seo",
+  [ROUTES.guides]: "guides.seo",
   [ROUTES.coaching]: "coaching.seo",
   [ROUTES.store]: "store.seo",
   [ROUTES.aboutUs]: "about.seo",
@@ -99,12 +101,12 @@ export function buildLlmsTxt(site: IndexableSite): string {
     url: url(locale, route),
     description: [mode, tFormats(format), formatDate(locale, new Date(startsAt))].join(" · "),
   }));
-  const articlesIn = (lang: Locale) =>
-    site.articles
+  const articlesIn = (lang: Locale, route: string, articles: readonly Article[]) =>
+    articles
       .filter((article) => article.locale === lang)
       .map((article) => ({
         title: article.title,
-        url: url(lang, `${ROUTES.news}/${article.slug}`),
+        url: url(lang, `${route}/${article.slug}`),
         description: article.excerpt,
       }));
   const optional: LlmsLink[] = [
@@ -122,8 +124,13 @@ export function buildLlmsTxt(site: IndexableSite): string {
     ...section(t("pages"), links(main, locale)),
     ...section(t("predictions"), [...links(predictions, locale), ...events]),
     ...section(t("tournaments"), tournaments),
-    ...section(t("news"), articlesIn(locale)),
-    ...section(tEn("in_english"), [...links([...main, ...predictions], "en"), ...articlesIn("en")]),
+    ...section(t("guides"), articlesIn(locale, ROUTES.guides, site.guides)),
+    ...section(t("news"), articlesIn(locale, ROUTES.news, site.articles)),
+    ...section(tEn("in_english"), [
+      ...links([...main, ...predictions], "en"),
+      ...articlesIn("en", ROUTES.guides, site.guides),
+      ...articlesIn("en", ROUTES.news, site.articles),
+    ]),
     ...section("Optional", optional),
   ].join("\n");
 }
