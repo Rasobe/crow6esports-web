@@ -837,23 +837,6 @@
   .player-review__reason {
     color: var(--text-primary);
   }
-
-  .player-edit__notice {
-    margin: 0;
-    padding: var(--space-3) var(--space-4);
-    font-size: var(--fs-base);
-    border-left: 3px solid currentColor;
-  }
-
-  .player-edit__notice--ok {
-    color: var(--success);
-    background: var(--success-bg);
-  }
-
-  .player-edit__notice--error {
-    color: var(--danger-soft);
-    background: var(--danger-bg);
-  }
 }
 
 @layer components {

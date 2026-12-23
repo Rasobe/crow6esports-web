@@ -1,0 +1,33 @@
+---
+import "./toast.scss";
+import { createTranslator, type Locale } from "@/ui/i18n";
+import { Icon } from "../icons";
+
+interface Props {
+  locale: Locale;
+}
+
+const t = createTranslator(Astro.props.locale, "site");
+const tones = [
+  { tone: "success", role: "status", icon: "check" },
+  { tone: "error", role: "alert", icon: "alert" },
+] as const;
+---
+
+<toast-region class="toast-region">
+  {tones.map(({ tone, role, icon }) => (
+    <template data-toast-template={tone}>
+      <div class={`toast toast--${tone}`}>
+        <Icon name={icon} size={20} class="toast__icon" />
+        <p class="toast__text" role={role} />
+        <button type="button" class="toast__close" aria-label={t("close_notice")}>
+          <Icon name="close" size={18} />
+        </button>
+      </div>
+    </template>
+  ))}
+</toast-region>
+
+<script>
+  import "./toast-region";
+</script>

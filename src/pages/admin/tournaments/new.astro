@@ -2,10 +2,11 @@
 import { DEFAULT_TOURNAMENT_RULES } from "@config/tournament-rules";
 import { defaultRulesOf, listRuleTemplates } from "@/application/tournaments/rule-templates";
 import { container } from "@/infrastructure/container";
-import { AdminNotice, TournamentCreate } from "@/ui/features/admin/components";
+import { TournamentCreate } from "@/ui/features/admin/components";
 import { tournamentErrorMessage } from "@/ui/features/admin/lib/tournament-labels";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
 
 const { searchParams } = Astro.url;
 const from = searchParams.get("from");
@@ -22,7 +23,7 @@ const t = adminTranslator("tournaments");
     {t("back")}
   </a>
   <h1 class="admin__title">{t("create.title")}</h1>
-  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {errorMessage && <Toast tone="error" message={errorMessage} />}
   <TournamentCreate
     source={source ?? undefined}
     defaultRules={defaultRulesOf(templates, DEFAULT_TOURNAMENT_RULES)}

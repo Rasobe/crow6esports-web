@@ -1,5 +1,6 @@
 ---
 import { createTranslator } from "@/ui/i18n";
+import { Toast } from "@/ui/shared/components/toast";
 
 interface Props {
   done: string | null;
@@ -28,13 +29,5 @@ const errorKey = `errors.${error}`;
 const errorText = t(errorKey) === `tournaments.${errorKey}` ? t("errors.failed") : t(errorKey);
 ---
 
-{error && (
-  <p class="tournament-notice tournament-notice--error" role="alert" data-outcome>
-    {errorText}
-  </p>
-)}
-{!error && done && DONE.includes(done) && (
-  <p class="tournament-notice tournament-notice--ok" role="status" data-outcome>
-    {t(`done.${done}`)}
-  </p>
-)}
+{error && <Toast tone="error" message={errorText} />}
+{!error && done && DONE.includes(done) && <Toast tone="success" message={t(`done.${done}`)} />}

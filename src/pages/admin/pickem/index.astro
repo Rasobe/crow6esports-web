@@ -1,7 +1,7 @@
 ---
 import { listPickemEvents } from "@/application/pickem/pickem-admin";
 import { container } from "@/infrastructure/container";
-import { AdminListActions, AdminNotice } from "@/ui/features/admin/components";
+import { AdminListActions } from "@/ui/features/admin/components";
 import {
   EVENT_STATUS_LABELS,
   FORMAT_LABELS,
@@ -9,6 +9,7 @@ import {
 } from "@/ui/features/admin/lib/pickem-labels";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
 
 const events = await listPickemEvents(container.pickemRepository);
 const errorMessage = pickemErrorMessage(Astro.url.searchParams.get("error"));
@@ -23,8 +24,8 @@ const t = adminTranslator("pickem");
       {t("create.submit")}
     </a>
   </AdminListActions>
-  {deleted && <AdminNotice tone="success" message={t("deleted")} />}
-  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {deleted && <Toast tone="success" message={t("deleted")} />}
+  {errorMessage && <Toast tone="error" message={errorMessage} />}
 
   {events.length > 0 ? (
     <div class="pickem-admin__table-wrap">

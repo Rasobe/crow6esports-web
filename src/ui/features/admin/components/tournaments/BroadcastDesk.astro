@@ -75,7 +75,6 @@ const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
 ---
 
 <broadcast-desk class="desk" data-refresh-ms="4000" data-errors={JSON.stringify(errorMessages)}>
-  <p class="desk__message" role="status" data-desk-message></p>
   {!isLive && <p class="desk__notice">{t("not_live")}</p>}
 
   <div class="desk__grid">

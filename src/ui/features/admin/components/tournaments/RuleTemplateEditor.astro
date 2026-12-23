@@ -5,7 +5,7 @@ import "./rule-templates.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { RulesTemplate } from "@/domain/tournaments/rules";
 import { adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
-import { AdminNotice } from "../admin-notice";
+import { Toast } from "@/ui/shared/components/toast";
 import RulesEditor from "./RulesEditor.astro";
 
 interface Props {
@@ -29,7 +29,7 @@ const PAGE = "/admin/tournaments/rules";
 </a>
 <h1 class="admin__title">{template ? t("edit_title") : t("new_title")}</h1>
 
-{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+{errorMessage && <Toast tone="error" message={errorMessage} />}
 
 <form
   class="pickem-admin__panel rule-templates__form"

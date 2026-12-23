@@ -6,7 +6,7 @@ import { STAFF_ROLES } from "@/domain/admin/admin-access";
 import { STAFF_PASSWORD_MIN, type StaffMember } from "@/domain/admin/staff";
 import { formatDate } from "@/ui/i18n";
 import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
-import { AdminNotice } from "../admin-notice";
+import { Toast } from "@/ui/shared/components/toast";
 
 interface Props {
   superadmins: readonly string[];
@@ -24,12 +24,12 @@ const errorMessage = adminErrorMessage("staff.errors")(error);
 <p class="pickem-admin__help">{t("lead")}</p>
 
 {done && (
-  <AdminNotice
+  <Toast
     tone="success"
     message={t(`done.${done === "removed" || done === "reset_2fa" ? done : "saved"}`)}
   />
 )}
-{errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+{errorMessage && <Toast tone="error" message={errorMessage} />}
 
 <section class="pickem-admin__section" aria-labelledby="staff-list">
   <h2 class="pickem-admin__panel-title" id="staff-list">

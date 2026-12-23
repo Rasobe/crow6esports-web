@@ -6,7 +6,7 @@ import { ROUTES } from "@config/routes";
 import { SUMMARY_MAX, type RecruitmentStatus } from "@/domain/tryouts/recruitment-path";
 import { localizePath } from "@/ui/i18n";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
-import { AdminNotice } from "../admin-notice";
+import { Toast } from "@/ui/shared/components/toast";
 
 interface Props {
   statuses: RecruitmentStatus[];
@@ -29,7 +29,7 @@ const stateOf = (status: RecruitmentStatus) => {
     {t("paths_title")}
   </h2>
   <p class="recruitment-settings__help">{t("paths_help")}</p>
-  {error && <AdminNotice tone="error" message={error} />}
+  {error && <Toast tone="error" message={error} />}
 
   <div class="recruitment-settings__grid">
     {statuses.map((status) => (
@@ -50,7 +50,7 @@ const stateOf = (status: RecruitmentStatus) => {
           </span>
         </div>
 
-        {saved === status.path && <AdminNotice tone="success" message={t("saved")} />}
+        {saved === status.path && <Toast tone="success" message={t("saved")} />}
 
         <label class="recruitment-path__check">
           <input type="checkbox" name="isOpen" checked={status.isOpen} />

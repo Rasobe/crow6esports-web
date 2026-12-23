@@ -231,6 +231,7 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
 </section>
 
 <script>
+  import { showToast } from "@/ui/shared/components/toast/toast-region";
   import { fillLogoFields, smallLogoBlob } from "@/ui/shared/lib/logo-upload";
 
   // Al elegir la imagen se ajusta al tamaño fijo (y a su copia pequeña) y se envía.
@@ -246,7 +247,7 @@ const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).l
       form.requestSubmit();
     } catch {
       input.value = "";
-      window.alert(form.dataset.error ?? "");
+      showToast({ tone: "error", message: form.dataset.error ?? "" });
     }
   });
 

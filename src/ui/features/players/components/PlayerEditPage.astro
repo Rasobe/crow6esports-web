@@ -10,6 +10,7 @@ import { createTranslator, localizePath } from "@/ui/i18n";
 import { AccountTabs, PageHeader } from "@/ui/shared/components";
 import { Icon } from "@/ui/shared/components/icons";
 import { TextField } from "@/ui/shared/components/text-field";
+import { Toast } from "@/ui/shared/components/toast";
 import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { rankLabel } from "../lib/rank-label";
@@ -97,16 +98,8 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
 <AccountTabs current="profile" />
 
 <div class="player-account">
-  {saved && (
-    <p class="player-edit__notice player-edit__notice--ok" role="status">
-      {te("saved")}
-    </p>
-  )}
-  {knownError && (
-    <p class="player-edit__notice player-edit__notice--error" role="alert">
-      {errorText}
-    </p>
-  )}
+  {saved && <Toast tone="success" message={te("saved")} />}
+  {knownError && <Toast tone="error" message={errorText} />}
 
   {state.kind === "guest" && (
     <section class="player-profile__block player-panel">

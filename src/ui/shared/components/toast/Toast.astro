@@ -1,0 +1,20 @@
+---
+import "./toast.scss";
+import type { ToastTone } from "./toast-region";
+
+interface Props {
+  tone: ToastTone;
+  message: string;
+}
+
+const { tone, message } = Astro.props;
+---
+
+{/* Resultado de una acción: ToastRegion lo saca flotando; sin JS se queda en su sitio */}
+<p
+  class:list={["toast", `toast--${tone}`]}
+  role={tone === "error" ? "alert" : "status"}
+  data-toast={tone}
+>
+  {message}
+</p>

@@ -64,7 +64,8 @@ test.describe("email reminders", () => {
     await expect(box).not.toBeChecked();
     await box.check();
     await page.getByRole("button", { name: "Save preference" }).click();
-    await expect(page).toHaveURL(/\/en\/account\?saved=1$/);
+    await expect(page.locator(".toast--success")).toBeVisible();
+    await expect(page).toHaveURL(/\/en\/account$/);
     await expect(box).toBeChecked();
     await expect.poll(stored).toBe("en");
 

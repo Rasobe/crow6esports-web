@@ -216,6 +216,7 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
   import "@/scripts/confirm-forms";
   import "@/scripts/dismiss-menus";
 
+  import { showToast } from "@/ui/shared/components/toast/toast-region";
   import { fillLogoFields } from "@/ui/shared/lib/logo-upload";
 
   // Delegado en el documento: sigue funcionando tras navegar sin recargar la página
@@ -231,7 +232,7 @@ const membersText = playersCount === 1 ? t("members_one") : t("members", { n: pl
     } catch {
       input.value = "";
       const page = input.closest<HTMLElement>("[data-team-page]");
-      window.alert(page?.dataset.imageError ?? "");
+      showToast({ tone: "error", message: page?.dataset.imageError ?? "" });
     }
   });
 </script>

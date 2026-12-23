@@ -1,0 +1,93 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .toast-region {
+    position: fixed;
+    top: calc(var(--navbar-h) + var(--space-4));
+    right: var(--gutter);
+    z-index: var(--z-toast);
+    display: grid;
+    gap: var(--space-3);
+    width: min(26rem, calc(100vw - 2 * var(--gutter)));
+    pointer-events: none;
+  }
+
+  .toast {
+    --tone: var(--success);
+
+    margin: 0 0 var(--space-4);
+    padding: var(--space-4);
+    font-size: var(--fs-md);
+    color: var(--text-primary);
+    background: var(--bg-raised);
+    border: 1px solid var(--border-soft);
+    border-left: 4px solid var(--tone);
+  }
+
+  .toast--error {
+    --tone: var(--danger);
+  }
+
+  // Con JS sale flotando: hasta entonces no se enseña en su sitio, que movería la página
+  @media (scripting: enabled) {
+    [data-toast] {
+      display: none;
+    }
+  }
+
+  .toast-region .toast {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    margin: 0;
+    box-shadow: 0 var(--space-3) var(--space-8) var(--bg-scrim);
+    pointer-events: auto;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: toast-in var(--duration-slow) var(--ease-out);
+    }
+  }
+
+  .toast__icon {
+    flex: none;
+    margin-top: 0.125rem;
+    color: var(--tone);
+  }
+
+  .toast__text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  // Área de pulsación cómoda sin agrandar el aviso
+  .toast__close {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: calc(-1 * var(--space-2-5));
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: -4px;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(calc(-1 * var(--space-3)));
+    }
+  }
+}

@@ -122,8 +122,8 @@ test("the superadmin deletes a player's account", async ({ page }) => {
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Borrar cuenta" }).click();
 
-  await expect(page).toHaveURL(/\/admin\/players\?done=deleted$/);
-  await expect(page.getByRole("status").first()).toContainText("Cuenta borrada.");
+  await expect(page.getByRole("status").filter({ hasText: "Cuenta borrada." })).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/players$/);
   await page.goto(`/admin/players?q=${encodeURIComponent(player.name)}`);
   await expect(page.getByText("No hay jugadores con esos filtros.")).toBeVisible();
 });

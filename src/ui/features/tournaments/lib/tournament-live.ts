@@ -1,15 +1,5 @@
 const REFRESH_MS = 30_000;
 
-/** El aviso de la última acción no debe volver a salir al recargar: puede que ya no sea verdad. */
-function forgetOutcome() {
-  if (!document.querySelector("tournament-page")) return;
-  const url = new URL(window.location.href);
-  if (!url.searchParams.has("done") && !url.searchParams.has("error")) return;
-  url.searchParams.delete("done");
-  url.searchParams.delete("error");
-  window.history.replaceState(window.history.state, "", url);
-}
-
 /** Mientras se juega, vuelve a pedir la página y cambia solo las zonas vivas. */
 class TournamentPageElement extends HTMLElement {
   private timer = 0;
@@ -73,8 +63,6 @@ class TournamentPageElement extends HTMLElement {
   private replaceRegion(region: HTMLElement, update: Element) {
     const positions = [...region.querySelectorAll("[data-scroller]")].map((el) => el.scrollLeft);
     region.replaceChildren(...update.childNodes);
-    // "Falta que el rival lo confirme" deja de valer en cuanto el rival contesta
-    this.querySelector("[data-outcome]")?.remove();
     region.querySelectorAll("[data-scroller]").forEach((el, index) => {
       el.scrollLeft = positions[index] ?? 0;
     });
@@ -84,6 +72,3 @@ class TournamentPageElement extends HTMLElement {
 if (!customElements.get("tournament-page")) {
   customElements.define("tournament-page", TournamentPageElement);
 }
-
-// Al terminar la transición: antes, ClientRouter volvería a poner la dirección completa
-document.addEventListener("astro:page-load", forgetOutcome);
