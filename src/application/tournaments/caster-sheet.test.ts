@@ -76,9 +76,20 @@ const broadcasts = (matchId: string | null) =>
     listLiveGames: async () => new Map(),
   }) as unknown as BroadcastRepository;
 
+const sheetOf = (
+  onAir: BroadcastRepository,
+  slug: string,
+  matchId: string | null,
+  hasHistory = true,
+) =>
+  getCasterSheet(
+    { directory, broadcasts: onAir, forecasts: noForecasts },
+    { slug, matchId, hasHistory },
+  );
+
 describe("getCasterSheet", () => {
   it("follows the series on air and tells how each team got there", async () => {
-    const sheet = await getCasterSheet(directory, broadcasts("now"), noForecasts, "copa", null);
+    const sheet = await sheetOf(broadcasts("now"), "copa", null);
     expect(sheet?.match?.id).toBe("now");
     const [halcones, nebula] = sheet!.teams!;
     expect(halcones.path).toMatchObject([{ opponentId: "y", scoreFor: 2, isWin: true }]);
@@ -87,7 +98,7 @@ describe("getCasterSheet", () => {
   });
 
   it("keeps the past finished tournaments out of the current one", async () => {
-    const sheet = await getCasterSheet(directory, broadcasts(null), noForecasts, "copa", "now");
+    const sheet = await sheetOf(broadcasts(null), "copa", "now");
     const [halcones, nebula] = sheet!.teams!;
     expect(halcones.career?.tournaments).toEqual([
       { slug: "otono", name: "Otoño", startsAt: "2026-10-01", place: 1, placeTo: 1 },
@@ -96,10 +107,15 @@ describe("getCasterSheet", () => {
     expect(nebula.career).toBeNull();
   });
 
-  it("has no teams when the series asked for does not exist", async () => {
-    const sheet = await getCasterSheet(directory, broadcasts(null), noForecasts, "copa", null);
-    expect(sheet?.match).toBeNull();
-    expect(sheet?.teams).toBeNull();
-    expect(await getCasterSheet(directory, broadcasts(null), noForecasts, "nada", null)).toBeNull();
+  it("shows the next series to play when nothing is on air or the one asked for is gone", async () => {
+    expect((await sheetOf(broadcasts(null), "copa", null))?.match?.id).toBe("now");
+    expect((await sheetOf(broadcasts(null), "copa", "gone"))?.match?.id).toBe("now");
+    expect(await sheetOf(broadcasts(null), "nada", null)).toBeNull();
+  });
+
+  it("leaves the history out of the refreshes", async () => {
+    const sheet = await sheetOf(broadcasts("now"), "copa", null, false);
+    expect(sheet?.teams?.[0].career).toBeNull();
+    expect(sheet?.teams?.[0].path).toHaveLength(1);
   });
 });

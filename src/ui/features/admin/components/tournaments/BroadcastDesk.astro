@@ -10,15 +10,12 @@ import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import Scorebug from "@/ui/features/tournaments/components/Scorebug.astro";
 import { matchRoundTitle } from "@/ui/features/tournaments/lib/bracket-view";
 import { scorebugView, winPips } from "@/ui/features/tournaments/lib/scorebug-view";
+import { seriesQueues, type QueuedSeries } from "@/ui/features/tournaments/lib/series-queues";
 import { createTranslator } from "@/ui/i18n";
+import { CopyLink } from "@/ui/shared/components/copy-link";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import type { ObsGroup } from "../../lib/obs-sources";
-import {
-  deskQueues,
-  screenSlots,
-  selectedSeriesId,
-  type DeskSeries,
-} from "../../lib/broadcast-desk";
+import { screenSlots, selectedSeriesId } from "../../lib/broadcast-desk";
 import ObsLinks from "./ObsLinks.astro";
 
 interface Props {
@@ -28,9 +25,11 @@ interface Props {
   broadcast: BroadcastSnapshot;
   requestedId: string | null;
   obsGroups: readonly ObsGroup[];
+  /** La hoja pública de quien comenta, para pasársela. */
+  castersUrl: string;
 }
 
-const { tournament, entries, matches, broadcast, requestedId, obsGroups } = Astro.props;
+const { tournament, entries, matches, broadcast, requestedId, obsGroups, castersUrl } = Astro.props;
 const t = adminTranslator("tournaments.broadcast");
 const tPublic = createTranslator(ADMIN_LOCALE, "tournaments");
 const { state } = broadcast;
@@ -40,7 +39,7 @@ const deskPath = `/admin/tournaments/${tournament.slug}/live`;
 const isLive = tournament.status === "live";
 
 const numbers = numberMatches(matches);
-const queues = deskQueues(matches, numbers, broadcast);
+const queues = seriesQueues(matches, numbers, broadcast);
 const selectedId = selectedSeriesId(requestedId, queues, state.matchId);
 const selected = matches.find((match) => match.id === selectedId) ?? null;
 const view = scorebugView({ entries, matches }, selectedId, broadcast, tPublic);
@@ -71,11 +70,26 @@ const errorMessages = Object.fromEntries(
   ].map((code) => [code, t(`errors.${code}`)]),
 );
 const obsSteps = ["add", "size", "refresh", "vertical"] as const;
-const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
+const seriesHref = ({ match }: QueuedSeries) => `${deskPath}?m=${match.id}`;
 ---
 
 <broadcast-desk class="desk" data-refresh-ms="4000" data-errors={JSON.stringify(errorMessages)}>
   {!isLive && <p class="desk__notice">{t("not_live")}</p>}
+
+  <section class="desk__casters" aria-label={t("casters.title")}>
+    <p>
+      <strong>{t("casters.title")}</strong> {t("casters.help")}
+    </p>
+    <a class="btn btn--outline btn--sm" href={castersUrl} target="_blank" rel="noopener">
+      {t("casters.open")}
+    </a>
+    <CopyLink
+      url={castersUrl}
+      label={t("casters.copy")}
+      copiedLabel={t("casters.copied")}
+      isCompact
+    />
+  </section>
 
   <div class="desk__grid">
     <nav class="desk__queues" aria-label={t("queues.label")} data-desk-region="queues">
@@ -128,19 +142,9 @@ const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
               <p class="desk__kicker">
                 {t("series_number", { n: view.number })} · {view.round} · BO{view.bestOf}
               </p>
-              <div class="desk__status-row">
-                <p class:list={["desk__status", { "is-on-air": isSelectedOnAir }]}>
-                  {isSelectedOnAir ? t("stage.on_air") : t("stage.preview")}
-                </p>
-                <a
-                  class="desk__casters"
-                  href={`/admin/tournaments/${tournament.slug}/casters?m=${selected.id}`}
-                  target="_blank"
-                  rel="noopener"
-                >
-                  {t("casters_link")}
-                </a>
-              </div>
+              <p class:list={["desk__status", { "is-on-air": isSelectedOnAir }]}>
+                {isSelectedOnAir ? t("stage.on_air") : t("stage.preview")}
+              </p>
             </div>
             {!isSelectedOnAir && (
               <form method="post" action={deskAction} data-desk-action>

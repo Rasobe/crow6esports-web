@@ -21,6 +21,8 @@ export interface MatchContext {
   estimates: ReadonlyMap<string, string>;
   /** Las partidas de las series a medias. */
   liveGames: ReadonlyMap<string, LiveGames>;
+  /** A dónde lleva cada partido, si no es a su página; null lo deja sin enlace. */
+  hrefOf?: (match: TournamentMatch) => string | null;
 }
 
 interface MatchesPage {

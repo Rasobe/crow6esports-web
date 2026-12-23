@@ -1,0 +1,100 @@
+---
+import type { BroadcastSnapshot } from "@/application/tournaments/broadcast";
+import type { TournamentPage } from "@/application/tournaments/tournaments";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
+import { TeamMark } from "@/ui/shared/components";
+import { matchRoundTitle } from "../../lib/bracket-view";
+import { slotView, startText, type MatchContext } from "../../lib/match-view";
+import { seriesQueues } from "../../lib/series-queues";
+
+interface Props {
+  page: TournamentPage;
+  broadcast: BroadcastSnapshot;
+  context: MatchContext;
+  selectedId: string | null;
+  hrefOf: (match: TournamentMatch) => string | null;
+}
+
+const { page, broadcast, context, selectedId, hrefOf } = Astro.props;
+const { matches } = page;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.casters");
+const tTournaments = createTranslator(locale, "tournaments");
+const onAirId = broadcast.state.matchId;
+const queues = seriesQueues(matches, context.numbers, broadcast);
+const matchesOf = (items: typeof queues.live) => items.map(({ match }) => match);
+const pending = matches
+  .filter((match) => match.status !== "finished" && !(match.teamAId && match.teamBId))
+  .toSorted((a, b) => context.numbers.get(a.id)! - context.numbers.get(b.id)!);
+// La que está en antena va la primera, aunque aún no lleve ninguna partida
+const onAir = [...queues.live, ...queues.next].filter(({ isOnAir }) => isOnAir);
+const offAir = (items: typeof queues.live) => items.filter(({ isOnAir }) => !isOnAir);
+const sections = [
+  { id: "live", items: matchesOf([...onAir, ...offAir(queues.live)]) },
+  { id: "next", items: matchesOf(offAir(queues.next)) },
+  { id: "pending", items: pending },
+  { id: "finished", items: matchesOf(queues.finished) },
+].filter(({ items }) => items.length > 0);
+const timeOf = (match: TournamentMatch) =>
+  startText(match, context, (date) => formatWeekdayTime(locale, date), tTournaments);
+---
+
+<div class="caster-series" data-scroller>
+  {sections.map(({ id, items }) => (
+    <section class="caster-series__group" data-queue={id}>
+      <h2 class="caster__heading">
+        {t(`queues.${id}`)} <span class="caster-series__count">{items.length}</span>
+      </h2>
+      <ul class="caster-series__list">
+        {items.map((match) => {
+          const href = hrefOf(match);
+          const Tag = href ? "a" : "div";
+          const isOnAir = match.id === onAirId;
+          const time = id === "next" || id === "pending" ? timeOf(match) : null;
+          return (
+            <li>
+              <Tag
+                class:list={["caster-series__item", isOnAir && "is-on-air"]}
+                href={href ?? undefined}
+                aria-current={href && match.id === selectedId ? "true" : undefined}
+                data-caster-select={href ? "" : undefined}
+              >
+                <span class="caster-series__meta">
+                  <span>
+                    {tTournaments("match.title", { n: context.numbers.get(match.id)! })} ·{" "}
+                    {matchRoundTitle(match, matches, tTournaments)}
+                  </span>
+                  {isOnAir ? (
+                    <span class="caster-series__tally">{t("state.on_air")}</span>
+                  ) : (
+                    time && <span>{time}</span>
+                  )}
+                </span>
+                {(["a", "b"] as const).map((slot) => {
+                  const { entry, name, score, result } = slotView(
+                    match,
+                    slot,
+                    context,
+                    tTournaments,
+                  );
+                  return (
+                    <span class="caster-series__team" data-result={result}>
+                      {entry && !context.isSolo && (
+                        <span aria-hidden="true">
+                          <TeamMark team={{ ...entry, tag: entry.tag ?? entry.name }} size="sm" />
+                        </span>
+                      )}
+                      <span class:list={["caster-series__name", !entry && "is-empty"]}>{name}</span>
+                      <strong data-score={`list-${match.id}-${slot}`}>{score}</strong>
+                    </span>
+                  );
+                })}
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</div>
