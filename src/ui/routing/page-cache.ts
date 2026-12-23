@@ -19,19 +19,19 @@ const CONTENT: CachePolicy = { maxAge: HOUR, staleWhileRevalidate: DAY };
 const LIVE_DATA: CachePolicy = { maxAge: 60, staleWhileRevalidate: 5 * 60 };
 
 const CONTENT_PATHS = new Set<string>([
-  ROUTES.team,
   ROUTES.matches,
   ROUTES.news,
   ROUTES.coaching,
   ROUTES.store,
-  ROUTES.aboutUs,
   ROUTES.privacy,
   `${ROUTES.pickem}/bases`,
 ]);
 
 const LIVE_DATA_PATHS = new Set<string>([
-  // El ticker de la portada dice si los tryouts están abiertos
+  // La portada, Plantilla y Sobre nosotros dicen si los tryouts están abiertos
   ROUTES.home,
+  ROUTES.team,
+  ROUTES.aboutUs,
   ROUTES.join,
   ...RECRUITMENT_PATHS.map((path) => `${ROUTES.join}/${path}`),
   ROUTES.tournaments,

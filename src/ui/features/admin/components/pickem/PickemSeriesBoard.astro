@@ -77,7 +77,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
 }
 ---
 
-<section class="pickem-admin__section" aria-labelledby="pickem-series-title">
+<section class="pickem-admin__section" id="series" aria-labelledby="pickem-series-title">
   <form class="series-board" method="post" action={`/api/admin/pickem/events/${eventSlug}`}>
     <input type="hidden" name="intent" value="save_series" />
     <div class="series-board__head">
@@ -93,8 +93,8 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
         ))}
       </nav>
     </div>
-    <p class="pickem-admin__help">{t("help")}</p>
     <div class="series-board__bulk">
+      <p class="pickem-admin__help">{t("help")}</p>
       <button type="submit" class="btn btn--primary btn--sm">
         {t("save_all")}
       </button>
@@ -256,6 +256,7 @@ function teamState(item: PickemSeries, teamId: string | null): TeamState {
                                     {t("fix_submit")}
                                   </button>
                                 </div>
+                                <p class="pickem-admin__help">{t("fix_help")}</p>
                               </div>
                             </details>
                           </>

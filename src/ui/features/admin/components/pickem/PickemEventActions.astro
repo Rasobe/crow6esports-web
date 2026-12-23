@@ -13,29 +13,19 @@ interface Props {
   hasSeries: boolean;
   /** El cuadro sale de una fase anterior (grupos o suizo), no de los equipos. */
   bracketFromStage: boolean;
-  finalPlayed: boolean;
   ai: { canPredict: boolean; refreshable: number; predicted: number; total: number };
   /** Solo en eventos con grupos ya repartidos. */
   aiGroups?: { canPredict: boolean; predicted: number; total: number } | null;
 }
 
-const {
-  event,
-  hasBracket,
-  hasSeries,
-  bracketFromStage,
-  finalPlayed,
-  ai,
-  aiGroups = null,
-} = Astro.props;
+const { event, hasBracket, hasSeries, bracketFromStage, ai, aiGroups = null } = Astro.props;
 const action = `/api/admin/pickem/events/${event.slug}`;
 const t = adminTranslator("pickem.actions");
 const isDraft = event.status === "draft";
 const statusIndex = EVENT_STATUSES.indexOf(event.status);
 const nextStatus: EventStatus | undefined = EVENT_STATUSES[statusIndex + 1];
 
-// Con el suizo en juego y sin cuadro, la tarjeta sigue dando acceso a los resultados rápidos
-const showBracketCard = hasBracket || (isDraft && !bracketFromStage) || (!isDraft && hasSeries);
+const showBracketCard = isDraft && !bracketFromStage;
 const showDiscordCard = !isDraft && hasSeries;
 const showAiCard = hasSeries || aiGroups !== null;
 const aiSummary =
@@ -58,6 +48,9 @@ const aiHelp = t(
         </li>
       ))}
     </ol>
+    <p class="pickem-actions__phase" aria-hidden="true">
+      {EVENT_STATUS_LABELS[event.status]}
+    </p>
     <div class="pickem-actions__now">
       <p class="pickem-actions__hint">{t(`hints.${event.status}`)}</p>
       {nextStatus && (
@@ -83,42 +76,23 @@ const aiHelp = t(
     <div class="pickem-actions__grid">
       {showBracketCard && (
         <div class="pickem-actions__card">
-          <h2 class="pickem-actions__title">
-            {t(hasBracket || !hasSeries ? "bracket" : "series")}
-          </h2>
+          <h2 class="pickem-actions__title">{t("bracket")}</h2>
           <div class="pickem-actions__buttons">
-            {hasBracket && (
-              <a class="btn btn--primary btn--sm" href={`/admin/pickem/${event.slug}/bracket`}>
-                {t("view_bracket")}
-              </a>
-            )}
-            {!isDraft && hasSeries && (
-              <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}/live`}>
-                {t("quick_results")}
-              </a>
-            )}
-            {isDraft && !bracketFromStage && (
-              <form
-                method="post"
-                action={action}
-                data-confirm={hasBracket ? t("redo_confirm") : undefined}
+            <form
+              method="post"
+              action={action}
+              data-confirm={hasBracket ? t("redo_confirm") : undefined}
+            >
+              <input type="hidden" name="intent" value="generate_bracket" />
+              <button
+                type="submit"
+                class:list={["btn btn--sm", hasBracket ? "btn--ghost" : "btn--primary"]}
               >
-                <input type="hidden" name="intent" value="generate_bracket" />
-                <button
-                  type="submit"
-                  class:list={["btn btn--sm", hasBracket ? "btn--ghost" : "btn--primary"]}
-                >
-                  {t(hasBracket ? "redo_bracket" : "generate_bracket")}
-                </button>
-              </form>
-            )}
-            {finalPlayed && (
-              <a class="btn btn--ghost btn--sm" href={`/admin/pickem/${event.slug}/news`}>
-                {t("news")}
-              </a>
-            )}
+                {t(hasBracket ? "redo_bracket" : "generate_bracket")}
+              </button>
+            </form>
           </div>
-          {isDraft && !bracketFromStage && <p class="pickem-actions__help">{t("bracket_help")}</p>}
+          <p class="pickem-actions__help">{t("bracket_help")}</p>
         </div>
       )}
 
@@ -193,58 +167,4 @@ const aiHelp = t(
       )}
     </div>
   )}
-
-  <details class="pickem-actions__settings">
-    <summary class="pickem-actions__summary">{t("settings")}</summary>
-    <div class="pickem-actions__settings-body">
-      <form class="pickem-admin__inline" method="post" action={action}>
-        <input type="hidden" name="intent" value="status" />
-        <label class="pickem-admin__field">
-          <span class="pickem-admin__label">{t("status")}</span>
-          <select class="pickem-admin__control" name="status">
-            {EVENT_STATUSES.map((status) => (
-              <option value={status} selected={status === event.status}>
-                {EVENT_STATUS_LABELS[status]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button type="submit" class="btn btn--ghost btn--sm">
-          {t("change_status")}
-        </button>
-      </form>
-
-      <form class="pickem-admin__inline" method="post" action={action}>
-        <input type="hidden" name="intent" value="season" />
-        <label class="pickem-admin__field">
-          <span class="pickem-admin__label">{t("season")}</span>
-          <input
-            class="pickem-admin__control"
-            type="number"
-            name="season"
-            required
-            min="2020"
-            max="2100"
-            value={event.season}
-          />
-        </label>
-        <button type="submit" class="btn btn--ghost btn--sm">
-          {t("change_season")}
-        </button>
-      </form>
-
-      {isDraft && (
-        <form
-          method="post"
-          action={action}
-          data-confirm={t("delete_confirm", { name: event.name })}
-        >
-          <input type="hidden" name="intent" value="delete_event" />
-          <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
-            {t("delete")}
-          </button>
-        </form>
-      )}
-    </div>
-  </details>
 </section>

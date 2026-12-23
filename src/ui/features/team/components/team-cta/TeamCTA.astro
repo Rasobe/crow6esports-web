@@ -2,16 +2,19 @@
 import "./team-cta.scss";
 import { ROUTES } from "@config/routes";
 import { createTranslator } from "@/ui/i18n";
+import { loadRecruitmentPath } from "@/ui/features/tryouts/lib/recruitment";
 import { Button } from "@/ui/shared/components";
 
 const t = createTranslator(Astro.locals.locale, "team.cta");
+const { open } = await loadRecruitmentPath("player");
+const state = open ? "open" : "closed";
 ---
 
 <section class="team-cta">
   <div class="team-cta__inner">
     <p class="section-label">{t("eyebrow")}</p>
-    <h2 class="team-cta__title">{t("title")}</h2>
-    <p class="team-cta__description">{t("description")}</p>
-    <Button href={ROUTES.join}>{t("join")}</Button>
+    <h2 class="team-cta__title">{t(`${state}.title`)}</h2>
+    <p class="team-cta__description">{t(`${state}.description`)}</p>
+    <Button href={ROUTES.join}>{t(`${state}.join`)}</Button>
   </div>
 </section>

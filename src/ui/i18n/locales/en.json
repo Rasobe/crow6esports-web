@@ -296,9 +296,16 @@
     },
     "cta": {
       "eyebrow": "Join the team",
-      "title": "READY TO COMPETE?",
-      "description": "We are looking for committed players who want to take their game to the next level.",
-      "join": "Apply now"
+      "open": {
+        "title": "READY TO COMPETE?",
+        "description": "We are looking for committed players who want to take their game to the next level.",
+        "join": "Apply now"
+      },
+      "closed": {
+        "title": "Tryouts closed",
+        "description": "We are not looking for players right now. See the other ways to join the club.",
+        "join": "See the paths"
+      }
     },
     "header_description": "The official Crow 6 roster · Starters: {active} · Substitutes: {substitutes} · Peak: {peak} MMR"
   },
@@ -1120,6 +1127,11 @@
           "title": "Compete",
           "description": "We are looking for committed players who want to compete. Send your application.",
           "cta": "Go to tryouts"
+        },
+        "compete_closed": {
+          "title": "Compete",
+          "description": "Tryouts are closed right now. See the other ways to join.",
+          "cta": "See the paths"
         },
         "train": {
           "title": "Improve",
@@ -1983,7 +1995,11 @@
       "empty": "No players have a profile yet.",
       "cta_text": "Not listed yet? Sign in with Discord, add your ranks and your profile will show up here.",
       "cta_link": "Create my profile",
-      "count_one": "1 player"
+      "count_one": "1 player",
+      "pages_label": "Player pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page} of {pages}"
     },
     "teams_title": "Teams",
     "teams_owner": "Owner",
@@ -2972,13 +2988,6 @@
       "back": "Back to tournaments",
       "duplicate": "Duplicate",
       "duplicate_label": "Duplicate {name}",
-      "columns": {
-        "tournament": "Tournament",
-        "starts": "Starts",
-        "format": "Format",
-        "status": "Status",
-        "actions": "Actions"
-      },
       "private": "Private",
       "public": "Public",
       "copy_link": "Copy link",
@@ -3485,18 +3494,8 @@
       "title": "Predictions",
       "deleted": "Event deleted.",
       "empty": "No events yet.",
-      "columns": {
-        "event": "Event",
-        "dates": "Dates",
-        "format": "Format",
-        "status": "Status"
-      },
-      "date_range": "{from} to {to}",
       "back": "Back to events",
       "back_event": "Back to the event",
-      "summary_groups": "Groups + playoffs · ",
-      "summary_swiss": "Swiss + playoffs · ",
-      "summary": "{format} · Season {season} · {from} to {to} · {teams} teams",
       "saved_none": "There were no changes to save.",
       "saved_many": "{count} series saved.",
       "event_status": {
@@ -3642,13 +3641,9 @@
         },
         "finish_confirm": "Finish the event? Players will no longer be able to change anything.",
         "bracket": "Bracket",
-        "series": "Series",
-        "view_bracket": "View bracket",
-        "quick_results": "Quick results (mobile)",
         "redo_confirm": "Redo the bracket? Dates and Bo settings will be lost.",
         "redo_bracket": "Redo bracket",
         "generate_bracket": "Generate bracket",
-        "news": "Tournament news",
         "bracket_help": "Generate it with every team in. If they are not a power of 2, the top seeds get a bye.",
         "discord": "Discord",
         "announce_day": "Announce the day",
@@ -3755,14 +3750,14 @@
         "series": "Series",
         "count": "{count} series",
         "jump_label": "Stages and sides",
-        "help": "Spanish time: predictions close at that time. With the score filled in, saving closes the series, moves the winner and loser to their next series and scores the predictions. \"Save\" saves only its row; \"Save all\" saves every series you changed at once. The ⇄ button swaps which team goes first and, in the lower bracket, you can choose which upper match each loser drops from. With ✎ you fix the teams of an unplayed series by hand (if its previous series was played); predictions for a team that leaves are deleted. Save your other changes first: these two buttons do not save them.",
+        "help": "Spanish time. Saving a score closes the series.",
         "save_all": "Save all",
         "round": "Round {n}",
         "played": "{played}/{total} played",
         "maps_of": "Maps won by {team}",
         "start_time": "Start time",
         "format": "Format",
-        "swap": "Swap teams",
+        "swap": "Swap the order (save your other changes first)",
         "swap_label": "Swap {a} and {b}",
         "fix": "Fix teams",
         "fix_label": "Fix the teams of {a} against {b}",
@@ -3774,11 +3769,12 @@
         "drop_top": "On top drops the loser of",
         "drop_bottom": "Below drops the loser of",
         "upper_option": "Upper round {round}, match {n}{teams}",
-        "change": "Change"
+        "change": "Change",
+        "fix_help": "Save your other changes first. Predictions for the team that leaves are deleted."
       },
       "teams": {
         "title": "Teams",
-        "logo_help": "Logos: upload a PNG, JPG or WebP and it is resized to {size}×{size} pixels without distortion. A square PNG with a transparent background looks best.",
+        "logo_help": "Logos in PNG, JPG or WebP; best square with a transparent background.",
         "seed": "Seed",
         "logo": "Logo",
         "team": "Team",
@@ -3887,6 +3883,23 @@
           "coverAlt": "Cover alt text",
           "body": "Body"
         }
+      },
+      "header": {
+        "groups": "Groups + playoffs",
+        "swiss": "Swiss + playoffs",
+        "season": "Season {season}",
+        "teams": "{count} teams",
+        "quick_results": "Quick results",
+        "view_bracket": "View bracket",
+        "open_page": "View on the site",
+        "news": "Tournament news"
+      },
+      "sections": {
+        "teams": "Teams",
+        "groups": "Groups",
+        "swiss": "Swiss",
+        "series": "Series",
+        "settings": "Settings"
       }
     },
     "reviews": {
@@ -4128,7 +4141,8 @@
       "state": {
         "open": "Open",
         "closed": "Closed",
-        "expired": "Closed: the date has passed"
+        "expired": "Closed: the date has passed",
+        "open_until": "Open until {date}"
       },
       "view_page": "View page",
       "saved": "Path saved.",
@@ -4182,6 +4196,16 @@
           "utm_campaign": "utm_campaign"
         }
       }
+    },
+    "event_lists": {
+      "active": "Active",
+      "finished": "Finished",
+      "active_empty": "Nothing is running.",
+      "name": "Name",
+      "dates": "Date",
+      "format": "Format",
+      "status": "Status",
+      "actions": "Actions"
     }
   },
   "tournament_history": {

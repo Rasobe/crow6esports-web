@@ -153,10 +153,46 @@
     }
   }
 
+  // Los torneos con pocos avisos comparten fila: cada uno ocupa tantas columnas como tarjetas
   .staff-alerts__groups {
+    display: grid;
+    gap: var(--space-6) var(--space-3);
+
+    @include above(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include above(lg) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    @include above(container) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .staff-alerts__tournament {
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    min-width: 0;
+
+    &[data-size="2"] {
+      @include above(md) {
+        grid-column: span 2;
+      }
+    }
+
+    &[data-size="3"] {
+      grid-column: 1 / -1;
+
+      @include above(container) {
+        grid-column: span 3;
+      }
+    }
+
+    &[data-size="4"] {
+      grid-column: 1 / -1;
+    }
   }
 
   .staff-alerts__tournament-head {
@@ -172,6 +208,20 @@
     font-family: var(--ff-ui);
     font-size: var(--fs-lg);
     font-weight: 700;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+
+      &:hover {
+        color: var(--brand);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 4px;
+      }
+    }
   }
 
   .staff-alerts__status {
@@ -214,27 +264,11 @@
     }
   }
 
-  .staff-alerts__open {
-    display: inline-flex;
-    gap: var(--space-1);
-    align-items: center;
-    margin-left: auto;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    text-decoration: none;
-    color: var(--text-secondary);
-
-    &:hover,
-    &:focus-visible {
-      color: var(--brand);
-    }
-  }
-
   // Las tarjetas de los avisos: cuadrícula que se adapta al ancho
   .staff-alerts__cards {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    flex: 1;
     gap: var(--space-3);
     margin: 0;
     padding: 0;

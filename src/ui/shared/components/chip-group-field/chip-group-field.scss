@@ -36,8 +36,10 @@
     gap: var(--space-1);
   }
 
+  // Si no caben en una fila (las plataformas en móvil), saltan a la siguiente
   .chip-group-field__options {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-1-5);
 
     @include below(xs) {
@@ -48,12 +50,12 @@
   .chip-group-field__chip {
     position: relative;
     flex: 1 1 0;
-    min-width: 0;
+    min-width: max-content;
     display: flex;
     align-items: center;
     justify-content: center;
     min-height: 3rem;
-    padding: var(--space-2) var(--space-1);
+    padding: var(--space-2);
     background: var(--bg-surface);
     border: var(--line-subtle);
     cursor: pointer;

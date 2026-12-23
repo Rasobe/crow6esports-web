@@ -6,3 +6,5 @@ export { default as PickemSwissStage } from "./PickemSwissStage.astro";
 export { default as PickemEventActions } from "./PickemEventActions.astro";
 export { default as TeamSheetUpload } from "./TeamSheetUpload.astro";
 export { default as TeamSheetPreview } from "./TeamSheetPreview.astro";
+export { default as PickemEventSettings } from "./PickemEventSettings.astro";
+export { default as PickemHeader } from "./PickemHeader.astro";

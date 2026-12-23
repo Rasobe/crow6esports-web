@@ -1,0 +1,66 @@
+---
+import "./pickem-admin.scss";
+import "./pickem-event-actions.scss";
+import "@/ui/shared/components/button/button.scss";
+import { EVENT_STATUSES, type PickemEvent } from "@/domain/pickem/pickem-event";
+import { adminTranslator } from "../../lib/admin-i18n";
+import { EVENT_STATUS_LABELS } from "../../lib/pickem-labels";
+
+interface Props {
+  event: PickemEvent;
+}
+
+const { event } = Astro.props;
+const action = `/api/admin/pickem/events/${event.slug}`;
+const t = adminTranslator("pickem.actions");
+---
+
+<details class="pickem-actions__settings" id="ajustes">
+  <summary class="pickem-actions__summary">{t("settings")}</summary>
+  <div class="pickem-actions__settings-body">
+    <form class="pickem-admin__inline" method="post" action={action}>
+      <input type="hidden" name="intent" value="status" />
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">{t("status")}</span>
+        <select class="pickem-admin__control" name="status">
+          {EVENT_STATUSES.map((status) => (
+            <option value={status} selected={status === event.status}>
+              {EVENT_STATUS_LABELS[status]}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="submit" class="btn btn--ghost btn--sm">
+        {t("change_status")}
+      </button>
+    </form>
+
+    <form class="pickem-admin__inline" method="post" action={action}>
+      <input type="hidden" name="intent" value="season" />
+      <label class="pickem-admin__field">
+        <span class="pickem-admin__label">{t("season")}</span>
+        <input
+          class="pickem-admin__control"
+          type="number"
+          name="season"
+          required
+          min="2020"
+          max="2100"
+          value={event.season}
+        />
+      </label>
+      <button type="submit" class="btn btn--ghost btn--sm">
+        {t("change_season")}
+      </button>
+    </form>
+
+    {event.status === "draft" && (
+      <form method="post" action={action} data-confirm={t("delete_confirm", { name: event.name })}>
+        <input type="hidden" name="intent" value="delete_event" />
+        <button type="submit" class="btn btn--ghost btn--sm pickem-admin__danger">
+          {t("delete")}
+        </button>
+      </form>
+    )}
+  </div>
+</details>

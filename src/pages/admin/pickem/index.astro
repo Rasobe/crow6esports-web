@@ -1,13 +1,14 @@
 ---
 import { listPickemEvents } from "@/application/pickem/pickem-admin";
 import { container } from "@/infrastructure/container";
-import { AdminListActions } from "@/ui/features/admin/components";
+import { AdminListActions, EventLists } from "@/ui/features/admin/components";
 import {
   EVENT_STATUS_LABELS,
   FORMAT_LABELS,
   pickemErrorMessage,
 } from "@/ui/features/admin/lib/pickem-labels";
-import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { ADMIN_LOCALE, adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { formatDayRange } from "@/ui/i18n";
 import { AdminLayout } from "@/ui/layouts";
 import { Toast } from "@/ui/shared/components/toast";
 
@@ -28,30 +29,17 @@ const t = adminTranslator("pickem");
   {errorMessage && <Toast tone="error" message={errorMessage} />}
 
   {events.length > 0 ? (
-    <div class="pickem-admin__table-wrap">
-      <table class="pickem-admin__table">
-        <thead>
-          <tr>
-            <th scope="col">{t("columns.event")}</th>
-            <th scope="col">{t("columns.dates")}</th>
-            <th scope="col">{t("columns.format")}</th>
-            <th scope="col">{t("columns.status")}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {events.map((event) => (
-            <tr>
-              <th scope="row">
-                <a href={`/admin/pickem/${event.slug}`}>{event.name}</a>
-              </th>
-              <td>{t("date_range", { from: event.startsOn, to: event.endsOn })}</td>
-              <td>{FORMAT_LABELS[event.format]}</td>
-              <td>{EVENT_STATUS_LABELS[event.status]}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <EventLists
+      rows={events.map((event) => ({
+        name: event.name,
+        href: `/admin/pickem/${event.slug}`,
+        startsAt: event.startsOn,
+        dates: formatDayRange(ADMIN_LOCALE, event.startsOn, event.endsOn),
+        format: FORMAT_LABELS[event.format],
+        status: event.status,
+        statusLabel: EVENT_STATUS_LABELS[event.status],
+      }))}
+    />
   ) : (
     <p>{t("empty")}</p>
   )}

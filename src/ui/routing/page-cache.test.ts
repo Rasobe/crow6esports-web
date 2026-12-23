@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { cdnCacheControl, isShareable, pageCachePolicy } from "./page-cache";
 
 describe("pageCachePolicy", () => {
-  it.each(["/es/team", "/en/news", "/es/news/crow-6-vuelve", "/es/predictions/bases"])(
+  it.each(["/es/matches", "/en/news", "/es/news/crow-6-vuelve", "/es/predictions/bases"])(
     "keeps content pages for an hour: %s",
     (path) => {
       expect(pageCachePolicy(path)).toEqual({ maxAge: 3600, staleWhileRevalidate: 86400 });
@@ -12,6 +12,7 @@ describe("pageCachePolicy", () => {
   it.each([
     "/es",
     "/en/",
+    "/es/team",
     "/es/join",
     "/en/join/player",
     "/es/join/staff",

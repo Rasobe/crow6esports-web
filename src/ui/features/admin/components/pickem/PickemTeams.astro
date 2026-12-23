@@ -26,7 +26,7 @@ const hasMmr = rows.some(({ profile }) => profile.roster.some((member) => member
 const uploadedLogos = teams.filter((team) => pickemLogoFileName(team.logoUrl)).length;
 ---
 
-<section class="pickem-admin__section" aria-labelledby="pickem-teams-title">
+<section class="pickem-admin__section" id="equipos" aria-labelledby="pickem-teams-title">
   <h2 id="pickem-teams-title" class="pickem-admin__section-title">
     {t("title")} <span class="pickem-admin__count">{teams.length}</span>
   </h2>

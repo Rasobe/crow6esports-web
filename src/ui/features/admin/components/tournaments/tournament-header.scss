@@ -30,6 +30,8 @@
     gap: var(--space-1) var(--space-5);
     margin: 0;
     padding: 0;
+    // El punto que separa queda fuera, y no se ve, al empezar una línea
+    overflow: hidden;
     font-size: var(--fs-md);
     color: var(--text-secondary);
     list-style: none;
