@@ -51,7 +51,8 @@
         "call_taken": "Un admin está atendiendo vuestra llamada en el partido {match} de {tournament}.",
         "rank_verified": "Tus rangos están verificados: ya puedes inscribirte en los torneos.",
         "rank_rejected": "No hemos podido verificar tus rangos. Mira el motivo en tu perfil y corrígelos.",
-        "announcement": "{tournament}: {message}"
+        "announcement": "{tournament}: {message}",
+        "tournament_ban": "No puedes jugar torneos de Crow 6 por ahora. Motivo: {message}"
       }
     }
   },
@@ -1791,7 +1792,7 @@
       },
       "tournaments": {
         "title": "Equipos y torneos",
-        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana y las capturas y repeticiones subidas. Se conservan los equipos inscritos, el cuadro, los resultados y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
+        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo. El staff puede apuntar notas internas sobre incidencias en los torneos y vetar a un jugador con un motivo, del que se le avisa. Las notas y los vetos no son públicos, puedes pedirnos los tuyos y se borran con tu cuenta.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana y las capturas y repeticiones subidas. Se conservan los equipos inscritos, el cuadro, los resultados y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
       },
       "notifications": {
         "title": "Avisos de la web",
@@ -2456,7 +2457,8 @@
       "invalid_replay": "Ese enlace no es de una repetición o grupo de ballchasing.com.",
       "not_verified": "Todos los jugadores tienen que tener sus rangos verificados por el staff. Quien falte puede pedirlo desde Editar perfil.",
       "over_rank_cap": "Algún jugador del roster pasa del rango máximo del torneo (cuenta su peak verificado en esta modalidad).",
-      "rank_missing": "Este torneo tiene rango máximo y algún jugador no tiene peak en esta modalidad. Puede añadirlo desde Editar perfil."
+      "rank_missing": "Este torneo tiene rango máximo y algún jugador no tiene peak en esta modalidad. Puede añadirlo desde Editar perfil.",
+      "player_banned": "Algún jugador está vetado de los torneos cuando empieza este. Su equipo tiene que jugar con otro."
     },
     "mine": {
       "seo": {
@@ -3076,7 +3078,8 @@
         "not_mutable": "Los mensajes de los admins no se pueden silenciar.",
         "not_muted": "Ese jugador ya puede escribir.",
         "no_participants": "Aún no hay equipos aceptados a quien avisar.",
-        "announcement_not_found": "Ese anuncio ya no existe."
+        "announcement_not_found": "Ese anuncio ya no existe.",
+        "player_banned": "Ese jugador, o alguno de ese equipo, está vetado de los torneos."
       },
       "create": {
         "title": "Nuevo torneo",
@@ -3926,7 +3929,8 @@
         "pending": "Pendientes",
         "verified": "Verificados",
         "rejected": "Rechazados",
-        "none": "Sin rangos"
+        "none": "Sin rangos",
+        "banned": "Vetados"
       },
       "results": "{count} jugadores",
       "results_one": "1 jugador",
@@ -3987,7 +3991,9 @@
         "review": "Verificación: {before} → {after}",
         "name": "Nombre: {before} → {after}",
         "tracker": "RL Tracker: {before} → {after}",
-        "nothing": "—"
+        "nothing": "—",
+        "ban": "Vetado de los torneos: {until}",
+        "unban": "Le quitó el veto"
       },
       "danger_title": "Borrar cuenta",
       "danger_help": "Borra su cuenta y todo lo suyo: perfil, rangos, predicciones e inscripciones. No se puede deshacer.",
@@ -3999,7 +4005,11 @@
         "review_pending": "Verificación devuelta a pendiente.",
         "review_verified": "Jugador verificado y avisado.",
         "review_rejected": "Verificación rechazada y jugador avisado.",
-        "deleted": "Cuenta borrada."
+        "deleted": "Cuenta borrada.",
+        "note": "Nota guardada.",
+        "note_deleted": "Nota borrada.",
+        "ban": "Jugador vetado de los torneos y avisado.",
+        "unban": "Veto quitado."
       },
       "errors": {
         "invalid": "Revisa los datos del formulario.",
@@ -4011,9 +4021,54 @@
         "reason_required": "Para rechazar hace falta un motivo.",
         "no_ranks": "No tiene rangos: no hay nada que verificar.",
         "forbidden": "Solo un superadmin puede borrar cuentas.",
-        "failed": "No se ha podido guardar. Inténtalo de nuevo."
+        "failed": "No se ha podido guardar. Inténtalo de nuevo.",
+        "invalid_note": "La nota no puede estar vacía ni pasar de 1000 letras.",
+        "note_not_deleted": "No se ha borrado: solo puedes borrar tus notas.",
+        "invalid_ban_reason": "El veto necesita un motivo de 3 a 300 letras.",
+        "invalid_ban_end": "El último día del veto tiene que ser hoy o más adelante.",
+        "ban_not_found": "Ese jugador ya no estaba vetado."
       },
-      "review_current": "Estado actual"
+      "review_current": "Estado actual",
+      "any_playlist": "Cualquiera",
+      "min_mmr": "MMR mínimo",
+      "max_mmr": "MMR máximo",
+      "sort": "Ordenar por",
+      "sorts": {
+        "newest": "Más nuevos",
+        "mmr": "MMR más alto"
+      },
+      "col_team": "Equipo",
+      "no_team": "Sin equipo",
+      "captain": "Capitán",
+      "team_staff": "Staff",
+      "banned": "Vetado",
+      "team_title": "Equipo",
+      "conduct_title": "Comportamiento en torneos",
+      "conduct_empty": "Sin incidencias en los torneos.",
+      "conduct_help": "Los silencios se borran a los 60 días de acabar el torneo.",
+      "incidents": {
+        "no_check_in": "No hizo check-in",
+        "disqualified": "Descalificado",
+        "muted": "Silenciado en el chat"
+      },
+      "notes_title": "Notas del staff",
+      "note_label": "Nueva nota",
+      "note_help": "Solo la ve el staff. Escribe hechos, no opiniones: el jugador puede pedir sus datos.",
+      "note_save": "Guardar nota",
+      "note_delete": "Borrar nota",
+      "confirm_delete_note": "¿Borrar esta nota?",
+      "ban_title": "Veto de los torneos",
+      "ban_current": "Vetado: {until}",
+      "ban_until": "hasta el {date}",
+      "ban_until_lifted": "hasta que se quite",
+      "ban_reason": "Por qué se le veta (lo verá el jugador)",
+      "ban_last_day": "Último día del veto (vacío: hasta que lo quites)",
+      "ban_help": "No podrá jugar los torneos que empiecen hasta ese día. Se le avisa en la campana con el motivo.",
+      "ban_open_entries": "Ya estaba inscrito. No podrá hacer el check-in, pero la inscripción sigue: quítala o cambia al jugador en cada torneo.",
+      "ban_save": "Vetar",
+      "ban_change": "Cambiar veto",
+      "unban": "Quitar veto",
+      "confirm_ban": "¿Vetar a {name} de los torneos? Se le avisará con el motivo."
     },
     "join": {
       "title": "Únete al club",

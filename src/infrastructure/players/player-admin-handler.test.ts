@@ -22,6 +22,10 @@ function setup() {
     updateProfile: vi.fn().mockResolvedValue("saved"),
     updateRanks: vi.fn().mockResolvedValue("saved"),
     setReview: vi.fn().mockResolvedValue("saved"),
+    addNote: vi.fn().mockResolvedValue(undefined),
+    deleteNote: vi.fn().mockResolvedValue(true),
+    setBan: vi.fn().mockResolvedValue("saved"),
+    liftBan: vi.fn().mockResolvedValue("saved"),
   };
   const remover = { deleteAccount: vi.fn().mockResolvedValue(undefined) };
   const outbox = {
@@ -82,6 +86,25 @@ describe("player admin handler", () => {
     const response = await handle(post({ intent: "review", status: "verified" }), ADMIN);
 
     expect(location(response)).toBe(`/admin/players/${PUBLIC_ID}?done=review_verified`);
+  });
+
+  it("bans until the end of the chosen day, in Madrid", async () => {
+    const { repository, handle } = setup();
+
+    const response = await handle(
+      post({ intent: "ban", reason: "No se presenta", lastDay: "2027-01-31" }),
+      ADMIN,
+    );
+
+    expect(location(response)).toBe(`/admin/players/${PUBLIC_ID}?done=ban`);
+    expect(repository.setBan).toHaveBeenCalledWith(
+      USER,
+      "No se presenta",
+      "2027-01-31T22:59:00.000Z",
+      ADMIN.email,
+    );
+    const invalid = await handle(post({ intent: "ban", reason: "Trampas", lastDay: "x" }), ADMIN);
+    expect(location(invalid)).toBe(`/admin/players/${PUBLIC_ID}?error=invalid_ban_end`);
   });
 
   it("only deletes an account for the superadmin", async () => {

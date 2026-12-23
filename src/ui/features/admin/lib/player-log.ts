@@ -49,6 +49,7 @@ export function describePlayerLog(
   t: Translate,
   rank: (rank: string) => string,
   status: (status: string) => string,
+  date: (iso: string) => string,
 ): { title: string; lines: string[] } {
   const { details } = entry;
   const before = (details.before ?? {}) as Record<string, unknown>;
@@ -67,6 +68,18 @@ export function describePlayerLog(
       lines: typeof details.reason === "string" ? [details.reason] : [],
     };
   }
+  if (entry.action === "ban") {
+    return {
+      title: t("log.ban", {
+        until:
+          typeof details.ends_at === "string"
+            ? t("ban_until", { date: date(details.ends_at) })
+            : t("ban_until_lifted"),
+      }),
+      lines: typeof details.reason === "string" ? [details.reason] : [],
+    };
+  }
+  if (entry.action === "unban") return { title: t("log.unban"), lines: [] };
   const lines: string[] = [];
   if (before.display_name !== after.display_name) {
     lines.push(
