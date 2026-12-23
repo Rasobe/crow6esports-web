@@ -55,9 +55,15 @@ test.describe.serial("broadcast desk", () => {
     await expect(scorebug).not.toHaveClass(/is-hidden/);
 
     await stage.getByRole("button", { name: /Cerrar la serie (2-0|0-2)/ }).click();
-    await expect(admin.getByText("Serie cerrada. El cuadro ya ha avanzado.")).toBeVisible();
+    const closedToast = admin.locator(".toast", {
+      hasText: "Serie cerrada. El cuadro ya ha avanzado.",
+    });
+    await expect(closedToast).toBeVisible();
+    await expect(admin).not.toHaveURL(/saved=/);
     await expect(admin.locator("[data-queue='finished'] .desk__series")).toHaveCount(1);
     await expect(scorebug).toContainText("Final");
+    // El de éxito se quita solo
+    await expect(closedToast).toHaveCount(0, { timeout: 10_000 });
 
     const viewer = await browser.newPage({ baseURL });
     await viewer.goto(`/es/tournaments/${tournament.slug}/m/1`);
@@ -82,6 +88,16 @@ test.describe.serial("broadcast desk", () => {
     await admin.waitForFunction(() => customElements.get("broadcast-desk"));
     await admin.keyboard.press("a");
     await expect(admin.locator(".desk__team--left .desk__team-score")).toHaveText("1");
+
+    // Un error no se apila al repetirlo y se queda hasta que se cierra
+    await admin.route("**/api/admin/tournaments/broadcast/**", (route) => route.abort());
+    const errorToast = admin.getByRole("alert").filter({ hasText: "Sin conexión" });
+    await admin.keyboard.press("z");
+    await expect(errorToast).toBeVisible();
+    await admin.keyboard.press("z");
+    await expect(errorToast).toHaveCount(1);
+    await admin.getByRole("button", { name: "Cerrar aviso" }).click();
+    await expect(errorToast).toHaveCount(0);
 
     const viewer = await browser.newPage({ baseURL });
     await viewer.goto(`/es/tournaments/${tournament.slug}/m/1`);

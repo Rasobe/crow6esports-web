@@ -1,8 +1,9 @@
 ---
-import { AdminNotice, PickemEventCreate } from "@/ui/features/admin/components";
+import { PickemEventCreate } from "@/ui/features/admin/components";
 import { pickemErrorMessage } from "@/ui/features/admin/lib/pickem-labels";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
 
 const errorMessage = pickemErrorMessage(Astro.url.searchParams.get("error"));
 const t = adminTranslator("pickem");
@@ -13,6 +14,6 @@ const t = adminTranslator("pickem");
     {t("back")}
   </a>
   <h1 class="admin__title">{t("create.title")}</h1>
-  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {errorMessage && <Toast tone="error" message={errorMessage} />}
   <PickemEventCreate />
 </AdminLayout>

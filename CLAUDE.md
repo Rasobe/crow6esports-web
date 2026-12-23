@@ -60,6 +60,10 @@ Rutas bajo `src/pages/[locale]/…` con locales `es` (default) y `en`. `src/midd
 - JS de cliente solo cuando hace falta: custom element con `<script>` para cosas simples (ver `MobileMenu.astro`) o isla React (`client:load`) para formularios complejos (ver `ui/features/tryouts`). Las islas no pueden importar componentes `.astro` ni el barrel `ui/shared/components`: importa los `.tsx` directamente. Reciben sus textos como prop (`getMessages(locale, namespace)` + `createMessageTranslator`). En el cliente se valida con `zod/mini` (más ligero); los esquemas del servidor usan zod completo.
 - `Button`, `CTAButton` y `PlayerCard` leen el locale de `Astro.locals`: no hace falta pasarlo por props.
 
+### Avisos
+
+El resultado de una acción (guardado, borrado, error al enviar) sale como aviso flotante: `<Toast tone message />` en la página a la que vuelve el formulario, o `showToast()` (`toast/toast-region.ts`) desde el navegador. `ToastRegion`, en `LocaleLayout` y `AdminLayout`, los saca arriba a la derecha y quita `?saved`, `?done`, `?error`… de la dirección; los de éxito se quitan solos y los errores se quedan hasta cerrarlos. Lo que describe el estado de la página (`AdminNotice`) y los errores de un campo o de un formulario que no recarga se quedan en su sitio.
+
 ### Estado de las páginas
 
 `config/pages.ts` define si cada ruta está `live` o `soon`. El middleware reescribe las rutas en `soon` (y sus subrutas) a `src/pages/[locale]/under-construction.astro`, que muestra el aviso "en construcción" con `noindex`; el sitemap solo incluye las `live`. La URL no cambia y la implementación de la página se conserva, así que publicar una página es cambiar su estado a `live`. Hoy todas están `live`. Dentro de componentes usa `Astro.originPathname` (no `Astro.url.pathname`) para conocer la ruta pedida, porque tras un `rewrite` la segunda apunta a la ruta interna.

@@ -6,7 +6,6 @@ import { numberMatches } from "@/domain/tournaments/match-number";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import {
-  AdminNotice,
   TournamentControl,
   TournamentDecisions,
   TournamentEntries,
@@ -26,6 +25,7 @@ import { listRuleTemplates } from "@/application/tournaments/rule-templates";
 import { getTournamentPage } from "@/application/tournaments/tournaments";
 import { buildResultsArticle } from "@/ui/features/admin/lib/results-article";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
 import { CopyLink } from "@/ui/shared/components";
 import { tournamentOverlayPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 
@@ -162,8 +162,8 @@ const summary = [
       {t("duplicate")}
     </a>
   </p>
-  {saved && <AdminNotice tone="success" message={adminTranslator("common")("saved")} />}
-  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  {saved && <Toast tone="success" message={adminTranslator("common")("saved")} />}
+  {errorMessage && <Toast tone="error" message={errorMessage} />}
 
   {tournament.status !== "draft" && (
     <section aria-label={t("link_label")}>

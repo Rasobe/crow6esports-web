@@ -171,9 +171,7 @@ test.describe.serial("join paths with the database", () => {
     await creator.getByLabel("Último día abierto").fill("2099-12-31");
     await creator.getByLabel("Qué buscamos ahora (español)").fill("Streamers de Rocket League");
     await creator.getByRole("button", { name: "Guardar" }).click();
-    await expect(page.locator('[data-recruitment-path="creator"]').getByRole("status")).toHaveText(
-      "Vía guardada.",
-    );
+    await expect(page.getByRole("status")).toHaveText("Vía guardada.");
 
     await page.goto("/es/join");
     const card = page.locator('[data-path="creator"]');
