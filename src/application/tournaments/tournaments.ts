@@ -5,6 +5,8 @@ import { bracketForecast, type BracketForecast } from "@/domain/tournaments/brac
 import { toBracketTeams, type PublicEntry } from "@/domain/tournaments/entry";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import {
+  isPastDeadline,
+  isRegistrationOpen,
   needsCheckIn,
   RegistrationWriteError,
   validateRoster,
@@ -122,11 +124,16 @@ export interface TournamentPlayer {
   entries: MyEntry[];
   /** Los equipos que puede inscribir ahora, con su plantilla. */
   teams: Team[];
-  /** Sus inscripciones que aún puede cambiar: hasta el check-in. */
+  /** Sus inscripciones que aún puede cambiar: hasta la fecha límite o el check-in. */
   rosters: EditableRoster[];
 }
 
-const canEditRosters = (tournament: Pick<Tournament, "mode" | "status">, entries: MyEntry[]) =>
+const canEditRosters = (
+  tournament: Pick<Tournament, "mode" | "status" | "registrationClosesAt">,
+  entries: MyEntry[],
+  now: Date,
+) =>
+  !isPastDeadline(tournament, now) &&
   (tournament.status === "registration" || tournament.status === "check_in") &&
   needsTeam(tournament.mode) &&
   entries.some((entry) => entry.canManage && entry.checkedInAt === null);
@@ -136,9 +143,10 @@ export async function getTournamentPlayer(
   account: TournamentAccount,
   teamAccount: TeamAccount,
   teamDirectory: TeamDirectory,
-  tournament: Pick<Tournament, "slug" | "mode" | "status">,
+  tournament: Pick<Tournament, "slug" | "mode" | "status" | "registrationClosesAt">,
+  now: Date,
 ): Promise<TournamentPlayer> {
-  const canRegister = tournament.status === "registration" && needsTeam(tournament.mode);
+  const canRegister = isRegistrationOpen(tournament, now) && needsTeam(tournament.mode);
   const [entries, mine] = await Promise.all([
     account.myEntries(tournament.slug),
     canRegister ? teamAccount.listMine() : [],
@@ -151,7 +159,7 @@ export async function getTournamentPlayer(
         .filter((team) => canManageTeam(team.role) && !registered.has(team.name))
         .map((team) => teamDirectory.findById(team.id)),
     ),
-    canEditRosters(tournament, entries) ? account.myRosterOptions(tournament.slug) : [],
+    canEditRosters(tournament, entries, now) ? account.myRosterOptions(tournament.slug) : [],
   ]);
   return { entries, teams: teams.filter((team) => team !== null), rosters };
 }

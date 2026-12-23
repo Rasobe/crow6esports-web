@@ -2152,6 +2152,7 @@
     },
     "status": {
       "registration": "Registration open",
+      "registration_closed": "Registration closed",
       "check_in": "Check-in",
       "live": "Live",
       "finished": "Finished"
@@ -2166,6 +2167,7 @@
       "mode": "Mode",
       "format": "Format",
       "date": "Starts",
+      "registration_closes": "Registration closes",
       "max_rank": "Highest rank"
     },
     "tabs": {
@@ -2372,6 +2374,8 @@
       "title": "Registration",
       "mine": "Your entry",
       "check_in_title": "Check-in",
+      "closes": "Registration is open until {date}.",
+      "closed": "Registration closed on {date}.",
       "guest_team": "Sign in to register your team. The owner or a manager does it.",
       "guest_solo": "Sign in to register.",
       "guest_check_in": "If your team is in, sign in to confirm you will show up.",
@@ -2402,6 +2406,7 @@
       "confirm_withdraw": "Withdraw {name} from the tournament?",
       "edit_roster": "Change players",
       "save_roster": "Save players",
+      "roster_until_deadline": "You can change them until {date}. After that, only an admin can.",
       "roster_until_check_in": "You can change them until you check in.",
       "confirm_check_in": "After checking in you won't be able to change your players. Continue?"
     },
@@ -3038,6 +3043,7 @@
       "errors": {
         "invalid": "Check the details: something is missing or invalid.",
         "invalid_capacity": "Invalid number of slots: at least 4; at most 64 in single elimination, 256 in double and 16 per group in Swiss.",
+        "invalid_deadline": "Registration cannot close after the tournament starts.",
         "slug_taken": "A tournament with that link already exists. Try another name.",
         "reason_required": "Write the reason (3 to 200 characters): it goes into the log.",
         "not_logged": "The change is done, but it could not be written to the decision log.",
@@ -3106,6 +3112,9 @@
       "fields": {
         "name": "Name",
         "starts": "Starts (Spanish time)",
+        "registration_closes": "Registration closes",
+        "registration_closes_hint_new": "By default, {hours} hours before the start. You can change it.",
+        "registration_closes_hint": "After that time nobody can register or change players. Empty: no deadline.",
         "capacity": "Slots",
         "courtesy": "Grace minutes",
         "approval": "Approval",
@@ -3136,6 +3145,8 @@
         "undo_start": "Back to check-in",
         "draft_hint": "Nobody can see it yet. When you open registration you will get the link for the teams.",
         "open_registration": "Open registration",
+        "registration_closed_hint": "Registration closed on {date}: {accepted} of {capacity} slots taken. Open check-in on tournament day.",
+        "registration_until_hint": "{accepted} of {capacity} slots taken. It closes on its own on {date}.",
         "registration_hint": "{accepted} of {capacity} slots taken.",
         "open_check_in": "Close and open check-in",
         "check_in_hint": "{ready} of {accepted} checked in. Only they will play.",
@@ -3444,7 +3455,7 @@
     "pickem": {
       "title": "Predictions",
       "deleted": "Event deleted.",
-      "empty": "No events yet. Create the first one or load the test seed.",
+      "empty": "No events yet.",
       "columns": {
         "event": "Event",
         "dates": "Dates",

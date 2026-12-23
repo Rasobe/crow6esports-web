@@ -91,6 +91,7 @@ export interface PickemAdminDeps {
 }
 
 export const PICKEM_ADMIN_PAGE = "/admin/pickem";
+const CREATE_PAGE = `${PICKEM_ADMIN_PAGE}/new`;
 const eventPage = (slug: string) => `${PICKEM_ADMIN_PAGE}/${slug}`;
 
 type Outcome = { ok: true } | { ok: false; error: string };
@@ -113,7 +114,9 @@ export function createPickemEventHandler({ getRepository, getStageRepository }: 
     if (fields instanceof Response) return fields;
 
     const parsed = createEventSchema.safeParse(fields);
-    if (!parsed.success) return done(PICKEM_ADMIN_PAGE, INVALID);
+    if (!parsed.success) return done(CREATE_PAGE, INVALID);
+    // Es la dirección de la página de crear: ese evento no se podría abrir
+    if (parsed.data.slug === "new") return done(CREATE_PAGE, { ok: false, error: "slug_taken" });
 
     try {
       const { structure, ...input } = parsed.data;
@@ -122,10 +125,10 @@ export function createPickemEventHandler({ getRepository, getStageRepository }: 
         : await createPickemEvent(getRepository(), input);
       return event
         ? done(eventPage(event.slug), { ok: true })
-        : done(PICKEM_ADMIN_PAGE, { ok: false, error: "slug_taken" });
+        : done(CREATE_PAGE, { ok: false, error: "slug_taken" });
     } catch (error) {
       console.error("Pickem event could not be created", error);
-      return done(PICKEM_ADMIN_PAGE, { ok: false, error: "failed" });
+      return done(CREATE_PAGE, { ok: false, error: "failed" });
     }
   };
 }

@@ -43,6 +43,8 @@ export interface Tournament {
   status: TournamentStatus;
   /** ISO 8601. */
   startsAt: string;
+  /** ISO 8601. Desde entonces nadie se inscribe ni cambia sus jugadores. Null si no hay límite. */
+  registrationClosesAt: string | null;
   rules: string;
   streamUrl: string | null;
   /** Lo que se espera a un equipo desde la hora del partido. */
@@ -99,6 +101,22 @@ const STATUS_CHANGES: Record<TournamentStatus, readonly TournamentStatus[]> = {
 export const canChangeStatus = (from: TournamentStatus, to: TournamentStatus): boolean =>
   STATUS_CHANGES[from].includes(to);
 
+/** Cuánto antes de empezar se cierra la inscripción si el admin no elige otra hora. */
+export const REGISTRATION_CLOSE_HOURS = 48;
+
+/** Con menos margen que ese, la inscripción nacería cerrada: se cierra al empezar. */
+export function defaultRegistrationClose(startsAt: string, now: Date): string {
+  const close = new Date(Date.parse(startsAt) - REGISTRATION_CLOSE_HOURS * 60 * 60 * 1000);
+  return close > now ? close.toISOString() : startsAt;
+}
+
+/** La inscripción no puede cerrarse después de empezar. */
+export const isValidDeadline = ({
+  startsAt,
+  registrationClosesAt,
+}: Pick<Tournament, "startsAt" | "registrationClosesAt">): boolean =>
+  registrationClosesAt === null || Date.parse(registrationClosesAt) <= Date.parse(startsAt);
+
 export const COURTESY_MINUTES = { min: 5, max: 60, default: 10 } as const;
 
 export const MIN_CAPACITY = 4;
@@ -117,6 +135,7 @@ export type TournamentSettings = Pick<
   | "capacity"
   | "approval"
   | "startsAt"
+  | "registrationClosesAt"
   | "rules"
   | "streamUrl"
   | "courtesyMinutes"
@@ -128,9 +147,9 @@ export type NewTournament = Omit<Tournament, "id" | "status" | "finishedAt" | "d
 const SLUG_BASE_MAX = 60;
 
 /** "Copa de Ñu 2027" → "copa-de-nu-2027". */
-/** Rutas fijas bajo /tournaments: un torneo con ese nombre lleva código para no taparlas. */
+/** Rutas fijas bajo /tournaments y su panel: un torneo con ese nombre lleva código para no taparlas. */
 export const HALL_OF_FAME_SLUG = "hall-of-fame";
-export const isReservedSlug = (slug: string) => slug === HALL_OF_FAME_SLUG;
+export const isReservedSlug = (slug: string) => [HALL_OF_FAME_SLUG, "new", "rules"].includes(slug);
 
 export const slugFromName = (name: string): string =>
   name

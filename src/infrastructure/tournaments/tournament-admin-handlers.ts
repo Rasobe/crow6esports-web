@@ -44,7 +44,7 @@ import type { NotificationOutbox } from "@/domain/players/notification";
 import type { DecisionLog } from "@/domain/tournaments/decision";
 import type { RosterChangeRepository } from "@/domain/tournaments/roster-change";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
-import type { Tournament } from "@/domain/tournaments/tournament";
+import { defaultRegistrationClose, type Tournament } from "@/domain/tournaments/tournament";
 import {
   isSameOriginStrict,
   jsonError,
@@ -97,6 +97,7 @@ export interface TournamentAdminDeps {
 }
 
 export const TOURNAMENTS_ADMIN_PAGE = "/admin/tournaments";
+const CREATE_PAGE = `${TOURNAMENTS_ADMIN_PAGE}/new`;
 const tournamentPage = (slug: string) => `${TOURNAMENTS_ADMIN_PAGE}/${slug}`;
 export const broadcastDeskPage = (slug: string) => `${tournamentPage(slug)}/live`;
 
@@ -117,20 +118,26 @@ async function readPanelForm(request: Request): Promise<Fields | Response> {
 export function createTournamentHandler({
   getRepository,
   createCode,
-}: Pick<TournamentAdminDeps, "getRepository" | "createCode">) {
+  now,
+}: Pick<TournamentAdminDeps, "getRepository" | "createCode" | "now">) {
   return async (request: Request): Promise<Response> => {
     const fields = await readPanelForm(request);
     if (fields instanceof Response) return fields;
     const parsed = createTournamentSchema.safeParse(fields);
-    if (!parsed.success) return back(TOURNAMENTS_ADMIN_PAGE, INVALID);
+    if (!parsed.success) return back(CREATE_PAGE, INVALID);
     try {
-      const result = await createTournament(getRepository(), parsed.data, createCode);
+      const { startsAt, registrationClosesAt } = parsed.data;
+      const draft = {
+        ...parsed.data,
+        registrationClosesAt: registrationClosesAt ?? defaultRegistrationClose(startsAt, now()),
+      };
+      const result = await createTournament(getRepository(), draft, createCode);
       return result.ok
         ? back(tournamentPage(result.value.slug), result)
-        : back(TOURNAMENTS_ADMIN_PAGE, result);
+        : back(CREATE_PAGE, result);
     } catch (error) {
       console.error("Tournament could not be created", error);
-      return back(TOURNAMENTS_ADMIN_PAGE, { ok: false, error: "failed" });
+      return back(CREATE_PAGE, { ok: false, error: "failed" });
     }
   };
 }

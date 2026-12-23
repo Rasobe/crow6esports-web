@@ -156,7 +156,7 @@ const summary = [
   <p class="pickem-admin__help">
     {summary} ·{" "}
     <a
-      href={`/admin/tournaments?from=${tournament.slug}#nuevo`}
+      href={`/admin/tournaments/new?from=${tournament.slug}`}
       aria-label={t("duplicate_label", { name: tournament.name })}
     >
       {t("duplicate")}

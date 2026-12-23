@@ -3,6 +3,7 @@ import "./tournament-admin.scss";
 import {
   APPROVAL_MODES,
   COURTESY_MINUTES,
+  REGISTRATION_CLOSE_HOURS,
   nextEditionName,
   type Tournament,
 } from "@/domain/tournaments/tournament";
@@ -23,6 +24,7 @@ interface Props {
 
 const { tournament, isCopy = false, group } = Astro.props;
 const basics = group !== "registration";
+const isNew = !tournament || isCopy;
 const registration = group !== "basics";
 const t = adminTranslator("tournaments.fields");
 const tPlayers = createTranslator(ADMIN_LOCALE, "players");
@@ -67,6 +69,25 @@ const tPlayers = createTranslator(ADMIN_LOCALE, "players");
 )}
 {registration && (
   <>
+    <label class="pickem-admin__field">
+      <span class="pickem-admin__label">{t("registration_closes")}</span>
+      <input
+        class="pickem-admin__control"
+        type="datetime-local"
+        name="registrationClosesAt"
+        data-autofill={String(isNew)}
+        value={
+          tournament?.registrationClosesAt && !isCopy
+            ? isoToMadridLocal(tournament.registrationClosesAt)
+            : undefined
+        }
+      />
+      <span class="tournament-admin__field-hint">
+        {isNew
+          ? t("registration_closes_hint_new", { hours: REGISTRATION_CLOSE_HOURS })
+          : t("registration_closes_hint")}
+      </span>
+    </label>
     <label class="pickem-admin__field">
       <span class="pickem-admin__label">{t("capacity")}</span>
       <input
@@ -117,3 +138,7 @@ const tPlayers = createTranslator(ADMIN_LOCALE, "players");
     </label>
   </>
 )}
+
+<script>
+  import "../../lib/registration-deadline";
+</script>

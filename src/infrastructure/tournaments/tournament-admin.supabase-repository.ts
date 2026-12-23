@@ -37,6 +37,8 @@ export interface TournamentRow {
   approval: string;
   status: string;
   starts_at: string;
+  /** Falta si no está su migración. */
+  registration_closes_at?: string | null;
   rules: string;
   stream_url: string | null;
   /** Falta si no está su migración. */
@@ -69,6 +71,7 @@ export const toTournament = (row: TournamentRow): Tournament => ({
   approval: row.approval as ApprovalMode,
   status: row.status as TournamentStatus,
   startsAt: row.starts_at,
+  registrationClosesAt: row.registration_closes_at ?? null,
   rules: row.rules,
   streamUrl: row.stream_url,
   courtesyMinutes: row.courtesy_minutes ?? COURTESY_MINUTES.default,
@@ -104,6 +107,7 @@ const toNewRow = (
   is_private: tournament.isPrivate,
   approval: tournament.approval,
   starts_at: tournament.startsAt,
+  registration_closes_at: tournament.registrationClosesAt,
   rules: tournament.rules,
   stream_url: tournament.streamUrl,
   courtesy_minutes: tournament.courtesyMinutes,
@@ -316,6 +320,7 @@ export function createSupabaseTournamentAdminRepository(
           capacity: settings.capacity,
           approval: settings.approval,
           starts_at: settings.startsAt,
+          registration_closes_at: settings.registrationClosesAt,
           rules: settings.rules,
           stream_url: settings.streamUrl,
           courtesy_minutes: settings.courtesyMinutes,
