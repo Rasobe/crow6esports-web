@@ -12,12 +12,17 @@ export interface SitemapPageGroup<L extends string> {
   versions: GroupVersion<L>[];
 }
 
+/** Una sección con listado y artículos: las noticias o las guías. */
+export interface SitemapSection {
+  route: string;
+  articles: readonly Article[];
+}
+
 interface SitemapInput<L extends string> {
   locales: readonly L[];
   liveRoutes: readonly string[];
-  newsRoute: string;
   homeRoute: string;
-  articles: readonly Article[];
+  sections: readonly SitemapSection[];
 }
 
 const HOME_PRIORITY = "1.0";
@@ -29,7 +34,7 @@ const ARTICLE_PRIORITY = "0.6";
  * - Las páginas fijas salen en todos los idiomas sin lastmod: no hay una fecha fiable de su
  *   último cambio, y la del despliegue cambiaría en cada publicación aunque la página no
  *   cambie (Google deja de fiarse del lastmod de un sitio si no es exacto).
- * - El listado de noticias de un idioma solo sale si hay artículos en ese idioma (vacío se
+ * - El listado de noticias o guías de un idioma solo sale si hay artículos en ese idioma (vacío se
  *   queda en noindex y fuera), con la fecha de su artículo más reciente.
  * - Cada artículo sale con su fecha real (actualización o publicación). Solo se enlaza con su
  *   traducción cuando existe; sin ella es una página suelta, sin hreflang.
@@ -37,30 +42,49 @@ const ARTICLE_PRIORITY = "0.6";
 export function getSitemapGroups<L extends string>({
   locales,
   liveRoutes,
-  newsRoute,
   homeRoute,
-  articles,
+  sections,
 }: SitemapInput<L>): SitemapPageGroup<L>[] {
-  const articlesIn = (locale: L) => articles.filter((article) => article.locale === locale);
-  const newestIn = (locale: L) =>
-    new Date(Math.max(...articlesIn(locale).map((article) => lastModified(article).getTime())));
-  const newsLive = liveRoutes.includes(newsRoute);
-
   const pages = liveRoutes.flatMap((route) => {
-    const isNews = route === newsRoute;
-    const versions = locales
-      .filter((locale) => !isNews || articlesIn(locale).length > 0)
-      .map((locale) => ({ locale, path: route, ...(isNews ? { lastmod: newestIn(locale) } : {}) }));
+    const section = sections.find((candidate) => candidate.route === route);
+    const versions = section
+      ? listVersions(section, locales)
+      : locales.map((locale) => ({ locale, path: route }));
 
     return versions.length === 0
       ? []
       : [{ priority: route === homeRoute ? HOME_PRIORITY : PAGE_PRIORITY, versions }];
   });
 
-  if (!newsLive) return pages;
+  const articles = sections
+    .filter(({ route }) => liveRoutes.includes(route))
+    .flatMap((section) => articleGroups(section, locales));
 
+  return [...pages, ...articles];
+}
+
+/** El listado, solo en los idiomas con artículos y con la fecha del más reciente. */
+function listVersions<L extends string>(
+  { route, articles }: SitemapSection,
+  locales: readonly L[],
+): GroupVersion<L>[] {
+  return locales.flatMap((locale) => {
+    const dates = articles
+      .filter((article) => article.locale === locale)
+      .map((article) => lastModified(article).getTime());
+    return dates.length === 0
+      ? []
+      : [{ locale, path: route, lastmod: new Date(Math.max(...dates)) }];
+  });
+}
+
+/** Cada artículo con su traducción, si existe. */
+function articleGroups<L extends string>(
+  { route, articles }: SitemapSection,
+  locales: readonly L[],
+): SitemapPageGroup<L>[] {
   const done = new Set<string>();
-  const articleGroups = articles.flatMap((article) => {
+  return articles.flatMap((article) => {
     if (done.has(article.slug) || !locales.includes(article.locale as L)) return [];
 
     const translation = findTranslation(article, articles);
@@ -72,12 +96,10 @@ export function getSitemapGroups<L extends string>({
         priority: ARTICLE_PRIORITY,
         versions: members.map((member) => ({
           locale: member.locale as L,
-          path: `${newsRoute}/${member.slug}`,
+          path: `${route}/${member.slug}`,
           lastmod: lastModified(member),
         })),
       },
     ];
   });
-
-  return [...pages, ...articleGroups];
 }

@@ -1,0 +1,22 @@
+---
+import "./guides-page.scss";
+import type { Article } from "@/domain/news/article";
+import { createTranslator } from "@/ui/i18n";
+import { ArticleList } from "@/ui/features/news/components";
+import { PageHeader } from "@/ui/shared/components";
+
+interface Props {
+  guides: readonly Article[];
+}
+
+const { guides } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "guides");
+---
+
+<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+
+{guides.length === 0 ? (
+  <p class="guides-empty">{t("empty")}</p>
+) : (
+  <ArticleList articles={guides} label={t("list_label")} section="guides" />
+)}

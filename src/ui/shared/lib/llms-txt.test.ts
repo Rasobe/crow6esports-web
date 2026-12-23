@@ -32,6 +32,7 @@ const site = {
   ],
   predictionEvents: [{ route: "/predictions/rlcs-kickoff", name: "RLCS Kick-Off" }],
   tournaments: [],
+  guides: [{ ...article, slug: "tryouts", title: "Tryouts" }],
   articles: [article, { ...article, slug: "copa-results", locale: "en" as const }],
 };
 
@@ -60,6 +61,11 @@ describe("buildLlmsTxt", () => {
     );
     expect(text).not.toContain("/es/news/copa-results");
     expect(text).toContain("(https://crow6esports.com/en/news/copa-results)");
+  });
+
+  it("lists the guides apart from the news", () => {
+    expect(text).toMatch(/^## Guías$/m);
+    expect(text).toContain("- [Tryouts](https://crow6esports.com/es/guides/tryouts)");
   });
 
   it("lists each public tournament with its mode, format and date", () => {

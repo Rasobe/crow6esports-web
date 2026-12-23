@@ -102,6 +102,32 @@
       color: var(--brand);
     }
 
+    strong {
+      color: var(--text-primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: var(--space-3) var(--space-4);
+      border: var(--line-subtle);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-md);
+      letter-spacing: var(--tracking-normal);
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+    }
+
     img {
       max-width: 100%;
       height: auto;

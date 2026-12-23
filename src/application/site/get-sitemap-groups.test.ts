@@ -20,9 +20,8 @@ const groupsFor = (articles: Article[], routes = liveRoutes) =>
   getSitemapGroups({
     locales: ["es", "en"],
     liveRoutes: routes,
-    newsRoute: "/news",
     homeRoute: "/",
-    articles,
+    sections: [{ route: "/news", articles }],
   });
 
 const paths = (articles: Article[], routes?: string[]) =>
@@ -149,5 +148,23 @@ describe("getSitemapGroups with articles", () => {
 
   it("does not list articles when the news page is not live", () => {
     expect(paths([article({})], ["/"])).toEqual(["es:/", "en:/"]);
+  });
+
+  it("keeps each section under its own route", () => {
+    const groups = getSitemapGroups({
+      locales: ["es"],
+      liveRoutes: ["/news", "/guides"],
+      homeRoute: "/",
+      sections: [
+        { route: "/news", articles: [article({ slug: "noticia" })] },
+        { route: "/guides", articles: [article({ slug: "guia" })] },
+      ],
+    });
+    expect(groups.flatMap(({ versions }) => versions.map(({ path }) => path))).toEqual([
+      "/news",
+      "/guides",
+      "/news/noticia",
+      "/guides/guia",
+    ]);
   });
 });

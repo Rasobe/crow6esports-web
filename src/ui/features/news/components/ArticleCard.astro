@@ -2,22 +2,24 @@
 import { newsCoverFallback, newsCoverSrcset } from "@/ui/shared/lib/responsive-image";
 import "./article-card.scss";
 import { ROUTES } from "@config/routes";
-import type { Article } from "@/domain/news/article";
+import type { Article, ArticleSection } from "@/domain/news/article";
 import { createTranslator, localizePath } from "@/ui/i18n";
 
 interface Props {
   article: Article;
+  section?: ArticleSection;
   /** Nivel del título: h2 cuando la card cuelga directamente del h1 de la página. */
   headingLevel?: 2 | 3;
   /** La noticia más reciente del listado: más grande y con la portada cargada al momento. */
   featured?: boolean;
 }
 
-const { article, headingLevel = 3, featured = false } = Astro.props;
+const { article, section = "news", headingLevel = 3, featured = false } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "news");
-const href = localizePath(locale, `${ROUTES.news}/${article.slug}`);
+const tSection = createTranslator(locale, section);
+const href = localizePath(locale, `${ROUTES[section]}/${article.slug}`);
 const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(
   article.date,
 );
@@ -52,7 +54,7 @@ const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "U
       </p>
       <Heading class="article-card__title">{article.title}</Heading>
       <p class="article-card__excerpt">{article.excerpt}</p>
-      <span class="article-card__more">{t("read_more")}</span>
+      <span class="article-card__more">{tSection("read_more")}</span>
     </div>
   </a>
 </article>
