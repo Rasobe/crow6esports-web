@@ -7,7 +7,22 @@ import {
   rankCapIssue,
   slugFromName,
   startersFor,
+  defaultRegistrationClose,
 } from "./tournament";
+
+describe("defaultRegistrationClose", () => {
+  const start = "2027-02-06T16:00:00.000Z";
+
+  it("cierra 48 horas antes de empezar", () => {
+    expect(defaultRegistrationClose(start, new Date("2027-01-20T10:00:00.000Z"))).toBe(
+      "2027-02-04T16:00:00.000Z",
+    );
+  });
+
+  it("con menos de 48 horas por delante, cierra al empezar", () => {
+    expect(defaultRegistrationClose(start, new Date("2027-02-05T10:00:00.000Z"))).toBe(start);
+  });
+});
 
 describe("modalidades", () => {
   it("pide los titulares de cada modalidad y equipo salvo en 1v1", () => {

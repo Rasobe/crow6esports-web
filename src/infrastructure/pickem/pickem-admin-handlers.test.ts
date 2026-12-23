@@ -76,9 +76,9 @@ describe("pickem event handler", () => {
   it("refuses an end date before the start and a taken slug", async () => {
     const { createEvent } = setup({ createEvent: vi.fn().mockResolvedValue(null) });
     expect(location(await createEvent(post({ ...valid, endsOn: "2027-03-01" })))).toBe(
-      "/admin/pickem?error=invalid",
+      "/admin/pickem/new?error=invalid",
     );
-    expect(location(await createEvent(post(valid)))).toBe("/admin/pickem?error=slug_taken");
+    expect(location(await createEvent(post(valid)))).toBe("/admin/pickem/new?error=slug_taken");
   });
 });
 

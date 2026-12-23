@@ -6,6 +6,7 @@ import { createTournamentHandler } from "@/infrastructure/tournaments/tournament
 const handleCreate = createTournamentHandler({
   getRepository: () => container.tournamentAdminRepository,
   createCode: createPrivateCode,
+  now: () => new Date(),
 });
 
 export const POST: APIRoute = ({ request }) => handleCreate(request);

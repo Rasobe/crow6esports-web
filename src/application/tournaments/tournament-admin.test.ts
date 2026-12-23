@@ -36,6 +36,7 @@ const draft: Omit<NewTournament, "slug"> = {
   bestOf: { upper: 5, lower: 5, swiss: 5, final: 7 },
   grandFinalReset: true,
   maxRank: null,
+  registrationClosesAt: null,
   swiss: null,
 };
 const swiss = { groups: 1, wins: 3, losses: 3, playoffFormat: "single_elim" } as const;

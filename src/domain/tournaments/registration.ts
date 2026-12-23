@@ -87,12 +87,33 @@ export function initialEntryStatus(
   return tournament.approval === "manual" ? "pending" : "accepted";
 }
 
+export const isPastDeadline = (
+  { registrationClosesAt }: Pick<Tournament, "registrationClosesAt">,
+  now: Date,
+): boolean => registrationClosesAt !== null && Date.parse(registrationClosesAt) <= now.getTime();
+
+/** El staff la ha abierto y no ha pasado la fecha límite. */
+export const isRegistrationOpen = (
+  tournament: Pick<Tournament, "status" | "registrationClosesAt">,
+  now: Date,
+): boolean => tournament.status === "registration" && !isPastDeadline(tournament, now);
+
+/** Lo que se enseña al público: pasado el plazo, la inscripción ya no sale como abierta. */
+export const publicStatus = (
+  tournament: Pick<Tournament, "status" | "registrationClosesAt">,
+  now: Date,
+): Tournament["status"] | "registration_closed" =>
+  tournament.status === "registration" && isPastDeadline(tournament, now)
+    ? "registration_closed"
+    : tournament.status;
+
 /** Quién puede inscribir a un equipo: su dueño o un manager, con la inscripción abierta. */
 export const canRegisterTeam = (
-  tournament: Pick<Tournament, "mode" | "status">,
+  tournament: Pick<Tournament, "mode" | "status" | "registrationClosesAt">,
   role: TeamRole | null,
+  now: Date,
 ): boolean =>
-  tournament.status === "registration" && needsTeam(tournament.mode) && canManageTeam(role);
+  isRegistrationOpen(tournament, now) && needsTeam(tournament.mode) && canManageTeam(role);
 
 /** Aceptado, con el check-in abierto y sin hacerlo: si no lo hace, no juega. */
 export const needsCheckIn = (

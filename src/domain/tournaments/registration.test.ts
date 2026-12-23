@@ -3,6 +3,8 @@ import {
   canRegisterTeam,
   canWithdraw,
   initialEntryStatus,
+  isRegistrationOpen,
+  publicStatus,
   takenPlayers,
   validateRoster,
 } from "./registration";
@@ -67,18 +69,56 @@ describe("initialEntryStatus", () => {
   });
 });
 
+const NOW = new Date("2027-02-04T21:00:00.000Z");
+
+describe("fecha límite de inscripción", () => {
+  const withDeadline = (registrationClosesAt: string | null) =>
+    ({ mode: "3v3", status: "registration", registrationClosesAt }) as const;
+
+  it("cierra justo a la hora, aunque el staff no haya abierto el check-in", () => {
+    const before = withDeadline("2027-02-04T21:00:01.000Z");
+    const past = withDeadline(NOW.toISOString());
+    expect(isRegistrationOpen(before, NOW)).toBe(true);
+    expect(publicStatus(before, NOW)).toBe("registration");
+    expect(isRegistrationOpen(past, NOW)).toBe(false);
+    expect(publicStatus(past, NOW)).toBe("registration_closed");
+    expect(canRegisterTeam(past, "owner", NOW)).toBe(false);
+  });
+
+  it("sin fecha límite, manda el estado del torneo", () => {
+    expect(isRegistrationOpen(withDeadline(null), NOW)).toBe(true);
+  });
+
+  it("con el check-in abierto se enseña el check-in, no el plazo", () => {
+    const checkIn = { status: "check_in", registrationClosesAt: NOW.toISOString() } as const;
+    expect(publicStatus(checkIn, NOW)).toBe("check_in");
+  });
+});
+
 describe("canRegisterTeam", () => {
   it("deja al dueño y a los managers, no a los miembros", () => {
-    const open = { mode: "3v3", status: "registration" } as const;
-    expect(canRegisterTeam(open, "owner")).toBe(true);
-    expect(canRegisterTeam(open, "manager")).toBe(true);
-    expect(canRegisterTeam(open, "member")).toBe(false);
-    expect(canRegisterTeam(open, null)).toBe(false);
+    const open = { mode: "3v3", status: "registration", registrationClosesAt: null } as const;
+    expect(canRegisterTeam(open, "owner", NOW)).toBe(true);
+    expect(canRegisterTeam(open, "manager", NOW)).toBe(true);
+    expect(canRegisterTeam(open, "member", NOW)).toBe(false);
+    expect(canRegisterTeam(open, null, NOW)).toBe(false);
   });
 
   it("solo con la inscripción abierta y en modalidades de equipo", () => {
-    expect(canRegisterTeam({ mode: "3v3", status: "check_in" }, "owner")).toBe(false);
-    expect(canRegisterTeam({ mode: "1v1", status: "registration" }, "owner")).toBe(false);
+    expect(
+      canRegisterTeam(
+        { mode: "3v3", status: "check_in", registrationClosesAt: null },
+        "owner",
+        NOW,
+      ),
+    ).toBe(false);
+    expect(
+      canRegisterTeam(
+        { mode: "1v1", status: "registration", registrationClosesAt: null },
+        "owner",
+        NOW,
+      ),
+    ).toBe(false);
   });
 });
 

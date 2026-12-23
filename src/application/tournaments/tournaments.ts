@@ -5,6 +5,8 @@ import { bracketForecast, type BracketForecast } from "@/domain/tournaments/brac
 import { toBracketTeams, type PublicEntry } from "@/domain/tournaments/entry";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import {
+  isPastDeadline,
+  isRegistrationOpen,
   needsCheckIn,
   RegistrationWriteError,
   validateRoster,
@@ -122,11 +124,16 @@ export interface TournamentPlayer {
   entries: MyEntry[];
   /** Los equipos que puede inscribir ahora, con su plantilla. */
   teams: Team[];
-  /** Sus inscripciones que aún puede cambiar: hasta el check-in. */
+  /** Sus inscripciones que aún puede cambiar: hasta la fecha límite o el check-in. */
   rosters: EditableRoster[];
 }
 
-const canEditRosters = (tournament: Pick<Tournament, "mode" | "status">, entries: MyEntry[]) =>
+const canEditRosters = (
+  tournament: Pick<Tournament, "mode" | "status" | "registrationClosesAt">,
+  entries: MyEntry[],
+  now: Date,
+) =>
+  !isPastDeadline(tournament, now) &&
   (tournament.status === "registration" || tournament.status === "check_in") &&
   needsTeam(tournament.mode) &&
   entries.some((entry) => entry.canManage && entry.checkedInAt === null);
@@ -136,9 +143,10 @@ export async function getTournamentPlayer(
   account: TournamentAccount,
   teamAccount: TeamAccount,
   teamDirectory: TeamDirectory,
-  tournament: Pick<Tournament, "slug" | "mode" | "status">,
+  tournament: Pick<Tournament, "slug" | "mode" | "status" | "registrationClosesAt">,
+  now: Date,
 ): Promise<TournamentPlayer> {
-  const canRegister = tournament.status === "registration" && needsTeam(tournament.mode);
+  const canRegister = isRegistrationOpen(tournament, now) && needsTeam(tournament.mode);
   const [entries, mine] = await Promise.all([
     account.myEntries(tournament.slug),
     canRegister ? teamAccount.listMine() : [],
@@ -151,22 +159,35 @@ export async function getTournamentPlayer(
         .filter((team) => canManageTeam(team.role) && !registered.has(team.name))
         .map((team) => teamDirectory.findById(team.id)),
     ),
-    canEditRosters(tournament, entries) ? account.myRosterOptions(tournament.slug) : [],
+    canEditRosters(tournament, entries, now) ? account.myRosterOptions(tournament.slug) : [],
   ]);
   return { entries, teams: teams.filter((team) => team !== null), rosters };
 }
 
+/** `registrationClosesAt` solo se busca con la inscripción abierta: después ya no cambia nada. */
+export type MyTournamentItem = MyTournament & Pick<Tournament, "registrationClosesAt">;
+
 export interface MyTournaments {
   /** Por jugar o en juego, el más cercano primero. */
-  active: MyTournament[];
+  active: MyTournamentItem[];
   /** Terminados, el más reciente primero. */
-  finished: MyTournament[];
+  finished: MyTournamentItem[];
 }
 
-export async function getMyTournaments(account: TournamentAccount): Promise<MyTournaments> {
-  const all = (await account.myTournaments()).toSorted((a, b) =>
-    a.startsAt.localeCompare(b.startsAt),
-  );
+export async function getMyTournaments(
+  account: TournamentAccount,
+  directory: Pick<TournamentDirectory, "findBySlug">,
+): Promise<MyTournaments> {
+  const mine = await account.myTournaments();
+  const all = (
+    await Promise.all(
+      mine.map(async (item) => {
+        const tournament =
+          item.status === "registration" ? await directory.findBySlug(item.slug) : null;
+        return { ...item, registrationClosesAt: tournament?.registrationClosesAt ?? null };
+      }),
+    )
+  ).toSorted((a, b) => a.startsAt.localeCompare(b.startsAt));
   return {
     active: all.filter((item) => item.status !== "finished"),
     finished: all.filter((item) => item.status === "finished").reverse(),

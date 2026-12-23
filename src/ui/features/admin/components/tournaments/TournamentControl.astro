@@ -6,7 +6,9 @@ import type { TournamentAdminDetail } from "@/application/tournaments/tournament
 import { bracketForecast, canPredictBracket } from "@/domain/tournaments/bracket-prediction";
 import { isParticipant } from "@/domain/tournaments/entry";
 import { TOURNAMENT_STATUSES, type TournamentStatus } from "@/domain/tournaments/tournament";
-import { adminTranslator } from "../../lib/admin-i18n";
+import { isPastDeadline } from "@/domain/tournaments/registration";
+import { formatDateTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import { TOURNAMENT_STATUS_LABELS } from "../../lib/tournament-labels";
 
 interface Props {
@@ -56,13 +58,23 @@ function liveStep(): Step {
   return { hint: t("results_hint"), buttons: undo };
 }
 
+function registrationHint(): string {
+  const { capacity, registrationClosesAt } = tournament;
+  if (!registrationClosesAt) return t("registration_hint", { accepted, capacity });
+  const date = formatDateTime(ADMIN_LOCALE, new Date(registrationClosesAt));
+  const key = isPastDeadline(tournament, new Date())
+    ? "registration_closed_hint"
+    : "registration_until_hint";
+  return t(key, { accepted, capacity, date });
+}
+
 const steps: Record<TournamentStatus, () => Step> = {
   draft: () => ({
     hint: t("draft_hint"),
     buttons: [{ label: t("open_registration"), intent: "status", status: "registration" }],
   }),
   registration: () => ({
-    hint: t("registration_hint", { accepted, capacity: tournament.capacity }),
+    hint: registrationHint(),
     buttons: [{ label: t("open_check_in"), intent: "status", status: "check_in" }],
   }),
   check_in: () => ({

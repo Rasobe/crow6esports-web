@@ -14,6 +14,7 @@ const rules = {
   bestOf: { upper: 3, lower: 3, final: 3, swiss: 3 },
   grandFinalReset: false,
   maxRank: null,
+  registrationClosesAt: null,
   finishedAt: null,
   dataPurgedAt: null,
 } as Pick<Tournament, "id" | "bestOf" | "grandFinalReset">;

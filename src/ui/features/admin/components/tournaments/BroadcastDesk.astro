@@ -129,17 +129,19 @@ const seriesHref = ({ match }: DeskSeries) => `${deskPath}?m=${match.id}`;
               <p class="desk__kicker">
                 {t("series_number", { n: view.number })} · {view.round} · BO{view.bestOf}
               </p>
-              <p class:list={["desk__status", { "is-on-air": isSelectedOnAir }]}>
-                {isSelectedOnAir ? t("stage.on_air") : t("stage.preview")}
-              </p>
-              <a
-                class="desk__casters"
-                href={`/admin/tournaments/${tournament.slug}/casters?m=${selected.id}`}
-                target="_blank"
-                rel="noopener"
-              >
-                {t("casters_link")}
-              </a>
+              <div class="desk__status-row">
+                <p class:list={["desk__status", { "is-on-air": isSelectedOnAir }]}>
+                  {isSelectedOnAir ? t("stage.on_air") : t("stage.preview")}
+                </p>
+                <a
+                  class="desk__casters"
+                  href={`/admin/tournaments/${tournament.slug}/casters?m=${selected.id}`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {t("casters_link")}
+                </a>
+              </div>
             </div>
             {!isSelectedOnAir && (
               <form method="post" action={deskAction} data-desk-action>
