@@ -67,55 +67,57 @@ const sheetKey = [
       <p class="caster__empty">{t("no_series")}</p>
     ) : (
       <>
-        <nav class="caster__series" aria-label={t("series_label")} data-caster-region="series">
-          <CasterSeriesList
-            page={page}
-            broadcast={broadcast}
-            context={context}
-            selectedId={match?.id ?? null}
-            hrefOf={hrefOf}
-          />
-        </nav>
+        <div class="caster__stage">
+          <nav class="caster__series" aria-label={t("series_label")} data-caster-region="series">
+            <CasterSeriesList
+              page={page}
+              broadcast={broadcast}
+              context={context}
+              selectedId={match?.id ?? null}
+              hrefOf={hrefOf}
+            />
+          </nav>
 
-        <section class="caster__sheet" aria-label={t("sheet_label")} data-caster-sheet>
-          <div data-caster-region="versus">
-            {!match || !teams ? (
-              <p class="caster__empty">{t("empty")}</p>
-            ) : (
-              // Con la serie en antena, la barra de arriba ya lo dice todo
-              !(isOnAir && match.status !== "finished") && (
-                <CasterVersus sheet={sheet} teams={teams} order={order} context={context} />
-              )
-            )}
-          </div>
-          <div class="caster__facts">
-            <section data-caster-region="forecast">
-              {teams && (
-                <CasterForecast
-                  forecast={sheet.forecast}
-                  isFinished={match?.status === "finished"}
-                  teams={[teams[order[0]], teams[order[1]]]}
-                />
+          <section class="caster__sheet" aria-label={t("sheet_label")} data-caster-sheet>
+            <div data-caster-region="versus">
+              {!match || !teams ? (
+                <p class="caster__empty">{t("empty")}</p>
+              ) : (
+                // Con la serie en antena, la barra de arriba ya lo dice todo
+                !(isOnAir && match.status !== "finished") && (
+                  <CasterVersus sheet={sheet} teams={teams} order={order} context={context} />
+                )
               )}
-            </section>
-            {hasHistory && (
-              <section data-caster-region="meetings">
-                {teams && <CasterMeetings sheet={sheet} teams={teams} />}
+            </div>
+            <div class="caster__facts">
+              <section data-caster-region="forecast">
+                {teams && (
+                  <CasterForecast
+                    forecast={sheet.forecast}
+                    isFinished={match?.status === "finished"}
+                    teams={[teams[order[0]], teams[order[1]]]}
+                  />
+                )}
               </section>
-            )}
-          </div>
-          <div class="caster__teams">
-            {SIDES.map((side, index) => (
-              <CasterTeamCard
-                side={side}
-                team={teams?.[order[index as 0 | 1]] ?? null}
-                match={match}
-                context={context}
-                hasHistory={hasHistory}
-              />
-            ))}
-          </div>
-        </section>
+              {hasHistory && (
+                <section data-caster-region="meetings">
+                  {teams && <CasterMeetings sheet={sheet} teams={teams} />}
+                </section>
+              )}
+            </div>
+            <div class="caster__teams">
+              {SIDES.map((side, index) => (
+                <CasterTeamCard
+                  side={side}
+                  team={teams?.[order[index as 0 | 1]] ?? null}
+                  match={match}
+                  context={context}
+                  hasHistory={hasHistory}
+                />
+              ))}
+            </div>
+          </section>
+        </div>
 
         <section class="caster__bracket" aria-label={t("bracket")} data-caster-region="bracket">
           <h2 class="caster__heading">{t("bracket")}</h2>

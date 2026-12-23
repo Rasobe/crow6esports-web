@@ -27,10 +27,17 @@
 
   .caster__main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-4) 0;
+  }
+
+  // La lista se queda fija solo dentro de este bloque: así nunca llega a tapar el cuadro
+  .caster__stage {
+    display: grid;
     grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
     gap: var(--space-6);
     align-items: start;
-    padding: var(--space-4) var(--space-4) 0;
 
     @include below(lg) {
       grid-template-columns: minmax(0, 1fr);
@@ -60,7 +67,6 @@
   }
 
   .caster__bracket {
-    grid-column: 1 / -1;
     min-width: 0;
     padding-top: var(--space-6);
     border-top: var(--line);
