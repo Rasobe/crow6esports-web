@@ -8,6 +8,7 @@ import { discordAvatarSrc } from "@/domain/players/public-player";
 import { MMR_MAX, MMR_MIN, PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { AccountTabs, PageHeader } from "@/ui/shared/components";
+import { Icon } from "@/ui/shared/components/icons";
 import { TextField } from "@/ui/shared/components/text-field";
 import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
@@ -53,7 +54,46 @@ const review = state.kind === "ready" ? state.profile.review : null;
 const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
 ---
 
-<PageHeader compact eyebrow={te("eyebrow")} title={te("title")} description={te("description")} />
+<PageHeader
+  compact
+  eyebrow={te("eyebrow")}
+  title={te("title")}
+  description={state.kind === "ready" ? undefined : te("description")}
+/>
+{state.kind === "ready" && (
+  <section class="player-strip" aria-label={state.profile.displayName}>
+    <div class="player-strip__inner">
+      <span class="player-strip__frame" aria-hidden="true">
+        {avatar ? (
+          <img src={avatar} alt="" width="56" height="56" referrerpolicy="no-referrer" />
+        ) : (
+          state.profile.displayName.trim().charAt(0).toUpperCase() || "?"
+        )}
+      </span>
+      <div class="player-strip__identity">
+        <h2 class="player-strip__name">{state.profile.displayName}</h2>
+        <button type="button" class="player-strip__info" aria-label={te("identity_hint")}>
+          <Icon name="info" size={18} />
+          <span class="player-strip__tip" aria-hidden="true">
+            {te("identity_hint")}
+          </span>
+        </button>
+        {review && (
+          <span class:list={["player-strip__status", `player-strip__status--${review.status}`]}>
+            {review.status === "verified" && <Icon name="check" size={14} />}
+            {te(`review.${review.status}_title`)}
+          </span>
+        )}
+      </div>
+      <a
+        class="btn btn--outline btn--md player-strip__link"
+        href={localizePath(locale, playerPath(state.profile.publicId))}
+      >
+        {te("view_public")}
+      </a>
+    </div>
+  </section>
+)}
 <AccountTabs current="profile" />
 
 <div class="player-account">
@@ -91,134 +131,116 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
   )}
 
   {state.kind === "ready" && (
-    <div class="player-edit__layout">
-      <aside class="player-panel player-identity">
-        <span class="player-identity__frame" aria-hidden="true">
-          {avatar ? (
-            <img src={avatar} alt="" width="112" height="112" referrerpolicy="no-referrer" />
-          ) : (
-            state.profile.displayName.trim().charAt(0).toUpperCase() || "?"
-          )}
-        </span>
-        <h2 class="player-profile__block-title">{state.profile.displayName}</h2>
-        <p class="player-profile__note">{te("identity_hint")}</p>
-        <a
-          class="btn btn--outline btn--md"
-          href={localizePath(locale, playerPath(state.profile.publicId))}
-        >
-          {te("view_public")}
-        </a>
-      </aside>
-      <form class="player-edit player-panel" method="post" action="/api/players/profile">
-        <input type="hidden" name="locale" value={locale} />
-        <h2 class="player-edit__legend">{te("form_title")}</h2>
+    <form class="player-edit player-panel" method="post" action="/api/players/profile">
+      <input type="hidden" name="locale" value={locale} />
+      <h2 class="player-edit__legend">{te("form_title")}</h2>
 
-        <TextField
-          label={te("tracker_label")}
-          hint={te("tracker_hint")}
-          name="trackerUrl"
-          type="url"
-          inputMode="url"
-          maxLength={300}
-          placeholder="https://rocketleague.tracker.network/rocket-league/profile/epic/..."
-          defaultValue={state.profile.trackerUrl ?? ""}
-        />
+      <TextField
+        label={te("tracker_label")}
+        hint={te("tracker_hint")}
+        name="trackerUrl"
+        type="url"
+        inputMode="url"
+        maxLength={300}
+        placeholder="https://rocketleague.tracker.network/rocket-league/profile/epic/..."
+        defaultValue={state.profile.trackerUrl ?? ""}
+      />
 
-        <details class="tracker-guide" open={!state.profile.trackerUrl}>
-          <summary class="tracker-guide__summary">{te("guide.summary")}</summary>
-          <ol class="tracker-guide__steps">
-            <li>
-              {te("guide.step_open")}{" "}
-              <a
-                href="https://rocketleague.tracker.network/"
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                aria-label={t("external", { label: "rocketleague.tracker.network" })}
-              >
-                rocketleague.tracker.network
-              </a>
-            </li>
-            <li>{te("guide.step_search")}</li>
-            <li>{te("guide.step_copy")}</li>
-            <li>{te("guide.step_paste")}</li>
-          </ol>
-          <p class="tracker-guide__example">
-            <span>{te("guide.example")}</span>
-            <code>
-              https://rocketleague.tracker.network/rocket-league/profile/epic/TuNombre/overview
-            </code>
-          </p>
-          <p class="tracker-guide__tip">{te("guide.tip_mmr")}</p>
-        </details>
+      <details class="tracker-guide" open={!state.profile.trackerUrl}>
+        <summary class="tracker-guide__summary">{te("guide.summary")}</summary>
+        <ol class="tracker-guide__steps">
+          <li>
+            {te("guide.step_open")}{" "}
+            <a
+              href="https://rocketleague.tracker.network/"
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              aria-label={t("external", { label: "rocketleague.tracker.network" })}
+            >
+              rocketleague.tracker.network
+            </a>
+          </li>
+          <li>{te("guide.step_search")}</li>
+          <li>{te("guide.step_copy")}</li>
+          <li>{te("guide.step_paste")}</li>
+        </ol>
+        <p class="tracker-guide__example">
+          <span>{te("guide.example")}</span>
+          <code>
+            https://rocketleague.tracker.network/rocket-league/profile/epic/TuNombre/overview
+          </code>
+        </p>
+        <p class="tracker-guide__tip">{te("guide.tip_mmr")}</p>
+      </details>
 
-        <fieldset class="player-edit__ranks" disabled={ranksLocked}>
-          <legend class="player-edit__legend">{te("ranks_title")}</legend>
-          {review && (
-            <div class:list={["player-review", `player-review--${review.status}`]} role="status">
-              <p class="player-review__title">{te(`review.${review.status}_title`)}</p>
-              <p class="player-review__text">{te(`review.${review.status}_text`)}</p>
-              {review.status === "rejected" && review.reason && (
-                <p class="player-review__reason">
-                  {te("review.reason", { reason: review.reason })}
+      <fieldset class="player-edit__ranks" disabled={ranksLocked}>
+        <legend class="player-edit__legend">{te("ranks_title")}</legend>
+        {review && review.status !== "verified" && (
+          <div class:list={["player-review", `player-review--${review.status}`]} role="status">
+            <p class="player-review__title">{te(`review.${review.status}_title`)}</p>
+            <p class="player-review__text">{te(`review.${review.status}_text`)}</p>
+            {review.status === "rejected" && review.reason && (
+              <p class="player-review__reason">{te("review.reason", { reason: review.reason })}</p>
+            )}
+          </div>
+        )}
+        {ranksLocked ? (
+          <p class="player-edit__locked">{te("ranks_locked")}</p>
+        ) : (
+          <p class="player-profile__note">{te("rank_hint")}</p>
+        )}
+        {review?.status === "verified" && (
+          <p class="player-edit__recheck">{te("review.recheck")}</p>
+        )}
+        <div class="player-edit__rank-grid">
+          {PLAYLISTS.map((playlist) => (
+            <peak-rank
+              class="player-edit__playlist"
+              data-playlist={playlist}
+              data-cutoffs={JSON.stringify(cutoffs[playlist])}
+              data-labels={JSON.stringify(rankLabels)}
+              data-none={te("rank_none")}
+            >
+              <TextField
+                label={te("mmr_label", { playlist })}
+                name={`mmr_${playlist}`}
+                type="number"
+                inputMode="numeric"
+                min={MMR_MIN}
+                max={MMR_MAX}
+                step={1}
+                placeholder="1900"
+                defaultValue={declared(playlist)?.mmr?.toString() ?? ""}
+                disabled={ranksLocked}
+              />
+              <p class="player-edit__peak" aria-live="polite">
+                <img
+                  class="player-edit__peak-icon"
+                  src={rankIconSrc(shownRank(playlist) ?? "bronze_1")}
+                  alt=""
+                  width="40"
+                  height="40"
+                  hidden={!shownRank(playlist)}
+                  data-peak-icon
+                />
+                <span data-peak-label>
+                  {shownRank(playlist) ? rankLabel(t, shownRank(playlist)!) : te("rank_none")}
+                </span>
+              </p>
+              {declared(playlist) && declared(playlist)!.mmr === null && (
+                <p class="player-edit__legacy">
+                  {te("legacy_rank", { rank: rankLabel(t, declared(playlist)!.rank) })}
                 </p>
               )}
-            </div>
-          )}
-          {ranksLocked ? (
-            <p class="player-edit__locked">{te("ranks_locked")}</p>
-          ) : (
-            <p class="player-profile__note">{te("rank_hint")}</p>
-          )}
-          <div class="player-edit__rank-grid">
-            {PLAYLISTS.map((playlist) => (
-              <peak-rank
-                class="player-edit__playlist"
-                data-playlist={playlist}
-                data-cutoffs={JSON.stringify(cutoffs[playlist])}
-                data-labels={JSON.stringify(rankLabels)}
-                data-none={te("rank_none")}
-              >
-                <TextField
-                  label={te("mmr_label", { playlist })}
-                  name={`mmr_${playlist}`}
-                  type="number"
-                  inputMode="numeric"
-                  min={MMR_MIN}
-                  max={MMR_MAX}
-                  step={1}
-                  placeholder="1900"
-                  defaultValue={declared(playlist)?.mmr?.toString() ?? ""}
-                  disabled={ranksLocked}
-                />
-                <p class="player-edit__peak" aria-live="polite">
-                  <img
-                    class="player-edit__peak-icon"
-                    src={rankIconSrc(shownRank(playlist) ?? "bronze_1")}
-                    alt=""
-                    width="40"
-                    height="40"
-                    hidden={!shownRank(playlist)}
-                    data-peak-icon
-                  />
-                  <span data-peak-label>
-                    {shownRank(playlist) ? rankLabel(t, shownRank(playlist)!) : te("rank_none")}
-                  </span>
-                </p>
-                {declared(playlist) && declared(playlist)!.mmr === null && (
-                  <p class="player-edit__legacy">
-                    {te("legacy_rank", { rank: rankLabel(t, declared(playlist)!.rank) })}
-                  </p>
-                )}
-              </peak-rank>
-            ))}
-          </div>
-        </fieldset>
+            </peak-rank>
+          ))}
+        </div>
+      </fieldset>
 
-        <button type="submit" class="btn btn--primary btn--lg player-edit__save">
-          {te("save")}
-        </button>
-      </form>
-    </div>
+      <button type="submit" class="btn btn--primary btn--lg player-edit__save">
+        {te("save")}
+      </button>
+    </form>
   )}
 
   {state.kind === "ready" && (
