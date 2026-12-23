@@ -1,0 +1,709 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  // Se lee de reojo mientras se comenta: letra grande, todo a la vista y el directo siempre arriba
+  .caster {
+    --bar-h: 7.5rem;
+
+    display: block;
+    min-height: 100vh;
+    padding-bottom: var(--space-12);
+    font-size: var(--fs-base);
+
+    p {
+      margin: 0;
+    }
+
+    @include below(md) {
+      --bar-h: 10rem;
+    }
+  }
+
+  .caster__bar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-navbar);
+  }
+
+  .caster__main {
+    display: grid;
+    grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+    padding: var(--space-4) var(--space-4) 0;
+
+    @include below(lg) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .caster__series {
+    @include above(lg) {
+      position: sticky;
+      top: calc(var(--bar-h) + var(--space-4));
+    }
+  }
+
+  .caster__sheet {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+    scroll-margin-top: calc(var(--bar-h) + var(--space-4));
+  }
+
+  .caster__sheet > :empty {
+    display: none;
+  }
+
+  .caster[aria-busy] .caster__sheet {
+    opacity: 0.6;
+  }
+
+  .caster__bracket {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding-top: var(--space-6);
+    border-top: var(--line);
+  }
+
+  .caster__heading {
+    margin: 0 0 var(--space-3);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .caster__label {
+    margin: 0 0 var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-normal);
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .caster__muted {
+    color: var(--text-muted);
+  }
+
+  .caster__empty {
+    padding: var(--space-8);
+    font-size: var(--fs-lg);
+    color: var(--text-muted);
+    text-align: center;
+    background: var(--bg-surface);
+  }
+
+  .caster__facts,
+  .caster__teams {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+
+    @include below(sm) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .caster__facts > section {
+    padding: var(--space-4) var(--space-5);
+    background: var(--bg-surface);
+  }
+
+  // Solo aparece si deja de llegar el directo
+  .caster__status {
+    position: fixed;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    z-index: var(--z-toast);
+    padding: var(--space-2) var(--space-4);
+    font-weight: 700;
+    visibility: hidden;
+    background: var(--danger);
+
+    .caster[data-offline] & {
+      visibility: visible;
+    }
+  }
+
+  [data-score].is-new {
+    animation: caster-score 1.5s var(--ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  @keyframes caster-score {
+    from {
+      color: var(--brand-fg);
+      background: var(--brand);
+    }
+  }
+
+  /* ---------- El directo, siempre arriba ---------- */
+  .caster-live {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4fr) minmax(0, 1fr);
+    gap: var(--space-2) var(--space-6);
+    align-items: center;
+    min-height: var(--bar-h);
+    padding: var(--space-3) var(--space-4);
+    background: var(--bg-surface);
+    border-bottom: 2px solid var(--border-soft);
+
+    &[data-phase="live"] {
+      border-bottom-color: var(--danger);
+    }
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-2);
+    }
+  }
+
+  .caster-live__info {
+    display: grid;
+    gap: var(--space-1);
+    justify-items: start;
+
+    @include below(md) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-1) var(--space-3);
+      align-items: center;
+    }
+  }
+
+  .caster-live__phase {
+    padding: 0 var(--space-2);
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    text-transform: uppercase;
+    background: var(--bg-raised);
+
+    [data-phase="live"] & {
+      background: var(--danger);
+    }
+  }
+
+  .caster-live__tournament {
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @include below(md) {
+      display: none;
+    }
+  }
+
+  .caster-live__round {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
+  .caster-live__score {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+
+    @include below(md) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      gap: var(--space-2);
+    }
+  }
+
+  // Azul a la izquierda y naranja a la derecha, como los campos en la pantalla
+  .caster-live__team {
+    --side: var(--team-blue);
+
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    min-width: 0;
+    background: var(--bg-raised);
+    border-bottom: 4px solid var(--side);
+
+    &.is-right {
+      --side: var(--team-orange);
+
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+  }
+
+  .caster-live__logo {
+    margin-inline: var(--space-3) 0;
+
+    .is-right & {
+      margin-inline: 0 var(--space-3);
+    }
+
+    @include below(md) {
+      display: none;
+    }
+  }
+
+  .caster-live__name {
+    flex: 1;
+    min-width: 0;
+    padding-inline: var(--space-1);
+    overflow: hidden;
+    font-family: var(--ff-display);
+    font-size: clamp(1rem, 2vw, 2.125rem);
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .caster-live__goals {
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 5rem;
+    height: 5rem;
+    font-family: var(--ff-display);
+    font-size: 3.75rem;
+    font-weight: 400;
+    line-height: 1;
+    background: rgb(var(--white-rgb) / 0.08);
+
+    .is-winner & {
+      color: var(--brand);
+    }
+
+    @include below(md) {
+      min-width: 3.25rem;
+      height: 3.5rem;
+      font-size: 2.5rem;
+    }
+  }
+
+  .caster-live__aside {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: end;
+  }
+
+  .caster-live__games {
+    display: flex;
+    gap: var(--space-1);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .caster-live__game {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-muted);
+    border: 1px solid var(--border-soft);
+
+    &.is-left {
+      color: var(--bg-base);
+      background: var(--team-blue);
+    }
+
+    &.is-right {
+      color: var(--bg-base);
+      background: var(--team-orange);
+    }
+
+    @include below(md) {
+      width: 1.75rem;
+      height: 1.75rem;
+    }
+  }
+
+  .caster-live__back {
+    padding: var(--space-1) var(--space-3);
+    font-weight: 700;
+    color: var(--text-primary);
+    text-decoration: none;
+    background: var(--danger);
+
+    @include below(md) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .caster-live__empty {
+    grid-column: 2 / -1;
+    color: var(--text-muted);
+
+    @include below(md) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ---------- Las series, en botones ---------- */
+  .caster-series {
+    display: grid;
+    gap: var(--space-5);
+    scrollbar-color: var(--border-soft) transparent;
+
+    @include above(lg) {
+      max-height: calc(100vh - var(--bar-h) - 2 * var(--space-4));
+      padding-right: var(--space-2);
+      overflow-y: auto;
+    }
+
+    // En el móvil, una tira que se pasa con el dedo: la ficha queda justo debajo
+    @include below(lg) {
+      display: flex;
+      gap: var(--space-4);
+      padding-bottom: var(--space-2);
+      overflow-x: auto;
+    }
+  }
+
+  .caster-series__count {
+    color: var(--text-muted);
+  }
+
+  .caster-series__list {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    @include below(lg) {
+      display: flex;
+
+      > li {
+        flex: 0 0 17rem;
+      }
+    }
+  }
+
+  .caster-series__item {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    color: var(--text-primary);
+    text-decoration: none;
+    background: var(--bg-surface);
+    border: 2px solid var(--border-subtle);
+
+    &.is-on-air {
+      border-left-color: var(--danger);
+    }
+
+    &[aria-current] {
+      background: var(--brand-tint);
+      border-color: var(--brand);
+    }
+  }
+
+  a.caster-series__item:hover {
+    border-color: var(--border-hover);
+  }
+
+  .caster a:focus-visible {
+    outline: 3px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  .caster-series__meta {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
+
+  .caster-series__tally {
+    flex: none;
+    padding: 0 var(--space-1-5);
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    background: var(--danger);
+  }
+
+  .caster-series__team {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    min-height: 2rem;
+
+    strong {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xl);
+      line-height: 1;
+    }
+
+    &[data-result="won"] strong {
+      color: var(--brand);
+    }
+
+    &[data-result="lost"] {
+      color: var(--text-muted);
+    }
+  }
+
+  .caster-series__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &.is-empty {
+      font-size: var(--fs-md);
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+  }
+
+  /* ---------- La serie elegida ---------- */
+  .caster-versus {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+    padding: var(--space-4) var(--space-5);
+    text-align: center;
+    background: var(--bg-surface);
+  }
+
+  .caster-versus__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-4);
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+  }
+
+  .caster-versus__state {
+    padding: 0 var(--space-2);
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    color: var(--text-primary);
+    text-transform: uppercase;
+    background: var(--bg-raised);
+
+    [data-state="live"] & {
+      background: var(--danger);
+    }
+  }
+
+  .caster-versus__score {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: center;
+    width: 100%;
+    font-family: var(--ff-display);
+    font-size: clamp(1.25rem, 2.6vw, 2.125rem);
+    line-height: 1.2;
+    text-transform: uppercase;
+
+    strong {
+      font-weight: 400;
+      color: var(--brand);
+      white-space: nowrap;
+    }
+  }
+
+  .caster-versus__name {
+    overflow-wrap: anywhere;
+
+    &:first-child {
+      text-align: right;
+    }
+
+    &:last-child {
+      text-align: left;
+    }
+  }
+
+  .caster-versus__goals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    justify-content: center;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+      padding: var(--space-1) var(--space-3);
+      background: var(--bg-raised);
+    }
+
+    span {
+      color: var(--text-muted);
+    }
+  }
+
+  .caster .caster-forecast__bar {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-1) var(--space-3);
+    margin-bottom: var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    background: linear-gradient(
+      to right,
+      rgb(var(--brand-rgb) / 0.35) var(--chance),
+      var(--bg-raised) var(--chance)
+    );
+  }
+
+  .caster-team {
+    display: grid;
+    gap: var(--space-5);
+    align-content: start;
+    min-width: 0;
+    padding: var(--space-5);
+    background: var(--bg-surface);
+
+    ul + .caster__label {
+      margin-top: var(--space-5);
+    }
+  }
+
+  .caster-team__head {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    margin-bottom: var(--space-5);
+
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  .caster-team__name {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: clamp(1.5rem, 2.2vw, 2.125rem);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    overflow-wrap: anywhere;
+    text-transform: uppercase;
+  }
+
+  .caster-team__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    color: var(--text-muted);
+  }
+
+  .caster-team__ready {
+    padding: 0 var(--space-2);
+    font-weight: 700;
+    color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .caster-team__record {
+    flex: none;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: 1;
+    color: var(--brand);
+  }
+
+  .caster-players {
+    display: grid;
+    gap: var(--space-2);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+      position: relative;
+      min-height: 4.5rem;
+      padding: var(--space-2) var(--space-3) var(--space-2) 5rem;
+      background: var(--bg-raised);
+    }
+
+    .rank-badge {
+      position: absolute;
+      top: 50%;
+      left: var(--space-3);
+      width: 3.25rem;
+      height: 3.25rem;
+      translate: 0 -50%;
+    }
+  }
+
+  .caster-players__name {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .caster-players__sub {
+    padding: 0 var(--space-1-5);
+    margin-left: var(--space-2);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+    color: var(--text-secondary);
+    vertical-align: middle;
+    border: 1px solid var(--border-soft);
+  }
+
+  .caster-players__detail {
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+  }
+
+  .caster-list {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0;
+    margin: var(--space-2) 0 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      gap: var(--space-3);
+      align-items: baseline;
+    }
+
+    span:not(.caster-list__result) {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .caster-list__result {
+    flex: none;
+    width: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+    background: var(--bg-raised);
+
+    &.is-win {
+      color: var(--brand-fg);
+      background: var(--brand);
+    }
+  }
+}

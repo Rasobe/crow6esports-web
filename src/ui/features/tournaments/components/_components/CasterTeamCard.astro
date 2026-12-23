@@ -1,0 +1,131 @@
+---
+import type { CasterTeam } from "@/application/tournaments/caster-sheet";
+import { isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import RankBadge from "@/ui/features/players/components/rank-badge/RankBadge.astro";
+import { rankLabel } from "@/ui/features/players/lib/rank-label";
+import { createTranslator } from "@/ui/i18n";
+import { TeamMark } from "@/ui/shared/components";
+import type { MatchContext } from "../../lib/match-view";
+
+interface Props {
+  side: "left" | "right";
+  team: CasterTeam | null;
+  match: TournamentMatch | null;
+  context: MatchContext;
+  hasHistory: boolean;
+}
+
+const { side, team, match, context, hasHistory } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.casters");
+const tPlayers = createTranslator(locale, "players");
+const nameOf = (id: string) => context.entries.get(id)?.name ?? "?";
+const isReady =
+  team !== null &&
+  match !== null &&
+  isPlayable(match) &&
+  readyAt(match, match.teamAId === team.entry.id ? "a" : "b") !== null;
+const placeLabel = (place: number | null, placeTo: number | null) => {
+  if (place === null) return t("no_place");
+  return placeTo && placeTo !== place
+    ? t("place_range", { from: place, to: placeTo })
+    : t("place", { n: place });
+};
+---
+
+<article class:list={["caster-team", `caster-team--${side}`]}>
+  <div data-caster-region={`${side}-now`}>
+    {team && (
+      <>
+        <header class="caster-team__head">
+          <span aria-hidden="true">
+            <TeamMark team={{ ...team.entry, tag: team.entry.tag ?? team.entry.name }} size="lg" />
+          </span>
+          <div>
+            <h2 class="caster-team__name">{team.entry.name}</h2>
+            <p class="caster-team__tags">
+              {!context.isSolo && team.entry.tag && <span>{team.entry.tag}</span>}
+              {team.entry.seed !== null && <span>{t("seed", { n: team.entry.seed })}</span>}
+              {isReady && <span class="caster-team__ready">{t("in_room")}</span>}
+            </p>
+          </div>
+          {team.record && (
+            <p class="caster-team__record" title={t("record_label")}>
+              {t("record", { wins: team.record.wins, losses: team.record.losses })}
+            </p>
+          )}
+        </header>
+        <h3 class="caster__label">{t("here")}</h3>
+        {team.path.length === 0 ? (
+          <p class="caster__muted">{t("path_none")}</p>
+        ) : (
+          <ul class="caster-list">
+            {team.path.map((result) => (
+              <li>
+                <span
+                  class:list={["caster-list__result", result.isWin && "is-win"]}
+                  title={t(result.isWin ? "win_long" : "loss_long")}
+                >
+                  {t(result.isWin ? "win" : "loss")}
+                </span>
+                <span>{nameOf(result.opponentId)}</span>
+                <strong>
+                  {result.scoreFor !== null && `${result.scoreFor}-${result.scoreAgainst}`}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </>
+    )}
+  </div>
+
+  {hasHistory && (
+    <div data-caster-region={`${side}-history`}>
+      {team && (
+        <>
+          <h3 class="caster__label">{t("roster")}</h3>
+          <ul class="caster-players">
+            {team.players.map(({ player, career }) => (
+              <li>
+                {player.rank && <RankBadge rank={player.rank} size="lg" />}
+                <p class="caster-players__name">
+                  {player.displayName}
+                  {!player.isStarter && <span class="caster-players__sub">{t("substitute")}</span>}
+                </p>
+                <p class="caster-players__detail">
+                  {player.rank ? rankLabel(tPlayers, player.rank) : t("no_rank")}
+                </p>
+                {career && !context.isSolo && (
+                  <p class="caster-players__detail">
+                    {career.tournaments === 0 ? t("player_new") : t("player_career", { ...career })}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          <h3 class="caster__label">{t("career")}</h3>
+          {!team.career ? (
+            <p class="caster__muted">{t("career_unknown")}</p>
+          ) : team.career.tournaments.length === 0 ? (
+            <p class="caster__muted">{t("career_none")}</p>
+          ) : (
+            <>
+              <p>{t("career_summary", { ...team.career.summary })}</p>
+              <ul class="caster-list">
+                {team.career.tournaments.map(({ name, place, placeTo }) => (
+                  <li>
+                    <span>{name}</span>
+                    <strong>{placeLabel(place, placeTo)}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  )}
+</article>

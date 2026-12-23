@@ -1,0 +1,44 @@
+---
+import type { CasterTeam } from "@/application/tournaments/caster-sheet";
+import type { SeriesForecast } from "@/domain/tournaments/series-forecast";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  isFinished: boolean;
+  forecast: SeriesForecast | null;
+  /** Los dos equipos, de izquierda a derecha. */
+  teams: readonly [CasterTeam, CasterTeam];
+}
+
+const { forecast, teams, isFinished } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.casters");
+const favourite = teams.find(({ entry }) => entry.id === forecast?.winnerId);
+const chanceLeft = !forecast
+  ? 50
+  : favourite === teams[0]
+    ? forecast.chance
+    : 100 - forecast.chance;
+---
+
+<h3 class="caster__label">{t("forecast")}</h3>
+{forecast && favourite ? (
+  <>
+    <p class="caster-forecast__bar" style={`--chance: ${chanceLeft}%`}>
+      <span>{chanceLeft} %</span>
+      <span>{100 - chanceLeft} %</span>
+    </p>
+    <p>
+      <strong>
+        {t("forecast_pick", {
+          team: favourite.entry.name,
+          score: `${forecast.winnerMaps}-${forecast.loserMaps}`,
+        })}
+        .
+      </strong>{" "}
+      {forecast.reason[locale]}
+    </p>
+  </>
+) : (
+  <p class="caster__muted">{t(isFinished ? "forecast_missing" : "forecast_none")}</p>
+)}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { seriesPath } from "./caster-sheet";
+import { featuredSeries, meetingsOf, seriesPath } from "./caster-sheet";
 import type { TournamentMatch } from "./tournament-bracket";
 
 const series = (id: string, round: number, extra: Partial<TournamentMatch>) =>
@@ -38,5 +38,32 @@ describe("seriesPath", () => {
     expect(seriesPath(matches, "y")).toEqual([
       { matchId: "first", number: 1, opponentId: "x", scoreFor: 1, scoreAgainst: 2, isWin: false },
     ]);
+  });
+});
+
+describe("meetingsOf", () => {
+  it("gives the score in the order asked for", () => {
+    const matches = [series("first", 1, {}), series("other", 2, { teamBId: "z" })];
+    expect(meetingsOf(matches, "y", "x")).toEqual([
+      { matchId: "first", scoreA: 1, scoreB: 2, winner: "b" },
+    ]);
+  });
+});
+
+describe("featuredSeries", () => {
+  const open = { status: "pending", winnerId: null, scoreA: null, scoreB: null } as const;
+  const done = series("done", 1, {});
+  const next = series("next", 1, { ...open, position: 1 });
+  const playing = series("playing", 1, { ...open, position: 2 });
+  const undecided = series("undecided", 2, { ...open, teamBId: null });
+  const matches = [undecided, playing, next, done];
+  const liveGames = new Map([["playing", ["a" as const]]]);
+
+  it("follows the air, then the series in play, the next one and the last one", () => {
+    expect(featuredSeries(matches, "done", liveGames)?.id).toBe("done");
+    expect(featuredSeries(matches, null, liveGames)?.id).toBe("playing");
+    expect(featuredSeries(matches, null, new Map())?.id).toBe("next");
+    expect(featuredSeries([undecided, done], null, new Map())?.id).toBe("done");
+    expect(featuredSeries([undecided], null, new Map())).toBeNull();
   });
 });

@@ -18,3 +18,7 @@ export const tournamentScorebugPath = (slug: string) => `${tournamentPath(slug)}
 /** Una escena a pantalla completa (Empezamos pronto, Siguiente partido…), para OBS. */
 export const tournamentScenePath = (slug: string, kind: string) =>
   `${tournamentPath(slug)}/scene/${kind}`;
+
+/** La hoja en directo de quien comenta; `matchId` elige una serie en vez de seguir la antena. */
+export const tournamentCastersPath = (slug: string, matchId?: string) =>
+  `${tournamentPath(slug)}/casters${matchId ? `?m=${matchId}` : ""}`;

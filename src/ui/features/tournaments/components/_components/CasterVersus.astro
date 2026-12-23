@@ -1,0 +1,70 @@
+---
+import type { CasterSheet, CasterTeam } from "@/application/tournaments/caster-sheet";
+import { displayScore } from "@/domain/tournaments/broadcast";
+import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
+import { matchRoundTitle } from "../../lib/bracket-view";
+import { isLiveMatch, startText, type MatchContext } from "../../lib/match-view";
+
+interface Props {
+  sheet: CasterSheet;
+  teams: readonly [CasterTeam, CasterTeam];
+  /** Qué equipo va a cada lado: índices de `teams`. */
+  order: readonly [0 | 1, 0 | 1];
+  context: MatchContext;
+}
+
+const { sheet, teams, order, context } = Astro.props;
+const { page, broadcast } = sheet;
+const match = sheet.match!;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.casters");
+const tTournaments = createTranslator(locale, "tournaments");
+
+const state = () => {
+  if (match.status === "finished") return "finished";
+  return isLiveMatch(match, context) ? "live" : "next";
+};
+const { scoreA, scoreB } = displayScore(match, broadcast.liveGames.get(match.id) ?? []);
+const time =
+  match.status === "finished"
+    ? null
+    : startText(match, context, (date) => formatWeekdayTime(locale, date), tTournaments);
+
+/** Un par en el orden del partido, puesto en el de la pantalla. */
+const onScreen = <T,>(a: T, b: T): [T, T] => (order[0] === 0 ? [a, b] : [b, a]);
+const [left, right] = onScreen(...teams);
+const scores = onScreen(scoreA, scoreB);
+const goals = (match.games ?? []).map(({ a, b }) => onScreen(a, b));
+---
+
+<header class="caster-versus" data-state={state()}>
+  <p class="caster-versus__meta">
+    <span class="caster-versus__state">{t(`state.${state()}`)}</span>
+    <span>
+      {tTournaments("match.title", { n: context.numbers.get(match.id)! })} ·{" "}
+      {matchRoundTitle(match, page.matches, tTournaments)} · {t("best_of", { n: match.bestOf })}
+    </span>
+    {time && <span>{time}</span>}
+  </p>
+
+  <p class="caster-versus__score">
+    <span class="caster-versus__name">{left.entry.name}</span>
+    <strong>
+      {scores[0]} - {scores[1]}
+    </strong>
+    <span class="caster-versus__name">{right.entry.name}</span>
+  </p>
+
+  {goals.length > 0 && (
+    <ol class="caster-versus__goals" aria-label={t("games")}>
+      {goals.map(([goalsLeft, goalsRight], index) => (
+        <li>
+          <span>{t("game", { n: index + 1 })}</span>{" "}
+          <strong>
+            {goalsLeft}-{goalsRight}
+          </strong>
+        </li>
+      ))}
+    </ol>
+  )}
+</header>
