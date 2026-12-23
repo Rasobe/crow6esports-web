@@ -1,3 +1,5 @@
+import { goToRound } from "./round-scroll";
+
 const DEFAULT_REFRESH_MS = 4_000;
 /** Un fallo suelto no se avisa: la siguiente vuelta suele llegar bien. */
 const FAILURES_TO_WARN = 2;
@@ -21,6 +23,7 @@ class CasterSheetElement extends HTMLElement {
       this.regions.set(region.dataset.casterRegion!, region.innerHTML);
     }
     this.addEventListener("click", (event) => this.onSelect(event), { signal });
+    this.addEventListener("click", goToRound, { signal });
     window.addEventListener("popstate", () => void this.refresh({ isFull: true }), { signal });
     // Al volver a la pestaña no espera a la siguiente vuelta
     document.addEventListener(

@@ -2628,7 +2628,8 @@
       "place": "#{n}",
       "place_range": "#{from}-{to}",
       "no_place": "No placing",
-      "forecast_missing": "No forecast for this series."
+      "forecast_missing": "No forecast for this series.",
+      "byes": "Byes (count as a win): {n}"
     }
   },
   "admin": {

@@ -1,5 +1,6 @@
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
 import {
+  countByes,
   featuredSeries,
   meetingsOf,
   seriesPath,
@@ -42,8 +43,10 @@ export interface CasterPlayer {
 export interface CasterTeam {
   entry: PublicEntry;
   players: CasterPlayer[];
-  /** Su balance en este torneo. */
-  record: EntryRecord | null;
+  /** Su balance en este torneo, con los descansos como victoria, igual que en la clasificación. */
+  record: Pick<EntryRecord, "wins" | "losses"> | null;
+  /** Rondas del suizo que ha descansado. */
+  byes: number;
   path: SeriesResult[];
   /** Los torneos acabados antes que este; null si no tiene equipo ni jugador con perfil. */
   career: { summary: CareerSummary; tournaments: PastTournament[] } | null;
@@ -208,13 +211,18 @@ export async function getCasterSheet(
     entry: PublicEntry,
     players: CasterPlayer[],
     past: PastItems | null,
-  ): CasterTeam => ({
-    entry,
-    players,
-    record: standings.find((record) => record.entryId === entry.id) ?? null,
-    path: seriesPath(page.matches, entry.id),
-    career: past && careerOf(past),
-  });
+  ): CasterTeam => {
+    const record = standings.find((item) => item.entryId === entry.id);
+    const byes = countByes(page.matches, entry.id);
+    return {
+      entry,
+      players,
+      record: record ? { wins: record.wins + byes, losses: record.losses } : null,
+      byes,
+      path: seriesPath(page.matches, entry.id),
+      career: past && careerOf(past),
+    };
+  };
   return {
     page,
     broadcast,

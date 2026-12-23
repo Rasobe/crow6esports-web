@@ -2628,7 +2628,8 @@
       "place": "{n}.º",
       "place_range": "{from}.º-{to}.º",
       "no_place": "Sin puesto",
-      "forecast_missing": "Sin predicción para esta serie."
+      "forecast_missing": "Sin predicción para esta serie.",
+      "byes": "Rondas de descanso (cuentan como victoria): {n}"
     }
   },
   "admin": {

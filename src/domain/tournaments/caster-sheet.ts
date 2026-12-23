@@ -39,6 +39,16 @@ export function seriesPath(matches: readonly TournamentMatch[], entryId: string)
     .toSorted((a, b) => a.number - b.number);
 }
 
+/** Las rondas del suizo que ha descansado: cuentan como victoria en la clasificación. */
+export const countByes = (matches: readonly TournamentMatch[], entryId: string): number =>
+  matches.filter(
+    (match) =>
+      match.side === "swiss" &&
+      match.status === "finished" &&
+      match.teamBId === null &&
+      match.teamAId === entryId,
+  ).length;
+
 /** Una serie cerrada entre dos inscripciones, con el marcador en el orden en que se piden. */
 export interface SeriesMeeting {
   matchId: string;

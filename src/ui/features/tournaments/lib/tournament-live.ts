@@ -1,3 +1,5 @@
+import { goToRound } from "./round-scroll";
+
 const REFRESH_MS = 30_000;
 
 /** Mientras se juega, vuelve a pedir la página y cambia solo las zonas vivas. */
@@ -8,7 +10,7 @@ class TournamentPageElement extends HTMLElement {
   connectedCallback() {
     this.controller = new AbortController();
     const { signal } = this.controller;
-    this.addEventListener("click", (event) => this.goToRound(event), { signal });
+    this.addEventListener("click", goToRound, { signal });
     if (this.dataset.live === "true") {
       const refreshMs = Number(this.dataset.refreshMs) || REFRESH_MS;
       this.timer = window.setInterval(() => void this.refresh(signal), refreshMs);
@@ -18,21 +20,6 @@ class TournamentPageElement extends HTMLElement {
   disconnectedCallback() {
     this.controller.abort();
     window.clearInterval(this.timer);
-  }
-
-  /** Mueve solo el cuadro: el ancla nativa movería también la página. */
-  private goToRound(event: MouseEvent) {
-    const link = (event.target as Element).closest<HTMLAnchorElement>("[data-round-link]");
-    const round = link && document.getElementById(link.hash.slice(1));
-    const scroller = round?.closest<HTMLElement>("[data-scroller]");
-    if (!round || !scroller) return;
-    event.preventDefault();
-    const left =
-      round.getBoundingClientRect().left -
-      scroller.getBoundingClientRect().left +
-      scroller.scrollLeft;
-    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    scroller.scrollTo({ left, behavior: isStill ? "auto" : "smooth" });
   }
 
   private async refresh(signal: AbortSignal) {

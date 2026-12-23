@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { featuredSeries, meetingsOf, seriesPath } from "./caster-sheet";
+import { countByes, featuredSeries, meetingsOf, seriesPath } from "./caster-sheet";
 import type { TournamentMatch } from "./tournament-bracket";
 
 const series = (id: string, round: number, extra: Partial<TournamentMatch>) =>
@@ -38,6 +38,17 @@ describe("seriesPath", () => {
     expect(seriesPath(matches, "y")).toEqual([
       { matchId: "first", number: 1, opponentId: "x", scoreFor: 1, scoreAgainst: 2, isWin: false },
     ]);
+  });
+});
+
+describe("countByes", () => {
+  it("counts only the swiss rounds without a rival", () => {
+    const matches = [
+      series("bye", 1, { side: "swiss", teamBId: null }),
+      series("played", 2, { side: "swiss" }),
+      series("other", 1, { side: "swiss", teamAId: "z", teamBId: null }),
+    ];
+    expect(countByes(matches, "x")).toBe(1);
   });
 });
 

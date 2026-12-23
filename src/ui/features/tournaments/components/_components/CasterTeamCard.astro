@@ -57,6 +57,7 @@ const placeLabel = (place: number | null, placeTo: number | null) => {
           )}
         </header>
         <h3 class="caster__label">{t("here")}</h3>
+        {team.byes > 0 && <p>{t("byes", { n: team.byes })}</p>}
         {team.path.length === 0 ? (
           <p class="caster__muted">{t("path_none")}</p>
         ) : (
