@@ -2153,6 +2153,7 @@
     },
     "status": {
       "registration": "Inscripción abierta",
+      "registration_closed": "Inscripción cerrada",
       "check_in": "Check-in",
       "live": "En directo",
       "finished": "Terminado"
@@ -2167,6 +2168,7 @@
       "mode": "Modalidad",
       "format": "Formato",
       "date": "Empieza",
+      "registration_closes": "Cierre de inscripción",
       "max_rank": "Rango máximo"
     },
     "tabs": {
@@ -2373,6 +2375,8 @@
       "title": "Inscripción",
       "mine": "Tu inscripción",
       "check_in_title": "Check-in",
+      "closes": "Inscripción abierta hasta el {date}.",
+      "closed": "La inscripción se cerró el {date}.",
       "guest_team": "Entra con tu cuenta para inscribir a tu equipo. Lo hace el dueño o un manager.",
       "guest_solo": "Entra con tu cuenta para inscribirte.",
       "guest_check_in": "Si tu equipo está dentro, entra con tu cuenta para confirmar que os presentáis.",
@@ -2403,6 +2407,7 @@
       "confirm_withdraw": "¿Retirar a {name} del torneo?",
       "edit_roster": "Cambiar jugadores",
       "save_roster": "Guardar jugadores",
+      "roster_until_deadline": "Podéis cambiarlos hasta el {date}. Después, solo un admin.",
       "roster_until_check_in": "Podéis cambiarlos hasta hacer el check-in.",
       "confirm_check_in": "Después del check-in ya no podréis cambiar los jugadores. ¿Seguir?"
     },
@@ -3040,6 +3045,7 @@
       "errors": {
         "invalid": "Revisa los datos: falta alguno o no es válido.",
         "invalid_capacity": "Plazas no válidas: mínimo 4; máximo 64 en eliminación simple, 256 en doble y 16 por grupo en suizo.",
+        "invalid_deadline": "El cierre de inscripción no puede ser después de empezar el torneo.",
         "slug_taken": "Ya existe un torneo con ese enlace. Prueba con otro nombre.",
         "reason_required": "Escribe el motivo (de 3 a 200 letras): queda en el registro.",
         "not_logged": "El cambio está hecho, pero no se ha podido apuntar en el registro de decisiones.",
@@ -3109,6 +3115,9 @@
       "fields": {
         "name": "Nombre",
         "starts": "Empieza (hora peninsular)",
+        "registration_closes": "Cierre de inscripción",
+        "registration_closes_hint_new": "Por defecto, {hours} horas antes de empezar. Puedes cambiarlo.",
+        "registration_closes_hint": "Pasada esa hora nadie se inscribe ni cambia jugadores. Vacío: sin fecha límite.",
         "capacity": "Plazas",
         "courtesy": "Minutos de cortesía",
         "approval": "Aprobación",
@@ -3139,6 +3148,8 @@
         "undo_start": "Volver al check-in",
         "draft_hint": "Nadie lo ve todavía. Al abrir la inscripción tendrás el enlace para los equipos.",
         "open_registration": "Abrir inscripción",
+        "registration_closed_hint": "Inscripción cerrada el {date}: {accepted} de {capacity} plazas ocupadas. Abre el check-in el día del torneo.",
+        "registration_until_hint": "{accepted} de {capacity} plazas ocupadas. Se cierra sola el {date}.",
         "registration_hint": "{accepted} de {capacity} plazas ocupadas.",
         "open_check_in": "Cerrar y abrir check-in",
         "check_in_hint": "{ready} de {accepted} con check-in. Solo juegan los que lo tienen.",
@@ -3447,7 +3458,7 @@
     "pickem": {
       "title": "Predicciones",
       "deleted": "Evento borrado.",
-      "empty": "Todavía no hay eventos. Crea el primero o carga el seed de prueba.",
+      "empty": "Todavía no hay eventos.",
       "columns": {
         "event": "Evento",
         "dates": "Fechas",

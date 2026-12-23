@@ -2,9 +2,9 @@
 import { ROUTES } from "@config/routes";
 import type { TournamentPlayer } from "@/application/tournaments/tournaments";
 import { isParticipant } from "@/domain/tournaments/entry";
-import { canWithdraw } from "@/domain/tournaments/registration";
+import { canWithdraw, isRegistrationOpen } from "@/domain/tournaments/registration";
 import { needsTeam, startersFor, type Tournament } from "@/domain/tournaments/tournament";
-import { createTranslator, localizePath } from "@/ui/i18n";
+import { createTranslator, formatDateTime, localizePath } from "@/ui/i18n";
 import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { teamPath } from "@/ui/shared/lib/team-path";
@@ -37,12 +37,19 @@ const ts = createTranslator(locale, "tournaments.entry_status");
 
 const withTeam = needsTeam(mode);
 const starters = startersFor(mode);
-const isOpen = status === "registration";
+const isOpen = isRegistrationOpen(tournament, new Date());
+/** Pasada la fecha límite y sin abrir aún el check-in. */
+const isClosed = status === "registration" && !isOpen;
+const closesAt =
+  tournament.registrationClosesAt &&
+  formatDateTime(locale, new Date(tournament.registrationClosesAt));
 const isCheckIn = status === "check_in";
 const { teams, rosters, ...player } =
   viewer.kind === "ready" ? viewer.player : { entries: [], teams: [], rosters: [] };
 // Empezado el torneo, quien juega ya ve su próximo partido: solo se avisa a quien no entró
-const entries = player.entries.filter((entry) => isOpen || isCheckIn || !isParticipant(entry));
+const entries = player.entries.filter(
+  (entry) => isOpen || isClosed || isCheckIn || !isParticipant(entry),
+);
 const eligible = teams.filter((team) => team.members.filter((m) => m.plays).length >= starters);
 const selected = eligible.find((team) => team.id === teamId) ?? eligible[0];
 const shortTeam = selected ? undefined : teams[0];
@@ -51,8 +58,10 @@ const canRegister = isOpen && viewer.kind === "ready" && (withTeam || entries.le
 const isVisible =
   entries.length > 0 ||
   (isOpen && viewer.kind !== "unavailable") ||
+  isClosed ||
   (isCheckIn && viewer.kind === "guest");
-const title = entries.length > 0 ? t("mine") : isOpen ? t("title") : t("check_in_title");
+const title =
+  entries.length > 0 ? t("mine") : isOpen || isClosed ? t("title") : t("check_in_title");
 const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") : t("guest_solo");
 ---
 
@@ -107,11 +116,17 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
         </div>
       );
     })}
-    {isOpen && entries.some((entry) => entry.status === "accepted") && (
+    {isClosed && closesAt && (
+      <p class="tournament-register__text">{t("closed", { date: closesAt })}</p>
+    )}
+    {isOpen && closesAt && viewer.kind !== "unavailable" && (
+      <p class="tournament-register__text">{t("closes", { date: closesAt })}</p>
+    )}
+    {(isOpen || isClosed) && entries.some((entry) => entry.status === "accepted") && (
       <p class="tournament-register__text">{t("check_in_later")}</p>
     )}
 
-    {viewer.kind === "guest" && (
+    {viewer.kind === "guest" && !isClosed && (
       <>
         <p class="tournament-register__text">{guestText}</p>
         <a
@@ -124,7 +139,7 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
       </>
     )}
 
-    {viewer.kind === "no_profile" && (
+    {viewer.kind === "no_profile" && !isClosed && (
       <>
         <p class="tournament-register__text">{t("no_profile")}</p>
         <a class="btn btn--primary btn--md" href={localizePath(locale, `${ROUTES.pickem}/play`)}>

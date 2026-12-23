@@ -1,5 +1,6 @@
 ---
 import "./tournaments.scss";
+import { publicStatus } from "@/domain/tournaments/registration";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
@@ -15,6 +16,7 @@ const { tournaments } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
 const tc = createTranslator(locale, "tournaments.calendar");
+const now = new Date();
 const hasChampions = tournaments.some(({ status }) => status === "finished");
 ---
 
@@ -41,8 +43,8 @@ const hasChampions = tournaments.some(({ status }) => status === "finished");
                 {formatWeekdayTime(locale, new Date(tournament.startsAt))}
               </span>
             </span>
-            <span class="tournament-status" data-status={tournament.status}>
-              {t(`status.${tournament.status}`)}
+            <span class="tournament-status" data-status={publicStatus(tournament, now)}>
+              {t(`status.${publicStatus(tournament, now)}`)}
             </span>
           </a>
         </li>

@@ -2,7 +2,7 @@
 import type { EditableRoster } from "@/domain/tournaments/tournament.repository";
 import { MAX_SUBSTITUTES } from "@/domain/tournaments/registration";
 import { startersFor, type Tournament } from "@/domain/tournaments/tournament";
-import { createTranslator } from "@/ui/i18n";
+import { createTranslator, formatDateTime } from "@/ui/i18n";
 
 interface Props {
   tournament: Tournament;
@@ -23,7 +23,11 @@ const ROLES = ["starter", "substitute", ""] as const;
 
   <p class="tournament-register__text">
     {t("roster_hint", { n: startersFor(tournament.mode), max: MAX_SUBSTITUTES })}{" "}
-    {t("roster_until_check_in")}
+    {tournament.registrationClosesAt
+      ? t("roster_until_deadline", {
+          date: formatDateTime(locale, new Date(tournament.registrationClosesAt)),
+        })
+      : t("roster_until_check_in")}
   </p>
 
   {roster.players.map((player) => (

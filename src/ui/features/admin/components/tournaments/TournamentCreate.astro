@@ -34,16 +34,11 @@ const swissFields = [
 ];
 ---
 
-<form
-  id="nuevo"
-  class="pickem-admin__panel tournament-create"
-  method="post"
-  action="/api/admin/tournaments"
->
+<form class="pickem-admin__panel tournament-create" method="post" action="/api/admin/tournaments">
   <header class="tournament-create__header">
-    <h2 class="tournament-create__title">
-      {source ? t("duplicate_title", { name: source.name }) : t("title")}
-    </h2>
+    {source && (
+      <h2 class="tournament-create__title">{t("duplicate_title", { name: source.name })}</h2>
+    )}
     <p class="pickem-admin__help">{source ? t("duplicate_help") : t("intro")}</p>
   </header>
 

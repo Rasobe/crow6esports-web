@@ -1,0 +1,18 @@
+---
+import { AdminNotice, PickemEventCreate } from "@/ui/features/admin/components";
+import { pickemErrorMessage } from "@/ui/features/admin/lib/pickem-labels";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { AdminLayout } from "@/ui/layouts";
+
+const errorMessage = pickemErrorMessage(Astro.url.searchParams.get("error"));
+const t = adminTranslator("pickem");
+---
+
+<AdminLayout title={t("create.title")} current="pickem">
+  <a class="admin__back" href="/admin/pickem">
+    {t("back")}
+  </a>
+  <h1 class="admin__title">{t("create.title")}</h1>
+  {errorMessage && <AdminNotice tone="error" message={errorMessage} />}
+  <PickemEventCreate />
+</AdminLayout>

@@ -21,6 +21,7 @@ import {
 } from "@/domain/tournaments/tournament-bracket";
 import {
   canChangeStatus,
+  isValidDeadline,
   MIN_CAPACITY,
   maxCapacity,
   isReservedSlug,
@@ -37,6 +38,7 @@ export type TournamentAdminError =
   | RegistrationError
   | SwissRoundError
   | "invalid_capacity"
+  | "invalid_deadline"
   | "not_private"
   | "slug_taken"
   | "wrong_status"
@@ -74,6 +76,7 @@ export async function createTournament(
   createCode: () => string,
 ): Promise<AdminResult<Tournament>> {
   if (!hasValidCapacity(draft.capacity, draft)) return fail("invalid_capacity");
+  if (!isValidDeadline(draft)) return fail("invalid_deadline");
   const base = slugFromName(draft.name);
   const withCode = () => `${base}-${createCode()}`;
   const created =
@@ -93,6 +96,7 @@ export async function updateTournamentSettings(
   settings: TournamentSettings,
 ): Promise<AdminResult> {
   if (!hasValidCapacity(settings.capacity, tournament)) return fail("invalid_capacity");
+  if (!isValidDeadline(settings)) return fail("invalid_deadline");
   await repository.updateSettings(tournament.id, settings);
   if (isOpen(tournament)) await repository.fillVacancies(tournament.id);
   return done;

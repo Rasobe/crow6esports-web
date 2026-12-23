@@ -12,6 +12,7 @@ import { calendarEventFor, tournamentCalendarPath } from "../lib/tournament-cale
 import { googleCalendarUrl } from "@/ui/shared/lib/icalendar";
 import { createMatchContext, liveRefreshMs, startText } from "../lib/match-view";
 import type { Announcement } from "@/domain/tournaments/announcement";
+import { publicStatus } from "@/domain/tournaments/registration";
 import { parseRules } from "@/domain/tournaments/rules";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
@@ -45,6 +46,7 @@ const shareUrl = new URL(
   Astro.url.origin,
 ).toString();
 const t = createTranslator(locale, "tournaments");
+const status = publicStatus(tournament, new Date());
 const isSolo = tournament.mode === "1v1";
 
 const tabs = [
@@ -78,6 +80,16 @@ const facts = [
     value: formatDateTime(locale, new Date(tournament.startsAt)),
     datetime: tournament.startsAt,
   },
+  // Con el torneo en marcha ya no le sirve a nadie
+  ...(tournament.registrationClosesAt && tournament.status === "registration"
+    ? [
+        {
+          label: t("facts.registration_closes"),
+          value: formatDateTime(locale, new Date(tournament.registrationClosesAt)),
+          datetime: tournament.registrationClosesAt,
+        },
+      ]
+    : []),
   {
     label: isSolo ? t("tabs.players") : t("tabs.teams"),
     value: `${accepted} / ${tournament.capacity}`,
@@ -100,8 +112,8 @@ const facts = [
 >
   <div class="tournament__head" data-live-region="head">
     <header class="tournament-hero">
-      <span class="tournament-status" data-status={tournament.status}>
-        {t(`status.${tournament.status}`)}
+      <span class="tournament-status" data-status={status}>
+        {t(`status.${status}`)}
       </span>
       <h1 class="tournament-hero__name">{tournament.name}</h1>
       <dl class="tournament-hero__facts">

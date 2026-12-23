@@ -19,6 +19,7 @@ const tournament = {
   bestOf: { upper: 5, lower: 5, final: 7, swiss: 5 },
   grandFinalReset: true,
   maxRank: null,
+  registrationClosesAt: null,
   finishedAt: null,
   dataPurgedAt: null,
 } as Tournament;

@@ -1,5 +1,6 @@
 import { findTranslation, type Article } from "@/domain/news/article";
 import type { PublicEntry } from "@/domain/tournaments/entry";
+import { isRegistrationOpen } from "@/domain/tournaments/registration";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 
@@ -7,7 +8,10 @@ import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 export type PublicAnnouncement =
   | {
       kind: "registration_open";
-      tournament: Pick<Tournament, "id" | "slug" | "name" | "mode" | "format" | "startsAt">;
+      tournament: Pick<
+        Tournament,
+        "id" | "slug" | "name" | "mode" | "format" | "startsAt" | "registrationClosesAt"
+      >;
     }
   | {
       kind: "podium";
@@ -61,7 +65,9 @@ const isRecent = (date: Date, now: Date) =>
 /** Los torneos públicos con la inscripción abierta, y los acabados hace poco (para su podio). */
 export function tournamentsToAnnounce(tournaments: readonly Tournament[], now: Date) {
   return {
-    open: tournaments.filter(({ status, isPrivate }) => status === "registration" && !isPrivate),
+    open: tournaments.filter(
+      (tournament) => isRegistrationOpen(tournament, now) && !tournament.isPrivate,
+    ),
     finished: tournaments.filter(
       ({ status, isPrivate, finishedAt }) =>
         status === "finished" && !isPrivate && finishedAt && isRecent(new Date(finishedAt), now),

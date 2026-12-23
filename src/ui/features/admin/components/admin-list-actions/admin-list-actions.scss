@@ -1,0 +1,9 @@
+@use "styles/layers";
+@layer components {
+  .admin-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-6);
+  }
+}

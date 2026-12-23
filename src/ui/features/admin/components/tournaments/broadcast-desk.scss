@@ -181,8 +181,14 @@
     font-size: var(--fs-sm);
   }
 
+  .desk__status-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    align-items: center;
+  }
+
   .desk__status {
-    display: inline-block;
     margin: 0;
     padding: var(--space-1) var(--space-3);
     font-family: var(--ff-ui);
@@ -412,8 +418,6 @@
   }
 
   .desk__casters {
-    display: inline-block;
-    margin-top: var(--space-2);
     color: var(--brand);
     font-size: var(--fs-sm);
   }
