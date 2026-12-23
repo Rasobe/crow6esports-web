@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CLUB } from "../config/club";
 
-const ROUTES = ["", "/team", "/coaching", "/news", "/guides", "/store", "/about-us", "/join"];
+const ROUTES = ["", "/team", "/coaching", "/news", "/store", "/about-us", "/join"];
 
 // Cuenta en el DOM de la página: los locators de Playwright entran también en el shadow DOM
 // de la barra de desarrollo de Astro, que trae sus propios h1 e imágenes

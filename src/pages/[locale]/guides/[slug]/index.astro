@@ -17,6 +17,7 @@ import { articleData } from "@/ui/shared/lib/structured-data";
 const { slug = "" } = Astro.params;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "guides");
+const tJoin = createTranslator(locale, "join");
 const view = await getArticleView(container.guideRepository, slug, locale);
 const rendered = view && (await renderArticleContent(slug, "guides"));
 
@@ -53,7 +54,7 @@ const structuredData = articleData({
   },
 });
 const breadcrumbs = pageBreadcrumbs(locale, [
-  { name: createTranslator(locale, "nav")("guides"), path: ROUTES.guides },
+  { name: tJoin("breadcrumb"), path: ROUTES.join },
   { name: article.title, path },
 ]);
 ---
@@ -74,7 +75,7 @@ const breadcrumbs = pageBreadcrumbs(locale, [
   <JsonLd slot="head" data={breadcrumbs} />
   <ArticleDetail
     article={article}
-    section="guides"
+    back={{ route: ROUTES.join, label: tJoin("back") }}
     byline={t("byline", { name: GUIDE_AUTHOR.name })}
   >
     <Content />

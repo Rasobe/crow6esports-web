@@ -66,7 +66,7 @@ Rutas bajo `src/pages/[locale]/…` con locales `es` (default) y `en`. `src/midd
 
 ### Contenido como fuente de verdad
 
-No hay base de datos. `content/players.json` y `content/stock.json` son los datos del roster y la tienda; las noticias son `.mdx` en `content/news/` (content collection `news`). Cualquier cambio de datos se hace editando estos ficheros. Las guías (`content/guides/`, colección `guides`, ruta `/guides`) son artículos que no caducan: mismos campos, repositorio y componentes que las noticias (`ArticleSection`), firmadas por el Head Coach (`config/guides.ts`).
+No hay base de datos. `content/players.json` y `content/stock.json` son los datos del roster y la tienda; las noticias son `.mdx` en `content/news/` (content collection `news`). Cualquier cambio de datos se hace editando estos ficheros. Las guías (`content/guides/`, colección `guides`, ruta `/guides/<slug>`) son artículos que no caducan: mismos campos, repositorio y componentes que las noticias, firmadas por el Head Coach (`config/guides.ts`). No tienen listado ni menú (`/guides` redirige a `/join`): la de tryouts se abre desde la card de jugador de `/join`.
 
 ### Datos de negocio y flags
 

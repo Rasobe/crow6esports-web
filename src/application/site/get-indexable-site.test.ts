@@ -62,7 +62,7 @@ describe("getIndexableSite", () => {
     expect(site.routes).toEqual(["/", "/tournaments", "/news", "/tournaments/hall-of-fame"]);
   });
 
-  it("offers the guides page once there is a guide", async () => {
+  it("offers each guide without a guides page", async () => {
     const guides: ArticleRepository = {
       findAll: async () => [{ slug: "tryouts", date: new Date("2026-12-23") } as Article],
     };
@@ -70,7 +70,7 @@ describe("getIndexableSite", () => {
       { ...sources({ listEvents: async () => [] }), guides },
       ROUTES,
     );
-    expect(site.routes).toEqual(["/", "/news", "/guides"]);
+    expect(site.routes).toEqual(["/", "/news"]);
     expect(site.guides.map(({ slug }) => slug)).toEqual(["tryouts"]);
   });
 

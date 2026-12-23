@@ -9,6 +9,48 @@
     padding-block: var(--space-16) var(--section-py);
   }
 
+  .join-player {
+    position: relative;
+  }
+
+  .join-player__guide {
+    position: absolute;
+    top: var(--space-5);
+    right: var(--space-5);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    padding-inline: var(--space-4);
+    border: 1px solid var(--brand);
+    background: var(--bg-base);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--brand);
+    text-decoration: none;
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--brand);
+      color: var(--brand-fg);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 3px;
+    }
+
+    @include below(md) {
+      top: var(--space-3);
+      right: var(--space-3);
+    }
+  }
+
   .join-featured {
     position: relative;
     display: grid;

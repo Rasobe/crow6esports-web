@@ -11,7 +11,6 @@ export type NavItem = NavLink | { labelKey: string; children: readonly NavLink[]
 const MAIN_NAV: readonly NavItem[] = [
   { href: ROUTES.team, labelKey: "team" },
   { href: ROUTES.news, labelKey: "news" },
-  { href: ROUTES.guides, labelKey: "guides" },
   {
     labelKey: "community",
     children: [

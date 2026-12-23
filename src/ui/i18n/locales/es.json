@@ -9,7 +9,6 @@
     "team": "Plantilla",
     "matches": "Partidos",
     "news": "Noticias",
-    "guides": "Guías",
     "store": "Tienda",
     "coaching": "Coaching",
     "about_us": "Sobre nosotros",
@@ -324,19 +323,8 @@
     }
   },
   "guides": {
-    "seo": {
-      "title": "Guías de Rocket League para competir",
-      "description": "Guías de Rocket League en español escritas por el Head Coach de Crow 6 eSports: tryouts, juego en equipo y cómo dar el salto a la competición."
-    },
-    "title": "Guías",
-    "eyebrow": "Aprende a competir",
-    "description": "Lo que enseñamos a nuestros jugadores, explicado paso a paso.",
-    "list_label": "Listado de guías",
-    "back": "Volver a guías",
-    "read_more": "Leer guía",
     "byline": "Por {name}, Head Coach",
-    "author_role": "Head Coach",
-    "empty": "Estamos preparando las primeras guías."
+    "author_role": "Head Coach"
   },
   "store": {
     "seo": {
@@ -652,9 +640,7 @@
       "title": "Únete: jugadores, staff, creadores y juegos",
       "description": "Las formas de entrar en Crow 6 eSports: tryouts de Rocket League, staff, creadores de contenido y nuevas secciones de otros juegos."
     },
-    "eyebrow": "Únete a Crow 6",
-    "title": "Hay más de una forma de ser cuervo",
-    "description": "Compite con nosotros, ayuda a llevar el club, crea contenido con la marca o trae tu juego. Cada vía tiene su propio formulario.",
+    "title": "Únete a Crow 6",
     "status": {
       "open": "Abierto",
       "open_until": "Abierto hasta el {date}",
@@ -662,6 +648,7 @@
     },
     "breadcrumb": "Únete",
     "back": "Ver todas las vías",
+    "guide": "Guía de tryouts",
     "now_looking": "Ahora buscamos",
     "look_for": "Qué buscamos",
     "offer": "Qué ofrecemos",
@@ -1155,7 +1142,6 @@
       "team": "Plantilla",
       "matches": "Partidos",
       "news": "Noticias",
-      "guides": "Guías",
       "store": "Tienda",
       "coaching": "Coaching",
       "about_us": "Sobre nosotros",

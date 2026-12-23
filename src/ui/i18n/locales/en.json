@@ -9,7 +9,6 @@
     "team": "Team",
     "matches": "Matches",
     "news": "News",
-    "guides": "Guides",
     "store": "Store",
     "coaching": "Coaching",
     "about_us": "About us",
@@ -324,19 +323,8 @@
     }
   },
   "guides": {
-    "seo": {
-      "title": "Rocket League guides to compete as a team",
-      "description": "Rocket League guides written by the Head Coach of Crow 6 eSports: tryouts, team play and how to make the jump to competitive Rocket League."
-    },
-    "title": "Guides",
-    "eyebrow": "Learn to compete",
-    "description": "What we teach our own players, explained step by step.",
-    "list_label": "List of guides",
-    "back": "Back to guides",
-    "read_more": "Read guide",
     "byline": "By {name}, Head Coach",
-    "author_role": "Head Coach",
-    "empty": "We are preparing the first guides."
+    "author_role": "Head Coach"
   },
   "store": {
     "seo": {
@@ -652,9 +640,7 @@
       "title": "Join Crow 6: players, staff and creators",
       "description": "All the ways to join Crow 6 eSports: Rocket League tryouts, staff roles, content creators and new sections for other competitive games."
     },
-    "eyebrow": "Join Crow 6",
-    "title": "There is more than one way to be a crow",
-    "description": "Compete with us, help run the club, create content with the brand or bring your game. Each path has its own form.",
+    "title": "Join Crow 6",
     "status": {
       "open": "Open",
       "open_until": "Open until {date}",
@@ -662,6 +648,7 @@
     },
     "breadcrumb": "Join",
     "back": "See every path",
+    "guide": "Tryouts guide",
     "now_looking": "Right now we look for",
     "look_for": "What we look for",
     "offer": "What we offer",
@@ -1155,7 +1142,6 @@
       "team": "Team",
       "matches": "Matches",
       "news": "News",
-      "guides": "Guides",
       "store": "Store",
       "coaching": "Coaching",
       "about_us": "About us",
