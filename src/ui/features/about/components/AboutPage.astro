@@ -15,6 +15,7 @@ import { container } from "@/infrastructure/container";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { Icon, PageHeader } from "@/ui/shared/components";
 import { ROLE_KEY, getInitial } from "@/ui/shared/components/player-card/player-card.utils";
+import { loadRecruitmentPath } from "@/ui/features/tryouts/lib/recruitment";
 import { getClubYears } from "@/ui/shared/lib/club-info";
 
 const PATHS = [
@@ -25,6 +26,10 @@ const PATHS = [
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "about");
+const tryouts = await loadRecruitmentPath("player");
+// Con los tryouts cerrados no se anuncia que buscamos jugadores
+const textKey = (key: (typeof PATHS)[number]["key"]) =>
+  key === "compete" && !tryouts.open ? "compete_closed" : key;
 const tCard = createTranslator(locale, "home.playerCard");
 const { playerRepository } = container;
 const { playerCount, peakMmr } = getRosterStats(playerRepository);
@@ -361,9 +366,9 @@ const achievements = [...ACHIEVEMENTS].sort(
               {String(index + 1).padStart(2, "0")}
             </span>
             <h3 class="pillar__name">{t(`cta.items.${key}.title`)}</h3>
-            <p class="pillar__description">{t(`cta.items.${key}.description`)}</p>
+            <p class="pillar__description">{t(`cta.items.${textKey(key)}.description`)}</p>
             <span class="pillar__cta">
-              {t(`cta.items.${key}.cta`)}
+              {t(`cta.items.${textKey(key)}.cta`)}
               {!route && <span class="timeline__sr-only"> ({t("contact.new_tab")})</span>}
               <Icon name="arrow-right" size={16} />
             </span>

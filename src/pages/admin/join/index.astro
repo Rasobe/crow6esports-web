@@ -5,6 +5,7 @@ import { totalPages } from "@/domain/admin/pagination";
 import { isJoinPath } from "@/domain/tryouts/join-request";
 import { container } from "@/infrastructure/container";
 import {
+  AdminListActions,
   JoinRequestsTable,
   Pagination,
   PathFilter,
@@ -37,11 +38,12 @@ const error = adminErrorMessage("join.errors")(searchParams.get("error"));
 <AdminLayout title={adminTranslator("header")("nav.join")} current="join">
   <h1 class="admin__title">{t("title")}</h1>
 
-  <RecruitmentSettings statuses={statuses} saved={searchParams.get("saved")} error={error} />
+  <AdminListActions>
+    <a class="btn btn--ghost btn--sm" href="#paths">
+      {t("paths_title")}
+    </a>
+  </AdminListActions>
 
-  <h2 class="admin__title" id="requests">
-    {t("requests_title")}
-  </h2>
   <div class="admin__toolbar">
     <PathFilter basePath={PANEL} active={path} status={status} />
     <StatusFilter basePath={basePath} active={status} />
@@ -58,4 +60,6 @@ const error = adminErrorMessage("join.errors")(searchParams.get("error"));
     total={result.total}
     pageSize={result.pageSize}
   />
+
+  <RecruitmentSettings statuses={statuses} saved={searchParams.get("saved")} error={error} />
 </AdminLayout>

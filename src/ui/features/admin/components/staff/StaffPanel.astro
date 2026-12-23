@@ -35,61 +35,65 @@ const errorMessage = adminErrorMessage("staff.errors")(error);
   <h2 class="pickem-admin__panel-title" id="staff-list">
     {t("list_title")}
   </h2>
-  <table class="pickem-admin__table">
-    <thead>
-      <tr>
-        <th scope="col">{t("email")}</th>
-        <th scope="col">{t("role")}</th>
-        <th scope="col">{t("since")}</th>
-        <th scope="col">
-          <span class="sr-only">{t("actions")}</span>
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      {superadmins.map((email) => (
+  <div class="pickem-admin__table-wrap pickem-admin__table-wrap--cards">
+    <table class="pickem-admin__table pickem-admin__table--stack staff-panel__table">
+      <thead>
         <tr>
-          <td>{email}</td>
-          <td>{t("roles.superadmin")}</td>
-          <td class="staff-panel__muted">{t("from_env")}</td>
-          <td />
+          <th scope="col">{t("email")}</th>
+          <th scope="col">{t("role")}</th>
+          <th scope="col">{t("since")}</th>
+          <th scope="col">
+            <span class="sr-only">{t("actions")}</span>
+          </th>
         </tr>
-      ))}
-      {staff.map(({ email, role, createdAt }) => (
-        <tr>
-          <td>{email}</td>
-          <td>{t(`roles.${role}`)}</td>
-          <td>{formatDate(ADMIN_LOCALE, new Date(createdAt))}</td>
-          <td>
-            <div class="staff-panel__actions">
-              <form
-                method="post"
-                action="/api/admin/staff"
-                data-confirm={t("confirm_reset_2fa", { email })}
-              >
-                <input type="hidden" name="intent" value="reset_2fa" />
-                <input type="hidden" name="email" value={email} />
-                <button type="submit" class="btn btn--ghost btn--sm">
-                  {t("reset_2fa")}
-                </button>
-              </form>
-              <form
-                method="post"
-                action="/api/admin/staff"
-                data-confirm={t("confirm_remove", { email })}
-              >
-                <input type="hidden" name="intent" value="remove" />
-                <input type="hidden" name="email" value={email} />
-                <button type="submit" class="btn btn--ghost btn--sm">
-                  {t("remove")}
-                </button>
-              </form>
-            </div>
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {superadmins.map((email) => (
+          <tr>
+            <th scope="row">{email}</th>
+            <td data-label={t("role")}>{t("roles.superadmin")}</td>
+            <td class="staff-panel__muted" data-label={t("since")}>
+              {t("from_env")}
+            </td>
+            <td />
+          </tr>
+        ))}
+        {staff.map(({ email, role, createdAt }) => (
+          <tr>
+            <th scope="row">{email}</th>
+            <td data-label={t("role")}>{t(`roles.${role}`)}</td>
+            <td data-label={t("since")}>{formatDate(ADMIN_LOCALE, new Date(createdAt))}</td>
+            <td class="pickem-admin__stack-wide">
+              <div class="staff-panel__actions">
+                <form
+                  method="post"
+                  action="/api/admin/staff"
+                  data-confirm={t("confirm_reset_2fa", { email })}
+                >
+                  <input type="hidden" name="intent" value="reset_2fa" />
+                  <input type="hidden" name="email" value={email} />
+                  <button type="submit" class="btn btn--ghost btn--sm">
+                    {t("reset_2fa")}
+                  </button>
+                </form>
+                <form
+                  method="post"
+                  action="/api/admin/staff"
+                  data-confirm={t("confirm_remove", { email })}
+                >
+                  <input type="hidden" name="intent" value="remove" />
+                  <input type="hidden" name="email" value={email} />
+                  <button type="submit" class="btn btn--ghost btn--sm">
+                    {t("remove")}
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
   {staff.length === 0 && <p class="pickem-admin__help">{t("empty")}</p>}
 </section>
 

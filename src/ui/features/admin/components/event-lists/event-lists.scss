@@ -1,0 +1,104 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .event-list {
+    margin-top: var(--space-8);
+
+    & + & {
+      margin-top: var(--space-12);
+    }
+  }
+
+  .event-list__title {
+    display: flex;
+    gap: var(--space-3);
+    align-items: baseline;
+    margin: 0 0 var(--space-4);
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+
+  // Las dos listas usan las mismas columnas para que se lean en línea
+  .event-list__table {
+    @include above(md) {
+      table-layout: fixed;
+
+      th:first-child {
+        width: 34%;
+      }
+
+      th:nth-child(4) {
+        width: 14rem;
+      }
+
+      th:nth-child(5) {
+        width: 8rem;
+      }
+    }
+  }
+
+  .event-list__name {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    color: var(--text-primary);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  .event-list__status {
+    display: inline-block;
+    white-space: nowrap;
+    padding: var(--space-1) var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    border: 1px solid var(--border-soft);
+
+    &[data-status="open"],
+    &[data-status="registration"],
+    &[data-status="check_in"] {
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    &[data-status="live"] {
+      color: var(--success);
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+  }
+
+  .event-list__action {
+    @include below(md) {
+      align-self: end;
+    }
+  }
+
+  .event-list__action a {
+    color: var(--text-secondary);
+
+    &:hover {
+      color: var(--brand);
+    }
+
+    @include below(md) {
+      display: inline-block;
+      padding-block: var(--space-1);
+    }
+  }
+}

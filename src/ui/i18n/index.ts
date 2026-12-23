@@ -95,7 +95,6 @@ export function formatDateTime(locale: Locale, date: Date): string {
   }).format(date);
 }
 
-/** Día de la semana y hora ("sáb, 17:00"), para listas donde la fecha ya se conoce. */
 /** "18:05", en hora peninsular. */
 export function formatTime(locale: Locale, date: Date): string {
   return new Intl.DateTimeFormat(locale, {
@@ -105,6 +104,7 @@ export function formatTime(locale: Locale, date: Date): string {
   }).format(date);
 }
 
+/** Día de la semana y hora ("sáb, 17:00"), para listas donde la fecha ya se conoce. */
 export function formatWeekdayTime(locale: Locale, date: Date): string {
   return new Intl.DateTimeFormat(locale, {
     weekday: "short",
@@ -117,5 +117,22 @@ export function formatWeekdayTime(locale: Locale, date: Date): string {
 export function formatDate(locale: Locale, date: Date): string {
   return new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: SITE_TIME_ZONE }).format(
     date,
+  );
+}
+
+/** Fecha con año y hora ("27 dic 2026, 18:00"), para listas que mezclan años. */
+export function formatDayAndTime(locale: Locale, date: Date): string {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: SITE_TIME_ZONE,
+  }).format(date);
+}
+
+/** De un día a otro, sin repetir lo que comparten; las fechas llegan sin hora ("2026-12-23"). */
+export function formatDayRange(locale: Locale, from: string, to: string): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).formatRange(
+    new Date(`${from}T00:00:00Z`),
+    new Date(`${to}T00:00:00Z`),
   );
 }

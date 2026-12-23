@@ -1,0 +1,73 @@
+---
+import "../tournaments/tournament-header.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ROUTES } from "@config/routes";
+import type { PickemEvent } from "@/domain/pickem/pickem-event";
+import { DEFAULT_LOCALE, formatDayRange, localizePath } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import { FORMAT_LABELS } from "../../lib/pickem-labels";
+
+interface Props {
+  event: PickemEvent;
+  teams: number;
+  /** La fase previa al cuadro, si la hay. */
+  stage: "groups" | "swiss" | null;
+  hasBracket: boolean;
+  hasSeries: boolean;
+  finalPlayed: boolean;
+}
+
+const { event, teams, stage, hasBracket, hasSeries, finalPlayed } = Astro.props;
+const t = adminTranslator("pickem.header");
+const isDraft = event.status === "draft";
+const base = `/admin/pickem/${event.slug}`;
+const facts = [
+  stage ? t(stage) : null,
+  FORMAT_LABELS[event.format],
+  formatDayRange(ADMIN_LOCALE, event.startsOn, event.endsOn),
+  t("season", { season: event.season }),
+  t("teams", { count: teams }),
+].filter((fact) => fact !== null);
+---
+
+<header class="tournament-header">
+  <div class="tournament-header__info">
+    <h1 class="admin__title tournament-header__title">{event.name}</h1>
+    <ul class="tournament-header__facts">
+      {facts.map((fact) => (
+        <li>{fact}</li>
+      ))}
+    </ul>
+  </div>
+  <div class="tournament-header__actions">
+    {!isDraft && hasSeries && (
+      <a
+        class:list={[
+          "btn btn--sm tournament-header__desk",
+          event.status === "live" ? "btn--primary" : "btn--outline",
+        ]}
+        href={`${base}/live`}
+      >
+        {t("quick_results")}
+      </a>
+    )}
+    {hasBracket && (
+      <a class="btn btn--ghost btn--sm" href={`${base}/bracket`}>
+        {t("view_bracket")}
+      </a>
+    )}
+    {!isDraft && (
+      <a
+        class="btn btn--ghost btn--sm"
+        href={localizePath(DEFAULT_LOCALE, `${ROUTES.pickem}/${event.slug}`)}
+      >
+        {t("open_page")}
+      </a>
+    )}
+    {finalPlayed && (
+      <a class="btn btn--ghost btn--sm" href={`${base}/news`}>
+        {t("news")}
+      </a>
+    )}
+  </div>
+</header>

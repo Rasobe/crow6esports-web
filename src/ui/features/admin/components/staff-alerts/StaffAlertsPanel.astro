@@ -186,16 +186,16 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
     ) : (
       <div class="staff-alerts__groups">
         {groups.map(({ tournament, cards }) => (
-          <article class="staff-alerts__tournament">
+          <article class="staff-alerts__tournament" data-size={Math.min(cards.length, 4)}>
             <header class="staff-alerts__tournament-head">
-              <h3 class="staff-alerts__tournament-name">{tournament.name}</h3>
+              <h3 class="staff-alerts__tournament-name">
+                <a href={`/admin/tournaments/${tournament.slug}`} title={t("open_tournament")}>
+                  {tournament.name}
+                </a>
+              </h3>
               <span class="staff-alerts__status" data-status={tournament.status}>
                 {tournament.status === "live" ? t("live") : t("finished")}
               </span>
-              <a class="staff-alerts__open" href={`/admin/tournaments/${tournament.slug}`}>
-                {t("open_tournament")}
-                <Icon name="arrow-right" size={16} />
-              </a>
             </header>
             <ul class="staff-alerts__cards">
               {cards.map((card) => (

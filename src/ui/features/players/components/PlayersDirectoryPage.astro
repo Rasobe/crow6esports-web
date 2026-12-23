@@ -20,6 +20,9 @@ const t = createTranslator(locale, "players");
 const editPath = localizePath(locale, PLAYER_EDIT_PATH);
 const signInLink = signInHref(locale, editPath);
 
+/** Tres columnas por ocho filas en ordenador. */
+const PAGE_SIZE = 24;
+
 const cards = players.map((player) => ({
   ...player,
   href: localizePath(locale, playerPath(player.publicId)),
@@ -35,6 +38,8 @@ const cards = players.map((player) => ({
   class="directory"
   data-count-template={t("directory.count", { n: "{n}" })}
   data-count-one={t("directory.count_one")}
+  data-page-size={PAGE_SIZE}
+  data-page-template={t("directory.page", { page: "{page}", pages: "{pages}" })}
 >
   <div class="directory__inner">
     {cards.length > 0 ? (
@@ -51,7 +56,7 @@ const cards = players.map((player) => ({
               data-search
             />
           </label>
-          <p class="directory__count" aria-live="polite" data-count>
+          <p class="directory__count" aria-live="polite" tabindex="-1" data-count>
             {cards.length === 1
               ? t("directory.count_one")
               : t("directory.count", { n: cards.length })}
@@ -59,8 +64,11 @@ const cards = players.map((player) => ({
         </div>
 
         <ul class="directory__grid">
-          {cards.map((player) => (
-            <li class="directory__item" data-name={player.displayName.toLocaleLowerCase(locale)}>
+          {cards.map((player, index) => (
+            <li
+              class:list={["directory__item", index >= PAGE_SIZE && "directory__item--later"]}
+              data-name={player.displayName.toLocaleLowerCase(locale)}
+            >
               <a class="player-tile" href={player.href}>
                 <span class="player-tile__frame">
                   {player.avatar ? (
@@ -105,6 +113,16 @@ const cards = players.map((player) => ({
         <p class="directory__no-results" data-no-results hidden>
           {t("directory.no_results")}
         </p>
+
+        <nav class="directory__pages" aria-label={t("directory.pages_label")} data-pages hidden>
+          <button type="button" class="btn btn--ghost btn--sm" data-step="-1">
+            {t("directory.previous")}
+          </button>
+          <p class="directory__page-status" data-page-status />
+          <button type="button" class="btn btn--ghost btn--sm" data-step="1">
+            {t("directory.next")}
+          </button>
+        </nav>
       </>
     ) : (
       <p class="directory__empty">{t("directory.empty")}</p>
@@ -120,34 +138,5 @@ const cards = players.map((player) => ({
 </players-directory>
 
 <script>
-  class PlayersDirectory extends HTMLElement {
-    connectedCallback() {
-      const input = this.querySelector<HTMLInputElement>("[data-search]");
-      input?.addEventListener("input", () => this.filter(input.value));
-    }
-
-    private filter(query: string) {
-      const needle = query.trim().toLocaleLowerCase();
-      const items = [...this.querySelectorAll<HTMLElement>("[data-name]")];
-      let visible = 0;
-      for (const item of items) {
-        const match = !needle || (item.dataset.name ?? "").includes(needle);
-        item.hidden = !match;
-        if (match) visible += 1;
-      }
-      const count = this.querySelector<HTMLElement>("[data-count]");
-      if (count) {
-        count.textContent =
-          visible === 1
-            ? (this.dataset.countOne ?? "")
-            : (this.dataset.countTemplate ?? "").replace("{n}", String(visible));
-      }
-      const empty = this.querySelector<HTMLElement>("[data-no-results]");
-      if (empty) empty.hidden = visible > 0;
-    }
-  }
-
-  if (!customElements.get("players-directory")) {
-    customElements.define("players-directory", PlayersDirectory);
-  }
+  import "../lib/players-directory-element";
 </script>

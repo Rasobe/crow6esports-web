@@ -1,0 +1,86 @@
+---
+import "../pickem/pickem-admin.scss";
+import "./event-lists.scss";
+import { adminTranslator } from "../../lib/admin-i18n";
+import { splitFinished } from "../../lib/event-lists";
+
+interface Row {
+  name: string;
+  href: string;
+  startsAt: string;
+  /** La fecha ya escrita, de un día o de varios. */
+  dates: string;
+  format: string;
+  status: string;
+  statusLabel: string;
+  /** Dónde se crea otro igual, si se puede. */
+  duplicate?: { href: string; text: string; label: string };
+}
+
+interface Props {
+  rows: readonly Row[];
+}
+
+const { active, finished } = splitFinished(Astro.props.rows);
+const t = adminTranslator("event_lists");
+const lists = [
+  { id: "active", rows: active, empty: t("active_empty") },
+  { id: "finished", rows: finished, empty: null },
+] as const;
+---
+
+{lists.map(({ id, rows, empty }) =>
+  rows.length === 0 && !empty ? null : (
+    <section class="event-list" aria-labelledby={`event-list-${id}`}>
+      <h2 class="event-list__title" id={`event-list-${id}`}>
+        {t(id)} <span class="pickem-admin__count">{rows.length}</span>
+      </h2>
+      {rows.length === 0 ? (
+        <p class="pickem-admin__help">{empty}</p>
+      ) : (
+        <div class="pickem-admin__table-wrap pickem-admin__table-wrap--cards">
+          <table class="pickem-admin__table pickem-admin__table--stack event-list__table">
+            <thead>
+              <tr>
+                <th scope="col">{t("name")}</th>
+                <th scope="col">{t("dates")}</th>
+                <th scope="col">{t("format")}</th>
+                <th scope="col">{t("status")}</th>
+                {rows.some(({ duplicate }) => duplicate) && (
+                  <th scope="col">
+                    <span class="sr-only">{t("actions")}</span>
+                  </th>
+                )}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr>
+                  <th scope="row">
+                    <a class="event-list__name" href={row.href}>
+                      {row.name}
+                    </a>
+                  </th>
+                  <td data-label={t("dates")}>{row.dates}</td>
+                  <td data-label={t("format")}>{row.format}</td>
+                  <td data-label={t("status")}>
+                    <span class="event-list__status" data-status={row.status}>
+                      {row.statusLabel}
+                    </span>
+                  </td>
+                  {row.duplicate && (
+                    <td class="event-list__action">
+                      <a href={row.duplicate.href} aria-label={row.duplicate.label}>
+                        {row.duplicate.text}
+                      </a>
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  ),
+)}

@@ -296,9 +296,16 @@
     },
     "cta": {
       "eyebrow": "Únete al equipo",
-      "title": "¿LISTO PARA COMPETIR?",
-      "description": "Buscamos jugadores comprometidos con ganas de llevar su juego al siguiente nivel.",
-      "join": "Aplicar ahora"
+      "open": {
+        "title": "¿LISTO PARA COMPETIR?",
+        "description": "Buscamos jugadores comprometidos con ganas de llevar su juego al siguiente nivel.",
+        "join": "Aplicar ahora"
+      },
+      "closed": {
+        "title": "Tryouts cerrados",
+        "description": "Ahora mismo no buscamos jugadores. Mira qué otras vías hay para entrar en el club.",
+        "join": "Ver las vías"
+      }
     },
     "header_description": "El roster oficial de Crow 6 · Titulares: {active} · Suplentes: {substitutes} · Peak: {peak} MMR"
   },
@@ -1120,6 +1127,11 @@
           "title": "Compite",
           "description": "Buscamos jugadores comprometidos con ganas de competir. Envía tu solicitud.",
           "cta": "Ir a tryouts"
+        },
+        "compete_closed": {
+          "title": "Compite",
+          "description": "Los tryouts están cerrados ahora mismo. Mira qué otras vías hay para entrar.",
+          "cta": "Ver las vías"
         },
         "train": {
           "title": "Mejora",
@@ -1983,7 +1995,11 @@
       "empty": "Todavía no hay jugadores con perfil.",
       "cta_text": "¿Aún no sales aquí? Entra con Discord, añade tus rangos y tu perfil aparecerá en la lista.",
       "cta_link": "Crear mi perfil",
-      "count_one": "1 jugador"
+      "count_one": "1 jugador",
+      "pages_label": "Páginas de jugadores",
+      "previous": "Anterior",
+      "next": "Siguiente",
+      "page": "Página {page} de {pages}"
     },
     "teams_title": "Equipos",
     "teams_owner": "Dueño",
@@ -2972,13 +2988,6 @@
       "back": "Volver a torneos",
       "duplicate": "Duplicar",
       "duplicate_label": "Duplicar {name}",
-      "columns": {
-        "tournament": "Torneo",
-        "starts": "Empieza",
-        "format": "Formato",
-        "status": "Estado",
-        "actions": "Acciones"
-      },
       "private": "Privado",
       "public": "Público",
       "copy_link": "Copiar enlace",
@@ -3485,18 +3494,8 @@
       "title": "Predicciones",
       "deleted": "Evento borrado.",
       "empty": "Todavía no hay eventos.",
-      "columns": {
-        "event": "Evento",
-        "dates": "Fechas",
-        "format": "Formato",
-        "status": "Estado"
-      },
-      "date_range": "{from} a {to}",
       "back": "Volver a los eventos",
       "back_event": "Volver al evento",
-      "summary_groups": "Grupos + playoffs · ",
-      "summary_swiss": "Suizo + playoffs · ",
-      "summary": "{format} · Temporada {season} · {from} a {to} · {teams} equipos",
       "saved_none": "No había cambios que guardar.",
       "saved_many": "{count} series guardadas.",
       "event_status": {
@@ -3642,13 +3641,9 @@
         },
         "finish_confirm": "¿Terminar el evento? Los jugadores ya no podrán cambiar nada.",
         "bracket": "Cuadro",
-        "series": "Series",
-        "view_bracket": "Ver cuadro",
-        "quick_results": "Resultados rápidos (móvil)",
         "redo_confirm": "¿Rehacer el cuadro? Se pierden las fechas y los Bo.",
         "redo_bracket": "Rehacer cuadro",
         "generate_bracket": "Generar cuadro",
-        "news": "Noticia del torneo",
         "bracket_help": "Genéralo con todos los equipos dentro. Si no son potencia de 2, los mejores seeds pasan con bye.",
         "discord": "Discord",
         "announce_day": "Anunciar jornada",
@@ -3755,14 +3750,14 @@
         "series": "Series",
         "count": "{count} series",
         "jump_label": "Fases y lados",
-        "help": "Hora peninsular española: las predicciones se cierran a esa hora. Con el marcador relleno, guardar cierra la serie, pasa a ganador y perdedor a su siguiente serie y puntúa las predicciones. \"Guardar\" guarda solo su fila; \"Guardar todo\" guarda de una vez todas las series que hayas cambiado. El botón ⇄ cambia qué equipo sale primero y, en el lower, puedes elegir de qué partido del upper cae cada perdedor. Con ✎ corriges a mano los equipos de una serie sin jugar (si su serie anterior ya se jugó); se borran las predicciones de un equipo que deja de estar. Guarda antes tus otros cambios: estos dos botones no los guardan.",
+        "help": "Hora peninsular. Guardar un marcador cierra la serie.",
         "save_all": "Guardar todo",
         "round": "Ronda {n}",
         "played": "{played}/{total} jugadas",
         "maps_of": "Mapas de {team}",
         "start_time": "Hora de inicio",
         "format": "Formato",
-        "swap": "Invertir equipos",
+        "swap": "Cambiar el orden (guarda antes tus otros cambios)",
         "swap_label": "Invertir {a} y {b}",
         "fix": "Corregir equipos",
         "fix_label": "Corregir los equipos de {a} contra {b}",
@@ -3774,11 +3769,12 @@
         "drop_top": "Arriba cae el perdedor de",
         "drop_bottom": "Abajo cae el perdedor de",
         "upper_option": "Upper ronda {round}, partido {n}{teams}",
-        "change": "Cambiar"
+        "change": "Cambiar",
+        "fix_help": "Guarda antes tus otros cambios. Se borran las predicciones del equipo que sale."
       },
       "teams": {
         "title": "Equipos",
-        "logo_help": "Logos: sube un PNG, JPG o WebP y se ajusta solo a {size}×{size} píxeles, sin deformarse. Queda mejor un PNG cuadrado con el fondo transparente.",
+        "logo_help": "Logos en PNG, JPG o WebP; mejor cuadrados y con fondo transparente.",
         "seed": "Seed",
         "logo": "Logo",
         "team": "Equipo",
@@ -3887,6 +3883,23 @@
           "coverAlt": "Texto alternativo de la portada",
           "body": "Cuerpo"
         }
+      },
+      "header": {
+        "groups": "Grupos + playoffs",
+        "swiss": "Suizo + playoffs",
+        "season": "Temporada {season}",
+        "teams": "{count} equipos",
+        "quick_results": "Resultados rápidos",
+        "view_bracket": "Ver cuadro",
+        "open_page": "Ver en la web",
+        "news": "Noticia del torneo"
+      },
+      "sections": {
+        "teams": "Equipos",
+        "groups": "Grupos",
+        "swiss": "Suizo",
+        "series": "Series",
+        "settings": "Ajustes"
       }
     },
     "reviews": {
@@ -4128,7 +4141,8 @@
       "state": {
         "open": "Abierta",
         "closed": "Cerrada",
-        "expired": "Cerrada: ya pasó la fecha"
+        "expired": "Cerrada: ya pasó la fecha",
+        "open_until": "Abierta hasta el {date}"
       },
       "view_page": "Ver página",
       "saved": "Vía guardada.",
@@ -4182,6 +4196,16 @@
           "utm_campaign": "utm_campaign"
         }
       }
+    },
+    "event_lists": {
+      "active": "Activos",
+      "finished": "Terminados",
+      "active_empty": "No hay ninguno en marcha.",
+      "name": "Nombre",
+      "dates": "Fecha",
+      "format": "Formato",
+      "status": "Estado",
+      "actions": "Acciones"
     }
   },
   "tournament_history": {

@@ -15,11 +15,13 @@
       }
     }
 
-    // En móvil caben las cinco fases en una barra, con el nombre de la actual debajo
+    // En móvil caben todas las fases en una barra, con el nombre de la actual debajo
     .pickem-actions__steps {
       @include below(sm) {
         display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: none;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
         gap: var(--space-1);
         width: 100%;
       }
@@ -93,6 +95,16 @@
     .pickem-admin__side-title {
       font-size: var(--fs-md);
       color: var(--text-secondary);
+    }
+
+    // Debajo de la barra de secciones, que también se queda arriba
+    .series-board__bulk {
+      top: 3rem;
+    }
+
+    .series-board__side,
+    .series-board__row {
+      scroll-margin-top: calc(var(--space-20) + var(--space-8));
     }
 
     .series-board__side + .series-board__side {
