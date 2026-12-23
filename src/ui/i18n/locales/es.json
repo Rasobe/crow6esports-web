@@ -1939,8 +1939,8 @@
       "review": {
         "pending_title": "Pendiente de verificar",
         "pending_text": "El staff está revisando tus peaks en RL Tracker. Te avisaremos en la campana de la web.",
+        "recheck": "Si cambias el enlace o algún peak, se volverá a revisar.",
         "verified_title": "Verificado",
-        "verified_text": "Ya puedes inscribirte en torneos. Si cambias el enlace o algún peak, se volverá a revisar.",
         "rejected_title": "No verificado",
         "rejected_text": "Corrige lo que te indicamos y guarda: se revisará de nuevo.",
         "reason": "Motivo: {reason}"
