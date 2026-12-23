@@ -1,12 +1,12 @@
 @use "styles/layers";
 @use "styles/mixins" as *;
 @layer components {
-  .news-list {
+  .article-list {
     @include container;
     padding-block: var(--space-12) var(--section-py);
   }
 
-  .news-list__grid {
+  .article-list__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
 
@@ -19,11 +19,11 @@
     list-style: none;
   }
 
-  .news-list__item {
+  .article-list__item {
     display: flex;
   }
 
-  .news-list__item--featured {
+  .article-list__item--featured {
     grid-column: 1 / -1;
   }
 }

@@ -13,6 +13,7 @@ const PAGE_STATUS: Record<PageKey, PageStatus> = {
   team: "live",
   matches: "live",
   news: "live",
+  guides: "live",
   coaching: "live",
   store: "live",
   aboutUs: "live",

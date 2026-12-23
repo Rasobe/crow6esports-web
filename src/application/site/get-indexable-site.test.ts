@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Article } from "@/domain/news/article";
 import type { ArticleRepository } from "@/domain/news/article.repository";
 import type { ClubMatchRepository } from "@/domain/matches/club-match.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
@@ -7,9 +8,10 @@ import type { TournamentDirectory } from "@/domain/tournaments/tournament.reposi
 import { getIndexableSite } from "./get-indexable-site";
 
 const ROUTES = {
-  live: ["/", "/matches", "/community", "/tournaments", "/news"],
+  live: ["/", "/matches", "/community", "/tournaments", "/news", "/guides"],
   matches: "/matches",
   players: "/community",
+  guides: "/guides",
   tournaments: "/tournaments",
   hallOfFame: "/tournaments/hall-of-fame",
   pickem: "/predictions",
@@ -17,6 +19,7 @@ const ROUTES = {
 
 const sources = (pickem: Partial<PickemRepository>, tournaments: Partial<Tournament>[] = []) => ({
   articles: { findAll: async () => [] } as unknown as ArticleRepository,
+  guides: { findAll: async () => [] } as unknown as ArticleRepository,
   matches: { findAll: async () => [] } as unknown as ClubMatchRepository,
   pickem: () => pickem as PickemRepository,
   tournaments: () => ({ listPublic: async () => tournaments }) as unknown as TournamentDirectory,
@@ -57,6 +60,18 @@ describe("getIndexableSite", () => {
       ROUTES,
     );
     expect(site.routes).toEqual(["/", "/tournaments", "/news", "/tournaments/hall-of-fame"]);
+  });
+
+  it("offers the guides page once there is a guide", async () => {
+    const guides: ArticleRepository = {
+      findAll: async () => [{ slug: "tryouts", date: new Date("2026-12-23") } as Article],
+    };
+    const site = await getIndexableSite(
+      { ...sources({ listEvents: async () => [] }), guides },
+      ROUTES,
+    );
+    expect(site.routes).toEqual(["/", "/news", "/guides"]);
+    expect(site.guides.map(({ slug }) => slug)).toEqual(["tryouts"]);
   });
 
   it("still answers without the database, without the events or tournaments", async () => {

@@ -1,0 +1,44 @@
+import { expect, test, type Page } from "@playwright/test";
+import { TRYOUTS_GUIDE } from "../config/guides";
+
+const ORIGIN = "https://crow6esports.com";
+const LOCALES = ["es", "en"] as const;
+
+const jsonLd = (page: Page) =>
+  page
+    .locator('script[type="application/ld+json"]')
+    .evaluateAll((scripts) => scripts.map((script) => JSON.parse(script.textContent ?? "")));
+
+for (const locale of LOCALES) {
+  const path = `/${locale}/guides/${TRYOUTS_GUIDE[locale]}`;
+
+  test(`the ${locale} guides page is indexable and links to its guides`, async ({ page }) => {
+    await page.goto(`/${locale}/guides`);
+
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    await expect(page.locator(`main a[href="${path}"]`)).toBeVisible();
+  });
+
+  test(`${path} is signed by the coach and declares its translation`, async ({ page }) => {
+    await page.goto(path);
+
+    const article = (await jsonLd(page)).find((entry) => entry["@type"] === "Article");
+    expect(article.author).toMatchObject({ "@type": "Person", name: "Rasobe" });
+    expect((await page.title()).length).toBeLessThanOrEqual(60);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", ORIGIN + path);
+    for (const other of LOCALES) {
+      await expect(page.locator(`link[rel="alternate"][hreflang="${other}"]`)).toHaveAttribute(
+        "href",
+        `${ORIGIN}/${other}/guides/${TRYOUTS_GUIDE[other]}`,
+      );
+    }
+  });
+}
+
+test("lists the guides in the sitemap", async ({ request }) => {
+  const xml = await (await request.get("/sitemap.xml")).text();
+  for (const locale of LOCALES) {
+    expect(xml).toContain(`${ORIGIN}/${locale}/guides<`);
+    expect(xml).toContain(`${ORIGIN}/${locale}/guides/${TRYOUTS_GUIDE[locale]}<`);
+  }
+});

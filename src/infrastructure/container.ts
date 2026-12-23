@@ -239,7 +239,8 @@ function createAdminAuth(request: Request, cookies: AstroCookies): AdminAuth {
 export const container = {
   playerRepository: createJsonPlayerRepository(),
   productRepository: createJsonProductRepository(),
-  articleRepository: createContentArticleRepository(),
+  articleRepository: createContentArticleRepository("news"),
+  guideRepository: createContentArticleRepository("guides"),
   clubMatchRepository: createContentClubMatchRepository(),
   get tryoutRepository(): TryoutRepository {
     return resolveTryoutRepository();

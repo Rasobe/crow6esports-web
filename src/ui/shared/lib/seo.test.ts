@@ -29,6 +29,7 @@ const PAGES = [
   { namespace: "home", absolute: true },
   { namespace: "team", absolute: false },
   { namespace: "news", absolute: false },
+  { namespace: "guides", absolute: false },
   { namespace: "store", absolute: false },
   { namespace: "join", absolute: false },
   { namespace: "join.paths.player", absolute: false },

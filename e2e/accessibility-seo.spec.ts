@@ -2,7 +2,16 @@ import { expect, test, type Page } from "@playwright/test";
 import { readNewsFiles } from "./support/news-content";
 
 const LOCALES = ["es", "en"] as const;
-const PUBLIC_ROUTES = ["", "/team", "/coaching", "/store", "/about-us", "/join", "/news"];
+const PUBLIC_ROUTES = [
+  "",
+  "/team",
+  "/coaching",
+  "/store",
+  "/about-us",
+  "/join",
+  "/news",
+  "/guides",
+];
 
 const articleRoutes = () =>
   readNewsFiles().map((article) => `/${article.locale}/news/${article.slug}`);

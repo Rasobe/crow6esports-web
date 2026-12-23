@@ -1,5 +1,8 @@
 export type ArticleLocale = "es" | "en";
 
+/** Las guías son artículos que no caducan: mismos campos, en su propia sección. */
+export type ArticleSection = "news" | "guides";
+
 export type Article = {
   /** Nombre del fichero: va en la URL y es único entre todos los idiomas. */
   slug: string;

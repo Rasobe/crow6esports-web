@@ -65,6 +65,17 @@
     color: var(--text-primary);
   }
 
+  .tryouts-closed__guide {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    color: var(--brand);
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
   .tryouts-closed__actions {
     display: flex;
     flex-wrap: wrap;

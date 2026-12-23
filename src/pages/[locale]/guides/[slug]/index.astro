@@ -1,0 +1,82 @@
+---
+import { GUIDE_AUTHOR } from "@config/guides";
+import { ROUTES } from "@config/routes";
+import { siteConfig } from "@config/site";
+import { getArticleView } from "@/application/news/get-articles";
+import { lastModified } from "@/domain/news/article";
+import { container } from "@/infrastructure/container";
+import { renderArticleContent } from "@/infrastructure/news/article-content";
+import { ArticleDetail } from "@/ui/features/news/components";
+import { articleLocalePaths } from "@/ui/features/news/lib/article-locale-paths";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
+import { articleData } from "@/ui/shared/lib/structured-data";
+
+const { slug = "" } = Astro.params;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "guides");
+const view = await getArticleView(container.guideRepository, slug, locale);
+const rendered = view && (await renderArticleContent(slug, "guides"));
+
+if (!view || !rendered) return Astro.rewrite("/404");
+
+const { article, translation } = view;
+const { Content } = rendered;
+
+const path = `${ROUTES.guides}/${article.slug}`;
+// Sin traducción no hay hreflang: un objeto vacío lo omite
+const alternates = translation
+  ? { [article.locale]: path, [translation.locale]: `${ROUTES.guides}/${translation.slug}` }
+  : {};
+const localePaths = articleLocalePaths(article, translation, ROUTES.guides);
+const modified = lastModified(article);
+
+const structuredData = articleData({
+  headline: article.title,
+  description: article.excerpt,
+  url: `${siteConfig.url}/${locale}${path}`,
+  image: new URL(article.cover, siteConfig.url).href,
+  datePublished: article.date,
+  dateModified: modified,
+  inLanguage: locale,
+  publisher: {
+    name: siteConfig.name,
+    url: siteConfig.url,
+    logo: `${siteConfig.url}/icon-512.png`,
+  },
+  author: {
+    name: GUIDE_AUTHOR.name,
+    jobTitle: t("author_role"),
+    url: `${siteConfig.url}/${locale}${ROUTES.coaching}`,
+  },
+});
+const breadcrumbs = pageBreadcrumbs(locale, [
+  { name: createTranslator(locale, "nav")("guides"), path: ROUTES.guides },
+  { name: article.title, path },
+]);
+---
+
+<LocaleLayout
+  title={article.seoTitle ?? article.title}
+  description={article.excerpt}
+  path={path}
+  ogType="article"
+  image={article.cover}
+  imageAlt={article.coverAlt}
+  alternates={alternates}
+  localePaths={localePaths}
+  publishedTime={article.date}
+  modifiedTime={modified}
+>
+  <JsonLd slot="head" data={structuredData} />
+  <JsonLd slot="head" data={breadcrumbs} />
+  <ArticleDetail
+    article={article}
+    section="guides"
+    byline={t("byline", { name: GUIDE_AUTHOR.name })}
+  >
+    <Content />
+  </ArticleDetail>
+</LocaleLayout>
