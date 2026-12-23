@@ -22,7 +22,6 @@ const CONTENT_PATHS = new Set<string>([
   ROUTES.team,
   ROUTES.matches,
   ROUTES.news,
-  ROUTES.guides,
   ROUTES.coaching,
   ROUTES.store,
   ROUTES.aboutUs,

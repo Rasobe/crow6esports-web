@@ -22,7 +22,6 @@ const SEO_NAMESPACES: Record<string, string> = {
   [ROUTES.team]: "team.seo",
   [ROUTES.matches]: "matches.seo",
   [ROUTES.news]: "news.seo",
-  [ROUTES.guides]: "guides.seo",
   [ROUTES.coaching]: "coaching.seo",
   [ROUTES.store]: "store.seo",
   [ROUTES.aboutUs]: "about.seo",

@@ -12,11 +12,17 @@ const jsonLd = (page: Page) =>
 for (const locale of LOCALES) {
   const path = `/${locale}/guides/${TRYOUTS_GUIDE[locale]}`;
 
-  test(`the ${locale} guides page is indexable and links to its guides`, async ({ page }) => {
-    await page.goto(`/${locale}/guides`);
+  test(`the ${locale} player card opens the tryouts guide`, async ({ page }) => {
+    await page.goto(`/${locale}/join`);
+    await page.locator(`main a[href="${path}"]`).click();
 
+    await expect(page).toHaveURL(path);
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
-    await expect(page.locator(`main a[href="${path}"]`)).toBeVisible();
+  });
+
+  test(`the old ${locale} guides list sends to the join page`, async ({ page }) => {
+    await page.goto(`/${locale}/guides`);
+    await expect(page).toHaveURL(`/${locale}/join`);
   });
 
   test(`${path} is signed by the coach and declares its translation`, async ({ page }) => {
@@ -38,7 +44,7 @@ for (const locale of LOCALES) {
 test("lists the guides in the sitemap", async ({ request }) => {
   const xml = await (await request.get("/sitemap.xml")).text();
   for (const locale of LOCALES) {
-    expect(xml).toContain(`${ORIGIN}/${locale}/guides<`);
+    expect(xml).not.toContain(`${ORIGIN}/${locale}/guides<`);
     expect(xml).toContain(`${ORIGIN}/${locale}/guides/${TRYOUTS_GUIDE[locale]}<`);
   }
 });

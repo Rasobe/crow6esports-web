@@ -60,6 +60,12 @@ describe("resolveRequest", () => {
     });
   });
 
+  it("redirects the old guides list to the join page and keeps each guide", () => {
+    expect(route("/es/guides")).toEqual({ kind: "redirect", path: "/es/join" });
+    expect(route("/guides", { locale: "en" })).toEqual({ kind: "redirect", path: "/en/join" });
+    expect(route("/es/guides/tryouts-rocket-league")).toEqual({ kind: "next" });
+  });
+
   it("redirects a trailing slash to the same page without it", () => {
     expect(route("/es/team/")).toEqual({ kind: "redirect", path: "/es/team" });
     expect(route("/es/")).toEqual({ kind: "redirect", path: "/es" });

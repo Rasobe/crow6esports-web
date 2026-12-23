@@ -1,16 +1,15 @@
 ---
 import "./article-list.scss";
-import type { Article, ArticleSection } from "@/domain/news/article";
+import type { Article } from "@/domain/news/article";
 import ArticleCard from "./ArticleCard.astro";
 
 interface Props {
   /** Del más reciente al más antiguo: el primero sale destacado. */
   articles: readonly Article[];
   label: string;
-  section?: ArticleSection;
 }
 
-const { articles, label, section = "news" } = Astro.props;
+const { articles, label } = Astro.props;
 const [latest, ...rest] = articles;
 ---
 
@@ -20,12 +19,12 @@ const [latest, ...rest] = articles;
         llegaba el JavaScript, la página tardaba más de 3 s en enseñarla en un móvil */}
     {latest && (
       <li class="article-list__item article-list__item--featured">
-        <ArticleCard article={latest} section={section} headingLevel={2} featured />
+        <ArticleCard article={latest} headingLevel={2} featured />
       </li>
     )}
     {rest.map((article) => (
       <li class="article-list__item" data-reveal>
-        <ArticleCard article={article} section={section} headingLevel={2} />
+        <ArticleCard article={article} headingLevel={2} />
       </li>
     ))}
   </ul>

@@ -40,6 +40,8 @@ const TRAILING_SLASHES = /\/+$/;
 const LEGACY_PREFIXES: readonly (readonly [RegExp, string])[] = [
   [/^(\/(?:es|en))?\/pickem(?=\/|$)/, "$1/predictions"],
   [/^(\/(?:es|en))?\/tryouts(?=\/|$)/, "$1/join/player"],
+  // El listado de guías ya no existe; cada guía conserva su dirección
+  [/^(\/(?:es|en))?\/guides$/, "$1/join"],
 ];
 
 /**
