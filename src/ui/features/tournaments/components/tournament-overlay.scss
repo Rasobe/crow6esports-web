@@ -26,8 +26,11 @@
       overflow: visible;
     }
 
+    // Con `width` y no `flex-basis`: el Chromium de OBS no cuenta el segundo al medir el cuadro
     .bracket-round {
-      flex: 0 0 18rem;
+      flex: none;
+      width: var(--round-w, 18rem);
+      max-width: none;
     }
 
     .tournament-section-title,
