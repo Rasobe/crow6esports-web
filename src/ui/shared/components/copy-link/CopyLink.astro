@@ -9,16 +9,17 @@ interface Props {
   copiedLabel: string;
   /** Solo el botón, para listas con muchos enlaces; la dirección va en su título. */
   isCompact?: boolean;
+  variant?: "primary" | "ghost";
 }
 
-const { url, label, copiedLabel, isCompact = false } = Astro.props;
+const { url, label, copiedLabel, isCompact = false, variant = "primary" } = Astro.props;
 ---
 
 <div class:list={["copy-link", { "copy-link--compact": isCompact }]}>
   {!isCompact && <code class="copy-link__url">{url}</code>}
   <button
     type="button"
-    class="btn btn--primary btn--sm"
+    class:list={["btn btn--sm", `btn--${variant}`]}
     title={isCompact ? url : undefined}
     data-copy-link={url}
     data-copied={copiedLabel}

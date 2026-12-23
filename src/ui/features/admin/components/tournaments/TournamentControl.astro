@@ -107,6 +107,9 @@ const step = steps[tournament.status]();
         </li>
       ))}
     </ol>
+    <p class="pickem-actions__phase" aria-hidden="true">
+      {TOURNAMENT_STATUS_LABELS[tournament.status]}
+    </p>
     <div class="pickem-actions__now">
       <p class="pickem-actions__hint">{step.hint}</p>
       {step.buttons.map((button) => (

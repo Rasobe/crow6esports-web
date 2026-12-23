@@ -9,42 +9,37 @@ export type ObsSourceId = "scorebug" | "bracket" | SceneKind;
 
 export interface ObsSource {
   id: ObsSourceId;
-  /** Para el lienzo de 1920 × 1080. */
-  horizontal: string;
-  /** Para el de 1080 × 1920; null si no tiene versión vertical. */
-  vertical: string | null;
+  /** El horizontal, para el lienzo de 1920 × 1080; las variantes salen de `obsUrl`. */
+  url: string;
+  hasVertical: boolean;
 }
 
 export interface ObsGroup {
-  id: "game" | "scenes" | "bare_scenes";
+  id: "game" | "scenes";
+  /** Las escenas llevan una imagen de fondo que se puede quitar; lo demás ya es transparente. */
+  hasBackground: boolean;
   sources: ObsSource[];
 }
 
-const verticalOf = (url: string) => `${url}?layout=vertical`;
-
-/** La misma escena sin su imagen, para poner debajo en OBS cualquier otra o un vídeo. */
-const bareOf = ({ id, horizontal, vertical }: ObsSource): ObsSource => ({
-  id,
-  horizontal: `${horizontal}?bare`,
-  vertical: vertical && `${vertical}&bare`,
-});
-
 /** Las fuentes de navegador de un torneo, agrupadas como se montan las escenas en OBS. */
 export function obsSources(slug: string, absolute: (path: string) => string): ObsGroup[] {
-  const scorebug = absolute(tournamentScorebugPath(slug));
-  const scenes = SCENE_KINDS.map((kind): ObsSource => {
-    const url = absolute(tournamentScenePath(slug, kind));
-    return { id: kind, horizontal: url, vertical: verticalOf(url) };
-  });
   return [
     {
       id: "game",
+      hasBackground: false,
       sources: [
-        { id: "scorebug", horizontal: scorebug, vertical: verticalOf(scorebug) },
-        { id: "bracket", horizontal: absolute(tournamentOverlayPath(slug)), vertical: null },
+        { id: "scorebug", url: absolute(tournamentScorebugPath(slug)), hasVertical: true },
+        { id: "bracket", url: absolute(tournamentOverlayPath(slug)), hasVertical: false },
       ],
     },
-    { id: "scenes", sources: scenes },
-    { id: "bare_scenes", sources: scenes.map(bareOf) },
+    {
+      id: "scenes",
+      hasBackground: true,
+      sources: SCENE_KINDS.map((kind) => ({
+        id: kind,
+        url: absolute(tournamentScenePath(slug, kind)),
+        hasVertical: true,
+      })),
+    },
   ];
 }

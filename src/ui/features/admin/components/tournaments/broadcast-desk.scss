@@ -395,19 +395,10 @@
     }
   }
 
-  .desk__help,
-  .desk__link p {
+  .desk__help {
     margin: 0 var(--space-4) var(--space-2);
     color: var(--text-muted);
     font-size: var(--fs-sm);
-  }
-
-  .desk__link {
-    padding: 0 var(--space-4) var(--space-3);
-
-    p {
-      margin-inline: 0;
-    }
   }
 
   .desk__casters {
@@ -423,27 +414,6 @@
     color: var(--text-secondary);
     list-style: decimal;
     font-size: var(--fs-sm);
-  }
-
-  .desk__obs-group {
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--line-subtle);
-  }
-
-  .desk__subheading {
-    margin: 0 var(--space-4) var(--space-3);
-    color: var(--text-primary);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-  }
-
-  .desk__copy {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
   }
 
   .desk__shortcuts {

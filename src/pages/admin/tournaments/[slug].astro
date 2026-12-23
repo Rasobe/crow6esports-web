@@ -1,4 +1,5 @@
 ---
+import "@/ui/features/admin/components/tournaments/tournament-panel.scss";
 import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import type { MatchRoom } from "@/domain/tournaments/match-room";
@@ -9,16 +10,15 @@ import {
   TournamentControl,
   TournamentDecisions,
   TournamentEntries,
+  TournamentHeader,
   TournamentMatches,
   TournamentModeration,
   TournamentAnnouncements,
   TournamentResultsArticle,
+  TournamentSections,
   TournamentSettings,
 } from "@/ui/features/admin/components";
-import {
-  TOURNAMENT_FORMAT_LABELS,
-  tournamentErrorMessage,
-} from "@/ui/features/admin/lib/tournament-labels";
+import { tournamentErrorMessage } from "@/ui/features/admin/lib/tournament-labels";
 import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { listRuleTemplates } from "@/application/tournaments/rule-templates";
@@ -26,7 +26,6 @@ import { getTournamentPage } from "@/application/tournaments/tournaments";
 import { buildResultsArticle } from "@/ui/features/admin/lib/results-article";
 import { AdminLayout } from "@/ui/layouts";
 import { Toast } from "@/ui/shared/components/toast";
-import { CopyLink } from "@/ui/shared/components";
 import { tournamentOverlayPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 
 const slug = slugSchema.safeParse(Astro.params.slug);
@@ -106,7 +105,6 @@ const resultsArticles =
         })
     : [];
 const t = adminTranslator("tournaments");
-const tDesk = adminTranslator("tournaments.broadcast");
 const errorMessage = tournamentErrorMessage(Astro.url.searchParams.get("error"));
 const saved = Astro.url.searchParams.get("saved") === "1";
 const publicUrl = new URL(
@@ -118,7 +116,7 @@ const overlayUrl = new URL(
   Astro.url.origin,
 ).toString();
 const overlays = [
-  { label: t("obs.full"), url: overlayUrl },
+  ...(matches.length > 0 ? [{ label: t("obs.full"), url: overlayUrl }] : []),
   ...(matches.some((match) => match.side === "lower")
     ? [
         { label: t("obs.upper"), url: `${overlayUrl}?view=upper` },
@@ -126,104 +124,88 @@ const overlays = [
       ]
     : []),
 ];
+const action = `/api/admin/tournaments/${tournament.slug}`;
+const isDraft = tournament.status === "draft";
+const hasMatches = matches.length > 0;
+const accepted = entries.filter((entry) => entry.status === "accepted").length;
 const sections = [
   ...(resultsArticles.length > 0 ? [{ id: "noticia", label: t("sections.article") }] : []),
-  ...(matches.length > 0
+  ...(hasMatches
     ? [
-        { id: "partidos", label: t("sections.matches") },
-        { id: "moderacion", label: t("sections.moderation") },
+        {
+          id: "partidos",
+          label: t("sections.matches"),
+          count: calls.length || undefined,
+          isAlert: true,
+        },
       ]
     : []),
-  ...(tournament.status === "draft"
-    ? []
-    : [{ id: "anuncios", label: t("sections.announcements") }]),
-  { id: "inscripciones", label: t("sections.entries") },
+  {
+    id: "inscripciones",
+    label: t("sections.entries"),
+    count: `${accepted}/${tournament.capacity}`,
+  },
+  ...(isDraft ? [] : [{ id: "anuncios", label: t("sections.announcements") }]),
+  ...(hasMatches
+    ? [
+        {
+          id: "moderacion",
+          label: t("sections.moderation"),
+          count: chatReports.length || undefined,
+          isAlert: true,
+        },
+      ]
+    : []),
   { id: "decisiones", label: t("sections.decisions") },
   { id: "ajustes", label: t("sections.settings") },
 ];
-const summary = [
-  tournament.mode,
-  TOURNAMENT_FORMAT_LABELS[tournament.format],
-  t(tournament.isPrivate ? "private" : "public"),
-].join(" · ");
 ---
 
 <AdminLayout title={tournament.name} current="tournaments">
-  <a class="admin__back" href="/admin/tournaments">
-    {t("back")}
-  </a>
-  <h1 class="admin__title">{tournament.name}</h1>
-  <p class="pickem-admin__help">
-    {summary} ·{" "}
-    <a
-      href={`/admin/tournaments/new?from=${tournament.slug}`}
-      aria-label={t("duplicate_label", { name: tournament.name })}
-    >
-      {t("duplicate")}
+  <div class="tournament-panel">
+    <a class="admin__back" href="/admin/tournaments">
+      {t("back")}
     </a>
-  </p>
-  {saved && <Toast tone="success" message={adminTranslator("common")("saved")} />}
-  {errorMessage && <Toast tone="error" message={errorMessage} />}
+    {saved && <Toast tone="success" message={adminTranslator("common")("saved")} />}
+    {errorMessage && <Toast tone="error" message={errorMessage} />}
 
-  {tournament.status !== "draft" && (
-    <section aria-label={t("link_label")}>
-      <p class="pickem-admin__help">{t("link_help")}</p>
-      <CopyLink url={publicUrl} label={t("copy_link")} copiedLabel={t("link_copied")} />
-    </section>
-  )}
-  {matches.length > 0 && (
-    <section class="tournament-admin__desk" aria-label={tDesk("open")}>
-      <a class="btn btn--primary btn--md" href={`/admin/tournaments/${tournament.slug}/live`}>
-        {tDesk("open")}
-      </a>
-      <p class="pickem-admin__help">{tDesk("open_help")}</p>
-    </section>
-  )}
-  {matches.length > 0 && (
-    <details class="tournament-admin__overlay">
-      <summary>{t("obs.title")}</summary>
-      <p class="pickem-admin__help">{t("obs.help")}</p>
-      {overlays.map(({ label, url }) => (
-        <>
-          <p class="pickem-admin__help">{label}:</p>
-          <CopyLink url={url} label={t("copy_link")} copiedLabel={t("link_copied")} />
-        </>
-      ))}
-    </details>
-  )}
-  <TournamentControl detail={detail} />
-  <nav class="tournament-admin__nav" aria-label={t("sections_label")}>
-    {sections.map(({ id, label }) => (
-      <a href={`#${id}`}>{label}</a>
-    ))}
-  </nav>
-  {resultsArticles.length > 0 && (
-    <TournamentResultsArticle tournamentSlug={tournament.slug} articles={resultsArticles} />
-  )}
-  {matches.length > 0 && (
-    <TournamentMatches
-      detail={detail}
-      rooms={rooms}
-      reports={reports}
-      calls={calls}
-      decisions={decisions}
+    <TournamentHeader
+      tournament={tournament}
+      publicUrl={isDraft ? null : publicUrl}
+      overlays={overlays}
     />
-  )}
-  {matches.length > 0 && (
-    <TournamentModeration
-      action={`/api/admin/tournaments/${tournament.slug}`}
-      reports={chatReports}
-      muted={mutedPlayers}
-      numbers={numberMatches(matches)}
-    />
-  )}
-  {tournament.status !== "draft" && (
-    <TournamentAnnouncements
-      action={`/api/admin/tournaments/${tournament.slug}`}
-      announcements={announcements}
-    />
-  )}
-  <TournamentEntries tournament={tournament} entries={entries} rosterOptions={rosterOptions} />
-  <TournamentDecisions decisions={decisions} matches={matches} />
-  <TournamentSettings tournament={tournament} templates={templates} />
+    <TournamentControl detail={detail} />
+    <TournamentSections sections={sections} />
+
+    {resultsArticles.length > 0 && (
+      <TournamentResultsArticle tournamentSlug={tournament.slug} articles={resultsArticles} />
+    )}
+    {hasMatches && (
+      <TournamentMatches
+        detail={detail}
+        rooms={rooms}
+        reports={reports}
+        calls={calls}
+        decisions={decisions}
+      />
+    )}
+    <TournamentEntries tournament={tournament} entries={entries} rosterOptions={rosterOptions} />
+    {!isDraft && (
+      <div class="tournament-panel__pair">
+        <TournamentAnnouncements action={action} announcements={announcements} />
+        {hasMatches && (
+          <TournamentModeration
+            action={action}
+            reports={chatReports}
+            muted={mutedPlayers}
+            numbers={numberMatches(matches)}
+          />
+        )}
+      </div>
+    )}
+    <div class="tournament-panel__folds">
+      <TournamentDecisions decisions={decisions} matches={matches} />
+      <TournamentSettings tournament={tournament} templates={templates} />
+    </div>
+  </div>
 </AdminLayout>

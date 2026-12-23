@@ -2981,16 +2981,16 @@
       },
       "private": "Privado",
       "public": "Público",
-      "link_label": "Enlace del torneo",
-      "link_help": "Manda este enlace a los equipos para que se inscriban:",
       "copy_link": "Copiar enlace",
       "link_copied": "Enlace copiado",
+      "open_page": "Ver en la web",
       "obs": {
         "title": "Cuadro para OBS",
         "help": "Añade el enlace en OBS como fuente de navegador de 1920 × 1080. Tiene el fondo transparente y se actualiza solo.",
         "full": "Cuadro entero",
         "upper": "Solo el superior",
-        "lower": "Solo el inferior"
+        "lower": "Solo el inferior",
+        "close": "Cerrar"
       },
       "sections_label": "Secciones del torneo",
       "sections": {
@@ -3301,7 +3301,7 @@
       },
       "announcements": {
         "title": "Anuncios",
-        "help": "Llegan a la campana de todos los equipos aceptados que siguen en el torneo y se ven en la página del torneo (los 3 últimos). Quedan en el registro de decisiones. Si borras uno, desaparece de la página y de la campana.",
+        "help": "Llega a la campana de los equipos que siguen en el torneo y a su página. Si lo borras, desaparece de los dos sitios.",
         "body": "Mensaje",
         "placeholder": "Por ejemplo: la ronda 2 empieza con 15 minutos de retraso.",
         "publish": "Publicar anuncio",
@@ -3337,7 +3337,6 @@
         "title": "Realización · {name}",
         "back": "Volver al torneo",
         "open": "Abrir la mesa de realización",
-        "open_help": "Marcador en directo partida a partida, serie en antena y enlaces para OBS.",
         "no_matches": "El cuadro aún no está creado. Cuando empiece el torneo, aquí podrás llevar el directo.",
         "not_live": "El torneo no está en juego: puedes preparar qué sale en antena, pero no apuntar partidas.",
         "closed_notice": "Serie cerrada. El cuadro ya ha avanzado.",
@@ -3389,21 +3388,48 @@
           },
           "groups": {
             "game": "Durante la partida",
-            "scenes": "Escenas a pantalla completa",
-            "bare_scenes": "Las mismas, con tu propio fondo"
+            "scenes": "Escenas a pantalla completa"
           },
           "sources": {
-            "scorebug": "Marcador: la serie en antena, encima del juego.",
-            "bracket": "Cuadro: para enseñar cómo va el torneo.",
-            "starting": "Empezamos pronto: antes del directo, con la primera serie.",
-            "brb": "Volvemos enseguida: para las pausas.",
-            "next": "Siguiente partido: entre series. Cambia sola al cerrar la serie en antena.",
-            "podium": "Podio: al acabar el torneo."
+            "scorebug": {
+              "name": "Marcador",
+              "use": "La serie en antena, encima del juego."
+            },
+            "bracket": {
+              "name": "Cuadro",
+              "use": "Cómo va el torneo. Solo en horizontal."
+            },
+            "starting": {
+              "name": "Empezamos pronto",
+              "use": "Antes del directo, con la primera serie."
+            },
+            "brb": {
+              "name": "Volvemos enseguida",
+              "use": "Para las pausas."
+            },
+            "next": {
+              "name": "Siguiente partido",
+              "use": "Entre series. Cambia sola al cerrar la serie en antena."
+            },
+            "podium": {
+              "name": "Podio",
+              "use": "Al acabar el torneo."
+            }
           },
-          "bare": "Para cambiar el fondo sin tocar la web, usa los enlaces de «Las mismas, con tu propio fondo» y pon en OBS, debajo de esa fuente, la imagen o el vídeo que quieras.",
-          "copy_horizontal": "Copiar horizontal",
-          "copy_vertical": "Copiar vertical",
-          "copied": "Copiado"
+          "copied": "Copiado",
+          "format": {
+            "label": "Formato",
+            "horizontal": "Horizontal",
+            "vertical": "Vertical"
+          },
+          "background": {
+            "label": "Fondo de las escenas",
+            "image": "Con fondo",
+            "bare": "Sin fondo (transparente)",
+            "help": "Sin fondo, pon en OBS la imagen o el vídeo que quieras debajo de la escena."
+          },
+          "open": "Ver",
+          "copy": "Copiar"
         },
         "keys": {
           "win": "partida izquierda / derecha",

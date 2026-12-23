@@ -16,16 +16,22 @@ interface Props {
 const { tournament, templates } = Astro.props;
 const action = `/api/admin/tournaments/${tournament.slug}`;
 const t = adminTranslator("tournaments.settings");
+const tCreate = adminTranslator("tournaments.create");
 ---
 
-<section class="pickem-admin__section" id="ajustes" aria-label={t("title")}>
-  <details class="pickem-actions__settings">
+<section class="pickem-admin__section" aria-label={t("title")}>
+  <details class="pickem-actions__settings" id="ajustes">
     <summary class="pickem-actions__summary">{t("title")}</summary>
     <form class="pickem-admin__panel" method="post" action={action}>
       <input type="hidden" name="intent" value="settings" />
-      <div class="pickem-admin__fields">
-        <TournamentFields tournament={tournament} />
-      </div>
+      {(["basics", "registration"] as const).map((group) => (
+        <fieldset class="tournament-panel__group">
+          <legend>{tCreate(`section_${group}`)}</legend>
+          <div class="pickem-admin__fields">
+            <TournamentFields tournament={tournament} group={group} />
+          </div>
+        </fieldset>
+      ))}
       <RulesEditor
         rules={tournament.rules}
         templates={templates}
@@ -37,7 +43,7 @@ const t = adminTranslator("tournaments.settings");
     </form>
   </details>
 
-  <details class="pickem-actions__settings" id="borrar">
+  <details class="pickem-actions__settings tournament-panel__delete" id="borrar">
     <summary class="pickem-actions__summary">{t("delete_title")}</summary>
     <form class="pickem-admin__panel" method="post" action={action}>
       <input type="hidden" name="intent" value="delete" />

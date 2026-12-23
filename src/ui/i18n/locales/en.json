@@ -2981,16 +2981,16 @@
       },
       "private": "Private",
       "public": "Public",
-      "link_label": "Tournament link",
-      "link_help": "Send this link to the teams so they can sign up:",
       "copy_link": "Copy link",
       "link_copied": "Link copied",
+      "open_page": "View on the site",
       "obs": {
         "title": "Bracket for OBS",
         "help": "Add the link in OBS as a 1920 × 1080 browser source. It has a transparent background and updates itself.",
         "full": "Whole bracket",
         "upper": "Upper bracket only",
-        "lower": "Lower bracket only"
+        "lower": "Lower bracket only",
+        "close": "Close"
       },
       "sections_label": "Tournament sections",
       "sections": {
@@ -3301,7 +3301,7 @@
       },
       "announcements": {
         "title": "Announcements",
-        "help": "They reach the notification bell of every accepted team still in the tournament and show on the tournament page (the last 3). They go to the decision log. Deleting one removes it from the page and the bell.",
+        "help": "It reaches the bell of the teams still in the tournament and its page. If you delete it, it disappears from both.",
         "body": "Message",
         "placeholder": "For example: round 2 starts 15 minutes late.",
         "publish": "Publish announcement",
@@ -3337,7 +3337,6 @@
         "title": "Broadcast · {name}",
         "back": "Back to the tournament",
         "open": "Open the broadcast desk",
-        "open_help": "Live game by game score, series on air and links for OBS.",
         "no_matches": "The bracket has not been created yet. Once the tournament starts, you can run the broadcast here.",
         "not_live": "The tournament is not being played: you can set what is on air, but not record games.",
         "closed_notice": "Series closed. The bracket has moved on.",
@@ -3389,21 +3388,48 @@
           },
           "groups": {
             "game": "During the game",
-            "scenes": "Full screen scenes",
-            "bare_scenes": "The same ones, with your own background"
+            "scenes": "Full screen scenes"
           },
           "sources": {
-            "scorebug": "Scorebug: the series on air, over the game.",
-            "bracket": "Bracket: to show how the tournament is going.",
-            "starting": "Starting soon: before the stream, with the first series.",
-            "brb": "Be right back: for breaks.",
-            "next": "Next match: between series. It moves on when the series on air is closed.",
-            "podium": "Podium: when the tournament ends."
+            "scorebug": {
+              "name": "Scorebug",
+              "use": "The series on air, on top of the game."
+            },
+            "bracket": {
+              "name": "Bracket",
+              "use": "How the tournament is going. Horizontal only."
+            },
+            "starting": {
+              "name": "Starting soon",
+              "use": "Before the stream, with the first series."
+            },
+            "brb": {
+              "name": "Be right back",
+              "use": "For breaks."
+            },
+            "next": {
+              "name": "Next match",
+              "use": "Between series. It moves on by itself when the series on air is closed."
+            },
+            "podium": {
+              "name": "Podium",
+              "use": "When the tournament ends."
+            }
           },
-          "bare": "To change the background without touching the website, use the links under \"The same ones, with your own background\" and put any image or video below that source in OBS.",
-          "copy_horizontal": "Copy horizontal",
-          "copy_vertical": "Copy vertical",
-          "copied": "Copied"
+          "copied": "Copied",
+          "format": {
+            "label": "Format",
+            "horizontal": "Horizontal",
+            "vertical": "Vertical"
+          },
+          "background": {
+            "label": "Scene background",
+            "image": "With background",
+            "bare": "No background (transparent)",
+            "help": "With no background, put any image or video below the scene in OBS."
+          },
+          "open": "View",
+          "copy": "Copy"
         },
         "keys": {
           "win": "game left / right",
