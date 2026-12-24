@@ -15,6 +15,7 @@ describe("publicAnnouncementMessage", () => {
           mode: "3v3",
           format: "double_elim",
           startsAt: "2027-01-16T17:00:00.000Z",
+          secondDayStartsAt: "2027-01-17T16:00:00.000Z",
           registrationClosesAt: "2027-01-14T17:00:00.000Z",
         },
       },
@@ -24,6 +25,7 @@ describe("publicAnnouncementMessage", () => {
       [
         "🏆 **Inscripciones abiertas: Copa Huesca**",
         "3v3 · Doble eliminación · sábado, 16 de enero, 18:00 CET",
+        "Fase final: domingo, 17 de enero, 17:00 CET",
         "Inscripción hasta: jueves, 14 de enero, 18:00 CET",
         "Apúntate aquí: https://crow6esports.com/es/tournaments/copa-huesca",
       ].join("\n"),

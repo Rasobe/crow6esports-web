@@ -3,7 +3,7 @@ import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import {
   CALENDAR_ALARM_MINUTES,
-  calendarEventFor,
+  calendarEventsFor,
 } from "@/ui/features/tournaments/lib/tournament-calendar";
 import { createTranslator, isLocale } from "@/ui/i18n";
 import { buildIcs } from "@/ui/shared/lib/icalendar";
@@ -33,7 +33,7 @@ export const GET: APIRoute = async ({ url }) => {
     const rawSlug = url.searchParams.get("s");
     if (rawSlug === null) {
       const tournaments = await container.tournamentDirectory.listPublic();
-      const events = tournaments.map((tournament) => calendarEventFor(tournament, locale));
+      const events = tournaments.flatMap((tournament) => calendarEventsFor(tournament, locale));
       return calendar(buildIcs({ name: t("feed_name"), events, now }), "crow6-tournaments.ics");
     }
     const slug = slugSchema.safeParse(rawSlug);
@@ -42,7 +42,7 @@ export const GET: APIRoute = async ({ url }) => {
     if (!tournament) return notFound();
     const ics = buildIcs({
       name: tournament.name,
-      events: [calendarEventFor(tournament, locale)],
+      events: calendarEventsFor(tournament, locale),
       alarmMinutes: CALENDAR_ALARM_MINUTES,
       now,
     });

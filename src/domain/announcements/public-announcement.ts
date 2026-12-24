@@ -10,7 +10,14 @@ export type PublicAnnouncement =
       kind: "registration_open";
       tournament: Pick<
         Tournament,
-        "id" | "slug" | "name" | "mode" | "format" | "startsAt" | "registrationClosesAt"
+        | "id"
+        | "slug"
+        | "name"
+        | "mode"
+        | "format"
+        | "startsAt"
+        | "secondDayStartsAt"
+        | "registrationClosesAt"
       >;
     }
   | {

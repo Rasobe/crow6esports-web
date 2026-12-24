@@ -40,6 +40,8 @@ export interface TournamentRow extends TournamentLogoRow {
   starts_at: string;
   /** Falta si no está su migración. */
   registration_closes_at?: string | null;
+  /** Falta si no está su migración. */
+  second_day_starts_at?: string | null;
   rules: string;
   stream_url: string | null;
   /** Falta si no está su migración. */
@@ -73,6 +75,7 @@ export const toTournament = (row: TournamentRow): Tournament => ({
   status: row.status as TournamentStatus,
   startsAt: row.starts_at,
   registrationClosesAt: row.registration_closes_at ?? null,
+  secondDayStartsAt: row.second_day_starts_at ?? null,
   rules: row.rules,
   streamUrl: row.stream_url,
   courtesyMinutes: row.courtesy_minutes ?? COURTESY_MINUTES.default,
@@ -113,6 +116,7 @@ const toNewRow = (
   approval: tournament.approval,
   starts_at: tournament.startsAt,
   registration_closes_at: tournament.registrationClosesAt,
+  second_day_starts_at: tournament.secondDayStartsAt,
   rules: tournament.rules,
   stream_url: tournament.streamUrl,
   courtesy_minutes: tournament.courtesyMinutes,
@@ -326,6 +330,7 @@ export function createSupabaseTournamentAdminRepository(
           approval: settings.approval,
           starts_at: settings.startsAt,
           registration_closes_at: settings.registrationClosesAt,
+          second_day_starts_at: settings.secondDayStartsAt,
           rules: settings.rules,
           stream_url: settings.streamUrl,
           courtesy_minutes: settings.courtesyMinutes,

@@ -100,7 +100,7 @@ const structuredData = tournament.isPrivate
         siteUrl: siteConfig.url,
         inLanguage: locale,
         startDate: tournament.startsAt,
-        endDate: tournament.finishedAt,
+        endDate: tournament.finishedAt ?? tournament.secondDayStartsAt,
         image: champion
           ? `${siteConfig.url}${podiumImagePath(tournament.slug, locale)}`
           : undefined,

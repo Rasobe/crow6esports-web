@@ -9,6 +9,7 @@ const promo = {
 const cup = {
   startsAt: "2027-04-17T14:00:00.000Z",
   registrationClosesAt: "2027-04-15T14:00:00.000Z",
+  secondDayStartsAt: null,
 };
 
 describe("promoSchedule", () => {
@@ -18,6 +19,12 @@ describe("promoSchedule", () => {
     expect(schedule.checkInOpens.toISOString()).toBe("2027-04-17T13:00:00.000Z");
     expect(schedule.checkInCloses.toISOString()).toBe("2027-04-17T13:45:00.000Z");
     expect(schedule.finals.toISOString()).toBe("2027-04-18T15:00:00.000Z");
+  });
+
+  it("uses the second day of the tournament for the finals", () => {
+    const secondDayStartsAt = "2027-04-18T16:30:00.000Z";
+    const { finals } = promoSchedule({ ...cup, secondDayStartsAt }, promo);
+    expect(finals.toISOString()).toBe(secondDayStartsAt);
   });
 
   it("has no registration deadline if the tournament has none", () => {
