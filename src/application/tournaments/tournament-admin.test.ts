@@ -20,6 +20,7 @@ import {
   setMatchTime,
   startTournament,
   undoStart,
+  updateTournamentSettings,
 } from "./tournament-admin";
 
 const draft: Omit<NewTournament, "slug"> = {
@@ -37,6 +38,7 @@ const draft: Omit<NewTournament, "slug"> = {
   grandFinalReset: true,
   maxRank: null,
   registrationClosesAt: null,
+  secondDayStartsAt: null,
   swiss: null,
 };
 const swiss = { groups: 1, wins: 3, losses: 3, playoffFormat: "single_elim" } as const;
@@ -85,7 +87,9 @@ beforeEach(() => {
       tournaments.push(created);
       return created;
     },
-    updateSettings: async () => {},
+    updateSettings: async (id, settings) => {
+      tournaments = tournaments.map((item) => (item.id === id ? { ...item, ...settings } : item));
+    },
     updateLogo: async () => {},
     removeSponsor: async () => {},
     updateStatus: async (id, status) => {
@@ -532,5 +536,88 @@ describe("addTestEntries", () => {
     expect(await add({ isPrivate: false })).toMatchObject({ error: "not_private" });
     expect(await add({ status: "live" })).toMatchObject({ error: "wrong_status" });
     expect(entries).toEqual([]);
+  });
+});
+
+describe("segundo día", () => {
+  const SATURDAY = "2027-04-17T14:00:00.000Z";
+  const SUNDAY = "2027-04-18T15:00:00.000Z";
+  const BEFORE = new Date("2027-04-17T13:50:00.000Z");
+  const twoDays = {
+    format: "double_elim",
+    grandFinalReset: false,
+    startsAt: SATURDAY,
+    secondDayStartsAt: SUNDAY,
+  } as const;
+  const isSunday = (match: TournamentMatch) => match.startsAt?.startsWith("2027-04-18") ?? false;
+  const sundayTimes = () =>
+    matches
+      .filter(isSunday)
+      .map((match) => match.startsAt!.slice(11, 16))
+      .toSorted();
+  const settings = (secondDayStartsAt: string | null) =>
+    updateTournamentSettings(repository, current(), { ...current(), secondDayStartsAt });
+
+  it.each([4, 5, 6, 7, 8, 9, 11, 12, 13, 16, 17, 24, 32])(
+    "con %i equipos deja las cuatro últimas series para el domingo",
+    async (count) => {
+      await prepare({ ...twoDays, capacity: 32 }, count);
+      await startTournament(repository, current(), createId, BEFORE);
+      expect(sundayTimes()).toEqual(["15:00", "16:00", "17:00", "18:00"]);
+      expect(matches.find(({ side }) => side === "final")?.startsAt).toBe(
+        "2027-04-18T18:00:00.000Z",
+      );
+      // De una serie del domingo nunca sale otra del sábado
+      const sunday = new Set(matches.filter(isSunday).map(({ id }) => id));
+      for (const match of matches.filter(isSunday)) {
+        for (const next of [match.winnerTo, match.loserTo]) {
+          if (next) expect(sunday.has(next.seriesId)).toBe(true);
+        }
+      }
+    },
+  );
+
+  it("jugado el sábado, las series del domingo conservan su hora", async () => {
+    await prepare(twoDays, 16);
+    await startTournament(repository, current(), createId, BEFORE);
+    const playedAt = new Date("2027-04-17T18:00:00.000Z");
+    for (;;) {
+      const match = matches.find(
+        (item) => item.status === "pending" && item.teamAId && item.teamBId && !isSunday(item),
+      );
+      if (!match) break;
+      await recordMatchResult(repository, current(), match.id, { scoreA: 3, scoreB: 0 }, playedAt);
+    }
+    expect(matches.filter(({ status }) => status === "finished")).toHaveLength(26);
+    expect(sundayTimes()).toEqual(["15:00", "16:00", "17:00", "18:00"]);
+  });
+
+  it("en marcha, cambiar el día mueve sus series y otro ajuste respeta las retocadas", async () => {
+    await prepare({ ...twoDays, secondDayStartsAt: null }, 16);
+    await startTournament(repository, current(), createId, BEFORE);
+    expect(sundayTimes()).toEqual([]);
+    expect(await settings(SUNDAY)).toMatchObject({ ok: true });
+    expect(sundayTimes()).toEqual(["15:00", "16:00", "17:00", "18:00"]);
+
+    const final = matches.find(({ side }) => side === "final")!;
+    await setMatchTime(repository, current(), final.id, "2027-04-18T19:30:00.000Z");
+    // La misma hora, escrita como la devuelve la base de datos
+    await settings("2027-04-18T15:00:00+00:00");
+    expect(sundayTimes()).toEqual(["15:00", "16:00", "17:00", "19:30"]);
+
+    await settings(null);
+    expect(sundayTimes()).toEqual([]);
+  });
+
+  it("rechaza un segundo día el mismo día y lo ignora en otros formatos", async () => {
+    const create = (overrides: Partial<typeof draft>) =>
+      createTournament(repository, { ...draft, ...twoDays, ...overrides }, () => "x");
+    expect(await create({ secondDayStartsAt: "2027-04-17T18:00:00.000Z" })).toEqual({
+      ok: false,
+      error: "invalid_second_day",
+    });
+    expect(await create({ format: "single_elim" })).toMatchObject({
+      value: { secondDayStartsAt: null },
+    });
   });
 });

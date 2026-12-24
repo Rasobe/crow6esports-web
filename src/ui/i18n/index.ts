@@ -137,6 +137,16 @@ export function formatDayRange(locale: Locale, from: string, to: string): string
   );
 }
 
+/** "domingo, 18 de abril", en la hora del club. */
+export function formatLongDay(locale: Locale, date: Date): string {
+  return new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: SITE_TIME_ZONE,
+  }).format(date);
+}
+
 /** De un día a otro sin año ("17–18 de abril"), en la hora del club. */
 export function formatLongDayRange(locale: Locale, from: Date, to: Date): string {
   return new Intl.DateTimeFormat(locale, {

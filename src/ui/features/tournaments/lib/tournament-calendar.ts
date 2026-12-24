@@ -1,7 +1,7 @@
 import { siteConfig } from "@config/site";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import {
-  tournamentCalendarEvent,
+  tournamentCalendarEvents,
   type CalendarEvent,
 } from "@/domain/tournaments/tournament-calendar";
 import { createTranslator, localizePath, type Locale } from "@/ui/i18n";
@@ -23,17 +23,18 @@ export const tournamentCalendarPath = (locale: Locale, slug?: string) => {
 export const calendarSubscriptionUrl = (locale: Locale) =>
   `${siteConfig.url.replace(/^https?:/, "webcal:")}${tournamentCalendarPath(locale)}`;
 
-export function calendarEventFor(
+export function calendarEventsFor(
   tournament: Pick<
     Tournament,
-    "id" | "slug" | "name" | "mode" | "format" | "startsAt" | "finishedAt"
+    "id" | "slug" | "name" | "mode" | "format" | "startsAt" | "secondDayStartsAt" | "finishedAt"
   >,
   locale: Locale,
-): CalendarEvent {
+): CalendarEvent[] {
   const t = createTranslator(locale, "tournaments");
-  return tournamentCalendarEvent(tournament, {
+  return tournamentCalendarEvents(tournament, {
     url: `${siteConfig.url}${localizePath(locale, tournamentPath(tournament.slug))}`,
     description: `${tournament.mode}, ${t(`formats.${tournament.format}`)}`,
+    secondDayTitle: t("calendar.second_day", { name: tournament.name }),
     domain: new URL(siteConfig.url).hostname,
   });
 }

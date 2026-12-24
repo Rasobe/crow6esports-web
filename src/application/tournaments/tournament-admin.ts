@@ -7,6 +7,7 @@ import { isPlayable } from "@/domain/tournaments/match-check-in";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import { createMatchRoom } from "@/domain/tournaments/match-room";
 import { scheduleMatches } from "@/domain/tournaments/match-schedule";
+import { isValidSecondDay, scheduleSecondDay, secondDayOf } from "@/domain/tournaments/second-day";
 import { currentSeeding, proposeSeeding } from "@/domain/tournaments/seeding";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import {
@@ -39,6 +40,7 @@ export type TournamentAdminError =
   | SwissRoundError
   | "invalid_capacity"
   | "invalid_deadline"
+  | "invalid_second_day"
   | "not_private"
   | "slug_taken"
   | "wrong_status"
@@ -77,18 +79,24 @@ export async function createTournament(
 ): Promise<AdminResult<Tournament>> {
   if (!hasValidCapacity(draft.capacity, draft)) return fail("invalid_capacity");
   if (!isValidDeadline(draft)) return fail("invalid_deadline");
+  if (!isValidSecondDay(draft)) return fail("invalid_second_day");
+  const data = { ...draft, secondDayStartsAt: secondDayOf(draft) };
   const base = slugFromName(draft.name);
   const withCode = () => `${base}-${createCode()}`;
   const created =
     (await repository.create({
-      ...draft,
+      ...data,
       slug: draft.isPrivate || isReservedSlug(base) ? withCode() : base,
-    })) ?? (await repository.create({ ...draft, slug: withCode() }));
+    })) ?? (await repository.create({ ...data, slug: withCode() }));
   return created ? ok(created) : fail("slug_taken");
 }
 
 const isOpen = (tournament: Tournament) =>
   tournament.status === "registration" || tournament.status === "check_in";
+
+/** La base de datos y el formulario escriben la misma hora de formas distintas. */
+const isSameTime = (a: string | null, b: string | null) =>
+  (a && Date.parse(a)) === (b && Date.parse(b));
 
 export async function updateTournamentSettings(
   repository: Repository,
@@ -97,7 +105,22 @@ export async function updateTournamentSettings(
 ): Promise<AdminResult> {
   if (!hasValidCapacity(settings.capacity, tournament)) return fail("invalid_capacity");
   if (!isValidDeadline(settings)) return fail("invalid_deadline");
-  await repository.updateSettings(tournament.id, settings);
+  const { format } = tournament;
+  if (!isValidSecondDay({ ...settings, format })) return fail("invalid_second_day");
+  const secondDayStartsAt = secondDayOf({ ...settings, format });
+  await repository.updateSettings(tournament.id, { ...settings, secondDayStartsAt });
+  if (
+    tournament.status === "live" &&
+    !isSameTime(tournament.secondDayStartsAt, secondDayStartsAt)
+  ) {
+    // Solo si cambia: guardar otro ajuste no deshace las horas retocadas a mano
+    const moved = await changeMatches<TournamentAdminError>(
+      repository,
+      tournament.id,
+      (matches) => ({ ok: true, changed: scheduleSecondDay(matches, secondDayStartsAt) }),
+    );
+    if (!moved.ok) return moved;
+  }
   if (isOpen(tournament)) await repository.fillVacancies(tournament.id);
   return done;
 }
@@ -242,7 +265,12 @@ export async function startTournament(
     if (!round.ok) return round;
     matches = round.matches;
   } else {
-    matches = buildTournamentBracket(tournament, tournament.format, teams, createId);
+    const bracket = buildTournamentBracket(tournament, tournament.format, teams, createId);
+    const secondDay = secondDayOf(tournament);
+    const later = new Map(
+      (secondDay ? scheduleSecondDay(bracket, secondDay) : []).map((match) => [match.id, match]),
+    );
+    matches = bracket.map((match) => later.get(match.id) ?? match);
   }
 
   await repository.saveSeeds(

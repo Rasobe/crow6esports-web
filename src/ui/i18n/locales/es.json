@@ -2161,6 +2161,8 @@
       "feed_name": "Torneos de Crow 6 eSports",
       "label": "Añadir al calendario",
       "google": "Google Calendar",
+      "google_second_day": "Google Calendar (día 2)",
+      "second_day": "{name} · Día 2",
       "download": "Apple, Outlook y otros (.ics)",
       "subscribe": "Suscribirse al calendario de torneos",
       "subscribe_hint": "Los torneos nuevos aparecen solos en tu calendario."
@@ -2189,6 +2191,13 @@
       "date": "Empieza",
       "registration_closes": "Cierre de inscripción",
       "max_rank": "Rango máximo"
+    },
+    "second_day": {
+      "title": "Fase final: {day}",
+      "upper_final": "Final del cuadro superior",
+      "lower_semifinal": "Semifinal del cuadro inferior",
+      "lower_final": "Final del cuadro inferior",
+      "grand_final": "Gran final"
     },
     "tabs": {
       "label": "Secciones del torneo",
@@ -3118,6 +3127,7 @@
         "invalid": "Revisa los datos: falta alguno o no es válido.",
         "invalid_capacity": "Plazas no válidas: mínimo 4; máximo 64 en eliminación simple, 256 en doble y 16 por grupo en suizo.",
         "invalid_deadline": "El cierre de inscripción no puede ser después de empezar el torneo.",
+        "invalid_second_day": "El día 2 tiene que ser, como pronto, al día siguiente de empezar.",
         "slug_taken": "Ya existe un torneo con ese enlace. Prueba con otro nombre.",
         "reason_required": "Escribe el motivo (de 3 a 200 letras): queda en el registro.",
         "not_logged": "El cambio está hecho, pero no se ha podido apuntar en el registro de decisiones.",
@@ -3188,6 +3198,8 @@
       "fields": {
         "name": "Nombre",
         "starts": "Empieza (hora peninsular)",
+        "second_day": "Día 2 (opcional)",
+        "second_day_hint": "Las 4 últimas series se ponen solas desde esa hora, una cada hora. Vacío: todo en un día.",
         "registration_closes": "Cierre de inscripción",
         "registration_closes_hint_new": "Por defecto, {hours} horas antes de empezar. Puedes cambiarlo.",
         "registration_closes_hint": "Pasada esa hora nadie se inscribe ni cambia jugadores. Vacío: sin fecha límite.",

@@ -74,6 +74,7 @@ describe("announcementKey", () => {
           format: "swiss",
           startsAt: now.toISOString(),
           registrationClosesAt: null,
+          secondDayStartsAt: null,
         },
       }),
     ).toBe("tournament:t1:registration");

@@ -9,7 +9,7 @@ export interface TournamentPromo {
   /** Importe por puesto, del primero hacia abajo. */
   prizes: readonly number[];
   checkIn: { opensMinutesBefore: number; closesMinutesBefore: number };
-  /** Horas desde el inicio hasta la fase final. */
+  /** Horas desde el inicio hasta la fase final, si el torneo no tiene puesto su segundo día. */
   finalsHoursAfter: number;
 }
 
@@ -29,7 +29,11 @@ export const totalPrize = ({ prizes }: Pick<TournamentPromo, "prizes">): number 
 
 /** Todo cuelga de la hora de inicio: si el staff mueve el torneo, el horario se mueve con él. */
 export function promoSchedule(
-  { startsAt, registrationClosesAt }: Pick<Tournament, "startsAt" | "registrationClosesAt">,
+  {
+    startsAt,
+    secondDayStartsAt,
+    registrationClosesAt,
+  }: Pick<Tournament, "startsAt" | "secondDayStartsAt" | "registrationClosesAt">,
   { checkIn, finalsHoursAfter }: Pick<TournamentPromo, "checkIn" | "finalsHoursAfter">,
 ): PromoSchedule {
   const starts = Date.parse(startsAt);
@@ -38,7 +42,7 @@ export function promoSchedule(
     checkInOpens: new Date(starts - checkIn.opensMinutesBefore * MINUTE),
     checkInCloses: new Date(starts - checkIn.closesMinutesBefore * MINUTE),
     starts: new Date(starts),
-    finals: new Date(starts + finalsHoursAfter * HOUR),
+    finals: new Date(secondDayStartsAt ?? starts + finalsHoursAfter * HOUR),
   };
 }
 

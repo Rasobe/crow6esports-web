@@ -34,6 +34,9 @@ export function publicAnnouncementMessage(
       return [
         `🏆 **Inscripciones abiertas: ${escapeMarkdown(tournament.name)}**`,
         `${tournament.mode} · ${FORMAT_LABELS[tournament.format]} · ${DATE.format(new Date(tournament.startsAt))}`,
+        ...(tournament.secondDayStartsAt
+          ? [`Fase final: ${DATE.format(new Date(tournament.secondDayStartsAt))}`]
+          : []),
         ...(tournament.registrationClosesAt
           ? [`Inscripción hasta: ${DATE.format(new Date(tournament.registrationClosesAt))}`]
           : []),

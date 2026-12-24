@@ -46,6 +46,8 @@ export interface Tournament {
   startsAt: string;
   /** ISO 8601. Desde entonces nadie se inscribe ni cambia sus jugadores. Null si no hay límite. */
   registrationClosesAt: string | null;
+  /** ISO 8601. Cuándo empiezan las últimas series si se juega en dos días. Null si es en uno. */
+  secondDayStartsAt: string | null;
   rules: string;
   streamUrl: string | null;
   /** Lo que se espera a un equipo desde la hora del partido. */
@@ -139,6 +141,7 @@ export type TournamentSettings = Pick<
   | "approval"
   | "startsAt"
   | "registrationClosesAt"
+  | "secondDayStartsAt"
   | "rules"
   | "streamUrl"
   | "courtesyMinutes"
