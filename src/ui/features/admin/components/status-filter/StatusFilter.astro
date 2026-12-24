@@ -8,9 +8,14 @@ import { STATUS_OPTIONS } from "../../lib/tryout-labels";
 interface Props {
   basePath: string;
   active?: RequestStatus;
+  /** Cuántas hay en cada estado; sin ellas solo salen los nombres. */
+  counts?: Readonly<Record<RequestStatus, number>>;
 }
 
-const { basePath, active } = Astro.props;
+const { basePath, active, counts } = Astro.props;
+const countOf = (status?: RequestStatus) =>
+  counts &&
+  (status ? counts[status] : Object.values(counts).reduce((total, count) => total + count, 0));
 const t = adminTranslator("tryouts");
 const options = [{ value: undefined, label: t("all") }, ...STATUS_OPTIONS];
 ---
@@ -28,6 +33,7 @@ const options = [{ value: undefined, label: t("all") }, ...STATUS_OPTIONS];
           aria-current={option.value === active ? "true" : undefined}
         >
           {option.label}
+          {counts && <span class="status-filter__count">{countOf(option.value)}</span>}
         </a>
       </li>
     ))}

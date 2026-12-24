@@ -3,6 +3,8 @@ import "../request-detail/request-detail.scss";
 import type { JoinRequest } from "@/domain/tryouts/join-request";
 import { adminTranslator } from "../../lib/admin-i18n";
 import { gameRosterLabel, platformLabels, staffRoleLabel } from "../../lib/join-labels";
+import { ageOn } from "../../lib/age";
+import { textParts } from "../../lib/text-links";
 import { LOCALE_LABELS, formatBirthDate, formatDateTime } from "../../lib/tryout-labels";
 
 interface Props {
@@ -14,6 +16,11 @@ type Field = { label: string; value?: string | null; long?: boolean };
 const { request } = Astro.props;
 const t = adminTranslator("join");
 const f = (key: string) => t(`detail.fields.${key}`);
+
+const birthDate = t("detail.birth_date_age", {
+  date: formatBirthDate(request.birthDate),
+  age: ageOn(request.birthDate, new Date().toISOString()),
+});
 
 const pathFields: Field[] =
   request.path === "staff"
@@ -27,27 +34,23 @@ const pathFields: Field[] =
 
 const sections: { title: string; fields: Field[] }[] = [
   {
-    title: t("detail.sections.contact"),
-    fields: [
-      { label: f("discord"), value: request.discord },
-      { label: f("birth_date"), value: formatBirthDate(request.birthDate) },
-      { label: f("country"), value: request.country },
-      { label: f("availability"), value: request.availability },
-    ],
-  },
-  {
     title: t("detail.sections.profile"),
-    fields: [
-      { label: f("path"), value: t(`path_names.${request.path}`) },
-      ...pathFields,
-      { label: f("links"), value: request.links, long: true },
-    ],
+    fields: [...pathFields, { label: f("links"), value: request.links, long: true }],
   },
   {
     title: t("detail.sections.answers"),
     fields: [
       { label: f("experience"), value: request.experience, long: true },
       { label: f("motivation"), value: request.motivation, long: true },
+    ],
+  },
+  {
+    title: t("detail.sections.contact"),
+    fields: [
+      { label: f("discord"), value: request.discord },
+      { label: f("birth_date"), value: birthDate },
+      { label: f("country"), value: request.country },
+      { label: f("availability"), value: request.availability },
     ],
   },
   {
@@ -81,7 +84,17 @@ const sections: { title: string; fields: Field[] }[] = [
             .map((field) => (
               <div class:list={["request-detail__row", field.long && "request-detail__row--long"]}>
                 <dt>{field.label}</dt>
-                <dd>{field.value}</dd>
+                <dd>
+                  {textParts(field.value ?? "").map((part) =>
+                    part.href ? (
+                      <a href={part.href} target="_blank" rel="noopener noreferrer">
+                        {part.text}
+                      </a>
+                    ) : (
+                      part.text
+                    ),
+                  )}
+                </dd>
               </div>
             ))}
         </dl>

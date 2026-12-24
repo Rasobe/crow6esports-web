@@ -1,0 +1,47 @@
+---
+import "./join-requests-list.scss";
+import type { JoinRequest } from "@/domain/tryouts/join-request";
+import { StatusBadge } from "../status-badge";
+import { adminTranslator } from "../../lib/admin-i18n";
+import { joinRequestHeadline } from "../../lib/join-labels";
+import { formatDateTime } from "../../lib/tryout-labels";
+
+interface Props {
+  requests: JoinRequest[];
+  /** Cuántas hay con este filtro, para lectores de pantalla. */
+  caption: string;
+  emptyMessage: string;
+}
+
+const { requests, caption, emptyMessage } = Astro.props;
+const t = adminTranslator("join");
+---
+
+{requests.length === 0 ? (
+  <p class="join-requests__empty">{emptyMessage}</p>
+) : (
+  <ul class="join-requests" aria-label={caption}>
+    {requests.map((request) => (
+      <li class:list={["join-request", request.status === "new" && "join-request--new"]}>
+        <div class="join-request__main">
+          <h2 class="join-request__name">
+            <a class="join-request__link" href={`/admin/join/${request.id}`}>
+              {request.discord}
+            </a>
+          </h2>
+          <p class="join-request__headline">
+            <span class="join-request__path">{t(`path_names.${request.path}`)}</span>
+            {joinRequestHeadline(request)}
+          </p>
+          <p class="join-request__excerpt">{request.motivation}</p>
+        </div>
+        <div class="join-request__side">
+          <StatusBadge status={request.status} />
+          <time class="join-request__date" datetime={request.createdAt}>
+            {formatDateTime(request.createdAt)}
+          </time>
+        </div>
+      </li>
+    ))}
+  </ul>
+)}

@@ -2906,7 +2906,7 @@
         "status": "Status",
         "notes": "Internal notes",
         "notes_help": "Only the staff sees them. Up to {max} characters.",
-        "submit": "Save changes"
+        "submit": "Save notes"
       },
       "detail": {
         "received": "Received on",
@@ -4196,14 +4196,6 @@
       "invalid": "Check the status and the notes.",
       "filter_path_label": "Filter by path",
       "all_paths": "All paths",
-      "table": {
-        "date": "Date",
-        "discord": "Discord",
-        "path": "Path",
-        "detail": "Role, platforms or game",
-        "status": "Status",
-        "view": " (view application)"
-      },
       "detail": {
         "received": "Received on",
         "received_in": "in {language}",
@@ -4231,8 +4223,14 @@
           "utm_source": "utm_source",
           "utm_medium": "utm_medium",
           "utm_campaign": "utm_campaign"
-        }
-      }
+        },
+        "birth_date_age": "{date} (aged {age})"
+      },
+      "deleted": "Application deleted.",
+      "delete_failed": "The application could not be deleted. Try again.",
+      "copy_discord": "Copy Discord",
+      "delete": "Delete application",
+      "delete_confirm": "Delete the application from {name}? This cannot be undone."
     },
     "event_lists": {
       "active": "Active",

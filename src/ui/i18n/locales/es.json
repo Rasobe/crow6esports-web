@@ -2906,7 +2906,7 @@
         "status": "Estado",
         "notes": "Notas internas",
         "notes_help": "Solo las ve el equipo. Máximo {max} caracteres.",
-        "submit": "Guardar cambios"
+        "submit": "Guardar notas"
       },
       "detail": {
         "received": "Recibida el",
@@ -4196,14 +4196,6 @@
       "invalid": "Revisa el estado y las notas.",
       "filter_path_label": "Filtrar por vía",
       "all_paths": "Todas las vías",
-      "table": {
-        "date": "Fecha",
-        "discord": "Discord",
-        "path": "Vía",
-        "detail": "Rol, plataformas o juego",
-        "status": "Estado",
-        "view": " (ver solicitud)"
-      },
       "detail": {
         "received": "Recibida el",
         "received_in": "en {language}",
@@ -4231,8 +4223,14 @@
           "utm_source": "utm_source",
           "utm_medium": "utm_medium",
           "utm_campaign": "utm_campaign"
-        }
-      }
+        },
+        "birth_date_age": "{date} ({age} años)"
+      },
+      "deleted": "Solicitud borrada.",
+      "delete_failed": "No se pudo borrar la solicitud. Inténtalo de nuevo.",
+      "copy_discord": "Copiar Discord",
+      "delete": "Borrar solicitud",
+      "delete_confirm": "¿Borrar la solicitud de {name}? No se puede deshacer."
     },
     "event_lists": {
       "active": "Activos",

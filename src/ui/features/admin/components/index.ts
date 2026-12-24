@@ -6,7 +6,7 @@ export { AdminNotice } from "./admin-notice";
 export { AdminOverview } from "./admin-overview";
 export { EventLists } from "./event-lists";
 export { JoinRequestDetail } from "./join-request-detail";
-export { JoinRequestsTable } from "./join-requests-table";
+export { JoinRequestsList } from "./join-requests-list";
 export { Pagination } from "./pagination";
 export { PathFilter } from "./path-filter";
 export { RecruitmentSettings } from "./recruitment-settings";

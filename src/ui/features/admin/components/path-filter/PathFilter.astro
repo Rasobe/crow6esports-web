@@ -1,5 +1,5 @@
 ---
-import "../status-filter/status-filter.scss";
+import "./path-filter.scss";
 import { JOIN_PATHS, type JoinPath } from "@/domain/tryouts/join-request";
 import type { RequestStatus } from "@/domain/tryouts/tryout-application";
 import { adminTranslator } from "../../lib/admin-i18n";
@@ -22,15 +22,12 @@ const hrefFor = (path?: JoinPath) =>
   listHref(path ? `${basePath}?path=${path}` : basePath, { status });
 ---
 
-<nav class="status-filter" aria-label={t("filter_path_label")}>
-  <ul class="status-filter__list">
+<nav class="path-filter" aria-label={t("filter_path_label")}>
+  <ul class="path-filter__list">
     {options.map((option) => (
       <li>
         <a
-          class:list={[
-            "status-filter__link",
-            option.value === active && "status-filter__link--active",
-          ]}
+          class:list={["path-filter__link", option.value === active && "path-filter__link--active"]}
           href={hrefFor(option.value)}
           aria-current={option.value === active ? "true" : undefined}
         >

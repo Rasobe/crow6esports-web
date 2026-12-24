@@ -4,8 +4,11 @@ import { requestIdSchema } from "@/infrastructure/admin/admin-schemas";
 import { container } from "@/infrastructure/container";
 import { JoinRequestDetail, ReviewForm, StatusBadge } from "@/ui/features/admin/components";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { joinRequestHeadline } from "@/ui/features/admin/lib/join-labels";
 import { AdminLayout } from "@/ui/layouts";
+import { CopyLink } from "@/ui/shared/components/copy-link";
 import { Toast } from "@/ui/shared/components/toast";
+import "@/ui/shared/components/button/button.scss";
 
 const id = requestIdSchema.safeParse(Astro.params.id);
 const request = id.success ? await getJoinRequest(container.joinRequestRepository, id.data) : null;
@@ -17,22 +20,56 @@ const error = searchParams.get("error");
 const t = adminTranslator("join");
 const tCommon = adminTranslator("common");
 const errorMessage =
-  error === "invalid" ? t("invalid") : error ? tCommon("save_failed") : undefined;
+  error === "invalid" || error === "delete_failed"
+    ? t(error)
+    : error
+      ? tCommon("save_failed")
+      : undefined;
+const action = `/api/admin/join/${request.id}`;
 ---
 
 <AdminLayout title={request.discord} current="join">
   <a class="admin__back" href="/admin/join">
     {t("back")}
   </a>
-  <h1 class="admin__title">
-    {request.discord} <StatusBadge status={request.status} />
-  </h1>
+  <header class="admin__heading">
+    <div>
+      <h1 class="admin__title">
+        {request.discord} <StatusBadge status={request.status} />
+      </h1>
+      <p class="admin__subtitle">
+        {t(`path_names.${request.path}`)} · {joinRequestHeadline(request)}
+      </p>
+    </div>
+    <CopyLink
+      url={request.discord}
+      label={t("copy_discord")}
+      copiedLabel={tCommon("copied")}
+      variant="ghost"
+      isCompact
+    />
+  </header>
   <div class="admin__split">
     <JoinRequestDetail request={request} />
     <div class="admin__aside">
       {saved && <Toast tone="success" message={tCommon("saved")} />}
       {errorMessage && <Toast tone="error" message={errorMessage} />}
-      <ReviewForm request={request} action={`/api/admin/join/${request.id}`} />
+      <ReviewForm request={request} action={action} />
+      <form
+        class="admin__danger"
+        method="post"
+        action={action}
+        data-confirm={t("delete_confirm", { name: request.discord })}
+      >
+        <input type="hidden" name="intent" value="delete" />
+        <button type="submit" class="admin__danger-button">
+          {t("delete")}
+        </button>
+      </form>
     </div>
   </div>
 </AdminLayout>
+
+<script>
+  import "@/scripts/confirm-forms";
+</script>
