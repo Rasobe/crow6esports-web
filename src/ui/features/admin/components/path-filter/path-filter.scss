@@ -1,0 +1,41 @@
+@use "styles/layers";
+@layer components {
+  .path-filter {
+    border-bottom: var(--line-subtle);
+  }
+
+  .path-filter__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .path-filter__link {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    border-bottom: 2px solid transparent;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--text-muted);
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .path-filter__link--active {
+    border-bottom-color: var(--brand);
+    color: var(--text-primary);
+  }
+}

@@ -181,10 +181,20 @@ test.describe.serial("join paths with the database", () => {
 
     await page.goto("/admin/join?path=game");
     await page.getByRole("link", { name: new RegExp(discord) }).click();
-    await expect(page.getByText("Rainbow Six")).toBeVisible();
-    await page.getByLabel("Estado").selectOption("contacted");
-    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByText("Rainbow Six", { exact: true })).toBeVisible();
+    await page.getByLabel("Notas internas").fill("Hablado por Discord");
+    await page.getByRole("button", { name: "Contactada" }).click();
     await expect(page.getByRole("status")).toHaveText("Cambios guardados.");
+    await expect(page.getByRole("button", { name: "Contactada" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(page.getByLabel("Notas internas")).toHaveValue("Hablado por Discord");
+
+    page.once("dialog", (dialog) => dialog.accept());
+    await page.getByRole("button", { name: "Borrar solicitud" }).click();
+    await expect(page.getByRole("status")).toHaveText("Solicitud borrada.");
+    await expect(page.getByRole("link", { name: discord })).toHaveCount(0);
 
     await setRecruitmentPath("creator");
   });

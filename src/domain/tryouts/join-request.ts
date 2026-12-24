@@ -85,6 +85,9 @@ export interface JoinRequestPage {
   pageSize: number;
 }
 
+/** Cuántas hay en cada estado. */
+export type JoinRequestCounts = Record<RequestStatus, number>;
+
 export interface JoinRequestRepository {
   /** La guarda con estado `new`. Falla si no se ha podido guardar. */
   save(
@@ -94,9 +97,13 @@ export interface JoinRequestRepository {
   ): Promise<void>;
   /** Las más nuevas primero. */
   list(query: JoinRequestQuery): Promise<JoinRequestPage>;
+  /** De todas las vías o solo de una. */
+  countByStatus(path?: JoinPath): Promise<JoinRequestCounts>;
   findById(id: string): Promise<JoinRequest | null>;
   /** Solo cambia la revisión. False si no existe. */
   updateReview(id: string, review: TryoutReview): Promise<boolean>;
+  /** Borra la solicitud para siempre. False si no existe. */
+  remove(id: string): Promise<boolean>;
 }
 
 export interface JoinNotifier {

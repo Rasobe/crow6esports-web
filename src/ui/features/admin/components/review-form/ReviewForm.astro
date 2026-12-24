@@ -19,17 +19,25 @@ const t = adminTranslator("tryouts.review");
 <form class="review-form" method="post" action={action}>
   <h2 class="review-form__title">{t("title")}</h2>
 
-  <div class="review-form__field">
-    <label class="review-form__label" for="review-status">
+  {/* Cada estado se guarda al pulsarlo, con las notas; el botón pulsado va detrás y gana a este */}
+  <input type="hidden" name="status" value={request.status} />
+  <div class="review-form__field" role="group" aria-labelledby="review-status">
+    <p class="review-form__label" id="review-status">
       {t("status")}
-    </label>
-    <select class="review-form__control" id="review-status" name="status" required>
+    </p>
+    <div class="review-form__statuses">
       {STATUS_OPTIONS.map((option) => (
-        <option value={option.value} selected={option.value === request.status}>
+        <button
+          type="submit"
+          name="status"
+          value={option.value}
+          class:list={["review-form__status", `review-form__status--${option.value}`]}
+          aria-pressed={option.value === request.status ? "true" : "false"}
+        >
           {option.label}
-        </option>
+        </button>
       ))}
-    </select>
+    </div>
   </div>
 
   <div class="review-form__field">
@@ -40,7 +48,7 @@ const t = adminTranslator("tryouts.review");
       class="review-form__control review-form__control--notes"
       id="review-notes"
       name="notes"
-      rows="8"
+      rows="6"
       maxlength={NOTES_MAX}
       aria-describedby="review-notes-help"
     >{request.notes ?? ""}</textarea>
