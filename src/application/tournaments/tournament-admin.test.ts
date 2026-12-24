@@ -80,11 +80,14 @@ beforeEach(() => {
         status: "draft",
         finishedAt: null,
         dataPurgedAt: null,
+        logo: null,
       };
       tournaments.push(created);
       return created;
     },
     updateSettings: async () => {},
+    updateLogo: async () => {},
+    removeSponsor: async () => {},
     updateStatus: async (id, status) => {
       tournaments = tournaments.map((item) => (item.id === id ? { ...item, status } : item));
     },
@@ -145,6 +148,7 @@ async function prepare(overrides: Partial<Tournament>, count: number): Promise<T
     slug: "copa",
     finishedAt: null,
     dataPurgedAt: null,
+    logo: null,
     status: "check_in",
     ...overrides,
   };

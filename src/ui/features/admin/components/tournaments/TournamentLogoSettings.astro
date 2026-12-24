@@ -1,0 +1,100 @@
+---
+import "../pickem/pickem-admin.scss";
+import "../pickem/pickem-event-actions.scss";
+import "./tournament-logo-settings.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { SPONSOR_NAME_MAX, tournamentLogoAlt } from "@/domain/tournaments/tournament-logo";
+import { adminTranslator } from "../../lib/admin-i18n";
+
+interface Props {
+  tournament: Tournament;
+}
+
+const { tournament } = Astro.props;
+const { logo } = tournament;
+const action = `/api/admin/tournaments/logo/${tournament.slug}`;
+const t = adminTranslator("tournaments.logo");
+const removals = [...(logo?.sponsor ? ["remove_sponsor"] : []), ...(logo ? ["remove_logo"] : [])];
+---
+
+<section class="pickem-admin__section" aria-label={t("title")}>
+  <details class="pickem-actions__settings" id="logo" open={Boolean(logo)}>
+    <summary class="pickem-actions__summary">{t("title")}</summary>
+    <tournament-logo-form
+      class="pickem-admin__panel tournament-logo-settings"
+      data-logo-url={logo?.baseUrl}
+      data-sponsor-url={logo?.sponsor?.logoUrl}
+      data-error={t("image_error")}
+    >
+      <figure class="tournament-logo-settings__preview">
+        <div data-logo-preview>
+          {logo ? (
+            <img src={logo.url} alt={tournamentLogoAlt(tournament.name, logo)} />
+          ) : (
+            <p class="pickem-admin__help">{t("empty")}</p>
+          )}
+        </div>
+        <figcaption>{t("preview")}</figcaption>
+      </figure>
+      <div class="tournament-logo-settings__body">
+        <p class="pickem-admin__help">{t("help")}</p>
+        <form method="post" action={action} enctype="multipart/form-data" data-logo-form>
+          <label class="pickem-admin__field">
+            <span class="pickem-admin__label">{t("logo")}</span>
+            <input
+              class="pickem-admin__control"
+              type="file"
+              name="logo"
+              accept="image/png,image/jpeg,image/webp"
+            />
+            <span class="tournament-admin__field-hint">{t("logo_hint")}</span>
+          </label>
+          <label class="pickem-admin__field">
+            <span class="pickem-admin__label">{t("sponsor_logo")}</span>
+            <input
+              class="pickem-admin__control"
+              type="file"
+              name="sponsorLogo"
+              accept="image/png,image/jpeg,image/webp"
+            />
+            <span class="tournament-admin__field-hint">{t("sponsor_hint")}</span>
+          </label>
+          <label class="pickem-admin__field">
+            <span class="pickem-admin__label">{t("sponsor_name")}</span>
+            <input
+              class="pickem-admin__control"
+              name="sponsorName"
+              maxlength={SPONSOR_NAME_MAX}
+              autocomplete="off"
+              value={logo?.sponsor?.name ?? ""}
+            />
+          </label>
+          <input type="file" name="composed" hidden />
+          <button type="submit" class="btn btn--primary btn--sm">
+            {t("save")}
+          </button>
+        </form>
+        {logo && (
+          <div class="tournament-logo-settings__actions">
+            <a class="btn btn--outline btn--sm" href={logo.url} download={`${tournament.slug}.png`}>
+              {t("download")}
+            </a>
+            {removals.map((intent) => (
+              <form method="post" action={action}>
+                <input type="hidden" name="intent" value={intent} />
+                <button type="submit" class="btn btn--ghost btn--sm">
+                  {t(intent)}
+                </button>
+              </form>
+            ))}
+          </div>
+        )}
+      </div>
+    </tournament-logo-form>
+  </details>
+</section>
+
+<script>
+  import "../../lib/tournament-logo-element";
+</script>

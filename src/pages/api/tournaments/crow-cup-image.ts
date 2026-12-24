@@ -17,6 +17,7 @@ export const GET: APIRoute = async ({ url }) => {
       tournament,
       locale: isLocale(lang) ? lang : "es",
       origin: url.origin,
+      readLogo: container.readTournamentLogo,
     });
   } catch (error) {
     console.error("Crow Cup image could not be rendered", error);

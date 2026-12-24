@@ -22,6 +22,7 @@ const tournament = {
   registrationClosesAt: null,
   finishedAt: null,
   dataPurgedAt: null,
+  logo: null,
 } as Tournament;
 const entries = ["a", "b", "c", "d"].map((id, index) => ({
   id,

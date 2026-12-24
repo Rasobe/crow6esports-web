@@ -16,6 +16,7 @@ import {
   type TournamentStatus,
 } from "@/domain/tournaments/tournament";
 import { teamLogoPath } from "@/infrastructure/teams/team.supabase-repository";
+import { toTournamentLogo, type TournamentLogoRow } from "./tournament-logo.supabase-store";
 
 const TOURNAMENTS = "tournaments";
 const ENTRIES = "tournament_entries";
@@ -26,7 +27,7 @@ const UNIQUE_VIOLATION = "23505";
 /** Los ids van en la URL de la consulta: en lotes para no pasarse de largo. */
 const ID_BATCH = 100;
 
-export interface TournamentRow {
+export interface TournamentRow extends TournamentLogoRow {
   id: string;
   slug: string;
   name: string;
@@ -94,11 +95,15 @@ export const toTournament = (row: TournamentRow): Tournament => ({
   maxRank: row.max_rank && isRlRank(row.max_rank) ? row.max_rank : null,
   finishedAt: row.finished_at ?? null,
   dataPurgedAt: row.data_purged_at ?? null,
+  logo: toTournamentLogo(row),
 });
 
 const toNewRow = (
   tournament: NewTournament,
-): Omit<TournamentRow, "id" | "status" | "finished_at" | "data_purged_at"> => ({
+): Omit<
+  TournamentRow,
+  "id" | "status" | "finished_at" | "data_purged_at" | keyof TournamentLogoRow
+> => ({
   slug: tournament.slug,
   name: tournament.name,
   mode: tournament.mode,
@@ -333,6 +338,31 @@ export function createSupabaseTournamentAdminRepository(
     async updateStatus(tournamentId, status) {
       const { error } = await client.from(TOURNAMENTS).update({ status }).eq("id", tournamentId);
       fail("update the tournament status", error);
+    },
+
+    async updateLogo(tournamentId, files) {
+      const { error } = await client
+        .from(TOURNAMENTS)
+        .update({
+          logo_file: files?.logo ?? null,
+          sponsor_name: files?.sponsor?.name ?? null,
+          sponsor_logo_file: files?.sponsor?.logo ?? null,
+          sponsored_logo_file: files?.sponsor?.composed ?? null,
+        } satisfies TournamentLogoRow)
+        .eq("id", tournamentId);
+      fail("update the tournament logo", error);
+    },
+
+    async removeSponsor(tournamentId) {
+      const { error } = await client
+        .from(TOURNAMENTS)
+        .update({
+          sponsor_name: null,
+          sponsor_logo_file: null,
+          sponsored_logo_file: null,
+        } satisfies TournamentLogoRow)
+        .eq("id", tournamentId);
+      fail("remove the tournament sponsor", error);
     },
 
     async remove(tournamentId) {

@@ -5,6 +5,7 @@ import type { PublicEntry } from "@/domain/tournaments/entry";
 import { isPlayable } from "@/domain/tournaments/match-check-in";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import { forecastFor, type SeriesForecast } from "@/domain/tournaments/series-forecast";
+import type { TournamentLogo } from "@/domain/tournaments/tournament-logo";
 import { tournamentStandings } from "@/domain/tournaments/standings";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Locale, Translate } from "@/ui/i18n";
@@ -68,6 +69,8 @@ export interface ScenePodiumStep {
 export interface SceneView {
   kind: SceneKind;
   tournament: string;
+  /** Null si el torneo no tiene logo. */
+  logo: TournamentLogo | null;
   /** La serie que toca anunciar; null si no hay ninguna con sus dos equipos. */
   series: SceneSeries | null;
   /** De mejor a peor; vacío hasta que hay campeón. */
@@ -172,6 +175,7 @@ export function sceneView(
   return {
     kind,
     tournament: source.tournament.name,
+    logo: source.tournament.logo,
     series: seriesOf(source, broadcast, context),
     podium: podiumSteps(source),
   };

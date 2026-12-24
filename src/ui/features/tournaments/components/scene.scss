@@ -25,6 +25,7 @@
   }
 
   .scene {
+    position: relative;
     --scene-shade: linear-gradient(
       90deg,
       rgb(var(--bg-base-rgb) / 0.9) 20%,
@@ -97,6 +98,39 @@
     padding-top: var(--space-6);
     border-top: 2px solid var(--brand);
     max-width: 75rem;
+  }
+
+  // Arriba a la derecha, frente al titular; en vertical, encima de él
+  .scene__logo {
+    position: absolute;
+    top: var(--space-16);
+    right: 8rem;
+    height: 15rem;
+  }
+
+  .scene--starting,
+  .scene--brb {
+    .scene__logo {
+      top: 50%;
+      height: 26rem;
+      translate: 0 -50%;
+    }
+  }
+
+  .scene--vertical .scene__logo {
+    position: static;
+    height: 16rem;
+    translate: none;
+  }
+
+  // Con las plantillas o el podio debajo queda menos hueco
+  .scene--vertical.scene--next .scene__logo,
+  .scene--vertical.scene--podium .scene__logo {
+    height: 13rem;
+  }
+
+  .scene--vertical.scene--podium:has(.scene__logo) {
+    gap: var(--space-8);
   }
 
   .scene__tournament {
