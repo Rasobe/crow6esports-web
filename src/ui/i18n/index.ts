@@ -136,3 +136,12 @@ export function formatDayRange(locale: Locale, from: string, to: string): string
     new Date(`${to}T00:00:00Z`),
   );
 }
+
+/** De un día a otro sin año ("17–18 de abril"), en la hora del club. */
+export function formatLongDayRange(locale: Locale, from: Date, to: Date): string {
+  return new Intl.DateTimeFormat(locale, {
+    day: "numeric",
+    month: "long",
+    timeZone: SITE_TIME_ZONE,
+  }).formatRange(from, to);
+}

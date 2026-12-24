@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { CROW_CUP } from "@config/crow-cup";
 import { LIVE_ROUTES, LIVE_SUBROUTES } from "@config/pages";
 import { ROUTES } from "@config/routes";
 import { getIndexableSite } from "@/application/site/get-indexable-site";
@@ -15,7 +16,12 @@ export const GET: APIRoute = async () => {
       pickem: () => container.pickemRepository,
       tournaments: () => container.tournamentDirectory,
     },
-    { ...ROUTES, hallOfFame: HALL_OF_FAME_PATH, live: [...LIVE_ROUTES, ...LIVE_SUBROUTES] },
+    {
+      ...ROUTES,
+      hallOfFame: HALL_OF_FAME_PATH,
+      promos: [CROW_CUP],
+      live: [...LIVE_ROUTES, ...LIVE_SUBROUTES],
+    },
   );
 
   return new Response(buildLlmsTxt(site), {

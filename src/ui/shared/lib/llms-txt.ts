@@ -1,11 +1,13 @@
 import { CLUB } from "@config/club";
 import { COACHING, LAUNCH_PRICE_ENDS } from "@config/coaching";
+import { CROW_CUP } from "@config/crow-cup";
 import { ROUTES } from "@config/routes";
 import { siteConfig, socialLinks } from "@config/site";
 import { getCoachingPricing } from "@/application/coaching/get-coaching-pricing";
 import type { IndexableSite } from "@/application/site/get-indexable-site";
 import type { Article } from "@/domain/news/article";
 import { yearsSince } from "@/domain/site/years";
+import { totalPrize } from "@/domain/tournaments/tournament-promo";
 import { RECRUITMENT_PATHS } from "@/domain/tryouts/recruitment-path";
 import { HALL_OF_FAME_PATH } from "./tournament-path";
 import { createTranslator, formatCurrency, formatDate, localizePath, type Locale } from "@/ui/i18n";
@@ -37,6 +39,7 @@ const SEO_NAMESPACES: Record<string, string> = {
   [ROUTES.players]: "players.directory.seo",
   [ROUTES.tournaments]: "tournaments.seo",
   [HALL_OF_FAME_PATH]: "tournaments.hall_of_fame.seo",
+  [CROW_CUP.route]: "crow_cup.seo",
   [ROUTES.privacy]: "privacy.seo",
 };
 
@@ -49,6 +52,7 @@ function seoParams(locale: Locale) {
     ...CLUB_PARAMS,
     years: yearsSince(COACHING.coach.startYear),
     price: formatCurrency(locale, startingPrice.individual, COACHING.currency),
+    prize: formatCurrency(locale, totalPrize(CROW_CUP), CROW_CUP.currency),
     teamPrice: formatCurrency(locale, startingPrice.teams, COACHING.currency),
   };
 }

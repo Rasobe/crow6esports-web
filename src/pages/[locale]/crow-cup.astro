@@ -1,0 +1,46 @@
+---
+import { CROW_CUP } from "@config/crow-cup";
+import { getPromotedTournament } from "@/application/tournaments/tournament-promo";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { totalPrize } from "@/domain/tournaments/tournament-promo";
+import { container } from "@/infrastructure/container";
+import { CrowCupPage } from "@/ui/features/crow-cup/components";
+import { crowCupImagePath } from "@/ui/features/crow-cup/lib/image-path";
+import { createTranslator, formatCurrency } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { asUnavailable } from "@/ui/routing/unavailable";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
+
+const { locale } = Astro.locals;
+
+let tournament: Tournament | null = null;
+let failed = false;
+try {
+  tournament = await getPromotedTournament(container.tournamentDirectory, CROW_CUP.slug);
+} catch (error) {
+  failed = true;
+  console.error("Crow Cup could not be loaded", error);
+}
+if (!tournament) {
+  const notFound = await Astro.rewrite("/404");
+  return failed ? asUnavailable(notFound) : notFound;
+}
+
+const t = createTranslator(locale, "crow_cup.seo");
+const prize = formatCurrency(locale, totalPrize(CROW_CUP), CROW_CUP.currency);
+---
+
+<LocaleLayout
+  title={t("title", { prize })}
+  description={t("description", { prize })}
+  path={CROW_CUP.route}
+  image={crowCupImagePath(locale)}
+  imageAlt={t("image_alt", { prize })}
+>
+  <JsonLd
+    slot="head"
+    data={pageBreadcrumbs(locale, [{ name: tournament.name, path: CROW_CUP.route }])}
+  />
+  <CrowCupPage tournament={tournament} />
+</LocaleLayout>

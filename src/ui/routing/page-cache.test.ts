@@ -18,6 +18,7 @@ describe("pageCachePolicy", () => {
     "/es/join/staff",
     "/es/tournaments",
     "/es/tournaments/hall-of-fame",
+    "/es/crow-cup",
     "/es/community",
     "/en/predictions",
     "/es/predictions/rlcs-2027",

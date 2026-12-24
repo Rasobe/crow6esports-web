@@ -3,6 +3,8 @@ import "./tournaments.scss";
 import { publicStatus } from "@/domain/tournaments/registration";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
+import { CROW_CUP } from "@config/crow-cup";
+import { CrowCupBanner } from "@/ui/features/crow-cup/components";
 import { PageHeader } from "@/ui/shared/components";
 import { HALL_OF_FAME_PATH, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { calendarSubscriptionUrl } from "../lib/tournament-calendar";
@@ -17,12 +19,17 @@ const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments");
 const tc = createTranslator(locale, "tournaments.calendar");
 const now = new Date();
+// Solo hasta que acabe: después manda el palmarés
+const crowCup = tournaments.find(
+  ({ slug, status }) => slug === CROW_CUP.slug && status !== "finished",
+);
 const hasChampions = tournaments.some(({ status }) => status === "finished");
 ---
 
 <PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
 
 <div class="tournaments">
+  {crowCup && <CrowCupBanner tournament={crowCup} />}
   {hasChampions && (
     <a class="tournaments__hall-of-fame" href={localizePath(locale, HALL_OF_FAME_PATH)}>
       {t("hall_of_fame.link")} →

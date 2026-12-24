@@ -1,0 +1,204 @@
+---
+import "./crow-cup-page.scss";
+import { CROW_CUP, CROW_CUP_STREAM_URL } from "@config/crow-cup";
+import { DISCORD_URL } from "@config/site";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import {
+  promoAction,
+  promoSchedule,
+  totalPrize,
+  type PromoAction,
+} from "@/domain/tournaments/tournament-promo";
+import {
+  createTranslator,
+  formatCurrency,
+  formatDateTime,
+  formatLongDayRange,
+  formatTime,
+} from "@/ui/i18n";
+import { Button } from "@/ui/shared/components";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { dayParts } from "../lib/day-parts";
+
+interface Props {
+  tournament: Tournament;
+}
+
+const { tournament } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "crow_cup");
+const now = new Date();
+
+const schedule = promoSchedule(tournament, CROW_CUP);
+const action = promoAction(tournament, now);
+const isOpen = action === "register";
+const page = tournamentPath(tournament.slug);
+const ACTION_HREFS: Record<PromoAction, string> = {
+  register: page,
+  follow: page,
+  watch: tournament.streamUrl ?? CROW_CUP_STREAM_URL,
+  results: page,
+};
+const money = (amount: number) => formatCurrency(locale, amount, CROW_CUP.currency);
+const deadline = schedule.registrationCloses && formatDateTime(locale, schedule.registrationCloses);
+
+const facts = [
+  tournament.mode,
+  t("facts.teams", { n: tournament.capacity }),
+  t("facts.online"),
+  t("facts.free"),
+];
+
+const days = [
+  ...(schedule.registrationCloses
+    ? [
+        {
+          date: schedule.registrationCloses,
+          items: [{ time: formatTime(locale, schedule.registrationCloses), text: t("days.close") }],
+        },
+      ]
+    : []),
+  {
+    date: schedule.starts,
+    items: [
+      {
+        time: `${formatTime(locale, schedule.checkInOpens)}–${formatTime(locale, schedule.checkInCloses)}`,
+        text: t("days.check_in"),
+      },
+      { time: formatTime(locale, schedule.starts), text: t("days.start") },
+    ],
+  },
+  {
+    date: schedule.finals,
+    items: [{ time: formatTime(locale, schedule.finals), text: t("days.finals") }],
+    isFinal: true,
+  },
+];
+
+const steps = ["team", "rank", "register"];
+---
+
+<article class="crow-cup">
+  <section class="crow-cup-hero" aria-labelledby="crow-cup-title">
+    <div class="crow-cup-hero__slab" aria-hidden="true"></div>
+    <div class="crow-cup-hero__inner">
+      <div class="crow-cup-hero__main">
+        <h1 class="crow-cup-hero__title" id="crow-cup-title" data-hero style="--hero-step: 0">
+          <img
+            class="crow-cup-hero__logo"
+            src="/images/crow-cup/logo.svg"
+            alt={tournament.name}
+            width="2155"
+            height="1443"
+            fetchpriority="high"
+          />
+          <span class="crow-cup-hero__subtitle">{t("subtitle")}</span>
+        </h1>
+
+        <ul class="crow-cup-hero__facts" data-hero style="--hero-step: 1">
+          {facts.map((fact) => (
+            <li>{fact}</li>
+          ))}
+        </ul>
+
+        <div class="crow-cup-hero__actions" data-hero style="--hero-step: 2">
+          <Button href={ACTION_HREFS[action]} size="lg">
+            {t(`actions.${action}`)}
+          </Button>
+          <Button href={DISCORD_URL} size="lg" variant="ghost">
+            Discord
+          </Button>
+        </div>
+        {isOpen && deadline && (
+          <p class="crow-cup-hero__deadline" data-hero style="--hero-step: 3">
+            {t("deadline", { date: deadline })}
+          </p>
+        )}
+      </div>
+
+      <div class="crow-cup-hero__stakes" data-hero style="--hero-step: 2">
+        <p class="crow-cup-hero__prize">
+          <strong>{money(totalPrize(CROW_CUP))}</strong>
+          <span>{t("in_prizes")}</span>
+        </p>
+        <p class="crow-cup-hero__date">
+          {formatLongDayRange(locale, schedule.starts, schedule.finals)}
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="crow-cup-section" aria-labelledby="crow-cup-prizes">
+    <h2 class="crow-cup-section__title" id="crow-cup-prizes">
+      {t("prizes.title")}
+    </h2>
+    <ol class="crow-cup-prizes">
+      {CROW_CUP.prizes.map((prize, index) => (
+        <li class="crow-cup-prizes__place" data-reveal>
+          <span class="crow-cup-prizes__label">{t(`prizes.places.${index + 1}`)}</span>
+          <strong class="crow-cup-prizes__amount">{money(prize)}</strong>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="crow-cup-section" aria-labelledby="crow-cup-schedule">
+    <h2 class="crow-cup-section__title" id="crow-cup-schedule">
+      {t("days.title")}
+    </h2>
+    <ol class="crow-cup-days">
+      {days.map(({ date, items, isFinal }) => {
+        const { weekday, day, month } = dayParts(locale, date);
+        return (
+          <li class:list={["crow-cup-days__day", { "is-final": isFinal }]} data-reveal>
+            <h3 class="crow-cup-days__date">
+              <span>{weekday}</span>
+              <span class="crow-cup-days__number">{day}</span>
+              <span>{month}</span>
+            </h3>
+            <dl class="crow-cup-days__items">
+              {items.map(({ time, text }) => (
+                <div>
+                  <dt>{time}</dt>
+                  <dd>{text}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="crow-cup-section__note">{t("days.zone")}</p>
+  </section>
+
+  {isOpen && (
+    <section class="crow-cup-section" aria-labelledby="crow-cup-steps">
+      <h2 class="crow-cup-section__title" id="crow-cup-steps">
+        {t("steps.title")}
+      </h2>
+      <ol class="crow-cup-steps">
+        {steps.map((key, index) => (
+          <li class="crow-cup-steps__step" data-reveal>
+            <span class="crow-cup-steps__number" aria-hidden="true">
+              {index + 1}
+            </span>
+            <h3 class="crow-cup-steps__title">{t(`steps.${key}.title`)}</h3>
+            <p class="crow-cup-steps__text">{t(`steps.${key}.text`)}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="crow-cup-steps__actions">
+        <Button href={page} size="lg">
+          {t("actions.register")}
+        </Button>
+        {tournament.rules && (
+          <Button href={`${page}?tab=rules`} size="lg" variant="ghost">
+            {t("rules")}
+          </Button>
+        )}
+      </div>
+    </section>
+  )}
+
+  <p class="crow-cup-legal">{t("legal")}</p>
+</article>
