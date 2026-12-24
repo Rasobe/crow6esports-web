@@ -1,0 +1,33 @@
+---
+import "./crow-cup-banner.scss";
+import { CROW_CUP } from "@config/crow-cup";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import { promoSchedule, totalPrize } from "@/domain/tournaments/tournament-promo";
+import { createTranslator, formatCurrency, formatLongDayRange, localizePath } from "@/ui/i18n";
+
+interface Props {
+  tournament: Tournament;
+}
+
+const { tournament } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "crow_cup.banner");
+const { starts, finals } = promoSchedule(tournament, CROW_CUP);
+---
+
+<a class="crow-cup-banner" href={localizePath(locale, CROW_CUP.route)}>
+  <img
+    class="crow-cup-banner__logo"
+    src="/images/crow-cup/logo.svg"
+    alt={tournament.name}
+    width="2155"
+    height="1443"
+  />
+  <span class="crow-cup-banner__text">
+    {t("text", {
+      prize: formatCurrency(locale, totalPrize(CROW_CUP), CROW_CUP.currency),
+      dates: formatLongDayRange(locale, starts, finals),
+    })}
+  </span>
+  <span class="crow-cup-banner__cta">{t("cta")} →</span>
+</a>

@@ -42,6 +42,8 @@ const LEGACY_PREFIXES: readonly (readonly [RegExp, string])[] = [
   [/^(\/(?:es|en))?\/tryouts(?=\/|$)/, "$1/join/player"],
   // El listado de guías ya no existe; cada guía conserva su dirección
   [/^(\/(?:es|en))?\/guides$/, "$1/join"],
+  // Enlace corto para redes y directos: crow6esports.com/crow-cup
+  [/^\/crow-cup$/, "/crow-cup"],
 ];
 
 /**

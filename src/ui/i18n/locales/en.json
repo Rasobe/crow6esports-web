@@ -4299,5 +4299,63 @@
     "champion": "Champion",
     "runner_up": "Runner-up",
     "place": "{place} place"
+  },
+  "crow_cup": {
+    "seo": {
+      "title": "Crow Cup: 3v3 tournament with {prize} in prizes",
+      "description": "Free online 3v3 Rocket League tournament with {prize} in prizes. Sign up your team and watch the finals live on Twitch.",
+      "image_alt": "Crow Cup: 3v3 Rocket League tournament with {prize} in prizes"
+    },
+    "subtitle": "Rocket League tournament",
+    "in_prizes": "in prizes",
+    "deadline": "Registration open until {date}",
+    "facts": {
+      "teams": "{n} teams",
+      "online": "Online",
+      "free": "Free"
+    },
+    "actions": {
+      "register": "Sign up your team",
+      "follow": "See the tournament",
+      "watch": "Watch live",
+      "results": "See the podium"
+    },
+    "rules": "Rules",
+    "prizes": {
+      "title": "Prizes",
+      "places": {
+        "1": "Champion",
+        "2": "Runner-up",
+        "3": "Third place"
+      }
+    },
+    "days": {
+      "title": "Schedule",
+      "close": "Registration closes",
+      "check_in": "Check-in",
+      "start": "Opening rounds",
+      "finals": "Finals live on Twitch",
+      "zone": "Times in Spain (Madrid)."
+    },
+    "steps": {
+      "title": "How to enter",
+      "team": {
+        "title": "Create your team",
+        "text": "Sign in with Discord or Google and invite your teammates."
+      },
+      "rank": {
+        "title": "Verify your ranks",
+        "text": "Each player, from Edit profile."
+      },
+      "register": {
+        "title": "Sign up the team",
+        "text": "The owner or a manager does it."
+      }
+    },
+    "legal": "THIS TOURNAMENT IS NOT SPONSORED, ENDORSED, OR ADMINISTERED BY PSYONIX LLC. Nor by Epic Games, Inc.",
+    "banner": {
+      "text": "{prize} in prizes · {dates}",
+      "cta": "See the Crow Cup"
+    }
   }
 }

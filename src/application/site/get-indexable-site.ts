@@ -28,6 +28,8 @@ export interface IndexableSiteRoutes {
   /** El palmarés: solo con algún torneo acabado. */
   hallOfFame: string;
   pickem: string;
+  /** Páginas de promoción: cada una sale con su torneo, cuando es público. */
+  promos?: readonly { slug: string; route: string }[];
 }
 
 export interface IndexableSite {
@@ -90,6 +92,9 @@ export async function getIndexableSite(
           (tournaments.length > 0 || route !== routes.tournaments),
       ),
       ...(hasChampions ? [routes.hallOfFame] : []),
+      ...(routes.promos ?? [])
+        .filter((promo) => publicTournaments.some(({ slug }) => slug === promo.slug))
+        .map(({ route }) => route),
     ],
     predictionEvents,
     tournaments,

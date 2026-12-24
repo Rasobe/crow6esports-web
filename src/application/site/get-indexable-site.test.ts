@@ -62,6 +62,15 @@ describe("getIndexableSite", () => {
     expect(site.routes).toEqual(["/", "/tournaments", "/news", "/tournaments/hall-of-fame"]);
   });
 
+  it("offers a promotion page only once its tournament is public", async () => {
+    const routes = { ...ROUTES, promos: [{ slug: "crow-cup", route: "/crow-cup" }] };
+    const pickem = { listEvents: async () => [] };
+    const before = await getIndexableSite(sources(pickem, [copa]), routes);
+    expect(before.routes).not.toContain("/crow-cup");
+    const after = await getIndexableSite(sources(pickem, [{ ...copa, slug: "crow-cup" }]), routes);
+    expect(after.routes).toContain("/crow-cup");
+  });
+
   it("offers each guide without a guides page", async () => {
     const guides: ArticleRepository = {
       findAll: async () => [{ slug: "tryouts", date: new Date("2026-12-23") } as Article],
