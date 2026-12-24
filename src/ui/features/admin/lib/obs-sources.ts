@@ -1,11 +1,13 @@
+import type { Tournament } from "@/domain/tournaments/tournament";
 import { SCENE_KINDS, type SceneKind } from "@/ui/features/tournaments/lib/scene-view";
 import {
+  tournamentLogoOverlayPath,
   tournamentOverlayPath,
   tournamentScenePath,
   tournamentScorebugPath,
 } from "@/ui/shared/lib/tournament-path";
 
-export type ObsSourceId = "scorebug" | "bracket" | SceneKind;
+export type ObsSourceId = "scorebug" | "bracket" | "logo" | SceneKind;
 
 export interface ObsSource {
   id: ObsSourceId;
@@ -22,7 +24,10 @@ export interface ObsGroup {
 }
 
 /** Las fuentes de navegador de un torneo, agrupadas como se montan las escenas en OBS. */
-export function obsSources(slug: string, absolute: (path: string) => string): ObsGroup[] {
+export function obsSources(
+  { slug, logo }: Pick<Tournament, "slug" | "logo">,
+  absolute: (path: string) => string,
+): ObsGroup[] {
   return [
     {
       id: "game",
@@ -30,6 +35,15 @@ export function obsSources(slug: string, absolute: (path: string) => string): Ob
       sources: [
         { id: "scorebug", url: absolute(tournamentScorebugPath(slug)), hasVertical: true },
         { id: "bracket", url: absolute(tournamentOverlayPath(slug)), hasVertical: false },
+        ...(logo
+          ? [
+              {
+                id: "logo" as const,
+                url: absolute(tournamentLogoOverlayPath(slug)),
+                hasVertical: false,
+              },
+            ]
+          : []),
       ],
     },
     {

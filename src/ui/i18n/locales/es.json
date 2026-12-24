@@ -3072,7 +3072,8 @@
         "settings": "Ajustes",
         "moderation": "Moderación",
         "announcements": "Anuncios",
-        "article": "Noticia"
+        "article": "Noticia",
+        "logo": "Logo"
       },
       "format": {
         "single_elim": "Eliminación simple",
@@ -3156,7 +3157,8 @@
         "not_muted": "Ese jugador ya puede escribir.",
         "no_participants": "Aún no hay equipos aceptados a quien avisar.",
         "announcement_not_found": "Ese anuncio ya no existe.",
-        "player_banned": "Ese jugador, o alguno de ese equipo, está vetado de los torneos."
+        "player_banned": "Ese jugador, o alguno de ese equipo, está vetado de los torneos.",
+        "invalid_logo": "No se ha podido usar esa imagen. Prueba con otro PNG, JPG o WebP."
       },
       "create": {
         "title": "Nuevo torneo",
@@ -3471,6 +3473,10 @@
               "name": "Cuadro",
               "use": "Cómo va el torneo. Solo en horizontal."
             },
+            "logo": {
+              "name": "Logo del torneo",
+              "use": "Con el patrocinador, si lo hay. Ponlo en la esquina que quieras. Se ve igual en horizontal y en vertical."
+            },
             "starting": {
               "name": "Empezamos pronto",
               "use": "Antes del directo, con la primera serie."
@@ -3527,6 +3533,22 @@
           "copy": "Copiar enlace",
           "copied": "Copiado"
         }
+      },
+      "logo": {
+        "title": "Logo y patrocinador",
+        "help": "Sale solo en las páginas del torneo, las escenas de OBS y las imágenes para compartir.",
+        "preview": "Así se ve",
+        "empty": "Aún no hay logo.",
+        "logo": "Logo del torneo",
+        "logo_hint": "PNG con fondo transparente, si puede ser.",
+        "sponsor_logo": "Logo del patrocinador (opcional)",
+        "sponsor_hint": "Se mete dentro del logo del torneo: la licencia de Psyonix no deja enseñarlo suelto y solo permite uno.",
+        "sponsor_name": "Nombre del patrocinador",
+        "save": "Guardar logo",
+        "download": "Descargar imagen",
+        "remove_sponsor": "Quitar patrocinador",
+        "remove_logo": "Quitar todo",
+        "image_error": "No se ha podido leer esa imagen. Prueba con otro PNG, JPG o WebP."
       }
     },
     "pickem": {

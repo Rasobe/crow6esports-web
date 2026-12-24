@@ -20,6 +20,7 @@ export const GET: APIRoute = async ({ url }) => {
       page,
       locale: isLocale(lang) ? lang : "es",
       origin: url.origin,
+      readLogo: container.readTournamentLogo,
     });
     return image ?? notFound();
   } catch (error) {

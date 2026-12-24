@@ -1,8 +1,9 @@
 import { COLORS } from "@/ui/features/pickem/og/ScoreCardImage";
+import type { EmbeddedLogo } from "@/ui/features/tournaments/og/embed-logo";
 import { CROW_CUP_IMAGE_SIZE } from "../lib/image-path";
 
 interface Props {
-  logoUrl: string;
+  logo: EmbeddedLogo;
   prize: string;
   prizeLabel: string;
   dates: string;
@@ -12,7 +13,7 @@ interface Props {
 const { width, height } = CROW_CUP_IMAGE_SIZE;
 
 /** La cabecera de la página en una imagen: logo a la izquierda y premio en la losa amarilla. */
-export function CrowCupImage({ logoUrl, prize, prizeLabel, dates, facts }: Props) {
+export function CrowCupImage({ logo, prize, prizeLabel, dates, facts }: Props) {
   return (
     <div
       style={{
@@ -39,7 +40,7 @@ export function CrowCupImage({ logoUrl, prize, prizeLabel, dates, facts }: Props
           height: "100%",
         }}
       >
-        <img src={logoUrl} width={590} height={395} />
+        <img src={logo.src} width={logo.width} height={logo.height} />
         <div
           style={{
             display: "flex",

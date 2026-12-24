@@ -20,7 +20,7 @@ const ascii = (bytes: Uint8Array, from: number, length: number) =>
   String.fromCharCode(...bytes.subarray(from, from + length));
 
 /** Formato y medidas leídos de la cabecera; null si no es un PNG ni un WebP. */
-function imageInfo(bytes: Uint8Array): ImageInfo | null {
+export function imageInfo(bytes: Uint8Array): ImageInfo | null {
   if (bytes.length < 24) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (PNG_SIGNATURE.every((byte, index) => bytes[index] === byte)) {

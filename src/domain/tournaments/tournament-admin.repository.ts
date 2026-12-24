@@ -4,6 +4,7 @@ import type { GameScore, MatchReport } from "./match-report";
 import type { MatchRoom } from "./match-room";
 import type { RegistrationError } from "./registration";
 import type { TournamentMatch } from "./tournament-bracket";
+import type { TournamentLogoFiles } from "./tournament-logo";
 import type { NewTournament, Tournament, TournamentSettings, TournamentStatus } from "./tournament";
 
 /** Lo que hace el panel: ve también borradores, pendientes y rechazados. */
@@ -14,6 +15,10 @@ export interface TournamentAdminRepository {
   create(tournament: NewTournament): Promise<Tournament | null>;
   updateSettings(tournamentId: string, settings: TournamentSettings): Promise<void>;
   updateStatus(tournamentId: string, status: TournamentStatus): Promise<void>;
+  /** Null quita el logo y, con él, el patrocinador. */
+  updateLogo(tournamentId: string, files: TournamentLogoFiles | null): Promise<void>;
+  /** Deja el logo del torneo sin la marca. */
+  removeSponsor(tournamentId: string): Promise<void>;
   remove(tournamentId: string): Promise<void>;
 
   listEntries(tournament: Pick<Tournament, "id" | "mode">): Promise<TournamentEntry[]>;

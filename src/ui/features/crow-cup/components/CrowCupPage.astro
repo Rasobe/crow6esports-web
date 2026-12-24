@@ -18,6 +18,7 @@ import {
 } from "@/ui/i18n";
 import { Button } from "@/ui/shared/components";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { cupLogoAttributes } from "../lib/cup-logo";
 import { dayParts } from "../lib/day-parts";
 
 interface Props {
@@ -27,6 +28,7 @@ interface Props {
 const { tournament } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "crow_cup");
+const logo = cupLogoAttributes(tournament);
 const now = new Date();
 
 const schedule = promoSchedule(tournament, CROW_CUP);
@@ -84,14 +86,7 @@ const steps = ["team", "rank", "register"];
     <div class="crow-cup-hero__inner">
       <div class="crow-cup-hero__main">
         <h1 class="crow-cup-hero__title" id="crow-cup-title" data-hero style="--hero-step: 0">
-          <img
-            class="crow-cup-hero__logo"
-            src="/images/crow-cup/logo.svg"
-            alt={tournament.name}
-            width="2155"
-            height="1443"
-            fetchpriority="high"
-          />
+          <img class="crow-cup-hero__logo" {...logo} alt={logo.alt} fetchpriority="high" />
           <span class="crow-cup-hero__subtitle">{t("subtitle")}</span>
         </h1>
 

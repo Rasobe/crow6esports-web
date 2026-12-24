@@ -24,6 +24,7 @@ const tournament = {
   registrationClosesAt: null,
   finishedAt: null,
   dataPurgedAt: null,
+  logo: null,
 } as Tournament;
 const A_WINS: GameScore[] = [
   { a: 2, b: 1 },

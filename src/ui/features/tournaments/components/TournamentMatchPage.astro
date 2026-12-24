@@ -40,6 +40,7 @@ import MatchReplays from "./_components/MatchReplays.astro";
 import ReportForm from "./_components/ReportForm.astro";
 import MatchForecast from "./_components/MatchForecast.astro";
 import StreamPlayer from "./_components/StreamPlayer.astro";
+import TournamentLogo from "./_components/TournamentLogo.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 
 interface Props {
@@ -165,7 +166,15 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
 
   <div class="match-page">
     <div class="match-page" data-live-region="match">
-      <header class="tournament-hero">
+      <header class:list={["tournament-hero", tournament.logo && "tournament-hero--with-logo"]}>
+        {tournament.logo && (
+          <TournamentLogo
+            name={tournament.name}
+            logo={tournament.logo}
+            class="tournament-hero__logo"
+            isEager
+          />
+        )}
         <span class="match-page__status" data-status={status}>
           {t(`match.status.${status}`)}
         </span>

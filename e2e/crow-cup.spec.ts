@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { CROW_CUP } from "@config/crow-cup";
@@ -97,4 +99,31 @@ test("stops inviting to register once the tournament is on", async ({ page }) =>
   await page.goto(PATH);
   await expect(page.getByRole("link", { name: "Ver en directo" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Inscribe a tu equipo" })).toHaveCount(0);
+});
+
+test("the cup carries its sponsor inside the logo", async ({ page, request }) => {
+  await putCup("registration");
+  const client = serviceClient();
+  const file = `${randomUUID()}-${Date.now()}.png`;
+  const { error: uploadError } = await client.storage
+    .from("tournament-logos")
+    .upload(file, readFileSync("public/images/crow-cup/logo.png"), { contentType: "image/png" });
+  expect(uploadError).toBeNull();
+  const { error } = await client
+    .from("tournaments")
+    .update({
+      logo_file: file,
+      sponsor_name: "Marca E2E",
+      sponsor_logo_file: file,
+      sponsored_logo_file: file,
+    })
+    .eq("slug", CROW_CUP.slug);
+  expect(error).toBeNull();
+
+  const logo = page.getByRole("img", { name: "Crow Cup · Marca E2E" });
+  await page.goto(PATH);
+  await expect(logo).toHaveAttribute("src", `/api/tournaments/logos/${file}`);
+  await page.goto("/es/tournaments");
+  await expect(logo.first()).toHaveAttribute("src", `/api/tournaments/logos/${file}`);
+  expect((await request.get(IMAGE)).status()).toBe(200);
 });

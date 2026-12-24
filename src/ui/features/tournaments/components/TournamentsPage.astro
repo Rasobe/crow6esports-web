@@ -9,6 +9,7 @@ import { PageHeader } from "@/ui/shared/components";
 import { HALL_OF_FAME_PATH, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { calendarSubscriptionUrl } from "../lib/tournament-calendar";
 import RowDate from "./_components/RowDate.astro";
+import TournamentLogo from "./_components/TournamentLogo.astro";
 
 interface Props {
   tournaments: Tournament[];
@@ -41,7 +42,10 @@ const hasChampions = tournaments.some(({ status }) => status === "finished");
     <ul class="tournaments__list">
       {tournaments.map((tournament) => (
         <li>
-          <a class="tournament-row" href={localizePath(locale, tournamentPath(tournament.slug))}>
+          <a
+            class:list={["tournament-row", tournament.logo && "tournament-row--with-logo"]}
+            href={localizePath(locale, tournamentPath(tournament.slug))}
+          >
             <RowDate startsAt={tournament.startsAt} />
             <span class="tournament-row__identity">
               <span class="tournament-row__name">{tournament.name}</span>
@@ -50,6 +54,13 @@ const hasChampions = tournaments.some(({ status }) => status === "finished");
                 {formatWeekdayTime(locale, new Date(tournament.startsAt))}
               </span>
             </span>
+            {tournament.logo && (
+              <TournamentLogo
+                name={tournament.name}
+                logo={tournament.logo}
+                class="tournament-row__logo"
+              />
+            )}
             <span class="tournament-status" data-status={publicStatus(tournament, now)}>
               {t(`status.${publicStatus(tournament, now)}`)}
             </span>

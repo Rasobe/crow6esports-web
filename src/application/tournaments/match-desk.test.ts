@@ -23,6 +23,7 @@ const tournament = {
   registrationClosesAt: null,
   finishedAt: null,
   dataPurgedAt: null,
+  logo: null,
 } as Tournament;
 const mine = (id: string, canManage = true): MyEntry => ({
   id,
