@@ -1,3 +1,4 @@
+import { CROW_CUP } from "@config/crow-cup";
 import { ROUTES } from "@config/routes";
 import { isLocale, stripLocale } from "@/ui/i18n";
 import { RECRUITMENT_PATHS } from "@/domain/tryouts/recruitment-path";
@@ -36,6 +37,7 @@ const LIVE_DATA_PATHS = new Set<string>([
   ...RECRUITMENT_PATHS.map((path) => `${ROUTES.join}/${path}`),
   ROUTES.tournaments,
   HALL_OF_FAME_PATH,
+  CROW_CUP.route,
   ROUTES.pickem,
   ROUTES.players,
 ]);

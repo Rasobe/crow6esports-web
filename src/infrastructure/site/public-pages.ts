@@ -1,3 +1,4 @@
+import { CROW_CUP } from "@config/crow-cup";
 import { LIVE_ROUTES, LIVE_SUBROUTES } from "@config/pages";
 import { ROUTES } from "@config/routes";
 import { getIndexableSite } from "@/application/site/get-indexable-site";
@@ -18,6 +19,7 @@ export async function loadPublicPages<L extends string>(locales: readonly L[]) {
     {
       ...ROUTES,
       hallOfFame: `${ROUTES.tournaments}/${HALL_OF_FAME_SLUG}`,
+      promos: [CROW_CUP],
       live: [...LIVE_ROUTES, ...LIVE_SUBROUTES],
     },
   );

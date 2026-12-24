@@ -80,6 +80,10 @@ No hay base de datos. `content/players.json` y `content/stock.json` son los dato
 
 Los datos viven en `config/` (`club.ts`, `coaching.ts`, `site.ts`, `store.ts`, `announcements.ts`, `about.ts`). Los años de trayectoria se calculan (`yearsSince`), y plantilla y peak MMR salen de `players.json` (`getRosterStats`). `STORE_ENABLED` (config/store.ts) es el interruptor único de la tienda; con `false` no hay stock: se mantiene el vídeo, sin precios ni compra, con el aviso "Sin stock por ahora / Próximamente" y enlaces a Discord e Instagram. Las vías para entrar en el club (jugador, staff, creador de contenido y nuevo juego) se abren y cierran desde `/admin/join` (tabla `recruitment_paths`, con último día opcional y un texto de "qué buscamos ahora" por idioma); el texto de tryouts del ticker y las llamadas de Plantilla y Sobre nosotros salen de la vía de jugador (por eso su caché es de un minuto).
 
+### Página de promoción de la Crow Cup
+
+`/crow-cup` (`config/crow-cup.ts`, `ui/features/crow-cup`) se publica sola: existe mientras haya un torneo público con el slug `crow-cup` fuera de borrador. Hasta entonces la página y su imagen para compartir dan 404, y no salen en el sitemap, en `/llms.txt` ni en `/tournaments`. Fechas, plazas y normas salen del torneo; los premios, el check-in y la hora de la fase final, de la config. `crow6esports.com/crow-cup` redirige al idioma de quien entra.
+
 ### Motion
 
 `src/scripts/motion/` (sin dependencias: Web Animations API + IntersectionObserver). Reveals con `data-reveal`, contadores con `data-count-to`, entrada del hero en CSS (`data-hero` + `--hero-step`). Solo `transform` y `opacity`; sin JS o con `prefers-reduced-motion` todo se ve directamente. Transiciones entre páginas con `ClientRouter`.
