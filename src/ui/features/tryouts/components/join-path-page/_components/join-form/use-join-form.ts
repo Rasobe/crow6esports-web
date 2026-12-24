@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { JoinPath } from "@/domain/tryouts/join-request";
 import { captureBrowserAttribution } from "@/scripts/attribution";
 import type { Locale } from "@/ui/i18n";
+import { startBotProtection } from "@/ui/features/tryouts/lib/bot-protection";
 import {
   JoinSubmissionError,
   submitJoinApplication,
@@ -22,6 +23,8 @@ export function useJoinForm(path: JoinPath, locale: Locale) {
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [failure, setFailure] = useState<JoinSubmissionFailure>("submit_failed");
   const honeypotRef = useRef<HTMLInputElement>(null);
+
+  useEffect(startBotProtection, []);
 
   const form = useForm<JoinFormValues>({
     resolver: zodResolver(joinFormSchema),

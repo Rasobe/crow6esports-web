@@ -1,11 +1,13 @@
 import { submitJoinApplication } from "@/application/tryouts/submit-join-application";
 import type { JoinNotifier, JoinPath, JoinRequestRepository } from "@/domain/tryouts/join-request";
+import type { BotCheck } from "@/infrastructure/http/bot-check";
 import type { RateLimiter } from "@/infrastructure/http/rate-limiter";
 import { joinSubmissionSchema } from "./join-application.schema";
 import { jsonResponse, readSubmission } from "./submission-request";
 
 interface JoinHandlerDeps {
   limiter: RateLimiter;
+  isBot: BotCheck;
   /** Si la vía acepta solicitudes ahora mismo. */
   isOpen: (path: JoinPath) => Promise<boolean>;
   getRepository: () => JoinRequestRepository;
@@ -15,6 +17,7 @@ interface JoinHandlerDeps {
 /** POST /api/join: una solicitud de staff, creador de contenido o nuevo juego. */
 export function createJoinHandler({
   limiter,
+  isBot,
   isOpen,
   getRepository,
   getNotifier,
@@ -22,6 +25,7 @@ export function createJoinHandler({
   return async (request: Request, clientAddress: string): Promise<Response> => {
     const submission = await readSubmission(request, clientAddress, {
       limiter,
+      isBot,
       schema: joinSubmissionSchema,
     });
     if (!submission.ok) return submission.response;
