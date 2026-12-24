@@ -91,6 +91,41 @@ describe("review handler", () => {
     expect(response.headers.get("Location")).toBe(`/admin/tryouts/${ID}?error=failed`);
   });
 
+  it("deletes the request and goes back to the list", async () => {
+    const review = vi.fn();
+    const remove = vi.fn().mockResolvedValue(true);
+    const handle = createReviewHandler({ review, remove, listPath: "/admin/join" });
+
+    const response = await handle(reviewRequest({ intent: "delete" }), ID);
+
+    expect(remove).toHaveBeenCalledWith(ID);
+    expect(review).not.toHaveBeenCalled();
+    expect(response.headers.get("Location")).toBe("/admin/join?deleted=1");
+  });
+
+  it("stays on the request when it could not be deleted", async () => {
+    const remove = vi.fn().mockRejectedValue(new Error("db password leaked"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const handle = createReviewHandler({ review: vi.fn(), remove, listPath: "/admin/join" });
+
+    const response = await handle(reviewRequest({ intent: "delete" }), ID);
+
+    expect(response.headers.get("Location")).toBe(`/admin/join/${ID}?error=delete_failed`);
+  });
+
+  it("does not delete from another site or where deleting is not offered", async () => {
+    const remove = vi.fn();
+    const crossSite = await createReviewHandler({ review: vi.fn(), remove })(
+      reviewRequest({ intent: "delete" }, { Origin: "https://evil.example" }),
+      ID,
+    );
+    const notOffered = await setup().handle(reviewRequest({ intent: "delete" }), ID);
+
+    expect(crossSite.status).toBe(403);
+    expect(remove).not.toHaveBeenCalled();
+    expect(notOffered.headers.get("Location")).toBe(`/admin/tryouts/${ID}?error=invalid`);
+  });
+
   it("goes back to the list it was given", async () => {
     const handle = createReviewHandler({
       review: vi.fn().mockResolvedValue(true),

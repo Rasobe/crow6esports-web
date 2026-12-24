@@ -2,6 +2,7 @@ import { DEFAULT_PAGE_SIZE } from "@/domain/admin/pagination";
 import type {
   JoinPath,
   JoinRequest,
+  JoinRequestCounts,
   JoinRequestPage,
   JoinRequestRepository,
 } from "@/domain/tryouts/join-request";
@@ -13,6 +14,13 @@ export function listJoinRequests(
   { path, status, page }: { path?: JoinPath; status?: RequestStatus; page: number },
 ): Promise<JoinRequestPage> {
   return repository.list({ path, status, page, pageSize: DEFAULT_PAGE_SIZE });
+}
+
+export function countJoinRequests(
+  repository: JoinRequestRepository,
+  path?: JoinPath,
+): Promise<JoinRequestCounts> {
+  return repository.countByStatus(path);
 }
 
 export function getJoinRequest(
@@ -28,4 +36,8 @@ export function reviewJoinRequest(
   review: TryoutReview,
 ): Promise<boolean> {
   return repository.updateReview(id, review);
+}
+
+export function deleteJoinRequest(repository: JoinRequestRepository, id: string): Promise<boolean> {
+  return repository.remove(id);
 }

@@ -1,12 +1,11 @@
 ---
-import { listJoinRequests } from "@/application/admin/join-requests";
+import { countJoinRequests, listJoinRequests } from "@/application/admin/join-requests";
 import { getRecruitment } from "@/application/tryouts/recruitment";
 import { totalPages } from "@/domain/admin/pagination";
 import { isJoinPath } from "@/domain/tryouts/join-request";
 import { container } from "@/infrastructure/container";
 import {
-  AdminListActions,
-  JoinRequestsTable,
+  JoinRequestsList,
   Pagination,
   PathFilter,
   RecruitmentSettings,
@@ -15,6 +14,8 @@ import {
 import { adminErrorMessage, adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
 import { listHref, parseListQuery } from "@/ui/features/admin/lib/list-query";
 import { AdminLayout } from "@/ui/layouts";
+import { Toast } from "@/ui/shared/components/toast";
+import "@/ui/shared/components/button/button.scss";
 
 const PANEL = "/admin/join";
 const { searchParams } = Astro.url;
@@ -23,8 +24,9 @@ const pathParam = searchParams.get("path");
 const path = isJoinPath(pathParam) ? pathParam : undefined;
 const basePath = path ? `${PANEL}?path=${path}` : PANEL;
 
-const [statuses, result] = await Promise.all([
+const [statuses, counts, result] = await Promise.all([
   getRecruitment(container.recruitmentRepository, new Date()),
+  countJoinRequests(container.joinRequestRepository, path),
   listJoinRequests(container.joinRequestRepository, { path, status, page }),
 ]);
 
@@ -36,19 +38,19 @@ const error = adminErrorMessage("join.errors")(searchParams.get("error"));
 ---
 
 <AdminLayout title={adminTranslator("header")("nav.join")} current="join">
-  <h1 class="admin__title">{t("title")}</h1>
-
-  <AdminListActions>
+  {searchParams.get("deleted") === "1" && <Toast tone="success" message={t("deleted")} />}
+  <header class="admin__heading">
+    <h1 class="admin__title">{t("title")}</h1>
     <a class="btn btn--ghost btn--sm" href="#paths">
       {t("paths_title")}
     </a>
-  </AdminListActions>
+  </header>
 
   <div class="admin__toolbar">
     <PathFilter basePath={PANEL} active={path} status={status} />
-    <StatusFilter basePath={basePath} active={status} />
+    <StatusFilter basePath={basePath} active={status} counts={counts} />
   </div>
-  <JoinRequestsTable
+  <JoinRequestsList
     requests={result.items}
     caption={t(result.total === 1 ? "caption_one" : "caption_other", { count: result.total })}
     emptyMessage={t("empty")}

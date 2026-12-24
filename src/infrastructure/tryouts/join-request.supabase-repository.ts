@@ -7,10 +7,15 @@ import type {
   JoinApplication,
   JoinPath,
   JoinRequest,
+  JoinRequestCounts,
   JoinRequestRepository,
   JoinStaffRole,
 } from "@/domain/tryouts/join-request";
-import type { RequestStatus, SubmissionLocale } from "@/domain/tryouts/tryout-application";
+import {
+  REQUEST_STATUSES,
+  type RequestStatus,
+  type SubmissionLocale,
+} from "@/domain/tryouts/tryout-application";
 
 const TABLE = "join_requests";
 
@@ -137,6 +142,22 @@ export function createSupabaseJoinRequestRepository(client: SupabaseClient): Joi
       };
     },
 
+    async countByStatus(path) {
+      const counts = await Promise.all(
+        REQUEST_STATUSES.map(async (status) => {
+          let query = client
+            .from(TABLE)
+            .select("id", { count: "exact", head: true })
+            .eq("status", status);
+          if (path) query = query.eq("path", path);
+          const { count, error } = await query;
+          if (error) throw new Error(`Could not count join requests: ${error.message}`);
+          return [status, count ?? 0] as const;
+        }),
+      );
+      return Object.fromEntries(counts) as JoinRequestCounts;
+    },
+
     async findById(id) {
       const { data, error } = await client.from(TABLE).select("*").eq("id", id).maybeSingle();
       if (error) throw new Error(`Could not read the join request: ${error.message}`);
@@ -150,6 +171,12 @@ export function createSupabaseJoinRequestRepository(client: SupabaseClient): Joi
         .eq("id", id)
         .select("id");
       if (error) throw new Error(`Could not update the join request: ${error.message}`);
+      return data.length > 0;
+    },
+
+    async remove(id) {
+      const { data, error } = await client.from(TABLE).delete().eq("id", id).select("id");
+      if (error) throw new Error(`Could not delete the join request: ${error.message}`);
       return data.length > 0;
     },
   };

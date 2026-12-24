@@ -53,6 +53,54 @@
     text-transform: uppercase;
   }
 
+  // El título con una acción a la derecha
+  .admin__heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+
+    .admin__title {
+      margin-bottom: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .admin__subtitle {
+    margin: var(--space-3) 0 0;
+    color: var(--text-secondary);
+  }
+
+  .admin__danger {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .admin__danger-button {
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: var(--danger-soft);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--danger);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
   .admin__toolbar {
     display: flex;
     flex-direction: column;
@@ -101,7 +149,6 @@
 
     @include below(md) {
       position: static;
-      order: -1;
     }
   }
 }

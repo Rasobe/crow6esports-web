@@ -33,6 +33,12 @@
     }
   }
 
+  .status-filter__count {
+    margin-left: var(--space-1);
+    letter-spacing: 0;
+    opacity: 0.7;
+  }
+
   .status-filter__link--active {
     border-color: var(--brand);
     background: var(--brand);
