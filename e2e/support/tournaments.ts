@@ -38,6 +38,7 @@ export async function createSoloTournament(
       swiss: null,
       maxRank: null,
       registrationClosesAt: null,
+      secondDayStartsAt: null,
     },
     () => randomUUID().slice(0, 8),
   );

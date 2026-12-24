@@ -39,6 +39,7 @@ function settingsText(before: Tournament, after: Tournament): string | null {
       timeText(before.registrationClosesAt),
       timeText(after.registrationClosesAt),
     ],
+    ["segundo día", timeText(before.secondDayStartsAt), timeText(after.secondDayStartsAt)],
     ["cortesía", `${before.courtesyMinutes} min`, `${after.courtesyMinutes} min`],
     ["aprobación", APPROVAL_TEXT[before.approval], APPROVAL_TEXT[after.approval]],
     ["directo", before.streamUrl ?? "ninguno", after.streamUrl ?? "ninguno"],

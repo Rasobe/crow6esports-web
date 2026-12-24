@@ -5,14 +5,22 @@ import {
   nextMatchOf,
   type TournamentPage as TournamentPageData,
 } from "@/application/tournaments/tournaments";
-import { createTranslator, formatDateTime, formatWeekdayTime, localizePath } from "@/ui/i18n";
+import {
+  createTranslator,
+  formatDateTime,
+  formatLongDay,
+  formatTime,
+  formatWeekdayTime,
+  localizePath,
+} from "@/ui/i18n";
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { podiumImagePath } from "../lib/podium-image-path";
-import { calendarEventFor, tournamentCalendarPath } from "../lib/tournament-calendar";
+import { calendarEventsFor, tournamentCalendarPath } from "../lib/tournament-calendar";
 import { googleCalendarUrl } from "@/ui/shared/lib/icalendar";
 import { createMatchContext, liveRefreshMs, startText } from "../lib/match-view";
 import type { Announcement } from "@/domain/tournaments/announcement";
 import { publicStatus } from "@/domain/tournaments/registration";
+import { secondDaySchedule } from "@/domain/tournaments/second-day";
 import { parseRules } from "@/domain/tournaments/rules";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
@@ -70,8 +78,16 @@ const nextHref = nextNumber
   : undefined;
 const nextTime = next && startText(next, context, (date) => formatWeekdayTime(locale, date), t);
 const nextDetail = next && [nextTime, `Bo${next.bestOf}`].filter(Boolean).join(" · ");
-const calendarEvent =
-  tournament.status === "finished" ? null : calendarEventFor(tournament, locale);
+const calendarEvents =
+  tournament.status === "finished" ? [] : calendarEventsFor(tournament, locale);
+// Con el cuadro ya hecho, la hora de cada serie sale en él
+const secondDay =
+  tournament.secondDayStartsAt && matches.length === 0
+    ? {
+        day: formatLongDay(locale, new Date(tournament.secondDayStartsAt)),
+        series: secondDaySchedule(tournament.secondDayStartsAt),
+      }
+    : null;
 const tc = createTranslator(locale, "tournaments.calendar");
 const facts = [
   { label: t("facts.mode"), value: tournament.mode },
@@ -133,12 +149,29 @@ const facts = [
           </div>
         ))}
       </dl>
-      {calendarEvent && (
+      {secondDay && (
+        <section class="tournament-second-day" aria-labelledby="second-day-title">
+          <h2 class="tournament-second-day__title" id="second-day-title">
+            {t("second_day.title", { day: secondDay.day })}
+          </h2>
+          <ol class="tournament-second-day__series">
+            {secondDay.series.map(({ series, startsAt }) => (
+              <li>
+                <time datetime={startsAt}>{formatTime(locale, new Date(startsAt))}</time>
+                {t(`second_day.${series}`)}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {calendarEvents.length > 0 && (
         <p class="tournament-calendar">
           <span class="tournament-calendar__label">{tc("label")}</span>
-          <a href={googleCalendarUrl(calendarEvent)} target="_blank" rel="noopener noreferrer">
-            {tc("google")}
-          </a>
+          {calendarEvents.map((event, index) => (
+            <a href={googleCalendarUrl(event)} target="_blank" rel="noopener noreferrer">
+              {tc(index === 0 ? "google" : "google_second_day")}
+            </a>
+          ))}
           <a href={tournamentCalendarPath(locale, tournament.slug)} download>
             {tc("download")}
           </a>

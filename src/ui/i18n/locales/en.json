@@ -2161,6 +2161,8 @@
       "feed_name": "Crow 6 eSports tournaments",
       "label": "Add to calendar",
       "google": "Google Calendar",
+      "google_second_day": "Google Calendar (day 2)",
+      "second_day": "{name} · Day 2",
       "download": "Apple, Outlook and others (.ics)",
       "subscribe": "Subscribe to the tournament calendar",
       "subscribe_hint": "New tournaments show up in your calendar on their own."
@@ -2189,6 +2191,13 @@
       "date": "Starts",
       "registration_closes": "Registration closes",
       "max_rank": "Highest rank"
+    },
+    "second_day": {
+      "title": "Final stage: {day}",
+      "upper_final": "Upper bracket final",
+      "lower_semifinal": "Lower bracket semifinal",
+      "lower_final": "Lower bracket final",
+      "grand_final": "Grand final"
     },
     "tabs": {
       "label": "Tournament sections",
@@ -3118,6 +3127,7 @@
         "invalid": "Check the details: something is missing or invalid.",
         "invalid_capacity": "Invalid number of slots: at least 4; at most 64 in single elimination, 256 in double and 16 per group in Swiss.",
         "invalid_deadline": "Registration cannot close after the tournament starts.",
+        "invalid_second_day": "Day 2 has to be the day after the start, at the earliest.",
         "slug_taken": "A tournament with that link already exists. Try another name.",
         "reason_required": "Write the reason (3 to 200 characters): it goes into the log.",
         "not_logged": "The change is done, but it could not be written to the decision log.",
@@ -3188,6 +3198,8 @@
       "fields": {
         "name": "Name",
         "starts": "Starts (Spanish time)",
+        "second_day": "Day 2 (optional)",
+        "second_day_hint": "The last 4 series are scheduled from that time, one per hour. Empty: everything on one day.",
         "registration_closes": "Registration closes",
         "registration_closes_hint_new": "By default, {hours} hours before the start. You can change it.",
         "registration_closes_hint": "After that time nobody can register or change players. Empty: no deadline.",

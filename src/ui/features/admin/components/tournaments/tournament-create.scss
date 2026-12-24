@@ -19,6 +19,11 @@
     }
   }
 
+  // El atributo hidden pierde contra el display del campo
+  .tournament-create .pickem-admin__field[hidden] {
+    display: none;
+  }
+
   .tournament-create__header {
     border-bottom: var(--line-subtle);
 

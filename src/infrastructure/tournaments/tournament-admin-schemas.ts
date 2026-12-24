@@ -79,6 +79,12 @@ const settingsFields = {
     .transform(() => null)
     .or(localDateTime)
     .default(null),
+  /** Vacío: se juega en un solo día. */
+  secondDayStartsAt: z
+    .literal("")
+    .transform(() => null)
+    .or(localDateTime)
+    .default(null),
   courtesyMinutes: z.coerce
     .number()
     .int()

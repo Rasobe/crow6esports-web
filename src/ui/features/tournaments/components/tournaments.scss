@@ -273,6 +273,40 @@
     }
   }
 
+  .tournament-second-day {
+    display: grid;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
+  }
+
+  .tournament-second-day__title {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+
+  .tournament-second-day__series {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    padding: 0;
+    margin: 0;
+    color: var(--text-secondary);
+    list-style: none;
+
+    time {
+      margin-right: var(--space-1);
+      font-family: var(--ff-ui);
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    @include below(sm) {
+      display: grid;
+    }
+  }
+
   .tournament-calendar {
     display: flex;
     flex-wrap: wrap;

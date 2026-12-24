@@ -20,6 +20,7 @@ const tournament = {
   grandFinalReset: true,
   maxRank: null,
   registrationClosesAt: null,
+  secondDayStartsAt: null,
   finishedAt: null,
   dataPurgedAt: null,
   logo: null,

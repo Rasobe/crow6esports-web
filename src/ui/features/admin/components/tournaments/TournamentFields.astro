@@ -53,6 +53,25 @@ const tPlayers = createTranslator(ADMIN_LOCALE, "players");
         value={tournament && !isCopy ? isoToMadridLocal(tournament.startsAt) : undefined}
       />
     </label>
+    {(isNew || tournament.format === "double_elim") && (
+      <label
+        class="pickem-admin__field"
+        data-show-when={isNew ? JSON.stringify([{ format: "double_elim" }]) : undefined}
+      >
+        <span class="pickem-admin__label">{t("second_day")}</span>
+        <input
+          class="pickem-admin__control"
+          type="datetime-local"
+          name="secondDayStartsAt"
+          value={
+            tournament?.secondDayStartsAt && !isCopy
+              ? isoToMadridLocal(tournament.secondDayStartsAt)
+              : undefined
+          }
+        />
+        <span class="tournament-admin__field-hint">{t("second_day_hint")}</span>
+      </label>
+    )}
     <label class="pickem-admin__field pickem-admin__field--wide">
       <span class="pickem-admin__label">{t("stream")}</span>
       <input
