@@ -25,12 +25,13 @@ const request = (body: unknown) =>
     body: JSON.stringify(body),
   });
 
-function setup({ open = true } = {}) {
+function setup({ open = true, bot = false } = {}) {
   const save = vi.fn().mockResolvedValue(undefined);
   const notify = vi.fn().mockResolvedValue(undefined);
   const isOpen = vi.fn().mockResolvedValue(open);
   const handle = createJoinHandler({
     limiter: createRateLimiter({ limit: 5, windowMs: 60_000 }),
+    isBot: async () => bot,
     isOpen,
     getRepository: () => ({ save }) as unknown as JoinRequestRepository,
     getNotifier: (): JoinNotifier => ({ notify }),
@@ -50,6 +51,12 @@ describe("join handler", () => {
       expect.objectContaining({ utmSource: "discord" }),
     );
     expect(notify).toHaveBeenCalled();
+  });
+
+  it("refuses a bot without storing anything", async () => {
+    const { handle, save } = setup({ bot: true });
+    expect((await handle(request(staff), CLIENT)).status).toBe(403);
+    expect(save).not.toHaveBeenCalled();
   });
 
   it("refuses a closed path", async () => {

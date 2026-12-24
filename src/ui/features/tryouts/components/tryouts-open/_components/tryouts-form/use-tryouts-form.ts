@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { captureBrowserAttribution } from "@/scripts/attribution";
 import type { Locale } from "@/ui/i18n";
+import { startBotProtection } from "@/ui/features/tryouts/lib/bot-protection";
 import {
   TryoutSubmissionError,
   submitTryoutApplication,
@@ -22,6 +23,8 @@ export function useTryoutsForm(locale: Locale) {
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [failure, setFailure] = useState<TryoutSubmissionFailure>("submit_failed");
   const honeypotRef = useRef<HTMLInputElement>(null);
+
+  useEffect(startBotProtection, []);
 
   // Se valida al pulsar "Siguiente" o "Enviar", nunca al salir de un campo.
   const form = useForm<TryoutsFormValues>({

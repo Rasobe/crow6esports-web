@@ -1,6 +1,7 @@
 import { submitTryoutApplication } from "@/application/tryouts/submit-tryout-application";
 import type { TryoutNotifier } from "@/domain/tryouts/tryout-notifier";
 import type { TryoutRepository } from "@/domain/tryouts/tryout-repository";
+import type { BotCheck } from "@/infrastructure/http/bot-check";
 import type { RateLimiter } from "@/infrastructure/http/rate-limiter";
 import { jsonResponse, readSubmission } from "./submission-request";
 import { tryoutSubmissionSchema } from "./tryout-application.schema";
@@ -9,6 +10,7 @@ export { HONEYPOT_FIELD } from "./submission-request";
 
 interface ContactHandlerDeps {
   limiter: RateLimiter;
+  isBot: BotCheck;
   /** Si los tryouts están abiertos ahora: con la vía cerrada no se acepta ninguna solicitud. */
   isOpen: () => Promise<boolean>;
   /** Se resuelven en cada envío para no exigir la configuración externa al arrancar. */
@@ -18,6 +20,7 @@ interface ContactHandlerDeps {
 
 export function createContactHandler({
   limiter,
+  isBot,
   isOpen,
   getRepository,
   getNotifier,
@@ -25,6 +28,7 @@ export function createContactHandler({
   return async (request: Request, clientAddress: string): Promise<Response> => {
     const submission = await readSubmission(request, clientAddress, {
       limiter,
+      isBot,
       schema: tryoutSubmissionSchema,
     });
     if (!submission.ok) return submission.response;
