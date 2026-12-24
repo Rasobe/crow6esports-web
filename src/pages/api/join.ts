@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { isRecruitmentPathOpen } from "@/application/tryouts/recruitment";
 import { container } from "@/infrastructure/container";
+import { createBotCheck } from "@/infrastructure/http/bot-check";
 import { createRateLimiter } from "@/infrastructure/http/rate-limiter";
 import { createJoinHandler } from "@/infrastructure/tryouts/join-handler";
 
@@ -9,6 +10,7 @@ const SUBMISSION_WINDOW_MS = 10 * 60 * 1000;
 
 const handleJoin = createJoinHandler({
   limiter: createRateLimiter({ limit: SUBMISSIONS_PER_WINDOW, windowMs: SUBMISSION_WINDOW_MS }),
+  isBot: createBotCheck(),
   isOpen: (path) => isRecruitmentPathOpen(container.recruitmentRepository, path, new Date()),
   getRepository: () => container.joinRequestRepository,
   getNotifier: () => container.joinNotifier,

@@ -40,11 +40,13 @@ function setup({
   notify = vi.fn().mockResolvedValue(undefined),
   save = vi.fn().mockResolvedValue(undefined),
   open = true,
+  bot = false,
 } = {}) {
   const notifier: TryoutNotifier = { notify };
   const repository: TryoutRepository = { save };
   const handle = createContactHandler({
     limiter: createRateLimiter({ limit, windowMs: 60_000 }),
+    isBot: async () => bot,
     isOpen: async () => open,
     getRepository: () => repository,
     getNotifier: () => notifier,
@@ -53,6 +55,17 @@ function setup({
 }
 
 describe("contact handler", () => {
+  it("rejects a bot without storing anything", async () => {
+    const { handle, save, notify } = setup({ bot: true });
+
+    const response = await handle(request(payload), CLIENT);
+
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "bot_detected" });
+    expect(save).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it("stores a valid application and then notifies", async () => {
     const { handle, save, notify } = setup();
 

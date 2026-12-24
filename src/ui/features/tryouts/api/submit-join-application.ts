@@ -4,10 +4,11 @@ import type { SubmissionLocale } from "@/domain/tryouts/tryout-application";
 import { HONEYPOT_FIELD } from "./submit-tryout-application";
 
 const JOIN_ENDPOINT = "/api/join";
+const FORBIDDEN = 403;
 const CONFLICT = 409;
 const TOO_MANY_REQUESTS = 429;
 
-export type JoinSubmissionFailure = "rate_limited" | "closed" | "submit_failed";
+export type JoinSubmissionFailure = "rate_limited" | "closed" | "blocked" | "submit_failed";
 
 export class JoinSubmissionError extends Error {
   constructor(readonly reason: JoinSubmissionFailure) {
@@ -23,6 +24,7 @@ interface SubmitOptions {
 
 const failureFor = (status: number): JoinSubmissionFailure => {
   if (status === TOO_MANY_REQUESTS) return "rate_limited";
+  if (status === FORBIDDEN) return "blocked";
   if (status === CONFLICT) return "closed";
   return "submit_failed";
 };

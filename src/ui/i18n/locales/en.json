@@ -550,6 +550,7 @@
         },
         "error": {
           "submit_failed": "We could not send your application. Please try again in a few minutes.",
+          "blocked": "We could not verify that you are a person. Reload the page and try again, or message us on Discord.",
           "rate_limited": "You have sent too many applications in a row. Wait a few minutes before trying again."
         },
         "required_legend": "Required fields",
@@ -839,6 +840,7 @@
       },
       "error": {
         "submit_failed": "We could not send your application. Please try again in a few minutes.",
+        "blocked": "We could not verify that you are a person. Reload the page and try again, or message us on Discord.",
         "rate_limited": "You have sent too many applications in a row. Wait a few minutes before trying again.",
         "closed": "This path has just closed. Reload the page to see the ones still open."
       },

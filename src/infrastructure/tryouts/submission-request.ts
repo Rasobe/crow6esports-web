@@ -1,3 +1,4 @@
+import type { BotCheck } from "@/infrastructure/http/bot-check";
 import type { RateLimiter } from "@/infrastructure/http/rate-limiter";
 import { isJsonRequest, isSameOrigin, readJsonBody } from "@/infrastructure/http/request-guards";
 
@@ -26,12 +27,12 @@ interface Schema<T> {
 
 /**
  * Las comprobaciones de cualquier formulario para entrar en el club: origen, JSON, tamaño, campo
- * trampa, validación y límite de envíos. Devuelve los datos válidos o la respuesta de rechazo.
+ * trampa, validación, límite de envíos y BotID. Devuelve los datos válidos o la respuesta de rechazo.
  */
 export async function readSubmission<T>(
   request: Request,
   clientAddress: string,
-  { limiter, schema }: { limiter: RateLimiter; schema: Schema<T> },
+  { limiter, isBot, schema }: { limiter: RateLimiter; isBot: BotCheck; schema: Schema<T> },
 ): Promise<{ ok: true; data: T } | { ok: false; response: Response }> {
   const reject = (response: Response) => ({ ok: false as const, response });
   if (!isSameOrigin(request)) return reject(jsonResponse({ error: "forbidden_origin" }, 403));
@@ -60,5 +61,7 @@ export async function readSubmission<T>(
     const retryAfter = String(Math.ceil(retryAfterMs / MS_PER_SECOND));
     return reject(jsonResponse({ error: "rate_limited" }, 429, { "Retry-After": retryAfter }));
   }
+  // Lo último: es una llamada a Vercel y solo merece la pena con una solicitud válida
+  if (await isBot()) return reject(jsonResponse({ error: "bot_detected" }, 403));
   return { ok: true, data: parsed.data };
 }

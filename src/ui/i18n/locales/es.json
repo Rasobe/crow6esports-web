@@ -550,6 +550,7 @@
         },
         "error": {
           "submit_failed": "No se pudo enviar la solicitud. Inténtalo de nuevo en unos minutos.",
+          "blocked": "No hemos podido comprobar que eres una persona. Recarga la página y vuelve a intentarlo o escríbenos por Discord.",
           "rate_limited": "Has enviado demasiadas solicitudes seguidas. Espera unos minutos antes de volver a intentarlo."
         },
         "required_legend": "Campos obligatorios",
@@ -839,6 +840,7 @@
       },
       "error": {
         "submit_failed": "No se pudo enviar la solicitud. Inténtalo de nuevo en unos minutos.",
+        "blocked": "No hemos podido comprobar que eres una persona. Recarga la página y vuelve a intentarlo o escríbenos por Discord.",
         "rate_limited": "Has enviado demasiadas solicitudes seguidas. Espera unos minutos antes de volver a intentarlo.",
         "closed": "Esta vía se acaba de cerrar. Recarga la página para ver las que siguen abiertas."
       },
