@@ -41,4 +41,5 @@ export {
   TournamentResultsArticle,
   TournamentSections,
   TournamentSettings,
+  TournamentLogoSettings,
 } from "./tournaments";

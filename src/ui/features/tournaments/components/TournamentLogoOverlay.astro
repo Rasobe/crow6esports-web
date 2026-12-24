@@ -1,0 +1,20 @@
+---
+import type { Tournament } from "@/domain/tournaments/tournament";
+import TournamentLogo from "./_components/TournamentLogo.astro";
+
+interface Props {
+  tournament: Pick<Tournament, "name" | "logo">;
+}
+
+const { name, logo } = Astro.props.tournament;
+// Solo cambia cuando el staff toca el logo
+const REFRESH_MS = 15_000;
+---
+
+<logo-live data-refresh-ms={REFRESH_MS}>
+  <div class="logo-overlay">{logo && <TournamentLogo name={name} logo={logo} isEager />}</div>
+</logo-live>
+
+<script>
+  import "../lib/logo-live";
+</script>

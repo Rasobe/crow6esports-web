@@ -60,6 +60,7 @@ import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { TournamentRetention } from "@/domain/tournaments/data-retention";
 import type { EscalationLedger } from "@/domain/tournaments/match-escalation";
 import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
+import type { TournamentLogoStore } from "@/domain/tournaments/tournament-logo";
 import type { RulesTemplateRepository } from "@/domain/tournaments/rules";
 import { createSupabaseRulesTemplateRepository } from "@/infrastructure/tournaments/rule-templates.supabase-repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
@@ -127,6 +128,7 @@ import {
 import { createSupabaseTournamentRetention } from "./tournaments/data-retention.supabase-repository";
 import { createSupabaseEscalationLedger } from "./tournaments/escalation-ledger.supabase";
 import { createSupabaseEvidenceFiles } from "./tournaments/evidence.supabase-files";
+import { createSupabaseTournamentLogoStore } from "./tournaments/tournament-logo.supabase-store";
 import { createSupabaseTournamentAdminRepository } from "./tournaments/tournament-admin.supabase-repository";
 import {
   createSupabaseTournamentAccount,
@@ -275,6 +277,12 @@ export const container = {
   get tournamentDirectory(): TournamentDirectory {
     return createSupabaseTournamentDirectory(resolveSupabaseClient());
   },
+  get tournamentLogoStore(): TournamentLogoStore {
+    return createSupabaseTournamentLogoStore(resolveSupabaseClient());
+  },
+  /** El fichero de un logo de torneo a partir de su URL pública. */
+  readTournamentLogo: (url: string): Promise<Blob | null> =>
+    createSupabaseTournamentLogoStore(resolveSupabaseClient()).read(url.split("/").at(-1) ?? ""),
   get rulesTemplates(): RulesTemplateRepository {
     return createSupabaseRulesTemplateRepository(resolveSupabaseClient());
   },

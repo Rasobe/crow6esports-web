@@ -1,0 +1,21 @@
+@use "styles/layers";
+@layer components {
+  // Quien lo usa pone el alto; el ancho sale de la imagen
+  .tournament-logo {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+  }
+
+  .logo-overlay {
+    display: grid;
+    place-items: center;
+    height: 100vh;
+
+    .tournament-logo {
+      width: 100vw;
+      height: 100vh;
+    }
+  }
+}

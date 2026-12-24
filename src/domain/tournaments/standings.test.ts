@@ -17,6 +17,7 @@ const rules = {
   registrationClosesAt: null,
   finishedAt: null,
   dataPurgedAt: null,
+  logo: null,
 } as Pick<Tournament, "id" | "bestOf" | "grandFinalReset">;
 
 function build(format: BracketFormat): TournamentMatch[] {

@@ -91,6 +91,7 @@ function setup(
       ...data,
       finishedAt: null,
       dataPurgedAt: null,
+      logo: null,
       id: "t",
       status: "draft",
     })),
@@ -347,6 +348,8 @@ describe("createTournamentActionHandler", () => {
       removeMatches: vi.fn(),
       addMatches: vi.fn(),
       updateStatus: vi.fn(),
+      updateLogo: vi.fn(),
+      removeSponsor: vi.fn(),
     } as unknown as TournamentAdminRepository;
     const act = createTournamentActionHandler({
       getRepository: () => repository,

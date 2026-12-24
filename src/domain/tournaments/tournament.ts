@@ -6,6 +6,7 @@ import {
   type Playlist,
   type RlRank,
 } from "@/domain/players/rl-profile";
+import type { TournamentLogo } from "./tournament-logo";
 
 export const TOURNAMENT_FORMATS = ["single_elim", "double_elim", "swiss"] as const;
 export type TournamentFormat = (typeof TOURNAMENT_FORMATS)[number];
@@ -63,6 +64,8 @@ export interface Tournament {
   finishedAt: string | null;
   /** ISO 8601. Cuándo se borraron el chat y las pruebas; null si aún no. */
   dataPurgedAt: string | null;
+  /** Con el patrocinador dentro, si lo hay. Null si no se ha subido. */
+  logo: TournamentLogo | null;
 }
 
 export type RankCapIssue = "over_rank_cap" | "rank_missing";
@@ -142,7 +145,10 @@ export type TournamentSettings = Pick<
   | "maxRank"
 >;
 
-export type NewTournament = Omit<Tournament, "id" | "status" | "finishedAt" | "dataPurgedAt">;
+export type NewTournament = Omit<
+  Tournament,
+  "id" | "status" | "finishedAt" | "dataPurgedAt" | "logo"
+>;
 
 const SLUG_BASE_MAX = 60;
 

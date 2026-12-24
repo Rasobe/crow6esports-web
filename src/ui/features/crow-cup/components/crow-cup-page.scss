@@ -68,6 +68,10 @@
   .crow-cup-hero__logo {
     width: min(100%, 34rem);
     height: auto;
+    // Con la marca del patrocinador es más alto
+    max-height: 26rem;
+    object-fit: contain;
+    object-position: left;
   }
 
   .crow-cup-hero__subtitle {

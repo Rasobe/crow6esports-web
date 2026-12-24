@@ -18,6 +18,7 @@ import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import RegistrationPanel, { type TournamentViewer } from "./_components/RegistrationPanel.astro";
 import TournamentAnnouncements from "./_components/TournamentAnnouncements.astro";
 import TournamentBracket from "./_components/TournamentBracket.astro";
+import TournamentLogo from "./_components/TournamentLogo.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 import TournamentPodium from "./_components/TournamentPodium.astro";
 import TournamentTeams from "./_components/TournamentTeams.astro";
@@ -111,7 +112,15 @@ const facts = [
   data-refresh-ms={liveRefreshMs(context)}
 >
   <div class="tournament__head" data-live-region="head">
-    <header class="tournament-hero">
+    <header class:list={["tournament-hero", tournament.logo && "tournament-hero--with-logo"]}>
+      {tournament.logo && (
+        <TournamentLogo
+          name={tournament.name}
+          logo={tournament.logo}
+          class="tournament-hero__logo"
+          isEager
+        />
+      )}
       <span class="tournament-status" data-status={status}>
         {t(`status.${status}`)}
       </span>

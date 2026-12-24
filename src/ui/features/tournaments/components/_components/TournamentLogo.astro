@@ -1,0 +1,24 @@
+---
+import "../tournament-logo.scss";
+import { tournamentLogoAlt, type TournamentLogo } from "@/domain/tournaments/tournament-logo";
+
+interface Props {
+  /** El del torneo. */
+  name: string;
+  logo: TournamentLogo;
+  class?: string;
+  /** Se ve nada más abrir la página. */
+  isEager?: boolean;
+}
+
+const { name, logo, class: className, isEager = false } = Astro.props;
+---
+
+{/* Una sola imagen: la marca del patrocinador ya va dentro del logo del torneo */}
+<img
+  class:list={["tournament-logo", className]}
+  src={logo.url}
+  alt={tournamentLogoAlt(name, logo)}
+  loading={isEager ? "eager" : "lazy"}
+  decoding="async"
+/>

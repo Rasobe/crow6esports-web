@@ -5,6 +5,7 @@ import type { SceneView } from "../lib/scene-view";
 import SceneForecastBar from "./_components/SceneForecastBar.astro";
 import ScenePodium from "./_components/ScenePodium.astro";
 import SceneSideCard from "./_components/SceneSideCard.astro";
+import TournamentLogo from "./_components/TournamentLogo.astro";
 import SceneTeam from "./_components/SceneTeam.astro";
 
 export type SceneLayout = "horizontal" | "vertical";
@@ -27,6 +28,9 @@ const showsSeries = kind === "starting" || kind === "next";
     class:list={["scene", `scene--${kind}`, `scene--${layout}`, { "scene--bare": isBare }]}
     aria-label={t(kind)}
   >
+    {view.logo && (
+      <TournamentLogo name={view.tournament} logo={view.logo} class="scene__logo" isEager />
+    )}
     <header class="scene__head">
       <p class="scene__tournament">{view.tournament}</p>
       <h1 class="scene__title">{t(kind)}</h1>

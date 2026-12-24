@@ -1,0 +1,66 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .tournament-logo-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    form[data-logo-form] {
+      display: grid;
+      gap: var(--space-5);
+      justify-items: start;
+
+      .pickem-admin__field {
+        width: 100%;
+      }
+    }
+  }
+
+  .tournament-logo-settings__preview {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+
+    > div {
+      display: grid;
+      place-items: center;
+      min-height: 14rem;
+      padding: var(--space-5);
+      background: var(--bg-base);
+      border: var(--line-subtle);
+    }
+
+    img,
+    canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      max-height: 16rem;
+    }
+
+    figcaption {
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      text-align: center;
+    }
+  }
+
+  .tournament-logo-settings__body {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .tournament-logo-settings__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding-top: var(--space-5);
+    border-top: var(--line-subtle);
+  }
+}

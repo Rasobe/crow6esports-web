@@ -3,17 +3,22 @@ import type { TournamentPage } from "@/application/tournaments/tournaments";
 import { loadFonts } from "@/ui/features/pickem/og/og-fonts";
 import { createTranslator, type Locale } from "@/ui/i18n";
 import { placeLabel } from "@/ui/shared/lib/place-label";
+import { embedLogo, type ReadLogo } from "./embed-logo";
 import { PLACE_COLORS, PODIUM_IMAGE_SIZE, PodiumImage } from "./PodiumImage";
+
+const LOGO_BOX = { width: 320, height: 160 };
 
 /** Null si el torneo aún no tiene podio. */
 export async function renderPodiumImage({
   page,
   locale,
   origin,
+  readLogo,
 }: {
   page: Pick<TournamentPage, "tournament" | "podium" | "totals">;
   locale: Locale;
   origin: string;
+  readLogo: ReadLogo;
 }): Promise<Response | null> {
   const [first, ...rest] = page.podium;
   if (!first) return null;
@@ -29,6 +34,7 @@ export async function renderPodiumImage({
     <PodiumImage
       tournament={page.tournament.name}
       champion={first.entry.name}
+      logo={await embedLogo(page.tournament.logo, readLogo, LOGO_BOX)}
       others={rest.slice(0, 3).map(({ entry, place, placeTo }) => ({
         place: placeLabel(locale, place!, placeTo!),
         name: entry.name,

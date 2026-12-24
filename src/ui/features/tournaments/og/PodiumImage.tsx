@@ -1,4 +1,5 @@
 import { COLORS } from "@/ui/features/pickem/og/ScoreCardImage";
+import type { EmbeddedLogo } from "./embed-logo";
 
 export const PODIUM_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 
@@ -7,6 +8,8 @@ export interface PodiumImageData {
   champion: string;
   /** Segundo y tercer puesto, con su etiqueta ya escrita ("2.º", "3.º–4.º"). */
   others: { place: string; name: string; color: string }[];
+  /** Null si el torneo no tiene logo. */
+  logo: EmbeddedLogo | null;
   labels: { eyebrow: string; champion: string; footer: string; site: string };
 }
 
@@ -15,7 +18,7 @@ const BRONZE = "#d08b5b";
 export const PLACE_COLORS = [COLORS.brand, SILVER, BRONZE] as const;
 
 /** El podio para compartir. Solo flexbox (lo que entiende satori). */
-export function PodiumImage({ tournament, champion, others, labels }: PodiumImageData) {
+export function PodiumImage({ tournament, champion, others, logo, labels }: PodiumImageData) {
   return (
     <div
       style={{
@@ -31,7 +34,23 @@ export function PodiumImage({ tournament, champion, others, labels }: PodiumImag
         color: COLORS.text,
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {logo && (
+        <img
+          src={logo.src}
+          width={logo.width}
+          height={logo.height}
+          alt=""
+          style={{ position: "absolute", top: 24, right: 56 }}
+        />
+      )}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          gap: 8,
+          maxWidth: logo ? 1088 - logo.width - 24 : 1088,
+        }}
+      >
         <div
           style={{
             display: "flex",

@@ -41,6 +41,7 @@ const tournament: Tournament = {
   registrationClosesAt: null,
   finishedAt: null,
   dataPurgedAt: null,
+  logo: null,
   swiss: null,
 };
 

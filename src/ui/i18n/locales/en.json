@@ -3072,7 +3072,8 @@
         "settings": "Settings",
         "moderation": "Moderation",
         "announcements": "Announcements",
-        "article": "Article"
+        "article": "Article",
+        "logo": "Logo"
       },
       "format": {
         "single_elim": "Single elimination",
@@ -3156,7 +3157,8 @@
         "not_muted": "That player can already write.",
         "no_participants": "There are no accepted teams to notify yet.",
         "announcement_not_found": "That announcement no longer exists.",
-        "player_banned": "That player, or someone in that team, is banned from tournaments."
+        "player_banned": "That player, or someone in that team, is banned from tournaments.",
+        "invalid_logo": "That image can't be used. Try another PNG, JPG or WebP."
       },
       "create": {
         "title": "New tournament",
@@ -3471,6 +3473,10 @@
               "name": "Bracket",
               "use": "How the tournament is going. Horizontal only."
             },
+            "logo": {
+              "name": "Tournament logo",
+              "use": "With the sponsor, if there is one. Place it in any corner. Looks the same in horizontal and vertical."
+            },
             "starting": {
               "name": "Starting soon",
               "use": "Before the stream, with the first series."
@@ -3527,6 +3533,22 @@
           "copy": "Copy link",
           "copied": "Copied"
         }
+      },
+      "logo": {
+        "title": "Logo and sponsor",
+        "help": "Shown on the tournament pages, the OBS scenes and the images to share.",
+        "preview": "Preview",
+        "empty": "No logo yet.",
+        "logo": "Tournament logo",
+        "logo_hint": "A PNG with a transparent background works best.",
+        "sponsor_logo": "Sponsor logo (optional)",
+        "sponsor_hint": "It goes inside the tournament logo: the Psyonix license doesn't allow showing it on its own, and allows only one.",
+        "sponsor_name": "Sponsor name",
+        "save": "Save logo",
+        "download": "Download image",
+        "remove_sponsor": "Remove sponsor",
+        "remove_logo": "Remove everything",
+        "image_error": "That image couldn't be read. Try another PNG, JPG or WebP."
       }
     },
     "pickem": {
