@@ -8,17 +8,23 @@ import { changeMatches, settleMatch } from "./change-matches";
 import { disqualifiedIds, hasDisqualifiedMatch, settleDisqualified } from "./disqualify";
 import { settleReported, type ReportError } from "./match-reports";
 
-/** Da el partido al equipo presente si el rival no ha hecho el check-in a tiempo. */
+/**
+ * Da el partido al equipo presente si el rival no ha hecho el check-in a tiempo. En antena no: se
+ * puede estar jugando sin que alguien pulsara "Estamos listos", y lo decide un admin.
+ */
 async function settleForfeit(
   repository: TournamentAdminRepository,
   tournament: Tournament,
   matchId: string,
   now: Date,
 ): Promise<boolean> {
-  const result = await changeMatches<ReportError>(repository, tournament.id, (matches) => {
+  const result = await changeMatches<ReportError>(repository, tournament.id, async (matches) => {
     const match = matches.find((item) => item.id === matchId);
     const winner = match && forfeitWinner(match, tournament.courtesyMinutes, now);
     if (!match || !winner) return { ok: false, error: "match_closed" };
+    if ((await repository.findOnAirMatch(tournament.id)) === matchId) {
+      return { ok: false, error: "match_closed" };
+    }
     return settleMatch(matches, matchId, forfeitScore(match, winner), {
       isForfeit: true,
       startsAt: tournament.startsAt,

@@ -528,6 +528,26 @@ export function createSupabaseTournamentAdminRepository(
       return data as boolean;
     },
 
+    async findOnAirMatch(tournamentId) {
+      const { data, error } = await client
+        .from("tournament_broadcasts")
+        .select("match_id")
+        .eq("tournament_id", tournamentId)
+        .maybeSingle<{ match_id: string | null }>();
+      fail("read the series on air", error);
+      return data?.match_id ?? null;
+    },
+
+    async listStartedMatches(tournamentId) {
+      const { data, error } = await client
+        .from("tournament_live_games")
+        .select("match_id")
+        .eq("tournament_id", tournamentId)
+        .neq("winners", "{}");
+      fail("list the started matches", error);
+      return new Set((data ?? []).map((row) => row.match_id as string));
+    },
+
     async markReady(matchId, slot) {
       const { error } = await client.rpc("mark_tournament_match_ready", {
         p_match_id: matchId,

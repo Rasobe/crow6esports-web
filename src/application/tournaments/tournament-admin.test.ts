@@ -62,6 +62,7 @@ let matches: TournamentMatch[];
 let tournaments: Tournament[];
 let nextId: number;
 let revision: number;
+let started: Set<string>;
 let repository: TournamentAdminRepository;
 const createId = () => `m${nextId++}`;
 
@@ -71,6 +72,7 @@ beforeEach(() => {
   tournaments = [];
   nextId = 1;
   revision = 0;
+  started = new Set();
   repository = {
     list: async () => tournaments,
     findBySlug: async (slug) => tournaments.find((item) => item.slug === slug) ?? null,
@@ -121,6 +123,8 @@ beforeEach(() => {
       entries = entries.map((item) => ({ ...item, seed: ids.indexOf(item.id) + 1 || null }));
     },
     listMatches: async () => matches,
+    findOnAirMatch: async () => null,
+    listStartedMatches: async () => started,
     addMatches: async (added) => {
       matches = [...matches, ...added];
     },
@@ -293,6 +297,24 @@ describe("segunda final", () => {
     await playMatch(final(1), "a");
     expect(final(2)).toMatchObject({ teamAId: null, teamBId: null });
     expect(await champion()).toBe(final(1).teamAId);
+  });
+});
+
+describe("correcciones con la siguiente serie en juego", () => {
+  it("no cambia a sus equipos, pero sí el marcador", async () => {
+    await prepare({ format: "single_elim" }, 4);
+    await startTournament(repository, current(), createId);
+    await playReady();
+    const [first] = matches;
+    started.add(matches.find((match) => match.side === "final")!.id);
+    const correct = (scoreA: number, scoreB: number) =>
+      recordMatchResult(repository, current(), first!.id, { scoreA, scoreB });
+    const isWonByA = first!.winnerId === first!.teamAId;
+    expect(await (isWonByA ? correct(0, 3) : correct(3, 0))).toEqual({
+      ok: false,
+      error: "downstream_started",
+    });
+    expect(await (isWonByA ? correct(3, 2) : correct(2, 3))).toEqual({ ok: true });
   });
 });
 

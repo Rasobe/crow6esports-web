@@ -46,6 +46,7 @@ function setup(announce?: (message: string) => Promise<void>) {
   const repository = {
     findBySlug: async (slug: string) => (slug === "copa" ? tournament : null),
     listMatches: async () => [match as TournamentMatch],
+    markReady: async () => {},
     listEntries: async () => [
       { id: "x", name: "Halcones" },
       { id: "y", name: "Nebula" },
@@ -70,7 +71,7 @@ describe("createBroadcastActionHandler", () => {
   it("records a game and answers with JSON", async () => {
     const { handle, games } = setup();
     const response = await handle(
-      post({ intent: "game", matchId: MATCH, winner: "a" }),
+      post({ intent: "game", matchId: MATCH, winner: "a", seen: "0" }),
       "copa",
       ADMIN,
     );
@@ -107,14 +108,18 @@ describe("createBroadcastActionHandler", () => {
 
   it("explains why an action was refused", async () => {
     const { handle } = setup();
-    const response = await handle(post({ intent: "undo", matchId: MATCH }), "copa", ADMIN);
+    const response = await handle(
+      post({ intent: "undo", matchId: MATCH, seen: "0" }),
+      "copa",
+      ADMIN,
+    );
     expect(response.status).toBe(422);
     expect(await response.json()).toEqual({ error: "no_games" });
   });
 
   it("rejects requests without a session, from another site or with bad fields", async () => {
     const { handle } = setup();
-    const fields = { intent: "game", matchId: MATCH, winner: "a" };
+    const fields = { intent: "game", matchId: MATCH, winner: "a", seen: "0" };
     expect((await handle(post(fields), "copa", undefined)).status).toBe(403);
     expect((await handle(post(fields, "https://evil.example"), "copa", ADMIN)).status).toBe(403);
     expect((await handle(post({ ...fields, winner: "c" }), "copa", ADMIN)).status).toBe(400);

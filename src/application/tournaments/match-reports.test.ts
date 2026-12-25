@@ -37,6 +37,7 @@ const B_WINS = A_WINS.map(({ a, b }) => ({ a: b, b: a }));
 let matches: TournamentMatch[];
 let reports: MatchReport[];
 let revision: number;
+let onAir: string | null;
 let clock: Date;
 let repository: TournamentAdminRepository;
 const files: EvidenceFiles = {
@@ -67,6 +68,7 @@ const submit = (entryId: string, games: GameScore[], at: number, evidence?: Uint
 beforeEach(() => {
   let id = 0;
   revision = 0;
+  onAir = null;
   reports = [];
   matches = buildTournamentBracket(
     tournament,
@@ -77,6 +79,7 @@ beforeEach(() => {
   repository = {
     matchesRevision: async () => revision,
     listMatches: async () => matches,
+    findOnAirMatch: async () => onAir,
     saveMatches: async (_, changed, expected) => {
       if (expected !== revision) return false;
       revision++;
@@ -250,5 +253,40 @@ describe("check-in fuera de plazo", () => {
     ready("readyAAt", -5);
     await submit("e1", A_WINS, 5);
     expect(await settle(12)).toBe(false);
+  });
+});
+
+describe("cambios simultáneos", () => {
+  it("da por bueno el resultado si otra visita acaba de cerrarlo", async () => {
+    await submit("e1", A_WINS, 30);
+    const saveReport = repository.saveReport;
+    repository.saveReport = async (...args) => {
+      const isSaved = await saveReport(...args);
+      await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(32));
+      return isSaved;
+    };
+    expect(await submit("e4", A_WINS, 32)).toEqual({ ok: true, outcome: "settled" });
+  });
+
+  it("insiste aunque se estén guardando a la vez las demás series", async () => {
+    await submit("e1", A_WINS, 30);
+    const saveMatches = repository.saveMatches;
+    let clashes = 8;
+    repository.saveMatches = async (...args) => (clashes-- > 0 ? false : saveMatches(...args));
+    expect(await submit("e4", A_WINS, 32)).toEqual({ ok: true, outcome: "settled" });
+  });
+});
+
+describe("incomparecencia en antena", () => {
+  it("no cierra sola la serie que se está emitiendo", async () => {
+    matches = matches.map((match, index) => (index === 0 ? { ...match, readyAAt: START } : match));
+    onAir = first().id;
+    const settle = () =>
+      settleDueMatches(repository, { tournament, matches, entries: [] }, minute(11));
+    expect(await settle()).toBe(false);
+    expect(first().status).toBe("pending");
+    onAir = null;
+    expect(await settle()).toBe(true);
+    expect(first()).toMatchObject({ isForfeit: true, winnerId: "e1" });
   });
 });

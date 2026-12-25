@@ -10,6 +10,7 @@ import {
   undoLiveGame,
   type BroadcastResult,
 } from "@/application/tournaments/broadcast";
+import type { SeriesSlot } from "@/domain/brackets/series";
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
@@ -27,13 +28,14 @@ export interface BroadcastDeps {
   getAnnouncements?: () => Pick<PublicAnnouncementDeps, "log" | "announcer" | "message">;
 }
 
+const seen = z.coerce.number().int().min(0).max(7);
 const flag = z.enum(["true", "false"]).transform((value) => value === "true");
 
 export const broadcastActionSchema = z.discriminatedUnion("intent", [
   z.object({ intent: z.literal("on_air"), matchId: z.uuid() }),
   z.object({ intent: z.literal("off_air") }),
-  z.object({ intent: z.literal("game"), matchId: z.uuid(), winner: z.enum(["a", "b"]) }),
-  z.object({ intent: z.literal("undo"), matchId: z.uuid() }),
+  z.object({ intent: z.literal("game"), matchId: z.uuid(), winner: z.enum(["a", "b"]), seen }),
+  z.object({ intent: z.literal("undo"), matchId: z.uuid(), seen }),
   z.object({ intent: z.literal("options"), isSwapped: flag, isHidden: flag }),
 ]);
 
@@ -76,16 +78,20 @@ function runBroadcastAction(
   const { getRepository, getBroadcasts } = allDeps;
   const broadcasts = getBroadcasts();
   const repository = getRepository();
-  const deps = { broadcasts, listMatches: (id: string) => repository.listMatches(id) };
+  const deps = {
+    broadcasts,
+    listMatches: (id: string) => repository.listMatches(id),
+    markReady: (matchId: string, slot: SeriesSlot) => repository.markReady(matchId, slot),
+  };
   switch (action.intent) {
     case "on_air":
       return goOnAir(tournament, action.matchId, allDeps);
     case "off_air":
       return putOnAir(deps, tournament, null);
     case "game":
-      return recordLiveGame(deps, tournament, action.matchId, action.winner);
+      return recordLiveGame(deps, tournament, action, action.winner);
     case "undo":
-      return undoLiveGame(deps, tournament, action.matchId);
+      return undoLiveGame(deps, tournament, action);
     case "options":
       return setBroadcastOptions(broadcasts, tournament, {
         isSwapped: action.isSwapped,

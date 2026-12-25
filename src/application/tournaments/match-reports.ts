@@ -63,7 +63,10 @@ export async function settleReported(
     tournament.id,
     async (matches) => {
       const match = matches.find((item) => item.id === matchId);
-      if (!match || !isPlayable(match)) return { ok: false, error: "match_closed" };
+      if (!match) return { ok: false, error: "match_closed" };
+      // Otra visita puede haberlo cerrado con estos mismos resultados justo antes
+      if (match.status === "finished" && match.games) return { ok: true, changed: [] };
+      if (!isPlayable(match)) return { ok: false, error: "match_closed" };
       // Dentro de la revisión: un resultado que llegue a la vez obliga a volver a mirar
       const verdict = reportVerdict(
         reportsOf(await repository.listReports(tournament.id), matchId),
