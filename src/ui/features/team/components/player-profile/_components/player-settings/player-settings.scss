@@ -198,13 +198,28 @@
   }
 
   @include below(sm) {
-    .player-settings__open {
-      width: 100%;
-      text-align: center;
-    }
-
     .player-settings__grid {
       padding: var(--space-4);
+    }
+  }
+
+  @include below(md) {
+    .player-settings__strip {
+      flex-wrap: nowrap;
+      padding: var(--space-2) var(--space-3);
+    }
+
+    .player-settings__pad {
+      letter-spacing: var(--tracking-normal);
+    }
+
+    .player-settings__pad > svg {
+      flex: none;
+    }
+
+    .player-settings__open {
+      flex: none;
+      padding-inline: var(--space-4);
     }
   }
 }

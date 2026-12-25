@@ -49,7 +49,7 @@ import { signInHref } from "@/ui/shared/lib/sign-in";
     {state.kind === "guest" && (
       <section class="pickem-play__panel" aria-labelledby="pickem-guest-title">
         <h2 id="pickem-guest-title" class="pickem-play__panel-title">
-          {t("play.guest.title")}
+          {t(view?.event.status === "finished" ? "play.guest.title_finished" : "play.guest.title")}
         </h2>
         <p class="pickem-play__text">{t("play.guest.text")}</p>
         <a class="btn btn--primary btn--md" href={signInHref(locale, next)}>
