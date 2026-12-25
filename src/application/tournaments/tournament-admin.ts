@@ -345,6 +345,20 @@ export async function createPlayoffs(
   return done;
 }
 
+/** Los partidos en los que un cambio pone o quita a algún equipo. */
+const movedTeams = (
+  matches: readonly TournamentMatch[],
+  changed: readonly TournamentMatch[],
+): string[] => {
+  const byId = new Map(matches.map((match) => [match.id, match]));
+  return changed
+    .filter((match) => {
+      const before = byId.get(match.id);
+      return before?.teamAId !== match.teamAId || before.teamBId !== match.teamBId;
+    })
+    .map((match) => match.id);
+};
+
 export async function recordMatchResult(
   repository: Repository,
   tournament: Tournament,
@@ -353,8 +367,17 @@ export async function recordMatchResult(
   now = new Date(),
 ): Promise<AdminResult> {
   if (tournament.status !== "live") return fail("wrong_status");
-  const result = await changeMatches<TournamentAdminError>(repository, tournament.id, (matches) =>
-    settleMatch(matches, matchId, score, { startsAt: tournament.startsAt, now }),
+  const result = await changeMatches<TournamentAdminError>(
+    repository,
+    tournament.id,
+    async (matches) => {
+      const change = settleMatch(matches, matchId, score, { startsAt: tournament.startsAt, now });
+      if (!change.ok) return change;
+      const started = await repository.listStartedMatches(tournament.id);
+      // El equipo que entrara heredaría las partidas ya apuntadas del que sale
+      const isReplacingPlayers = movedTeams(matches, change.changed).some((id) => started.has(id));
+      return isReplacingPlayers ? { ok: false, error: "downstream_started" } : change;
+    },
   );
   return toAdminResult(result);
 }

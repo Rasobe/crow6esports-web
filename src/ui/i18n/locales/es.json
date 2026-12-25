@@ -3156,7 +3156,7 @@
         "not_found": "Ese partido ya no existe.",
         "teams_missing": "Ese partido todavía no tiene a sus dos equipos.",
         "invalid_score": "Marcador no válido: el ganador llega justo a las partidas necesarias (3 en un Bo5).",
-        "downstream_started": "No se puede corregir: ya se ha generado o jugado algo que depende de este partido.",
+        "downstream_started": "No se puede corregir: ya se ha generado o jugado algo que depende de este partido. Si solo hay partidas apuntadas en la mesa de realización, deshazlas antes.",
         "ai_not_configured": "Falta ANTHROPIC_API_KEY en las variables de entorno.",
         "ai_locked": "El cuadro ya tiene predicción o algún resultado: no se puede rehacer.",
         "ai_failed": "La IA no ha respondido o no se ha podido guardar su predicción. Inténtalo otra vez.",

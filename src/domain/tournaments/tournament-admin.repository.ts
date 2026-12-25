@@ -55,6 +55,11 @@ export interface TournamentAdminRepository {
    */
   saveAiPicks(tournamentId: string, picks: ReadonlyMap<string, string>): Promise<boolean>;
 
+  /** La serie en antena; null si no hay ninguna. */
+  findOnAirMatch(tournamentId: string): Promise<string | null>;
+  /** Los partidos con alguna partida apuntada en la mesa de realización. */
+  listStartedMatches(tournamentId: string): Promise<ReadonlySet<string>>;
+
   markReady(matchId: string, slot: SeriesSlot): Promise<void>;
   findRoom(matchId: string): Promise<MatchRoom | null>;
   /** Si ya había sala, la deja como estaba. Devuelve la que vale. */
