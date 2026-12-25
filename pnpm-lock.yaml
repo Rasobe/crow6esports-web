@@ -188,7 +188,7 @@ overrides:
   '@emnapi/runtime': 1.11.3
   '@astrojs/astro2tsx': 0.1.5
   tar@^7: ^8.0.2
-  path-to-regexp@>=4.0.0 <6.3.0: 6.3.0
+  path-to-regexp@>=4.0.0 <6.3.0: 9.0.1
   css-what@^7: ^8.1.0
   css-select@^6: ^7.0.0
   sharp@<0.35.5: ^0.35.6
@@ -3532,6 +3532,9 @@ packages:
   path-to-regexp@6.3.0:
     resolution: {integrity: sha512-Yhpw4T9C6hPpgPeA28us07OJeqZ5EzQTkbfwuhsUg0c237RomFoETJgmp2sa3F/41gfLE6G5cqcYwznmeEeOlQ==}
 
+  path-to-regexp@9.0.1:
+    resolution: {integrity: sha512-chr6hUVY0v3a2i2VfLvSNuMYXG31fKOc/eTay7y1JqemLvtnHhCY7l6VoF83Q6OZOHajiEOD+P68nn5myU0R7g==}
+
   piccolore@0.1.3:
     resolution: {integrity: sha512-o8bTeDWjE086iwKrROaDf31K0qC/BENdm15/uH9usSC/uZjJOKb2YGiVHfLY4GhwsERiPI1jmwI2XrA7ACOxVw==}
 
@@ -6117,7 +6120,7 @@ snapshots:
 
   '@vercel/routing-utils@6.6.2':
     dependencies:
-      path-to-regexp: 6.3.0
+      path-to-regexp: 9.0.1
       path-to-regexp-updated: path-to-regexp@6.3.0
     optionalDependencies:
       ajv: 6.15.0
@@ -7643,6 +7646,8 @@ snapshots:
       minipass: 7.1.3
 
   path-to-regexp@6.3.0: {}
+
+  path-to-regexp@9.0.1: {}
 
   piccolore@0.1.3: {}
 
