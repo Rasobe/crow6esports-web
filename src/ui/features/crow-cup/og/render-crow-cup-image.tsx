@@ -3,12 +3,25 @@ import { CROW_CUP } from "@config/crow-cup";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { promoSchedule, totalPrize } from "@/domain/tournaments/tournament-promo";
 import { loadFonts } from "@/ui/features/pickem/og/og-fonts";
-import { embedLogo, type ReadLogo } from "@/ui/features/tournaments/og/embed-logo";
+import {
+  embedLogo,
+  type EmbeddedLogo,
+  type ReadLogo,
+} from "@/ui/features/tournaments/og/embed-logo";
 import { createTranslator, formatCurrency, formatLongDayRange, type Locale } from "@/ui/i18n";
 import { CROW_CUP_IMAGE_SIZE } from "../lib/image-path";
 import { CrowCupImage } from "./CrowCupImage";
 
 const SPONSORED_BOX = { width: 590, height: 420 };
+const CUP_LOGO_SIZE = { width: 590, height: 395 };
+
+/** El logo de la copa, incrustado: satori no descarga imágenes de direcciones locales. */
+async function loadCupLogo(origin: string): Promise<EmbeddedLogo> {
+  const response = await fetch(new URL("/images/crow-cup/logo.png", origin));
+  if (!response.ok) throw new Error("Crow Cup logo not found");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  return { src: `data:image/png;base64,${bytes.toString("base64")}`, ...CUP_LOGO_SIZE };
+}
 
 export async function renderCrowCupImage({
   tournament,
@@ -23,12 +36,9 @@ export async function renderCrowCupImage({
 }): Promise<Response> {
   const t = createTranslator(locale, "crow_cup");
   const { starts, finals } = promoSchedule(tournament, CROW_CUP);
-  const logo = (tournament.logo?.sponsor &&
-    (await embedLogo(tournament.logo, readLogo, SPONSORED_BOX))) ?? {
-    src: new URL("/images/crow-cup/logo.png", origin).toString(),
-    width: 590,
-    height: 395,
-  };
+  const sponsoredLogo =
+    tournament.logo?.sponsor && (await embedLogo(tournament.logo, readLogo, SPONSORED_BOX));
+  const logo = sponsoredLogo ?? (await loadCupLogo(origin));
   return new ImageResponse(
     <CrowCupImage
       logo={logo}

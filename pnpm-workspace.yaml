@@ -30,7 +30,8 @@ overrides:
   # tar y path-to-regexp: solo los usa el adaptador de Vercel al compilar
   tar@^7: ^8.0.2
   path-to-regexp@>=4.0.0 <6.3.0: 6.3.0
-  # css-what: svgo (optimización de SVG de Astro) al compilar
+  # css-what y css-select (este, por domutils): svgo (optimización de SVG de Astro) al compilar
   css-what@^7: ^8.1.0
+  css-select@^6: ^7.0.0
   # sharp: libvips, libheif y librsvg con fallos; 0.35.6 los trae corregidos
   sharp@<0.35.5: ^0.35.6
