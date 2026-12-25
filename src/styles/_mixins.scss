@@ -32,6 +32,13 @@ $breakpoints: (
   padding-inline: var(--gutter);
 }
 
+/* Con line-height: 1, las tildes de las mayúsculas quedan fuera de la caja y overflow las corta:
+   se les hace sitio por arriba sin mover nada. */
+@mixin accent-room($room: 0.25em) {
+  margin-top: -$room;
+  padding-top: $room;
+}
+
 @mixin angular-cut($cut) {
   clip-path: polygon($cut 0%, 100% 0%, calc(100% - #{$cut}) 100%, 0% 100%);
 }

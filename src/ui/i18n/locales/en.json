@@ -3156,7 +3156,7 @@
         "not_found": "That match no longer exists.",
         "teams_missing": "That match does not have both teams yet.",
         "invalid_score": "Invalid score: the winner must reach exactly the games needed (3 in a Bo5).",
-        "downstream_started": "It cannot be corrected: something that depends on this match has already been created or played.",
+        "downstream_started": "It cannot be corrected: something that depends on this match has already been created or played. If only games were recorded at the production desk, undo them first.",
         "ai_not_configured": "ANTHROPIC_API_KEY is missing from the environment variables.",
         "ai_locked": "The bracket already has a prediction or a result: it cannot be redone.",
         "ai_failed": "The AI did not answer or its prediction could not be saved. Try again.",

@@ -79,6 +79,7 @@ export function FreeBracketImage({
       style={{
         width: "100%",
         height: "100%",
+        boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
         padding: "44px 56px",
@@ -170,6 +171,7 @@ export function FreeBracketImage({
             alignSelf: "center",
             width: 300,
             minHeight: 220,
+            boxSizing: "border-box",
             padding: "24px 28px",
             backgroundColor: COLORS.surface,
             border: `2px solid ${COLORS.brand}`,

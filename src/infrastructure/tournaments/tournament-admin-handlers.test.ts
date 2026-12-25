@@ -98,6 +98,7 @@ function setup(
     findBySlug: vi.fn(async () => null),
     listEntries: async () => [],
     listMatches: async () => [],
+    listStartedMatches: async () => new Set<string>(),
     ...overrides,
   } as unknown as TournamentAdminRepository;
   const deps = {

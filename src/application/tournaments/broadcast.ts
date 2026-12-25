@@ -21,6 +21,16 @@ interface Deps {
   listMatches: (tournamentId: string) => Promise<TournamentMatch[]>;
 }
 
+interface GameDeps extends Deps {
+  markReady: (matchId: string, slot: SeriesSlot) => Promise<void>;
+}
+
+/** La serie que se cambia y cuántas partidas veía apuntadas quien ha pulsado. */
+export interface LiveGameTarget {
+  matchId: string;
+  seen: number;
+}
+
 const done: BroadcastResult = { ok: true };
 const fail = (error: BroadcastError): BroadcastResult => ({ ok: false, error });
 
@@ -97,7 +107,7 @@ type GameChange = (match: TournamentMatch, games: LiveGames) => LiveGamesResult;
 async function changeLiveGames(
   { broadcasts, listMatches }: Deps,
   tournament: Pick<Tournament, "id" | "status">,
-  matchId: string,
+  { matchId, seen }: LiveGameTarget,
   change: GameChange,
 ): Promise<BroadcastResult> {
   if (tournament.status !== "live") return fail("wrong_status");
@@ -108,22 +118,33 @@ async function changeLiveGames(
   const match = matches.find((item) => item.id === matchId);
   if (!match) return fail("not_found");
   const previous = liveGames.get(matchId) ?? [];
+  // Otro admin ya la ha apuntado o deshecho: repetirlo la contaría dos veces
+  if (previous.length !== seen) return fail("busy");
   const result = change(match, previous);
   if (!result.ok) return result;
   const isSaved = await broadcasts.replaceLiveGames(tournament.id, matchId, previous, result.games);
   return isSaved ? done : fail("busy");
 }
 
-export const recordLiveGame = (
-  deps: Deps,
+/** Si hay una partida jugada, los dos equipos están en la sala: cuentan también como listos. */
+export async function recordLiveGame(
+  deps: GameDeps,
   tournament: Pick<Tournament, "id" | "status">,
-  matchId: string,
+  target: LiveGameTarget,
   winner: SeriesSlot,
-): Promise<BroadcastResult> =>
-  changeLiveGames(deps, tournament, matchId, (match, games) => addLiveGame(match, games, winner));
+): Promise<BroadcastResult> {
+  const result = await changeLiveGames(deps, tournament, target, (match, games) =>
+    addLiveGame(match, games, winner),
+  );
+  if (result.ok && target.seen === 0) {
+    await deps.markReady(target.matchId, "a");
+    await deps.markReady(target.matchId, "b");
+  }
+  return result;
+}
 
 export const undoLiveGame = (
   deps: Deps,
   tournament: Pick<Tournament, "id" | "status">,
-  matchId: string,
-): Promise<BroadcastResult> => changeLiveGames(deps, tournament, matchId, removeLastGame);
+  target: LiveGameTarget,
+): Promise<BroadcastResult> => changeLiveGames(deps, tournament, target, removeLastGame);

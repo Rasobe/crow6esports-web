@@ -41,6 +41,7 @@ function setup(isSignedIn = true, match = MATCH) {
     listReports: async () => [],
     matchesRevision: async () => 0,
     listMatches: async () => [saved],
+    findOnAirMatch: async () => null,
     saveMatches: async (_: string, changed: (typeof match)[]) => {
       saved = changed[0] ?? saved;
       return true;

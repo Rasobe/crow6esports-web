@@ -37,11 +37,18 @@ function fakeBroadcasts() {
 describe("broadcast", () => {
   let fake: ReturnType<typeof fakeBroadcasts>;
   let matches: TournamentMatch[];
-  const deps = () => ({ broadcasts: fake.repository, listMatches: async () => matches });
+  let ready: string[];
+  const deps = () => ({
+    broadcasts: fake.repository,
+    listMatches: async () => matches,
+    markReady: async (matchId: string, slot: SeriesSlot) => void ready.push(`${matchId}-${slot}`),
+  });
+  const seeing = (seen: number) => ({ matchId: MATCH, seen });
 
   beforeEach(() => {
     fake = fakeBroadcasts();
     matches = [match(MATCH), match(OTHER)];
+    ready = [];
   });
 
   it("puts a series on air and back off", async () => {
@@ -68,24 +75,24 @@ describe("broadcast", () => {
   });
 
   it("records games one by one and undoes the last one", async () => {
-    await recordLiveGame(deps(), live, MATCH, "a");
-    await recordLiveGame(deps(), live, MATCH, "b");
+    await recordLiveGame(deps(), live, seeing(0), "a");
+    await recordLiveGame(deps(), live, seeing(1), "b");
     expect(fake.store.games.get(MATCH)).toEqual(["a", "b"]);
-    await undoLiveGame(deps(), live, MATCH);
+    await undoLiveGame(deps(), live, seeing(2));
     expect(fake.store.games.get(MATCH)).toEqual(["a"]);
   });
 
   it("stops at the deciding game", async () => {
-    await recordLiveGame(deps(), live, MATCH, "a");
-    await recordLiveGame(deps(), live, MATCH, "a");
-    expect(await recordLiveGame(deps(), live, MATCH, "b")).toEqual({
+    await recordLiveGame(deps(), live, seeing(0), "a");
+    await recordLiveGame(deps(), live, seeing(1), "a");
+    expect(await recordLiveGame(deps(), live, seeing(2), "b")).toEqual({
       ok: false,
       error: "series_decided",
     });
   });
 
   it("only records games while the tournament is being played", async () => {
-    expect(await recordLiveGame(deps(), { id: "t1", status: "check_in" }, MATCH, "a")).toEqual({
+    expect(await recordLiveGame(deps(), { id: "t1", status: "check_in" }, seeing(0), "a")).toEqual({
       ok: false,
       error: "wrong_status",
     });
@@ -93,6 +100,24 @@ describe("broadcast", () => {
 
   it("reports when another admin changed the games first", async () => {
     fake.repository.replaceLiveGames = async () => false;
-    expect(await recordLiveGame(deps(), live, MATCH, "a")).toEqual({ ok: false, error: "busy" });
+    expect(await recordLiveGame(deps(), live, seeing(0), "a")).toEqual({
+      ok: false,
+      error: "busy",
+    });
+  });
+
+  it("counts once a game that two admins record at the same time", async () => {
+    await recordLiveGame(deps(), live, seeing(0), "a");
+    expect(await recordLiveGame(deps(), live, seeing(0), "a")).toEqual({
+      ok: false,
+      error: "busy",
+    });
+    expect(fake.store.games.get(MATCH)).toEqual(["a"]);
+  });
+
+  it("marks both teams as present with the first game", async () => {
+    await recordLiveGame(deps(), live, seeing(0), "a");
+    await recordLiveGame(deps(), live, seeing(1), "b");
+    expect(ready).toEqual([`${MATCH}-a`, `${MATCH}-b`]);
   });
 });

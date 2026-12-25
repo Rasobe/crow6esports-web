@@ -24,9 +24,9 @@
       "automerge": true
     },
     {
-      "description": "@vercel/og 1.x llama a require(\"fs\") al cargarse y rompe las imágenes en la función de Vercel",
+      "description": "@vercel/og 1.0.x llama a require(\"fs\") al cargarse y rompe las imágenes en la función de Vercel; desde la 1.4.0 ya no",
       "matchPackageNames": ["@vercel/og"],
-      "allowedVersions": "<1.0.0"
+      "allowedVersions": ">=1.4.0"
     },
     {
       "description": "TypeScript 7.0 es el compilador nativo, sin la API de JavaScript: astro check y typescript-eslint aún no lo admiten. Revisar con TS 7.1 (ts-content-mapper de Astro)",

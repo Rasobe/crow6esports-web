@@ -173,6 +173,7 @@ const seriesHref = ({ match }: QueuedSeries) => `${deskPath}?m=${match.id}`;
                   <form method="post" action={deskAction} data-desk-action>
                     <input type="hidden" name="intent" value="game" />
                     <input type="hidden" name="matchId" value={selected.id} />
+                    <input type="hidden" name="seen" value={selectedGames.length} />
                     <input type="hidden" name="winner" value={slots[side]} />
                     <button
                       class="btn btn--primary btn--md desk__win"
@@ -206,6 +207,7 @@ const seriesHref = ({ match }: QueuedSeries) => `${deskPath}?m=${match.id}`;
           <div class="desk__stage-actions">
             <form method="post" action={deskAction} data-desk-action>
               <input type="hidden" name="intent" value="undo" />
+              <input type="hidden" name="seen" value={selectedGames.length} />
               <input type="hidden" name="matchId" value={selected.id} />
               <button
                 class="btn btn--ghost btn--md"

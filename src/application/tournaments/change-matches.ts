@@ -13,7 +13,13 @@ export type ChangeResult<E> = { ok: true } | { ok: false; error: E | "busy" };
 
 export type Change<E> = { ok: true; changed: TournamentMatch[] } | { ok: false; error: E };
 
-const MAX_ATTEMPTS = 5;
+// Al acabar una ronda pueden confirmarse a la vez los resultados de todas sus series
+const MAX_ATTEMPTS = 20;
+const MAX_WAIT_MS = 40;
+
+/** Al azar, para que quienes han chocado no vuelvan a hacerlo a la vez. */
+const waitTurn = () =>
+  new Promise<void>((resolve) => setTimeout(resolve, Math.random() * MAX_WAIT_MS));
 
 /** Lee, decide y guarda. Si otro ha cambiado los partidos entre medias, vuelve a empezar. */
 export async function changeMatches<E>(
@@ -28,6 +34,7 @@ export async function changeMatches<E>(
     if (!change.ok) return change;
     if (change.changed.length === 0) return { ok: true };
     if (await repository.saveMatches(tournamentId, change.changed, revision)) return { ok: true };
+    await waitTurn();
   }
   return { ok: false, error: "busy" };
 }

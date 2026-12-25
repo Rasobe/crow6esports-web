@@ -1,4 +1,5 @@
 @use "styles/layers";
+@use "styles/mixins" as *;
 @layer components {
   // Escenas a pantalla completa para OBS (1920 × 1080 o 1080 × 1920). Las medidas son ópticas,
   // pensadas para leerse en un directo, como las del marcador.
@@ -228,6 +229,8 @@
   }
 
   .scene__team-name {
+    @include accent-room;
+
     max-width: 100%;
     overflow: hidden;
     font-family: var(--ff-display);
