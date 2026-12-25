@@ -6,6 +6,8 @@ import {
   startTournament,
 } from "@/application/tournaments/tournament-admin";
 import type { Tournament, TournamentStatus } from "@/domain/tournaments/tournament";
+import { isPlayable } from "@/domain/tournaments/match-check-in";
+import { scheduleSecondDay } from "@/domain/tournaments/second-day";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { createSupabaseTournamentAdminRepository } from "@/infrastructure/tournaments/tournament-admin.supabase-repository";
 import { serviceClient, unique, type TestPlayer } from "./supabase";
@@ -174,4 +176,52 @@ export async function createFinishedTeamTournament(
     if (entryError) throw new Error(`tournament_entries: ${entryError.message}`);
   }
   return { ...tournament, mode: "2v2" };
+}
+
+/**
+ * Un torneo de doble eliminación con el sábado ya jugado: quedan sus cuatro últimas series, y la
+ * primera empieza dentro de estas horas. Gana siempre el equipo A de cada serie.
+ */
+export async function createTournamentOnSecondDay(
+  players: readonly TestPlayer[],
+  { secondDayInHours }: { secondDayInHours: number },
+): Promise<{ tournament: Tournament; matches: TournamentMatch[] }> {
+  const HOUR = 60 * MINUTE;
+  const solo = await createSoloTournament("check_in", { startsInMinutes: -20 * 60 });
+  const plan = {
+    format: "double_elim" as const,
+    capacity: 8,
+    secondDayStartsAt: new Date(Date.now() + secondDayInHours * HOUR).toISOString(),
+  };
+  const { error } = await serviceClient()
+    .from("tournaments")
+    .update({
+      format: plan.format,
+      capacity: plan.capacity,
+      second_day_starts_at: plan.secondDayStartsAt,
+    })
+    .eq("id", solo.id);
+  if (error) throw new Error(`tournaments: ${error.message}`);
+  const checkIn: Tournament = { ...solo, ...plan };
+  await addCheckedInPlayers(checkIn, players);
+  const repository = tournamentRepository();
+  const started = await startTournament(repository, checkIn, () => randomUUID());
+  if (!started.ok) throw new Error(`The tournament could not start: ${started.error}`);
+  const tournament: Tournament = { ...checkIn, status: "live" };
+
+  const later = new Set(
+    scheduleSecondDay(await repository.listMatches(tournament.id), plan.secondDayStartsAt).map(
+      ({ id }) => id,
+    ),
+  );
+  for (;;) {
+    const matches = await repository.listMatches(tournament.id);
+    const next = matches.find((match) => !later.has(match.id) && isPlayable(match));
+    if (!next) return { tournament, matches };
+    const recorded = await recordMatchResult(repository, tournament, next.id, {
+      scoreA: 2,
+      scoreB: 0,
+    });
+    if (!recorded.ok) throw new Error(`A series could not be recorded: ${recorded.error}`);
+  }
 }

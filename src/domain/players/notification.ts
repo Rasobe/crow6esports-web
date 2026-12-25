@@ -1,6 +1,7 @@
 export const NOTIFICATION_KINDS = [
   "check_in_open",
   "match_ready",
+  "second_day",
   "result_reported",
   "call_taken",
   "rank_verified",
@@ -22,6 +23,8 @@ export interface NotificationData {
   reporter?: string;
   /** Hasta cuándo se puede responder (ISO). */
   until?: string;
+  /** Cuándo empieza el partido (ISO). */
+  startsAt?: string;
   /** Texto de un anuncio del staff o motivo de un veto. */
   message?: string;
 }

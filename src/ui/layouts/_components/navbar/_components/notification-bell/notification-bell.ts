@@ -8,6 +8,15 @@ const MAX_COUNT = 9;
 const fill = (template: string, data: Record<string, unknown>) =>
   template.replace(/\{(\w+)\}/g, (_, name: string) => String(data[name] ?? ""));
 
+/** "domingo, 17:00", siempre en hora de España. */
+const matchTime = (locale: string, iso: string) =>
+  new Date(iso).toLocaleString(locale, {
+    weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Madrid",
+  });
+
 /** La campana de la cabecera. Los textos llegan traducidos en atributos. */
 class NotificationBell extends HTMLElement {
   private trigger = this.querySelector<HTMLButtonElement>(".notification-bell__trigger")!;
@@ -112,7 +121,10 @@ class NotificationBell extends HTMLElement {
     body.className = "notification-bell__link";
     if (body instanceof HTMLAnchorElement && linkPath) body.href = `/${locale}${linkPath}`;
     const text = document.createElement("span");
-    text.textContent = fill(kinds[kind] ?? "", { ...data });
+    text.textContent = fill(kinds[kind] ?? "", {
+      ...data,
+      starts: data.startsAt ? matchTime(locale, data.startsAt) : "",
+    });
     const time = document.createElement("time");
     time.className = "notification-bell__time";
     time.dateTime = createdAt;

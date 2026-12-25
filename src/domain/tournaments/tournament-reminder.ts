@@ -1,8 +1,10 @@
 import type { TournamentEntry } from "./entry";
+import { secondDayReminders } from "./second-day";
+import type { TournamentMatch } from "./tournament-bracket";
 import type { Tournament } from "./tournament";
 
-/** El día antes de empezar y cuando el staff abre el check-in. */
-export const REMINDER_KINDS = ["day_before", "check_in_open"] as const;
+/** El día antes de empezar, al abrirse el check-in y, a quien sigue vivo, antes del segundo día. */
+export const REMINDER_KINDS = ["day_before", "check_in_open", "second_day"] as const;
 export type ReminderKind = (typeof REMINDER_KINDS)[number];
 
 export const REMINDER_LOCALES = ["es", "en"] as const;
@@ -17,6 +19,8 @@ export interface DueReminder {
   kind: ReminderKind;
   /** Las inscripciones a cuyos jugadores toca avisar. */
   entryIds: string[];
+  /** La serie que les toca, en el aviso del segundo día. */
+  match?: TournamentMatch;
 }
 
 type Entry = Pick<TournamentEntry, "id" | "status" | "checkedInAt" | "disqualifiedAt">;
@@ -28,10 +32,17 @@ const isIn = (entry: Entry) => entry.status === "accepted" && !entry.disqualifie
  * enviado ya cada uno, así que se puede llamar en cada pasada de la tarea programada.
  */
 export function dueReminders(
-  tournament: Pick<Tournament, "status" | "startsAt">,
+  tournament: Pick<Tournament, "status" | "startsAt" | "format" | "secondDayStartsAt">,
   entries: readonly Entry[],
+  matches: readonly TournamentMatch[],
   now: Date,
 ): DueReminder[] {
+  if (tournament.status === "live") {
+    return secondDayReminders(tournament, entries, matches, now).map((reminder) => ({
+      kind: "second_day",
+      ...reminder,
+    }));
+  }
   if (tournament.status !== "registration" && tournament.status !== "check_in") return [];
   const reminders: DueReminder[] = [];
   const start = new Date(tournament.startsAt).getTime();
@@ -69,11 +80,21 @@ export interface ReminderLog {
   release(tournamentId: string, userId: string, kind: ReminderKind): Promise<void>;
 }
 
+/** La serie de la que habla un correo. */
+export interface ReminderMatch {
+  number: number;
+  startsAt: string;
+  /** Null si el equipo aún no se sabe. */
+  teams: [string | null, string | null];
+}
+
 export interface ReminderEmail {
   to: string;
   locale: ReminderLocale;
   kind: ReminderKind;
-  tournament: Pick<Tournament, "name" | "slug" | "startsAt" | "mode">;
+  tournament: Pick<Tournament, "name" | "slug" | "startsAt" | "mode" | "isPrivate">;
+  /** Solo en el aviso del segundo día. */
+  match?: ReminderMatch;
 }
 
 /** Lo más que se manda de una vez (el límite de un envío en lote de Resend). */
