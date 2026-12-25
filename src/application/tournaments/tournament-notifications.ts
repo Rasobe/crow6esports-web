@@ -63,6 +63,16 @@ export function toTournamentNotification(
         data: matchData(context, notice.match),
         linkPath: matchLink(context, notice.match, links),
       };
+    case "second_day":
+      return {
+        ...base,
+        kind: notice.kind,
+        data: {
+          ...matchData(context, notice.match),
+          startsAt: notice.match.startsAt ?? undefined,
+        },
+        linkPath: matchLink(context, notice.match, links),
+      };
     case "result_reported": {
       const { scoreA, scoreB } = seriesScore(notice.report.games);
       return {

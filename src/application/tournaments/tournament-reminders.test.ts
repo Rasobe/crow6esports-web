@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import type { ReminderLog, ReminderMailer } from "@/domain/tournaments/tournament-reminder";
 import type { Tournament } from "@/domain/tournaments/tournament";
+import { scheduleSecondDay } from "@/domain/tournaments/second-day";
+import { buildTournamentBracket } from "@/domain/tournaments/tournament-bracket";
 import { sendTournamentReminders } from "./tournament-reminders";
 
 const tournament = {
@@ -37,7 +39,10 @@ function setup({ claimed = true, fails = false } = {}) {
       ? vi.fn().mockRejectedValue(new Error("down"))
       : vi.fn().mockResolvedValue(undefined),
   };
-  const repository = { listEntries: vi.fn().mockResolvedValue([entry("e1"), entry("e2")]) };
+  const repository = {
+    listEntries: vi.fn().mockResolvedValue([entry("e1"), entry("e2")]),
+    listMatches: vi.fn().mockResolvedValue([]),
+  };
   return { log, mailer, repository };
 }
 
@@ -76,5 +81,48 @@ describe("sendTournamentReminders", () => {
       failed: 0,
     });
     expect(repository.listEntries).not.toHaveBeenCalled();
+  });
+
+  it("antes del segundo día manda a cada equipo vivo su serie", async () => {
+    const { log, mailer, repository } = setup();
+    const live = {
+      ...tournament,
+      status: "live",
+      format: "double_elim",
+      bestOf: { upper: 5, lower: 5, final: 7, swiss: 3 },
+      secondDayStartsAt: "2027-01-16T16:00:00.000Z",
+    } as Tournament;
+    let id = 0;
+    const teams = ["e1", "e2", "e3", "e4"].map((team, index) => ({ id: team, seed: index + 1 }));
+    const matches = scheduleSecondDay(
+      buildTournamentBracket(live, "double_elim", teams, () => `m${++id}`),
+      live.secondDayStartsAt,
+    ).map((match, index) => (index === 0 ? { ...match, teamAId: "e1", teamBId: "e2" } : match));
+    repository.listEntries.mockResolvedValue([
+      entry("e1", { name: "Crow 6" }),
+      entry("e2", { name: "Nova" }),
+      entry("e3"),
+      entry("e4"),
+    ]);
+    repository.listMatches.mockResolvedValue(matches);
+
+    const deps = { repository, log, mailer };
+    await sendTournamentReminders(deps, live, new Date("2027-01-16T09:59:00Z"));
+    expect(repository.listEntries).not.toHaveBeenCalled();
+
+    const outcome = await sendTournamentReminders(deps, live, new Date("2027-01-16T10:00:00Z"));
+    expect(outcome).toEqual({ sent: 2, failed: 0 });
+    expect(log.recipients).toHaveBeenCalledExactlyOnceWith("t", ["e1", "e2"], "second_day");
+    expect(mailer.sendAll).toHaveBeenCalledWith([
+      expect.objectContaining({
+        kind: "second_day",
+        match: {
+          number: expect.any(Number),
+          startsAt: "2027-01-16T16:00:00.000Z",
+          teams: ["Crow 6", "Nova"],
+        },
+      }),
+      expect.objectContaining({ to: "dos@example.com" }),
+    ]);
   });
 });

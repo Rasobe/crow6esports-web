@@ -2,18 +2,23 @@ import type {
   ReminderEmail,
   ReminderKind,
   ReminderLocale,
+  ReminderMatch,
 } from "@/domain/tournaments/tournament-reminder";
+import { READY_WINDOW_MINUTES } from "@/domain/tournaments/match-check-in";
 import { escapeHtml } from "@/infrastructure/tryouts/html";
 
 interface ReminderTexts {
   subject: (name: string) => string;
   heading: string;
-  body: (name: string, date: string) => string;
+  /** `teams` solo llega en el aviso del segundo día: "Crow 6 vs Nova". */
+  body: (name: string, date: string, teams: string) => string;
   action: string;
 }
 
 interface LocaleTexts {
   kinds: Record<ReminderKind, ReminderTexts>;
+  /** El rival que aún no se sabe. */
+  pending: string;
   why: string;
   turnOff: string;
 }
@@ -35,7 +40,15 @@ const TEXTS: Record<ReminderLocale, LocaleTexts> = {
           `El check-in de ${name} está abierto. Hazlo antes de que empiece el ${date}: sin check-in no entras en el cuadro.`,
         action: "Hacer el check-in",
       },
+      second_day: {
+        subject: (name) => `Sigues en ${name}: hora de tu próximo partido`,
+        heading: "Sigues en el torneo",
+        body: (name, date, teams) =>
+          `Tu próximo partido de ${name} es ${teams}, el ${date}. Entra en la página del partido y pulsa «Estamos listos»: puedes hacerlo desde ${READY_WINDOW_MINUTES} minutos antes.`,
+        action: "Ver el partido",
+      },
     },
+    pending: "por decidir",
     why: "Te llega porque activaste los recordatorios de torneos en tu cuenta de Crow 6 eSports.",
     turnOff: "Desactivar los recordatorios",
   },
@@ -55,7 +68,15 @@ const TEXTS: Record<ReminderLocale, LocaleTexts> = {
           `Check-in for ${name} is open. Check in before it starts on ${date}: without it you won't be in the bracket.`,
         action: "Check in",
       },
+      second_day: {
+        subject: (name) => `You're still in ${name}: your next match time`,
+        heading: "You're still in the tournament",
+        body: (name, date, teams) =>
+          `Your next match in ${name} is ${teams}, on ${date}. Open the match page and press “We're ready”: you can do it from ${READY_WINDOW_MINUTES} minutes before.`,
+        action: "View the match",
+      },
     },
+    pending: "to be decided",
     why: "You get this because you turned on tournament reminders in your Crow 6 eSports account.",
     turnOff: "Turn off reminders",
   },
@@ -74,6 +95,13 @@ const formatDate = (locale: ReminderLocale, iso: string) =>
 
 const singleLine = (value: string) => value.replace(/[\r\n\u2028\u2029]+/g, " ").trim();
 
+/** El partido de un torneo privado se abre desde "Mis torneos": su enlace lleva un código. */
+function actionPath(tournament: ReminderEmail["tournament"], match?: ReminderMatch): string {
+  const tournamentPath = `/tournaments/${encodeURIComponent(tournament.slug)}`;
+  if (!match) return tournamentPath;
+  return tournament.isPrivate ? "/account/tournaments" : `${tournamentPath}/m/${match.number}`;
+}
+
 export interface BuiltReminderEmail {
   subject: string;
   html: string;
@@ -82,16 +110,19 @@ export interface BuiltReminderEmail {
 
 /** El asunto, el HTML y el texto plano de un recordatorio. Todo lo del usuario va escapado. */
 export function buildReminderEmail(
-  { locale, kind, tournament }: ReminderEmail,
+  { locale, kind, tournament, match }: ReminderEmail,
   siteUrl: string,
 ): BuiltReminderEmail {
   const texts = TEXTS[locale];
   const copy = texts.kinds[kind];
   const name = singleLine(tournament.name);
-  const date = formatDate(locale, tournament.startsAt);
-  const tournamentUrl = `${siteUrl}/${locale}/tournaments/${encodeURIComponent(tournament.slug)}`;
+  const date = formatDate(locale, match?.startsAt ?? tournament.startsAt);
+  const teams = match
+    ? match.teams.map((team) => singleLine(team ?? texts.pending)).join(" vs ")
+    : "";
+  const actionUrl = `${siteUrl}/${locale}${actionPath(tournament, match)}`;
   const accountUrl = `${siteUrl}/${locale}/account#reminders`;
-  const body = copy.body(name, date);
+  const body = copy.body(name, date, teams);
 
   const html = `<!DOCTYPE html>
 <html lang="${locale}">
@@ -110,7 +141,7 @@ export function buildReminderEmail(
               <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#f5b800;">Crow 6 eSports</p>
               <h1 style="margin:0 0 16px;font-size:24px;line-height:1.2;color:#ffffff;">${escapeHtml(copy.heading)}</h1>
               <p style="margin:0 0 24px;font-size:16px;line-height:1.5;color:#d4d4d4;">${escapeHtml(body)}</p>
-              <a href="${escapeHtml(tournamentUrl)}" style="display:inline-block;padding:12px 22px;background:#f5b800;color:#0a0a0a;font-weight:700;text-decoration:none;">${escapeHtml(copy.action)}</a>
+              <a href="${escapeHtml(actionUrl)}" style="display:inline-block;padding:12px 22px;background:#f5b800;color:#0a0a0a;font-weight:700;text-decoration:none;">${escapeHtml(copy.action)}</a>
             </td>
           </tr>
           <tr>
@@ -131,7 +162,7 @@ export function buildReminderEmail(
     "",
     body,
     "",
-    `${copy.action}: ${tournamentUrl}`,
+    `${copy.action}: ${actionUrl}`,
     "",
     texts.why,
     `${texts.turnOff}: ${accountUrl}`,

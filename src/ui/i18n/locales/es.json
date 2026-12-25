@@ -48,6 +48,7 @@
       "kinds": {
         "check_in_open": "Check-in abierto en {tournament}. Confírmalo antes de que empiece.",
         "match_ready": "Tu partido {match} de {tournament} está listo: {teams}.",
+        "second_day": "Sigues en {tournament}. Tu próximo partido: {teams}, {starts} (hora de España).",
         "result_reported": "{reporter} ha puesto el resultado del partido {match} de {tournament}. Confírmalo o pon el vuestro.",
         "call_taken": "Un admin está atendiendo vuestra llamada en el partido {match} de {tournament}.",
         "rank_verified": "Tus rangos están verificados: ya puedes inscribirte en los torneos.",
@@ -1815,7 +1816,7 @@
       },
       "reminders": {
         "title": "Recordatorios de torneos por correo",
-        "body": "Son opcionales y vienen desactivados. Si los activas en tu cuenta, te escribimos al correo de tu cuenta de Discord el día antes de cada torneo en el que juegas y cuando se abre su check-in, en el idioma en que los activaste. Guardamos esa preferencia y qué recordatorio te hemos enviado de cada torneo, para no repetirlo. No usamos el correo para nada más.\n\nLa base legal es tu consentimiento. Puedes retirarlo cuando quieras desactivándolos en tu cuenta (cada correo trae el enlace). El registro de envíos se borra al borrar tu cuenta o el torneo."
+        "body": "Son opcionales y vienen desactivados. Si los activas en tu cuenta, te escribimos al correo de tu cuenta de Discord el día antes de cada torneo en el que juegas, cuando se abre su check-in y, si dura dos días y sigues en juego, unas horas antes del segundo, en el idioma en que los activaste. Guardamos esa preferencia y qué recordatorio te hemos enviado de cada torneo, para no repetirlo. No usamos el correo para nada más.\n\nLa base legal es tu consentimiento. Puedes retirarlo cuando quieras desactivándolos en tu cuenta (cada correo trae el enlace). El registro de envíos se borra al borrar tu cuenta o el torneo."
       },
       "contact": {
         "title": "Contacto",
@@ -1973,7 +1974,7 @@
       },
       "reminders": {
         "title": "Recordatorios por correo",
-        "text": "Te escribimos al correo de tu cuenta de Discord el día antes de cada torneo en el que juegas y cuando se abre su check-in. Nada más: sin publicidad ni boletines.",
+        "text": "Te escribimos al correo de tu cuenta de Discord el día antes de cada torneo en el que juegas, cuando se abre su check-in y, si dura dos días y sigues en juego, unas horas antes del segundo. Nada más: sin publicidad ni boletines.",
         "label": "Avisarme por correo de los torneos en los que juego",
         "save": "Guardar preferencia",
         "unavailable": "Ahora mismo no se puede consultar esta opción. Vuelve a intentarlo más tarde."

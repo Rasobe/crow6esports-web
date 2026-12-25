@@ -11,6 +11,7 @@ const email = (extra: Partial<ReminderEmail> = {}): ReminderEmail => ({
     slug: "copa-nu",
     startsAt: "2027-01-15T18:00:00Z",
     mode: "2v2",
+    isPrivate: false,
   },
   ...extra,
 });
@@ -37,6 +38,35 @@ describe("buildReminderEmail", () => {
   it("pone la hora de España", () => {
     const { text } = buildReminderEmail(email(), "https://crow6esports.com");
     expect(text).toContain("19:00");
+  });
+
+  describe("el aviso del segundo día", () => {
+    const secondDay = (extra: Partial<ReminderEmail> = {}) =>
+      email({
+        kind: "second_day",
+        match: { number: 27, startsAt: "2027-04-18T15:00:00Z", teams: ["Crow 6", "<i>Nova</i>"] },
+        ...extra,
+      });
+
+    it("lleva la serie, su hora y el enlace al partido", () => {
+      const { html, text } = buildReminderEmail(secondDay(), "https://crow6esports.com");
+      expect(text).toContain("Crow 6 vs <i>Nova</i>, el domingo, 18 de abril, 17:00");
+      expect(html).toContain("&lt;i&gt;Nova&lt;/i&gt;");
+      expect(html).toContain('href="https://crow6esports.com/es/tournaments/copa-nu/m/27"');
+    });
+
+    it("dice que el rival está por decidir y no enlaza a un torneo privado", () => {
+      const { text } = buildReminderEmail(
+        secondDay({
+          tournament: { ...email().tournament, isPrivate: true },
+          match: { number: 27, startsAt: "2027-04-18T15:00:00Z", teams: ["Crow 6", null] },
+        }),
+        "https://crow6esports.com",
+      );
+      expect(text).toContain("Crow 6 vs por decidir");
+      expect(text).toContain("https://crow6esports.com/es/account/tournaments");
+      expect(text).not.toContain("copa-nu");
+    });
   });
 
   it("no deja saltos de línea en el asunto", () => {

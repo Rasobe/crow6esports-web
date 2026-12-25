@@ -48,6 +48,7 @@
       "kinds": {
         "check_in_open": "Check-in is open for {tournament}. Confirm before it starts.",
         "match_ready": "Your match {match} in {tournament} is ready: {teams}.",
+        "second_day": "You're still in {tournament}. Your next match: {teams}, {starts} (Spain time).",
         "result_reported": "{reporter} reported the result of match {match} in {tournament}. Confirm it or report yours.",
         "call_taken": "An admin is handling your call in match {match} of {tournament}.",
         "rank_verified": "Your ranks are verified: you can now sign up for tournaments.",
@@ -1815,7 +1816,7 @@
       },
       "reminders": {
         "title": "Tournament email reminders",
-        "body": "They are optional and off by default. If you turn them on in your account, we email the address on your Discord account the day before each tournament you play in and when its check-in opens, in the language you turned them on in. We store that preference and which reminder we sent you for each tournament, so we never repeat it. We do not use your email for anything else.\n\nThe legal basis is your consent. You can withdraw it at any time by turning them off in your account (every email includes the link). The sending log is deleted when you delete your account or the tournament."
+        "body": "They are optional and off by default. If you turn them on in your account, we email the address on your Discord account the day before each tournament you play in, when its check-in opens and, if it lasts two days and you are still in, a few hours before the second one, in the language you turned them on in. We store that preference and which reminder we sent you for each tournament, so we never repeat it. We do not use your email for anything else.\n\nThe legal basis is your consent. You can withdraw it at any time by turning them off in your account (every email includes the link). The sending log is deleted when you delete your account or the tournament."
       },
       "contact": {
         "title": "Contact",
@@ -1973,7 +1974,7 @@
       },
       "reminders": {
         "title": "Email reminders",
-        "text": "We email the address on your Discord account the day before each tournament you play in and when its check-in opens. Nothing else: no ads or newsletters.",
+        "text": "We email the address on your Discord account the day before each tournament you play in, when its check-in opens and, if it lasts two days and you are still in, a few hours before the second one. Nothing else: no ads or newsletters.",
         "label": "Email me about the tournaments I play in",
         "save": "Save preference",
         "unavailable": "This option can’t be loaded right now. Try again later."

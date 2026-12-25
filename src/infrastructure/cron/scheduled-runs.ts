@@ -70,8 +70,8 @@ const runReminders = async () => {
   const mailer = container.reminderMailer;
   if (!mailer) return { skipped: "no_mailer" };
   const now = new Date();
-  const upcoming = (await container.tournamentAdminRepository.list()).filter(
-    ({ status }) => status === "registration" || status === "check_in",
+  const open = (await container.tournamentAdminRepository.list()).filter(
+    ({ status }) => status === "registration" || status === "check_in" || status === "live",
   );
   const deps = {
     repository: container.tournamentAdminRepository,
@@ -79,7 +79,7 @@ const runReminders = async () => {
     mailer,
   };
   const total = { sent: 0, failed: 0 };
-  for (const tournament of upcoming) {
+  for (const tournament of open) {
     try {
       const outcome = await sendTournamentReminders(deps, tournament, now);
       total.sent += outcome.sent;
