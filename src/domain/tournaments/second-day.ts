@@ -1,3 +1,4 @@
+import type { TournamentEntry } from "./entry";
 import type { Tournament } from "./tournament";
 import type { TournamentMatch } from "./tournament-bracket";
 
@@ -79,5 +80,46 @@ export function scheduleSecondDay(
     const time = times.find((item) => item.series === series)?.startsAt;
     if (time) return [{ ...match, startsAt: time }];
     return match.teamAId && match.teamBId ? [] : [{ ...match, startsAt: null }];
+  });
+}
+
+/** Cuánto antes del segundo día se avisa: por la mañana, si se juega por la tarde. */
+export const SECOND_DAY_NOTICE_HOURS = 6;
+
+/** Desde cuándo toca avisar a los equipos que siguen en juego. */
+export function isSecondDayNoticeOpen(
+  tournament: Pick<Tournament, "status" | "format" | "secondDayStartsAt">,
+  now: Date,
+): boolean {
+  const secondDay = secondDayOf(tournament);
+  if (tournament.status !== "live" || !secondDay) return false;
+  return now.getTime() >= Date.parse(secondDay) - SECOND_DAY_NOTICE_HOURS * HOUR_MS;
+}
+
+export interface SecondDayReminder {
+  match: TournamentMatch;
+  /** Los equipos de la serie; uno solo si el rival aún no se sabe. */
+  entryIds: string[];
+}
+
+/**
+ * Las series del segundo día por jugar con sus equipos, que son los que siguen vivos. A cada
+ * equipo se le avisa una vez: de no repetirlo al pasar de serie se encarga quien lo manda.
+ */
+export function secondDayReminders(
+  tournament: Pick<Tournament, "status" | "format" | "secondDayStartsAt">,
+  entries: readonly Pick<TournamentEntry, "id" | "disqualifiedAt">[],
+  matches: readonly TournamentMatch[],
+  now: Date,
+): SecondDayReminder[] {
+  if (!isSecondDayNoticeOpen(tournament, now)) return [];
+  const out = new Set(entries.filter((entry) => entry.disqualifiedAt).map((entry) => entry.id));
+  return SECOND_DAY_SERIES.flatMap((series): SecondDayReminder[] => {
+    const match = findSeries(matches, series);
+    if (!match?.startsAt || match.status === "finished") return [];
+    if (now.getTime() >= Date.parse(match.startsAt)) return [];
+    const entryIds = [match.teamAId, match.teamBId].filter((id) => id !== null);
+    if (entryIds.length === 0 || entryIds.some((id) => out.has(id))) return [];
+    return [{ match, entryIds }];
   });
 }

@@ -2,6 +2,7 @@ import type { SeriesSlot } from "@/domain/brackets/series";
 import type { TournamentEntry } from "./entry";
 import { isPlayable } from "./match-check-in";
 import { answerDeadline, reportsOf, reportVerdict, type MatchReport } from "./match-report";
+import { secondDayReminders } from "./second-day";
 import type { TournamentMatch } from "./tournament-bracket";
 import type { Tournament } from "./tournament";
 
@@ -20,6 +21,13 @@ export type PlayerNotice =
       entryIds: string[];
     }
   | {
+      kind: "second_day";
+      /** Una sola vez por torneo, aunque el equipo pase luego a otra serie. */
+      key: string;
+      match: TournamentMatch;
+      entryIds: string[];
+    }
+  | {
       kind: "result_reported";
       key: string;
       match: TournamentMatch;
@@ -31,7 +39,7 @@ export type PlayerNotice =
     };
 
 type State = {
-  tournament: Pick<Tournament, "id" | "status">;
+  tournament: Pick<Tournament, "id" | "status" | "format" | "secondDayStartsAt">;
   entries: readonly Pick<TournamentEntry, "id" | "status" | "checkedInAt" | "disqualifiedAt">[];
   matches: readonly TournamentMatch[];
   reports: readonly MatchReport[];
@@ -81,6 +89,9 @@ export function dueNotices({ tournament, entries, matches, reports }: State, now
       until: answerDeadline(report),
       entryIds: [rival],
     });
+  }
+  for (const { match, entryIds } of secondDayReminders(tournament, entries, matches, now)) {
+    notices.push({ kind: "second_day", key: "second_day", match, entryIds });
   }
   return notices;
 }
