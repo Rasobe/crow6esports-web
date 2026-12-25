@@ -4,6 +4,7 @@ import { freeChampion, freeRounds, type FreeBracket } from "@/domain/pickem/free
 import { createTranslator, type Locale } from "@/ui/i18n";
 import { FREE_IMAGE_SIZE, FreeBracketImage } from "./FreeBracketImage";
 import { loadFonts } from "./og-fonts";
+import { shareImageCache } from "./share-image-cache";
 
 export async function renderFreeBracketImage({
   field,
@@ -30,10 +31,8 @@ export async function renderFreeBracketImage({
     {
       ...FREE_IMAGE_SIZE,
       fonts: await loadFonts(origin),
-      headers: {
-        // El mismo enlace da siempre la misma imagen: la CDN la guarda un día
-        "Cache-Control": "public, max-age=3600, s-maxage=86400",
-      },
+      // El mismo enlace da siempre la misma imagen: la CDN la guarda un día
+      headers: shareImageCache(3600, 86400),
     },
   );
 }

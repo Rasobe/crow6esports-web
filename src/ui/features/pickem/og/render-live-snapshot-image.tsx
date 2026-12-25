@@ -4,6 +4,7 @@ import { createTranslator, type Locale, type Translate } from "@/ui/i18n";
 import { LiveSnapshotImage } from "./LiveSnapshotImage";
 import { loadFonts } from "./og-fonts";
 import { SCORE_IMAGE_SIZE } from "./ScoreCardImage";
+import { shareImageCache } from "./share-image-cache";
 
 function footerOf(snapshot: LiveSnapshot, t: Translate): string {
   if (!snapshot.finished) {
@@ -39,6 +40,6 @@ export async function renderLiveSnapshotImage({
   return new ImageResponse(<LiveSnapshotImage snapshot={snapshot} labels={labels} />, {
     ...SCORE_IMAGE_SIZE,
     fonts: await loadFonts(origin),
-    headers: { "Cache-Control": "public, max-age=60, s-maxage=300" },
+    headers: shareImageCache(60, 300),
   });
 }

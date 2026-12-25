@@ -1,6 +1,7 @@
 import { ImageResponse } from "@vercel/og";
 import type { TournamentPage } from "@/application/tournaments/tournaments";
 import { loadFonts } from "@/ui/features/pickem/og/og-fonts";
+import { shareImageCache } from "@/ui/features/pickem/og/share-image-cache";
 import { createTranslator, type Locale } from "@/ui/i18n";
 import { placeLabel } from "@/ui/shared/lib/place-label";
 import { embedLogo, type ReadLogo } from "./embed-logo";
@@ -51,7 +52,7 @@ export async function renderPodiumImage({
       ...PODIUM_IMAGE_SIZE,
       fonts: await loadFonts(origin),
       // Un torneo terminado ya no cambia salvo corrección de un admin
-      headers: { "Cache-Control": "public, max-age=300, s-maxage=3600" },
+      headers: shareImageCache(300, 3600),
     },
   );
 }
