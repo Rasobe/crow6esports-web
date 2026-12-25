@@ -3,6 +3,7 @@ import type { ScoreCard } from "@/application/pickem/score-card";
 import { createTranslator, type Locale } from "@/ui/i18n";
 import { loadFonts } from "./og-fonts";
 import { SCORE_IMAGE_SIZE, ScoreCardImage } from "./ScoreCardImage";
+import { shareImageCache } from "./share-image-cache";
 
 export async function renderScoreCardImage({
   card,
@@ -29,6 +30,6 @@ export async function renderScoreCardImage({
     ...SCORE_IMAGE_SIZE,
     fonts: await loadFonts(origin),
     // El ranking cambia con cada resultado: caché corta
-    headers: { "Cache-Control": "public, max-age=60, s-maxage=300" },
+    headers: shareImageCache(60, 300),
   });
 }

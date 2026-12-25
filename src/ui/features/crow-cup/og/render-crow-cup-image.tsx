@@ -3,6 +3,7 @@ import { CROW_CUP } from "@config/crow-cup";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { promoSchedule, totalPrize } from "@/domain/tournaments/tournament-promo";
 import { loadFonts } from "@/ui/features/pickem/og/og-fonts";
+import { shareImageCache } from "@/ui/features/pickem/og/share-image-cache";
 import {
   embedLogo,
   type EmbeddedLogo,
@@ -50,7 +51,7 @@ export async function renderCrowCupImage({
     {
       ...CROW_CUP_IMAGE_SIZE,
       fonts: await loadFonts(origin),
-      headers: { "Cache-Control": "public, max-age=300, s-maxage=3600" },
+      headers: shareImageCache(300, 3600),
     },
   );
 }
