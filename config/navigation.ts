@@ -26,10 +26,14 @@ const MAIN_NAV: readonly NavItem[] = [
 export const navigationConfig = {
   // Partidos y Tienda quedan fuera del menú hasta que tengan contenido; sus URLs siguen activas
   mainNav: MAIN_NAV,
-  /** Las mismas páginas sin agrupar, para el pie y la 404. */
-  links: MAIN_NAV.flatMap((item): readonly NavLink[] =>
-    "children" in item ? item.children : [item],
-  ),
+  /** Las mismas páginas sin agrupar, más la tienda, para el pie y la 404. */
+  links: [
+    ...MAIN_NAV.flatMap((item): readonly NavLink[] =>
+      "children" in item ? item.children : [item],
+    ),
+    // Sin stock no sale en la portada: este enlace evita que la página se quede huérfana
+    { href: ROUTES.store, labelKey: "store" },
+  ] as readonly NavLink[],
 };
 
 export type NavigationConfig = typeof navigationConfig;

@@ -49,3 +49,10 @@ export function findTranslation(
     (candidate) => isOtherLanguage(candidate) && candidate.translationSlug === article.slug,
   );
 }
+
+const RECENT_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Si aún tiene sentido destacarla como novedad. */
+export const isRecent = ({ date }: Pick<Article, "date">, now: Date): boolean =>
+  now.getTime() - date.getTime() <= RECENT_DAYS * DAY_MS;

@@ -12,10 +12,19 @@
   }
 
   .tournaments__empty {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
     padding: var(--space-6);
+    border: 1px dashed var(--border-soft);
+  }
+
+  .tournaments__empty-text {
+    max-width: 60ch;
     margin: 0;
     color: var(--text-secondary);
-    border: 1px dashed var(--border-soft);
   }
 
   .tournaments__hall-of-fame {

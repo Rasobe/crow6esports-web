@@ -4,8 +4,9 @@ import { publicStatus } from "@/domain/tournaments/registration";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime, localizePath } from "@/ui/i18n";
 import { CROW_CUP } from "@config/crow-cup";
+import { DISCORD_URL } from "@config/site";
 import { CrowCupBanner } from "@/ui/features/crow-cup/components";
-import { PageHeader } from "@/ui/shared/components";
+import { Button, PageHeader } from "@/ui/shared/components";
 import { HALL_OF_FAME_PATH, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { calendarSubscriptionUrl } from "../lib/tournament-calendar";
 import RowDate from "./_components/RowDate.astro";
@@ -37,7 +38,12 @@ const hasChampions = tournaments.some(({ status }) => status === "finished");
     </a>
   )}
   {tournaments.length === 0 ? (
-    <p class="tournaments__empty">{t("empty")}</p>
+    <div class="tournaments__empty">
+      <p class="tournaments__empty-text">{t("empty")}</p>
+      <Button href={DISCORD_URL} size="sm">
+        {t("empty_cta")}
+      </Button>
+    </div>
   ) : (
     <ul class="tournaments__list">
       {tournaments.map((tournament) => (

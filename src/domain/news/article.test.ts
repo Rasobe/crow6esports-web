@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { estimateReadingTime, findTranslation, lastModified, type Article } from "./article";
+import {
+  estimateReadingTime,
+  findTranslation,
+  isRecent,
+  lastModified,
+  type Article,
+} from "./article";
 
 const article = (overrides: Partial<Article>): Article => ({
   slug: "slug",
@@ -21,6 +27,15 @@ describe("estimateReadingTime", () => {
 
   it("rounds up at 200 words per minute", () => {
     expect(estimateReadingTime("palabra ".repeat(201))).toBe(2);
+  });
+});
+
+describe("isRecent", () => {
+  const published = article({ date: new Date("2026-11-01T00:00:00Z") });
+
+  it("lasts 30 days", () => {
+    expect(isRecent(published, new Date("2026-12-01T00:00:00Z"))).toBe(true);
+    expect(isRecent(published, new Date("2026-12-01T00:00:01Z"))).toBe(false);
   });
 });
 

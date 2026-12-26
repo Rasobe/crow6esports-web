@@ -100,4 +100,11 @@
   .player-links__tracker-arrow {
     transform: rotate(-45deg);
   }
+
+  // Los iconos ya se explican solos: sin el rótulo, redes y tracker ocupan menos líneas
+  @include below(md) {
+    .player-links__label {
+      display: none;
+    }
+  }
 }

@@ -71,7 +71,12 @@
       },
       "latest": "Latest news",
       "subtitle": "Competitive Rocket League organization",
-      "cta_join": "Try out with us",
+      "actions": {
+        "crow_cup": "Sign up for the Crow Cup",
+        "tryouts": "Try out with us",
+        "coaching": "Book your free session",
+        "join": "Join the club"
+      },
       "title_separator": ",",
       "image_alt": "Three yellow and black Crow 6 eSports cars seen from behind at the entrance of a Rocket League stadium at night, with a crow made of smoke above them"
     },
@@ -107,8 +112,7 @@
     "storeHighlight": {
       "eyebrow": "Official store",
       "title": "Wear the colors",
-      "cta_view_more": "Go to the store",
-      "image_alt": "Official Crow 6 eSports jersey, black and yellow"
+      "cta_view_more": "Go to the store"
     },
     "playerCard": {
       "stat_peak": "PEAK MMR",
@@ -356,7 +360,6 @@
       "eyebrow": "Next edition",
       "title": "Next edition",
       "description": "The official jersey is sold out for now. Join our Discord to be the first to know when it is back.",
-      "teaser": "The official jersey is sold out. Join the Discord to find out when it is back.",
       "cta_discord": "Notify me on Discord",
       "notice_label": "Stock notice",
       "notice_tag": "Coming soon",
@@ -1442,7 +1445,8 @@
       "guest": {
         "title": "Sign in to play",
         "text": "We use your Discord account to identify you. Only your Discord name appears in the leaderboard; Discord also sends us your email, which we never publish. We only email you if you turn on tournament reminders in your account.",
-        "cta": "Sign in with Discord"
+        "cta": "Sign in with Discord",
+        "title_finished": "Sign in to see your predictions"
       },
       "consent": {
         "title": "Before you start",
@@ -1769,7 +1773,9 @@
       "final_ranking": "Final standings",
       "tournaments_text": "Rather play yourself? In the community tournaments you sign up your team and compete in the bracket.",
       "tournaments_link": "See tournaments",
-      "mine": "My predictions"
+      "mine": "My predictions",
+      "quiet": "There is no event open right now. Join the Discord to find out when the next one starts.",
+      "quiet_cta": "Notify me on Discord"
     },
     "event_page": {
       "title": "{event}: predictions",
@@ -2642,7 +2648,8 @@
       "no_place": "No placing",
       "forecast_missing": "No forecast for this series.",
       "byes": "Byes (count as a win): {n}"
-    }
+    },
+    "empty_cta": "Notify me on Discord"
   },
   "admin": {
     "staff": {
