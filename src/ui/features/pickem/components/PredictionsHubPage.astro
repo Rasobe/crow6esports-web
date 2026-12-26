@@ -2,9 +2,11 @@
 import "./predictions-hub.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
+import { DISCORD_URL } from "@config/site";
 import type { PredictionEvents } from "@/application/pickem/prediction-events";
 import { logoSrcset } from "@/domain/pickem/team-logo";
 import { createTranslator, formatDate, formatShortDate, localizePath } from "@/ui/i18n";
+import { Button } from "@/ui/shared/components";
 import PickemShell from "./PickemShell.astro";
 import { predictionPagePath } from "../lib/prediction-paths";
 
@@ -22,6 +24,7 @@ const SECTIONS = ["live", "open", "finished"] as const;
 const sections = events
   ? SECTIONS.map((key) => ({ key, items: events[key] })).filter(({ items }) => items.length > 0)
   : [];
+const isQuiet = sections.length > 0 && sections.every(({ key }) => key === "finished");
 ---
 
 <PickemShell active="events">
@@ -32,6 +35,14 @@ const sections = events
     </div>
   ) : (
     <div class="predictions-hub">
+      {isQuiet && (
+        <div class="predictions-quiet">
+          <p class="predictions-cross__text">{t("hub.quiet")}</p>
+          <Button href={DISCORD_URL} size="sm">
+            {t("hub.quiet_cta")}
+          </Button>
+        </div>
+      )}
       {sections.map(({ key, items }) => (
         <section class="predictions-section" aria-labelledby={`predictions-${key}`}>
           <h2 id={`predictions-${key}`} class="predictions-section__title">

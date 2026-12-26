@@ -135,6 +135,17 @@
     }
   }
 
+  .predictions-quiet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-6);
+    background: var(--bg-surface);
+    border-left: 3px solid var(--brand);
+  }
+
   .predictions-cross {
     display: flex;
     flex-wrap: wrap;

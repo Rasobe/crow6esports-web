@@ -58,6 +58,7 @@ for (const [name, prepare] of [
     }
     const list = await (await request.get("/es/tournaments")).text();
     expect(list).not.toContain(`href="${PATH}"`);
+    expect(await (await request.get("/es")).text()).not.toContain(`href="${PATH}"`);
   });
 }
 
@@ -71,6 +72,12 @@ test("opening registration publishes the page, its image and its links", async (
   expect(image.headers()["content-type"]).toBe("image/png");
   expect(await (await request.get("/sitemap.xml")).text()).toContain(
     `<loc>https://crow6esports.com${PATH}</loc>`,
+  );
+
+  await page.goto("/es");
+  await expect(page.getByRole("link", { name: "Apúntate a la Crow Cup" })).toHaveAttribute(
+    "href",
+    PATH,
   );
 
   await page.goto("/es/tournaments");

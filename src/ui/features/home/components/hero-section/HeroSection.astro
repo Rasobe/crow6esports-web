@@ -1,19 +1,50 @@
 ---
 import "./hero-section.scss";
+import { CROW_CUP } from "@config/crow-cup";
 import { ROUTES } from "@config/routes";
 import { getArticles } from "@/application/news/get-articles";
+import { getHeroActions, type HeroAction } from "@/application/site/get-hero-actions";
+import { getPromotedTournament } from "@/application/tournaments/tournament-promo";
+import { isRecent } from "@/domain/news/article";
+import { isRegistrationOpen } from "@/domain/tournaments/registration";
 import { container } from "@/infrastructure/container";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { Button } from "@/ui/shared/components";
 
+interface Props {
+  tryoutsOpen: boolean;
+}
+
+const { tryoutsOpen } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "home.hero");
-const [latestArticle] = await getArticles(container.articleRepository, locale);
+const now = new Date();
+const [newestArticle] = await getArticles(container.articleRepository, locale);
+// Una noticia de hace semanas en lo primero que se ve hace parecer parado al club
+const latestArticle = newestArticle && isRecent(newestArticle, now) ? newestArticle : undefined;
 const latestDate =
   latestArticle &&
   new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(
     latestArticle.date,
   );
+
+async function isCupOpen(): Promise<boolean> {
+  try {
+    const cup = await getPromotedTournament(container.tournamentDirectory, CROW_CUP.slug);
+    return cup !== null && isRegistrationOpen(cup, now);
+  } catch (error) {
+    console.error("Crow Cup could not be loaded", error);
+    return false;
+  }
+}
+
+const ACTION_ROUTES: Record<HeroAction, string> = {
+  crow_cup: CROW_CUP.route,
+  tryouts: ROUTES.join,
+  coaching: ROUTES.coaching,
+  join: ROUTES.join,
+};
+const [primary, secondary] = getHeroActions({ cupOpen: await isCupOpen(), tryoutsOpen });
 
 // Variantes generadas con sharp: AVIF q45 y WebP q72
 const HERO_WIDTHS = [640, 960, 1280, 1731];
@@ -77,8 +108,11 @@ const heroSrcset = (format: "avif" | "webp") =>
       </h1>
 
       <div class="hero__ctas" data-hero style="--hero-step: 4">
-        <Button href={ROUTES.join} size="lg">
-          {t("cta_join")}
+        <Button href={ACTION_ROUTES[primary]} size="lg">
+          {t(`actions.${primary}`)}
+        </Button>
+        <Button href={ACTION_ROUTES[secondary]} size="lg" variant="outline">
+          {t(`actions.${secondary}`)}
         </Button>
       </div>
     </div>

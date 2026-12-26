@@ -71,7 +71,12 @@
       },
       "latest": "Última noticia",
       "subtitle": "Organización competitiva de Rocket League",
-      "cta_join": "Prueba con nosotros",
+      "actions": {
+        "crow_cup": "Apúntate a la Crow Cup",
+        "tryouts": "Prueba con nosotros",
+        "coaching": "Reserva tu sesión gratis",
+        "join": "Únete al club"
+      },
       "title_separator": ",",
       "image_alt": "Tres coches amarillos y negros de Crow 6 eSports vistos desde atrás a la entrada de un estadio nocturno de Rocket League, con un cuervo de humo sobre ellos"
     },
@@ -107,8 +112,7 @@
     "storeHighlight": {
       "eyebrow": "Tienda oficial",
       "title": "Viste los colores",
-      "cta_view_more": "Ir a la tienda",
-      "image_alt": "Camiseta oficial de Crow 6 eSports, negra y amarilla"
+      "cta_view_more": "Ir a la tienda"
     },
     "playerCard": {
       "stat_peak": "PEAK MMR",
@@ -356,7 +360,6 @@
       "eyebrow": "Próxima edición",
       "title": "Próxima edición",
       "description": "La camiseta oficial está agotada por ahora. Únete a nuestro Discord para enterarte antes que nadie de cuándo vuelve.",
-      "teaser": "La camiseta oficial está agotada. Entra en el Discord para saber cuándo vuelve.",
       "cta_discord": "Avisarme por Discord",
       "notice_label": "Aviso de stock",
       "notice_tag": "Próximamente",
@@ -1442,7 +1445,8 @@
       "guest": {
         "title": "Entra para jugar",
         "text": "Usamos tu cuenta de Discord para identificarte. En el ranking solo aparece tu nombre de Discord; Discord también nos envía tu email, que no publicamos. Solo te escribimos si activas los recordatorios de torneos en tu cuenta.",
-        "cta": "Entrar con Discord"
+        "cta": "Entrar con Discord",
+        "title_finished": "Entra para ver tus predicciones"
       },
       "consent": {
         "title": "Antes de empezar",
@@ -1769,7 +1773,9 @@
       "final_ranking": "Clasificación final",
       "tournaments_text": "¿Prefieres jugar tú? En los torneos de la comunidad apuntas a tu equipo y compites en el cuadro.",
       "tournaments_link": "Ver torneos",
-      "mine": "Mis predicciones"
+      "mine": "Mis predicciones",
+      "quiet": "Ahora mismo no hay ningún evento abierto. Entra en el Discord para saber cuándo empieza el siguiente.",
+      "quiet_cta": "Avisarme por Discord"
     },
     "event_page": {
       "title": "{event}: predicciones",
@@ -2642,7 +2648,8 @@
       "no_place": "Sin puesto",
       "forecast_missing": "Sin predicción para esta serie.",
       "byes": "Rondas de descanso (cuentan como victoria): {n}"
-    }
+    },
+    "empty_cta": "Avisarme por Discord"
   },
   "admin": {
     "staff": {
