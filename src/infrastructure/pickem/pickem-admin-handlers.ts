@@ -23,6 +23,7 @@ import {
 import {
   assignPickemGroups,
   assignPickemGroupsBySeed,
+  clearLeagueTable,
   createPickemEventWithStages,
   createPlayoffsFromGroups,
   ensureBracketStage,
@@ -183,7 +184,11 @@ async function runEventAction(
     case "delete_team": {
       const parsed = teamIdSchema.safeParse(fields);
       if (!parsed.success) return INVALID;
-      if (stages && (await isTeamInGroup(stages, event.id, parsed.data.teamId))) {
+      if (
+        stages &&
+        (await isTeamInGroup(stages, event.id, parsed.data.teamId)) &&
+        !(await clearLeagueTable(stages, event))
+      ) {
         return { ok: false, error: "team_in_group" };
       }
       return removePickemTeam(repository, event.id, parsed.data.teamId);

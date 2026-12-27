@@ -183,9 +183,17 @@ export function defaultSeedMap(groupCount: number, qualifiedPerGroup: number): S
   return map;
 }
 
-export const EVENT_STRUCTURES = ["bracket", "groups_bracket", "swiss_bracket"] as const;
-/** Solo cuadro (como siempre), o fase de grupos o suiza y después playoffs. */
+export const EVENT_STRUCTURES = ["bracket", "groups_bracket", "swiss_bracket", "league"] as const;
+/**
+ * Solo cuadro (como siempre), fase de grupos o suiza y después playoffs, o liga: una sola tabla con
+ * todos los equipos y sin cuadro detrás.
+ */
 export type EventStructure = (typeof EVENT_STRUCTURES)[number];
+
+/** Una liga es una fase de grupos sin cuadro detrás: su único grupo es la tabla entera. */
+export const isLeague = (stages: readonly Pick<PickemStage, "kind">[]) =>
+  stages.some((stage) => stage.kind === "groups") &&
+  !stages.some((stage) => stage.kind === "bracket");
 
 /** Letra de un grupo por su posición: 0 → A. */
 export const groupLetter = (position: number) => String.fromCharCode(65 + position);
@@ -219,17 +227,21 @@ export const qualifiedPerGroup = (zones: readonly GroupZone[]) =>
     .filter((zone) => zone.key !== "eliminated")
     .reduce((total, zone) => total + zone.to - zone.from + 1, 0);
 
-export type GroupsError = "too_few_groups" | "group_too_small" | "groups_uneven" | "unknown_team";
+export type GroupsError =
+  "too_few_groups" | "single_table" | "group_too_small" | "groups_uneven" | "unknown_team";
 
 /**
  * Reparto de equipos en grupos: al menos 2 grupos, del mismo tamaño y de 2 equipos o más, y cada
- * equipo del evento en uno como mucho.
+ * equipo del evento en uno como mucho. En una liga hay un solo grupo, con todos los equipos.
  */
 export function checkGroups(
   groups: readonly (readonly string[])[],
   eventTeamIds: readonly string[],
+  league = false,
 ): GroupsError | null {
-  if (groups.length < 2) return "too_few_groups";
+  if (league) {
+    if (groups.length !== 1 || groups[0].length !== eventTeamIds.length) return "single_table";
+  } else if (groups.length < 2) return "too_few_groups";
   if (groups.some((teams) => teams.length < 2)) return "group_too_small";
   if (new Set(groups.map((teams) => teams.length)).size > 1) return "groups_uneven";
   const all = groups.flat();
@@ -248,10 +260,10 @@ export const isValidStandings = (
 /**
  * Reparto en serpiente: los equipos, del mejor al peor, van a los grupos A, B, C… y de vuelta
  * (1A, 2B, 3B, 4A…), para que cada grupo tenga un nivel parecido. Null si no salen grupos iguales
- * de al menos 2 equipos.
+ * de al menos 2 equipos. Con un solo grupo quedan todos en orden.
  */
 export function snakeGroups<T>(ordered: readonly T[], groupCount: number): T[][] | null {
-  if (!Number.isInteger(groupCount) || groupCount < 2) return null;
+  if (!Number.isInteger(groupCount) || groupCount < 1) return null;
   if (ordered.length % groupCount !== 0 || ordered.length / groupCount < 2) return null;
   const groups: T[][] = Array.from({ length: groupCount }, () => []);
   ordered.forEach((item, index) => {
