@@ -5,7 +5,7 @@ class BracketOverlayElement extends HTMLElement {
   private observer?: ResizeObserver;
 
   connectedCallback() {
-    const content = this.querySelector<HTMLElement>("[data-live-region]");
+    const content = this.querySelector<HTMLElement>(".bracket-overlay__content");
     if (!content) return;
     const fit = () => {
       // Se mide con las rondas en su ancho mínimo, para saber cuánto sobra
