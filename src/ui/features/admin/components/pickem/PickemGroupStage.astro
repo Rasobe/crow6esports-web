@@ -39,6 +39,9 @@ const { eventSlug, eventStatus, teams, groupStage, bracketStage, groups, hasBrac
 const action = `/api/admin/pickem/events/${eventSlug}`;
 const t = adminTranslator("pickem.groups");
 const isDraft = eventStatus === "draft";
+// Una liga es un solo grupo con todos los equipos y sin playoffs detrás
+const league = bracketStage === null;
+const tl = (key: string) => t(league ? `league.${key}` : key);
 const teamName = new Map(teams.map((team) => [team.id, team.name]));
 const letterOf = new Map(
   groups.flatMap((group) => group.teamIds.map((id) => [id, groupLetter(group.position)])),
@@ -50,7 +53,7 @@ const zoneSize = (key: string) => {
   return zone ? zone.to - zone.from + 1 : 0;
 };
 const direct = zones.length ? zoneSize("direct") : 2;
-const playoffs = zones.length ? zoneSize("playoffs") : 4;
+const playoffs = zones.length ? zoneSize("playoffs") : league ? 0 : 4;
 const startsLocal = groupStage.startsAt ? isoToMadridLocal(groupStage.startsAt) : "";
 const closedCount = groups.filter((group) => group.standings).length;
 const allClosed = groups.length > 0 && closedCount === groups.length;
@@ -79,9 +82,9 @@ const standingsState =
 
 <section class="pickem-admin__section" id="grupos" aria-labelledby="pickem-groups-title">
   <h2 id="pickem-groups-title" class="pickem-admin__section-title">
-    {t("title")}
+    {tl("title")}
   </h2>
-  <p class="pickem-admin__help">{t("help")}</p>
+  <p class="pickem-admin__help">{tl("help")}</p>
 
   <ol class="group-steps">
     <li class="group-step" data-state={steps[0]}>
@@ -89,12 +92,26 @@ const standingsState =
         <span class="group-step__number" aria-hidden="true">
           1
         </span>
-        <h3 class="group-step__title">{t("split")}</h3>
+        <h3 class="group-step__title">{tl("split")}</h3>
         <span class="group-step__state">{STATE_LABELS[steps[0]]}</span>
       </div>
       {isDraft ? (
         teams.length === 0 ? (
           <p class="pickem-admin__help">{t("add_teams")}</p>
+        ) : league ? (
+          <form class="group-step__body" method="post" action={action}>
+            <input type="hidden" name="intent" value="assign_groups_snake" />
+            <input type="hidden" name="groupCount" value="1" />
+            <div class="group-step__footer">
+              <button
+                type="submit"
+                class:list={["btn btn--sm", hasGroups ? "btn--ghost" : "btn--primary"]}
+              >
+                {t(hasGroups ? "league.redo" : "league.fill", { count: teams.length })}
+              </button>
+              <p class="pickem-admin__help">{t("league.fill_help")}</p>
+            </div>
+          </form>
         ) : (
           <div class="group-step__body">
             {snakeCounts.length > 0 && (
@@ -177,7 +194,7 @@ const standingsState =
         <span class="group-step__number" aria-hidden="true">
           2
         </span>
-        <h3 class="group-step__title">{t("schedule")}</h3>
+        <h3 class="group-step__title">{tl("schedule")}</h3>
         <span class="group-step__state">{STATE_LABELS[steps[1]]}</span>
       </div>
       {hasGroups ? (
@@ -194,7 +211,7 @@ const standingsState =
               />
             </label>
             <label class="pickem-admin__field">
-              <span class="pickem-admin__label">{t("direct")}</span>
+              <span class="pickem-admin__label">{tl("direct")}</span>
               <input
                 class="pickem-admin__control"
                 type="number"
@@ -205,26 +222,30 @@ const standingsState =
                 value={direct}
               />
             </label>
-            <label class="pickem-admin__field">
-              <span class="pickem-admin__label">{t("playoffs")}</span>
-              <input
-                class="pickem-admin__control"
-                type="number"
-                name="playoffs"
-                min="0"
-                max="32"
-                required
-                value={playoffs}
-              />
-            </label>
+            {league ? (
+              <input type="hidden" name="playoffs" value="0" />
+            ) : (
+              <label class="pickem-admin__field">
+                <span class="pickem-admin__label">{t("playoffs")}</span>
+                <input
+                  class="pickem-admin__control"
+                  type="number"
+                  name="playoffs"
+                  min="0"
+                  max="32"
+                  required
+                  value={playoffs}
+                />
+              </label>
+            )}
             <button type="submit" class="btn btn--ghost btn--sm">
               {adminTranslator("common")("save")}
             </button>
           </div>
-          <p class="pickem-admin__help">{t("zones_help")}</p>
+          <p class="pickem-admin__help">{tl("zones_help")}</p>
         </form>
       ) : (
-        <p class="pickem-admin__help">{t("split_first")}</p>
+        <p class="pickem-admin__help">{tl("split_first")}</p>
       )}
     </li>
 
@@ -237,11 +258,11 @@ const standingsState =
         <span class="group-step__state">{standingsState}</span>
       </div>
       {steps[2] === "locked" ? (
-        <p class="pickem-admin__help">{t("standings_locked")}</p>
+        <p class="pickem-admin__help">{tl("standings_locked")}</p>
       ) : (
         <div class="group-step__body">
           <ul class="zone-legend" aria-label={t("zones")}>
-            {ZONE_KEYS.map((key) => (
+            {ZONE_KEYS.filter((key) => !league || key !== "playoffs").map((key) => (
               <li class="zone-legend__item" data-zone={key}>
                 {ZONE_LABELS[key]}
               </li>

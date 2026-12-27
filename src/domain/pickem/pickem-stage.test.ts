@@ -13,6 +13,7 @@ import {
   isValidGroupPick,
   scoreGroupPick,
   seedsFromStandings,
+  isLeague,
   snakeGroups,
   zoneOf,
 } from "./pickem-stage";
@@ -239,6 +240,23 @@ describe("groupPickLines", () => {
   });
 });
 
+describe("league", () => {
+  const ids = ["a", "b", "c"];
+
+  it("takes one table with every team and nothing else", () => {
+    expect(checkGroups([ids], ids, true)).toBeNull();
+    expect(checkGroups([["a", "b"]], ids, true)).toBe("single_table");
+    expect(checkGroups([["a", "b"], ["c"]], ids, true)).toBe("single_table");
+    expect(checkGroups([["a", "b", "b"]], ids, true)).toBe("unknown_team");
+  });
+
+  it("is a group stage without a bracket behind", () => {
+    expect(isLeague([{ kind: "groups" }])).toBe(true);
+    expect(isLeague([{ kind: "groups" }, { kind: "bracket" }])).toBe(false);
+    expect(isLeague([{ kind: "bracket" }])).toBe(false);
+  });
+});
+
 describe("snakeGroups", () => {
   it("goes forward and back so each group gets a similar level", () => {
     expect(snakeGroups([1, 2, 3, 4, 5, 6, 7, 8], 2)).toEqual([
@@ -253,10 +271,14 @@ describe("snakeGroups", () => {
     ]);
   });
 
+  it("keeps every team in order in a single table", () => {
+    expect(snakeGroups([1, 2, 3, 4], 1)).toEqual([[1, 2, 3, 4]]);
+  });
+
   it("refuses splits that leave uneven or tiny groups", () => {
     expect(snakeGroups([1, 2, 3, 4, 5], 2)).toBeNull();
     expect(snakeGroups([1, 2, 3], 3)).toBeNull();
-    expect(snakeGroups([1, 2, 3, 4], 1)).toBeNull();
+    expect(snakeGroups([1, 2, 3, 4], 0)).toBeNull();
     expect(snakeGroups([1, 2, 3, 4], 1.5)).toBeNull();
   });
 });

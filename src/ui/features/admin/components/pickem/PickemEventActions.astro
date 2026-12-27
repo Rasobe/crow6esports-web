@@ -15,12 +15,14 @@ interface Props {
   bracketFromStage: boolean;
   ai: { canPredict: boolean; refreshable: number; predicted: number; total: number };
   /** Solo en eventos con grupos ya repartidos. */
-  aiGroups?: { canPredict: boolean; predicted: number; total: number } | null;
+  aiGroups?: { league: boolean; canPredict: boolean; predicted: number; total: number } | null;
 }
 
 const { event, hasBracket, hasSeries, bracketFromStage, ai, aiGroups = null } = Astro.props;
 const action = `/api/admin/pickem/events/${event.slug}`;
 const t = adminTranslator("pickem.actions");
+// En una liga la IA ordena una tabla, no varios grupos
+const groupText = (key: string) => (aiGroups?.league ? `ai_league.${key}` : key);
 const isDraft = event.status === "draft";
 const statusIndex = EVENT_STATUSES.indexOf(event.status);
 const nextStatus: EventStatus | undefined = EVENT_STATUSES[statusIndex + 1];
@@ -129,14 +131,17 @@ const aiHelp = t(
             <>
               <p class="pickem-actions__help">
                 {aiGroups.predicted > 0
-                  ? t("ai_groups_done", { done: aiGroups.predicted, total: aiGroups.total })
-                  : t("ai_groups_none")}
+                  ? t(groupText("ai_groups_done"), {
+                      done: aiGroups.predicted,
+                      total: aiGroups.total,
+                    })
+                  : t(groupText("ai_groups_none"))}
               </p>
               {aiGroups.canPredict && (
                 <form method="post" action={action} data-busy={t("ai_groups_busy")}>
                   <input type="hidden" name="intent" value="generate_ai_groups" />
                   <button type="submit" class="btn btn--brand-outline btn--sm">
-                    {t(aiGroups.predicted > 0 ? "ai_groups_redo" : "ai_groups_do")}
+                    {t(groupText(aiGroups.predicted > 0 ? "ai_groups_redo" : "ai_groups_do"))}
                   </button>
                 </form>
               )}
@@ -162,7 +167,7 @@ const aiHelp = t(
               )}
             </div>
           )}
-          <p class="pickem-actions__help">{hasSeries ? aiHelp : t("ai_help_groups")}</p>
+          <p class="pickem-actions__help">{hasSeries ? aiHelp : t(groupText("ai_help_groups"))}</p>
         </div>
       )}
     </div>

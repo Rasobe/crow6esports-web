@@ -7,6 +7,7 @@ import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import {
   assignPickemGroups,
   assignPickemGroupsBySeed,
+  clearLeagueTable,
   createPickemEventWithStages,
   createPlayoffsFromGroups,
   ensureBracketStage,
@@ -111,6 +112,52 @@ describe("createPickemEventWithStages", () => {
     const { repository, stages, state } = setup();
     await createPickemEventWithStages(repository, stages, event, "groups_bracket");
     expect(state.stages.map((stage) => stage.kind)).toEqual(["groups", "bracket"]);
+  });
+});
+
+describe("league", () => {
+  async function league() {
+    const context = setup();
+    await createPickemEventWithStages(context.repository, context.stages, event, "league");
+    return context;
+  }
+
+  it("has a single stage without playoffs", async () => {
+    const { state } = await league();
+    expect(state.stages.map((stage) => [stage.kind, stage.name])).toEqual([["groups", "Liga"]]);
+  });
+
+  it("puts every team in one table ordered by seed", async () => {
+    const { repository, stages, state, current } = await league();
+    expect(await assignPickemGroupsBySeed(repository, stages, current, 1)).toEqual({ ok: true });
+    expect(state.groups).toHaveLength(1);
+    expect(state.groups[0].name).toBe("Clasificación");
+    expect(state.groups[0].teamIds).toEqual(teams.map((team) => team.id));
+  });
+
+  it("refuses to split the teams into groups", async () => {
+    const { repository, stages, current } = await league();
+    expect(await assignPickemGroups(repository, stages, current, halves)).toEqual({
+      ok: false,
+      error: "single_table",
+    });
+  });
+
+  it("empties the table to change its teams, only in draft", async () => {
+    const { repository, stages, state, current } = await league();
+    await assignPickemGroupsBySeed(repository, stages, current, 1);
+    expect(await clearLeagueTable(stages, { ...current, status: "open" })).toBe(false);
+    expect(state.groups).toHaveLength(1);
+    expect(await clearLeagueTable(stages, current)).toBe(true);
+    expect(state.groups).toHaveLength(0);
+  });
+
+  it("does not let a group stage with playoffs use a single table", async () => {
+    const { repository, stages, current } = await withGroups();
+    expect(await assignPickemGroupsBySeed(repository, stages, current, 1)).toEqual({
+      ok: false,
+      error: "too_few_groups",
+    });
   });
 });
 

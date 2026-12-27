@@ -4,6 +4,7 @@ import {
   DEFAULT_SWISS_RULES,
   checkGroups,
   groupLetter,
+  isLeague,
   isValidStandings,
   seedsFromStandings,
   snakeGroups,
@@ -27,11 +28,15 @@ export interface StagesDetail {
   groupStage: PickemStage | null;
   swissStage: PickemStage | null;
   bracketStage: PickemStage | null;
+  /** Liga: una sola tabla y sin cuadro. */
+  league: boolean;
 }
 
 const GROUP_STAGE_NAME = "Fase de grupos";
 const BRACKET_STAGE_NAME = "Playoffs";
 const SWISS_STAGE_NAME = "Fase suiza";
+const LEAGUE_STAGE_NAME = "Liga";
+const LEAGUE_TABLE_NAME = "Clasificación";
 
 function stagesFor(event: PickemEvent, structure: EventStructure): NewPickemStage[] {
   const bracket = (position: number): NewPickemStage => ({
@@ -46,18 +51,23 @@ function stagesFor(event: PickemEvent, structure: EventStructure): NewPickemStag
     swiss: null,
   });
   if (structure === "bracket") return [bracket(0)];
+  const names = {
+    groups_bracket: GROUP_STAGE_NAME,
+    swiss_bracket: SWISS_STAGE_NAME,
+    league: LEAGUE_STAGE_NAME,
+  };
   const first: NewPickemStage = {
     eventId: event.id,
     position: 0,
     kind: structure === "swiss_bracket" ? "swiss" : "groups",
-    name: structure === "swiss_bracket" ? SWISS_STAGE_NAME : GROUP_STAGE_NAME,
+    name: names[structure],
     startsAt: null,
     bracketFormat: null,
     zones: [],
     seedMap: null,
     swiss: structure === "swiss_bracket" ? DEFAULT_SWISS_RULES : null,
   };
-  return [first, bracket(1)];
+  return structure === "league" ? [first] : [first, bracket(1)];
 }
 
 /** Crea el evento con sus fases. Null si el slug ya existe. */
@@ -86,6 +96,7 @@ export async function getStagesDetail(
     groupStage: list.find((stage) => stage.kind === "groups") ?? null,
     swissStage: list.find((stage) => stage.kind === "swiss") ?? null,
     bracketStage: list.findLast((stage) => stage.kind === "bracket") ?? null,
+    league: isLeague(list),
   };
 }
 
@@ -111,19 +122,20 @@ export async function assignPickemGroups(
   groups: readonly (readonly string[])[],
 ): Promise<GroupsChange> {
   if (event.status !== "draft") return { ok: false, error: "event_not_draft" };
-  const { groupStage } = await getStagesDetail(stages, event.id);
+  const { groupStage, league } = await getStagesDetail(stages, event.id);
   if (!groupStage) return { ok: false, error: "no_group_stage" };
   const teams = await repository.listTeams(event.id);
   const error = checkGroups(
     groups,
     teams.map((team) => team.id),
+    league,
   );
   if (error) return { ok: false, error };
   await stages.replaceGroups(
     groupStage.id,
     groups.map((teamIds, position) => ({
       stageId: groupStage.id,
-      name: `Grupo ${groupLetter(position)}`,
+      name: league ? LEAGUE_TABLE_NAME : `Grupo ${groupLetter(position)}`,
       position,
       teamIds: [...teamIds],
     })),
@@ -236,6 +248,20 @@ export async function createPlayoffsFromGroups(
   await stages.saveSeedMap(bracketStage.id, seedMap);
   await repository.replaceSeries(event.id, series);
   return { ok: true, seriesCount: series.length };
+}
+
+/**
+ * Quitar un equipo de una liga en borrador deshace su tabla: hay que volver a rellenarla con los
+ * equipos que queden. False si no es una liga en borrador.
+ */
+export async function clearLeagueTable(
+  stages: PickemStageRepository,
+  event: Pick<PickemEvent, "id" | "status">,
+): Promise<boolean> {
+  const { groupStage, league } = await getStagesDetail(stages, event.id);
+  if (event.status !== "draft" || !league || !groupStage) return false;
+  await stages.replaceGroups(groupStage.id, []);
+  return true;
 }
 
 /** Un equipo que ya está en un grupo no se puede borrar sin rehacer los grupos. */
