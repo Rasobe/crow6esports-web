@@ -11,6 +11,7 @@ const player = {
 const account = (profile: unknown): PlayerAccountRepository => ({
   getEditableProfile: vi.fn().mockResolvedValue(profile),
   saveDetails: vi.fn(),
+  saveAvatar: vi.fn().mockResolvedValue(undefined),
 });
 
 const none = async () => 0;
@@ -35,6 +36,36 @@ describe("getPlayerSession", () => {
       pendingCheckIns: 2,
       unreadNotifications: 5,
     });
+  });
+
+  it("updates the saved avatar when Discord gives a newer one", async () => {
+    const saved = "https://cdn.discordapp.com/avatars/1/a_0ld.gif";
+    const accounts = account({ publicId: "abc123def0", displayName: "Zen", avatarUrl: saved });
+    const session = await getPlayerSession(player, accounts, none, none);
+    expect(accounts.saveAvatar).toHaveBeenCalledWith(player.avatarUrl);
+    expect(session).toMatchObject({ avatarUrl: player.avatarUrl });
+  });
+
+  it("does not touch an avatar that has not changed", async () => {
+    const accounts = account({ publicId: "abc123def0", avatarUrl: player.avatarUrl });
+    await getPlayerSession(player, accounts, none, none);
+    expect(accounts.saveAvatar).not.toHaveBeenCalled();
+  });
+
+  it("keeps the saved avatar when the sign-in does not bring a Discord one", async () => {
+    const accounts = account({ publicId: "abc123def0", avatarUrl: player.avatarUrl });
+    const google = { ...player, avatarUrl: "https://lh3.googleusercontent.com/a.png" };
+    const session = await getPlayerSession(google, accounts, none, none);
+    expect(accounts.saveAvatar).not.toHaveBeenCalled();
+    expect(session).toMatchObject({ avatarUrl: player.avatarUrl });
+  });
+
+  it("keeps the session when the new avatar cannot be saved", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const accounts = account({ publicId: "abc123def0", avatarUrl: null });
+    vi.mocked(accounts.saveAvatar).mockRejectedValue(new Error("boom"));
+    const session = await getPlayerSession(player, accounts, none, none);
+    expect(session).toMatchObject({ signedIn: true, avatarUrl: player.avatarUrl });
   });
 
   it("keeps the session when the check-ins or notifications cannot be read", async () => {

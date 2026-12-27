@@ -39,6 +39,8 @@ const errorText = error ? te(`errors.${error}`) : null;
 const knownError = errorText && errorText !== `players.edit.errors.${error}`;
 
 const avatar = state.kind === "ready" ? discordAvatarSrc(state.profile.avatarUrl) : null;
+const initial =
+  (state.kind === "ready" && state.profile.displayName.trim().charAt(0).toUpperCase()) || "?";
 
 // El navegador calcula el rango al escribir el MMR, con la misma tabla que el servidor
 const rankLabels = RL_RANKS.map((rank) => rankLabel(t, rank));
@@ -66,9 +68,16 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
     <div class="player-strip__inner">
       <span class="player-strip__frame" aria-hidden="true">
         {avatar ? (
-          <img src={avatar} alt="" width="56" height="56" referrerpolicy="no-referrer" />
+          <img
+            src={avatar}
+            alt=""
+            width="56"
+            height="56"
+            referrerpolicy="no-referrer"
+            data-initial={initial}
+          />
         ) : (
-          state.profile.displayName.trim().charAt(0).toUpperCase() || "?"
+          initial
         )}
       </span>
       <div class="player-strip__identity">

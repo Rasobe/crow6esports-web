@@ -84,6 +84,8 @@ const cards = players.map((player) => ({
                       decoding="async"
                       referrerpolicy="no-referrer"
                       data-fade
+                      data-initial={player.initial}
+                      data-initial-class="player-tile__initial"
                     />
                   ) : (
                     <span class="player-tile__initial" aria-hidden="true">
