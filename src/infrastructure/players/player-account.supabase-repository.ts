@@ -101,5 +101,13 @@ export function createSupabasePlayerAccountRepository(
         fail("remove the ranks", removed.error);
       }
     },
+
+    async saveAvatar(avatarUrl) {
+      const saved = await client
+        .from(ACCOUNTS)
+        .update({ avatar_url: avatarUrl, updated_at: new Date().toISOString() })
+        .eq("user_id", userId);
+      fail("save the player avatar", saved.error);
+    },
   };
 }
