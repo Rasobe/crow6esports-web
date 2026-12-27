@@ -30,5 +30,7 @@ export function initAvatarFallback(): void {
     },
     true,
   );
+  // El panel no usa el router de Astro, así que allí no llega `astro:page-load`
+  replaceBrokenAvatars();
   document.addEventListener("astro:page-load", replaceBrokenAvatars);
 }

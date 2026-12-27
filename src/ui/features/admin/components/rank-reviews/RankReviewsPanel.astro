@@ -46,6 +46,7 @@ const doneMessage =
   <ul class="rank-reviews">
     {reviews.map((review) => {
       const avatar = discordAvatarSrc(review.avatarUrl);
+      const initial = review.displayName.trim().charAt(0).toUpperCase() || "?";
       const days = daysWaiting(review.submittedAt, now);
       const holder = verifiedSharer(review);
       const ranks = PLAYLISTS.flatMap((playlist) => {
@@ -57,9 +58,16 @@ const doneMessage =
           <div class="rank-review__who">
             <span class="rank-review__avatar" aria-hidden="true">
               {avatar ? (
-                <img src={avatar} alt="" width="48" height="48" referrerpolicy="no-referrer" />
+                <img
+                  src={avatar}
+                  alt=""
+                  width="48"
+                  height="48"
+                  referrerpolicy="no-referrer"
+                  data-initial={initial}
+                />
               ) : (
-                review.displayName.trim().charAt(0).toUpperCase() || "?"
+                initial
               )}
             </span>
             <div class="rank-review__name">
