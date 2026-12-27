@@ -8,12 +8,17 @@ interface Props {
   prizeLabel: string;
   dates: string;
   facts: string;
+  /** El aviso que exige la licencia de Psyonix, bien visible en todo el material de promoción. */
+  legal: string;
 }
 
 const { width, height } = CROW_CUP_IMAGE_SIZE;
+/** Alto de la franja del aviso legal; el resto es para el logo y el premio. */
+const LEGAL_HEIGHT = 124;
+const MAIN_HEIGHT = height - LEGAL_HEIGHT;
 
 /** La cabecera de la página en una imagen: logo a la izquierda y premio en la losa amarilla. */
-export function CrowCupImage({ logo, prize, prizeLabel, dates, facts }: Props) {
+export function CrowCupImage({ logo, prize, prizeLabel, dates, facts, legal }: Props) {
   return (
     <div
       style={{
@@ -26,7 +31,10 @@ export function CrowCupImage({ logo, prize, prizeLabel, dates, facts }: Props) {
       }}
     >
       <svg width={width} height={height} style={{ position: "absolute", top: 0, left: 0 }}>
-        <polygon points={`760,0 ${width},0 ${width},${height} 620,${height}`} fill={COLORS.brand} />
+        <polygon
+          points={`760,0 ${width},0 ${width},${MAIN_HEIGHT} 648,${MAIN_HEIGHT}`}
+          fill={COLORS.brand}
+        />
       </svg>
       <div
         style={{
@@ -36,8 +44,8 @@ export function CrowCupImage({ logo, prize, prizeLabel, dates, facts }: Props) {
           display: "flex",
           flexDirection: "column",
           justifyContent: "center",
-          gap: 28,
-          height: "100%",
+          gap: 16,
+          height: MAIN_HEIGHT,
         }}
       >
         <img src={logo.src} width={logo.width} height={logo.height} />
@@ -62,7 +70,7 @@ export function CrowCupImage({ logo, prize, prizeLabel, dates, facts }: Props) {
           flexDirection: "column",
           alignItems: "flex-end",
           justifyContent: "center",
-          height: "100%",
+          height: MAIN_HEIGHT,
         }}
       >
         <div style={{ display: "flex", fontFamily: "Anton SC", fontSize: 190, lineHeight: 1 }}>
@@ -82,6 +90,24 @@ export function CrowCupImage({ logo, prize, prizeLabel, dates, facts }: Props) {
         >
           {dates}
         </div>
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: 48,
+          bottom: 0,
+          display: "flex",
+          alignItems: "center",
+          width: width - 96,
+          height: LEGAL_HEIGHT,
+          fontFamily: "Barlow Condensed",
+          fontWeight: 500,
+          fontSize: 26,
+          lineHeight: 1.2,
+          color: COLORS.text,
+        }}
+      >
+        {legal}
       </div>
     </div>
   );
