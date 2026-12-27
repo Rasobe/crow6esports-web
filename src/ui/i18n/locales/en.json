@@ -3580,7 +3580,7 @@
         "logo": "Tournament logo",
         "logo_hint": "A PNG with a transparent background works best.",
         "sponsor_logo": "Sponsor logo (optional)",
-        "sponsor_hint": "It goes inside the tournament logo: the Psyonix license doesn't allow showing it on its own, and allows only one.",
+        "sponsor_hint": "It goes inside the tournament logo: the Psyonix license doesn't allow showing it on its own, and allows only one. A single-colour logo is shown in white.",
         "sponsor_name": "Sponsor name",
         "save": "Save logo",
         "download": "Download image",

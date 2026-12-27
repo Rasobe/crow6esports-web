@@ -20,8 +20,6 @@
 
   .coaching-faq__header {
     grid-area: header;
-    position: sticky;
-    top: calc(var(--navbar-h) + var(--space-6));
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -35,8 +33,12 @@
     color: var(--text-primary);
   }
 
+  /* Acompaña a las preguntas al bajar. Solo se fija la última pieza de la columna:
+     si se fijase el título, pasaría por encima de esta tarjeta. */
   .coaching-faq__help {
     grid-area: help;
+    position: sticky;
+    top: calc(var(--navbar-h) + var(--space-6));
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -152,7 +154,7 @@
       gap: var(--space-8);
     }
 
-    .coaching-faq__header {
+    .coaching-faq__help {
       position: static;
     }
 

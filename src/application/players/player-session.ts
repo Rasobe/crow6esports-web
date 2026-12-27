@@ -1,5 +1,8 @@
 import type { PlayerIdentity } from "@/domain/pickem/player";
-import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
+import type {
+  EditableProfile,
+  PlayerAccountRepository,
+} from "@/domain/players/player-account.repository";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 
 export type PlayerSession =
@@ -22,6 +25,26 @@ const orZero = (label: string) => (error: unknown) => {
   return 0;
 };
 
+/**
+ * La foto con la que entró en Discord por última vez. La cuenta guarda una copia para enseñarla a
+ * los demás, y Discord borra la antigua al cambiarla: si no coinciden, la copia se pone al día.
+ */
+async function currentAvatar(
+  player: PlayerIdentity,
+  profile: EditableProfile | null,
+  account: PlayerAccountRepository,
+): Promise<string | null> {
+  const latest = discordAvatarSrc(player.avatarUrl);
+  if (!profile) return latest;
+  if (!player.avatarUrl || !latest) return discordAvatarSrc(profile.avatarUrl);
+  if (player.avatarUrl !== profile.avatarUrl) {
+    await account
+      .saveAvatar(player.avatarUrl)
+      .catch((error: unknown) => console.error("Player avatar could not be updated", error));
+  }
+  return latest;
+}
+
 /** Lo justo para el menú de cuenta de la cabecera. */
 export async function getPlayerSession(
   player: PlayerIdentity | null,
@@ -35,11 +58,10 @@ export async function getPlayerSession(
     readPendingCheckIns().catch(orZero("Pending check-ins")),
     readUnreadNotifications().catch(orZero("Unread notifications")),
   ]);
-  const avatarUrl = profile?.avatarUrl ?? player.avatarUrl;
   return {
     signedIn: true,
     displayName: profile?.displayName ?? player.displayName,
-    avatarUrl: discordAvatarSrc(avatarUrl),
+    avatarUrl: await currentAvatar(player, profile, account),
     publicId: profile?.publicId ?? null,
     pendingCheckIns,
     unreadNotifications,

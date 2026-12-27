@@ -20,4 +20,5 @@ export interface PlayerAccountRepository {
   /** Null si aún no tiene cuenta global (no ha aceptado las bases de nada). */
   getEditableProfile(): Promise<EditableProfile | null>;
   saveDetails(details: ProfileDetails): Promise<void>;
+  saveAvatar(avatarUrl: string): Promise<void>;
 }

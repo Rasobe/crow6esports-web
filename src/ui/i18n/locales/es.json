@@ -3580,7 +3580,7 @@
         "logo": "Logo del torneo",
         "logo_hint": "PNG con fondo transparente, si puede ser.",
         "sponsor_logo": "Logo del patrocinador (opcional)",
-        "sponsor_hint": "Se mete dentro del logo del torneo: la licencia de Psyonix no deja enseñarlo suelto y solo permite uno.",
+        "sponsor_hint": "Se mete dentro del logo del torneo: la licencia de Psyonix no deja enseñarlo suelto y solo permite uno. Si es de un solo color, sale en blanco.",
         "sponsor_name": "Nombre del patrocinador",
         "save": "Guardar logo",
         "download": "Descargar imagen",

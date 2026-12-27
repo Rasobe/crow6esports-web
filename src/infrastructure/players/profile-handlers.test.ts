@@ -23,6 +23,7 @@ function setup(loggedIn = true) {
       ranks: [],
     }),
     saveDetails: vi.fn().mockResolvedValue(undefined),
+    saveAvatar: vi.fn().mockResolvedValue(undefined),
   };
   const context = {
     auth: {
