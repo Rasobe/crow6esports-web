@@ -13,7 +13,7 @@ import { createTranslator, formatCurrency, formatLongDayRange, type Locale } fro
 import { CROW_CUP_IMAGE_SIZE } from "../lib/image-path";
 import { CrowCupImage } from "./CrowCupImage";
 
-const SPONSORED_BOX = { width: 590, height: 420 };
+const SPONSORED_BOX = { width: 590, height: 400 };
 const CUP_LOGO_SIZE = { width: 590, height: 395 };
 
 /** El logo de la copa, incrustado: satori no descarga imágenes de direcciones locales. */
@@ -47,6 +47,7 @@ export async function renderCrowCupImage({
       prizeLabel={t("in_prizes")}
       dates={formatLongDayRange(locale, starts, finals)}
       facts={[tournament.mode, t("facts.online"), t("facts.free")].join(" · ")}
+      legal={t("legal")}
     />,
     {
       ...CROW_CUP_IMAGE_SIZE,
