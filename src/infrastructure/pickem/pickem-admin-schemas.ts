@@ -178,7 +178,7 @@ export function parseGroupAssignment(fields: Record<string, string>): string[][]
   return letters.map((letter) => byLetter.get(letter)!);
 }
 
-export const groupCountSchema = z.object({ groupCount: z.coerce.number().int().min(2).max(8) });
+export const groupCountSchema = z.object({ groupCount: z.coerce.number().int().min(1).max(8) });
 
 const countField = z.coerce.number().int().min(0).max(32);
 

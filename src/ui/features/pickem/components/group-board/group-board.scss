@@ -74,6 +74,11 @@
     gap: var(--space-5);
   }
 
+  // La tabla de una liga va sola: ancha, pero sin separar el nombre de las flechas
+  .group-board__grid--league {
+    grid-template-columns: minmax(0, 44rem);
+  }
+
   .group-pick {
     display: flex;
     flex-direction: column;

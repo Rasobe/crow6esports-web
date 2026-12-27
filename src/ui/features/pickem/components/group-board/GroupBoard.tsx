@@ -3,7 +3,8 @@ import "./group-board.scss";
 import type { PlayTeam } from "@/application/pickem/play";
 import type { PlayGroupStage } from "@/application/pickem/play-groups";
 import { ZONE_KEYS } from "@/domain/pickem/pickem-stage";
-import { createMessageTranslator, type Locale, type Messages } from "@/ui/i18n";
+import { createMessageTranslator, type Locale, type Messages, type Translate } from "@/ui/i18n";
+import { classNames } from "@/ui/shared/lib/class-names";
 import { formatTime } from "../prediction-board/format";
 import { ClosedGroupCard } from "./ClosedGroupCard";
 import { OpenGroupCard } from "./OpenGroupCard";
@@ -17,8 +18,27 @@ interface GroupBoardProps {
   messages: Messages;
 }
 
+/** Textos que en una liga cambian: hay una tabla, no varios grupos. */
+const LEAGUE_KEYS = new Set([
+  "intro_open",
+  "intro_open_no_time",
+  "intro_locked",
+  "live_intro_open",
+  "live_intro_open_no_time",
+  "live_intro_locked",
+  "zones.direct",
+  "no_pick",
+  "ai_hidden",
+  "errors.locked",
+]);
+
 export function GroupBoard({ stage, mode = "play", teams, locale, messages }: GroupBoardProps) {
-  const t = createMessageTranslator(messages, "play.groups");
+  const translate = createMessageTranslator(messages, "play.groups");
+  const t: Translate = (key, values) =>
+    translate(stage.league && LEAGUE_KEYS.has(key) ? `league.${key}` : key, values);
+  const groups = stage.league
+    ? stage.groups.map((group) => ({ ...group, name: t("league.table") }))
+    : stage.groups;
   const usedZones = ZONE_KEYS.filter((key) => stage.zones.some((zone) => zone.key === key));
   const live = mode === "live";
   const intro = stage.locked
@@ -31,7 +51,7 @@ export function GroupBoard({ stage, mode = "play", teams, locale, messages }: Gr
     <section className="group-board" aria-labelledby="group-board-title">
       <div className="group-board__head">
         <h2 id="group-board-title" className="group-board__title">
-          {stage.name}
+          {stage.league ? t("league.title") : stage.name}
         </h2>
         <p className="group-board__intro">{intro}</p>
         <p className="group-board__scoring">{t("scoring")}</p>
@@ -46,8 +66,8 @@ export function GroupBoard({ stage, mode = "play", teams, locale, messages }: Gr
         )}
       </div>
 
-      <div className="group-board__grid">
-        {stage.groups.map((group) =>
+      <div className={classNames("group-board__grid", stage.league && "group-board__grid--league")}>
+        {groups.map((group) =>
           live || stage.locked || group.standings ? (
             <ClosedGroupCard
               key={group.id}

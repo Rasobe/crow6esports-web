@@ -1,4 +1,5 @@
 import {
+  isLeague,
   isStageLocked,
   type AiGroupPick,
   isValidGroupPick,
@@ -21,6 +22,8 @@ export interface PlayGroup extends Pick<PickemGroup, "id" | "name" | "teamIds" |
 
 export interface PlayGroupStage {
   name: string;
+  /** Liga: un solo grupo, la tabla entera, sin playoffs detrás. */
+  league: boolean;
   startsAt: string | null;
   locked: boolean;
   zones: GroupZone[];
@@ -50,6 +53,7 @@ export async function getPlayGroupStage(
 
   return {
     name: stage.name,
+    league: isLeague(list),
     startsAt: stage.startsAt,
     locked,
     zones: stage.zones,

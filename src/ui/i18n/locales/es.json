@@ -1698,7 +1698,25 @@
         "live_intro_open_no_time": "Los jugadores ordenan cada grupo hasta que empiece la fase.",
         "live_intro_locked": "La fase está en juego. Así quedó el pronóstico de la IA en cada grupo.",
         "teams": "Equipos",
-        "ai_hidden": "El orden de la IA se publica cuando empiece la fase."
+        "ai_hidden": "El orden de la IA se publica cuando empiece la fase.",
+        "league": {
+          "title": "Liga",
+          "table": "Clasificación",
+          "intro_open": "Ordena la tabla como crees que acabará. Cierra {time}.",
+          "intro_open_no_time": "Ordena la tabla como crees que acabará. Puedes cambiarla hasta que empiece la liga.",
+          "intro_locked": "La liga ya ha empezado: los pronósticos están cerrados.",
+          "live_intro_open": "Los jugadores ordenan la tabla hasta que empiece la liga: {time}.",
+          "live_intro_open_no_time": "Los jugadores ordenan la tabla hasta que empiece la liga.",
+          "live_intro_locked": "La liga está en juego. Así quedó el pronóstico de la IA.",
+          "zones": {
+            "direct": "Se clasifica"
+          },
+          "no_pick": "No ordenaste la tabla.",
+          "ai_hidden": "El orden de la IA se publica cuando empiece la liga.",
+          "errors": {
+            "locked": "La liga ya ha empezado: los pronósticos están cerrados."
+          }
+        }
       }
     },
     "ranking": {
@@ -3592,7 +3610,8 @@
       "structure": {
         "bracket": "Solo cuadro",
         "groups_bracket": "Grupos + playoffs",
-        "swiss_bracket": "Suizo + playoffs"
+        "swiss_bracket": "Suizo + playoffs",
+        "league": "Liga (una sola tabla)"
       },
       "zone": {
         "direct": "Pasa directo",
@@ -3678,7 +3697,8 @@
         "invalid_sheet": "La hoja tiene errores. Súbela otra vez para ver en qué filas.",
         "teams_not_draft": "Los equipos solo se importan con el evento en borrador.",
         "snake_uneven": "Con ese número de grupos no salen grupos iguales: elige uno que divida al número de equipos.",
-        "ai_invalid_groups": "La respuesta de la IA no encajaba con los equipos de los grupos y no se ha guardado. Inténtalo otra vez."
+        "ai_invalid_groups": "La respuesta de la IA no encajaba con los equipos de los grupos y no se ha guardado. Inténtalo otra vez.",
+        "single_table": "En una liga van todos los equipos en una sola tabla."
       },
       "row_errors": {
         "missing_club": "Falta el nombre del club.",
@@ -3754,7 +3774,14 @@
         "season": "Temporada RLCS",
         "change_season": "Cambiar temporada",
         "delete_confirm": "¿Borrar \"{name}\"? Se borran también sus equipos y su cuadro. No se puede deshacer.",
-        "delete": "Borrar evento"
+        "delete": "Borrar evento",
+        "ai_league": {
+          "ai_groups_done": "La IA ya tiene ordenada la tabla.",
+          "ai_groups_none": "La IA aún no ha ordenado la tabla.",
+          "ai_groups_redo": "Reordenar tabla",
+          "ai_groups_do": "Ordenar tabla",
+          "ai_help_groups": "Se puede reordenar hasta que empiece la liga. Tarda unos minutos."
+        }
       },
       "groups": {
         "title": "Fase de grupos",
@@ -3794,7 +3821,20 @@
         "seed_map_help": "Los mejores seeds pasan con bye si el número de equipos no es potencia de 2. Ajusta el mapa si el cruce oficial es otro.",
         "redo_playoffs": "Rehacer playoffs",
         "create_playoffs": "Crear playoffs",
-        "playoffs_help": "Empiezan en Bo5 con la final en Bo7; puedes cambiarlo en el cuadro."
+        "playoffs_help": "Empiezan en Bo5 con la final en Bo7; puedes cambiarlo en el cuadro.",
+        "league": {
+          "title": "Liga",
+          "help": "Los jugadores ordenan la tabla entera antes del cierre: 1 punto por acertar si cada equipo se clasifica o no y 1 más por la posición exacta.",
+          "split": "Equipos de la tabla",
+          "fill": "Meter a los {count} equipos",
+          "redo": "Rehacer la tabla con los {count} equipos",
+          "fill_help": "Salen ordenados por seed. Si añades o quitas equipos, rehaz la tabla antes de abrir las predicciones.",
+          "schedule": "Cierre y clasificados",
+          "direct": "Se clasifican",
+          "zones_help": "El resto queda eliminado. Si lo cambias con la liga ya cerrada, se vuelve a puntuar.",
+          "split_first": "Primero mete los equipos en la tabla.",
+          "standings_locked": "Se rellena cuando acaba la liga, con el evento ya abierto."
+        }
       },
       "swiss": {
         "title": "Fase suiza",
@@ -3973,14 +4013,16 @@
         "quick_results": "Resultados rápidos",
         "view_bracket": "Ver cuadro",
         "open_page": "Ver en la web",
-        "news": "Noticia del torneo"
+        "news": "Noticia del torneo",
+        "league": "Liga"
       },
       "sections": {
         "teams": "Equipos",
         "groups": "Grupos",
         "swiss": "Suizo",
         "series": "Series",
-        "settings": "Ajustes"
+        "settings": "Ajustes",
+        "league": "Liga"
       }
     },
     "reviews": {

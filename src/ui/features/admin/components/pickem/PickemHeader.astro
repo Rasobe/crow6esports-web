@@ -11,7 +11,7 @@ interface Props {
   event: PickemEvent;
   teams: number;
   /** La fase previa al cuadro, si la hay. */
-  stage: "groups" | "swiss" | null;
+  stage: "groups" | "swiss" | "league" | null;
   hasBracket: boolean;
   hasSeries: boolean;
   finalPlayed: boolean;
@@ -23,7 +23,7 @@ const isDraft = event.status === "draft";
 const base = `/admin/pickem/${event.slug}`;
 const facts = [
   stage ? t(stage) : null,
-  FORMAT_LABELS[event.format],
+  stage === "league" ? null : FORMAT_LABELS[event.format],
   formatDayRange(ADMIN_LOCALE, event.startsOn, event.endsOn),
   t("season", { season: event.season }),
   t("teams", { count: teams }),
