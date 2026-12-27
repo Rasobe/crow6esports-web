@@ -109,6 +109,7 @@
   // El alto sale del hueco de la fila: con logo no se hace más alta
   .tournament-row__logo {
     height: 6.5rem;
+    max-width: 11rem;
     margin-block: calc(var(--space-4) * -1);
 
     @include below(sm) {
@@ -279,6 +280,8 @@
       grid-row: 1 / span 4;
       grid-column: 2;
       height: 16rem;
+      // Con patrocinador es apaisado: que no le quite sitio al título
+      max-width: clamp(14rem, 34vw, 28rem);
     }
   }
 

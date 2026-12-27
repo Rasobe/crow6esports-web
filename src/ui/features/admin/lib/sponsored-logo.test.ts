@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TOURNAMENT_LOGO_MAX_SIDE } from "@/domain/tournaments/tournament-logo";
-import { opaqueBox, plateColor, sponsoredLayout } from "./sponsored-logo";
+import { opaqueBox, sponsoredLayout, sponsorInk } from "./sponsored-logo";
 
 const rgba = (...pixels: number[][]) => new Uint8ClampedArray(pixels.flat());
 const CLEAR = [0, 0, 0, 0];
@@ -11,26 +11,48 @@ describe("sponsoredLayout", () => {
     ["a square brand", { width: 2000, height: 1334 }, { width: 400, height: 400 }],
     ["a tall tournament logo", { width: 300, height: 1500 }, { width: 900, height: 120 }],
     ["a very wide tournament logo", { width: 3000, height: 200 }, { width: 200, height: 600 }],
-  ])("keeps %s inside its plate and the image within the limit", (_, logo, brand) => {
-    const { width, height, plate, sponsor, logo: placed } = sponsoredLayout(logo, brand);
+  ])("keeps %s inside its block and the image within the limit", (_, logo, brand) => {
+    const { width, height, block, sponsor, border } = sponsoredLayout(logo, brand);
     expect(Math.max(width, height)).toBeLessThanOrEqual(TOURNAMENT_LOGO_MAX_SIDE);
-    expect(plate.x).toBeGreaterThanOrEqual(0);
-    expect(plate.x + plate.width).toBeLessThanOrEqual(width);
-    expect(sponsor.x).toBeGreaterThanOrEqual(plate.x + plate.skew);
-    expect(sponsor.x + sponsor.width).toBeLessThanOrEqual(plate.x + plate.width - plate.skew);
-    expect(sponsor.y).toBeGreaterThanOrEqual(placed.height);
-    expect(sponsor.y + sponsor.height).toBeLessThan(plate.y + plate.height);
+    expect(block.x + block.width + border).toBeLessThanOrEqual(width);
+    expect(block.y + block.height + border).toBeLessThanOrEqual(height);
+    expect(sponsor.x).toBeGreaterThan(block.x);
+    expect(sponsor.x + sponsor.width).toBeLessThan(block.x + block.width - block.skew / 2);
+    expect(sponsor.y).toBeGreaterThan(block.y);
+    expect(sponsor.y + sponsor.height).toBeLessThan(block.y + block.height);
   });
 });
 
-describe("plateColor", () => {
-  it("contrasts with a transparent brand", () => {
-    expect(plateColor(rgba(CLEAR, [250, 250, 250, 255]))).toBe("rgb(0 0 0)");
-    expect(plateColor(rgba(CLEAR, [20, 20, 90, 255]))).toBe("rgb(255 255 255)");
+describe("sponsorInk", () => {
+  const size = { width: 3, height: 3 };
+  const BLUE = [0, 102, 255, 255];
+  const RED = [230, 0, 40, 255];
+  const PAPER = [255, 255, 255, 255];
+  const NAVY = [20, 20, 60, 255];
+  const drawing = (ground: number[], ...ink: number[][]) => {
+    const [a, b = a, c = a] = ink as [number[], number[]?, number[]?];
+    return rgba(ground, a, ground, b, c, a, ground, b, ground);
+  };
+
+  it.each([
+    ["transparent", CLEAR],
+    ["white", PAPER],
+  ])("turns a single-colour brand on a %s background white", (_, ground) => {
+    const { background, mask } = sponsorInk(drawing(ground, BLUE), size);
+    expect(background).toBe("rgb(0 0 0)");
+    expect([...mask!]).toEqual([0, 255, 0, 255, 255, 255, 0, 255, 0]);
   });
 
-  it("continues the background that the image already has", () => {
-    expect(plateColor(rgba([230, 0, 40, 255], [255, 255, 255, 255]))).toBe("rgb(230 0 40)");
+  it("keeps the colours of the others on their own background", () => {
+    expect(sponsorInk(drawing(PAPER, BLUE, RED), size)).toEqual({
+      background: "rgb(255 255 255)",
+      mask: null,
+    });
+  });
+
+  it("picks the background that lets a transparent brand be seen", () => {
+    expect(sponsorInk(drawing(CLEAR, NAVY, RED), size).background).toBe("rgb(255 255 255)");
+    expect(sponsorInk(drawing(CLEAR, PAPER, RED), size).background).toBe("rgb(0 0 0)");
   });
 });
 
