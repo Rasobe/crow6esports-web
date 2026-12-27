@@ -52,6 +52,7 @@ const doneKeys = [
 const doneMessage = done && doneKeys.includes(done) ? t(`done.${done}`) : undefined;
 
 const avatar = discordAvatarSrc(player.avatarUrl);
+const initial = player.displayName.trim().charAt(0).toUpperCase() || "?";
 const reviewStatus = player.review?.status ?? "none";
 const date = (iso: string) => formatDate(ADMIN_LOCALE, new Date(iso));
 const rankName = (rank: string) => rankLabel(tp, rank);
@@ -68,9 +69,16 @@ const target = { userId: player.userId, publicId: player.publicId };
 <section class="player-head" aria-label={player.displayName}>
   <span class="players-admin__avatar players-admin__avatar--lg" aria-hidden="true">
     {avatar ? (
-      <img src={avatar} alt="" width="72" height="72" referrerpolicy="no-referrer" />
+      <img
+        src={avatar}
+        alt=""
+        width="72"
+        height="72"
+        referrerpolicy="no-referrer"
+        data-initial={initial}
+      />
     ) : (
-      player.displayName.trim().charAt(0).toUpperCase() || "?"
+      initial
     )}
   </span>
   <div class="player-head__who">

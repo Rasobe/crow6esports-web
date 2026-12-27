@@ -42,9 +42,11 @@ const t = adminTranslator("layout");
     </main>
     <ToastRegion locale={ADMIN_LOCALE} />
     <script>
+      import { initAvatarFallback } from "@/scripts/avatar-fallback";
       import { initMonitoring } from "@/scripts/monitoring";
 
       initMonitoring();
+      initAvatarFallback();
     </script>
   </body>
 </html>

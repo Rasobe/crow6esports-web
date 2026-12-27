@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { signInStaff } from "./support/admin-login";
 import { requireLocalSupabase } from "./support/db-test";
-import { createPlayer, serviceClient, signIn, unique } from "./support/supabase";
+import { createPlayer, createStaff, serviceClient, signIn, unique } from "./support/supabase";
 
 requireLocalSupabase();
 
@@ -49,4 +50,24 @@ test("a player who changes their Discord photo gets it back on their profile", a
   await page.goto(profile);
   await expect(page.locator(".player-hero__avatar")).toHaveAttribute("src", NEW_AVATAR);
   await expect(page.locator(".player-hero__initial")).toHaveCount(0);
+});
+
+test("the staff panel shows the initial when a photo no longer exists", async ({ page }) => {
+  const player = await createPlayer(unique("Zorro"), { verified: false });
+  await serviceClient()
+    .from("profiles")
+    .update({ avatar_url: OLD_AVATAR })
+    .eq("user_id", player.userId);
+  await page.route("https://cdn.discordapp.com/**", (route) => route.fulfill({ status: 404 }));
+
+  await signInStaff(page, await createStaff("admin"));
+  await page.goto(`/admin/players?q=${encodeURIComponent(player.name)}`);
+  const row = page.getByRole("link", { name: new RegExp(player.name) });
+  await expect(row.locator(".players-admin__avatar")).toHaveText("Z");
+  await expect(row.locator("img")).toHaveCount(0);
+
+  await row.click();
+  await expect(page.getByRole("heading", { level: 1, name: player.name })).toBeVisible();
+  await expect(page.locator(".players-admin__avatar--lg")).toHaveText("Z");
+  await expect(page.locator(".players-admin__avatar--lg img")).toHaveCount(0);
 });

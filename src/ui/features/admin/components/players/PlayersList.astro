@@ -157,6 +157,7 @@ const hasFilters =
       <tbody>
         {players.map((player) => {
           const avatar = discordAvatarSrc(player.avatarUrl);
+          const initial = player.displayName.trim().charAt(0).toUpperCase() || "?";
           const reviewStatus = player.reviewStatus ?? "none";
           return (
             <tr>
@@ -170,9 +171,10 @@ const hasFilters =
                         width="36"
                         height="36"
                         referrerpolicy="no-referrer"
+                        data-initial={initial}
                       />
                     ) : (
-                      player.displayName.trim().charAt(0).toUpperCase() || "?"
+                      initial
                     )}
                   </span>
                   <span class="players-admin__name">
