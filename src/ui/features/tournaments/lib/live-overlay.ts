@@ -11,12 +11,18 @@ export function defineLiveOverlay(tagName: string, selector: string, patch: Patc
 
   class LiveOverlayElement extends HTMLElement {
     private timer = 0;
+    private lastRequest = 0;
+    private lastShown = 0;
     private controller = new AbortController();
 
     connectedCallback() {
       this.controller = new AbortController();
       const refreshMs = Number(this.dataset.refreshMs) || DEFAULT_REFRESH_MS;
       this.timer = window.setInterval(() => void this.refresh(), refreshMs);
+      // Con la escena fuera de antena el navegador frena el reloj: al volver se pone al día ya
+      document.addEventListener("visibilitychange", () => void this.refresh(), {
+        signal: this.controller.signal,
+      });
     }
 
     disconnectedCallback() {
@@ -25,13 +31,18 @@ export function defineLiveOverlay(tagName: string, selector: string, patch: Patc
     }
 
     private async refresh() {
+      const request = ++this.lastRequest;
       try {
         const response = await fetch(window.location.href, {
           signal: this.controller.signal,
           cache: "no-store",
         });
         if (!response.ok) return;
-        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        const html = await response.text();
+        // Una respuesta lenta no pisa a otra más nueva que ya se ve
+        if (request < this.lastShown) return;
+        this.lastShown = request;
+        const page = new DOMParser().parseFromString(html, "text/html");
         const fresh = page.querySelector<HTMLElement>(`${tagName} ${selector}`);
         const current = this.querySelector<HTMLElement>(selector);
         if (fresh && current) patch(current, fresh);

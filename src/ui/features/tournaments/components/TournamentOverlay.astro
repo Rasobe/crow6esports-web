@@ -5,7 +5,7 @@ import "./tournament-overlay.scss";
 import type { TournamentPage } from "@/application/tournaments/tournaments";
 import { createTranslator } from "@/ui/i18n";
 import { bracketSections } from "../lib/bracket-view";
-import { createMatchContext, liveRefreshMs } from "../lib/match-view";
+import { createMatchContext } from "../lib/match-view";
 import { visibleSections } from "../lib/overlay-view";
 import BracketRounds from "./_components/BracketRounds.astro";
 import SwissTable from "./_components/SwissTable.astro";
@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { page, view } = Astro.props;
-const { tournament, matches, groups } = page;
+const { matches, groups } = page;
 const t = createTranslator(Astro.locals.locale, "tournaments");
 const context = createMatchContext(page);
 const sections = visibleSections(bracketSections(matches, t), view);
@@ -26,13 +26,10 @@ const groupTitle = (index: number) =>
   groups.length > 1 ? t("swiss.group", { letter: "AB".charAt(index) }) : t("swiss.title");
 ---
 
-{/* Se refresca también antes de empezar: OBS suele estar listo antes que el cuadro */}
-<tournament-page
-  data-live={String(tournament.status !== "finished")}
-  data-refresh-ms={liveRefreshMs(context)}
->
+{/* Se refresca siempre, como el marcador: OBS suele estar listo antes que el cuadro */}
+<bracket-live>
   <bracket-overlay class="bracket-overlay">
-    <div class="bracket-overlay__content" data-live-region="overlay">
+    <div class="bracket-overlay__content">
       {sections.map((section) => (
         <BracketRounds
           title={isDouble ? t(`bracket.${section.id}`) : null}
@@ -55,9 +52,9 @@ const groupTitle = (index: number) =>
       )}
     </div>
   </bracket-overlay>
-</tournament-page>
+</bracket-live>
 
 <script>
+  import "../lib/bracket-live";
   import "../lib/bracket-overlay";
-  import "../lib/tournament-live";
 </script>
