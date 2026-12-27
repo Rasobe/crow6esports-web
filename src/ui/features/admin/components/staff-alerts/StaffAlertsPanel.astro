@@ -276,6 +276,7 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
             .map(({ displayName, avatarUrl, submittedAt }) => {
               const days = daysWaiting(submittedAt, now);
               const avatar = discordAvatarSrc(avatarUrl);
+              const initial = displayName.trim().charAt(0).toUpperCase() || "?";
               return (
                 <li
                   class="staff-alerts__person"
@@ -289,9 +290,10 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
                         width="40"
                         height="40"
                         referrerpolicy="no-referrer"
+                        data-initial={initial}
                       />
                     ) : (
-                      displayName.trim().charAt(0).toUpperCase() || "?"
+                      initial
                     )}
                   </span>
                   <span class="staff-alerts__person-name">{displayName}</span>
