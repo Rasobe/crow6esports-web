@@ -1,7 +1,7 @@
 @use "styles/layers";
 @layer components {
-  // Quien lo usa pone el alto; el ancho sale de la imagen
-  .tournament-logo {
+  // Quien lo usa pone el alto; el ancho sale de la imagen, con el tope que también ponga él
+  :where(.tournament-logo) {
     display: block;
     width: auto;
     max-width: 100%;

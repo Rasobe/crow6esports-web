@@ -3,8 +3,8 @@ import {
   fitInside,
   LOGO_BOX,
   opaqueBox,
-  plateColor,
   sponsoredLayout,
+  sponsorInk,
   type SponsoredLayout,
 } from "./sponsored-logo";
 
@@ -47,37 +47,65 @@ async function prepare(source: Blob, box: typeof LOGO_BOX): Promise<HTMLCanvasEl
   return result.canvas;
 }
 
-/** El contorno de la placa, agrandado `grow` píxeles por cada lado. */
-function tracePlate(
+/** El contorno del bloque, agrandado `grow` píxeles por fuera; su izquierda queda tras el logo. */
+function traceBlock(
   context: CanvasRenderingContext2D,
-  { x, y, width, height, skew }: SponsoredLayout["plate"],
+  { x, y, width, height, skew }: SponsoredLayout["block"],
   grow: number,
 ) {
+  const slope = skew / height;
+  const side = grow * Math.hypot(1, slope);
+  const right = x + width;
   context.beginPath();
-  context.moveTo(x + skew - grow, y - grow);
-  context.lineTo(x + width + grow, y - grow);
-  context.lineTo(x + width - skew + grow, y + height + grow);
-  context.lineTo(x - grow, y + height + grow);
+  context.moveTo(x, y - grow);
+  context.lineTo(right + side + grow * slope, y - grow);
+  context.lineTo(right - skew + side - grow * slope, y + height + grow);
+  context.lineTo(x, y + height + grow);
   context.closePath();
 }
 
+/** La marca lista para el bloque: en blanco si es de un solo color. */
+function inkSponsor(sponsor: HTMLCanvasElement) {
+  const { canvas, context } = createCanvas(sponsor.width, sponsor.height);
+  context.drawImage(sponsor, 0, 0);
+  const image = context.getImageData(0, 0, canvas.width, canvas.height);
+  const { background, mask } = sponsorInk(image.data, canvas);
+  mask?.forEach((opacity, pixel) => image.data.set([255, 255, 255, opacity], pixel * 4));
+  context.putImageData(image, 0, 0);
+  return { canvas, background };
+}
+
 function compose(logo: HTMLCanvasElement, sponsor: HTMLCanvasElement, brand: string) {
-  const layout = sponsoredLayout(logo, sponsor);
+  const { canvas: ink, background } = inkSponsor(sponsor);
+  // Sin el margen del fondo que se le haya quitado
+  const crop = opaqueBox(
+    ink.getContext("2d")!.getImageData(0, 0, ink.width, ink.height).data,
+    ink,
+  ) ?? { x: 0, y: 0, width: ink.width, height: ink.height };
+  const layout = sponsoredLayout(logo, crop);
   const { canvas, context } = createCanvas(layout.width, layout.height);
-  const pixels = sponsor.getContext("2d")!.getImageData(0, 0, sponsor.width, sponsor.height).data;
-  // El mismo borde doble que el logo: negro y, por fuera, el color del club
+  // El mismo borde que el logo, del color del club
   for (const [color, grow] of [
-    [brand, layout.border * 2],
-    ["rgb(0 0 0)", layout.border],
-    [plateColor(pixels), 0],
+    [brand, layout.border],
+    [background, 0],
   ] as const) {
-    tracePlate(context, layout.plate, grow);
+    traceBlock(context, layout.block, grow);
     context.fillStyle = color;
     context.fill();
   }
-  const { sponsor: spot } = layout;
-  context.drawImage(sponsor, spot.x, spot.y, spot.width, spot.height);
-  context.drawImage(logo, layout.logo.x, layout.logo.y);
+  const { sponsor: spot, logo: place } = layout;
+  context.drawImage(
+    ink,
+    crop.x,
+    crop.y,
+    crop.width,
+    crop.height,
+    spot.x,
+    spot.y,
+    spot.width,
+    spot.height,
+  );
+  context.drawImage(logo, place.x, place.y, place.width, place.height);
   return canvas;
 }
 
