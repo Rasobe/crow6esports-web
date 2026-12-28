@@ -22,6 +22,7 @@ function context(account: Partial<TeamAccount> = {}, signedIn = true) {
     ...account,
   } as unknown as TeamAccount;
   const ctx: PlayerContext = {
+    google: null,
     auth: {
       getPlayer: vi
         .fn()
