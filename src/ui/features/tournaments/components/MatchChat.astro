@@ -4,6 +4,7 @@ import "@/ui/shared/components/button/button.scss";
 import { REASON_LENGTH } from "@/domain/tournaments/decision";
 import { CHAT_FILES_MAX, CHAT_MESSAGE_MAX } from "@/domain/tournaments/match-chat";
 import { createTranslator, type Locale } from "@/ui/i18n";
+import { Icon } from "@/ui/shared/components/icons";
 
 interface Props {
   matchId: string;
@@ -87,12 +88,13 @@ const tModeration = createTranslator(locale, "tournaments.match.chat.moderation"
       {t("send")}
     </button>
   </form>
-  <p class="match-chat__hint" data-chosen hidden>
-    <span></span>
-    <button type="button" class="match-chat__action">
-      {t("detach")}
+  <div class="match-chat__chosen" data-chosen hidden>
+    <canvas class="match-chat__thumb" width="80" height="80" aria-hidden="true" hidden></canvas>
+    <span class="match-chat__file-name"></span>
+    <button type="button" class="match-chat__detach" aria-label={t("detach")} title={t("detach")}>
+      <Icon name="close" size={18} />
     </button>
-  </p>
+  </div>
   <p class="match-chat__error" role="alert"></p>
 </match-chat>
 

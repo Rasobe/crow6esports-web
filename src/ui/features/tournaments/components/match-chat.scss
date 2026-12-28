@@ -165,6 +165,66 @@
     opacity: 0;
   }
 
+  .match-chat__chosen {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-self: start;
+    max-width: min(24rem, 100%);
+    padding: var(--space-1);
+    background: var(--bg-raised);
+    border: 1px solid var(--border-soft);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .match-chat__thumb {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .match-chat__file-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    // Sin miniatura (una repetición), el nombre no se pega al borde
+    .match-chat__thumb[hidden] + & {
+      padding-left: var(--space-2);
+    }
+  }
+
+  .match-chat__detach {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: -2px;
+    }
+  }
+
   .match-chat__form {
     display: flex;
     flex-wrap: wrap;
