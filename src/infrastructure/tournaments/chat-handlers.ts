@@ -36,6 +36,7 @@ const STATUS = {
   not_in_match: 403,
   muted: 403,
   not_reportable: 409,
+  file_limit: 409,
   too_fast: 429,
 } as const;
 
@@ -82,9 +83,6 @@ async function readChatForm(request: Request) {
   }
 }
 
-/** Más allá de cualquier mensaje: sirve para comprobar el permiso sin leer la conversación. */
-const NO_MESSAGES = Number.MAX_SAFE_INTEGER;
-
 async function sendWithFile(
   chat: MatchChat,
   files: EvidenceFiles,
@@ -94,8 +92,8 @@ async function sendWithFile(
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = evidenceType(bytes);
   if (!type) return jsonError("invalid_file", 400);
-  // Antes de guardar nada: quien no juega el partido no puede subir ficheros
-  await chat.list(match, NO_MESSAGES);
+  // Antes de guardar nada: quien no juega el partido o ha llegado al máximo no sube ficheros
+  await chat.checkCanAttach(match);
   const fileName = chatFileName(match, crypto.randomUUID(), type);
   await files.save(fileName, bytes, type);
   try {

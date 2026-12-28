@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  EVIDENCE_IMAGE_MAX_BYTES,
   EVIDENCE_MAX_BYTES,
+  chatFileName,
   evidenceFileName,
   evidenceType,
   evidenceTypeOf,
@@ -23,6 +25,12 @@ const replay = new Uint8Array([
 describe("evidenceType", () => {
   it("reconoce capturas y repeticiones por su contenido", () => {
     expect(evidenceType(new Uint8Array([0xff, 0xd8, 0xff, 0]))).toBe("image/jpeg");
+    expect(evidenceType(new Uint8Array([...ascii("RIFF"), 9, 9, 9, 9, ...ascii("WEBP")]))).toBe(
+      "image/webp",
+    );
+    expect(
+      evidenceType(new Uint8Array([...ascii("RIFF"), 9, 9, 9, 9, ...ascii("WAVE")])),
+    ).toBeNull();
     expect(evidenceType(replay)).toBe("application/octet-stream");
   });
 
@@ -33,13 +41,26 @@ describe("evidenceType", () => {
       ...ascii("TAGame.Replay_"),
     ]);
     expect(evidenceType(late)).toBeNull();
-    const huge = new Uint8Array(EVIDENCE_MAX_BYTES + 1);
-    huge.set([0xff, 0xd8, 0xff]);
-    expect(evidenceType(huge)).toBeNull();
+    const sized = (start: ArrayLike<number>, size: number) => {
+      const bytes = new Uint8Array(size);
+      bytes.set(start);
+      return evidenceType(bytes);
+    };
+    const jpeg = [0xff, 0xd8, 0xff];
+    expect(sized(jpeg, EVIDENCE_IMAGE_MAX_BYTES)).toBe("image/jpeg");
+    expect(sized(jpeg, EVIDENCE_IMAGE_MAX_BYTES + 1)).toBeNull();
+    expect(sized(replay, EVIDENCE_MAX_BYTES)).toBe("application/octet-stream");
+    expect(sized(replay, EVIDENCE_MAX_BYTES + 1)).toBeNull();
   });
 });
 
 describe("evidenceFileName", () => {
+  it("reconoce las capturas en WebP por su nombre", () => {
+    const name = chatFileName(ID, ID, "image/webp");
+    expect(isEvidenceFileName(name)).toBe(true);
+    expect(evidenceTypeOf(name)).toBe("image/webp");
+  });
+
   it("guarda las repeticiones con su extensión y las vuelve a reconocer", () => {
     const name = evidenceFileName(ID, "a", "application/octet-stream", 5);
     expect(name).toBe(`${ID}-a-5.replay`);

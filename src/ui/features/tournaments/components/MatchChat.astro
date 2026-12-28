@@ -2,7 +2,7 @@
 import "./match-chat.scss";
 import "@/ui/shared/components/button/button.scss";
 import { REASON_LENGTH } from "@/domain/tournaments/decision";
-import { CHAT_MESSAGE_MAX } from "@/domain/tournaments/match-chat";
+import { CHAT_FILES_MAX, CHAT_MESSAGE_MAX } from "@/domain/tournaments/match-chat";
 import { createTranslator, type Locale } from "@/ui/i18n";
 
 interface Props {
@@ -37,6 +37,7 @@ const tModeration = createTranslator(locale, "tournaments.match.chat.moderation"
   data-file-image={t("file_image")}
   data-file-replay={t("file_replay")}
   data-invalid-file={t("invalid_file")}
+  data-file-limit={t("file_limit", { max: CHAT_FILES_MAX })}
   data-too-fast={t("too_fast")}
   data-failed={t("failed")}
   data-muted={t("muted")}
@@ -55,7 +56,7 @@ const tModeration = createTranslator(locale, "tournaments.match.chat.moderation"
   {!isAdmin && (
     <div>
       <h2 class="match-chat__title">{t("title")}</h2>
-      <p class="match-chat__hint">{t("hint")}</p>
+      <p class="match-chat__hint">{t("hint", { max: CHAT_FILES_MAX })}</p>
     </div>
   )}
   <p class="match-chat__hint" data-empty>

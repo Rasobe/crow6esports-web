@@ -59,6 +59,13 @@ export function createSupabasePlayerChat(client: SupabaseClient): PlayerMatchCha
         toMessage(row, row.is_mine),
       );
     },
+    async checkCanAttach(matchId) {
+      const { error } = await client.rpc("check_match_message", {
+        p_match_id: matchId,
+        p_with_file: true,
+      });
+      check("check the chat attachment", error);
+    },
     async send(matchId, body, fileName) {
       const { error } = await client.rpc("send_match_message", {
         p_match_id: matchId,
@@ -103,6 +110,8 @@ export function createSupabaseAdminChat(client: SupabaseClient): MatchChat {
         isMuted: row.is_muted,
       }));
     },
+    // El staff no tiene límite de archivos
+    async checkCanAttach() {},
     async send(matchId, body, fileName) {
       const { error } = await client
         .from("tournament_messages")

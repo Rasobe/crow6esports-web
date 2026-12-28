@@ -1,6 +1,8 @@
 import type { SeriesSlot } from "@/domain/brackets/series";
 
 export const CHAT_MESSAGE_MAX = 500;
+/** Archivos por equipo y partido. Lo hace cumplir la base de datos (`check_match_message`). */
+export const CHAT_FILES_MAX = 10;
 
 export interface ChatMessage {
   id: number;
@@ -21,6 +23,8 @@ export interface ChatMessage {
 export interface MatchChat {
   /** Los posteriores a ese id, del más antiguo al más nuevo. */
   list(matchId: string, after: number): Promise<ChatMessage[]>;
+  /** Falla con el motivo si no podría mandar un archivo: se mira antes de guardarlo. */
+  checkCanAttach(matchId: string): Promise<void>;
   /** `fileName` es una prueba ya guardada; con ella el texto puede ir vacío. */
   send(matchId: string, body: string, fileName: string | null): Promise<void>;
 }
@@ -47,6 +51,7 @@ const CHAT_ERRORS = [
   "not_in_match",
   "too_fast",
   "muted",
+  "file_limit",
   "not_reportable",
 ] as const;
 export type ChatErrorCode = (typeof CHAT_ERRORS)[number];
