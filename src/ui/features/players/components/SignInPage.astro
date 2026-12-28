@@ -1,8 +1,10 @@
 ---
 import "./player-profile.scss";
-import "@/ui/shared/components/button/button.scss";
+import "./provider-button.scss";
+import { GOOGLE_SIGN_IN_ENABLED } from "@config/auth";
 import { createTranslator } from "@/ui/i18n";
 import { PageHeader } from "@/ui/shared/components";
+import { Icon } from "@/ui/shared/components/icons";
 import { providerSignInHref } from "@/ui/shared/lib/sign-in";
 
 interface Props {
@@ -20,20 +22,30 @@ const t = createTranslator(Astro.locals.locale, "signin");
   <section class="player-profile__block player-panel sign-in">
     <div class="sign-in__options">
       <a
-        class="btn btn--primary btn--lg"
+        class="provider-button provider-button--discord"
         href={providerSignInHref("discord", next)}
         data-astro-reload
       >
+        <Icon name="discord" size={24} class="provider-button__logo" />
         {t("discord")}
       </a>
-      <a
-        class="btn btn--outline btn--lg"
-        href={providerSignInHref("google", next)}
-        data-astro-reload
-      >
-        {t("google")}
-      </a>
+      {GOOGLE_SIGN_IN_ENABLED && (
+        <a
+          class="provider-button provider-button--google"
+          href={providerSignInHref("google", next)}
+          data-astro-reload
+        >
+          <img
+            class="provider-button__logo"
+            src="/images/brands/google-g.png"
+            alt=""
+            width="24"
+            height="24"
+          />
+          {t("google")}
+        </a>
+      )}
     </div>
-    <p class="player-profile__note">{t("note")}</p>
+    {GOOGLE_SIGN_IN_ENABLED && <p class="player-profile__note">{t("note")}</p>}
   </section>
 </div>

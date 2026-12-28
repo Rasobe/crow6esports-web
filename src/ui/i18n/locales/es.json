@@ -2052,7 +2052,7 @@
     "description": "Con tu cuenta juegas a las predicciones, tienes perfil de jugador y creas o te unes a equipos.",
     "discord": "Entrar con Discord",
     "google": "Entrar con Google",
-    "note": "Discord y Google son cuentas distintas: entra siempre con la misma para no perder tu perfil."
+    "note": "Si tu Discord y tu Google usan el mismo correo, entras en la misma cuenta. Si no, son cuentas distintas: entra siempre con la misma para no perder tu perfil."
   },
   "teams": {
     "seo": {

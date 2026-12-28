@@ -2052,7 +2052,7 @@
     "description": "With your account you play the predictions, get a player profile and create or join teams.",
     "discord": "Sign in with Discord",
     "google": "Sign in with Google",
-    "note": "Discord and Google are separate accounts: always use the same one so you keep your profile."
+    "note": "If your Discord and Google use the same email, you get the same account. If not, they are separate accounts: always use the same one so you keep your profile."
   },
   "teams": {
     "seo": {

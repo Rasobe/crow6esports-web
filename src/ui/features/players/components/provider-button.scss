@@ -1,0 +1,59 @@
+@use "styles/layers";
+
+// La guía de Google fija su letra, sus colores y los márgenes de la G; el de Discord los
+// comparte para que ninguno destaque más que el otro.
+@font-face {
+  font-family: "Google Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/google-sans-500.woff2") format("woff2");
+}
+
+@layer components {
+  .provider-button {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    padding: 0.5rem 0.875rem;
+    font-family: "Google Sans", var(--ff-body);
+    font-size: var(--fs-md);
+    font-weight: 500;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    transition: background var(--duration-fast) var(--ease-standard);
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 4px;
+    }
+  }
+
+  .provider-button__logo {
+    flex-shrink: 0;
+  }
+
+  .provider-button--discord {
+    color: var(--text-primary);
+    background: var(--discord);
+
+    &:hover {
+      background: var(--discord-hover);
+    }
+  }
+
+  .provider-button--google {
+    color: var(--google-text);
+    background: var(--google-bg);
+    border-color: var(--google-line);
+
+    &:hover {
+      background: var(--google-bg-hover);
+    }
+  }
+}
