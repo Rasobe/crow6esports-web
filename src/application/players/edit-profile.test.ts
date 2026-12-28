@@ -32,7 +32,8 @@ describe("updateProfileDetails", () => {
   it("works out each peak from its MMR, with the scale of its playlist", async () => {
     const repository = repositoryWith(profile);
     const result = await update(repository, {
-      trackerUrl: `${TRACKER}/overview`,
+      platform: "epic",
+      nick: `${TRACKER}/overview`,
       mmr: { "1v1": "1400", "2v2": "1400", "3v3": " 1900 " },
     });
     expect(result).toEqual({ ok: true, submitted: true, displayName: "Zen" });
@@ -49,7 +50,11 @@ describe("updateProfileDetails", () => {
 
   it("leaves out the playlists without MMR", async () => {
     const repository = repositoryWith(profile);
-    await update(repository, { trackerUrl: TRACKER, mmr: { "1v1": "", "2v2": "1435" } });
+    await update(repository, {
+      platform: "epic",
+      nick: TRACKER,
+      mmr: { "1v1": "", "2v2": "1435" },
+    });
     expect(repository.saveDetails).toHaveBeenCalledWith({
       trackerUrl: TRACKER,
       ranks: { "2v2": { rank: "grand_champion_1", mmr: 1435 } },
@@ -58,13 +63,15 @@ describe("updateProfileDetails", () => {
 
   it("clears the link when it is left empty", async () => {
     const repository = repositoryWith(profile);
-    await update(repository, { trackerUrl: " ", mmr: {} });
+    await update(repository, { platform: "epic", nick: " ", mmr: {} });
     expect(repository.saveDetails).toHaveBeenCalledWith({ trackerUrl: null, ranks: {} });
   });
 
   it("needs the tracker link before any peak", async () => {
     const repository = repositoryWith(profile);
-    expect(await update(repository, { trackerUrl: "", mmr: { "2v2": "1350" } })).toEqual({
+    expect(
+      await update(repository, { platform: "epic", nick: "", mmr: { "2v2": "1350" } }),
+    ).toEqual({
       ok: false,
       error: "tracker_required",
     });
@@ -74,7 +81,9 @@ describe("updateProfileDetails", () => {
   it("refuses an MMR that is not a whole number from 0 to 3000", async () => {
     const repository = repositoryWith(profile);
     for (const mmr of ["abc", "3001", "-5", "12.5"]) {
-      expect(await update(repository, { trackerUrl: TRACKER, mmr: { "2v2": mmr } })).toEqual({
+      expect(
+        await update(repository, { platform: "epic", nick: TRACKER, mmr: { "2v2": mmr } }),
+      ).toEqual({
         ok: false,
         error: "invalid_mmr",
       });
@@ -84,10 +93,37 @@ describe("updateProfileDetails", () => {
 
   it("refuses links it does not know", async () => {
     const repository = repositoryWith(profile);
-    expect(await update(repository, { trackerUrl: "https://evil.example/x", mmr: {} })).toEqual({
+    expect(
+      await update(repository, { platform: "epic", nick: "https://evil.example/x", mmr: {} }),
+    ).toEqual({
       ok: false,
       error: "invalid_tracker",
     });
+  });
+
+  it("builds the link from the platform and the nick", async () => {
+    const repository = repositoryWith(profile);
+    await update(repository, { platform: "xbl", nick: " Ana Gol ", mmr: {} });
+    expect(repository.saveDetails).toHaveBeenCalledWith({
+      trackerUrl: "https://rocketleague.tracker.network/rocket-league/profile/xbl/Ana%20Gol",
+      ranks: {},
+    });
+  });
+
+  it("keeps the saved link when the nick leads to the same profile", async () => {
+    const repository = repositoryWith({
+      ...profile,
+      trackerUrl: TRACKER,
+      ranks: [
+        { playlist: "2v2", rank: "champion_3", mmr: 1350, updatedAt: "2026-12-10T10:00:00Z" },
+      ],
+    });
+    expect(
+      await update(repository, { platform: "epic", nick: "zen", mmr: { "2v2": "1350" } }),
+    ).toMatchObject({ submitted: false });
+    expect(repository.saveDetails).toHaveBeenCalledWith(
+      expect.objectContaining({ trackerUrl: TRACKER }),
+    );
   });
 
   it("only asks for a review when something the staff checks has changed", async () => {
@@ -98,19 +134,21 @@ describe("updateProfileDetails", () => {
         { playlist: "2v2", rank: "champion_3", mmr: 1350, updatedAt: "2026-12-10T10:00:00Z" },
       ],
     };
-    const same = { trackerUrl: TRACKER, mmr: { "2v2": "1350" } };
+    const same = { platform: "epic", nick: TRACKER, mmr: { "2v2": "1350" } };
     expect(await update(repositoryWith(declared), same)).toMatchObject({ submitted: false });
     expect(
       await update(repositoryWith(declared), { ...same, mmr: { "2v2": "1400" } }),
     ).toMatchObject({ submitted: true });
     // Solo el enlace, sin peaks: no hay nada que verificar
-    expect(await update(repositoryWith(profile), { trackerUrl: TRACKER, mmr: {} })).toMatchObject({
+    expect(
+      await update(repositoryWith(profile), { platform: "epic", nick: TRACKER, mmr: {} }),
+    ).toMatchObject({
       submitted: false,
     });
   });
 
   it("needs a global account first", async () => {
-    expect(await update(repositoryWith(null), { trackerUrl: "", mmr: {} })).toEqual({
+    expect(await update(repositoryWith(null), { platform: "epic", nick: "", mmr: {} })).toEqual({
       ok: false,
       error: "no_profile",
     });
