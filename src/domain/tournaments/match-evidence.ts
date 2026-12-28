@@ -39,7 +39,7 @@ const EXTENSIONS: Record<EvidenceType, string> = {
   "application/octet-stream": "replay",
 };
 
-const FILE_NAME = /^[0-9a-f-]{36}-[ab]-\d+\.(jpg|png|replay)$/;
+const FILE_NAME = /^[0-9a-f-]{36}-([ab]-\d+|chat-[0-9a-f-]{36})\.(jpg|png|replay)$/;
 
 export const evidenceFileName = (
   matchId: string,
@@ -47,6 +47,10 @@ export const evidenceFileName = (
   type: EvidenceType,
   version: number,
 ) => `${matchId}-${slot}-${version}.${EXTENSIONS[type]}`;
+
+/** Empieza por el id del partido, como las demás pruebas: se borra con ellas. */
+export const chatFileName = (matchId: string, fileId: string, type: EvidenceType) =>
+  `${matchId}-chat-${fileId}.${EXTENSIONS[type]}`;
 
 export const isEvidenceFileName = (name: string) => FILE_NAME.test(name);
 
@@ -59,6 +63,7 @@ export const evidenceTypeOf = (fileName: string): EvidenceType => {
 
 export interface EvidenceFiles {
   save(fileName: string, bytes: Uint8Array, type: EvidenceType): Promise<void>;
+  remove(fileName: string): Promise<void>;
   /** Null si no existe. */
   read(fileName: string): Promise<Blob | null>;
   /** Borra todas las versiones de las pruebas de un partido; devuelve cuántas había. */

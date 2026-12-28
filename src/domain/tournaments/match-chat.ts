@@ -7,6 +7,8 @@ export interface ChatMessage {
   side: SeriesSlot | "admin";
   author: string;
   body: string;
+  /** La captura o la repetición adjunta; null si no lleva. */
+  fileName: string | null;
   sentAt: string;
   isMine: boolean;
   /** Lo ha ocultado el staff: el jugador lo recibe sin texto. */
@@ -19,7 +21,8 @@ export interface ChatMessage {
 export interface MatchChat {
   /** Los posteriores a ese id, del más antiguo al más nuevo. */
   list(matchId: string, after: number): Promise<ChatMessage[]>;
-  send(matchId: string, body: string): Promise<void>;
+  /** `fileName` es una prueba ya guardada; con ella el texto puede ir vacío. */
+  send(matchId: string, body: string, fileName: string | null): Promise<void>;
 }
 
 /** Lo que hace falta para avisar al staff de un reporte. */
@@ -34,6 +37,8 @@ export interface ChatReport {
 
 /** El chat con la sesión de un jugador, que además puede reportar lo que escribe el rival. */
 export interface PlayerMatchChat extends MatchChat {
+  /** Si puede abrir esa prueba: juega el partido y el mensaje no está oculto. */
+  canReadFile(fileName: string): Promise<boolean>;
   report(messageId: number): Promise<ChatReport>;
 }
 

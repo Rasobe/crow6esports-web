@@ -1832,7 +1832,7 @@
       },
       "tournaments": {
         "title": "Equipos y torneos",
-        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo. El staff puede apuntar notas internas sobre incidencias en los torneos y vetar a un jugador con un motivo, del que se le avisa. Las notas y los vetos no son públicos, puedes pedirnos los tuyos y se borran con tu cuenta.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana y las capturas y repeticiones subidas. Se conservan los equipos inscritos, el cuadro, los resultados y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
+        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido y los archivos que se adjuntan en él, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo. El staff puede apuntar notas internas sobre incidencias en los torneos y vetar a un jugador con un motivo, del que se le avisa. Las notas y los vetos no son públicos, puedes pedirnos los tuyos y se borran con tu cuenta.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana y las capturas y repeticiones subidas. Se conservan los equipos inscritos, el cuadro, los resultados y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
       },
       "notifications": {
         "title": "Avisos de la web",
@@ -2351,7 +2351,12 @@
       },
       "chat": {
         "title": "Chat del partido",
-        "hint": "Lo leen los dos equipos y los admins.",
+        "hint": "Lo leen los dos equipos y los admins. Para mandar una prueba, adjunta una captura o la repetición (máximo 4 MB) o pega el enlace a un clip.",
+        "attach": "Adjuntar",
+        "detach": "Quitar",
+        "file_image": "Ver captura",
+        "file_replay": "Descargar repetición",
+        "invalid_file": "Ese archivo no vale: tiene que ser una imagen o una repetición (.replay) de 4 MB como máximo.",
         "empty": "Aún no hay mensajes.",
         "placeholder": "Escribe un mensaje",
         "send": "Enviar",
@@ -3409,6 +3414,7 @@
         "title": "Moderación del chat",
         "help": "Mensajes que han reportado los jugadores y quién no puede escribir. Lo que hagas aquí queda en el registro de decisiones, sin copiar el texto del mensaje.",
         "empty": "No hay mensajes reportados.",
+        "only_file": "Solo un archivo: ábrelo en el chat del partido.",
         "reports": "{count} reportes",
         "one_report": "1 reporte",
         "hidden": "Oculto",

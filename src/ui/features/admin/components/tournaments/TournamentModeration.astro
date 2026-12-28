@@ -44,7 +44,7 @@ const when = (iso: string) => formatWeekdayTime(ADMIN_LOCALE, new Date(iso));
               {report.isHidden && ` · ${t("hidden")}`}
               {report.isMuted && ` · ${t("muted")}`}
             </p>
-            <blockquote class="tournament-admin__quote">{report.body}</blockquote>
+            <blockquote class="tournament-admin__quote">{report.body || t("only_file")}</blockquote>
             <form method="post" action={action}>
               <input type="hidden" name="messageId" value={report.messageId} />
               {!report.isHidden && (

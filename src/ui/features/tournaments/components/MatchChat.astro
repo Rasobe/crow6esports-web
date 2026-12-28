@@ -33,6 +33,10 @@ const tModeration = createTranslator(locale, "tournaments.match.chat.moderation"
   data-moderate-action={moderateAction}
   data-reason-min={REASON_LENGTH.min}
   data-reason-max={REASON_LENGTH.max}
+  data-file-base={isAdmin ? "/api/admin/tournaments/evidence" : "/api/tournaments/chat-file"}
+  data-file-image={t("file_image")}
+  data-file-replay={t("file_replay")}
+  data-invalid-file={t("invalid_file")}
   data-too-fast={t("too_fast")}
   data-failed={t("failed")}
   data-muted={t("muted")}
@@ -65,14 +69,29 @@ const tModeration = createTranslator(locale, "tournaments.match.chat.moderation"
       name="body"
       maxlength={CHAT_MESSAGE_MAX}
       autocomplete="off"
-      required
       placeholder={t("placeholder")}
       aria-label={t("placeholder")}
     />
+    <label class="btn btn--ghost btn--md match-chat__attach">
+      {t("attach")}
+      <input
+        class="match-chat__file"
+        type="file"
+        name="file"
+        accept="image/*,.replay"
+        data-evidence
+      />
+    </label>
     <button type="submit" class="btn btn--primary btn--md">
       {t("send")}
     </button>
   </form>
+  <p class="match-chat__hint" data-chosen hidden>
+    <span></span>
+    <button type="button" class="match-chat__action">
+      {t("detach")}
+    </button>
+  </p>
   <p class="match-chat__error" role="alert"></p>
 </match-chat>
 
