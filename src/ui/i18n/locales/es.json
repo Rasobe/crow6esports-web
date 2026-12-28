@@ -2048,11 +2048,16 @@
       "title": "Entrar",
       "description": "Entra en Crow 6 con Discord o con Google."
     },
-    "title": "Entrar",
-    "description": "Con tu cuenta juegas a las predicciones, tienes perfil de jugador y creas o te unes a equipos.",
+    "title": "Entra en Crow 6",
+    "description": "Una sola cuenta para todo lo que juegas con nosotros.",
+    "perks": {
+      "predictions": "Predicciones",
+      "teams": "Equipos",
+      "tournaments": "Torneos"
+    },
     "discord": "Entrar con Discord",
     "google": "Entrar con Google",
-    "note": "Discord y Google son cuentas distintas: entra siempre con la misma para no perder tu perfil."
+    "note": "Si usas el mismo correo en Discord y en Google, es la misma cuenta. Si no, entra siempre con la misma."
   },
   "teams": {
     "seo": {
