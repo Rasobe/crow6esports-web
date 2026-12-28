@@ -19,17 +19,11 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("signInUrl", () => {
   it("asks Discord to skip the screen for players who already accepted", async () => {
-    const params = paramsOf(await playerAuth().signInUrl("discord", CALLBACK));
+    const params = paramsOf(await playerAuth().signInUrl(CALLBACK));
 
     expect(params.get("provider")).toBe("discord");
     expect(params.get("prompt")).toBe("none");
     expect(params.get("redirect_to")).toBe(CALLBACK);
-  });
-
-  it("leaves Google with its own default", async () => {
-    const params = paramsOf(await playerAuth().signInUrl("google", CALLBACK));
-
-    expect(params.has("prompt")).toBe(false);
   });
 });
 

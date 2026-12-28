@@ -4,7 +4,6 @@ import type {
   PlayerIdentity,
   PlayerPick,
   PlayerProfile,
-  SignInProvider,
 } from "./player";
 import type { GroupPick } from "./pickem-stage";
 import type { EventResult } from "./player-history";
@@ -42,8 +41,19 @@ export interface PlayerAccountRemover {
 /** La sesión del jugador (Discord o Google). */
 export interface PlayerAuth {
   getPlayer(): Promise<PlayerIdentity | null>;
-  /** URL de autorización del proveedor; null si no se ha podido iniciar. */
-  signInUrl(provider: SignInProvider, callbackUrl: string): Promise<string | null>;
+  /** URL de autorización de Discord; null si no se ha podido iniciar. */
+  signInUrl(callbackUrl: string): Promise<string | null>;
   completeSignIn(code: string): Promise<boolean>;
   signOut(): Promise<void>;
+}
+
+/** Entrar con Google pasando por la propia web, sin la dirección de Supabase de por medio. */
+export interface GoogleSignIn {
+  /** Recuerda a dónde volver y da la URL de Google a la que mandar al jugador. */
+  start(redirectUri: string, next: string): string;
+  /** Con lo que Google manda de vuelta. `next` es null si no se sabe a dónde iba. */
+  complete(
+    redirectUri: string,
+    answer: { code: string | null; state: string | null },
+  ): Promise<{ ok: boolean; next: string | null }>;
 }

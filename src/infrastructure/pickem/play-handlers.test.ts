@@ -6,7 +6,9 @@ import type { PlayerAuth, PlayerRepository } from "@/domain/pickem/player.reposi
 import {
   createDeleteAccountHandler,
   createDiscordCallbackHandler,
-  createSignInHandler,
+  createDiscordSignInHandler,
+  createGoogleCallbackHandler,
+  createGoogleSignInHandler,
   createGroupPredictionHandler,
   createPredictionHandler,
   createTermsHandler,
@@ -38,6 +40,7 @@ function context(overrides: Partial<PlayerAuth> = {}, repository: Partial<Player
     ...overrides,
   };
   const ctx: PlayerContext = {
+    google: null,
     auth,
     repositoryFor: () => repo,
     accountFor: vi.fn(),
@@ -89,20 +92,19 @@ describe("safeNext", () => {
 describe("Discord login", () => {
   it("sends the player to Discord with a callback back to the site", async () => {
     const { ctx, auth } = context();
-    const response = await createSignInHandler("discord")(
+    const response = await createDiscordSignInHandler()(
       new URL(`${ORIGIN}/api/pickem/auth/discord?next=/en/predictions/play`),
       ctx,
     );
 
     expect(location(response)).toBe("https://discord.com/oauth2/authorize?x=1");
     expect(auth.signInUrl).toHaveBeenCalledWith(
-      "discord",
       `${ORIGIN}/api/pickem/auth/callback?next=%2Fen%2Fpredictions%2Fplay`,
     );
   });
 
   it("explains when login is not configured", async () => {
-    const response = await createSignInHandler("discord")(
+    const response = await createDiscordSignInHandler()(
       new URL(`${ORIGIN}/api/pickem/auth/discord`),
       null,
     );
@@ -122,6 +124,50 @@ describe("Discord login", () => {
 
     expect(location(ok)).toBe("/es/predictions/play");
     expect(location(missing)).toBe("/es/predictions/play?error=login_failed");
+  });
+});
+
+describe("google sign-in", () => {
+  const REDIRECT = `${ORIGIN}/api/pickem/auth/google-callback`;
+  const withGoogle = (complete: { ok: boolean; next: string | null }) => {
+    const google = {
+      start: vi.fn().mockReturnValue("https://accounts.google.com/x"),
+      complete: vi.fn().mockResolvedValue(complete),
+    };
+    return { google, ctx: { ...context().ctx, google } };
+  };
+
+  it("goes to Google and comes back to our own domain", async () => {
+    const { google, ctx } = withGoogle({ ok: true, next: "/es/account" });
+    const start = await createGoogleSignInHandler()(
+      new URL(`${ORIGIN}/api/pickem/auth/google?next=/es/account`),
+      ctx,
+    );
+    const back = await createGoogleCallbackHandler()(new URL(`${REDIRECT}?code=c&state=s`), ctx);
+
+    expect(location(start)).toBe("https://accounts.google.com/x");
+    expect(google.start).toHaveBeenCalledWith(REDIRECT, "/es/account");
+    expect(google.complete).toHaveBeenCalledWith(REDIRECT, { code: "c", state: "s" });
+    expect(location(back)).toBe("/es/account");
+  });
+
+  it("explains a failure and never leaves the site", async () => {
+    const failed = withGoogle({ ok: false, next: "/es/account" }).ctx;
+    const outside = withGoogle({ ok: true, next: "https://evil.example" }).ctx;
+    const handle = createGoogleCallbackHandler();
+
+    expect(location(await handle(new URL(REDIRECT), failed))).toBe(
+      "/es/account?error=login_failed",
+    );
+    expect(location(await handle(new URL(REDIRECT), outside))).toBe("/es/predictions/play");
+    expect(
+      location(
+        await createGoogleSignInHandler()(
+          new URL(`${ORIGIN}/api/pickem/auth/google`),
+          context().ctx,
+        ),
+      ),
+    ).toBe("/es/predictions/play?error=login_unavailable");
   });
 });
 

@@ -3,6 +3,7 @@ import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { AstroCookies } from "astro";
 import { displayNameFrom, type PlayerIdentity } from "@/domain/pickem/player";
 import type { PlayerAuth } from "@/domain/pickem/player.repository";
+import type { GoogleTokens } from "./google-sign-in";
 
 interface PlayerAuthConfig {
   url: string;
@@ -22,6 +23,8 @@ export interface PlayerSession {
   auth: PlayerAuth;
   /** Cliente con la sesión del jugador: lo que escribe pasa por sus reglas RLS. */
   client: SupabaseClient;
+  /** Abre la sesión del jugador con lo que ha devuelto Google. */
+  openGoogleSession: (tokens: GoogleTokens) => Promise<boolean>;
 }
 
 const avatarFrom = (metadata: Record<string, unknown>): string | null => {
@@ -78,14 +81,16 @@ export function createSupabasePlayerSession({
       }
     },
 
-    async signInUrl(provider, callbackUrl) {
-      // De Discord basta con el perfil; Google usa sus permisos por defecto (perfil y email)
-      const scopes = provider === "discord" ? "identify" : undefined;
-      // Sin `prompt`, Discord vuelve a pedir permiso cada vez aunque ya se lo hubieran dado
-      const queryParams = provider === "discord" ? { prompt: "none" } : undefined;
+    async signInUrl(callbackUrl) {
       const { data, error } = await client.auth.signInWithOAuth({
-        provider,
-        options: { redirectTo: callbackUrl, scopes, queryParams, skipBrowserRedirect: true },
+        provider: "discord",
+        options: {
+          redirectTo: callbackUrl,
+          scopes: "identify",
+          // Sin `prompt`, Discord vuelve a pedir permiso cada vez aunque ya se lo hubieran dado
+          queryParams: { prompt: "none" },
+          skipBrowserRedirect: true,
+        },
       });
       return error ? null : data.url;
     },
@@ -110,5 +115,18 @@ export function createSupabasePlayerSession({
     },
   };
 
-  return { auth, client };
+  return {
+    auth,
+    client,
+    async openGoogleSession({ idToken, accessToken, nonce }) {
+      const { error } = await client.auth.signInWithIdToken({
+        provider: "google",
+        token: idToken,
+        access_token: accessToken,
+        nonce,
+      });
+      if (error) console.error("Supabase rejected the Google sign-in", error.message);
+      return !error;
+    },
+  };
 }
