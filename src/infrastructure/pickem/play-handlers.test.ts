@@ -133,7 +133,7 @@ describe("terms", () => {
     expect(location(await handle(form({ terms: "on" }), ctx))).toBe(
       "/es/predictions/play?error=consent_required",
     );
-    expect(location(await handle(form({ terms: "on", age: "on" }), ctx))).toBe(
+    expect(location(await handle(form({ name: "Rasobe", terms: "on", age: "on" }), ctx))).toBe(
       "/es/predictions/play",
     );
     expect(repo.acceptTerms).toHaveBeenCalledTimes(1);

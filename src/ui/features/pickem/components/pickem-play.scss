@@ -31,6 +31,11 @@
     color: var(--text-secondary);
   }
 
+  .pickem-play__name {
+    width: 100%;
+    max-width: 24rem;
+  }
+
   .pickem-play__check {
     display: flex;
     align-items: flex-start;

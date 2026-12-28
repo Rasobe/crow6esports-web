@@ -3,11 +3,11 @@ import "../pickem/pickem-admin.scss";
 import "./players-admin.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { AdminRole } from "@/domain/admin/admin-access";
+import { DISPLAY_NAME_MAX } from "@/domain/players/display-name";
 import {
   BAN_REASON_MAX,
   BAN_REASON_MIN,
   canDeleteNote,
-  DISPLAY_NAME_MAX,
   isBanActive,
   PLAYER_NOTE_MAX,
   type AdminPlayerDetail,

@@ -2,14 +2,16 @@ import { isSeriesLocked, isValidScore, type PickemSeries } from "./pickem-series
 import type { GroupPick } from "./pickem-stage";
 import type { SeriesPick } from "./scoring";
 
-/** Quien juega, tal como lo devuelve Discord al entrar. */
+/** Quien juega, tal como lo devuelve Discord o Google al entrar. */
 export interface PlayerIdentity {
   userId: string;
-  displayName: string;
+  /** Su nombre en Discord; null si solo se sabe el de Google, que es el real y no se enseña. */
+  displayName: string | null;
   avatarUrl: string | null;
 }
 
 export interface PlayerProfile extends PlayerIdentity {
+  displayName: string;
   /** Aceptación de las bases y de tener 14 años o más. */
   acceptedTermsAt: string;
   publicId: string;
@@ -92,13 +94,19 @@ export function pointsAgainstAi(
   return ai && own ? own.points - ai.points : null;
 }
 
-/** Nombre a mostrar: el global de Discord si lo hay; si no, el de usuario. */
-export function displayNameFrom(metadata: Record<string, unknown>): string | null {
+/**
+ * Nombre a proponer: el global de Discord si lo hay; si no, el de usuario. Con Google enlazado, los
+ * demás campos pueden traer el nombre y los apellidos reales: solo vale el global de Discord.
+ */
+export function displayNameFrom(
+  metadata: Record<string, unknown>,
+  providers: readonly string[],
+): string | null {
   const candidates = [
     (metadata.custom_claims as Record<string, unknown> | undefined)?.global_name,
-    metadata.full_name,
-    metadata.name,
-    metadata.user_name,
+    ...(providers.includes("google")
+      ? []
+      : [metadata.full_name, metadata.name, metadata.user_name]),
   ];
   const name = candidates.find(
     (value): value is string => typeof value === "string" && value.trim() !== "",

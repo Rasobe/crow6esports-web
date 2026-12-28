@@ -1431,7 +1431,7 @@
     "play": {
       "seo": {
         "title": "Haz tus predicciones de la RLCS gratis",
-        "description": "Predice el ganador y el marcador de cada serie de la RLCS, entra con Discord y compite en el ranking contra la IA de Crow 6. Gratis y sin apuestas."
+        "description": "Predice el ganador y el marcador de cada serie de la RLCS, entra con Discord o Google y compite en el ranking contra la IA de Crow 6. Gratis y sin apuestas."
       },
       "intro": "Predice cada serie, suma puntos y mide tu ojo contra la IA de Crow 6. Gratis, sin apuestas y sin dinero de por medio.",
       "scoring": {
@@ -1444,8 +1444,8 @@
       },
       "guest": {
         "title": "Entra para jugar",
-        "text": "Usamos tu cuenta de Discord para identificarte. En el ranking solo aparece tu nombre de Discord; Discord también nos envía tu email, que no publicamos. Solo te escribimos si activas los recordatorios de torneos en tu cuenta.",
-        "cta": "Entrar con Discord",
+        "text": "Entra con tu cuenta y elige tu nombre de jugador: es lo único que sale en el ranking. Tu email no lo publicamos, y solo te escribimos si activas los recordatorios de torneos en tu cuenta.",
+        "cta": "Entrar",
         "title_finished": "Entra para ver tus predicciones"
       },
       "consent": {
@@ -1454,7 +1454,9 @@
         "terms_before": "He leído y acepto las",
         "terms_link": "bases de las predicciones",
         "age": "Tengo 14 años o más.",
-        "submit": "Empezar a jugar"
+        "submit": "Empezar a jugar",
+        "name": "Nombre de jugador",
+        "name_hint": "Lo verá todo el mundo en el ranking, en tu perfil y en los torneos. Mejor tu nick que tu nombre real."
       },
       "player": {
         "playing_as": "Juegas como {name}",
@@ -1504,7 +1506,7 @@
           "invalid_score": "Ese marcador no encaja con el ganador.",
           "invalid_winner": "Ese equipo no juega esta serie.",
           "teams_missing": "Aún no se conocen los dos equipos.",
-          "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
+          "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
           "no_profile": "Acepta las bases para poder jugar.",
           "failed": "No se pudo guardar. Inténtalo de nuevo."
         },
@@ -1550,12 +1552,13 @@
       },
       "notices": {
         "login_unavailable": "El inicio de sesión aún no está disponible.",
-        "login_failed": "No se pudo entrar con Discord. Inténtalo de nuevo.",
-        "login_required": "Entra con Discord para seguir.",
+        "login_failed": "No se pudo entrar. Inténtalo de nuevo.",
+        "login_required": "Entra con tu cuenta para seguir.",
         "consent_required": "Marca las dos casillas para empezar.",
         "delete_not_confirmed": "Marca la casilla de confirmación para borrar tus datos.",
         "failed": "Algo ha fallado. Inténtalo de nuevo.",
-        "deleted": "Hemos borrado tu cuenta y tus predicciones."
+        "deleted": "Hemos borrado tu cuenta y tus predicciones.",
+        "invalid_name": "Escribe un nombre de jugador de 64 caracteres como máximo."
       },
       "terms": {
         "seo": {
@@ -1575,7 +1578,7 @@
           },
           "who": {
             "title": "Quién puede jugar",
-            "body": "Cualquier persona de 14 años o más con una cuenta de Discord. Cada persona juega con una sola cuenta."
+            "body": "Cualquier persona de 14 años o más con una cuenta de Discord o de Google. Cada persona juega con una sola cuenta."
           },
           "how": {
             "title": "Cómo se juega y se puntúa",
@@ -1583,11 +1586,11 @@
           },
           "ranking": {
             "title": "Ranking público",
-            "body": "El ranking y tu perfil público de jugador muestran tu nombre de Discord y, por cada evento, tus puntos, tus aciertos, tu puesto y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
+            "body": "El ranking y tu perfil público de jugador muestran el nombre de jugador que elijas y, por cada evento, tus puntos, tus aciertos, tu puesto y cuántas predicciones has hecho. Tus predicciones concretas no se publican."
           },
           "data": {
             "title": "Tus datos",
-            "body": "Al entrar con Discord recibimos tu identificador, tu nombre, tu avatar y tu email, y guardamos tus predicciones y la fecha en que aceptas estas bases. Los usamos solo para el juego y el ranking (el email identifica tu cuenta y no lo publicamos; solo te escribimos si activas los recordatorios de torneos en tu cuenta), con tu consentimiento como base legal. Los guardamos mientras tengas la cuenta y se alojan en Supabase (servidores en la Unión Europea) y Vercel. Puedes borrarlos cuando quieras con el botón «Borrar mis datos», y también pedir acceso, rectificación o supresión escribiéndonos. Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos."
+            "body": "Al entrar con Discord o con Google recibimos tu identificador, tu nombre, tu foto y tu email. Si entras con Google, no publicamos ni ese nombre ni esa foto. Guardamos también tu nombre de jugador, tus predicciones y la fecha en que aceptas estas bases. Los usamos solo para el juego y el ranking (el email identifica tu cuenta y no lo publicamos; solo te escribimos si activas los recordatorios de torneos en tu cuenta), con tu consentimiento como base legal. Los guardamos mientras tengas la cuenta y se alojan en Supabase (servidores en la Unión Europea) y Vercel. Puedes borrarlos cuando quieras con el botón «Borrar mis datos», y también pedir acceso, rectificación o supresión escribiéndonos. Si crees que no tratamos bien tus datos, puedes reclamar ante la Agencia Española de Protección de Datos."
           },
           "conduct": {
             "title": "Juego limpio",
@@ -1689,7 +1692,7 @@
           "invalid_order": "Ese orden no encaja con los equipos del grupo. Recarga la página.",
           "invalid": "Ese orden no encaja con los equipos del grupo. Recarga la página.",
           "not_found": "Este grupo ya no existe. Recarga la página.",
-          "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
+          "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
           "no_profile": "Acepta las bases para poder jugar.",
           "forbidden": "No se pudo guardar. Recarga la página.",
           "failed": "No se pudo guardar. Inténtalo de nuevo."
@@ -1824,11 +1827,11 @@
       },
       "pickem": {
         "title": "Predicciones RLCS",
-        "body": "Si juegas a las predicciones entras con Discord, que nos envía tu identificador, tu nombre, tu avatar y tu email. Guardamos además tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de Discord con tus puntos; el email identifica tu cuenta y no lo publicamos. Solo lo usamos para escribirte si activas los recordatorios de torneos (más abajo).\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta. Para jugar tienes que tener 14 años o más."
+        "body": "Si juegas a las predicciones entras con Discord o con Google, que nos envían tu identificador, tu nombre, tu foto y tu email. Si entras con Google, no publicamos ni ese nombre ni esa foto. Guardamos además el nombre de jugador que elijas, tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de jugador con tus puntos; el email identifica tu cuenta y no lo publicamos. Solo lo usamos para escribirte si activas los recordatorios de torneos (más abajo).\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta. Para jugar tienes que tener 14 años o más."
       },
       "profile": {
         "title": "Perfil de jugador y verificación de rangos",
-        "body": "Al aceptar las bases de las predicciones se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web: predicciones, equipos y torneos. Es público y muestra tu nombre y tu avatar de Discord, la fecha en que te uniste, tus resultados en las predicciones (puntos, aciertos y puesto, nunca tus predicciones concretas), tus equipos y los torneos en los que has jugado. También sales en el listado público de jugadores.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y tu peak de cada modo con su MMR. Son opcionales, pero hacen falta para inscribirte en torneos. El staff los comprueba a mano en RL Tracker, y tu perfil enseña el rango, el MMR y si están verificados, pendientes o sin verificar. No leemos ni copiamos datos de RL Tracker de forma automática: solo guardamos el enlace y lo que escribes tú.\n\nDe cada verificación guardamos cuándo la enviaste, el resultado, cuándo y qué miembro del staff la revisó y, si se rechaza, el motivo, que te enseñamos en tu cuenta. Una cuenta de RL Tracker solo puede estar verificada en un perfil; para comprobarlo, el staff ve qué otros perfiles usan el mismo enlace. Cuando envías tus rangos, el staff recibe un aviso con tu nombre en su canal privado de Discord.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil»; si quitas tus peaks, se borra también su verificación."
+        "body": "Al aceptar las bases de las predicciones se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web: predicciones, equipos y torneos. Es público y muestra tu nombre de jugador, tu avatar de Discord (si entras con Google, la inicial de tu nombre de jugador), la fecha en que te uniste, tus resultados en las predicciones (puntos, aciertos y puesto, nunca tus predicciones concretas), tus equipos y los torneos en los que has jugado. También sales en el listado público de jugadores.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y tu peak de cada modo con su MMR. Son opcionales, pero hacen falta para inscribirte en torneos. El staff los comprueba a mano en RL Tracker, y tu perfil enseña el rango, el MMR y si están verificados, pendientes o sin verificar. No leemos ni copiamos datos de RL Tracker de forma automática: solo guardamos el enlace y lo que escribes tú.\n\nDe cada verificación guardamos cuándo la enviaste, el resultado, cuándo y qué miembro del staff la revisó y, si se rechaza, el motivo, que te enseñamos en tu cuenta. Una cuenta de RL Tracker solo puede estar verificada en un perfil; para comprobarlo, el staff ve qué otros perfiles usan el mismo enlace. Cuando envías tus rangos, el staff recibe un aviso con tu nombre en su canal privado de Discord.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil»; si quitas tus peaks, se borra también su verificación."
       },
       "tournaments": {
         "title": "Equipos y torneos",
@@ -1840,7 +1843,7 @@
       },
       "reminders": {
         "title": "Recordatorios de torneos por correo",
-        "body": "Son opcionales y vienen desactivados. Si los activas en tu cuenta, te escribimos al correo de tu cuenta de Discord el día antes de cada torneo en el que juegas, cuando se abre su check-in y, si dura dos días y sigues en juego, unas horas antes del segundo, en el idioma en que los activaste. Guardamos esa preferencia y qué recordatorio te hemos enviado de cada torneo, para no repetirlo. No usamos el correo para nada más.\n\nLa base legal es tu consentimiento. Puedes retirarlo cuando quieras desactivándolos en tu cuenta (cada correo trae el enlace). El registro de envíos se borra al borrar tu cuenta o el torneo."
+        "body": "Son opcionales y vienen desactivados. Si los activas en tu cuenta, te escribimos al correo de la cuenta con la que entras el día antes de cada torneo en el que juegas, cuando se abre su check-in y, si dura dos días y sigues en juego, unas horas antes del segundo, en el idioma en que los activaste. Guardamos esa preferencia y qué recordatorio te hemos enviado de cada torneo, para no repetirlo. No usamos el correo para nada más.\n\nLa base legal es tu consentimiento. Puedes retirarlo cuando quieras desactivándolos en tu cuenta (cada correo trae el enlace). El registro de envíos se borra al borrar tu cuenta o el torneo."
       },
       "contact": {
         "title": "Contacto",
@@ -1852,11 +1855,11 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "Solo usamos cookies técnicas, necesarias para que funcionen partes concretas de la web: la sesión de tu cuenta cuando entras con Discord y la del panel interno del club. No usamos cookies publicitarias ni de seguimiento, por eso no te pedimos consentimiento con un aviso de cookies.\n\nPara que la cabecera salga bien desde el principio, tu navegador guarda en su almacenamiento local la inicial de tu nombre y la dirección de tu avatar. No se envía a nadie y se borra al cerrar sesión.\n\nEl vídeo de la portada no se carga hasta que pulsas en él. Al reproducirlo, YouTube lo sirve en su modo de privacidad mejorada y puede usar sus propias cookies según su política."
+        "body": "Solo usamos cookies técnicas, necesarias para que funcionen partes concretas de la web: la sesión de tu cuenta cuando entras con Discord o con Google y la del panel interno del club. No usamos cookies publicitarias ni de seguimiento, por eso no te pedimos consentimiento con un aviso de cookies.\n\nPara que la cabecera salga bien desde el principio, tu navegador guarda en su almacenamiento local la inicial de tu nombre y la dirección de tu avatar. No se envía a nadie y se borra al cerrar sesión.\n\nEl vídeo de la portada no se carga hasta que pulsas en él. Al reproducirlo, YouTube lo sirve en su modo de privacidad mejorada y puede usar sus propias cookies según su política."
       },
       "processors": {
         "title": "Con quién compartimos tus datos",
-        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts y de los recordatorios de torneos a quien los activa), Discord (inicio de sesión y avisos internos al canal privado del staff) y Sentry (registro de los errores técnicos de la web, para arreglarlos: la página, el navegador y el error, sin tu nombre ni tu correo).\n\nVercel, Resend y Sentry son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
+        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts y de los recordatorios de torneos a quien los activa), Discord (inicio de sesión y avisos internos al canal privado del staff), Google (inicio de sesión) y Sentry (registro de los errores técnicos de la web, para arreglarlos: la página, el navegador y el error, sin tu nombre ni tu correo).\n\nVercel, Resend y Sentry son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
       },
       "rights": {
         "title": "Tus derechos",
@@ -1864,7 +1867,7 @@
       },
       "minors": {
         "title": "Menores",
-        "body": "Para presentarte a los tryouts o crear una cuenta (y con ella jugar a las predicciones, unirte a equipos y entrar en torneos) tienes que tener 14 años o más: en España es la edad a partir de la cual puedes dar tú mismo tu consentimiento. Si descubrimos que alguien menor de 14 años nos ha dado datos, borramos su cuenta y sus datos. Si eres su padre, madre o tutor, escríbenos a {email} y lo haremos.\n\nTu perfil enseña tu nombre y tu avatar de Discord. Si eres menor, te recomendamos que no muestren tu nombre real ni tu cara.\n\nEl chat de los partidos solo lo leen los dos equipos y el staff, que lo modera: si un mensaje te molesta, repórtalo y el staff puede ocultarlo o silenciar a su autor."
+        "body": "Para presentarte a los tryouts o crear una cuenta (y con ella jugar a las predicciones, unirte a equipos y entrar en torneos) tienes que tener 14 años o más: en España es la edad a partir de la cual puedes dar tú mismo tu consentimiento. Si descubrimos que alguien menor de 14 años nos ha dado datos, borramos su cuenta y sus datos. Si eres su padre, madre o tutor, escríbenos a {email} y lo haremos.\n\nTu perfil enseña el nombre de jugador que elijas y tu avatar de Discord. Si eres menor, te recomendamos que no muestren tu nombre real ni tu cara.\n\nEl chat de los partidos solo lo leen los dos equipos y el staff, que lo modera: si un mensaje te molesta, repórtalo y el staff puede ocultarlo o silenciar a su autor."
       },
       "security": {
         "title": "Seguridad",
@@ -1953,8 +1956,8 @@
       "title": "Editar perfil",
       "description": "Enlaza tu perfil de RL Tracker y declara tu peak con su MMR en cada modo. El staff lo verifica a mano: hace falta para inscribirte en torneos.",
       "login_title": "Entra para editar tu perfil",
-      "login_text": "Tu perfil va unido a tu cuenta de Discord.",
-      "login_button": "Entrar con Discord",
+      "login_text": "Tu perfil va unido a la cuenta con la que entras.",
+      "login_button": "Entrar",
       "no_profile": "Tu perfil se crea al aceptar las bases de las predicciones. Hazlo una vez y vuelve aquí.",
       "no_profile_link": "Ir a predicciones",
       "tracker_label": "Nick exacto",
@@ -1968,12 +1971,12 @@
       "errors": {
         "invalid_tracker": "No hemos podido crear tu enlace de RL Tracker. Revisa el nick o pega la URL de tu perfil.",
         "no_profile": "Antes tienes que aceptar las bases de las predicciones.",
-        "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
+        "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
         "failed": "No se ha podido guardar. Inténtalo otra vez.",
         "tracker_required": "Para declarar tus peaks necesitas tu perfil de RL Tracker: pon tu nick.",
         "invalid_mmr": "El MMR tiene que ser un número entero entre 0 y 3000."
       },
-      "identity_hint": "El nombre y la foto vienen de la cuenta con la que entras.",
+      "identity_hint": "El nombre lo eliges al crear la cuenta. La foto es la de Discord.",
       "form_title": "Tus datos de juego",
       "mmr_label": "MMR del peak en {playlist}",
       "ranks_locked": "Primero busca tu perfil y pulsa «Sí, soy yo».",
@@ -2003,7 +2006,7 @@
       },
       "reminders": {
         "title": "Recordatorios por correo",
-        "text": "Te escribimos al correo de tu cuenta de Discord el día antes de cada torneo en el que juegas, cuando se abre su check-in y, si dura dos días y sigues en juego, unas horas antes del segundo. Nada más: sin publicidad ni boletines.",
+        "text": "Te escribimos al correo de la cuenta con la que entras el día antes de cada torneo en el que juegas, cuando se abre su check-in y, si dura dos días y sigues en juego, unas horas antes del segundo. Nada más: sin publicidad ni boletines.",
         "label": "Avisarme por correo de los torneos en los que juego",
         "save": "Guardar preferencia",
         "unavailable": "Ahora mismo no se puede consultar esta opción. Vuelve a intentarlo más tarde."
@@ -2020,12 +2023,12 @@
       "title": "Comunidad",
       "description": "Los jugadores que forman parte de la comunidad de Crow 6. Entra en cualquiera para ver sus rangos y su historial en las predicciones.",
       "search_label": "Buscar jugador",
-      "search_placeholder": "Nombre de Discord",
+      "search_placeholder": "Nombre de jugador",
       "count": "{n} jugadores",
       "no_rank": "Sin rango declarado",
       "no_results": "Ningún jugador coincide con esa búsqueda.",
       "empty": "Todavía no hay jugadores con perfil.",
-      "cta_text": "¿Aún no sales aquí? Entra con Discord, añade tus rangos y tu perfil aparecerá en la lista.",
+      "cta_text": "¿Aún no sales aquí? Entra, añade tus rangos y tu perfil aparecerá en la lista.",
       "cta_link": "Crear mi perfil",
       "count_one": "1 jugador",
       "pages_label": "Páginas de jugadores",
@@ -2140,7 +2143,7 @@
       "eyebrow": "Invitación de equipo",
       "title": "Te invitan a unirte a",
       "accept": "Unirme a {name}",
-      "guest": "Entra con tu cuenta de Discord y vuelves aquí para confirmar.",
+      "guest": "Entra con tu cuenta y vuelves aquí para confirmar.",
       "already": "Ya formas parte de este equipo.",
       "open_team": "Ver el equipo",
       "invalid_title": "Esta invitación no vale",
@@ -4158,7 +4161,7 @@
       "review_help": "Al verificar o rechazar se le avisa en la campana.",
       "profile_title": "Datos",
       "display_name": "Nombre",
-      "display_name_help": "Sale de Discord: si lo cambia allí, se actualizará al volver a entrar.",
+      "display_name_help": "Lo elige el jugador al crear su cuenta. Después solo lo puede cambiar el staff.",
       "tracker_url": "Enlace de RL Tracker",
       "tracker_help": "Si cambias el enlace, la verificación vuelve a pendiente.",
       "save_profile": "Guardar datos",
