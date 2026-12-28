@@ -15,6 +15,8 @@ import {
   SUPABASE_URL,
   TRYOUT_EMAIL_FROM,
   TRYOUT_EMAIL_TO,
+  GOOGLE_CLIENT_ID,
+  GOOGLE_CLIENT_SECRET,
 } from "astro:env/server";
 import type { PublicPlayerDirectory } from "@/domain/players/public-player.repository";
 import type { RankReviewRepository } from "@/domain/players/rank-review.repository";
@@ -91,6 +93,7 @@ import {
   createSupabaseLeaderboardReader,
   createSupabasePlayerRepository,
 } from "./pickem/player.supabase-repository";
+import { createGoogleSignIn } from "./pickem/google-sign-in";
 import { createSupabasePlayerSession } from "./pickem/supabase-player-auth";
 import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
 import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
@@ -205,7 +208,7 @@ function resolveAiPredictor(): AiPredictor | null {
  */
 function createPlayerContext(request: Request, cookies: AstroCookies): PlayerContext | null {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return null;
-  const { auth, client } = createSupabasePlayerSession({
+  const { auth, client, openGoogleSession } = createSupabasePlayerSession({
     url: SUPABASE_URL,
     anonKey: SUPABASE_ANON_KEY,
     request,
@@ -214,6 +217,16 @@ function createPlayerContext(request: Request, cookies: AstroCookies): PlayerCon
   });
   return {
     auth,
+    google:
+      GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+        ? createGoogleSignIn({
+            clientId: GOOGLE_CLIENT_ID,
+            clientSecret: GOOGLE_CLIENT_SECRET,
+            cookies,
+            secure: !import.meta.env.DEV,
+            openSession: openGoogleSession,
+          })
+        : null,
     repositoryFor: (userId) => createSupabasePlayerRepository(client, userId),
     accountFor: (userId) => createSupabasePlayerAccountRepository(client, userId),
     teamsFor: () => createSupabaseTeamAccount(client),

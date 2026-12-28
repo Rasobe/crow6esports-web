@@ -8,11 +8,11 @@ import { submitGroupPrediction } from "@/application/pickem/play-groups";
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type {
+  GoogleSignIn,
   PlayerAccountRemover,
   PlayerAuth,
   PlayerRepository,
 } from "@/domain/pickem/player.repository";
-import type { SignInProvider } from "@/domain/pickem/player";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
 import type { TeamAccount } from "@/domain/teams/team.repository";
 import type { TournamentAccount } from "@/domain/tournaments/tournament.repository";
@@ -24,6 +24,8 @@ import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin
 /** Lo que el endpoint monta por petición: la sesión del jugador (null sin SUPABASE_ANON_KEY). */
 export interface PlayerContext {
   auth: PlayerAuth;
+  /** Null sin GOOGLE_CLIENT_ID o GOOGLE_CLIENT_SECRET. */
+  google: GoogleSignIn | null;
   repositoryFor: (userId: string) => PlayerRepository;
   /** La cuenta global del jugador, compartida por todas las funcionalidades. */
   accountFor: (userId: string) => PlayerAccountRepository;
@@ -70,14 +72,14 @@ const json = (body: unknown, status = 200) =>
     headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 
-export function createSignInHandler(provider: SignInProvider) {
+export function createDiscordSignInHandler() {
   return async (url: URL, context: PlayerContext | null): Promise<Response> => {
     const next = safeNext(url.searchParams.get("next"));
     if (!context) return redirect(withParam(next, "error", "login_unavailable"));
 
     const callback = new URL("/api/pickem/auth/callback", url.origin);
     callback.searchParams.set("next", next);
-    const target = await context.auth.signInUrl(provider, callback.toString());
+    const target = await context.auth.signInUrl(callback.toString());
     return target ? redirect(target) : redirect(withParam(next, "error", "login_failed"));
   };
 }
@@ -90,6 +92,30 @@ export function createDiscordCallbackHandler() {
     return (await context.auth.completeSignIn(code))
       ? redirect(next)
       : redirect(withParam(next, "error", "login_failed"));
+  };
+}
+
+/** Tiene que ser, letra a letra, una de las autorizadas en el cliente de Google Cloud. */
+const googleRedirectUri = (url: URL) =>
+  new URL("/api/pickem/auth/google-callback", url.origin).toString();
+
+export function createGoogleSignInHandler() {
+  return async (url: URL, context: PlayerContext | null): Promise<Response> => {
+    const next = safeNext(url.searchParams.get("next"));
+    return context?.google
+      ? redirect(context.google.start(googleRedirectUri(url), next))
+      : redirect(withParam(next, "error", "login_unavailable"));
+  };
+}
+
+export function createGoogleCallbackHandler() {
+  return async (url: URL, context: PlayerContext | null): Promise<Response> => {
+    const result = await context?.google?.complete(googleRedirectUri(url), {
+      code: url.searchParams.get("code"),
+      state: url.searchParams.get("state"),
+    });
+    const next = safeNext(result?.next);
+    return redirect(result?.ok ? next : withParam(next, "error", "login_failed"));
   };
 }
 
