@@ -43,6 +43,7 @@ let repository: TournamentAdminRepository;
 const files: EvidenceFiles = {
   save: vi.fn(async () => {}),
   read: async () => null,
+  remove: async () => {},
   removeForMatch: async () => 0,
 };
 const first = () => matches[0]!;

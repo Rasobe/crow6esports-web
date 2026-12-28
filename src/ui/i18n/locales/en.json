@@ -1832,7 +1832,7 @@
       },
       "tournaments": {
         "title": "Teams and tournaments",
-        "body": "If you create or join a team, its name and roster (each player and who the captain is) are public. When a team signs up for a tournament we store the entry, its players, who made it and its check-in. The registered teams, the bracket and the results are published on the tournament page.\n\nDuring matches, both teams and the staff share data that is not public: the game lobby, the match chat, the result each team reports with its screenshot or replay if attached, replay links and calls to the staff. You can report messages from the other team; the staff can hide them or mute their author for the tournament, and every staff decision is written down with its reason in the tournament's internal log. Staff can write internal notes about incidents in tournaments and ban a player with a reason, which the player is told. Notes and bans are not public, you can ask us for yours, and they are deleted with your account.\n\n60 days after a tournament ends we delete its chat, mutes, lobbies, bell notifications and the uploaded screenshots and replays. We keep the registered teams, the bracket, the results and the decision log, so the tournament history stays correct.\n\nThe legal basis is your consent and the rules of the tournament you sign up for."
+        "body": "If you create or join a team, its name and roster (each player and who the captain is) are public. When a team signs up for a tournament we store the entry, its players, who made it and its check-in. The registered teams, the bracket and the results are published on the tournament page.\n\nDuring matches, both teams and the staff share data that is not public: the game lobby, the match chat and any files attached to it, the result each team reports with its screenshot or replay if attached, replay links and calls to the staff. You can report messages from the other team; the staff can hide them or mute their author for the tournament, and every staff decision is written down with its reason in the tournament's internal log. Staff can write internal notes about incidents in tournaments and ban a player with a reason, which the player is told. Notes and bans are not public, you can ask us for yours, and they are deleted with your account.\n\n60 days after a tournament ends we delete its chat, mutes, lobbies, bell notifications and the uploaded screenshots and replays. We keep the registered teams, the bracket, the results and the decision log, so the tournament history stays correct.\n\nThe legal basis is your consent and the rules of the tournament you sign up for."
       },
       "notifications": {
         "title": "Website notifications",
@@ -2361,7 +2361,12 @@
       },
       "chat": {
         "title": "Match chat",
-        "hint": "Both teams and the admins can read it.",
+        "hint": "Both teams and the admins can read it. To send proof, attach a screenshot or the replay (4 MB max) or paste a link to a clip.",
+        "attach": "Attach",
+        "detach": "Remove",
+        "file_image": "View screenshot",
+        "file_replay": "Download replay",
+        "invalid_file": "That file won't work: it has to be an image or a replay (.replay) of 4 MB at most.",
         "empty": "No messages yet.",
         "placeholder": "Write a message",
         "send": "Send",
@@ -3438,6 +3443,7 @@
         "title": "Chat moderation",
         "help": "Messages reported by players and who can't write. What you do here goes to the decision log, without copying the message text.",
         "empty": "No reported messages.",
+        "only_file": "Only a file: open it in the match chat.",
         "reports": "{count} reports",
         "one_report": "1 report",
         "hidden": "Hidden",

@@ -1,4 +1,7 @@
 import type { ChatMessage } from "@/domain/tournaments/match-chat";
+import { isReplayFile } from "@/domain/tournaments/match-evidence";
+import "./evidence-upload";
+import { splitLinks } from "./chat-links";
 
 const POLL_MS = 5_000;
 /** Dos mensajes a la vez pueden guardarse en desorden: se vuelve a mirar un poco hacia atrás. */
@@ -17,6 +20,10 @@ class MatchChatElement extends HTMLElement {
     this.controller = new AbortController();
     const { signal } = this.controller;
     this.form?.addEventListener("submit", (event) => void this.send(event), { signal });
+    this.fileInput?.addEventListener("change", () => this.showChosen(), { signal });
+    this.chosen?.querySelector("button")?.addEventListener("click", () => this.clearFile(), {
+      signal,
+    });
     this.closest("details")?.addEventListener("toggle", () => void this.load(), { signal });
     document.addEventListener("visibilitychange", () => void this.load(), { signal });
     this.timer = window.setInterval(() => void this.load(), POLL_MS);
@@ -30,6 +37,26 @@ class MatchChatElement extends HTMLElement {
 
   private get form() {
     return this.querySelector("form");
+  }
+
+  private get fileInput() {
+    return this.querySelector<HTMLInputElement>('input[type="file"]');
+  }
+
+  private get chosen() {
+    return this.querySelector<HTMLElement>("[data-chosen]");
+  }
+
+  private showChosen() {
+    const file = this.fileInput?.files?.[0];
+    if (!this.chosen) return;
+    this.chosen.hidden = !file;
+    this.chosen.querySelector("span")!.textContent = file?.name ?? "";
+  }
+
+  private clearFile() {
+    if (this.fileInput) this.fileInput.value = "";
+    this.showChosen();
   }
 
   private get isWatched(): boolean {
@@ -88,7 +115,7 @@ class MatchChatElement extends HTMLElement {
   }
 
   private render(message: ChatMessage): HTMLLIElement {
-    const { id, side, author, body, sentAt, isMine, isHidden, isMuted } = message;
+    const { id, side, author, body, fileName, sentAt, isMine, isHidden, isMuted } = message;
     const item = document.createElement("li");
     item.className = "match-chat__message";
     item.dataset.side = side;
@@ -110,12 +137,38 @@ class MatchChatElement extends HTMLElement {
     for (const tag of tags) if (tag) head.append(" · ", this.tag(tag));
     const text = document.createElement("p");
     // El jugador lo recibe sin texto; el admin lo sigue leyendo
-    text.textContent = isHidden && !body ? (this.dataset.hiddenNote ?? "") : body;
-    item.append(head, text);
+    if (isHidden && !body && !fileName) text.textContent = this.dataset.hiddenNote ?? "";
+    else text.append(...this.withLinks(body));
+    item.append(head);
+    if (text.hasChildNodes()) item.append(text);
+    if (fileName) item.append(this.fileLink(fileName));
     const canReport = this.dataset.reportEndpoint && !isMine && side !== "admin" && !isHidden;
     if (canReport) item.append(this.reportButton(id, author));
     if (this.dataset.moderateAction && side !== "admin") item.append(this.moderation(message));
     return item;
+  }
+
+  private withLinks(body: string): Node[] {
+    return splitLinks(body).map(({ text, isLink }) =>
+      isLink ? this.link(text, text) : document.createTextNode(text),
+    );
+  }
+
+  private link(href: string, text: string): HTMLAnchorElement {
+    const link = document.createElement("a");
+    link.className = "match-chat__link";
+    link.href = href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer nofollow";
+    link.textContent = text;
+    return link;
+  }
+
+  private fileLink(fileName: string): HTMLElement {
+    const label = isReplayFile(fileName) ? this.dataset.fileReplay : this.dataset.fileImage;
+    const line = document.createElement("p");
+    line.append(this.link(`${this.dataset.fileBase}/${fileName}`, label ?? fileName));
+    return line;
   }
 
   private tag(text: string): HTMLElement {
@@ -219,19 +272,21 @@ class MatchChatElement extends HTMLElement {
   private async send(event: SubmitEvent) {
     event.preventDefault();
     const form = this.form;
-    const button = form?.querySelector("button");
-    const input = form?.querySelector("input");
-    if (!form || !button || !input || button.disabled || !input.value.trim()) return;
+    const button = form?.querySelector<HTMLButtonElement>('[type="submit"]');
+    const input = form?.querySelector<HTMLInputElement>('[name="body"]');
+    const file = this.fileInput?.files?.[0];
+    if (!form || !button || !input || button.disabled || (!input.value.trim() && !file)) return;
     button.disabled = true;
     this.showError("");
     try {
       const response = await fetch(this.dataset.endpoint ?? "", {
         method: "POST",
-        body: new URLSearchParams({ match: this.dataset.match ?? "", body: input.value }),
+        body: this.message(input.value, file),
         signal: this.controller.signal,
       });
       if (response.ok) {
         input.value = "";
+        this.clearFile();
         await this.load();
       } else {
         this.showError(await this.sendError(response));
@@ -243,9 +298,20 @@ class MatchChatElement extends HTMLElement {
     }
   }
 
+  private message(body: string, file: File | undefined): FormData {
+    const form = new FormData();
+    form.set("match", this.dataset.match ?? "");
+    form.set("body", body);
+    if (file) form.set("file", file);
+    return form;
+  }
+
   private async sendError(response: Response): Promise<string> {
     if (response.status === 429) return this.dataset.tooFast ?? "";
+    // Vercel corta las peticiones demasiado grandes antes de que lleguen a la web
+    if (response.status === 413) return this.dataset.invalidFile ?? "";
     const { error } = (await response.json().catch(() => ({}))) as { error?: string };
+    if (error === "invalid_file") return this.dataset.invalidFile ?? "";
     return (error === "muted" ? this.dataset.muted : this.dataset.failed) ?? "";
   }
 

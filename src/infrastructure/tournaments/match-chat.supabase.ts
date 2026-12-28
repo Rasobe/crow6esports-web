@@ -15,6 +15,7 @@ interface MessageRow {
   body: string;
   created_at: string;
   is_hidden: boolean;
+  file_name: string | null;
 }
 
 interface ReportRow {
@@ -30,6 +31,7 @@ const toMessage = (row: MessageRow, isMine: boolean): ChatMessage => ({
   side: row.side as ChatMessage["side"],
   author: row.author_name,
   body: row.body,
+  fileName: row.file_name,
   sentAt: row.created_at,
   isMine,
   isHidden: row.is_hidden,
@@ -57,12 +59,18 @@ export function createSupabasePlayerChat(client: SupabaseClient): PlayerMatchCha
         toMessage(row, row.is_mine),
       );
     },
-    async send(matchId, body) {
+    async send(matchId, body, fileName) {
       const { error } = await client.rpc("send_match_message", {
         p_match_id: matchId,
         p_body: body,
+        p_file: fileName,
       });
       check("send the chat message", error);
+    },
+    async canReadFile(fileName) {
+      const { data, error } = await client.rpc("can_read_chat_file", { p_file: fileName });
+      check("check the chat file", error);
+      return data === true;
     },
     async report(messageId): Promise<ChatReport> {
       const { data, error } = await client
@@ -95,10 +103,10 @@ export function createSupabaseAdminChat(client: SupabaseClient): MatchChat {
         isMuted: row.is_muted,
       }));
     },
-    async send(matchId, body) {
+    async send(matchId, body, fileName) {
       const { error } = await client
         .from("tournament_messages")
-        .insert({ match_id: matchId, author_name: "Admin", body });
+        .insert({ match_id: matchId, author_name: "Admin", body, file_name: fileName });
       check("send the chat message", error);
     },
   };
