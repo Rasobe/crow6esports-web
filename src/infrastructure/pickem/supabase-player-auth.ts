@@ -78,9 +78,11 @@ export function createSupabasePlayerSession({
     async signInUrl(provider, callbackUrl) {
       // De Discord basta con el perfil; Google usa sus permisos por defecto (perfil y email)
       const scopes = provider === "discord" ? "identify" : undefined;
+      // Sin `prompt`, Discord vuelve a pedir permiso cada vez aunque ya se lo hubieran dado
+      const queryParams = provider === "discord" ? { prompt: "none" } : undefined;
       const { data, error } = await client.auth.signInWithOAuth({
         provider,
-        options: { redirectTo: callbackUrl, scopes, skipBrowserRedirect: true },
+        options: { redirectTo: callbackUrl, scopes, queryParams, skipBrowserRedirect: true },
       });
       return error ? null : data.url;
     },
@@ -96,7 +98,9 @@ export function createSupabasePlayerSession({
 
     async signOut() {
       try {
-        await client.auth.signOut();
+        // Solo este navegador: por defecto Supabase cierra también los demás dispositivos y,
+        // si el correo es el mismo, la sesión del panel
+        await client.auth.signOut({ scope: "local" });
       } catch {
         // Las cookies se borran igualmente aunque no se llegue al servidor de Supabase
       }
