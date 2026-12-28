@@ -1,0 +1,119 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+
+@layer components {
+  .sign-in {
+    position: relative;
+    display: flex;
+    min-height: calc(100svh - var(--navbar-h));
+    overflow: hidden;
+    background: var(--bg-base);
+  }
+
+  // En vertical la imagen ocupa la parte de arriba y el texto va debajo
+  .sign-in__bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 44svh;
+    object-fit: cover;
+    object-position: 68% center;
+
+    @include above(lg) {
+      height: 100%;
+    }
+  }
+
+  .sign-in__shade {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 44svh;
+    background: linear-gradient(to top, var(--bg-base) 2%, transparent 60%);
+
+    @include above(lg) {
+      height: 100%;
+      background:
+        linear-gradient(to top, var(--bg-base) 0%, transparent 28%),
+        linear-gradient(
+          to right,
+          color-mix(in srgb, var(--bg-base) 96%, transparent) 0%,
+          color-mix(in srgb, var(--bg-base) 82%, transparent) 34%,
+          transparent 64%
+        );
+    }
+  }
+
+  .sign-in__inner {
+    @include container;
+    position: relative;
+    display: flex;
+    width: 100%;
+    padding-block: calc(44svh - var(--space-16)) var(--space-10);
+
+    @include above(lg) {
+      align-items: center;
+      padding-block: var(--space-16);
+    }
+  }
+
+  .sign-in__content {
+    width: 100%;
+    max-width: 27rem;
+  }
+
+  .sign-in__title {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-h1);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    color: var(--text-primary);
+    text-transform: uppercase;
+  }
+
+  .sign-in__text {
+    margin: var(--space-3) 0 0;
+    font-size: var(--fs-lg);
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  .sign-in__perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    padding: 0;
+    margin: var(--space-5) 0 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    color: var(--text-primary);
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+
+    svg {
+      color: var(--brand);
+    }
+  }
+
+  .sign-in__options {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  .sign-in__note {
+    margin: var(--space-5) 0 0;
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+}

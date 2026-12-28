@@ -2048,11 +2048,16 @@
       "title": "Sign in",
       "description": "Sign in to Crow 6 with Discord or Google."
     },
-    "title": "Sign in",
-    "description": "With your account you play the predictions, get a player profile and create or join teams.",
+    "title": "Sign in to Crow 6",
+    "description": "One account for everything you play with us.",
+    "perks": {
+      "predictions": "Predictions",
+      "teams": "Teams",
+      "tournaments": "Tournaments"
+    },
     "discord": "Sign in with Discord",
     "google": "Sign in with Google",
-    "note": "If your Discord and Google use the same email, you get the same account. If not, they are separate accounts: always use the same one so you keep your profile."
+    "note": "If you use the same email on Discord and Google, it is the same account. If not, always sign in with the same one."
   },
   "teams": {
     "seo": {

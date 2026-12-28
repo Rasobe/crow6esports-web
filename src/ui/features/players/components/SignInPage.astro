@@ -1,10 +1,9 @@
 ---
-import "./player-profile.scss";
+import "./sign-in.scss";
 import "./provider-button.scss";
 import { GOOGLE_SIGN_IN_ENABLED } from "@config/auth";
 import { createTranslator } from "@/ui/i18n";
-import { PageHeader } from "@/ui/shared/components";
-import { Icon } from "@/ui/shared/components/icons";
+import { Icon, type IconName } from "@/ui/shared/components/icons";
 import { providerSignInHref } from "@/ui/shared/lib/sign-in";
 
 interface Props {
@@ -14,38 +13,84 @@ interface Props {
 
 const { next } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "signin");
+
+const PERKS: { icon: IconName; key: "predictions" | "teams" | "tournaments" }[] = [
+  { icon: "medal", key: "predictions" },
+  { icon: "shield", key: "teams" },
+  { icon: "trophy", key: "tournaments" },
+];
+
+// Las mismas variantes que la portada (ver HeroSection)
+const BACKGROUND_WIDTHS = [640, 960, 1280, 1731];
+const backgroundSrcset = (format: "avif" | "webp") =>
+  BACKGROUND_WIDTHS.map((width) => `/images/hero-bg-${width}.${format} ${width}w`).join(", ");
 ---
 
-<PageHeader compact title={t("title")} description={t("description")} />
+<section class="sign-in" aria-labelledby="sign-in-title">
+  <picture>
+    <source type="image/avif" srcset={backgroundSrcset("avif")} sizes="100vw" />
+    <img
+      class="sign-in__bg"
+      src="/images/hero-bg-1280.webp"
+      srcset={backgroundSrcset("webp")}
+      sizes="100vw"
+      alt=""
+      width="1731"
+      height="909"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+  <div class="sign-in__shade" aria-hidden="true"></div>
 
-<div class="player-account">
-  <section class="player-profile__block player-panel sign-in">
-    <div class="sign-in__options">
-      <a
-        class="provider-button provider-button--discord"
-        href={providerSignInHref("discord", next)}
-        data-astro-reload
-      >
-        <Icon name="discord" size={24} class="provider-button__logo" />
-        {t("discord")}
-      </a>
-      {GOOGLE_SIGN_IN_ENABLED && (
+  <div class="sign-in__inner">
+    <div class="sign-in__content">
+      <h1 id="sign-in-title" class="sign-in__title" data-hero style="--hero-step: 0">
+        {t("title")}
+      </h1>
+      <p class="sign-in__text" data-hero style="--hero-step: 1">
+        {t("description")}
+      </p>
+      <ul class="sign-in__perks" data-hero style="--hero-step: 2">
+        {PERKS.map(({ icon, key }) => (
+          <li>
+            <Icon name={icon} size={18} />
+            {t(`perks.${key}`)}
+          </li>
+        ))}
+      </ul>
+
+      <div class="sign-in__options" data-hero style="--hero-step: 3">
         <a
-          class="provider-button provider-button--google"
-          href={providerSignInHref("google", next)}
+          class="provider-button provider-button--discord"
+          href={providerSignInHref("discord", next)}
           data-astro-reload
         >
-          <img
-            class="provider-button__logo"
-            src="/images/brands/google-g.png"
-            alt=""
-            width="24"
-            height="24"
-          />
-          {t("google")}
+          <Icon name="discord" size={24} class="provider-button__logo" />
+          {t("discord")}
         </a>
+        {GOOGLE_SIGN_IN_ENABLED && (
+          <a
+            class="provider-button provider-button--google"
+            href={providerSignInHref("google", next)}
+            data-astro-reload
+          >
+            <img
+              class="provider-button__logo"
+              src="/images/brands/google-g.png"
+              alt=""
+              width="24"
+              height="24"
+            />
+            {t("google")}
+          </a>
+        )}
+      </div>
+      {GOOGLE_SIGN_IN_ENABLED && (
+        <p class="sign-in__note" data-hero style="--hero-step: 4">
+          {t("note")}
+        </p>
       )}
     </div>
-    {GOOGLE_SIGN_IN_ENABLED && <p class="player-profile__note">{t("note")}</p>}
-  </section>
-</div>
+  </div>
+</section>
