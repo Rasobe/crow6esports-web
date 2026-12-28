@@ -1,5 +1,6 @@
 import type { ChatMessage } from "@/domain/tournaments/match-chat";
 import { isReplayFile } from "@/domain/tournaments/match-evidence";
+import { showToast } from "@/ui/shared/components/toast/toast-region";
 import "./evidence-upload";
 import { splitLinks } from "./chat-links";
 
@@ -289,7 +290,7 @@ class MatchChatElement extends HTMLElement {
         this.clearFile();
         await this.load();
       } else {
-        this.showError(await this.sendError(response));
+        await this.explain(response);
       }
     } catch {
       this.showError(this.dataset.failed ?? "");
@@ -306,12 +307,21 @@ class MatchChatElement extends HTMLElement {
     return form;
   }
 
-  private async sendError(response: Response): Promise<string> {
-    if (response.status === 429) return this.dataset.tooFast ?? "";
-    // Vercel corta las peticiones demasiado grandes antes de que lleguen a la web
-    if (response.status === 413) return this.dataset.invalidFile ?? "";
+  private async explain(response: Response) {
     const { error } = (await response.json().catch(() => ({}))) as { error?: string };
-    if (error === "invalid_file") return this.dataset.invalidFile ?? "";
+    if (error === "file_limit") {
+      // Quitar el archivo deja mandar el texto, donde cabe un enlace
+      this.clearFile();
+      showToast({ tone: "error", message: this.dataset.fileLimit ?? "" });
+      return;
+    }
+    this.showError(this.sendError(response.status, error));
+  }
+
+  private sendError(status: number, error: string | undefined): string {
+    if (status === 429) return this.dataset.tooFast ?? "";
+    // Vercel corta las peticiones demasiado grandes antes de que lleguen a la web
+    if (status === 413 || error === "invalid_file") return this.dataset.invalidFile ?? "";
     return (error === "muted" ? this.dataset.muted : this.dataset.failed) ?? "";
   }
 

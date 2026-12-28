@@ -43,7 +43,7 @@ let repository: TournamentAdminRepository;
 const files: EvidenceFiles = {
   save: vi.fn(async () => {}),
   read: async () => null,
-  remove: async () => {},
+  remove: vi.fn(async () => {}),
   removeForMatch: async () => 0,
 };
 const first = () => matches[0]!;
@@ -207,6 +207,19 @@ describe("resultados de los equipos", () => {
     await submit("e1", A_WINS, 30, new Uint8Array([0xff, 0xd8, 0xff]));
     expect(files.save).toHaveBeenCalledOnce();
     expect(reports[0]!.evidenceFile).toMatch(/^m1-a-\d+\.jpg$/);
+  });
+
+  it("no deja guardada la captura que se cambia ni la de un envío rechazado", async () => {
+    const image = new Uint8Array([0xff, 0xd8, 0xff]);
+    await submit("e1", A_WINS, 30, image);
+    const replaced = reports[0]!.evidenceFile;
+    await submit("e1", A_WINS, 31);
+    expect(files.remove).not.toHaveBeenCalled();
+    await submit("e1", A_WINS, 32, image);
+    expect(files.remove).toHaveBeenCalledExactlyOnceWith(replaced);
+    repository.saveReport = async () => false;
+    expect(await submit("e1", A_WINS, 33, image)).toMatchObject({ error: "match_closed" });
+    expect(files.remove).toHaveBeenLastCalledWith(`m1-a-${minute(33).getTime()}.jpg`);
   });
 });
 

@@ -13,6 +13,7 @@ const REPORT: ChatReport = {
 };
 const setup = (overrides: Partial<PlayerMatchChat> = {}) => ({
   list: vi.fn(async () => []),
+  checkCanAttach: vi.fn(async () => {}),
   send: vi.fn(async () => {}),
   report: vi.fn(async () => REPORT),
   canReadFile: vi.fn(async () => true),
@@ -86,17 +87,22 @@ describe("pruebas en el chat", () => {
     expect(chat.send).toHaveBeenCalledWith(MATCH, "", name);
   });
 
-  it("no guarda nada si el archivo no vale o no juega el partido", async () => {
+  it("no guarda nada si el archivo no vale, no juega el partido o ha llegado al máximo", async () => {
     const files = storage();
     const invalid = await sendChat(postFile(new Uint8Array([1, 2])), setup(), () => files);
     expect(invalid.status).toBe(400);
     expect(await invalid.json()).toEqual({ error: "invalid_file" });
-    const outsider = setup({
-      list: async () => {
-        throw new ChatError("not_in_match");
-      },
-    });
-    expect((await sendChat(postFile(JPEG), outsider, () => files)).status).toBe(403);
+    const refuse = (code: "not_in_match" | "file_limit") =>
+      setup({
+        checkCanAttach: async () => {
+          throw new ChatError(code);
+        },
+      });
+    const outsider = await sendChat(postFile(JPEG), refuse("not_in_match"), () => files);
+    expect(outsider.status).toBe(403);
+    const full = await sendChat(postFile(JPEG), refuse("file_limit"), () => files);
+    expect(full.status).toBe(409);
+    expect(await full.json()).toEqual({ error: "file_limit" });
     expect(files.save).not.toHaveBeenCalled();
   });
 

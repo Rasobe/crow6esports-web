@@ -128,6 +128,13 @@ export async function submitReport(
     await files.save(evidenceFile, evidence, type);
   }
   const isSaved = await repository.saveReport(match.id, seat.slot, games, evidenceFile);
+  // Solo se guarda la prueba que vale: ni la de un envío rechazado ni la que se acaba de cambiar
+  const unused = isSaved ? evidenceFile && mine?.evidenceFile : evidenceFile;
+  if (unused) {
+    await files.remove(unused).catch((error: unknown) => {
+      console.error("An unused match evidence could not be removed", error);
+    });
+  }
   if (!isSaved) return { ok: false, error: "match_closed" };
   const result = await settleReported(repository, tournament, match.id, now);
   if (!result.ok || !rival || result.outcome === reportVerdict(before, now).kind) return result;
