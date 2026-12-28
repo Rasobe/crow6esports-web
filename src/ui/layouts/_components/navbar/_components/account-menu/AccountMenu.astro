@@ -55,11 +55,7 @@ const editPath = localizePath(locale, PLAYER_EDIT_PATH);
       <a class="account-menu__link" data-link="profile" href={editPath}>
         {t("account_profile")}
       </a>
-      <a
-        class="account-menu__link"
-        data-link="create"
-        href={localizePath(locale, `${ROUTES.pickem}/play`)}
-      >
+      <a class="account-menu__link" data-link="create" href={editPath}>
         {t("account_create")}
       </a>
       <a class="account-menu__link" href={localizePath(locale, ACCOUNT_TEAMS_PATH)}>

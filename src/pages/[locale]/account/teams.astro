@@ -33,5 +33,10 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
 <LocaleLayout title={t("title")} description={t("description")} path={ACCOUNT_TEAMS_PATH} noindex>
-  <TeamsPage state={state} saved={params.get("saved") === "1"} error={params.get("error")} />
+  <TeamsPage
+    state={state}
+    saved={params.get("saved") === "1"}
+    error={params.get("error")}
+    draft={{ name: params.get("name") ?? "", tag: params.get("tag") ?? "" }}
+  />
 </LocaleLayout>

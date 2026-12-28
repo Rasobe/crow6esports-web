@@ -30,6 +30,9 @@ test("the player confirms the profile found by nick before declaring peaks", asy
     `${BASE}/xbl/Ana%20Gol`,
   );
   await expect(peak).toBeDisabled();
+  // Sin abrir el enlace no puede saber si es su perfil
+  await expect(confirm).toBeDisabled();
+  await page.getByRole("link", { name: "Abrir mi RL Tracker" }).click();
   await confirm.click();
   await peak.fill("1435");
   await save.click();
@@ -73,5 +76,10 @@ test("a pasted profile link fills in the platform and the nick", async ({ browse
     "href",
     `${BASE}/steam/76561198000000001`,
   );
+
+  // Con el nick de Steam no se llega a ningún perfil
+  await page.getByLabel("ID de Steam").fill("Vapor");
+  await expect(page.getByRole("link", { name: "Abrir mi RL Tracker" })).toBeHidden();
+  await expect(page.getByText("hace falta el número de 17 cifras, no el nick")).toBeVisible();
   await context.close();
 });

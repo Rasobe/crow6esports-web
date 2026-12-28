@@ -43,7 +43,13 @@ describe("trackerUrlFor", () => {
     expect(trackerUrlFor("epic", "https://steamcommunity.com/profiles/76561198128479304/")).toBe(
       `${BASE}/steam/76561198128479304`,
     );
-    expect(trackerUrlFor("steam", "https://steamcommunity.com/id/ana")).toBe(`${BASE}/steam/ana`);
+  });
+
+  it("needs the 17-digit account number on Steam, not the nick", () => {
+    expect(trackerUrlFor("steam", "76561198128479304")).toBe(`${BASE}/steam/76561198128479304`);
+    expect(trackerUrlFor("steam", "ana")).toBeNull();
+    expect(trackerUrlFor("steam", "7656119812847930")).toBeNull();
+    expect(trackerUrlFor("epic", "https://steamcommunity.com/id/ana")).toBeNull();
   });
 
   it("refuses unknown platforms, other sites and empty nicks", () => {

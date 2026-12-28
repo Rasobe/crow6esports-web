@@ -1,5 +1,6 @@
 ---
 import "./crow-cup-page.scss";
+import { GOOGLE_SIGN_IN_ENABLED } from "@config/auth";
 import { CROW_CUP, CROW_CUP_STREAM_URL } from "@config/crow-cup";
 import { DISCORD_URL } from "@config/site";
 import type { Tournament } from "@/domain/tournaments/tournament";
@@ -77,7 +78,11 @@ const days = [
   },
 ];
 
-const steps = ["team", "rank", "register"];
+const steps = [
+  { key: "team", text: GOOGLE_SIGN_IN_ENABLED ? "text_google" : "text" },
+  { key: "rank", text: "text" },
+  { key: "register", text: "text" },
+];
 ---
 
 <article class="crow-cup">
@@ -172,13 +177,13 @@ const steps = ["team", "rank", "register"];
         {t("steps.title")}
       </h2>
       <ol class="crow-cup-steps">
-        {steps.map((key, index) => (
+        {steps.map(({ key, text }, index) => (
           <li class="crow-cup-steps__step" data-reveal>
             <span class="crow-cup-steps__number" aria-hidden="true">
               {index + 1}
             </span>
             <h3 class="crow-cup-steps__title">{t(`steps.${key}.title`)}</h3>
-            <p class="crow-cup-steps__text">{t(`steps.${key}.text`)}</p>
+            <p class="crow-cup-steps__text">{t(`steps.${key}.${text}`)}</p>
           </li>
         ))}
       </ol>

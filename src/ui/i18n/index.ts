@@ -137,6 +137,10 @@ export function formatDayRange(locale: Locale, from: string, to: string): string
   );
 }
 
+/** "Ana, Leo o Eva". */
+export const formatAlternatives = (locale: Locale, items: readonly string[]): string =>
+  new Intl.ListFormat(locale, { type: "disjunction" }).format(items);
+
 /** "domingo, 18 de abril", en la hora del club. */
 export function formatLongDay(locale: Locale, date: Date): string {
   return new Intl.DateTimeFormat(locale, {

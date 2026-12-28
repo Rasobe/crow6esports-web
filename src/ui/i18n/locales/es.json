@@ -1955,8 +1955,7 @@
       "login_title": "Entra para editar tu perfil",
       "login_text": "Tu perfil va unido a tu cuenta de Discord.",
       "login_button": "Entrar con Discord",
-      "no_profile": "Tu perfil se crea al aceptar las bases de las predicciones. Hazlo una vez y vuelve aquí.",
-      "no_profile_link": "Ir a predicciones",
+      "no_profile": "Crea tu perfil para añadir tus rangos y jugar torneos.",
       "tracker_label": "Nick exacto",
       "tracker_hint": "Tal como sale en Rocket League. Si no aparece tu perfil, pega aquí su URL de RL Tracker.",
       "ranks_title": "Tus peaks",
@@ -1966,12 +1965,13 @@
       "saved": "Perfil guardado.",
       "view_public": "Ver mi perfil público",
       "errors": {
-        "invalid_tracker": "No hemos podido crear tu enlace de RL Tracker. Revisa el nick o pega la URL de tu perfil.",
-        "no_profile": "Antes tienes que aceptar las bases de las predicciones.",
+        "invalid_tracker": "No hemos podido crear tu enlace de RL Tracker. Revisa el nick (en Steam, el número de 17 cifras) o pega la URL de tu perfil.",
+        "no_profile": "Antes necesitas tu perfil de jugador.",
         "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
         "failed": "No se ha podido guardar. Inténtalo otra vez.",
         "tracker_required": "Para declarar tus peaks necesitas tu perfil de RL Tracker: pon tu nick.",
-        "invalid_mmr": "El MMR tiene que ser un número entero entre 0 y 3000."
+        "invalid_mmr": "El MMR tiene que ser un número entero entre 0 y 3000.",
+        "consent_required": "Marca las dos casillas para crear tu perfil."
       },
       "identity_hint": "El nombre y la foto vienen de la cuenta con la que entras.",
       "form_title": "Tus datos de juego",
@@ -1995,11 +1995,12 @@
         "xbl": "Xbox",
         "switch": "Switch",
         "steam_label": "ID de Steam",
-        "steam_hint": "El número de 17 cifras de tu cuenta. Si no lo sabes, pega el enlace a tu perfil de Steam.",
+        "steam_hint": "El número de 17 cifras de tu cuenta: en Steam, «Detalles de la cuenta».",
         "open": "Abrir mi RL Tracker",
         "confirm": "Sí, soy yo",
         "confirmed": "Perfil confirmado. Pon tus peaks y guarda.",
-        "check": "Abre el enlace y comprueba que es tu perfil."
+        "check": "Abre el enlace para confirmar que es tu perfil.",
+        "steam_invalid": "En Steam hace falta el número de 17 cifras, no el nick."
       },
       "reminders": {
         "title": "Recordatorios por correo",
@@ -2041,6 +2042,14 @@
       "verified": "Verificado",
       "pending": "Pendiente de verificar",
       "rejected": "Sin verificar"
+    },
+    "create": {
+      "terms_before": "Acepto las",
+      "terms_link": "bases",
+      "privacy_before": "y he leído la",
+      "privacy_link": "política de privacidad",
+      "age": "Tengo 14 años o más.",
+      "submit": "Crear mi perfil"
     }
   },
   "signin": {
@@ -2070,8 +2079,7 @@
     "guest_title": "Entra para ver tus equipos",
     "guest_text": "Los equipos van unidos a tu cuenta de jugador.",
     "sign_in": "Entrar",
-    "no_profile": "Para crear o unirte a un equipo necesitas tu perfil de jugador. Se crea al aceptar las bases de las predicciones; hazlo una vez y vuelve aquí.",
-    "no_profile_link": "Crear mi perfil",
+    "no_profile": "Para crear un equipo o unirte necesitas tu perfil de jugador.",
     "empty": "Todavía no estás en ningún equipo. Crea uno o pide a tu capitán el enlace de invitación.",
     "member": "Miembro",
     "members": "{n} jugadores",
@@ -2130,7 +2138,8 @@
       "make_owner": "Hacer dueño",
       "your_role_owner": "Eres el dueño",
       "your_role_manager": "Eres manager",
-      "your_role_member": "Estás en el equipo"
+      "your_role_member": "Estás en el equipo",
+      "created": "Equipo creado. Invita a tus compañeros."
     },
     "join": {
       "seo": {
@@ -2170,7 +2179,8 @@
       "not_manager": "Solo el dueño o un manager pueden hacer eso.",
       "not_owner": "Solo el dueño puede hacer eso.",
       "too_many_managers": "Ya hay 2 managers, el máximo.",
-      "staff_full": "Ya hay 2 personas de staff, el máximo."
+      "staff_full": "Ya hay 2 personas de staff, el máximo.",
+      "consent_required": "Marca las dos casillas para crear tu perfil."
     },
     "owner": "Dueño",
     "manager": "Manager",
@@ -2449,8 +2459,7 @@
       "guest_solo": "Entra con tu cuenta para inscribirte.",
       "guest_check_in": "Si tu equipo está dentro, entra con tu cuenta para confirmar que os presentáis.",
       "sign_in": "Entrar",
-      "no_profile": "Para jugar necesitas tu perfil de jugador. Se crea al aceptar las bases de las predicciones; hazlo una vez y vuelve a este enlace.",
-      "create_profile": "Crear mi perfil",
+      "no_profile": "Para jugar necesitas tu perfil de jugador.",
       "full": "No quedan plazas: entrarás en la lista de espera.",
       "solo_button": "Inscribirme",
       "team_button": "Inscribir equipo",
@@ -2470,14 +2479,32 @@
       "create_team": "Crear equipo",
       "check_in": "Hacer check-in",
       "checked_in": "Check-in hecho",
-      "check_in_later": "Antes de empezar se abrirá el check-in: vuelve a esta página para confirmarlo o no jugaréis.",
+      "check_in_later": "El check-in se abre antes de empezar.",
       "withdraw": "Retirarse",
       "confirm_withdraw": "¿Retirar a {name} del torneo?",
       "edit_roster": "Cambiar jugadores",
       "save_roster": "Guardar jugadores",
       "roster_until_deadline": "Podéis cambiarlos hasta el {date}. Después, solo un admin.",
       "roster_until_check_in": "Podéis cambiarlos hasta hacer el check-in.",
-      "confirm_check_in": "Después del check-in ya no podréis cambiar los jugadores. ¿Seguir?"
+      "confirm_check_in": "Después del check-in ya no podréis cambiar los jugadores. ¿Seguir?",
+      "ranks_needed": "Cada jugador necesita sus rangos verificados por el staff. Se envían desde",
+      "ranks_link": "Editar perfil",
+      "ranks": {
+        "verified": "Verificado",
+        "pending": "Pendiente de verificar",
+        "rejected": "No verificado",
+        "none": "Sin rangos"
+      },
+      "joined_team": "Estás en {name}. Lo inscribe {who}.",
+      "check_in_window": "Check-in: {day}, de {from} a {to}.",
+      "check_in_here": "Hazlo en esta página o no jugaréis.",
+      "check_in_missing": "Falta el check-in.",
+      "check_in_by": "Lo hace {who}.",
+      "check_in_by_manager": "Lo hace el dueño o un manager.",
+      "reminder_text": "¿Te avisamos por correo del torneo y del check-in?",
+      "reminder_button": "Avisarme",
+      "help": "¿Dudas?",
+      "help_link": "Pregunta en Discord"
     },
     "done": {
       "accepted": "Inscripción confirmada: estáis dentro.",
@@ -2493,7 +2520,8 @@
       "report_settled": "Resultado confirmado. ¡Buen partido!",
       "admin_called": "Hemos avisado a los admins.",
       "replay_saved": "Repeticiones guardadas.",
-      "replay_removed": "Repeticiones quitadas."
+      "replay_removed": "Repeticiones quitadas.",
+      "reminders_on": "Listo: te avisaremos por correo."
     },
     "errors": {
       "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
@@ -2531,7 +2559,8 @@
       "not_verified": "Todos los jugadores tienen que tener sus rangos verificados por el staff. Quien falte puede pedirlo desde Editar perfil.",
       "over_rank_cap": "Algún jugador del roster pasa del rango máximo del torneo (cuenta su peak verificado en esta modalidad).",
       "rank_missing": "Este torneo tiene rango máximo y algún jugador no tiene peak en esta modalidad. Puede añadirlo desde Editar perfil.",
-      "player_banned": "Algún jugador está vetado de los torneos cuando empieza este. Su equipo tiene que jugar con otro."
+      "player_banned": "Algún jugador está vetado de los torneos cuando empieza este. Su equipo tiene que jugar con otro.",
+      "consent_required": "Marca las dos casillas para crear tu perfil."
     },
     "mine": {
       "seo": {
@@ -4441,7 +4470,8 @@
       "title": "Cómo apuntarte",
       "team": {
         "title": "Crea tu equipo",
-        "text": "Entra con Discord o Google e invita a tus compañeros."
+        "text": "Entra con Discord e invita a tus compañeros.",
+        "text_google": "Entra con Discord o Google e invita a tus compañeros."
       },
       "rank": {
         "title": "Verificad el rango",

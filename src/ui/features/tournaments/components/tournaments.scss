@@ -575,6 +575,12 @@
     font-size: var(--fs-md);
     line-height: 1.6;
     color: var(--text-secondary);
+
+    a {
+      color: var(--brand);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
   }
 
   .tournament-register__details {
@@ -603,6 +609,17 @@
 
   .tournament-entry__roster {
     flex-basis: 100%;
+  }
+
+  .tournament-entry__note {
+    flex-basis: 100%;
+  }
+
+  .tournament-reminder {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+    align-items: center;
   }
 
   .tournament-entry__name {
@@ -690,6 +707,19 @@
     font-size: var(--fs-lg);
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+
+  .roster-form__ranks {
+    display: flex;
+    gap: var(--space-1);
+    align-items: center;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--warning);
+
+    &[data-state="verified"] {
+      color: var(--success);
+    }
   }
 
   .roster-form__roles {
