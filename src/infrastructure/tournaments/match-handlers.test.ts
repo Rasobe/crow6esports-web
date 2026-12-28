@@ -65,6 +65,7 @@ function setup(isSignedIn = true, match = MATCH) {
     getEvidenceFiles: () => ({
       save: async () => {},
       read: async () => null,
+      remove: async () => {},
       removeForMatch: async () => 0,
     }),
     getCalls: () => ({ add: async () => true }) as unknown as AdminCallRepository,

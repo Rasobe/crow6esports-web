@@ -24,6 +24,7 @@ beforeEach(() => {
   files = {
     save: async () => {},
     read: async () => null,
+    remove: async () => {},
     removeForMatch: vi.fn(async (matchId: string) => (matchId === "m1" ? 2 : 1)),
   };
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { ChatError, type ChatReport, type PlayerMatchChat } from "@/domain/tournaments/match-chat";
-import { listChat, reportChat, sendChat } from "./chat-handlers";
+import { listChat, readChatFile, reportChat, sendChat } from "./chat-handlers";
 
 const ORIGIN = "https://crow6.test";
 const MATCH = "0b6c2a52-6f0e-4a8e-9a36-8f8a0c1d2e3f";
@@ -15,8 +15,27 @@ const setup = (overrides: Partial<PlayerMatchChat> = {}) => ({
   list: vi.fn(async () => []),
   send: vi.fn(async () => {}),
   report: vi.fn(async () => REPORT),
+  canReadFile: vi.fn(async () => true),
   ...overrides,
 });
+const storage = () => ({
+  save: vi.fn(async () => {}),
+  remove: vi.fn(async () => {}),
+  read: vi.fn(async () => new Blob(["x"])),
+  removeForMatch: vi.fn(async () => 0),
+});
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0]);
+const postFile = (bytes: Uint8Array<ArrayBuffer>, body = "") => {
+  const form = new FormData();
+  form.set("match", MATCH);
+  form.set("body", body);
+  form.set("file", new File([bytes], "prueba.jpg"));
+  return new Request(`${ORIGIN}/api/tournaments/chat`, {
+    method: "POST",
+    headers: { origin: ORIGIN },
+    body: form,
+  });
+};
 const get = (query: string) => new Request(`${ORIGIN}/api/tournaments/chat?${query}`);
 const post = (body: string, origin = ORIGIN) =>
   new Request(`${ORIGIN}/api/tournaments/chat`, {
@@ -37,11 +56,11 @@ describe("chat del partido", () => {
 
   it("envía solo desde la web, sin mensajes vacíos ni demasiado largos", async () => {
     const chat = setup();
-    expect((await sendChat(post(" hola "), chat)).status).toBe(204);
-    expect(chat.send).toHaveBeenCalledWith(MATCH, "hola");
-    expect((await sendChat(post("hola", "https://malo.test"), chat)).status).toBe(403);
-    expect((await sendChat(post("  "), chat)).status).toBe(400);
-    expect((await sendChat(post("a".repeat(501)), chat)).status).toBe(400);
+    expect((await sendChat(post(" hola "), chat, storage)).status).toBe(204);
+    expect(chat.send).toHaveBeenCalledWith(MATCH, "hola", null);
+    expect((await sendChat(post("hola", "https://malo.test"), chat, storage)).status).toBe(403);
+    expect((await sendChat(post("  "), chat, storage)).status).toBe(400);
+    expect((await sendChat(post("a".repeat(501)), chat, storage)).status).toBe(400);
     expect(chat.send).toHaveBeenCalledOnce();
   });
 
@@ -51,7 +70,55 @@ describe("chat del partido", () => {
     };
     const list = await listChat(get(`match=${MATCH}`), setup({ list: reject("not_in_match") }));
     expect(list.status).toBe(403);
-    expect((await sendChat(post("hola"), setup({ send: reject("too_fast") }))).status).toBe(429);
+    expect(
+      (await sendChat(post("hola"), setup({ send: reject("too_fast") }), storage)).status,
+    ).toBe(429);
+  });
+});
+
+describe("pruebas en el chat", () => {
+  it("guarda la prueba y la manda, aunque no lleve texto", async () => {
+    const chat = setup();
+    const files = storage();
+    expect((await sendChat(postFile(JPEG), chat, () => files)).status).toBe(204);
+    const name = expect.stringMatching(new RegExp(`^${MATCH}-chat-[0-9a-f-]{36}\\.jpg$`));
+    expect(files.save).toHaveBeenCalledWith(name, JPEG, "image/jpeg");
+    expect(chat.send).toHaveBeenCalledWith(MATCH, "", name);
+  });
+
+  it("no guarda nada si el archivo no vale o no juega el partido", async () => {
+    const files = storage();
+    const invalid = await sendChat(postFile(new Uint8Array([1, 2])), setup(), () => files);
+    expect(invalid.status).toBe(400);
+    expect(await invalid.json()).toEqual({ error: "invalid_file" });
+    const outsider = setup({
+      list: async () => {
+        throw new ChatError("not_in_match");
+      },
+    });
+    expect((await sendChat(postFile(JPEG), outsider, () => files)).status).toBe(403);
+    expect(files.save).not.toHaveBeenCalled();
+  });
+
+  it("borra la prueba si el mensaje no llega a salir", async () => {
+    const files = storage();
+    const muted = setup({
+      send: async () => {
+        throw new ChatError("muted");
+      },
+    });
+    expect((await sendChat(postFile(JPEG), muted, () => files)).status).toBe(403);
+    expect(files.remove).toHaveBeenCalledOnce();
+  });
+
+  it("solo la abre quien puede leer ese mensaje", async () => {
+    const files = storage();
+    const name = `${MATCH}-chat-${MATCH}.jpg`;
+    expect((await readChatFile(name, setup(), () => files)).status).toBe(200);
+    const denied = setup({ canReadFile: async () => false });
+    expect((await readChatFile(name, denied, () => files)).status).toBe(404);
+    expect((await readChatFile(name, null, () => files)).status).toBe(401);
+    expect(files.read).toHaveBeenCalledOnce();
   });
 });
 

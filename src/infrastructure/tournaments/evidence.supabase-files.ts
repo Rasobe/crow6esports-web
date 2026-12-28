@@ -13,6 +13,10 @@ export function createSupabaseEvidenceFiles(client: SupabaseClient): EvidenceFil
         .upload(fileName, bytes, { contentType: type });
       if (error) throw new Error(`Could not save the match evidence: ${error.message}`);
     },
+    async remove(fileName) {
+      const { error } = await client.storage.from(BUCKET).remove([fileName]);
+      if (error) throw new Error(`Could not remove the match evidence: ${error.message}`);
+    },
     async read(fileName) {
       const { data, error } = await client.storage.from(BUCKET).download(fileName);
       return error ? null : data;
