@@ -60,11 +60,16 @@ const backgroundSrcset = (format: "avif" | "webp") =>
         ))}
       </ul>
 
+      <!--
+        Sin precarga: cada petición a estos enlaces guarda en una cookie la clave de esa entrada.
+        En el móvil la precarga llega después del toque y pisa la clave buena.
+      -->
       <div class="sign-in__options" data-hero style="--hero-step: 3">
         <a
           class="provider-button provider-button--discord"
           href={providerSignInHref("discord", next)}
           data-astro-reload
+          data-astro-prefetch="false"
         >
           <Icon name="discord" size={24} class="provider-button__logo" />
           {t("discord")}
@@ -74,6 +79,7 @@ const backgroundSrcset = (format: "avif" | "webp") =>
             class="provider-button provider-button--google"
             href={providerSignInHref("google", next)}
             data-astro-reload
+            data-astro-prefetch="false"
           >
             <img
               class="provider-button__logo"
