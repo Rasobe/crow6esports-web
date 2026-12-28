@@ -35,7 +35,8 @@ export function createProfileDetailsHandler({ getCutoffs, getAnnouncer }: Profil
       const result = await updateProfileDetails(
         context.accountFor(player.userId),
         {
-          trackerUrl: fields.trackerUrl ?? "",
+          platform: fields.platform ?? "",
+          nick: fields.nick ?? "",
           mmr: Object.fromEntries(
             PLAYLISTS.map((playlist) => [playlist, fields[`mmr_${playlist}`] ?? ""]),
           ),

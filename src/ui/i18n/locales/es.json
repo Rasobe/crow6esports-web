@@ -1957,8 +1957,8 @@
       "login_button": "Entrar con Discord",
       "no_profile": "Tu perfil se crea al aceptar las bases de las predicciones. Hazlo una vez y vuelve aquí.",
       "no_profile_link": "Ir a predicciones",
-      "tracker_label": "Perfil de RL Tracker",
-      "tracker_hint": "Pega la URL de tu perfil de rocketleague.tracker.network o tracker.gg. El staff comprueba ahí tus peaks.",
+      "tracker_label": "Nick exacto",
+      "tracker_hint": "Tal como sale en Rocket League. Si no aparece tu perfil, pega aquí su URL de RL Tracker.",
       "ranks_title": "Tus peaks",
       "rank_none": "Sin declarar",
       "rank_hint": "Pon el MMR más alto que has alcanzado en cada modo, tal como sale en RL Tracker: el rango se calcula solo. Rellena solo los modos que juegues.",
@@ -1966,17 +1966,17 @@
       "saved": "Perfil guardado.",
       "view_public": "Ver mi perfil público",
       "errors": {
-        "invalid_tracker": "Esa URL no es un perfil de Rocket League de RL Tracker.",
+        "invalid_tracker": "No hemos podido crear tu enlace de RL Tracker. Revisa el nick o pega la URL de tu perfil.",
         "no_profile": "Antes tienes que aceptar las bases de las predicciones.",
         "login_required": "Tu sesión ha caducado. Vuelve a entrar con Discord.",
         "failed": "No se ha podido guardar. Inténtalo otra vez.",
-        "tracker_required": "Para declarar tus peaks necesitas el enlace de RL Tracker.",
+        "tracker_required": "Para declarar tus peaks necesitas tu perfil de RL Tracker: pon tu nick.",
         "invalid_mmr": "El MMR tiene que ser un número entero entre 0 y 3000."
       },
       "identity_hint": "El nombre y la foto vienen de la cuenta con la que entras.",
       "form_title": "Tus datos de juego",
       "mmr_label": "MMR del peak en {playlist}",
-      "ranks_locked": "Guarda primero tu enlace de RL Tracker: sin él no podemos comprobar tus peaks.",
+      "ranks_locked": "Primero busca tu perfil y pulsa «Sí, soy yo».",
       "review": {
         "pending_title": "Pendiente de verificar",
         "pending_text": "El staff está revisando tus peaks en RL Tracker. Te avisaremos en la campana de la web.",
@@ -1987,14 +1987,19 @@
         "reason": "Motivo: {reason}"
       },
       "legacy_rank": "Antes declaraste {rank}. Pon su MMR para mantenerlo: si lo dejas vacío, se quita.",
-      "guide": {
-        "summary": "¿Cómo consigo mi enlace?",
-        "step_open": "Entra en",
-        "step_search": "Elige tu plataforma (Epic, Steam, PlayStation, Xbox o Switch) y busca tu nombre de jugador tal como sale en Rocket League.",
-        "step_copy": "Abre tu perfil y copia la dirección de la barra del navegador. En el móvil, usa el botón de compartir y «Copiar enlace».",
-        "step_paste": "Pégala aquí arriba y guarda. Da igual que acabe en /overview: nos quedamos solo con tu perfil.",
-        "example": "Tiene que parecerse a esto:",
-        "tip_mmr": "En ese perfil también ves el MMR de cada modo. Para tus peaks, pon el más alto que hayas tenido en cada uno, no el de ahora."
+      "finder": {
+        "platform": "Plataforma",
+        "epic": "Epic",
+        "steam": "Steam",
+        "psn": "PlayStation",
+        "xbl": "Xbox",
+        "switch": "Switch",
+        "steam_label": "ID de Steam",
+        "steam_hint": "El número de 17 cifras de tu cuenta. Si no lo sabes, pega el enlace a tu perfil de Steam.",
+        "open": "Abrir mi RL Tracker",
+        "confirm": "Sí, soy yo",
+        "confirmed": "Perfil confirmado. Pon tus peaks y guarda.",
+        "check": "Abre el enlace y comprueba que es tu perfil."
       },
       "reminders": {
         "title": "Recordatorios por correo",
