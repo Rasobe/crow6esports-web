@@ -1957,8 +1957,8 @@
       "login_button": "Sign in with Discord",
       "no_profile": "Your profile is created when you accept the prediction rules. Do it once and come back here.",
       "no_profile_link": "Go to predictions",
-      "tracker_label": "RL Tracker profile",
-      "tracker_hint": "Paste the URL of your rocketleague.tracker.network or tracker.gg profile. Staff check your peaks there.",
+      "tracker_label": "Exact username",
+      "tracker_hint": "As it shows in Rocket League. If your profile does not come up, paste its RL Tracker URL here.",
       "ranks_title": "Your peaks",
       "rank_none": "Not declared",
       "rank_hint": "Enter the highest MMR you have reached in each playlist, as RL Tracker shows it: the rank is worked out for you. Fill in only the playlists you play.",
@@ -1966,17 +1966,17 @@
       "saved": "Profile saved.",
       "view_public": "View my public profile",
       "errors": {
-        "invalid_tracker": "That URL is not an RL Tracker Rocket League profile.",
+        "invalid_tracker": "We could not build your RL Tracker link. Check the username or paste your profile URL.",
         "no_profile": "You need to accept the prediction rules first.",
         "login_required": "Your session expired. Sign in with Discord again.",
         "failed": "Could not save. Please try again.",
-        "tracker_required": "You need your RL Tracker link to declare your peaks.",
+        "tracker_required": "You need your RL Tracker profile to declare your peaks: enter your username.",
         "invalid_mmr": "The MMR must be a whole number from 0 to 3000."
       },
       "identity_hint": "Your name and picture come from the account you sign in with.",
       "form_title": "Your game details",
       "mmr_label": "{playlist} peak MMR",
-      "ranks_locked": "Save your RL Tracker link first: without it we cannot check your peaks.",
+      "ranks_locked": "Find your profile first and press “Yes, that’s me”.",
       "review": {
         "pending_title": "Waiting for verification",
         "pending_text": "Staff are checking your peaks on RL Tracker. We will let you know in the notification bell on the site.",
@@ -1987,14 +1987,19 @@
         "reason": "Reason: {reason}"
       },
       "legacy_rank": "You declared {rank} before. Enter its MMR to keep it: if you leave it empty, it is removed.",
-      "guide": {
-        "summary": "How do I get my link?",
-        "step_open": "Go to",
-        "step_search": "Pick your platform (Epic, Steam, PlayStation, Xbox or Switch) and search for your player name as it shows in Rocket League.",
-        "step_copy": "Open your profile and copy the address from the browser bar. On mobile, use the share button and “Copy link”.",
-        "step_paste": "Paste it above and save. It does not matter if it ends in /overview: we only keep your profile.",
-        "example": "It should look like this:",
-        "tip_mmr": "That profile also shows the MMR of each playlist. For your peaks, enter the highest you have ever had in each one, not the current one."
+      "finder": {
+        "platform": "Platform",
+        "epic": "Epic",
+        "steam": "Steam",
+        "psn": "PlayStation",
+        "xbl": "Xbox",
+        "switch": "Switch",
+        "steam_label": "Steam ID",
+        "steam_hint": "The 17-digit number of your account. If you do not know it, paste the link to your Steam profile.",
+        "open": "Open my RL Tracker",
+        "confirm": "Yes, that’s me",
+        "confirmed": "Profile confirmed. Enter your peaks and save.",
+        "check": "Open the link and check that it is your profile."
       },
       "reminders": {
         "title": "Email reminders",

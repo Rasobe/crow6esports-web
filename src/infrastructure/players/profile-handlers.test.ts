@@ -53,7 +53,8 @@ describe("profile details handler", () => {
     const response = await handle(
       post({
         locale: "en",
-        trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
+        platform: "epic",
+        nick: "Zen",
         mmr_2v2: "1180",
         mmr_3v3: "",
       }),
@@ -61,7 +62,7 @@ describe("profile details handler", () => {
     );
     expect(location(response)).toBe("/en/account?saved=1");
     expect(account.saveDetails).toHaveBeenCalledWith({
-      trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
+      trackerUrl: "https://rocketleague.tracker.network/rocket-league/profile/epic/Zen",
       ranks: { "2v2": { rank: "champion_1", mmr: 1180 } },
     });
     expect(announce).toHaveBeenCalledWith("Zen");
@@ -69,10 +70,7 @@ describe("profile details handler", () => {
 
   it("does not bother the staff when there are no peaks to check", async () => {
     const { context, handle, announce } = setup();
-    await handle(
-      post({ trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen" }),
-      context,
-    );
+    await handle(post({ platform: "epic", nick: "Zen" }), context);
     expect(announce).not.toHaveBeenCalled();
   });
 
@@ -82,7 +80,8 @@ describe("profile details handler", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const response = await handle(
       post({
-        trackerUrl: "https://tracker.gg/rocket-league/profile/epic/Zen",
+        platform: "epic",
+        nick: "Zen",
         mmr_1v1: "1250",
       }),
       context,
@@ -92,7 +91,10 @@ describe("profile details handler", () => {
 
   it("reports invalid data back to the form", async () => {
     const { context, handle } = setup();
-    const response = await handle(post({ trackerUrl: "https://evil.example" }), context);
+    const response = await handle(
+      post({ platform: "epic", nick: "https://evil.example" }),
+      context,
+    );
     expect(location(response)).toBe("/es/account?error=invalid_tracker");
   });
 

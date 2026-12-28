@@ -5,15 +5,17 @@ import type {
 } from "@/domain/players/player-account.repository";
 import { rankForMmr, type MmrCutoffs } from "@/domain/players/mmr-ranks";
 import {
-  normalizeTrackerUrl,
+  isSameTrackerProfile,
   parseMmr,
   PLAYLISTS,
+  trackerUrlFor,
   type Playlist,
 } from "@/domain/players/rl-profile";
 
 export interface ProfileDetailsInput {
-  /** Vacío para quitar el enlace. */
-  trackerUrl: string;
+  platform: string;
+  /** El nick, o la URL del perfil de RL Tracker o de Steam; vacío para quitar el enlace. */
+  nick: string;
   /** El MMR del peak de cada modo; vacío para quitarlo. El rango sale de él. */
   mmr: Partial<Record<Playlist, string>>;
 }
@@ -32,9 +34,9 @@ function toDetails(
   input: ProfileDetailsInput,
   cutoffs: MmrCutoffs,
 ): ProfileDetails | ProfileDetailsError {
-  const rawUrl = input.trackerUrl.trim();
-  const trackerUrl = rawUrl ? normalizeTrackerUrl(rawUrl) : null;
-  if (rawUrl && !trackerUrl) return "invalid_tracker";
+  const nick = input.nick.trim();
+  const trackerUrl = nick ? trackerUrlFor(input.platform, nick) : null;
+  if (nick && !trackerUrl) return "invalid_tracker";
 
   const ranks: ProfileDetails["ranks"] = {};
   for (const playlist of PLAYLISTS) {
@@ -72,6 +74,14 @@ export async function updateProfileDetails(
   if (typeof details === "string") return { ok: false, error: details };
   const current = await repository.getEditableProfile();
   if (!current) return { ok: false, error: "no_profile" };
+  // El mismo perfil escrito de otra forma no es un cambio: no debe perder la verificación
+  if (
+    current.trackerUrl &&
+    details.trackerUrl &&
+    isSameTrackerProfile(current.trackerUrl, details.trackerUrl)
+  ) {
+    details.trackerUrl = current.trackerUrl;
+  }
   await repository.saveDetails(details);
   return {
     ok: true,
