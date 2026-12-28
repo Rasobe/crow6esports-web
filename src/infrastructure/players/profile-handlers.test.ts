@@ -133,6 +133,16 @@ describe("reminder preference handler", () => {
     expect(location(response)).toBe("/en/account?saved=1");
   });
 
+  it("goes back to the tournament that offered them", async () => {
+    const { context, handle } = reminders();
+    const fields = { locale: "es", slug: "crow-cup", reminders: "on" };
+    expect(location(await handle(post(fields), context))).toBe(
+      "/es/tournaments/crow-cup?done=reminders_on",
+    );
+    const outside = await handle(post({ ...fields, slug: "//evil.example" }), context);
+    expect(location(outside)).toBe("/es/account?saved=1");
+  });
+
   it("turns them off when the box is unticked", async () => {
     const { preferences, context, handle } = reminders();
     await handle(post({ locale: "es" }), context);

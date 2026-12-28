@@ -15,6 +15,7 @@ import {
 } from "@/ui/i18n";
 import { tournamentMatchPath, tournamentPath } from "@/ui/shared/lib/tournament-path";
 import { podiumImagePath } from "../lib/podium-image-path";
+import type { KeptRoster } from "../lib/kept-roster";
 import { calendarEventsFor, tournamentCalendarPath } from "../lib/tournament-calendar";
 import { googleCalendarUrl } from "@/ui/shared/lib/icalendar";
 import { createMatchContext, liveRefreshMs, startText } from "../lib/match-view";
@@ -41,11 +42,22 @@ interface Props {
   teamId: string | null;
   done: string | null;
   error: string | null;
+  /** La alineación elegida, si se vuelve de un error al enviarla. */
+  keptRoster?: KeptRoster | null;
   /** Los últimos anuncios del staff. */
   announcements?: readonly Announcement[];
 }
 
-const { page, viewer, tab, teamId, done, error, announcements = [] } = Astro.props;
+const {
+  page,
+  viewer,
+  tab,
+  teamId,
+  done,
+  error,
+  keptRoster = null,
+  announcements = [],
+} = Astro.props;
 const { tournament, entries, matches, forecast, podium } = page;
 // Con podio, el campeón ya sale en él
 const champion = podium.length > 0 ? null : page.champion;
@@ -224,6 +236,7 @@ const facts = [
     viewer={viewer}
     teamId={teamId}
     isFull={accepted >= tournament.capacity}
+    kept={keptRoster}
     open={Boolean(error || teamId)}
   />
 

@@ -54,6 +54,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     inviteUrl={inviteUrl}
     saved={params.get("saved") === "1"}
     joined={params.get("joined") === "1"}
+    created={params.get("created") === "1"}
     error={params.get("error")}
     history={history}
   />

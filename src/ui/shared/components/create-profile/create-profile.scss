@@ -1,0 +1,32 @@
+@use "styles/layers";
+@layer components {
+  .create-profile {
+    display: grid;
+    gap: var(--space-4);
+    justify-items: start;
+    text-align: left;
+  }
+
+  .create-profile__check {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    line-height: 1.5;
+    color: var(--text-primary);
+    cursor: pointer;
+
+    input {
+      flex-shrink: 0;
+      width: 1.25rem;
+      height: 1.25rem;
+      margin-top: 0.15rem;
+      accent-color: var(--brand);
+    }
+
+    a {
+      color: var(--brand);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}

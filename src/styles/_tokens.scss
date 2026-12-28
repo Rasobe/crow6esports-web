@@ -35,6 +35,14 @@
   --text-secondary: rgb(var(--white-rgb) / 0.85);
   --text-muted: rgb(var(--white-rgb) / 0.68);
 
+  /* Colores oficiales de los botones de entrar (guías de marca de Discord y de Google) */
+  --discord: #5865f2;
+  --discord-hover: #4752c4;
+  --google-bg: #ffffff;
+  --google-bg-hover: #f2f2f2;
+  --google-line: #747775;
+  --google-text: #1f1f1f;
+
   /* Podio del ranking */
   --medal-gold: var(--brand);
   --medal-silver: #cbd5e1;

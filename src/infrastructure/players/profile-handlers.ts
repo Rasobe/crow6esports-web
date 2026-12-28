@@ -1,3 +1,4 @@
+import { ROUTES } from "@config/routes";
 import { updateProfileDetails } from "@/application/players/edit-profile";
 import { getPlayerSession } from "@/application/players/player-session";
 import { setReminderPreference } from "@/application/tournaments/tournament-reminders";
@@ -7,6 +8,7 @@ import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { isReminderLocale } from "@/domain/tournaments/tournament-reminder";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 
 const editPage = (locale: string) => `/${locale === "en" ? "en" : "es"}/account`;
 
@@ -67,7 +69,7 @@ async function announce(
 
 /**
  * Activa o desactiva los recordatorios de torneos por correo. Se guardan en el idioma de la página
- * desde la que se activan.
+ * desde la que se activan. Con `slug` se vuelve a ese torneo en vez de a la cuenta.
  */
 export function createReminderPreferenceHandler() {
   return async (request: Request, context: PlayerContext | null): Promise<Response> => {
@@ -76,7 +78,8 @@ export function createReminderPreferenceHandler() {
     }
     const fields = (await readFormFields(request)) ?? {};
     const locale = isReminderLocale(fields.locale) ? fields.locale : "es";
-    const back = editPage(locale);
+    const slug = slugSchema.safeParse(fields.slug);
+    const back = slug.success ? `/${locale}${ROUTES.tournaments}/${slug.data}` : editPage(locale);
     const player = await context?.auth.getPlayer();
     if (!context || !player) return redirect(`${back}?error=login_required`);
 
@@ -85,7 +88,7 @@ export function createReminderPreferenceHandler() {
         context.remindersFor(player.userId),
         fields.reminders === "on" ? locale : null,
       );
-      return redirect(`${back}?saved=1`);
+      return redirect(`${back}?${slug.success ? "done=reminders_on" : "saved=1"}`);
     } catch (error) {
       console.error("Reminder preference could not be saved", error);
       return redirect(`${back}?error=failed`);

@@ -8,7 +8,7 @@ export interface ToastContent {
 }
 
 /** Lo que los formularios añaden a la dirección para contar cómo ha ido la acción. */
-const OUTCOME_PARAMS = ["saved", "done", "deleted", "joined", "recalculated", "error"];
+const OUTCOME_PARAMS = ["saved", "created", "done", "deleted", "joined", "recalculated", "error"];
 
 /** El aviso no debe volver a salir al recargar: puede que ya no sea verdad. */
 function forgetOutcome() {

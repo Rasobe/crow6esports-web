@@ -119,6 +119,27 @@ describe("createTournamentActionHandler", () => {
     );
   });
 
+  it("tras un error devuelve la alineación elegida", async () => {
+    const { context } = setup({
+      registerTeam: vi.fn().mockRejectedValue(new RegistrationWriteError("not_verified")),
+    });
+    const roster = { player_ana: "starter", player_leo: "substitute", player_eva: "starter" };
+    const url = new URL(
+      location(await handle(post({ intent: "register_team", teamId: ID, ...roster }), context))!,
+      ORIGIN,
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      error: "not_verified",
+      team: ID,
+      starters: "ana,eva",
+      substitutes: "leo",
+    });
+    const update = post({ intent: "update_roster", entryId: ID, player_ana: "starter" });
+    expect(location(await handle(update, context))).toBe(
+      `/es/tournaments/copa?error=wrong_starters&entry=${ID}&starters=ana&substitutes=`,
+    );
+  });
+
   it("enseña el motivo que da la base de datos y oculta los fallos internos", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     const closed = setup({
