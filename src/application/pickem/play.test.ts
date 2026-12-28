@@ -111,17 +111,49 @@ describe("getPlayView", () => {
 });
 
 describe("acceptPickemTerms", () => {
+  const form = { displayName: "Rasobe", terms: true, age: true };
+
   it("needs both the rules and the age declaration", async () => {
     const repository = playerRepository();
 
-    expect(await acceptPickemTerms(repository, player, { terms: true, age: false })).toEqual({
+    expect(await acceptPickemTerms(repository, player, { ...form, age: false })).toEqual({
       ok: false,
       error: "consent_required",
     });
-    expect(await acceptPickemTerms(repository, player, { terms: true, age: true })).toEqual({
-      ok: true,
-    });
+    expect(await acceptPickemTerms(repository, player, form)).toEqual({ ok: true });
     expect(repository.acceptTerms).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves the name the player chooses and needs one", async () => {
+    const repository = playerRepository();
+
+    expect(await acceptPickemTerms(repository, player, { ...form, displayName: "  " })).toEqual({
+      ok: false,
+      error: "invalid_name",
+    });
+    await acceptPickemTerms(repository, player, { ...form, displayName: " Otro  nick " });
+    expect(repository.acceptTerms).toHaveBeenCalledExactlyOnceWith({
+      displayName: "Otro nick",
+      avatarUrl: null,
+    });
+  });
+
+  it("keeps the Discord picture and drops the Google one", async () => {
+    const repository = playerRepository();
+    const discord = "https://cdn.discordapp.com/avatars/1/00000000000000000000000000000002.png";
+    const google = "https://lh3.googleusercontent.com/a/photo=s96-c";
+
+    await acceptPickemTerms(repository, { ...player, avatarUrl: discord }, form);
+    await acceptPickemTerms(repository, { ...player, displayName: null, avatarUrl: google }, form);
+
+    expect(repository.acceptTerms).toHaveBeenNthCalledWith(1, {
+      displayName: "Rasobe",
+      avatarUrl: discord,
+    });
+    expect(repository.acceptTerms).toHaveBeenNthCalledWith(2, {
+      displayName: "Rasobe",
+      avatarUrl: null,
+    });
   });
 });
 

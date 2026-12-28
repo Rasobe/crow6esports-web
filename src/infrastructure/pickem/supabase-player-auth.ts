@@ -1,5 +1,5 @@
 import { createServerClient, parseCookieHeader } from "@supabase/ssr";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import type { AstroCookies } from "astro";
 import { displayNameFrom, type PlayerIdentity } from "@/domain/pickem/player";
 import type { PlayerAuth } from "@/domain/pickem/player.repository";
@@ -31,6 +31,9 @@ const avatarFrom = (metadata: Record<string, unknown>): string | null => {
   const url = metadata.avatar_url;
   return typeof url === "string" && url.startsWith("https://") ? url : null;
 };
+
+const providersOf = (user: User): string[] =>
+  (user.identities ?? []).map((identity) => identity.provider);
 
 export function createSupabasePlayerSession({
   url,
@@ -70,7 +73,7 @@ export function createSupabasePlayerSession({
         const metadata = data.user.user_metadata ?? {};
         return {
           userId: data.user.id,
-          displayName: displayNameFrom(metadata) ?? "Jugador",
+          displayName: displayNameFrom(metadata, providersOf(data.user)),
           avatarUrl: avatarFrom(metadata),
         };
       } catch {

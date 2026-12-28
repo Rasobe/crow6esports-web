@@ -60,7 +60,7 @@ export async function getPlayerSession(
   ]);
   return {
     signedIn: true,
-    displayName: profile?.displayName ?? player.displayName,
+    displayName: profile?.displayName ?? player.displayName ?? "Jugador",
     avatarUrl: await currentAvatar(player, profile, account),
     publicId: profile?.publicId ?? null,
     pendingCheckIns,

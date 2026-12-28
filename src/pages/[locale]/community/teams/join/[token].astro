@@ -22,7 +22,7 @@ const player = context ? await context.auth.getPlayer() : null;
 let state: TeamJoinState = { kind: "guest" };
 if (context && player) {
   const profile = await getEditableProfile(context.accountFor(player.userId));
-  if (!profile) state = { kind: "no_profile" };
+  if (!profile) state = { kind: "no_profile", suggestedName: player.displayName };
   else {
     const mine = preview ? await listMyTeams(context.teamsFor()) : [];
     state = { kind: "ready", alreadyMember: mine.some((team) => team.id === preview?.id) };

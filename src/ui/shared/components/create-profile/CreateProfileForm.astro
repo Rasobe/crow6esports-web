@@ -2,8 +2,16 @@
 import "./create-profile.scss";
 import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
+import { DISPLAY_NAME_MAX } from "@/domain/players/display-name";
 import { createTranslator, localizePath } from "@/ui/i18n";
+import { TextField } from "@/ui/shared/components/text-field";
 
+interface Props {
+  /** Su nombre en Discord; null si no se sabe. */
+  suggestedName: string | null;
+}
+
+const { suggestedName } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players.create");
 // Se vuelve a la misma página, ya con el perfil creado
@@ -12,6 +20,18 @@ const next = Astro.url.pathname.replace(/\/$/, "");
 
 <form class="create-profile" method="post" action="/api/pickem/terms">
   <input type="hidden" name="next" value={next} />
+  <TextField
+    id="create-profile-name"
+    className="create-profile__name"
+    label={t("name")}
+    hint={t("name_hint")}
+    name="name"
+    type="text"
+    maxLength={DISPLAY_NAME_MAX}
+    autoComplete="nickname"
+    defaultValue={suggestedName ?? ""}
+    required
+  />
   <label class="create-profile__check">
     <input type="checkbox" name="terms" required />
     <span>

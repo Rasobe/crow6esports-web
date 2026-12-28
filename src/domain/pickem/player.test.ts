@@ -117,10 +117,21 @@ describe("rankLeaderboard", () => {
 describe("displayNameFrom", () => {
   it("prefers the Discord global name", () => {
     expect(
-      displayNameFrom({ custom_claims: { global_name: "Rasobe" }, full_name: "rasobe_" }),
+      displayNameFrom({ custom_claims: { global_name: "Rasobe" }, full_name: "rasobe_" }, [
+        "discord",
+      ]),
     ).toBe("Rasobe");
-    expect(displayNameFrom({ full_name: "  rasobe_ " })).toBe("rasobe_");
-    expect(displayNameFrom({})).toBeNull();
+    expect(displayNameFrom({ full_name: "  rasobe_ " }, ["discord"])).toBe("rasobe_");
+    expect(displayNameFrom({}, ["discord"])).toBeNull();
+  });
+
+  it("never proposes the real name that Google sends", () => {
+    const google = { full_name: "Ana García López", name: "Ana García López" };
+    expect(displayNameFrom(google, ["google"])).toBeNull();
+    expect(displayNameFrom(google, ["discord", "google"])).toBeNull();
+    expect(
+      displayNameFrom({ ...google, custom_claims: { global_name: "Ana" } }, ["discord", "google"]),
+    ).toBe("Ana");
   });
 });
 

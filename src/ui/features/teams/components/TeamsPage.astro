@@ -11,7 +11,9 @@ import { teamPath } from "@/ui/shared/lib/team-path";
 import TeamNotice from "./_components/TeamNotice.astro";
 
 export type TeamsPageState =
-  { kind: "guest" } | { kind: "no_profile" } | { kind: "ready"; teams: MyTeam[] };
+  | { kind: "guest" }
+  | { kind: "no_profile"; suggestedName: string | null }
+  | { kind: "ready"; teams: MyTeam[] };
 
 interface Props {
   state: TeamsPageState;
@@ -50,7 +52,7 @@ const membersText = (n: number) => (n === 1 ? t("people_one") : t("people", { n 
   {state.kind === "no_profile" && (
     <section class="teams-block">
       <p class="teams-block__text">{t("no_profile")}</p>
-      <CreateProfileForm />
+      <CreateProfileForm suggestedName={state.suggestedName} />
     </section>
   )}
 

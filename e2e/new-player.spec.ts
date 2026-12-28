@@ -56,7 +56,8 @@ async function enter(
   return { name: player.name, page: await context.newPage() };
 }
 
-async function createProfile(page: Page) {
+async function createProfile(page: Page, name: string) {
+  await expect(page.getByLabel(/^Nombre de jugador/)).toHaveValue(name);
   await page.getByLabel(/Acepto las bases/).check();
   await page.getByLabel("Tengo 14 años o más.").check();
   await page.getByRole("button", { name: "Crear mi perfil" }).click();
@@ -76,9 +77,9 @@ const roleOf = (page: Page, name: string, role: string) =>
   page.getByRole("group", { name }).getByRole("radio", { name: role, exact: true });
 
 test("a new player creates the profile without leaving the page", async ({ browser, baseURL }) => {
-  const { page } = await enter(browser, baseURL!, "Nuevo", { hasProfile: false });
+  const { page, name } = await enter(browser, baseURL!, "Nuevo", { hasProfile: false });
   await page.goto(TOURNAMENT);
-  await createProfile(page);
+  await createProfile(page, name);
   await expect(page).toHaveURL(new RegExp(`${TOURNAMENT}$`));
   await expect(page.getByRole("link", { name: "Crear equipo" })).toBeVisible();
   await page.context().close();
@@ -96,7 +97,7 @@ test("the team registers with its ranks in sight and nothing is lost on errors",
 
   // La invitación sigue abierta tras crear el perfil
   await rookie.page.goto(invite);
-  await createProfile(rookie.page);
+  await createProfile(rookie.page, rookie.name);
   await expect(rookie.page).toHaveURL(new RegExp(`${invite}$`));
   for (const { page } of [rookie, mate]) {
     await page.goto(invite);

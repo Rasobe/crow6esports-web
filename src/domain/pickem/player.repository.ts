@@ -16,7 +16,7 @@ import type { SeriesPick } from "./scoring";
 export interface PlayerRepository {
   getProfile(): Promise<PlayerProfile | null>;
   /** Crea el perfil al aceptar las bases (o actualiza nick y avatar si ya existía). */
-  acceptTerms(identity: PlayerIdentity): Promise<void>;
+  acceptTerms(account: { displayName: string; avatarUrl: string | null }): Promise<void>;
   listPicks(eventId: string): Promise<PlayerPick[]>;
   /** "locked" si la base de datos la rechaza porque la serie ya ha empezado. */
   savePick(pick: SeriesPick): Promise<"saved" | "locked">;

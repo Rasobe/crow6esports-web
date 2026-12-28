@@ -23,7 +23,9 @@ import { rankLabel } from "../lib/rank-label";
 import { rankIconSrc } from "./rank-badge/rank-icon";
 
 export type PlayerEditState =
-  { kind: "guest" } | { kind: "no_profile" } | { kind: "ready"; profile: EditableProfile };
+  | { kind: "guest" }
+  | { kind: "no_profile"; suggestedName: string | null }
+  | { kind: "ready"; profile: EditableProfile };
 
 interface Props {
   state: PlayerEditState;
@@ -126,7 +128,6 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
       <h2 class="player-profile__block-title">{te("login_title")}</h2>
       <p class="player-profile__note">{te("login_text")}</p>
       <a class="btn btn--primary btn--md player-profile__tracker" href={signInHref(locale, next)}>
-        <Icon name="discord" size={18} />
         {te("login_button")}
       </a>
     </section>
@@ -135,7 +136,7 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
   {state.kind === "no_profile" && (
     <section class="player-profile__block player-panel">
       <p class="player-profile__note">{te("no_profile")}</p>
-      <CreateProfileForm />
+      <CreateProfileForm suggestedName={state.suggestedName} />
     </section>
   )}
 

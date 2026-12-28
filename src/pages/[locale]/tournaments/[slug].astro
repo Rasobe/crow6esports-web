@@ -65,7 +65,7 @@ let viewer: TournamentViewer = { kind: "guest" };
 if (context && player) {
   try {
     const profile = await getEditableProfile(context.accountFor(player.userId));
-    if (!profile) viewer = { kind: "no_profile" };
+    if (!profile) viewer = { kind: "no_profile", suggestedName: player.displayName };
     else {
       const [tournamentPlayer, reminderLocale] = await Promise.all([
         getTournamentPlayer(

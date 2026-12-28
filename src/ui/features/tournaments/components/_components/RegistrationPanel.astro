@@ -29,7 +29,7 @@ import RosterForm from "./RosterForm.astro";
 
 export type TournamentViewer =
   | { kind: "guest" }
-  | { kind: "no_profile" }
+  | { kind: "no_profile"; suggestedName: string | null }
   /** `canOfferReminders`: no tiene activados los avisos por correo. */
   | { kind: "ready"; player: TournamentPlayer; canOfferReminders: boolean }
   /** No se han podido leer sus datos: no se ofrece nada que luego falle. */
@@ -207,7 +207,7 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
     {viewer.kind === "no_profile" && !isClosed && (
       <>
         <p class="tournament-register__text">{t("no_profile")}</p>
-        <CreateProfileForm />
+        <CreateProfileForm suggestedName={viewer.suggestedName} />
       </>
     )}
 

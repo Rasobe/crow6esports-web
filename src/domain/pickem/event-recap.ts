@@ -121,7 +121,7 @@ function spanish(data: RecapData): EventRecap {
     "",
     "## Hasta el próximo evento",
     "",
-    `Reta a la IA vuelve con el próximo evento de la RLCS. Entra con Discord en [Reta a la IA](${data.pickemUrl}) y únete al canal #reta-a-la-ia de nuestro Discord para recibir los avisos de cada jornada.`,
+    `Reta a la IA vuelve con el próximo evento de la RLCS. Entra en [Reta a la IA](${data.pickemUrl}) y únete al canal #reta-a-la-ia de nuestro Discord para recibir los avisos de cada jornada.`,
   ].join("\n");
 
   return {
@@ -196,7 +196,7 @@ function english(data: RecapData): EventRecap {
     "",
     "## Until the next event",
     "",
-    `Beat the AI returns with the next RLCS event. Sign in with Discord at [Beat the AI](${data.pickemUrl}) and join the #reta-a-la-ia channel on our Discord to get the notices for every matchday.`,
+    `Beat the AI returns with the next RLCS event. Sign in at [Beat the AI](${data.pickemUrl}) and join the #reta-a-la-ia channel on our Discord to get the notices for every matchday.`,
   ].join("\n");
 
   return {

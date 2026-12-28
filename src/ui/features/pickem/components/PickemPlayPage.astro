@@ -34,7 +34,8 @@ const me =
     : undefined;
 const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
 const playerCount = view?.leaderboard.filter((entry) => !entry.isAi).length ?? 0;
-import { Icon } from "@/ui/shared/components/icons";
+import { DISPLAY_NAME_MAX } from "@/domain/players/display-name";
+import { TextField } from "@/ui/shared/components/text-field";
 import { Toast } from "@/ui/shared/components/toast";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 ---
@@ -54,7 +55,6 @@ import { signInHref } from "@/ui/shared/lib/sign-in";
         </h2>
         <p class="pickem-play__text">{t("play.guest.text")}</p>
         <a class="btn btn--primary btn--md" href={signInHref(locale, next)}>
-          <Icon name="discord" size={18} />
           {t("play.guest.cta")}
         </a>
       </section>
@@ -72,6 +72,18 @@ import { signInHref } from "@/ui/shared/lib/sign-in";
           {t("play.consent.title")}
         </h2>
         <p class="pickem-play__text">{t("play.consent.text")}</p>
+        <TextField
+          id="pickem-player-name"
+          className="pickem-play__name"
+          label={t("play.consent.name")}
+          hint={t("play.consent.name_hint")}
+          name="name"
+          type="text"
+          maxLength={DISPLAY_NAME_MAX}
+          autoComplete="nickname"
+          defaultValue={state.player.displayName ?? ""}
+          required
+        />
         <label class="pickem-play__check">
           <input type="checkbox" name="terms" required />
           <span>

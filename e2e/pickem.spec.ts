@@ -11,13 +11,15 @@ const playPath = (slug: string) => `/es/predictions/play?event=${slug}`;
 const hydrated = (page: Page) =>
   page.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
 
-test("asks visitors to sign in with Discord before playing", async ({ page }) => {
+test("asks visitors to sign in before playing", async ({ page }) => {
   const { event } = await createOpenEvent();
 
   await page.goto(playPath(event.slug));
 
   await expect(page.getByRole("heading", { name: "Entra para jugar" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Entrar con Discord" })).toBeVisible();
+  await expect(
+    page.locator(".pickem-play").getByRole("link", { name: "Entrar", exact: true }),
+  ).toBeVisible();
 });
 
 test("a new player accepts the rules, predicts a series and scores in the ranking", async ({
@@ -33,10 +35,14 @@ test("a new player accepts the rules, predicts a series and scores in the rankin
 
   await page.goto(playPath(event.slug));
   await expect(page.getByRole("heading", { name: "Antes de empezar" })).toBeVisible();
+  const name = page.getByLabel(/^Nombre de jugador/);
+  await expect(name).toHaveValue(player.name);
+  const chosen = unique("Mi nick");
+  await name.fill(chosen);
   await page.getByLabel(/He leído y acepto las/).check();
   await page.getByLabel("Tengo 14 años o más.").check();
   await page.getByRole("button", { name: "Empezar a jugar" }).click();
-  await expect(page.getByText(`Juegas como ${player.name}`)).toBeVisible();
+  await expect(page.getByText(`Juegas como ${chosen}`)).toBeVisible();
 
   await hydrated(page);
   const card = page.locator(".prediction", { hasText: winner.name }).first();
@@ -57,7 +63,7 @@ test("a new player accepts the rules, predicts a series and scores in the rankin
   // El admin pone el resultado exacto: la serie suma y el jugador aparece en el ranking
   await recordResult(series, 3, 1);
   await page.goto(`/es/predictions/ranking?event=${event.slug}`);
-  const row = page.getByRole("listitem").filter({ hasText: player.name });
+  const row = page.getByRole("listitem").filter({ hasText: chosen });
   await expect(row).toContainText("Aciertos: 1 · Predicciones: 1");
   await expect(row).toContainText(/3\s*puntos/);
 });

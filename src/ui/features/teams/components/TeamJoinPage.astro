@@ -9,7 +9,9 @@ import { teamJoinPath, teamPath } from "@/ui/shared/lib/team-path";
 import TeamNotice from "./_components/TeamNotice.astro";
 
 export type TeamJoinState =
-  { kind: "guest" } | { kind: "no_profile" } | { kind: "ready"; alreadyMember: boolean };
+  | { kind: "guest" }
+  | { kind: "no_profile"; suggestedName: string | null }
+  | { kind: "ready"; alreadyMember: boolean };
 
 interface Props {
   preview: TeamInvitePreview | null;
@@ -71,7 +73,7 @@ const seats = preview ? Math.max(TEAM_MAX_MEMBERS - preview.members, 0) : 0;
         {state.kind === "no_profile" && (
           <>
             <p class="invite-card__note">{t("no_profile")}</p>
-            <CreateProfileForm />
+            <CreateProfileForm suggestedName={state.suggestedName} />
           </>
         )}
 

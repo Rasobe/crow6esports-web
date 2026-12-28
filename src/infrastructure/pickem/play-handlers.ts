@@ -137,6 +137,7 @@ export function createTermsHandler() {
     if (!context || !player) return redirect(withParam(next, "error", "login_required"));
 
     const result = await acceptPickemTerms(context.repositoryFor(player.userId), player, {
+      displayName: fields?.name ?? "",
       terms: fields?.terms === "on",
       age: fields?.age === "on",
     });

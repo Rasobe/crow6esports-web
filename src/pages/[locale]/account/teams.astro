@@ -15,7 +15,7 @@ const player = context ? await context.auth.getPlayer() : null;
 let state: TeamsPageState = { kind: "guest" };
 if (context && player) {
   const profile = await getEditableProfile(context.accountFor(player.userId));
-  if (!profile) state = { kind: "no_profile" };
+  if (!profile) state = { kind: "no_profile", suggestedName: player.displayName };
   else {
     let teams: Awaited<ReturnType<typeof listMyTeams>> = [];
     try {

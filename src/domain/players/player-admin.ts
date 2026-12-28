@@ -1,4 +1,5 @@
 import type { ConductIncident } from "./player-conduct";
+import { parseDisplayName } from "./display-name";
 import { rankForMmr, type MmrCutoffs } from "./mmr-ranks";
 import { REJECTION_REASON_MAX, type RankReviewStatus } from "./rank-review";
 import {
@@ -35,7 +36,6 @@ export const isPlayerSort = (value: unknown): value is PlayerSort =>
   typeof value === "string" && (PLAYER_SORTS as readonly string[]).includes(value);
 
 export const PLAYER_SEARCH_MAX = 64;
-export const DISPLAY_NAME_MAX = 64;
 
 export const PLAYER_NOTE_MAX = 1000;
 export const BAN_REASON_MIN = 3;
@@ -171,8 +171,8 @@ export function parsePlayerProfile(
   displayName: string,
   trackerUrl: string,
 ): PlayerProfileInput | PlayerProfileError {
-  const name = displayName.trim().replace(/\s+/g, " ");
-  if (!name || name.length > DISPLAY_NAME_MAX) return "invalid_name";
+  const name = parseDisplayName(displayName);
+  if (!name) return "invalid_name";
   const rawUrl = trackerUrl.trim();
   const tracker = rawUrl ? normalizeTrackerUrl(rawUrl) : null;
   if (rawUrl && !tracker) return "invalid_tracker";

@@ -20,6 +20,8 @@ import type { SeriesPick } from "@/domain/pickem/scoring";
 import { playerOfTheDay, type DayWinner } from "@/domain/pickem/announcements";
 import { aggregateCommunity, type CommunitySeries } from "@/domain/pickem/community";
 import { teamProfile, type TeamProfile } from "@/domain/pickem/team-profile";
+import { parseDisplayName } from "@/domain/players/display-name";
+import { discordAvatarSrc } from "@/domain/players/public-player";
 import { findPublicEvent } from "./live-bracket";
 
 export type PlayerState =
@@ -147,13 +149,18 @@ export async function getPlayView(
   };
 }
 
+/** Crea la cuenta con el nombre que elige el jugador, si acepta las bases y tiene la edad. */
 export async function acceptPickemTerms(
   repository: PlayerRepository,
   player: PlayerIdentity,
-  consent: { terms: boolean; age: boolean },
-): Promise<{ ok: true } | { ok: false; error: "consent_required" }> {
-  if (!consent.terms || !consent.age) return { ok: false, error: "consent_required" };
-  await repository.acceptTerms(player);
+  form: { displayName: string; terms: boolean; age: boolean },
+): Promise<{ ok: true } | { ok: false; error: "consent_required" | "invalid_name" }> {
+  if (!form.terms || !form.age) return { ok: false, error: "consent_required" };
+  const displayName = parseDisplayName(form.displayName);
+  if (!displayName) return { ok: false, error: "invalid_name" };
+  // La foto de Google no se guarda en el perfil, que es público: solo se enseñan las de Discord
+  const avatarUrl = discordAvatarSrc(player.avatarUrl) ? player.avatarUrl : null;
+  await repository.acceptTerms({ displayName, avatarUrl });
   return { ok: true };
 }
 

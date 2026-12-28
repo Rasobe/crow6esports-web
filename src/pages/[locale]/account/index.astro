@@ -28,7 +28,9 @@ if (context && player) {
       return undefined;
     }),
   ]);
-  state = profile ? { kind: "ready", profile } : { kind: "no_profile" };
+  state = profile
+    ? { kind: "ready", profile }
+    : { kind: "no_profile", suggestedName: player.displayName };
   cutoffs = view.cutoffs;
   reminders = reminderLocale === undefined ? null : reminderLocale !== null;
 }
