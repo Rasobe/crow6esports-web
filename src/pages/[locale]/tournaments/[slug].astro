@@ -5,6 +5,7 @@ import { ROUTES } from "@config/routes";
 import { siteConfig } from "@config/site";
 import { getEditableProfile } from "@/application/players/edit-profile";
 import { ANNOUNCEMENTS_SHOWN } from "@/application/tournaments/announcements";
+import { getReminderPreference } from "@/application/tournaments/tournament-reminders";
 import { loadSettled } from "@/application/tournaments/load-settled";
 import { getTournamentPage, getTournamentPlayer } from "@/application/tournaments/tournaments";
 import { container } from "@/infrastructure/container";
@@ -18,6 +19,7 @@ import { JsonLd } from "@/ui/shared/components";
 import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
 import { tournamentEventData } from "@/ui/shared/lib/structured-data";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { readKeptRoster } from "@/ui/features/tournaments/lib/kept-roster";
 import { podiumImagePath } from "@/ui/features/tournaments/lib/podium-image-path";
 
 const { locale } = Astro.locals;
@@ -63,18 +65,28 @@ let viewer: TournamentViewer = { kind: "guest" };
 if (context && player) {
   try {
     const profile = await getEditableProfile(context.accountFor(player.userId));
-    viewer = profile
-      ? {
-          kind: "ready",
-          player: await getTournamentPlayer(
-            context.tournamentsFor(),
-            context.teamsFor(),
-            container.teamDirectory,
-            tournament,
-            new Date(),
-          ),
-        }
-      : { kind: "no_profile" };
+    if (!profile) viewer = { kind: "no_profile" };
+    else {
+      const [tournamentPlayer, reminderLocale] = await Promise.all([
+        getTournamentPlayer(
+          context.tournamentsFor(),
+          context.teamsFor(),
+          container.teamDirectory,
+          tournament,
+          new Date(),
+        ),
+        // Si falla, solo se deja de ofrecer el aviso
+        getReminderPreference(context.remindersFor(player.userId)).catch((error: unknown) => {
+          console.error("Reminder preference could not be read", error);
+          return undefined;
+        }),
+      ]);
+      viewer = {
+        kind: "ready",
+        player: tournamentPlayer,
+        canOfferReminders: reminderLocale === null,
+      };
+    }
   } catch (error) {
     console.error("Tournament entries could not be loaded", error);
     viewer = { kind: "unavailable" };
@@ -142,6 +154,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     teamId={params.get("team")}
     done={params.get("done")}
     error={params.get("error")}
+    keptRoster={readKeptRoster(params)}
     announcements={announcements}
   />
 </LocaleLayout>

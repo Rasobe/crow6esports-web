@@ -124,6 +124,10 @@ export interface TournamentPlayer {
   entries: MyEntry[];
   /** Los equipos que puede inscribir ahora, con su plantilla. */
   teams: Team[];
+  /** Los equipos sin inscribir en los que está, pero que inscribe otro. */
+  joinedTeams: Team[];
+  /** El equipo de cada inscripción suya, por su id, mientras aún se puede cambiar algo. */
+  entryTeams: ReadonlyMap<string, Team>;
   /** Sus inscripciones que aún puede cambiar: hasta la fecha límite o el check-in. */
   rosters: EditableRoster[];
 }
@@ -147,21 +151,37 @@ export async function getTournamentPlayer(
   now: Date,
 ): Promise<TournamentPlayer> {
   const canRegister = isRegistrationOpen(tournament, now) && needsTeam(tournament.mode);
+  const isBeforeStart = tournament.status === "registration" || tournament.status === "check_in";
   const [entries, mine] = await Promise.all([
     account.myEntries(tournament.slug),
-    canRegister ? teamAccount.listMine() : [],
+    isBeforeStart && needsTeam(tournament.mode) ? teamAccount.listMine() : [],
   ]);
   // La inscripción copia el nombre, que es único entre equipos
-  const registered = new Set(entries.map((entry) => entry.name));
-  const [teams, rosters] = await Promise.all([
+  const entryIds = new Map(entries.map((entry) => [entry.name, entry.id]));
+  const needed = mine.filter((team) => canRegister || entryIds.has(team.name));
+  const [found, rosters] = await Promise.all([
     Promise.all(
-      mine
-        .filter((team) => canManageTeam(team.role) && !registered.has(team.name))
-        .map((team) => teamDirectory.findById(team.id)),
+      needed.map(async ({ id, name, role }) => ({
+        entryId: entryIds.get(name),
+        canManage: canManageTeam(role),
+        team: await teamDirectory.findById(id),
+      })),
     ),
     canEditRosters(tournament, entries, now) ? account.myRosterOptions(tournament.slug) : [],
   ]);
-  return { entries, teams: teams.filter((team) => team !== null), rosters };
+  const unregistered = (isMine: boolean) =>
+    found.flatMap(({ entryId, canManage, team }) =>
+      team && !entryId && canManage === isMine ? [team] : [],
+    );
+  return {
+    entries,
+    teams: unregistered(true),
+    joinedTeams: unregistered(false),
+    entryTeams: new Map(
+      found.flatMap(({ entryId, team }) => (team && entryId ? [[entryId, team] as const] : [])),
+    ),
+    rosters,
+  };
 }
 
 /** `registrationClosesAt` solo se busca con la inscripción abierta: después ya no cambia nada. */

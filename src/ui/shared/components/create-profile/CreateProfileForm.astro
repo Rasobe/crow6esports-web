@@ -1,0 +1,36 @@
+---
+import "./create-profile.scss";
+import "@/ui/shared/components/button/button.scss";
+import { ROUTES } from "@config/routes";
+import { createTranslator, localizePath } from "@/ui/i18n";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "players.create");
+// Se vuelve a la misma página, ya con el perfil creado
+const next = Astro.url.pathname.replace(/\/$/, "");
+---
+
+<form class="create-profile" method="post" action="/api/pickem/terms">
+  <input type="hidden" name="next" value={next} />
+  <label class="create-profile__check">
+    <input type="checkbox" name="terms" required />
+    <span>
+      {t("terms_before")}{" "}
+      <a href={localizePath(locale, `${ROUTES.pickem}/bases`)} target="_blank" rel="noopener">
+        {t("terms_link")}
+      </a>{" "}
+      {t("privacy_before")}{" "}
+      <a href={localizePath(locale, ROUTES.privacy)} target="_blank" rel="noopener">
+        {t("privacy_link")}
+      </a>
+      .
+    </span>
+  </label>
+  <label class="create-profile__check">
+    <input type="checkbox" name="age" required />
+    <span>{t("age")}</span>
+  </label>
+  <button type="submit" class="btn btn--primary btn--md">
+    {t("submit")}
+  </button>
+</form>

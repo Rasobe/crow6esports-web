@@ -35,6 +35,12 @@ export const isTeamRole = (value: string): value is TeamRole =>
 /** Quien puede tocar plantilla, logo e invitación. */
 export const canManageTeam = (role: TeamRole | null) => role === "owner" || role === "manager";
 
+/** Los nombres de quienes gestionan el equipo, el dueño primero. */
+export const managerNames = (members: readonly TeamMember[]): string[] =>
+  (["owner", "manager"] as const).flatMap((role) =>
+    members.filter((member) => member.role === role).map((member) => member.displayName),
+  );
+
 export interface MyTeam extends TeamSummary {
   role: TeamRole;
   members: number;
