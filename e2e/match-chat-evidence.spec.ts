@@ -40,7 +40,8 @@ test("players share proof in the match chat and nobody else can open it", async 
 
   const screenshot = await anaPage.screenshot();
   await picker.setInputFiles({ name: "insulto.png", mimeType: "image/png", buffer: screenshot });
-  await expect(chat.locator("[data-chosen] span")).not.toBeEmpty();
+  await expect(chat.locator("[data-chosen]")).toContainText("insulto.png");
+  await expect(chat.locator("[data-chosen] canvas")).toBeVisible();
   await chat.getByPlaceholder("Escribe un mensaje").fill("Clip: https://medal.tv/clips/1.");
   await send.click();
   await expect(chat.getByRole("link", { name: "Ver captura" })).toBeVisible();

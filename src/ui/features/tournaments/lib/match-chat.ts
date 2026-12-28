@@ -16,6 +16,7 @@ class MatchChatElement extends HTMLElement {
   private seen = new Map<number, { item: HTMLLIElement; isHidden: boolean }>();
   private lastId = 0;
   private isLoading = false;
+  private thumbTurn = 0;
 
   connectedCallback() {
     this.controller = new AbortController();
@@ -52,7 +53,32 @@ class MatchChatElement extends HTMLElement {
     const file = this.fileInput?.files?.[0];
     if (!this.chosen) return;
     this.chosen.hidden = !file;
-    this.chosen.querySelector("span")!.textContent = file?.name ?? "";
+    const name = this.chosen.querySelector("span")!;
+    name.textContent = file?.name ?? "";
+    name.title = name.textContent;
+    void this.showThumb(file);
+  }
+
+  /** En un canvas: la política de seguridad de la web no deja usar una dirección `blob:`. */
+  private async showThumb(file: File | undefined) {
+    const canvas = this.chosen?.querySelector("canvas");
+    if (!canvas) return;
+    canvas.hidden = true;
+    const turn = ++this.thumbTurn;
+    if (!file?.type.startsWith("image/")) return;
+    const image = await createImageBitmap(file).catch(() => null);
+    // Sin poder leerla, o si entretanto se ha quitado o cambiado, basta con el nombre
+    if (image && turn === this.thumbTurn) {
+      const side = Math.min(image.width, image.height);
+      const left = (image.width - side) / 2;
+      const top = (image.height - side) / 2;
+      const { width, height } = canvas;
+      const brush = canvas.getContext("2d")!;
+      brush.imageSmoothingQuality = "high";
+      brush.drawImage(image, left, top, side, side, 0, 0, width, height);
+      canvas.hidden = false;
+    }
+    image?.close();
   }
 
   private clearFile() {
