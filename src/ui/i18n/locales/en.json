@@ -1958,8 +1958,7 @@
       "login_title": "Sign in to edit your profile",
       "login_text": "Your profile is linked to the account you sign in with.",
       "login_button": "Sign in",
-      "no_profile": "Your profile is created when you accept the prediction rules. Do it once and come back here.",
-      "no_profile_link": "Go to predictions",
+      "no_profile": "Create your profile to add your ranks and play tournaments.",
       "tracker_label": "Exact username",
       "tracker_hint": "As it shows in Rocket League. If your profile does not come up, paste its RL Tracker URL here.",
       "ranks_title": "Your peaks",
@@ -1969,12 +1968,14 @@
       "saved": "Profile saved.",
       "view_public": "View my public profile",
       "errors": {
-        "invalid_tracker": "We could not build your RL Tracker link. Check the username or paste your profile URL.",
-        "no_profile": "You need to accept the prediction rules first.",
+        "invalid_tracker": "We could not build your RL Tracker link. Check the username (on Steam, the 17-digit number) or paste your profile URL.",
+        "no_profile": "You need a player profile first.",
         "login_required": "Your session expired. Sign in again.",
         "failed": "Could not save. Please try again.",
         "tracker_required": "You need your RL Tracker profile to declare your peaks: enter your username.",
-        "invalid_mmr": "The MMR must be a whole number from 0 to 3000."
+        "invalid_mmr": "The MMR must be a whole number from 0 to 3000.",
+        "consent_required": "Tick both boxes to create your profile.",
+        "invalid_name": "Enter a player name of up to 64 characters."
       },
       "identity_hint": "You choose the name when you create your account. The picture comes from Discord.",
       "form_title": "Your game details",
@@ -1998,11 +1999,12 @@
         "xbl": "Xbox",
         "switch": "Switch",
         "steam_label": "Steam ID",
-        "steam_hint": "The 17-digit number of your account. If you do not know it, paste the link to your Steam profile.",
+        "steam_hint": "The 17-digit number of your account: in Steam, “Account details”.",
         "open": "Open my RL Tracker",
         "confirm": "Yes, that’s me",
         "confirmed": "Profile confirmed. Enter your peaks and save.",
-        "check": "Open the link and check that it is your profile."
+        "check": "Open the link to confirm that it is your profile.",
+        "steam_invalid": "Steam needs the 17-digit number, not the username."
       },
       "reminders": {
         "title": "Email reminders",
@@ -2044,6 +2046,16 @@
       "verified": "Verified",
       "pending": "Waiting for verification",
       "rejected": "Not verified"
+    },
+    "create": {
+      "terms_before": "I accept the",
+      "terms_link": "rules",
+      "privacy_before": "and have read the",
+      "privacy_link": "privacy policy",
+      "age": "I am 14 or older.",
+      "submit": "Create my profile",
+      "name": "Player name",
+      "name_hint": "Everyone will see it on your profile, in the leaderboard and in tournaments. Use your nickname rather than your real name."
     }
   },
   "signin": {
@@ -2073,8 +2085,7 @@
     "guest_title": "Sign in to see your teams",
     "guest_text": "Teams belong to your player account.",
     "sign_in": "Sign in",
-    "no_profile": "You need a player profile to create or join a team. It is created when you accept the prediction rules; do it once and come back.",
-    "no_profile_link": "Create my profile",
+    "no_profile": "You need a player profile to create or join a team.",
     "empty": "You are not on a team yet. Create one or ask your captain for the invite link.",
     "member": "Member",
     "members": "{n} players",
@@ -2133,7 +2144,8 @@
       "make_owner": "Make owner",
       "your_role_owner": "You own this team",
       "your_role_manager": "You are a manager",
-      "your_role_member": "You are on this team"
+      "your_role_member": "You are on this team",
+      "created": "Team created. Invite your teammates."
     },
     "join": {
       "seo": {
@@ -2173,7 +2185,8 @@
       "not_manager": "Only the owner or a manager can do that.",
       "not_owner": "Only the owner can do that.",
       "too_many_managers": "There are already 2 managers, the maximum.",
-      "staff_full": "There are already 2 staff members, the maximum."
+      "staff_full": "There are already 2 staff members, the maximum.",
+      "consent_required": "Tick both boxes to create your profile."
     },
     "owner": "Owner",
     "manager": "Manager",
@@ -2447,8 +2460,7 @@
       "guest_solo": "Sign in to register.",
       "guest_check_in": "If your team is in, sign in to confirm you will show up.",
       "sign_in": "Sign in",
-      "no_profile": "You need a player profile to play. It is created when you accept the prediction rules; do it once and come back to this link.",
-      "create_profile": "Create my profile",
+      "no_profile": "You need a player profile to play.",
       "full": "There are no spots left: you will join the waitlist.",
       "solo_button": "Sign me up",
       "team_button": "Register team",
@@ -2468,14 +2480,32 @@
       "create_team": "Create team",
       "check_in": "Check in",
       "checked_in": "Checked in",
-      "check_in_later": "Check-in opens before the start: come back to this page to confirm, or you will not play.",
+      "check_in_later": "Check-in opens before the start.",
       "withdraw": "Withdraw",
       "confirm_withdraw": "Withdraw {name} from the tournament?",
       "edit_roster": "Change players",
       "save_roster": "Save players",
       "roster_until_deadline": "You can change them until {date}. After that, only an admin can.",
       "roster_until_check_in": "You can change them until you check in.",
-      "confirm_check_in": "After checking in you won't be able to change your players. Continue?"
+      "confirm_check_in": "After checking in you won't be able to change your players. Continue?",
+      "ranks_needed": "Every player needs their ranks verified by staff. Send them from",
+      "ranks_link": "Edit profile",
+      "ranks": {
+        "verified": "Verified",
+        "pending": "Pending verification",
+        "rejected": "Not verified",
+        "none": "No ranks"
+      },
+      "joined_team": "You are in {name}. {who} can register it.",
+      "check_in_window": "Check-in: {day}, {from} to {to}.",
+      "check_in_here": "Do it on this page or you will not play.",
+      "check_in_missing": "Check-in is still missing.",
+      "check_in_by": "{who} can do it.",
+      "check_in_by_manager": "The owner or a manager does it.",
+      "reminder_text": "Want an email about the tournament and its check-in?",
+      "reminder_button": "Email me",
+      "help": "Questions?",
+      "help_link": "Ask on Discord"
     },
     "done": {
       "accepted": "Registration confirmed: you are in.",
@@ -2491,7 +2521,8 @@
       "report_settled": "Result confirmed. Good game!",
       "admin_called": "Your call has been sent to the admins.",
       "replay_saved": "Replays saved.",
-      "replay_removed": "Replays removed."
+      "replay_removed": "Replays removed.",
+      "reminders_on": "Done: we will email you."
     },
     "errors": {
       "login_required": "Your session expired. Sign in again.",
@@ -2529,7 +2560,9 @@
       "not_verified": "Every player needs their ranks verified by staff. Whoever is missing can ask for it from Edit profile.",
       "over_rank_cap": "A player in the roster is above the tournament's highest rank (their verified peak in this mode counts).",
       "rank_missing": "This tournament has a highest rank and a player has no peak in this mode. They can add it from Edit profile.",
-      "player_banned": "A player is banned from tournaments when this one starts. Their team has to play with someone else."
+      "player_banned": "A player is banned from tournaments when this one starts. Their team has to play with someone else.",
+      "consent_required": "Tick both boxes to create your profile.",
+      "invalid_name": "Enter a player name of up to 64 characters."
     },
     "mine": {
       "seo": {
@@ -4438,7 +4471,8 @@
       "title": "How to enter",
       "team": {
         "title": "Create your team",
-        "text": "Sign in with Discord or Google and invite your teammates."
+        "text": "Sign in with Discord and invite your teammates.",
+        "text_google": "Sign in with Discord or Google and invite your teammates."
       },
       "rank": {
         "title": "Verify your ranks",

@@ -15,7 +15,7 @@ const player = context ? await context.auth.getPlayer() : null;
 let state: TeamsPageState = { kind: "guest" };
 if (context && player) {
   const profile = await getEditableProfile(context.accountFor(player.userId));
-  if (!profile) state = { kind: "no_profile" };
+  if (!profile) state = { kind: "no_profile", suggestedName: player.displayName };
   else {
     let teams: Awaited<ReturnType<typeof listMyTeams>> = [];
     try {
@@ -33,5 +33,10 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
 <LocaleLayout title={t("title")} description={t("description")} path={ACCOUNT_TEAMS_PATH} noindex>
-  <TeamsPage state={state} saved={params.get("saved") === "1"} error={params.get("error")} />
+  <TeamsPage
+    state={state}
+    saved={params.get("saved") === "1"}
+    error={params.get("error")}
+    draft={{ name: params.get("name") ?? "", tag: params.get("tag") ?? "" }}
+  />
 </LocaleLayout>

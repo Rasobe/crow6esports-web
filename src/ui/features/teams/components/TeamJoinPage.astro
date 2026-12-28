@@ -1,16 +1,17 @@
 ---
 import "./teams.scss";
 import "@/ui/shared/components/button/button.scss";
-import { ROUTES } from "@config/routes";
 import { TEAM_MAX_MEMBERS, type TeamInvitePreview } from "@/domain/teams/team";
 import { createTranslator, localizePath } from "@/ui/i18n";
-import { TeamMark } from "@/ui/shared/components";
+import { CreateProfileForm, TeamMark } from "@/ui/shared/components";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { teamJoinPath, teamPath } from "@/ui/shared/lib/team-path";
 import TeamNotice from "./_components/TeamNotice.astro";
 
 export type TeamJoinState =
-  { kind: "guest" } | { kind: "no_profile" } | { kind: "ready"; alreadyMember: boolean };
+  | { kind: "guest" }
+  | { kind: "no_profile"; suggestedName: string | null }
+  | { kind: "ready"; alreadyMember: boolean };
 
 interface Props {
   preview: TeamInvitePreview | null;
@@ -71,13 +72,8 @@ const seats = preview ? Math.max(TEAM_MAX_MEMBERS - preview.members, 0) : 0;
 
         {state.kind === "no_profile" && (
           <>
-            <a
-              class="btn btn--primary btn--lg invite-card__button"
-              href={localizePath(locale, `${ROUTES.pickem}/play`)}
-            >
-              {t("no_profile_link")}
-            </a>
             <p class="invite-card__note">{t("no_profile")}</p>
+            <CreateProfileForm suggestedName={state.suggestedName} />
           </>
         )}
 

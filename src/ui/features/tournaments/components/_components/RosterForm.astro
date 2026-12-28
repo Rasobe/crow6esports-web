@@ -3,19 +3,28 @@ import type { Team } from "@/domain/teams/team";
 import { MAX_SUBSTITUTES } from "@/domain/tournaments/registration";
 import { startersFor, type Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator } from "@/ui/i18n";
+import type { KeptRoster } from "../../lib/kept-roster";
+import RosterPlayers from "./RosterPlayers.astro";
 
 interface Props {
   tournament: Tournament;
   teams: Team[];
   team: Team;
+  /** Lo que se había elegido, si se vuelve de un error. */
+  kept: KeptRoster | null;
 }
 
-const { tournament, teams, team } = Astro.props;
+const { tournament, teams, team, kept } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.register");
 const starters = startersFor(tournament.mode);
-const players = team.members.filter((member) => member.plays);
-const ROLES = ["starter", "substitute", ""] as const;
+const players = team.members
+  .filter((member) => member.plays)
+  .map(({ publicId, displayName }, index) => ({
+    publicId,
+    displayName,
+    role: kept ? kept.roleOf(publicId) : index < starters ? ("starter" as const) : ("" as const),
+  }));
 ---
 
 {teams.length > 1 && (
@@ -40,24 +49,7 @@ const ROLES = ["starter", "substitute", ""] as const;
 
   <p class="tournament-register__text">{t("roster_hint", { n: starters, max: MAX_SUBSTITUTES })}</p>
 
-  {players.map((player, index) => (
-    <fieldset class="roster-form__player">
-      <legend class="roster-form__name">{player.displayName}</legend>
-      <div class="roster-form__roles">
-        {ROLES.map((role) => (
-          <label class="roster-form__role">
-            <input
-              type="radio"
-              name={`player_${player.publicId}`}
-              value={role}
-              checked={role === (index < starters ? "starter" : "")}
-            />
-            <span>{t(`roles.${role || "out"}`)}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  ))}
+  <RosterPlayers players={players} members={team.members} />
 
   <button type="submit" class="btn btn--primary btn--md">
     {t("submit", { name: team.name })}

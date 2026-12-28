@@ -71,12 +71,14 @@ export const isTrackerPlatform = (value: string): value is TrackerPlatform =>
   (TRACKER_PLATFORMS as readonly string[]).includes(value);
 
 const TRACKER_PROFILE_BASE = "https://rocketleague.tracker.network/rocket-league/profile";
-/** El enlace a un perfil de Steam lleva el número de la cuenta o su nombre personalizado. */
-const STEAM_PROFILE = /^https?:\/\/steamcommunity\.com\/(?:profiles|id)\/([^/?#\s]+)/i;
+/** Steam identifica la cuenta con 17 cifras: con el nick, RL Tracker no encuentra a nadie. */
+const STEAM_ID = /^\d{17}$/;
+const STEAM_PROFILE = /^https?:\/\/steamcommunity\.com\/profiles\/(\d{17})(?:[/?#]|$)/i;
 
 /**
  * El perfil de RL Tracker de un jugador a partir de su plataforma y su nick. En lugar del nick
- * vale también la URL de su perfil de RL Tracker o de Steam. Null si no sale un perfil válido.
+ * vale también la URL de su perfil de RL Tracker o de Steam. Null si no sale un perfil válido; en
+ * Steam hace falta el número de la cuenta.
  */
 export function trackerUrlFor(platform: string, nick: string): string | null {
   const value = nick.trim();
@@ -84,6 +86,7 @@ export function trackerUrlFor(platform: string, nick: string): string | null {
   if (steamId) return normalizeTrackerUrl(`${TRACKER_PROFILE_BASE}/steam/${steamId}`);
   if (/^https?:\/\//i.test(value)) return normalizeTrackerUrl(value);
   if (!value || !isTrackerPlatform(platform)) return null;
+  if (platform === "steam" && !STEAM_ID.test(value)) return null;
   return normalizeTrackerUrl(`${TRACKER_PROFILE_BASE}/${platform}/${encodeURIComponent(value)}`);
 }
 

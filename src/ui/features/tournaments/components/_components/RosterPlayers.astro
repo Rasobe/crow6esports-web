@@ -1,0 +1,54 @@
+---
+import type { TeamMember } from "@/domain/teams/team";
+import type { RosterOption } from "@/domain/tournaments/tournament.repository";
+import { createTranslator } from "@/ui/i18n";
+import { Icon } from "@/ui/shared/components/icons";
+
+interface Props {
+  players: RosterOption[];
+  /** La plantilla del equipo, para decir quién tiene los rangos verificados. */
+  members: readonly TeamMember[];
+}
+
+const { players, members } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "tournaments.register");
+const ROLES = ["starter", "substitute", ""] as const;
+
+/** Null si no se conoce: entonces no se dice nada. */
+function rankStateOf(publicId: string) {
+  const member = members.find((item) => item.publicId === publicId);
+  if (!member) return null;
+  if (member.rankStatus === "verified") return "verified";
+  return member.ranks.length === 0 ? "none" : (member.rankStatus ?? "none");
+}
+---
+
+{players.map((player) => {
+  const rankState = rankStateOf(player.publicId);
+  return (
+    <fieldset class="roster-form__player">
+      <legend class="roster-form__name">
+        {player.displayName}
+        {rankState && (
+          <span class="roster-form__ranks" data-state={rankState}>
+            {rankState === "verified" && <Icon name="check" size={14} />}
+            {t(`ranks.${rankState}`)}
+          </span>
+        )}
+      </legend>
+      <div class="roster-form__roles">
+        {ROLES.map((role) => (
+          <label class="roster-form__role">
+            <input
+              type="radio"
+              name={`player_${player.publicId}`}
+              value={role}
+              checked={role === player.role}
+            />
+            <span>{t(`roles.${role || "out"}`)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+})}

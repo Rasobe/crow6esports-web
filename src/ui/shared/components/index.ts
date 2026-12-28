@@ -7,6 +7,7 @@ export * from "./coaching-proof";
 export * from "./choice-field";
 export * from "./contact-email";
 export * from "./copy-link";
+export * from "./create-profile";
 export * from "./cta-button";
 export * from "./date-field";
 export * from "./icons";

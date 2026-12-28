@@ -1,22 +1,37 @@
 ---
-import { ROUTES } from "@config/routes";
+import { CROW_CUP } from "@config/crow-cup";
+import { DISCORD_URL } from "@config/site";
 import type { TournamentPlayer } from "@/application/tournaments/tournaments";
 import { isParticipant } from "@/domain/tournaments/entry";
 import { canWithdraw, isRegistrationOpen } from "@/domain/tournaments/registration";
 import { needsTeam, startersFor, type Tournament } from "@/domain/tournaments/tournament";
-import { createTranslator, formatDateTime, localizePath } from "@/ui/i18n";
-import { ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
+import { promoSchedule } from "@/domain/tournaments/tournament-promo";
+import type { MyEntry } from "@/domain/tournaments/tournament.repository";
+import { managerNames, type Team } from "@/domain/teams/team";
+import {
+  createTranslator,
+  formatAlternatives,
+  formatDateTime,
+  formatLongDay,
+  formatTime,
+  localizePath,
+} from "@/ui/i18n";
+import { CreateProfileForm } from "@/ui/shared/components";
+import { ACCOUNT_PATH, ACCOUNT_TEAMS_PATH } from "@/ui/shared/lib/account-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { teamPath } from "@/ui/shared/lib/team-path";
 import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import type { KeptRoster } from "../../lib/kept-roster";
 import EntryAction from "./EntryAction.astro";
+import ReminderOffer from "./ReminderOffer.astro";
 import RosterEditForm from "./RosterEditForm.astro";
 import RosterForm from "./RosterForm.astro";
 
 export type TournamentViewer =
   | { kind: "guest" }
-  | { kind: "no_profile" }
-  | { kind: "ready"; player: TournamentPlayer }
+  | { kind: "no_profile"; suggestedName: string | null }
+  /** `canOfferReminders`: no tiene activados los avisos por correo. */
+  | { kind: "ready"; player: TournamentPlayer; canOfferReminders: boolean }
   /** No se han podido leer sus datos: no se ofrece nada que luego falle. */
   | { kind: "unavailable" };
 
@@ -25,11 +40,12 @@ interface Props {
   viewer: TournamentViewer;
   teamId: string | null;
   isFull: boolean;
+  kept: KeptRoster | null;
   /** Abre ya el formulario: al volver con un error o al elegir otro equipo. */
   open: boolean;
 }
 
-const { tournament, viewer, teamId, isFull, open } = Astro.props;
+const { tournament, viewer, teamId, isFull, kept, open } = Astro.props;
 const { slug, status, mode } = tournament;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.register");
@@ -44,8 +60,16 @@ const closesAt =
   tournament.registrationClosesAt &&
   formatDateTime(locale, new Date(tournament.registrationClosesAt));
 const isCheckIn = status === "check_in";
-const { teams, rosters, ...player } =
-  viewer.kind === "ready" ? viewer.player : { entries: [], teams: [], rosters: [] };
+const { teams, joinedTeams, entryTeams, rosters, ...player } =
+  viewer.kind === "ready"
+    ? viewer.player
+    : {
+        entries: [],
+        teams: [],
+        joinedTeams: [],
+        entryTeams: new Map<string, Team>(),
+        rosters: [],
+      };
 // Empezado el torneo, quien juega ya ve su próximo partido: solo se avisa a quien no entró
 const entries = player.entries.filter(
   (entry) => isOpen || isClosed || isCheckIn || !isParticipant(entry),
@@ -53,6 +77,30 @@ const entries = player.entries.filter(
 const eligible = teams.filter((team) => team.members.filter((m) => m.plays).length >= starters);
 const selected = eligible.find((team) => team.id === teamId) ?? eligible[0];
 const shortTeam = selected ? undefined : teams[0];
+
+// Solo la Crow Cup anuncia la hora de su check-in; en el resto lo abre el staff cuando toca
+const schedule = slug === CROW_CUP.slug ? promoSchedule(tournament, CROW_CUP) : null;
+const managersOf = (team: Team) => formatAlternatives(locale, managerNames(team.members));
+
+/** Cuándo es el check-in y a quién le toca hacerlo; null si ya no hay nada que avisar. */
+function checkInText({ id, status: entryStatus, checkedInAt, canManage }: MyEntry): string | null {
+  if (entryStatus !== "accepted" || checkedInAt || !(isOpen || isClosed || isCheckIn)) return null;
+  const team = entryTeams.get(id);
+  const who = canManage
+    ? t("check_in_here")
+    : team
+      ? t("check_in_by", { who: managersOf(team) })
+      : t("check_in_by_manager");
+  if (isCheckIn) return canManage ? null : `${t("check_in_missing")} ${who}`;
+  const when = schedule
+    ? t("check_in_window", {
+        day: formatLongDay(locale, schedule.checkInOpens),
+        from: formatTime(locale, schedule.checkInOpens),
+        to: formatTime(locale, schedule.checkInCloses),
+      })
+    : t("check_in_later");
+  return `${when} ${who}`;
+}
 
 const canRegister = isOpen && viewer.kind === "ready" && (withTeam || entries.length === 0);
 const isVisible =
@@ -73,6 +121,8 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
 
     {entries.map((entry) => {
       const roster = entry.canManage && rosters.find((item) => item.entryId === entry.id);
+      const checkIn = checkInText(entry);
+      const keptEntry = kept?.targetId === entry.id ? kept : null;
       return (
         <div class="tournament-entry">
           <span class="tournament-entry__name">{entry.name}</span>
@@ -107,10 +157,19 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
               )}
             </div>
           )}
+          {checkIn && <p class="tournament-register__text tournament-entry__note">{checkIn}</p>}
           {roster && (
-            <details class="tournament-register__details tournament-entry__roster">
+            <details
+              class="tournament-register__details tournament-entry__roster"
+              open={keptEntry !== null}
+            >
               <summary class="btn btn--ghost btn--sm">{t("edit_roster")}</summary>
-              <RosterEditForm tournament={tournament} roster={roster} />
+              <RosterEditForm
+                tournament={tournament}
+                roster={roster}
+                members={entryTeams.get(entry.id)?.members ?? []}
+                kept={keptEntry}
+              />
             </details>
           )}
         </div>
@@ -122,8 +181,14 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
     {isOpen && closesAt && viewer.kind !== "unavailable" && (
       <p class="tournament-register__text">{t("closes", { date: closesAt })}</p>
     )}
-    {(isOpen || isClosed) && entries.some((entry) => entry.status === "accepted") && (
-      <p class="tournament-register__text">{t("check_in_later")}</p>
+    {viewer.kind === "ready" &&
+      viewer.canOfferReminders &&
+      (isOpen || isClosed) &&
+      entries.some((entry) => entry.status !== "rejected") && <ReminderOffer slug={slug} />}
+    {isOpen && entries.length === 0 && viewer.kind !== "unavailable" && (
+      <p class="tournament-register__text">
+        {t("ranks_needed")} <a href={localizePath(locale, ACCOUNT_PATH)}>{t("ranks_link")}</a>.
+      </p>
     )}
 
     {viewer.kind === "guest" && !isClosed && (
@@ -142,9 +207,7 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
     {viewer.kind === "no_profile" && !isClosed && (
       <>
         <p class="tournament-register__text">{t("no_profile")}</p>
-        <a class="btn btn--primary btn--md" href={localizePath(locale, `${ROUTES.pickem}/play`)}>
-          {t("create_profile")}
-        </a>
+        <CreateProfileForm suggestedName={viewer.suggestedName} />
       </>
     )}
 
@@ -159,7 +222,12 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
     {canRegister && selected && (
       <details class="tournament-register__details" open={open}>
         <summary class="btn btn--primary btn--md">{t("team_button")}</summary>
-        <RosterForm tournament={tournament} teams={eligible} team={selected} />
+        <RosterForm
+          tournament={tournament}
+          teams={eligible}
+          team={selected}
+          kept={kept?.targetId === selected.id ? kept : null}
+        />
       </details>
     )}
 
@@ -181,13 +249,33 @@ const guestText = isCheckIn ? t("guest_check_in") : withTeam ? t("guest_team") :
       </>
     )}
 
-    {canRegister && withTeam && teams.length === 0 && entries.length === 0 && (
-      <>
-        <p class="tournament-register__text">{t("no_team")}</p>
-        <a class="btn btn--primary btn--md" href={localizePath(locale, ACCOUNT_TEAMS_PATH)}>
-          {t("create_team")}
-        </a>
-      </>
-    )}
+    {canRegister &&
+      teams.length === 0 &&
+      entries.length === 0 &&
+      joinedTeams.map((team) => (
+        <p class="tournament-register__text">
+          {t("joined_team", { name: team.name, who: managersOf(team) })}
+        </p>
+      ))}
+
+    {canRegister &&
+      withTeam &&
+      teams.length === 0 &&
+      joinedTeams.length === 0 &&
+      entries.length === 0 && (
+        <>
+          <p class="tournament-register__text">{t("no_team")}</p>
+          <a class="btn btn--primary btn--md" href={localizePath(locale, ACCOUNT_TEAMS_PATH)}>
+            {t("create_team")}
+          </a>
+        </>
+      )}
+
+    <p class="tournament-register__text">
+      {t("help")}{" "}
+      <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
+        {t("help_link")}
+      </a>
+    </p>
   </section>
 )}

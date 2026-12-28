@@ -68,16 +68,16 @@ describe("createTeamActionHandler", () => {
   it("al crear lleva a la página del equipo", async () => {
     const { ctx, teams } = context();
     const response = await handle(form({ intent: "create", name: "Kraken", tag: "krk" }), ctx);
-    expect(location(response)).toBe(`/es/community/teams/${TEAM_ID}?saved=1`);
+    expect(location(response)).toBe(`/es/community/teams/${TEAM_ID}?created=1`);
     expect(teams.create).toHaveBeenCalledWith({ name: "Kraken", tag: "KRK" });
   });
 
-  it("vuelve a la lista con el error si el nombre está cogido", async () => {
+  it("vuelve a la lista con el error y lo escrito si el nombre está cogido", async () => {
     const { ctx } = context({
       create: vi.fn().mockRejectedValue(new TeamWriteError("name_taken")),
     });
     const response = await handle(form({ intent: "create", name: "Kraken", tag: "KRK" }), ctx);
-    expect(location(response)).toBe("/es/account/teams?error=name_taken");
+    expect(location(response)).toBe("/es/account/teams?error=name_taken&name=Kraken&tag=KRK");
   });
 
   it("un fallo al unirse vuelve a la invitación", async () => {
