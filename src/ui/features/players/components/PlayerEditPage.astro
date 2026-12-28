@@ -5,7 +5,14 @@ import { ROUTES } from "@config/routes";
 import { rankForMmr, type MmrCutoffs } from "@/domain/players/mmr-ranks";
 import type { EditableProfile } from "@/domain/players/player-account.repository";
 import { discordAvatarSrc } from "@/domain/players/public-player";
-import { MMR_MAX, MMR_MIN, PLAYLISTS, RL_RANKS } from "@/domain/players/rl-profile";
+import {
+  MMR_MAX,
+  MMR_MIN,
+  parseTrackerProfile,
+  PLAYLISTS,
+  RL_RANKS,
+  TRACKER_PLATFORMS,
+} from "@/domain/players/rl-profile";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { AccountTabs, PageHeader } from "@/ui/shared/components";
 import { Icon } from "@/ui/shared/components/icons";
@@ -53,7 +60,12 @@ const declared = (playlist: string) =>
     ? state.profile.ranks.find((rank) => rank.playlist === playlist)
     : undefined;
 const review = state.kind === "ready" ? state.profile.review : null;
-// Sin un enlace guardado no hay dónde comprobar los peaks: se bloquean hasta tenerlo
+// Null si no hay enlace o es de una plataforma rara: entonces el campo enseña la URL entera
+const linked =
+  state.kind === "ready" && state.profile.trackerUrl
+    ? parseTrackerProfile(state.profile.trackerUrl)
+    : null;
+// Sin un perfil confirmado no hay dónde comprobar los peaks: se bloquean hasta tenerlo
 const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
 ---
 
@@ -137,43 +149,63 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
       <input type="hidden" name="locale" value={locale} />
       <h2 class="player-edit__legend">{te("form_title")}</h2>
 
-      <TextField
-        label={te("tracker_label")}
-        hint={te("tracker_hint")}
-        name="trackerUrl"
-        type="url"
-        inputMode="url"
-        maxLength={300}
-        placeholder="https://rocketleague.tracker.network/rocket-league/profile/epic/..."
-        defaultValue={state.profile.trackerUrl ?? ""}
-      />
-
-      <details class="tracker-guide" open={!state.profile.trackerUrl}>
-        <summary class="tracker-guide__summary">{te("guide.summary")}</summary>
-        <ol class="tracker-guide__steps">
-          <li>
-            {te("guide.step_open")}{" "}
+      <tracker-finder
+        class="tracker-finder"
+        data-saved={state.profile.trackerUrl ?? ""}
+        data-nick-label={te("tracker_label")}
+        data-nick-hint={te("tracker_hint")}
+        data-steam-label={te("finder.steam_label")}
+        data-steam-hint={te("finder.steam_hint")}
+        data-check={te("finder.check")}
+        data-confirmed={te("finder.confirmed")}
+      >
+        <fieldset class="tracker-finder__platforms">
+          <legend class="tracker-finder__legend">{te("finder.platform")}</legend>
+          <div class="tracker-finder__options">
+            {TRACKER_PLATFORMS.map((platform) => (
+              <label class="tracker-finder__option">
+                <input
+                  type="radio"
+                  name="platform"
+                  value={platform}
+                  checked={platform === (linked?.platform ?? "epic")}
+                />
+                <span>{te(`finder.${platform}`)}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <TextField
+          id="player-nick"
+          label={te(linked?.platform === "steam" ? "finder.steam_label" : "tracker_label")}
+          hint={te(linked?.platform === "steam" ? "finder.steam_hint" : "tracker_hint")}
+          name="nick"
+          type="text"
+          maxLength={300}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          defaultValue={linked?.nick ?? state.profile.trackerUrl ?? ""}
+        />
+        {/* Sin JavaScript no hay botones: se guarda el nick y después los peaks */}
+        <div class="tracker-finder__check" hidden data-check-box>
+          <p class="tracker-finder__url" data-url />
+          <div class="tracker-finder__actions">
             <a
-              href="https://rocketleague.tracker.network/"
+              class="btn btn--outline btn--md"
               target="_blank"
               rel="noopener noreferrer nofollow"
-              aria-label={t("external", { label: "rocketleague.tracker.network" })}
+              data-open
             >
-              rocketleague.tracker.network
+              {te("finder.open")}
             </a>
-          </li>
-          <li>{te("guide.step_search")}</li>
-          <li>{te("guide.step_copy")}</li>
-          <li>{te("guide.step_paste")}</li>
-        </ol>
-        <p class="tracker-guide__example">
-          <span>{te("guide.example")}</span>
-          <code>
-            https://rocketleague.tracker.network/rocket-league/profile/epic/TuNombre/overview
-          </code>
-        </p>
-        <p class="tracker-guide__tip">{te("guide.tip_mmr")}</p>
-      </details>
+            <button type="button" class="btn btn--primary btn--md" data-confirm>
+              {te("finder.confirm")}
+            </button>
+          </div>
+        </div>
+        <p class="tracker-finder__status" role="status" data-status />
+      </tracker-finder>
 
       <fieldset class="player-edit__ranks" disabled={ranksLocked}>
         <legend class="player-edit__legend">{te("ranks_title")}</legend>
@@ -186,11 +218,12 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
             )}
           </div>
         )}
-        {ranksLocked ? (
-          <p class="player-edit__locked">{te("ranks_locked")}</p>
-        ) : (
-          <p class="player-profile__note">{te("rank_hint")}</p>
-        )}
+        <p class="player-edit__locked" hidden={!ranksLocked} data-ranks-locked>
+          {te("ranks_locked")}
+        </p>
+        <p class="player-profile__note" hidden={ranksLocked} data-ranks-hint>
+          {te("rank_hint")}
+        </p>
         {review?.status === "verified" && (
           <p class="player-edit__recheck">{te("review.recheck")}</p>
         )}
@@ -213,7 +246,6 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
                 step={1}
                 placeholder="1900"
                 defaultValue={declared(playlist)?.mmr?.toString() ?? ""}
-                disabled={ranksLocked}
               />
               <p class="player-edit__peak" aria-live="polite">
                 <img
@@ -269,7 +301,14 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
 
 <script>
   import { rankForMmr, type MmrCutoffs } from "@/domain/players/mmr-ranks";
-  import { isPlaylist, parseMmr, RL_RANKS } from "@/domain/players/rl-profile";
+  import {
+    isPlaylist,
+    isSameTrackerProfile,
+    parseMmr,
+    parseTrackerProfile,
+    RL_RANKS,
+    trackerUrlFor,
+  } from "@/domain/players/rl-profile";
   import { rankIconSrc } from "./rank-badge/rank-icon";
 
   /** Muestra el rango que sale del MMR mientras se escribe. */
@@ -299,5 +338,81 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
     }
   }
 
+  /**
+   * Crea el enlace a RL Tracker con la plataforma y el nick, y no deja poner los peaks ni guardar
+   * hasta que el jugador confirma que ese perfil es el suyo.
+   */
+  class TrackerFinder extends HTMLElement {
+    connectedCallback() {
+      const form = this.closest("form");
+      const input = this.querySelector<HTMLInputElement>('input[name="nick"]');
+      const label = this.querySelector(".text-field__label");
+      const hint = this.querySelector(".text-field__hint");
+      const box = this.querySelector<HTMLElement>("[data-check-box]");
+      const url = this.querySelector("[data-url]");
+      const open = this.querySelector<HTMLAnchorElement>("[data-open]");
+      const confirm = this.querySelector<HTMLButtonElement>("[data-confirm]");
+      const status = this.querySelector("[data-status]");
+      const ranks = form?.querySelector<HTMLFieldSetElement>(".player-edit__ranks");
+      const locked = form?.querySelector<HTMLElement>("[data-ranks-locked]");
+      const ranksHint = form?.querySelector<HTMLElement>("[data-ranks-hint]");
+      const save = form?.querySelector<HTMLButtonElement>(".player-edit__save");
+      if (!input || !label || !hint || !box || !url || !open || !confirm || !status) return;
+      if (!ranks || !locked || !ranksHint || !save) return;
+
+      const { saved = "", nickLabel, nickHint, steamLabel, steamHint } = this.dataset;
+      const platforms = [...this.querySelectorAll<HTMLInputElement>('input[name="platform"]')];
+      const platform = () => platforms.find((option) => option.checked)?.value ?? "";
+      let accepted = saved;
+
+      const update = () => {
+        const steam = platform() === "steam";
+        label.textContent = (steam ? steamLabel : nickLabel) ?? "";
+        hint.textContent = (steam ? steamHint : nickHint) ?? "";
+        const link = trackerUrlFor(platform(), input.value);
+        const mine = link !== null && accepted !== "" && isSameTrackerProfile(link, accepted);
+        // Con el campo vacío se puede guardar: es la forma de quitar un enlace ya guardado
+        const ready = mine || (input.value.trim() === "" && saved !== "");
+        box.hidden = link === null;
+        url.textContent = link ?? "";
+        if (link) open.href = link;
+        else open.removeAttribute("href");
+        confirm.hidden = mine;
+        ranks.disabled = !ready;
+        locked.hidden = ready;
+        ranksHint.hidden = !ready;
+        save.disabled = !ready;
+        status.textContent =
+          (mine
+            ? accepted === saved
+              ? ""
+              : this.dataset.confirmed
+            : link
+              ? this.dataset.check
+              : "") ?? "";
+      };
+
+      input.addEventListener("input", () => {
+        // Al pegar una URL se queda solo con la plataforma y el nick
+        const link = /^\s*https?:/i.test(input.value) ? trackerUrlFor("", input.value) : null;
+        const profile = link ? parseTrackerProfile(link) : null;
+        if (profile) {
+          input.value = profile.nick;
+          for (const option of platforms) option.checked = option.value === profile.platform;
+        }
+        update();
+      });
+      for (const option of platforms) option.addEventListener("change", update);
+      confirm.addEventListener("click", () => {
+        accepted = trackerUrlFor(platform(), input.value) ?? "";
+        update();
+        // El botón desaparece: el foco pasa a lo siguiente que toca
+        ranks.querySelector("input")?.focus();
+      });
+      update();
+    }
+  }
+
+  if (!customElements.get("tracker-finder")) customElements.define("tracker-finder", TrackerFinder);
   if (!customElements.get("peak-rank")) customElements.define("peak-rank", PeakRank);
 </script>

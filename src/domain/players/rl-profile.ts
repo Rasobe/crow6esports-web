@@ -62,3 +62,51 @@ export function normalizeTrackerUrl(raw: string): string | null {
   const [, platform, id] = match;
   return `https://${url.hostname}/rocket-league/profile/${platform}/${id}`;
 }
+
+/** Las plataformas de Rocket League, con el nombre que les da RL Tracker en sus direcciones. */
+export const TRACKER_PLATFORMS = ["epic", "steam", "psn", "xbl", "switch"] as const;
+export type TrackerPlatform = (typeof TRACKER_PLATFORMS)[number];
+
+export const isTrackerPlatform = (value: string): value is TrackerPlatform =>
+  (TRACKER_PLATFORMS as readonly string[]).includes(value);
+
+const TRACKER_PROFILE_BASE = "https://rocketleague.tracker.network/rocket-league/profile";
+/** El enlace a un perfil de Steam lleva el número de la cuenta o su nombre personalizado. */
+const STEAM_PROFILE = /^https?:\/\/steamcommunity\.com\/(?:profiles|id)\/([^/?#\s]+)/i;
+
+/**
+ * El perfil de RL Tracker de un jugador a partir de su plataforma y su nick. En lugar del nick
+ * vale también la URL de su perfil de RL Tracker o de Steam. Null si no sale un perfil válido.
+ */
+export function trackerUrlFor(platform: string, nick: string): string | null {
+  const value = nick.trim();
+  const steamId = STEAM_PROFILE.exec(value)?.[1];
+  if (steamId) return normalizeTrackerUrl(`${TRACKER_PROFILE_BASE}/steam/${steamId}`);
+  if (/^https?:\/\//i.test(value)) return normalizeTrackerUrl(value);
+  if (!value || !isTrackerPlatform(platform)) return null;
+  return normalizeTrackerUrl(`${TRACKER_PROFILE_BASE}/${platform}/${encodeURIComponent(value)}`);
+}
+
+/** La plataforma y el nick de un perfil de RL Tracker; null si no es un perfil conocido. */
+export function parseTrackerProfile(
+  url: string,
+): { platform: TrackerPlatform; nick: string } | null {
+  const [, platform = "", id = ""] = TRACKER_PATH.exec(new URL(url).pathname) ?? [];
+  if (!isTrackerPlatform(platform)) return null;
+  try {
+    return { platform, nick: decodeURIComponent(id) };
+  } catch {
+    return null;
+  }
+}
+
+/** Si dos enlaces llevan al mismo perfil, aunque cambien el dominio o las mayúsculas. */
+export function isSameTrackerProfile(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [first, second] = [parseTrackerProfile(a), parseTrackerProfile(b)];
+  return (
+    first !== null &&
+    first.platform === second?.platform &&
+    first.nick.toLowerCase() === second.nick.toLowerCase()
+  );
+}

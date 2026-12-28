@@ -666,87 +666,117 @@
     gap: var(--space-4);
   }
 
-  /* Cómo conseguir el enlace: abierto mientras no haya uno guardado */
-  .tracker-guide {
-    padding: var(--space-4) var(--space-5);
-    margin-top: calc(var(--space-2) * -1);
-    background: var(--bg-raised);
-    border-left: 3px solid var(--brand);
-
-    &[open] .tracker-guide__summary {
-      margin-bottom: var(--space-3);
-    }
+  /* Plataforma y nick: con ellos se crea el enlace a RL Tracker */
+  .tracker-finder {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
   }
 
-  .tracker-guide__summary {
+  .tracker-finder__platforms {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .tracker-finder__legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
     font-family: var(--ff-ui);
-    font-size: var(--fs-base);
+    font-size: var(--fs-2xs);
     font-weight: 700;
-    color: var(--brand);
+    letter-spacing: var(--tracking-wider);
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  .tracker-finder__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .tracker-finder__option {
+    position: relative;
     cursor: pointer;
 
-    &:focus-visible {
+    input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    span {
+      display: grid;
+      place-items: center;
+      min-height: 2.75rem;
+      padding-inline: var(--space-4);
+      font-family: var(--ff-ui);
+      font-size: var(--fs-base);
+      font-weight: 700;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-soft);
+    }
+
+    &:hover span {
+      border-color: var(--border-hover);
+    }
+
+    input:checked + span {
+      color: var(--brand-fg);
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+
+    input:focus-visible + span {
       outline: 2px solid var(--brand);
-      outline-offset: 4px;
+      outline-offset: 3px;
     }
   }
 
-  .tracker-guide__steps {
+  .tracker-finder__check {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
-    margin: 0 0 var(--space-3);
-    padding: 0;
-    font-size: var(--fs-sm);
-    color: var(--text-secondary);
-    list-style: none;
-    counter-reset: guide-step;
+    gap: var(--space-3);
 
-    li {
-      position: relative;
-      padding-left: var(--space-6);
-      counter-increment: guide-step;
-
-      &::before {
-        position: absolute;
-        top: 0;
-        left: 0;
-        font-family: var(--ff-ui);
-        font-weight: 700;
-        color: var(--brand);
-        content: counter(guide-step) ".";
-      }
-    }
-
-    a {
-      color: var(--brand);
-      overflow-wrap: anywhere;
+    &[hidden] {
+      display: none;
     }
   }
 
-  .tracker-guide__example {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    margin: 0 0 var(--space-3);
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
-
-    code {
-      padding: var(--space-2) var(--space-3);
-      font-family: var(--ff-body);
-      font-size: var(--fs-xs);
-      color: var(--text-primary);
-      background: var(--bg-base);
-      border: var(--line);
-      overflow-wrap: anywhere;
-    }
-  }
-
-  .tracker-guide__tip {
+  .tracker-finder__url {
     margin: 0;
     font-size: var(--fs-sm);
     color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .tracker-finder__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+
+    // .btn fija su propio display, así que el atributo hidden necesita refuerzo
+    > [hidden] {
+      display: none;
+    }
+
+    @include below(sm) {
+      flex-direction: column;
+    }
+  }
+
+  .tracker-finder__status {
+    margin: 0;
+    font-size: var(--fs-base);
+    color: var(--text-secondary);
+
+    &:empty {
+      display: none;
+    }
   }
 
   .player-edit__playlist {
