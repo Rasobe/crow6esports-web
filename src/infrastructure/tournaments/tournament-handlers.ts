@@ -36,6 +36,11 @@ function readRoster(fields: Record<string, string>): RosterSelection {
   return { starters: pick("starter"), substitutes: pick("substitute") };
 }
 
+/** Lo elegido vuelve en la dirección: tras un error, el formulario sale como estaba. */
+function rosterParams({ starters, substitutes }: RosterSelection): Record<string, string> {
+  return { starters: starters.join(","), substitutes: substitutes.join(",") };
+}
+
 /** Inscribirse, retirarse y hacer check-in desde la página del torneo. */
 export function createTournamentActionHandler({ getTournamentDirectory, getTeamDirectory }: Deps) {
   return async (request: Request, context: PlayerContext | null): Promise<Response> => {
@@ -46,11 +51,16 @@ export function createTournamentActionHandler({ getTournamentDirectory, getTeamD
     if (!slug.success) return redirectTo(listPath);
 
     const page = `${listPath}/${slug.data}`;
-    const fail = (error: string) => redirectTo(`${page}?error=${error}`);
-    const answer = <T>(result: RegistrationResult<T>, done: string | ((value: T) => string)) =>
+    const fail = (error: string, kept: Record<string, string> = {}) =>
+      redirectTo(`${page}?${new URLSearchParams({ error, ...kept })}`);
+    const answer = <T>(
+      result: RegistrationResult<T>,
+      done: string | ((value: T) => string),
+      kept?: Record<string, string>,
+    ) =>
       result.ok
         ? redirectTo(`${page}?done=${typeof done === "string" ? done : done(result.value)}`)
-        : fail(result.error);
+        : fail(result.error, kept);
 
     try {
       const player = await context?.auth.getPlayer();
@@ -60,15 +70,17 @@ export function createTournamentActionHandler({ getTournamentDirectory, getTeamD
 
       switch (fields.intent) {
         case "register_team": {
+          const roster = readRoster(fields);
+          const teamId = fields.teamId ?? "";
           const result = await registerTeam(
             getTournamentDirectory(),
             account,
             getTeamDirectory(),
             slug.data,
-            fields.teamId ?? "",
-            readRoster(fields),
+            teamId,
+            roster,
           );
-          return answer(result, (status) => status);
+          return answer(result, (status) => status, { team: teamId, ...rosterParams(roster) });
         }
         case "register_solo":
           return answer(await registerSolo(account, slug.data), (status) => status);
@@ -77,14 +89,15 @@ export function createTournamentActionHandler({ getTournamentDirectory, getTeamD
           return answer(await withdrawEntry(account, entryId), "withdrawn");
         case "update_roster": {
           if (!isTeamId(entryId)) return fail("failed");
+          const roster = readRoster(fields);
           const result = await updateEntryRoster(
             getTournamentDirectory(),
             account,
             slug.data,
             entryId,
-            readRoster(fields),
+            roster,
           );
-          return answer(result, "roster_updated");
+          return answer(result, "roster_updated", { entry: entryId, ...rosterParams(roster) });
         }
         case "check_in":
           if (!isTeamId(entryId)) return fail("failed");

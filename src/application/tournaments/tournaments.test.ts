@@ -131,6 +131,22 @@ describe("getTournamentPlayer", () => {
     );
   });
 
+  it("dice en qué equipos está sin gestionarlos", async () => {
+    const player = await getTournamentPlayer(account(), teamAccount, teams, tournament, NOW);
+    expect(player.joinedTeams).toEqual([team]);
+  });
+
+  it("da el equipo de cada inscripción hasta que empieza el torneo", async () => {
+    const entry = { id: "e", name: "Otro", status: "accepted", checkedInAt: null };
+    const registered = account({ myEntries: async () => [entry as never] });
+    const teamsAt = async (status: Tournament["status"]) =>
+      (await getTournamentPlayer(registered, teamAccount, teams, { ...tournament, status }, NOW))
+        .entryTeams;
+    expect((await teamsAt("registration")).get("e")).toEqual(team);
+    expect((await teamsAt("check_in")).get("e")).toEqual(team);
+    expect((await teamsAt("live")).size).toBe(0);
+  });
+
   it("solo pide los rosters que puede cambiar: los suyos, antes del check-in", async () => {
     const rosters = [{ entryId: "e", players: [] }];
     const myRosterOptions = vi.fn().mockResolvedValue(rosters);

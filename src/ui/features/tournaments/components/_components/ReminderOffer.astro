@@ -1,0 +1,21 @@
+---
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.register");
+---
+
+<form class="tournament-reminder" method="post" action="/api/players/reminders">
+  <input type="hidden" name="locale" value={locale} />
+  <input type="hidden" name="slug" value={slug} />
+  <input type="hidden" name="reminders" value="on" />
+  <p class="tournament-register__text">{t("reminder_text")}</p>
+  <button type="submit" class="btn btn--outline btn--sm">
+    {t("reminder_button")}
+  </button>
+</form>

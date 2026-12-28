@@ -1,18 +1,26 @@
 ---
+import type { TeamMember } from "@/domain/teams/team";
 import type { EditableRoster } from "@/domain/tournaments/tournament.repository";
 import { MAX_SUBSTITUTES } from "@/domain/tournaments/registration";
 import { startersFor, type Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatDateTime } from "@/ui/i18n";
+import type { KeptRoster } from "../../lib/kept-roster";
+import RosterPlayers from "./RosterPlayers.astro";
 
 interface Props {
   tournament: Tournament;
   roster: EditableRoster;
+  members: readonly TeamMember[];
+  /** Lo que se había elegido, si se vuelve de un error. */
+  kept: KeptRoster | null;
 }
 
-const { tournament, roster } = Astro.props;
+const { tournament, roster, members, kept } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.register");
-const ROLES = ["starter", "substitute", ""] as const;
+const players = kept
+  ? roster.players.map((player) => ({ ...player, role: kept.roleOf(player.publicId) }))
+  : roster.players;
 ---
 
 <form class="roster-form" method="post" action="/api/tournaments/action">
@@ -30,24 +38,7 @@ const ROLES = ["starter", "substitute", ""] as const;
       : t("roster_until_check_in")}
   </p>
 
-  {roster.players.map((player) => (
-    <fieldset class="roster-form__player">
-      <legend class="roster-form__name">{player.displayName}</legend>
-      <div class="roster-form__roles">
-        {ROLES.map((role) => (
-          <label class="roster-form__role">
-            <input
-              type="radio"
-              name={`player_${player.publicId}`}
-              value={role}
-              checked={role === player.role}
-            />
-            <span>{t(`roles.${role || "out"}`)}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  ))}
+  <RosterPlayers players={players} members={members} />
 
   <button type="submit" class="btn btn--primary btn--md">
     {t("save_roster")}

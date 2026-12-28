@@ -55,8 +55,11 @@ export function createTeamActionHandler() {
       if (intent === "create") {
         const result = await createTeam(account, draft);
         return result.ok
-          ? redirectTo(`${teamPath(locale, result.value)}?saved=1`)
-          : outcome(listPath(locale), result);
+          ? redirectTo(`${teamPath(locale, result.value)}?created=1`)
+          : // Lo escrito vuelve en la dirección para no tener que repetirlo
+            redirectTo(
+              `${listPath(locale)}?${new URLSearchParams({ error: result.error, ...draft })}`,
+            );
       }
       if (intent === "update") {
         return outcome(teamPath(locale, teamId), await updateTeam(account, teamId, draft));
