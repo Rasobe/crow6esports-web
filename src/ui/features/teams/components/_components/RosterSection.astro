@@ -12,6 +12,7 @@ import RankBadge from "@/ui/features/players/components/rank-badge/RankBadge.ast
 import { rankLabel, rankShortLabel } from "@/ui/features/players/lib/rank-label";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { playerPath } from "@/ui/shared/lib/player-path";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   id: string;
@@ -91,7 +92,7 @@ const rows = members.map((member) => {
     ...member,
     href: localizePath(locale, playerPath(member.publicId)),
     avatar: discordAvatarSrc(member.avatarUrl),
-    initial: name.trim().charAt(0).toUpperCase() || "?",
+    initial: avatarInitial(name),
     slots: rankSlots(ranks),
     ranksVerified: ranks.kind === "verified",
     rankNote:

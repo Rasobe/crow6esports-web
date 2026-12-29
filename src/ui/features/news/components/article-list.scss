@@ -23,6 +23,17 @@
     display: flex;
   }
 
+  @include below(md) {
+    .article-list {
+      padding-top: var(--space-6);
+    }
+
+    .article-list__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-3);
+    }
+  }
+
   .article-list__item--featured {
     grid-column: 1 / -1;
   }

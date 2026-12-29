@@ -4,6 +4,7 @@ import { pointsAgainstAi, type RankedEntry } from "@/domain/pickem/player";
 import { discordAvatarAt, discordAvatarSrc } from "@/domain/players/public-player";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { playerPath } from "@/ui/shared/lib/player-path";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   entries: readonly RankedEntry[];
@@ -16,7 +17,7 @@ interface Props {
 
 const { entries, you, title, subtitle } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "pickem.play.leaderboard");
-const initial = (name: string) => name.trim().charAt(0).toUpperCase() || "?";
+const initial = (name: string) => avatarInitial(name);
 const best = Math.max(1, ...entries.map((entry) => entry.points));
 
 const gap = you ? pointsAgainstAi(entries, you) : null;

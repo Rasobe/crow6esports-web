@@ -312,7 +312,6 @@
       "description": "The latest news from Crow 6 eSports: club updates, tournament results and announcements from our competitive Rocket League team."
     },
     "title": "News",
-    "eyebrow": "Latest news",
     "list_label": "News list",
     "back": "Back to news",
     "reading_time": "{minutes} min read",
@@ -323,10 +322,7 @@
       "socials_label": "Social media",
       "new_tab": "opens in a new tab"
     },
-    "updated": "Updated",
-    "meta": {
-      "description": "News, results and announcements from the club."
-    }
+    "updated": "Updated"
   },
   "guides": {
     "byline": "By {name}, Head Coach",
@@ -339,12 +335,10 @@
       "description_in_stock": "Official Crow 6 eSports merchandise: the Rocket League team jersey and more club products, available in the official store."
     },
     "meta": {
-      "title": "Store",
-      "description": "Official Crow 6 eSports merchandise: the team jersey."
+      "title": "Store"
     },
     "catalog_label": "Product catalog",
     "title": "Store",
-    "eyebrow": "Official merchandise",
     "sold_out": "Sold out",
     "add_to_cart": "Add to cart",
     "size": "Size",
@@ -2005,14 +1999,12 @@
         "description": "The players of the Crow 6 eSports community, with their Rocket League rank and predictions history."
       },
       "title": "Community",
-      "description": "The players who make up the Crow 6 community. Open any of them to see their ranks and predictions history.",
       "search_label": "Find a player",
-      "search_placeholder": "Player name",
       "count": "{n} players",
       "no_rank": "No rank added",
       "no_results": "No player matches that search.",
       "empty": "No players have a profile yet.",
-      "cta_text": "Not listed yet? Sign in, add your ranks and your profile will show up here.",
+      "cta_text": "Not listed yet? Add your ranks and you will show up here.",
       "cta_link": "Create my profile",
       "count_one": "1 player",
       "pages_label": "Player pages",
@@ -2186,9 +2178,7 @@
       "title": "Rocket League tournaments: 1v1, 2v2 and 3v3",
       "description": "Rocket League tournaments run by Crow 6: sign up your team or play solo, follow the live bracket and check the teams and the rules."
     },
-    "eyebrow": "Compete with Crow 6",
     "title": "Tournaments",
-    "description": "Sign up your team, check in and follow the bracket match by match.",
     "empty": "There are no public tournaments right now. If you were invited to one, open the link you were sent.",
     "calendar": {
       "feed_name": "Crow 6 eSports tournaments",

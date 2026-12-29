@@ -22,19 +22,11 @@
   }
 
   .directory__search {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
     width: min(100%, 24rem);
   }
 
-  .directory__search-label {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-base);
-    font-weight: 700;
-  }
-
   .directory__search-input {
+    width: 100%;
     padding: var(--space-3) var(--space-4);
     font: inherit;
     color: var(--text-primary);
@@ -184,6 +176,33 @@
     font-family: var(--ff-ui);
     font-size: var(--fs-sm);
     color: var(--text-muted);
+  }
+
+  /* En móvil, 2 × 2: foto arriba, y nombre y rango debajo */
+  @include below(sm) {
+    .directory {
+      padding-top: var(--space-6);
+    }
+
+    .directory__inner {
+      gap: var(--space-6);
+    }
+
+    .directory__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+
+    .player-tile {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3);
+    }
+
+    .player-tile__body {
+      width: 100%;
+    }
   }
 
   .directory__no-results,

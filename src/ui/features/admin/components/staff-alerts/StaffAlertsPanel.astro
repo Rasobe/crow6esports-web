@@ -20,6 +20,7 @@ import {
 import { CALL_REASON_LABELS } from "../../lib/tournament-labels";
 import { Toast } from "@/ui/shared/components/toast";
 import { AdminNotice } from "../admin-notice";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   alerts: StaffAlerts;
@@ -276,7 +277,7 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
             .map(({ displayName, avatarUrl, submittedAt }) => {
               const days = daysWaiting(submittedAt, now);
               const avatar = discordAvatarSrc(avatarUrl);
-              const initial = displayName.trim().charAt(0).toUpperCase() || "?";
+              const initial = avatarInitial(displayName);
               return (
                 <li
                   class="staff-alerts__person"

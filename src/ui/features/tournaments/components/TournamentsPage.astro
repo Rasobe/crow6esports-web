@@ -28,7 +28,7 @@ const crowCup = tournaments.find(
 const hasChampions = tournaments.some(({ status }) => status === "finished");
 ---
 
-<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("description")} />
+<PageHeader title={t("title")} photo />
 
 <div class="tournaments">
   {crowCup && <CrowCupBanner tournament={crowCup} />}

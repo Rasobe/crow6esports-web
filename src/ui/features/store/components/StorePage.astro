@@ -13,7 +13,7 @@ const t = createTranslator(Astro.locals.locale, "store");
 const products = getProducts(container.productRepository);
 ---
 
-<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("meta.description")} />
+<PageHeader title={t("title")} photo />
 
 {STORE_ENABLED ? (
   <section class="store-catalog" aria-label={t("catalog_label")}>

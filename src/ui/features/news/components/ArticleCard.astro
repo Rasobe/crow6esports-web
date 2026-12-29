@@ -11,9 +11,11 @@ interface Props {
   headingLevel?: 2 | 3;
   /** La noticia más reciente del listado: más grande y con la portada cargada al momento. */
   featured?: boolean;
+  /** En móvil, una fila con miniatura y título en vez de una tarjeta. */
+  row?: boolean;
 }
 
-const { article, headingLevel = 3, featured = false } = Astro.props;
+const { article, headingLevel = 3, featured = false, row = false } = Astro.props;
 const Heading = `h${headingLevel}` as "h2" | "h3";
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "news");
@@ -23,7 +25,9 @@ const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "U
 );
 ---
 
-<article class:list={["article-card", { "article-card--featured": featured }]}>
+<article
+  class:list={["article-card", { "article-card--featured": featured, "article-card--row": row }]}
+>
   <a href={href} class="article-card__link">
     <div class="article-card__media">
       <img

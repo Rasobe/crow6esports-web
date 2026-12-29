@@ -10,7 +10,7 @@ const t = createTranslator(Astro.locals.locale, "news");
 const articles = await getArticles(container.articleRepository, Astro.locals.locale);
 ---
 
-<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("meta.description")} />
+<PageHeader title={t("title")} photo />
 
 {articles.length === 0 ? (
   <NewsEmpty />
