@@ -15,90 +15,92 @@ async function openTryouts(page: Page) {
   await page.locator("astro-island:not([ssr])").waitFor();
 }
 
-test("blocks the first step until required fields are filled", async ({ page }) => {
+const next = (page: Page) => page.getByRole("button", { name: "Siguiente" });
+
+async function fillLevel(page: Page) {
+  await page.getByLabel("Epic", { exact: true }).check();
+  await page.getByLabel("Nick en el juego").fill("Cuervo 6");
+  await page.getByLabel("MMR actual en 2v2").fill("1930");
+  await page.getByLabel("Peak en 2v2").fill("2010");
+}
+
+async function submitStep(page: Page, title: string) {
+  // El formulario ignora un segundo toque seguido al cambiar de paso
+  await page.waitForTimeout(550);
+  await next(page).click();
+  await expect(page.getByRole("heading", { level: 2, name: title })).toBeFocused();
+}
+
+test("validates a step only when advancing and clears an error as it is fixed", async ({
+  page,
+}) => {
   await openTryouts(page);
-  await page.getByRole("button", { name: "Siguiente" }).click();
-  await expect(
-    page.locator(".text-field__error", { hasText: "El usuario de Discord es obligatorio" }),
-  ).toBeVisible();
+  const nick = page.getByLabel("Nick en el juego");
+  await nick.focus();
+  await page.getByLabel("Peak en 2v2").focus();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+
+  await next(page).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Elige tu plataforma" })).toBeVisible();
+  await expect(nick).toHaveAttribute("aria-invalid", "true");
+  await nick.fill("Cuervo 6");
+  await expect(nick).toHaveAttribute("aria-invalid", "false");
 });
 
-test("does not validate a field when leaving it, only when advancing", async ({ page }) => {
-  await openTryouts(page);
-  const discord = page.getByLabel(/Usuario de Discord/);
-
-  await discord.focus();
-  await page.getByLabel(/País \/ Región/).focus();
-  await expect(page.locator(".text-field__error")).toHaveCount(0);
-
-  await page.getByRole("button", { name: "Siguiente" }).click();
-  await expect(discord).toHaveAttribute("aria-invalid", "true");
-
-  await discord.fill("player_one");
-  await expect(discord).toHaveAttribute("aria-invalid", "false");
-});
-
-test("completes the three steps and shows the success state", async ({ page }) => {
+test("completes the steps, reviews the answers and shows the success state", async ({ page }) => {
   let submitted: Record<string, unknown> | undefined;
+  let attempts = 0;
   await page.route("**/api/contact", async (route) => {
     submitted = route.request().postDataJSON();
-    // Retraso para poder comprobar el estado de envío
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: '{"success":true}',
-    });
+    attempts += 1;
+    // El primer envío falla: las respuestas se conservan y se puede repetir
+    return route.fulfill({ status: attempts === 1 ? 500 : 200, body: "{}" });
   });
   // Primera página de la sesión, con utm: la atribución debe sobrevivir a la navegación
   await page.goto("/es?utm_source=Instagram&utm_medium=social&utm_campaign=lanzamiento");
   await page.waitForFunction(() => sessionStorage.getItem("crow6.attribution"));
   await openTryouts(page);
 
-  await page.getByLabel(/Usuario de Discord/).fill("player_one");
+  await fillLevel(page);
+  await submitStep(page, "¿Cuándo puedes jugar?");
+  await page.getByLabel("Viernes").check();
+  await page.getByLabel("Sábado").check();
+  await page.getByLabel("19:00 a 22:00").check();
+  await submitStep(page, "¿Has jugado en algún equipo?");
+  await page.getByLabel("No, todavía no").check();
+  await expect(page.getByLabel("¿En cuáles?")).toHaveCount(0);
+
+  // Al recargar sigue donde estaba
+  await page.reload();
+  await expect(page.getByLabel("No, todavía no")).toBeChecked();
+  await submitStep(page, "¿Cómo juegas en equipo?");
+  await page.getByLabel("Mecánicas").check();
+  await page.getByLabel(/falla la misma jugada/).fill("Hablo con calma y buscamos una solución");
+  await page.getByLabel(/Por qué quieres jugar/).fill("Un entorno competitivo serio");
+  await submitStep(page, "¿Dónde te escribimos?");
+  await page.getByLabel("Usuario de Discord").fill("player_one");
   await page.getByLabel("Día", { exact: true }).selectOption("15");
   await page.getByLabel("Mes", { exact: true }).selectOption("06");
   await page.getByLabel("Año", { exact: true }).selectOption("2005");
-  await page.getByLabel(/País \/ Región/).fill("España");
-  await page.getByRole("button", { name: "Entre semana" }).click();
-  await page.getByLabel("Horas fijas").check();
-  await page.getByLabel(/Desde/).selectOption("18:00");
-  await page.getByLabel(/Hasta/).selectOption("22:00");
-  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByLabel("Otro país").check();
+  await page.getByLabel("¿En qué país?").fill("Chile");
+  await submitStep(page, "Repasa y envía");
 
-  await page.getByLabel(/Rango actual/).fill("1830");
-  await page.getByLabel(/Peak 2v2/).fill("2120");
-  await page.getByLabel(/Horas jugadas/).fill("5000");
-  await page.getByLabel("Mecánicas").check();
-  await page.getByLabel(/Enlace RLTracker/).fill("https://rocketleague.tracker.network/profile/1");
-  await page.getByRole("button", { name: "Siguiente" }).click();
+  // Corregir un paso devuelve al resumen
+  await page.getByRole("button", { name: "Cambiar: Nivel" }).click();
+  await page.getByLabel("Peak en 2v2").fill("2020");
+  await page.waitForTimeout(550);
+  await page.getByRole("button", { name: "Volver al resumen" }).click();
+  await expect(page.getByText("2020", { exact: true })).toBeVisible();
 
-  // Llegar al último paso no debe enviar el formulario ni mostrar errores
-  await expect(page.getByRole("button", { name: "Enviar solicitud" })).toBeVisible();
-  await expect(page.locator(".text-field__error, .choice-field__error")).toHaveCount(0);
-
-  await page
-    .getByRole("group", { name: /experiencia en equipos/ })
-    .getByLabel("No")
-    .check();
-  await page.getByLabel(/error repetido/).fill("Hablo con calma y buscamos una solución");
-  await page.getByLabel("Animo a mis compañeros").check();
-  await page.getByLabel(/Qué buscas en Crow 6/).fill("Un entorno competitivo serio");
-  await page
-    .getByRole("group", { name: /coaching/ })
-    .getByLabel("Sí")
-    .check();
+  await page.waitForTimeout(550);
+  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(page.locator(".toast")).toContainText("No se pudo enviar la solicitud");
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
 
-  await expect(
-    page.getByRole("status").filter({ hasText: "Guardando tu solicitud" }),
-  ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Enviando..." })).toBeDisabled();
-
-  const heading = page.getByRole("heading", { name: "SOLICITUD ENVIADA" });
-  await expect(heading).toBeVisible();
-  await expect(heading).toBeFocused();
-  await expect(page.getByRole("link", { name: "Volver al inicio" })).toHaveAttribute("href", "/es");
+  await expect(page.getByRole("heading", { name: "Solicitud enviada" })).toBeFocused();
+  await expect(page.getByText("te escribimos por Discord a player_one")).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("crow6.application.player"))).toBeNull();
   expect(submitted).toMatchObject({
     sourcePage: "/es",
     utmSource: "instagram",
@@ -106,23 +108,35 @@ test("completes the three steps and shows the success state", async ({ page }) =
     utmCampaign: "lanzamiento",
     locale: "es",
     birthDate: "2005-06-15",
-    availableDays: ["mon", "tue", "wed", "thu", "fri"],
+    country: "Chile",
+    availableDays: ["fri", "sat"],
     scheduleType: "fixed",
-    scheduleFrom: "18:00",
+    scheduleFrom: "19:00",
     scheduleTo: "22:00",
+    teamStatus: "never",
+    peak: "2020",
+    rltracker: "https://rocketleague.tracker.network/rocket-league/profile/epic/Cuervo%206",
   });
 });
 
-test("lets the player pick training days and asks for fixed hours", async ({ page }) => {
+test("does not skip a step with a double tap", async ({ page }) => {
   await openTryouts(page);
-  const trainingDays = page.getByRole("group", { name: /Días que puedes entrenar/ });
+  await fillLevel(page);
+  await next(page).dblclick();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "¿Cuándo puedes jugar?" }),
+  ).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
 
-  await page.getByRole("button", { name: "Fin de semana" }).click();
-  await expect(trainingDays.getByLabel("Sábado")).toBeChecked();
-  await expect(trainingDays.getByLabel("Lunes")).not.toBeChecked();
-
-  await page.getByLabel("Horas fijas").check();
-  await page.getByRole("button", { name: "Siguiente" }).click();
+test("asks for the hours only with another schedule", async ({ page }) => {
+  await openTryouts(page);
+  await fillLevel(page);
+  await submitStep(page, "¿Cuándo puedes jugar?");
+  await page.getByLabel("Domingo").check();
+  await page.getByLabel("Otro horario").check();
+  await page.waitForTimeout(550);
+  await next(page).click();
   await expect(
     page.locator(".select-field__error", { hasText: "Elige la hora de inicio" }),
   ).toBeVisible();
@@ -145,6 +159,6 @@ test("validates each step of the form in English", async ({ page }) => {
 
   await page.getByRole("button", { name: "Next" }).click();
   await expect(
-    page.locator(".text-field__error", { hasText: "Discord username is required" }),
+    page.locator(".text-field__error", { hasText: "Type your in-game name" }),
   ).toBeVisible();
 });

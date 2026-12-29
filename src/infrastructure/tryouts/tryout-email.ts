@@ -1,8 +1,6 @@
 import type {
-  CoachingOpenness,
-  CompetitiveExperience,
-  LossReaction,
   Playstyle,
+  TeamStatus,
   TryoutApplication,
   Weekday,
 } from "@/domain/tryouts/tryout-application";
@@ -15,21 +13,10 @@ const PLAYSTYLE_LABELS: Record<Playstyle, string> = {
   aggressive: "Agresividad",
 };
 
-const LOSS_REACTION_LABELS: Record<LossReaction, string> = {
-  encourage: "Animo a mis compañeros",
-  down: "Me vengo abajo",
-  calm: "Sigo adelante con calma",
-};
-
-const COACHING_LABELS: Record<CoachingOpenness, string> = {
-  yes: "Sí",
-  no: "No",
-  maybe: "Tal vez",
-};
-
-const COMPETITIVE_EXP_LABELS: Record<CompetitiveExperience, string> = {
-  yes: "Sí",
-  no: "No",
+const TEAM_STATUS_LABELS: Record<TeamStatus, string> = {
+  never: "Nunca ha estado en uno",
+  free: "Ha estado, ahora libre",
+  current: "Está en uno ahora",
 };
 
 const WEEKDAY_LABELS: Record<Weekday, string> = {
@@ -125,9 +112,8 @@ export function buildTryoutEmail(data: TryoutApplication): string {
           <tr>
             <td style="background:#1a1a1a;padding:0 40px 32px;">
               <table width="100%" cellpadding="0" cellspacing="0">
-                ${row("Rango actual 2v2", data.rank)}
+                ${row("MMR actual 2v2", data.rank)}
                 ${row("Peak MMR 2v2", data.peak)}
-                ${row("Horas jugadas totales", String(data.hoursPlayed))}
                 ${row("Estilo de juego", PLAYSTYLE_LABELS[data.playstyle])}
                 ${rowLink("RLTracker", data.rltracker)}
                 ${data.highlights ? rowLink("Highlights", data.highlights) : ""}
@@ -146,12 +132,10 @@ export function buildTryoutEmail(data: TryoutApplication): string {
           <tr>
             <td style="background:#141414;padding:0 40px 32px;">
               <table width="100%" cellpadding="0" cellspacing="0">
-                ${row("Experiencia competitiva", COMPETITIVE_EXP_LABELS[data.hasCompetitiveExp])}
-                ${data.previousTeams ? row("Equipos anteriores", data.previousTeams) : ""}
-                ${rowLong("Reacción ante errores de compañeros", data.reactionToMistakes)}
-                ${row("Reacción ante derrotas", LOSS_REACTION_LABELS[data.reactionToLosses])}
+                ${row("Equipo", TEAM_STATUS_LABELS[data.teamStatus])}
+                ${data.previousTeams ? row("Qué equipos", data.previousTeams) : ""}
+                ${rowLong("Si un compañero falla varias veces", data.reactionToMistakes)}
                 ${rowLong("Qué busca en Crow 6", data.lookingFor)}
-                ${row("Abierto a coaching / VOD reviews", COACHING_LABELS[data.openToCoaching])}
               </table>
             </td>
           </tr>

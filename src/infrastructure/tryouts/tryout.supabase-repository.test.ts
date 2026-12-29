@@ -14,14 +14,11 @@ const application: TryoutApplication = {
   rltracker: "https://rocketleague.tracker.network/profile/1",
   rank: "1800",
   peak: "2000",
-  hoursPlayed: 3000,
   playstyle: "calm",
   highlights: "",
-  hasCompetitiveExp: "no",
+  teamStatus: "never",
   reactionToMistakes: "I stay calm and talk it through",
-  reactionToLosses: "calm",
   lookingFor: "A serious competitive environment",
-  openToCoaching: "yes",
 };
 
 function fakeClient(error: { message: string } | null = null) {
@@ -43,8 +40,7 @@ describe("supabase tryout repository", () => {
         discord: "player_one",
         birth_date: "2005-06-15",
         available_days: ["mon", "wed"],
-        hours_played: 3000,
-        open_to_coaching: "yes",
+        team_status: "never",
       }),
     );
   });

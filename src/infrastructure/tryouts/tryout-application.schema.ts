@@ -1,18 +1,16 @@
 import { z } from "zod";
+import { parseMmr } from "@/domain/players/rl-profile";
 import { ATTRIBUTION_MAX } from "@/domain/tryouts/attribution";
 import {
-  COACHING_OPENNESS,
-  COMPETITIVE_EXPERIENCES,
   DISCORD_USERNAME_PATTERN,
-  HOURS_PLAYED_MAX,
   LONG_TEXT_MAX,
   LONG_TEXT_MIN,
-  LOSS_REACTIONS,
   PLAYSTYLES,
   RLTRACKER_HOSTNAME_PATTERN,
   SCHEDULE_TYPES,
   SHORT_TEXT_MAX,
   SUBMISSION_LOCALES,
+  TEAM_STATUSES,
   WEEKDAYS,
   isCompleteSchedule,
   isPlausibleBirthDate,
@@ -24,6 +22,10 @@ const TIME_ZONE_MAX = 64;
 const shortText = z.string().trim().min(1).max(SHORT_TEXT_MAX);
 const longText = z.string().trim().min(LONG_TEXT_MIN).max(LONG_TEXT_MAX);
 const httpUrl = z.url({ protocol: /^https?$/ }).max(SHORT_TEXT_MAX);
+const mmr = z
+  .string()
+  .trim()
+  .refine((value) => parseMmr(value) !== null);
 const weekdays = z.array(z.enum(WEEKDAYS)).max(WEEKDAYS.length);
 const scheduleTime = z.union([z.literal(""), z.string().refine(isScheduleTime)]).optional();
 
@@ -41,17 +43,14 @@ export const tryoutApplicationSchema = z
     rltracker: z
       .url({ protocol: /^https?$/, hostname: RLTRACKER_HOSTNAME_PATTERN })
       .max(SHORT_TEXT_MAX),
-    rank: shortText,
-    peak: shortText,
-    hoursPlayed: z.number().int().min(1).max(HOURS_PLAYED_MAX),
+    rank: mmr,
+    peak: mmr,
     playstyle: z.enum(PLAYSTYLES),
     highlights: z.union([z.literal(""), httpUrl]).optional(),
-    hasCompetitiveExp: z.enum(COMPETITIVE_EXPERIENCES),
+    teamStatus: z.enum(TEAM_STATUSES),
     previousTeams: z.string().trim().max(SHORT_TEXT_MAX).optional(),
     reactionToMistakes: longText,
-    reactionToLosses: z.enum(LOSS_REACTIONS),
     lookingFor: longText,
-    openToCoaching: z.enum(COACHING_OPENNESS),
   })
   .refine(isCompleteSchedule, { path: ["scheduleTo"] });
 

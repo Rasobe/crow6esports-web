@@ -8,6 +8,7 @@ import type {
   RequestStatus,
   ScheduleType,
   SubmissionLocale,
+  TeamStatus,
   Weekday,
 } from "@/domain/tryouts/tryout-application";
 import type { AttributionSample, TryoutRequest } from "@/domain/tryouts/tryout-request";
@@ -40,15 +41,16 @@ export interface TryoutRequestRow {
   rltracker: string;
   rank: string;
   peak: string;
-  hours_played: number;
+  hours_played: number | null;
   playstyle: Playstyle;
   highlights: string | null;
-  has_competitive_exp: CompetitiveExperience;
+  has_competitive_exp: CompetitiveExperience | null;
+  team_status: TeamStatus | null;
   previous_teams: string | null;
   reaction_to_mistakes: string;
-  reaction_to_losses: LossReaction;
+  reaction_to_losses: LossReaction | null;
   looking_for: string;
-  open_to_coaching: CoachingOpenness;
+  open_to_coaching: CoachingOpenness | null;
 }
 
 const nullToUndefined = <T>(value: T | null): T | undefined => value ?? undefined;
@@ -77,15 +79,16 @@ export function toTryoutRequest(row: TryoutRequestRow): TryoutRequest {
     rltracker: row.rltracker,
     rank: row.rank,
     peak: row.peak,
-    hoursPlayed: row.hours_played,
+    hoursPlayed: nullToUndefined(row.hours_played),
     playstyle: row.playstyle,
     highlights: nullToUndefined(row.highlights),
-    hasCompetitiveExp: row.has_competitive_exp,
+    hasCompetitiveExp: nullToUndefined(row.has_competitive_exp),
+    teamStatus: nullToUndefined(row.team_status),
     previousTeams: nullToUndefined(row.previous_teams),
     reactionToMistakes: row.reaction_to_mistakes,
-    reactionToLosses: row.reaction_to_losses,
+    reactionToLosses: nullToUndefined(row.reaction_to_losses),
     lookingFor: row.looking_for,
-    openToCoaching: row.open_to_coaching,
+    openToCoaching: nullToUndefined(row.open_to_coaching),
   };
 }
 

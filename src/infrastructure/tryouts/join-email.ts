@@ -16,6 +16,7 @@ const JOIN_PATH_LABELS: Record<JoinPath, string> = {
 const STAFF_ROLE_LABELS: Record<JoinStaffRole, string> = {
   coach: "Coach",
   analyst: "Analista",
+  caster: "Casteo y realización",
   tournaments: "Organización de torneos",
   moderation: "Moderación y comunidad",
   design: "Diseño gráfico",

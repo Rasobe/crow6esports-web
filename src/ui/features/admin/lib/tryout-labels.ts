@@ -6,6 +6,7 @@ import {
   type Playstyle,
   type RequestStatus,
   type ScheduleType,
+  type TeamStatus,
   type Weekday,
 } from "@/domain/tryouts/tryout-application";
 import type { Locale } from "@/ui/i18n";
@@ -15,6 +16,7 @@ export const STATUS_LABELS = adminLabels<RequestStatus>("tryouts.status");
 export const PLAYSTYLE_LABELS = adminLabels<Playstyle>("tryouts.playstyle");
 export const LOSS_REACTION_LABELS = adminLabels<LossReaction>("tryouts.loss_reaction");
 export const COMPETITIVE_LABELS = adminLabels<CompetitiveExperience>("tryouts.competitive");
+export const TEAM_STATUS_LABELS = adminLabels<TeamStatus>("tryouts.team_status");
 export const COACHING_LABELS = adminLabels<CoachingOpenness>("tryouts.coaching_openness");
 export const SCHEDULE_TYPE_LABELS = adminLabels<ScheduleType>("tryouts.schedule_type");
 export const WEEKDAY_LABELS = adminLabels<Weekday>("tryouts.weekdays");

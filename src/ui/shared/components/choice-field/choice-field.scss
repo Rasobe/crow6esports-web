@@ -1,4 +1,5 @@
 @use "styles/layers";
+@use "styles/mixins" as *;
 @layer components {
   .choice-field {
     display: flex;
@@ -86,6 +87,30 @@
     .choice-field__input:checked ~ & {
       background: var(--brand);
       border-color: var(--brand);
+    }
+  }
+
+  .choice-field__option--card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: var(--space-4);
+  }
+
+  .choice-field__icon {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    background: var(--bg-raised);
+    color: var(--text-secondary);
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+    @include angular-cut(7px);
+
+    .choice-field__input:checked ~ & {
+      background: var(--brand);
+      color: var(--brand-fg);
     }
   }
 

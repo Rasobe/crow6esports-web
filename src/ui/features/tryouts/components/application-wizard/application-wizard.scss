@@ -1,0 +1,582 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .application {
+    position: relative;
+  }
+
+  // En ordenador, una franja a la izquierda que se queda al bajar; en móvil, una banda arriba
+  .application__scene {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 44%;
+
+    @include below(lg) {
+      inset: 0 0 auto;
+      width: 100%;
+    }
+  }
+
+  .application__scene picture {
+    position: sticky;
+    top: var(--navbar-h);
+    display: block;
+    height: calc(100svh - var(--navbar-h));
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to right, transparent 45%, var(--bg-base) 98%),
+        linear-gradient(to top, var(--bg-base) 0%, transparent 30%), rgb(var(--bg-base-rgb) / 0.55);
+    }
+
+    @include below(lg) {
+      position: relative;
+      top: 0;
+      height: 11rem;
+
+      &::after {
+        background:
+          linear-gradient(to top, var(--bg-base) 4%, transparent 90%),
+          rgb(var(--bg-base-rgb) / 0.45);
+      }
+    }
+  }
+
+  .application__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 68% center;
+
+    @include below(lg) {
+      object-position: 70% 22%;
+    }
+  }
+
+  .application__inner {
+    @include container;
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 46rem);
+    justify-content: space-between;
+    align-items: start;
+    gap: var(--space-12);
+    width: 100%;
+    min-height: calc(100svh - var(--navbar-h));
+    padding-block: var(--space-16) var(--section-py);
+
+    @include below(lg) {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: var(--space-8);
+      min-height: 0;
+      padding-block: var(--space-5) var(--space-12);
+    }
+  }
+
+  .application__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+
+    @include above(lg) {
+      position: sticky;
+      top: calc(var(--navbar-h) + var(--space-8));
+    }
+
+    @include below(lg) {
+      gap: var(--space-5);
+    }
+  }
+
+  .application__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    @include below(lg) {
+      gap: var(--space-2);
+    }
+  }
+
+  .application__back {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-muted);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--brand);
+    }
+  }
+
+  .application__title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+    color: var(--text-primary);
+
+    // En móvil manda la pregunta
+    @include below(lg) {
+      font-size: var(--fs-xl);
+    }
+  }
+
+  .application__summary {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+    color: var(--text-secondary);
+  }
+
+  // Lista en ordenador; en móvil, una barra partida en tantos trozos como pasos
+  .application-steps__counter {
+    display: none;
+    margin-bottom: var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--text-muted);
+
+    @include below(lg) {
+      display: block;
+    }
+  }
+
+  .application-steps__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    @include below(lg) {
+      flex-direction: row;
+      gap: var(--space-1-5);
+    }
+  }
+
+  .application-steps__item {
+    @include below(lg) {
+      flex: 1;
+    }
+  }
+
+  .application-steps__button {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-body);
+    font-weight: 700;
+    text-align: left;
+    color: var(--text-secondary);
+    cursor: pointer;
+
+    &:disabled {
+      color: var(--text-secondary);
+      cursor: default;
+    }
+
+    &:hover:not(:disabled) {
+      color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    .application-steps__item--active & {
+      color: var(--text-primary);
+    }
+
+    @include below(lg) {
+      min-height: 1.5rem;
+    }
+  }
+
+  .application-steps__mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    background: var(--bg-raised);
+    font-family: var(--ff-display);
+    font-size: var(--fs-md);
+    font-weight: 400;
+    color: var(--text-muted);
+    transition:
+      background var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard);
+    @include angular-cut(6px);
+
+    .application-steps__item--done & {
+      color: var(--brand);
+    }
+
+    .application-steps__item--active & {
+      background: var(--brand);
+      color: var(--brand-fg);
+    }
+
+    @include below(lg) {
+      width: 100%;
+      height: 0.375rem;
+      font-size: 0;
+      clip-path: none;
+
+      svg {
+        display: none;
+      }
+
+      .application-steps__item--done & {
+        background: rgb(var(--brand-rgb) / 0.45);
+      }
+
+      .application-steps__item--active & {
+        background: var(--brand);
+      }
+    }
+  }
+
+  .application-steps__name {
+    @include below(lg) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  .application__form {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    min-width: 0;
+  }
+
+  .application__honeypot {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+  }
+
+  @keyframes application-step-in {
+    from {
+      opacity: 0;
+      transform: translateX(1rem);
+    }
+  }
+
+  .application__step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+
+    &[inert] {
+      opacity: 0.5;
+    }
+
+    @include below(lg) {
+      gap: var(--space-6);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: application-step-in var(--duration-slow) var(--ease-out);
+    }
+  }
+
+  .application__question {
+    scroll-margin-top: calc(var(--navbar-h) + var(--space-8));
+    font-family: var(--ff-display);
+    font-size: var(--fs-h3);
+    line-height: var(--leading-display);
+    letter-spacing: var(--tracking-tight);
+    text-transform: uppercase;
+    color: var(--text-primary);
+    outline: none;
+
+    @include below(lg) {
+      scroll-margin-top: 14rem;
+      font-size: var(--fs-2xl);
+    }
+  }
+
+  .application__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .application__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    align-items: start;
+
+    @include below(sm) {
+      gap: var(--space-3);
+    }
+  }
+
+  // Una pregunta por campo, escrita como una frase y no como una etiqueta de formulario
+  .application__fields {
+    .text-field__label,
+    .choice-field__label,
+    .chip-group-field__label,
+    .date-field__label,
+    .select-field__label {
+      font-size: var(--fs-body);
+      letter-spacing: normal;
+      text-transform: none;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    // Todo es obligatorio salvo lo que lleva «(opcional)»: el asterisco solo mete ruido
+    .text-field__required,
+    .choice-field__required,
+    .chip-group-field__required,
+    .date-field__required,
+    .select-field__required {
+      display: none;
+    }
+
+    .text-field__input {
+      padding-block: var(--space-3);
+    }
+  }
+
+  // El título del paso ya hace la pregunta
+  .application__titled > legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .application__cards .choice-field__options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    @include below(sm) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      .choice-field__option:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        align-items: center;
+      }
+    }
+  }
+
+  .application__pairs .choice-field__options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .application__pills .choice-field__options {
+    display: flex;
+    flex-wrap: wrap;
+
+    .choice-field__option {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-height: 3rem;
+    }
+
+    .choice-field__mark {
+      display: none;
+    }
+
+    // Cinco opciones: tres arriba y dos abajo
+    @include below(sm) {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+
+      .choice-field__option {
+        grid-column: span 2;
+
+        &:nth-child(n + 4) {
+          grid-column: span 3;
+        }
+      }
+    }
+  }
+
+  .application__stack .choice-field__options {
+    @include below(sm) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .application__privacy {
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+    color: var(--text-muted);
+
+    a {
+      color: var(--brand);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .application__nav {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+
+    @include below(sm) {
+      .btn {
+        flex: 1;
+      }
+    }
+  }
+
+  .application-review {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .application-review__group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+    background: var(--bg-surface);
+
+    @include below(sm) {
+      padding: var(--space-4);
+    }
+  }
+
+  .application-review__title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    font-weight: 400;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .application-review__edit {
+    min-height: 2.75rem;
+    padding: 0 var(--space-2);
+    border: 0;
+    background: none;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    color: var(--brand);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+    }
+  }
+
+  .application-review__answers {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-6);
+    margin: 0;
+
+    @include below(sm) {
+      gap: var(--space-3) var(--space-4);
+    }
+  }
+
+  .application-review__answer {
+    min-width: 0;
+    font-family: var(--ff-body);
+
+    dt {
+      font-size: var(--fs-sm);
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    dd {
+      margin: 0;
+      font-size: var(--fs-body);
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      color: var(--text-primary);
+    }
+
+    // Una respuesta larga, o la que queda suelta, ocupa todo el ancho
+    &:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .application-success {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+  }
+
+  .application-success__mark {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    background: var(--brand);
+    color: var(--brand-fg);
+    @include angular-cut(10px);
+  }
+
+  .application-success__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--ff-body);
+    font-size: var(--fs-lg);
+    line-height: 1.5;
+    color: var(--text-primary);
+  }
+
+  .application-success__note {
+    font-family: var(--ff-body);
+    font-size: var(--fs-body);
+    color: var(--text-secondary);
+  }
+}

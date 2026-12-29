@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { joinFormSchema, toJoinApplication, type JoinFormValues } from "./join-form.schema";
+import {
+  JOIN_STEPS,
+  joinFormSchema,
+  toJoinApplication,
+  type JoinFormValues,
+} from "./join-form.schema";
 
 const LONG = "Diez caracteres o más";
 
 const base = {
   discord: "cuervo_6",
   birthDate: "2000-05-10",
-  country: "España",
+  residence: "spain" as const,
   experience: LONG,
   motivation: LONG,
 };
@@ -18,7 +23,10 @@ const messagesOf = (input: unknown) => {
 
 describe("join form schema", () => {
   it("requires the role only on the staff path", () => {
-    expect(messagesOf({ ...base, path: "staff" })).toEqual(["validation.staff_role_required"]);
+    expect(messagesOf({ ...base, path: "staff" })).toEqual([
+      "validation.staff_role_required",
+      "validation.hours_required",
+    ]);
     expect(messagesOf({ ...base, path: "game", game: "Valorant", gameRoster: "team" })).toEqual([]);
   });
 
@@ -36,10 +44,26 @@ describe("join form schema", () => {
     expect(messages).toContain("validation.game_roster_required");
   });
 
-  it("rejects short answers with a translation key", () => {
-    expect(messagesOf({ ...base, path: "staff", staffRole: "coach", motivation: "hola" })).toEqual([
-      "validation.long_text_required",
+  it("asks for the country only outside Spain", () => {
+    const player = { ...base, path: "game", game: "Valorant", gameRoster: "solo" };
+    expect(messagesOf({ ...player, residence: "other", country: "" })).toEqual([
+      "validation.country_required",
     ]);
+    expect(messagesOf({ ...player, residence: "other", country: "Chile" })).toEqual([]);
+  });
+
+  it("puts every field of a path in exactly one step", () => {
+    for (const steps of Object.values(JOIN_STEPS)) {
+      const fields = Object.values(steps).flat();
+      expect(new Set(fields).size).toBe(fields.length);
+      expect(fields).toEqual(expect.arrayContaining(["experience", "motivation", "discord"]));
+    }
+  });
+
+  it("rejects short answers with a translation key", () => {
+    expect(
+      messagesOf({ ...base, path: "staff", staffRole: "coach", hours: "1-3", motivation: "hola" }),
+    ).toEqual(["validation.long_text_required"]);
   });
 });
 
@@ -52,14 +76,18 @@ describe("toJoinApplication", () => {
       platforms: ["twitch"],
       game: "Valorant",
       links: "",
-      availability: "",
+      hours: "3-5",
     };
     expect(toJoinApplication(values)).toEqual({
-      ...base,
+      discord: base.discord,
+      birthDate: base.birthDate,
+      country: "España",
+      experience: LONG,
+      motivation: LONG,
       path: "staff",
       staffRole: "design",
       links: undefined,
-      availability: undefined,
+      availability: "3-5 h/semana",
     });
   });
 

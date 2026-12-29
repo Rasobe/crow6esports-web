@@ -21,7 +21,8 @@ import { HONEYPOT_FIELD } from "@/ui/features/tryouts/api/submit-tryout-applicat
 import { getFieldError } from "@/ui/features/tryouts/lib/field-error";
 import type { CollaborateFormValues } from "@/ui/features/collaborate/schemas/collaborate-form.schema";
 import { FormButton } from "@/ui/shared/components/button/FormButton";
-import { STROKED_ICONS, type StrokedIconName } from "@/ui/shared/components/icons/icon-paths";
+import type { StrokedIconName } from "@/ui/shared/components/icons/icon-paths";
+import { StrokedIcon } from "@/ui/shared/components/icons/StrokedIcon";
 import { TextField } from "@/ui/shared/components/text-field";
 import { TextareaField } from "@/ui/shared/components/textarea-field";
 import { useCollaborateForm } from "./use-collaborate-form";
@@ -76,7 +77,7 @@ export function CollaborateForm({ locale, messages }: CollaborateFormProps) {
                 {...register("kind")}
               />
               <span className="collaborate-kind__icon" aria-hidden="true">
-                <KindIcon name={KINDS[value].icon} />
+                <StrokedIcon name={KINDS[value].icon} />
               </span>
               <span className="collaborate-kind__name">{t(`kinds.${value}.name`)}</span>
               <span className="collaborate-kind__ideas">
@@ -170,26 +171,6 @@ export function CollaborateForm({ locale, messages }: CollaborateFormProps) {
   );
 }
 
-function KindIcon({ name }: { name: StrokedIconName }) {
-  const { strokeWidth, paths } = STROKED_ICONS[name];
-  return (
-    <svg
-      width="28"
-      height="28"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {paths.map((path) => (
-        <path key={path} d={path} />
-      ))}
-    </svg>
-  );
-}
-
 function CollaborateSuccess({ t }: { t: Translate }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -201,7 +182,7 @@ function CollaborateSuccess({ t }: { t: Translate }) {
   return (
     <section className="collaborate-success" aria-labelledby="collaborate-success-title">
       <span className="collaborate-kind__icon collaborate-success__icon" aria-hidden="true">
-        <KindIcon name="check" />
+        <StrokedIcon name="check" />
       </span>
       <h2
         ref={headingRef}

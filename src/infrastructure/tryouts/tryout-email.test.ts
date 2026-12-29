@@ -14,14 +14,11 @@ const application: TryoutApplication = {
   rltracker: 'https://example.com/"onmouseover="x',
   rank: "1800",
   peak: "2000",
-  hoursPlayed: 3000,
   playstyle: "mechanical",
-  hasCompetitiveExp: "yes",
+  teamStatus: "current",
   previousTeams: "Team <b>A</b>",
   reactionToMistakes: "I stay calm and talk it through",
-  reactionToLosses: "encourage",
   lookingFor: "A serious competitive environment",
-  openToCoaching: "maybe",
 };
 
 describe("buildTryoutEmail", () => {
@@ -42,7 +39,6 @@ describe("buildTryoutEmail", () => {
 
   it("renders human readable labels for enum values", () => {
     expect(html).toContain("Mecánicas");
-    expect(html).toContain("Animo a mis compañeros");
-    expect(html).toContain("Tal vez");
+    expect(html).toContain("Está en uno ahora");
   });
 });

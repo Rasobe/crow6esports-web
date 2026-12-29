@@ -22,7 +22,13 @@ async function fillCommonFields(page: Page, discord: string) {
   await page.getByLabel("Día", { exact: true }).selectOption("15");
   await page.getByLabel("Mes", { exact: true }).selectOption("06");
   await page.getByLabel("Año", { exact: true }).selectOption("2000");
-  await page.getByLabel(/País o región/).fill("España");
+  await page.getByLabel("España", { exact: true }).check();
+}
+
+/** Pasa al paso siguiente; el formulario ignora un segundo toque seguido. */
+async function advance(page: Page, button = "Siguiente") {
+  await page.waitForTimeout(550);
+  await page.getByRole("button", { name: button }).click();
 }
 
 test("lists the four ways in with their status", async ({ page }) => {
@@ -63,23 +69,26 @@ test.describe.serial("join paths with the database", () => {
     });
 
     await openForm(page, "/es/join/staff");
-    await expect(page.locator(".join-path-page__summary")).toHaveText(/Buscamos editor de vídeo/);
-    await page.getByRole("button", { name: "Enviar solicitud" }).click();
+    await expect(page.getByText("Buscamos editor de vídeo").first()).toBeVisible();
+    await advance(page);
     // Por rol: la barra de desarrollo de Astro repite los textos de la isla en sus props
-    const alerts = page.getByRole("alert");
-    await expect(alerts.filter({ hasText: "El usuario de Discord es obligatorio" })).toBeVisible();
-    await expect(alerts.filter({ hasText: "Elige un rol" })).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Elige un rol" })).toBeVisible();
 
-    await fillCommonFields(page, "staff_one");
-    await page.getByLabel("Organización de torneos").check();
+    await page.getByLabel("Casters y directos").check();
+    await advance(page);
+    await page.getByLabel("3 a 5", { exact: true }).check();
     await page.getByLabel(/Qué experiencia tienes/).fill(LONG_ANSWER);
     await page.getByLabel(/Qué te gustaría aportar/).fill(LONG_ANSWER);
-    await page.getByRole("button", { name: "Enviar solicitud" }).click();
+    await advance(page);
+    await fillCommonFields(page, "staff_one");
+    await advance(page);
+    await advance(page, "Enviar solicitud");
 
     await expect(page.getByRole("heading", { name: "Solicitud enviada" })).toBeFocused();
     expect(submitted).toMatchObject({
       path: "staff",
-      staffRole: "tournaments",
+      staffRole: "caster",
+      availability: "3-5 h/semana",
       discord: "staff_one",
       birthDate: "2000-06-15",
       locale: "es",
@@ -92,12 +101,15 @@ test.describe.serial("join paths with the database", () => {
     const discord = unique("creator").replace(/\W/g, "_").toLowerCase();
 
     await openForm(page, "/es/join/creator");
-    await fillCommonFields(page, discord);
     await page.getByRole("checkbox", { name: "Twitch" }).check();
     await page.getByLabel(/Enlaces a tus canales/).fill("https://twitch.tv/crow6");
+    await advance(page);
     await page.getByLabel(/Cuéntanos sobre tu contenido/).fill(LONG_ANSWER);
     await page.getByLabel(/Qué te gustaría aportar/).fill(LONG_ANSWER);
-    await page.getByRole("button", { name: "Enviar solicitud" }).click();
+    await advance(page);
+    await fillCommonFields(page, discord);
+    await advance(page);
+    await advance(page, "Enviar solicitud");
     await expect(page.getByRole("heading", { name: "Solicitud enviada" })).toBeVisible();
 
     const { data } = await serviceClient()
@@ -120,7 +132,7 @@ test.describe.serial("join paths with the database", () => {
     await expect(
       page.getByRole("heading", { name: "Esta vía está cerrada ahora mismo" }),
     ).toBeVisible();
-    await expect(page.locator(".join-form")).toHaveCount(0);
+    await expect(page.locator(".application")).toHaveCount(0);
 
     const status = await page.evaluate(async () => {
       const response = await fetch("/api/join", {
