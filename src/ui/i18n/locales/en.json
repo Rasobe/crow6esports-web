@@ -1765,7 +1765,7 @@
       },
       "tournaments": {
         "title": "Teams and tournaments",
-        "body": "If you create or join a team, its name and roster (each player and who the captain is) are public. When a team signs up for a tournament we store the entry, its players, who made it and its check-in. The registered teams, the bracket and the results are published on the tournament page. In the games we broadcast we also collect the data Rocket League gives when each one ends: your in-game name and account, and your goals, assists, saves, shots, demolitions and score. We use it to publish the tournament stats; your game account only tells us who you are and is not published.\n\nDuring matches, both teams and the staff share data that is not public: the game lobby, the match chat and any files attached to it, the result each team reports with its screenshot or replay if attached, replay links and calls to the staff. You can report messages from the other team; the staff can hide them or mute their author for the tournament, and every staff decision is written down with its reason in the tournament's internal log. Staff can write internal notes about incidents in tournaments and ban a player with a reason, which the player is told. Notes and bans are not public, you can ask us for yours, and they are deleted with your account.\n\n60 days after a tournament ends we delete its chat, mutes, lobbies, bell notifications, the uploaded screenshots and replays and the game accounts. We keep the registered teams, the bracket, the results, the stats and the decision log, so the tournament history stays correct.\n\nThe legal basis is your consent and the rules of the tournament you sign up for."
+        "body": "If you create or join a team, its name and roster (each player and who the captain is) are public. When a team signs up for a tournament we store the entry, its players, who made it and its check-in. The registered teams, the bracket and the results are published on the tournament page. In the games we broadcast, and in those one of their players uploads with a replay, we also collect the data Rocket League gives when each one ends: your in-game name and account, and your goals, assists, saves, shots, demolitions and score. We use it to publish the tournament stats; your game account only tells us who you are and is not published.\n\nDuring matches, both teams and the staff share data that is not public: the game lobby, the match chat and any files attached to it, the result each team reports with its screenshot or replay if attached, replay links and calls to the staff. You can report messages from the other team; the staff can hide them or mute their author for the tournament, and every staff decision is written down with its reason in the tournament's internal log. Staff can write internal notes about incidents in tournaments and ban a player with a reason, which the player is told. Notes and bans are not public, you can ask us for yours, and they are deleted with your account.\n\n60 days after a tournament ends we delete its chat, mutes, lobbies, bell notifications, the uploaded screenshots and replays and the game accounts. We keep the registered teams, the bracket, the results, the stats and the decision log, so the tournament history stays correct.\n\nThe legal basis is your consent and the rules of the tournament you sign up for."
       },
       "notifications": {
         "title": "Website notifications",
@@ -2401,11 +2401,11 @@
         }
       },
       "replays": {
-        "title": "Replays",
+        "title": "Replays on ballchasing",
         "link": "{team} replays on ballchasing",
-        "none": "No replays yet.",
-        "add": "Add replays",
-        "change": "Change replays",
+        "none": "No links yet.",
+        "add": "Add link",
+        "change": "Change link",
         "field": "ballchasing.com link",
         "help": "Upload the games to ballchasing.com and paste the link to the replay or the group. Leave it empty to remove it.",
         "save": "Save"
@@ -2422,6 +2422,27 @@
           "hit": "Right winner",
           "miss": "Missed"
         }
+      },
+      "game_replays": {
+        "title": "Series stats",
+        "count": "{counted} of {played} games with stats",
+        "count_one": "{counted} of 1 game with stats",
+        "review": "{n} replays waiting for the staff to review them.",
+        "review_one": "1 replay waiting for the staff to review it.",
+        "complete": "Every game of this series counts in the tournament stats.",
+        "pitch": "Upload the replays so this series counts in the tournament ranking: goals, saves, assists and MVP. It is optional and does not change the result, but without them these games add nothing. One player uploading them is enough.",
+        "field": "Replays (.replay), several at once",
+        "send": "Upload replays",
+        "sending": "Uploading…",
+        "where": "Where are my replays?",
+        "step_save": "In Rocket League, save the replay of each game when it ends or from the match history in your profile.",
+        "step_folder": "On your PC, find the files in",
+        "step_folder_epic": "(or DemosEpic, depending on the installation).",
+        "step_send": "Pick the ones from this series and upload them here.",
+        "console": "If you play on console, ask someone from the game who plays on PC, on your team or the other one.",
+        "guest": "Did you play this series?",
+        "sign_in": "Sign in to upload the replays",
+        "tip": "Save the replay of each game: when the series ends you can upload them here and compete in the tournament ranking."
       }
     },
     "tbd": "TBD",
@@ -2534,7 +2555,11 @@
       "admin_called": "Your call has been sent to the admins.",
       "replay_saved": "Replays saved.",
       "replay_removed": "Replays removed.",
-      "reminders_on": "Done: we will email you."
+      "reminders_on": "Done: we will email you.",
+      "replays_saved": "Replays uploaded: they now count in the stats.",
+      "replays_partial": "Replays uploaded, except some that are not from this series or cannot be read.",
+      "replays_review": "Replays uploaded. The staff has to review some before they count.",
+      "replays_known": "Those games were already on the site."
     },
     "errors": {
       "login_required": "Your session expired. Sign in again.",
@@ -2574,7 +2599,10 @@
       "rank_missing": "This tournament has a highest rank and a player has no peak in this mode. They can add it from Edit profile.",
       "player_banned": "A player is banned from tournaments when this one starts. Their team has to play with someone else.",
       "consent_required": "Tick both boxes to create your profile.",
-      "invalid_name": "Enter a player name of up to 64 characters."
+      "invalid_name": "Enter a player name of up to 64 characters.",
+      "replays_other": "Those replays are not from this series.",
+      "replays_unreadable": "None of them can be read: they have to be .replay files of finished games.",
+      "replays_many": "Upload 10 replays at most at once."
     },
     "mine": {
       "seo": {
@@ -2723,13 +2751,20 @@
       "place_range": "#{from}-{to}",
       "no_place": "No placing",
       "forecast_missing": "No forecast for this series.",
-      "byes": "Byes (count as a win): {n}"
+      "byes": "Byes (count as a win): {n}",
+      "leaders": "Tournament leaders",
+      "leaders_none": "No stats yet.",
+      "leaders_from": "Based on {n} of the {played} games played.",
+      "leaders_from_one": "Based on 1 of the {played} games played.",
+      "say": "To say on air:",
+      "say_replays": "“If you are playing in the tournament, upload your replays from your match page. It is optional, but without them you cannot be top scorer or MVP.”",
+      "player_stats": "Goals: {goals} · Assists: {assists} · Saves: {saves} · Games: {n}"
     },
     "empty_cta": "Notify me on Discord",
     "stats": {
       "title": "Stats",
-      "coverage_one": "Based on 1 game followed on the broadcast.",
-      "coverage": "Based on the {n} games followed on the broadcast. Other games do not count here.",
+      "coverage_one": "Based on 1 of the {played} games played.",
+      "coverage": "Based on {n} of the {played} games played.",
       "leaders": {
         "goals": "Top scorer",
         "saves": "Most saves",
@@ -2762,7 +2797,8 @@
         "shots": "Shots",
         "mvps": "MVP",
         "average": "Score per game"
-      }
+      },
+      "coverage_how": "Broadcast games and those uploaded by players count: if you played, upload your replays from your match page to enter the ranking."
     }
   },
   "admin": {
@@ -3680,6 +3716,7 @@
           "label": "Games received from Rocket League",
           "title": "Game received",
           "received": "Arrived at {time}",
+          "uploaded": "Replay uploaded by {team} at {time}",
           "overtime": "With overtime",
           "queue": "There are {n} games to review",
           "game_link": "{time} · {score}",

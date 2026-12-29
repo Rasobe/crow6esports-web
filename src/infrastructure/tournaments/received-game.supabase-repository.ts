@@ -6,6 +6,7 @@ import {
   type GameSide,
   type ReceivedGame,
   type ReceivedGameStatus,
+  type SubmittedGame,
 } from "@/domain/tournaments/received-game";
 import type {
   ReceivedGameRepository,
@@ -42,6 +43,8 @@ interface GameRow {
   orange_goals: number;
   winner: GameSide;
   is_overtime: boolean;
+  played_at: string | null;
+  uploaded_by_entry_id: string | null;
   match_id: string | null;
   game_number: number | null;
   blue_slot: SeriesSlot | null;
@@ -57,6 +60,8 @@ const toGame = (row: GameRow): ReceivedGame => ({
   goals: { blue: row.blue_goals, orange: row.orange_goals },
   winner: row.winner,
   isOvertime: row.is_overtime,
+  playedAt: row.played_at,
+  uploadedBy: row.uploaded_by_entry_id,
   placement:
     row.match_id && row.game_number && row.blue_slot
       ? { matchId: row.match_id, number: row.game_number, blueSlot: row.blue_slot }
@@ -70,6 +75,20 @@ function fail(action: string, error: { message: string } | null): void {
 
 const sha256 = (text: string): string => createHash("sha256").update(text).digest("hex");
 
+const gameParams = (tournamentId: string, game: SubmittedGame) => ({
+  p_tournament_id: tournamentId,
+  p_fingerprint: sha256(gameIdentity(game)),
+  p_game: {
+    blue_name: game.teamNames.blue,
+    orange_name: game.teamNames.orange,
+    blue_goals: game.goals.blue,
+    orange_goals: game.goals.orange,
+    winner: game.winner,
+    is_overtime: game.isOvertime,
+  },
+  p_players: game.players,
+});
+
 /** Con la clave de servicio: quién puede hacerlo se comprueba antes. */
 export function createSupabaseReceivedGameRepository(
   client: SupabaseClient,
@@ -77,20 +96,26 @@ export function createSupabaseReceivedGameRepository(
   return {
     async submit(tournamentId, game) {
       const { data, error } = await client.rpc("submit_tournament_game", {
-        p_tournament_id: tournamentId,
-        p_fingerprint: sha256(gameIdentity(game)),
-        p_game: {
-          blue_name: game.teamNames.blue,
-          orange_name: game.teamNames.orange,
-          blue_goals: game.goals.blue,
-          orange_goals: game.goals.orange,
-          winner: game.winner,
-          is_overtime: game.isOvertime,
-        },
-        p_players: game.players,
+        ...gameParams(tournamentId, game),
       });
       fail("save the received game", error);
       return data as SubmitOutcome;
+    },
+    async submitReplay(tournamentId, { game, playedAt, matchId, entryId, confirmation }) {
+      const { data, error } = await client.rpc("submit_tournament_replay", {
+        ...gameParams(tournamentId, game),
+        p_match_id: matchId,
+        p_entry_id: entryId,
+        p_played_at: playedAt,
+        p_number: confirmation?.number ?? null,
+        p_blue_slot: confirmation?.blueSlot ?? null,
+        p_known: (confirmation?.players ?? []).map(({ position, publicId }) => ({
+          position,
+          public_id: publicId,
+        })),
+      });
+      fail("save the replay", error);
+      return data as "confirmed" | "pending" | "duplicate" | "full";
     },
     async listGames(tournamentId, statuses) {
       const { data, error } = await client.rpc("tournament_received_games", {

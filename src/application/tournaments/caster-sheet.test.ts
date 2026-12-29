@@ -83,7 +83,7 @@ const sheetOf = (
   hasHistory = true,
 ) =>
   getCasterSheet(
-    { directory, broadcasts: onAir, forecasts: noForecasts },
+    { directory, broadcasts: onAir, forecasts: noForecasts, games: { listGames: async () => [] } },
     { slug, matchId, hasHistory },
   );
 

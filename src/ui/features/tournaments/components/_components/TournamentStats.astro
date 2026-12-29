@@ -19,11 +19,14 @@ const teams = new Map(entries.map((entry) => [entry.id, entry.name]));
 const teamOf = (player: PlayerTotals) => (isSolo ? null : teams.get(player.entryId));
 const hrefOf = ({ publicId }: PlayerTotals) =>
   publicId ? localizePath(locale, playerPath(publicId)) : undefined;
-const counted = (key: string, n: number) => t(n === 1 ? `${key}_one` : key, { n });
+const counted = (key: string, n: number) =>
+  t(n === 1 ? `${key}_one` : key, { n, played: stats.played });
 ---
 
 <section class="tournament-stats" aria-label={t("title")}>
-  <p class="tournament-stats__coverage">{counted("coverage", stats.games)}</p>
+  <p class="tournament-stats__coverage">
+    {counted("coverage", stats.games)} {t("coverage_how")}
+  </p>
 
   <ul class="tournament-stats__leaders">
     {stats.leaders.map(({ stat, value, players: [first, ...tied] }) => (

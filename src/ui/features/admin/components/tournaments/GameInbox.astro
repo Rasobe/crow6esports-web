@@ -86,7 +86,9 @@ const { add = null, attach = null } = review?.options ?? {};
         {t("title")}
       </h2>
       <p class="game-inbox__meta">
-        {t("received", { time: time(review.game) })}
+        {review.game.uploadedBy
+          ? t("uploaded", { team: nameOf(review.game.uploadedBy), time: time(review.game) })
+          : t("received", { time: time(review.game) })}
         {review.game.isOvertime && ` · ${t("overtime")}`}
       </p>
       {pending.length > 1 && (

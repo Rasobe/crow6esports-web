@@ -1,6 +1,7 @@
 ---
 import { withLiveGames } from "@/application/tournaments/broadcast";
 import { getMatchHelp } from "@/application/tournaments/admin-calls";
+import { getSeriesCoverage } from "@/application/tournaments/game-replays";
 import { getMatchDesk, matchSeats } from "@/application/tournaments/match-desk";
 import { loadSettled } from "@/application/tournaments/load-settled";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
@@ -55,6 +56,10 @@ const replays: MatchReplay[] =
         return [];
       })
     : [];
+const coverage = await getSeriesCoverage(container.receivedGames, page).catch((error: unknown) => {
+  console.error("The games with stats could not be loaded", error);
+  return null;
+});
 if (context && player) {
   const mine = await context
     .tournamentsFor()
@@ -121,6 +126,7 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     canChat={canChat}
     replays={replays}
     replaySeats={replaySeats}
+    coverage={coverage}
     isSignedIn={player !== null}
     isOnAir={onAirId === match.id && match.status !== "finished"}
     forecast={forecast}

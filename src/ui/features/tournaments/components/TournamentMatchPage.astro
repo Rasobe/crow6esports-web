@@ -4,6 +4,7 @@ import "./tournament-match.scss";
 import "@/ui/shared/components/button/button.scss";
 import type { MatchHelp as MatchHelpData } from "@/application/tournaments/admin-calls";
 import type { MatchDesk as MatchDeskData, MatchSeat } from "@/application/tournaments/match-desk";
+import type { SeriesCoverage } from "@/application/tournaments/game-replays";
 import type { MatchReplay } from "@/domain/tournaments/match-replay";
 import type { SeriesForecast } from "@/domain/tournaments/series-forecast";
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
@@ -36,6 +37,7 @@ import EntryRoster from "./_components/EntryRoster.astro";
 import MatchDesk from "./_components/MatchDesk.astro";
 import MatchHelp from "./_components/MatchHelp.astro";
 import MatchDialog from "./_components/MatchDialog.astro";
+import GameReplays from "./_components/GameReplays.astro";
 import MatchReplays from "./_components/MatchReplays.astro";
 import ReportForm from "./_components/ReportForm.astro";
 import MatchForecast from "./_components/MatchForecast.astro";
@@ -53,6 +55,8 @@ interface Props {
   replays: readonly MatchReplay[];
   /** Equipos del partido de quien mira que pueden poner sus repeticiones. */
   replaySeats: readonly MatchSeat[];
+  /** Cuántas partidas de la serie tienen estadísticas; null si no puede tenerlas. */
+  coverage: SeriesCoverage | null;
   isSignedIn: boolean;
   /** La serie sale ahora en la retransmisión del torneo. */
   isOnAir: boolean;
@@ -69,6 +73,7 @@ const {
   canChat,
   replays,
   replaySeats,
+  coverage,
   isSignedIn,
   isOnAir,
   forecast,
@@ -289,7 +294,16 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
           names={{ a: slots[0]!.name, b: slots[1]!.name }}
         />
       )}
+      {desk && canPlay && <p class="game-replays__tip">{t("match.game_replays.tip")}</p>}
       {help && <MatchHelp target={{ slug: tournament.slug, number }} help={help} />}
+      {coverage && (
+        <GameReplays
+          target={{ slug: tournament.slug, number }}
+          coverage={coverage}
+          canUpload={replaySeats.length > 0 && !tournament.dataPurgedAt}
+          signInHref={isSignedIn ? null : signInHref(locale, matchHref)}
+        />
+      )}
       {isFinished && (
         <MatchReplays
           target={{ slug: tournament.slug, number }}
@@ -351,6 +365,7 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
 <script>
   import "@/scripts/confirm-forms";
   import "../lib/evidence-upload";
+  import "../lib/game-replays";
   import "../lib/match-dialogs";
   import "../lib/tournament-live";
 </script>

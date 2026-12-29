@@ -1,0 +1,76 @@
+@use "styles/mixins" as *;
+
+@layer components {
+  .game-replays {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-6);
+    background: var(--bg-surface);
+    border-left: 3px solid var(--brand);
+
+    p {
+      margin: 0;
+    }
+
+    @include below(sm) {
+      padding: var(--space-5);
+    }
+  }
+
+  .game-replays__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .game-replays__count {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    color: var(--text-secondary);
+
+    &[data-complete] {
+      color: var(--brand);
+    }
+  }
+
+  .game-replays__pitch {
+    max-width: 60ch;
+  }
+
+  .game-replays__form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+    align-items: end;
+  }
+
+  .game-replays__help {
+    font-size: var(--fs-md);
+    color: var(--text-secondary);
+
+    summary {
+      cursor: pointer;
+    }
+
+    ol {
+      display: grid;
+      gap: var(--space-2);
+      padding-left: var(--space-5);
+      margin: var(--space-3) 0;
+      list-style: decimal;
+    }
+
+    code {
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .game-replays__tip {
+    margin: 0;
+    font-size: var(--fs-md);
+    color: var(--text-secondary);
+  }
+}

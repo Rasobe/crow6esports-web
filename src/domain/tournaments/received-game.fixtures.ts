@@ -28,6 +28,8 @@ export const game = (extra: Partial<ReceivedGame> = {}): ReceivedGame => ({
   receivedAt: "2027-03-06T18:00:00.000Z",
   status: "pending",
   onAirMatchId: null,
+  playedAt: null,
+  uploadedBy: null,
   placement: null,
   teamNames: { blue: "", orange: "" },
   goals: { blue: 3, orange: 1 },

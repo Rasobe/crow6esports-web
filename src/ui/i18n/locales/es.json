@@ -1765,7 +1765,7 @@
       },
       "tournaments": {
         "title": "Equipos y torneos",
-        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo. En las partidas que retransmitimos recogemos además los datos que da Rocket League al acabar: tu nombre y tu cuenta en el juego, tus goles, asistencias, paradas, tiros, demoliciones y puntos. Con ellos publicamos las estadísticas del torneo; tu cuenta del juego solo sirve para saber quién eres y no se publica.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido y los archivos que se adjuntan en él, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo. El staff puede apuntar notas internas sobre incidencias en los torneos y vetar a un jugador con un motivo, del que se le avisa. Las notas y los vetos no son públicos, puedes pedirnos los tuyos y se borran con tu cuenta.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana las capturas y repeticiones subidas y las cuentas del juego. Se conservan los equipos inscritos, el cuadro, los resultados, las estadísticas y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
+        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo. En las partidas que retransmitimos, y en las que alguno de sus jugadores sube con su repetición, recogemos además los datos que da Rocket League al acabar: tu nombre y tu cuenta en el juego, tus goles, asistencias, paradas, tiros, demoliciones y puntos. Con ellos publicamos las estadísticas del torneo; tu cuenta del juego solo sirve para saber quién eres y no se publica.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido y los archivos que se adjuntan en él, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo. El staff puede apuntar notas internas sobre incidencias en los torneos y vetar a un jugador con un motivo, del que se le avisa. Las notas y los vetos no son públicos, puedes pedirnos los tuyos y se borran con tu cuenta.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana las capturas y repeticiones subidas y las cuentas del juego. Se conservan los equipos inscritos, el cuadro, los resultados, las estadísticas y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
       },
       "notifications": {
         "title": "Avisos de la web",
@@ -2401,11 +2401,11 @@
         }
       },
       "replays": {
-        "title": "Repeticiones",
+        "title": "Repeticiones en ballchasing",
         "link": "Repeticiones de {team} en ballchasing",
-        "none": "Todavía no hay repeticiones.",
-        "add": "Añadir repeticiones",
-        "change": "Cambiar repeticiones",
+        "none": "Todavía no hay enlaces.",
+        "add": "Añadir enlace",
+        "change": "Cambiar enlace",
         "field": "Enlace de ballchasing.com",
         "help": "Sube las partidas a ballchasing.com y pega el enlace de la repetición o del grupo. Déjalo vacío para quitarlo.",
         "save": "Guardar"
@@ -2422,6 +2422,27 @@
           "hit": "Acertó el ganador",
           "miss": "Falló"
         }
+      },
+      "game_replays": {
+        "title": "Estadísticas de la serie",
+        "count": "{counted} de {played} partidas con datos",
+        "count_one": "{counted} de 1 partida con datos",
+        "review": "{n} repeticiones pendientes de que las revise el staff.",
+        "review_one": "1 repetición pendiente de que la revise el staff.",
+        "complete": "Todas las partidas de esta serie cuentan en las estadísticas del torneo.",
+        "pitch": "Sube las repeticiones para que esta serie cuente en el ranking del torneo: goleador, paradas, asistencias y MVP. Es voluntario y no cambia el resultado, pero sin ellas estas partidas no suman. Basta con que las suba un jugador.",
+        "field": "Repeticiones (.replay), varias a la vez",
+        "send": "Subir repeticiones",
+        "sending": "Subiendo…",
+        "where": "¿Dónde están mis repeticiones?",
+        "step_save": "En Rocket League, guarda la repetición de cada partida al acabar o desde el historial de partidas de tu perfil.",
+        "step_folder": "En el PC, busca los archivos en",
+        "step_folder_epic": "(o DemosEpic, según la instalación).",
+        "step_send": "Elige los de esta serie y súbelos aquí.",
+        "console": "Si juegas en consola, pídeselo a alguien de la partida que juegue en PC, sea de tu equipo o del rival.",
+        "guest": "¿Has jugado esta serie?",
+        "sign_in": "Entra para subir las repeticiones",
+        "tip": "Guardad la repetición de cada partida: al acabar la serie podréis subirlas aquí y optar al ranking del torneo."
       }
     },
     "tbd": "Por decidir",
@@ -2534,7 +2555,11 @@
       "admin_called": "Hemos avisado a los admins.",
       "replay_saved": "Repeticiones guardadas.",
       "replay_removed": "Repeticiones quitadas.",
-      "reminders_on": "Listo: te avisaremos por correo."
+      "reminders_on": "Listo: te avisaremos por correo.",
+      "replays_saved": "Repeticiones subidas: ya cuentan en las estadísticas.",
+      "replays_partial": "Repeticiones subidas, menos alguna que no es de esta serie o no se puede leer.",
+      "replays_review": "Repeticiones subidas. El staff tiene que revisar alguna antes de que cuente.",
+      "replays_known": "Esas partidas ya estaban en la web."
     },
     "errors": {
       "login_required": "Tu sesión ha caducado. Vuelve a entrar.",
@@ -2574,7 +2599,10 @@
       "rank_missing": "Este torneo tiene rango máximo y algún jugador no tiene peak en esta modalidad. Puede añadirlo desde Editar perfil.",
       "player_banned": "Algún jugador está vetado de los torneos cuando empieza este. Su equipo tiene que jugar con otro.",
       "consent_required": "Marca las dos casillas para crear tu perfil.",
-      "invalid_name": "Escribe un nombre de jugador de 64 caracteres como máximo."
+      "invalid_name": "Escribe un nombre de jugador de 64 caracteres como máximo.",
+      "replays_other": "Esas repeticiones no son de esta serie.",
+      "replays_unreadable": "No se puede leer ninguna: tienen que ser archivos .replay de partidas acabadas.",
+      "replays_many": "Sube como mucho 10 repeticiones a la vez."
     },
     "mine": {
       "seo": {
@@ -2723,13 +2751,20 @@
       "place_range": "{from}.º-{to}.º",
       "no_place": "Sin puesto",
       "forecast_missing": "Sin predicción para esta serie.",
-      "byes": "Rondas de descanso (cuentan como victoria): {n}"
+      "byes": "Rondas de descanso (cuentan como victoria): {n}",
+      "leaders": "Los mejores del torneo",
+      "leaders_none": "Todavía no hay estadísticas.",
+      "leaders_from": "Con {n} de las {played} partidas jugadas.",
+      "leaders_from_one": "Con 1 de las {played} partidas jugadas.",
+      "say": "Para decir en directo:",
+      "say_replays": "«Si estáis jugando el torneo, subid las repeticiones desde la página de vuestro partido. Es voluntario, pero sin ellas no se opta a máximo goleador ni a MVP.»",
+      "player_stats": "Goles: {goals} · Asist.: {assists} · Paradas: {saves} · Partidas: {n}"
     },
     "empty_cta": "Avisarme por Discord",
     "stats": {
       "title": "Estadísticas",
-      "coverage_one": "Con los datos de 1 partida seguida en la retransmisión.",
-      "coverage": "Con los datos de las {n} partidas seguidas en la retransmisión. Las demás no cuentan aquí.",
+      "coverage_one": "Con los datos de 1 partida de las {played} jugadas.",
+      "coverage": "Con los datos de {n} de las {played} partidas jugadas.",
       "leaders": {
         "goals": "Máximo goleador",
         "saves": "Más paradas",
@@ -2762,7 +2797,8 @@
         "shots": "Tiros",
         "mvps": "MVP",
         "average": "Puntos por partida"
-      }
+      },
+      "coverage_how": "Cuentan las retransmitidas y las que suben los jugadores: si has jugado, sube tus repeticiones desde la página de tu partido para entrar en el ranking."
     }
   },
   "admin": {
@@ -3680,6 +3716,7 @@
           "label": "Partidas recibidas del juego",
           "title": "Partida recibida",
           "received": "Llegó a las {time}",
+          "uploaded": "Repetición subida por {team} a las {time}",
           "overtime": "Con prórroga",
           "queue": "Hay {n} partidas por revisar",
           "game_link": "{time} · {score}",

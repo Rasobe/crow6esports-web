@@ -1,6 +1,7 @@
 import type { SeriesSlot } from "@/domain/brackets/series";
 import type { PublicEntry } from "./entry";
 import { gameMvp, slotOf, type GamePlayerStats, type ReceivedGame } from "./received-game";
+import { gamesPlayed } from "./replay-placement";
 import type { TournamentMatch } from "./tournament-bracket";
 
 /** Lo que lleva un jugador en las partidas con datos. */
@@ -28,6 +29,8 @@ export interface StatLeader {
 export interface TournamentStats {
   /** Cuántas partidas tienen datos. */
   games: number;
+  /** Cuántas se han jugado en series ya cerradas, con datos o sin ellos. */
+  played: number;
   /** De más a menos goles. */
   players: PlayerTotals[];
   leaders: StatLeader[];
@@ -104,6 +107,12 @@ function leaderOf(stat: LeaderStat, players: readonly PlayerTotals[]): StatLeade
   return { stat, value: first[stat], players: [first, ...tied] };
 }
 
+/** Las partidas de las series cerradas; un partido ganado sin jugar no tiene ninguna. */
+const playedGames = (matches: readonly TournamentMatch[]): number =>
+  matches
+    .filter(({ status, isForfeit }) => status === "finished" && !isForfeit)
+    .reduce((sum, match) => sum + gamesPlayed(match), 0);
+
 /** Las estadísticas del torneo con las partidas confirmadas; null si no hay ninguna. */
 export function tournamentStats(
   games: readonly ReceivedGame[],
@@ -118,6 +127,7 @@ export function tournamentStats(
   if (players.length === 0) return null;
   return {
     games: counted.length,
+    played: Math.max(counted.length, playedGames(matches)),
     players,
     leaders: LEADER_STATS.flatMap((stat) => leaderOf(stat, players) ?? []),
   };

@@ -10,6 +10,7 @@ import { createMatchContext } from "../lib/match-view";
 import { scorebugView } from "../lib/scorebug-view";
 import CasterForecast from "./_components/CasterForecast.astro";
 import CasterLiveBar from "./_components/CasterLiveBar.astro";
+import CasterLeaders from "./_components/CasterLeaders.astro";
 import CasterMeetings from "./_components/CasterMeetings.astro";
 import CasterSeriesList from "./_components/CasterSeriesList.astro";
 import CasterTeamCard from "./_components/CasterTeamCard.astro";
@@ -104,6 +105,13 @@ const sheetKey = [
                   {teams && <CasterMeetings sheet={sheet} teams={teams} />}
                 </section>
               )}
+              <section class="caster-leaders" data-caster-region="leaders">
+                <CasterLeaders
+                  stats={sheet.stats}
+                  entries={sheet.page.entries}
+                  isOver={tournament.status === "finished"}
+                />
+              </section>
             </div>
             <div class="caster__teams">
               {SIDES.map((side, index) => (
@@ -112,6 +120,7 @@ const sheetKey = [
                   team={teams?.[order[index as 0 | 1]] ?? null}
                   match={match}
                   context={context}
+                  stats={sheet.stats}
                   hasHistory={hasHistory}
                 />
               ))}

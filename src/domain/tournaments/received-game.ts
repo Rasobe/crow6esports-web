@@ -54,7 +54,11 @@ export interface ReceivedGame extends Omit<SubmittedGame, "guid" | "players"> {
   /** ISO 8601. */
   receivedAt: string;
   status: ReceivedGameStatus;
-  /** La serie que estaba en antena al llegar; null si no había ninguna. */
+  /** Cuándo empezó, en ISO 8601; solo lo dice una repetición. */
+  playedAt: string | null;
+  /** El equipo inscrito que subió la repetición; null si la mandó el PC que retransmite. */
+  uploadedBy: string | null;
+  /** La serie en antena al llegar o, en una repetición, la que dice quien la sube. Null si ninguna. */
   onAirMatchId: string | null;
   /** Null mientras no esté confirmada. */
   placement: GamePlacement | null;
@@ -87,6 +91,42 @@ export function gameIdentity({ guid, goals, winner, players }: SubmittedGame): s
     .sort();
   return [guid, winner, goals.blue, goals.orange, ...lines].join("\n");
 }
+
+const MINUTE_MS = 60_000;
+/** Lo que pueden diferir los relojes de dos PC. */
+const CLOCK_SKEW_MS = 2 * MINUTE_MS;
+/** De sobra para una partida con prórroga: la del PC que retransmite llega al acabar. */
+const LONGEST_GAME_MS = 30 * MINUTE_MS;
+
+function isSameMoment(
+  { playedAt, receivedAt }: Pick<ReceivedGame, "playedAt" | "receivedAt">,
+  startedAt: string | null,
+): boolean {
+  if (!startedAt) return true;
+  const start = Date.parse(startedAt);
+  if (playedAt) return Math.abs(Date.parse(playedAt) - start) <= CLOCK_SKEW_MS;
+  const elapsed = Date.parse(receivedAt) - start;
+  return elapsed >= -CLOCK_SKEW_MS && elapsed <= LONGEST_GAME_MS;
+}
+
+const statLines = (players: readonly GamePlayer[]): string =>
+  players
+    .map(({ side, goals, assists, saves, shots }) => [side, goals, assists, saves, shots].join(":"))
+    .sort()
+    .join("\n");
+
+/**
+ * La misma partida por dos caminos: el directo y una repetición, o las de los dos equipos. Se miran
+ * los números de cada jugador y la hora, porque cada camino puede nombrar las cuentas a su manera.
+ */
+export const isSameGame = (
+  known: Pick<ReceivedGame, "goals" | "players" | "playedAt" | "receivedAt">,
+  game: Pick<SubmittedGame, "goals" | "players"> & { startedAt: string | null },
+): boolean =>
+  known.goals.blue === game.goals.blue &&
+  known.goals.orange === game.goals.orange &&
+  statLines(known.players) === statLines(game.players) &&
+  isSameMoment(known, game.startedAt);
 
 /** El MVP de la partida, como en el juego: quien más puntos hace del equipo que gana. */
 export function gameMvp<T extends Pick<GamePlayer, "side" | "score">>(game: {
