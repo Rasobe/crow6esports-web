@@ -1,0 +1,20 @@
+---
+import "./collaborate-page.scss";
+import { createTranslator, getMessages } from "@/ui/i18n";
+import { PageHeader } from "@/ui/shared/components";
+import { CollaborateForm } from "./collaborate-form";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "collaborate");
+---
+
+<div class="collaborate-page">
+  <PageHeader compact title={t("title")} />
+  <div class="collaborate-page__content">
+    <CollaborateForm
+      client:load
+      locale={locale}
+      messages={getMessages(locale, "collaborate.form")}
+    />
+  </div>
+</div>

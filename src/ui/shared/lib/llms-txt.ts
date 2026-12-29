@@ -31,6 +31,7 @@ const SEO_NAMESPACES: Record<string, string> = {
   ...Object.fromEntries(
     RECRUITMENT_PATHS.map((path) => [`${ROUTES.join}/${path}`, `join.paths.${path}.seo`]),
   ),
+  [ROUTES.collaborate]: "collaborate.seo",
   [ROUTES.pickem]: "pickem.seo",
   [`${ROUTES.pickem}/play`]: "pickem.play.seo",
   [`${ROUTES.pickem}/ranking`]: "pickem.ranking.seo",

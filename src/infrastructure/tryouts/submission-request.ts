@@ -26,7 +26,7 @@ interface Schema<T> {
 }
 
 /**
- * Las comprobaciones de cualquier formulario para entrar en el club: origen, JSON, tamaño, campo
+ * Las comprobaciones de cualquier formulario público (entrar en el club, colaborar): origen, JSON, tamaño, campo
  * trampa, validación, límite de envíos y BotID. Devuelve los datos válidos o la respuesta de rechazo.
  */
 export async function readSubmission<T>(

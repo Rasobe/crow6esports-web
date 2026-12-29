@@ -18,6 +18,7 @@ const PAGE_STATUS: Record<PageKey, PageStatus> = {
   store: "live",
   aboutUs: "live",
   join: "live",
+  collaborate: "live",
   pickem: "live",
   players: "live",
   tournaments: "live",

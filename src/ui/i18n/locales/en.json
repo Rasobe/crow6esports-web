@@ -56,7 +56,8 @@
         "announcement": "{tournament}: {message}",
         "tournament_ban": "You can't play Crow 6 tournaments for now. Reason: {message}"
       }
-    }
+    },
+    "collaborate": "Partner"
   },
   "home": {
     "seo": {
@@ -1146,8 +1147,8 @@
         },
         "collab": {
           "title": "Partner",
-          "description": "Sponsorships, events or partnerships: let's talk.",
-          "cta": "Message us on Discord"
+          "description": "Brands, leagues and creators: let's do something together.",
+          "cta": "See how"
         }
       }
     },
@@ -1167,7 +1168,8 @@
       "about_us": "About us",
       "pickem": "Predictions",
       "players": "Players",
-      "tournaments": "Tournaments"
+      "tournaments": "Tournaments",
+      "collaborate": "Partner"
     },
     "contact": {
       "title": "Contact"
@@ -1847,7 +1849,7 @@
       },
       "contact": {
         "title": "Contact",
-        "body": "If you write to us by email or Discord, we use what you tell us only to reply, as we have a legitimate interest in answering your message. We keep it while the conversation lasts and for a reasonable time to follow it up."
+        "body": "If you write to us by email or Discord, we use what you tell us only to reply, as we have a legitimate interest in answering your message. We keep it while the conversation lasts and for a reasonable time to follow it up.\n\nIf you propose a collaboration through the form on the website, we receive by email your name, your brand, league or channel, your email address, the link you add and your message. We do not store it in the website database, and we treat it like any other message."
       },
       "analytics": {
         "title": "Analytics",
@@ -1859,7 +1861,7 @@
       },
       "processors": {
         "title": "Who we share your data with",
-        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database and match files, with servers in the European Union), Resend (sending the club a notice of each tryout application, and tournament reminders to those who turn them on), Discord (sign in and internal notices to the staff's private channel), Google (sign in) and Sentry (logging the website's technical errors so we can fix them: the page, the browser and the error, without your name or email).\n\nVercel, Resend and Sentry are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
+        "body": "We do not sell or give away your data. Only the providers we need to run the website handle it, always on our behalf: Vercel (website hosting), Supabase (database and match files, with servers in the European Union), Resend (sending the club a notice of each tryout application and collaboration proposal, and tournament reminders to those who turn them on), Discord (sign in and internal notices to the staff's private channel), Google (sign in) and Sentry (logging the website's technical errors so we can fix them: the page, the browser and the error, without your name or email).\n\nVercel, Resend and Sentry are United States companies. Transfers to that country rely on the EU-US Data Privacy Framework or on the European Commission's standard contractual clauses."
       },
       "rights": {
         "title": "Your rights",
@@ -4494,6 +4496,80 @@
     "banner": {
       "text": "{prize} in prizes · {dates}",
       "cta": "See the Crow Cup"
+    }
+  },
+  "collaborate": {
+    "seo": {
+      "title": "Partner with us: brands, leagues, creators",
+      "description": "Partner with Crow 6 eSports, a Rocket League club: sponsorships, tournaments and content with brands, leagues and creators. Tell us your idea."
+    },
+    "breadcrumb": "Partner",
+    "title": "Partner with Crow 6",
+    "form": {
+      "kind": {
+        "label": "Who are you?"
+      },
+      "kinds": {
+        "brand": {
+          "name": "Brand",
+          "ideas": {
+            "1": "Your logo on our streams",
+            "2": "Posts and videos on social media",
+            "3": "Giveaways and discounts for the community"
+          },
+          "organization": "Brand"
+        },
+        "league": {
+          "name": "League or tournament",
+          "ideas": {
+            "1": "Our team in your competition",
+            "2": "Coverage on our site and social media",
+            "3": "A tournament we run together"
+          },
+          "organization": "League or tournament"
+        },
+        "creator": {
+          "name": "Creator",
+          "ideas": {
+            "1": "Streams together",
+            "2": "Challenges and showmatches",
+            "3": "Videos we make together"
+          },
+          "organization": "Channel"
+        },
+        "other": {
+          "name": "Something else",
+          "ideas": {
+            "1": "Tell us and we'll take a look"
+          },
+          "organization": "Project"
+        }
+      },
+      "contact_name": "Your name",
+      "email": "Email",
+      "link": "Website or social media",
+      "message": "What do you have in mind?",
+      "optional": "optional",
+      "privacy_before": "We only use your details to reply to you. More in the",
+      "privacy_link": "privacy policy",
+      "submit": "Send proposal",
+      "submitting": "Sending...",
+      "validation": {
+        "organization_required": "Tell us what it is called",
+        "contact_name_required": "Tell us your name",
+        "email_invalid": "Enter a valid email",
+        "message_required": "Tell us a bit more: at least 10 characters",
+        "too_long": "The text is too long"
+      },
+      "error": {
+        "submit_failed": "It could not be sent. Try again in a few minutes or write to the email address in the footer.",
+        "blocked": "We could not verify that you are a person. Reload the page or write to the email address in the footer.",
+        "rate_limited": "You have sent several proposals in a row. Wait a few minutes."
+      },
+      "success": {
+        "title": "Proposal sent",
+        "desc": "We will reply by email."
+      }
     }
   }
 }

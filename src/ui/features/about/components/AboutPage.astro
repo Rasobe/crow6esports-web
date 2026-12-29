@@ -4,7 +4,6 @@ import { ABOUT_VALUES } from "@config/about";
 import { CLUB } from "@config/club";
 import { ACHIEVEMENTS, COMEBACK, type Achievement, type ClubDate } from "@config/history";
 import { ROUTES } from "@config/routes";
-import { DISCORD_URL } from "@config/site";
 import {
   getActivePlayers,
   getStaffMembers,
@@ -21,7 +20,7 @@ import { getClubYears } from "@/ui/shared/lib/club-info";
 const PATHS = [
   { key: "compete", route: ROUTES.join },
   { key: "train", route: ROUTES.coaching },
-  { key: "collab", route: null },
+  { key: "collab", route: ROUTES.collaborate },
 ] as const;
 
 const { locale } = Astro.locals;
@@ -357,11 +356,7 @@ const achievements = [...ACHIEVEMENTS].sort(
     <ul class="about-pillars__list">
       {PATHS.map(({ key, route }, index) => (
         <li data-reveal>
-          <a
-            class="pillar"
-            href={route ? localizePath(locale, route) : DISCORD_URL}
-            {...(route ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-          >
+          <a class="pillar" href={localizePath(locale, route)}>
             <span class="pillar__index" aria-hidden="true">
               {String(index + 1).padStart(2, "0")}
             </span>
@@ -369,7 +364,6 @@ const achievements = [...ACHIEVEMENTS].sort(
             <p class="pillar__description">{t(`cta.items.${textKey(key)}.description`)}</p>
             <span class="pillar__cta">
               {t(`cta.items.${textKey(key)}.cta`)}
-              {!route && <span class="timeline__sr-only"> ({t("contact.new_tab")})</span>}
               <Icon name="arrow-right" size={16} />
             </span>
           </a>

@@ -56,7 +56,8 @@
         "announcement": "{tournament}: {message}",
         "tournament_ban": "No puedes jugar torneos de Crow 6 por ahora. Motivo: {message}"
       }
-    }
+    },
+    "collaborate": "Colabora"
   },
   "home": {
     "seo": {
@@ -1146,8 +1147,8 @@
         },
         "collab": {
           "title": "Colabora",
-          "description": "Patrocinios, eventos o colaboraciones: hablemos.",
-          "cta": "Escríbenos por Discord"
+          "description": "Marcas, ligas y creadores: hagamos algo juntos.",
+          "cta": "Ver cómo"
         }
       }
     },
@@ -1167,7 +1168,8 @@
       "about_us": "Sobre nosotros",
       "pickem": "Predicciones",
       "players": "Jugadores",
-      "tournaments": "Torneos"
+      "tournaments": "Torneos",
+      "collaborate": "Colabora"
     },
     "contact": {
       "title": "Contacto"
@@ -1847,7 +1849,7 @@
       },
       "contact": {
         "title": "Contacto",
-        "body": "Si nos escribes por email o Discord, usamos lo que nos cuentes solo para responderte, porque tenemos un interés legítimo en atender tu mensaje. Lo conservamos mientras dure la conversación y el tiempo razonable para hacerle seguimiento."
+        "body": "Si nos escribes por email o Discord, usamos lo que nos cuentes solo para responderte, porque tenemos un interés legítimo en atender tu mensaje. Lo conservamos mientras dure la conversación y el tiempo razonable para hacerle seguimiento.\n\nSi nos propones una colaboración desde el formulario de la web, nos llega por correo tu nombre, tu marca, liga o canal, tu email, el enlace que pongas y tu mensaje. No lo guardamos en la base de datos de la web y lo tratamos igual que cualquier otro mensaje."
       },
       "analytics": {
         "title": "Analítica",
@@ -1859,7 +1861,7 @@
       },
       "processors": {
         "title": "Con quién compartimos tus datos",
-        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts y de los recordatorios de torneos a quien los activa), Discord (inicio de sesión y avisos internos al canal privado del staff), Google (inicio de sesión) y Sentry (registro de los errores técnicos de la web, para arreglarlos: la página, el navegador y el error, sin tu nombre ni tu correo).\n\nVercel, Resend y Sentry son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
+        "body": "No vendemos ni cedemos tus datos. Solo los tratan los proveedores que necesitamos para que la web funcione, siempre por cuenta nuestra: Vercel (alojamiento de la web), Supabase (base de datos y archivos de los partidos, con servidores en la Unión Europea), Resend (envío al club del aviso de cada solicitud de tryouts, de las propuestas de colaboración y de los recordatorios de torneos a quien los activa), Discord (inicio de sesión y avisos internos al canal privado del staff), Google (inicio de sesión) y Sentry (registro de los errores técnicos de la web, para arreglarlos: la página, el navegador y el error, sin tu nombre ni tu correo).\n\nVercel, Resend y Sentry son empresas de Estados Unidos. Las transferencias a ese país se amparan en el Marco de Privacidad de Datos UE-EE. UU. o en las cláusulas contractuales tipo de la Comisión Europea."
       },
       "rights": {
         "title": "Tus derechos",
@@ -4494,6 +4496,80 @@
     "banner": {
       "text": "{prize} en premios · {dates}",
       "cta": "Ver la Crow Cup"
+    }
+  },
+  "collaborate": {
+    "seo": {
+      "title": "Colabora: marcas, ligas y creadores",
+      "description": "Colabora con Crow 6 eSports, club de Rocket League: patrocinios, torneos y contenido con marcas, ligas y creadores. Cuéntanos tu idea."
+    },
+    "breadcrumb": "Colabora",
+    "title": "Colabora con Crow 6",
+    "form": {
+      "kind": {
+        "label": "¿Quién eres?"
+      },
+      "kinds": {
+        "brand": {
+          "name": "Marca",
+          "ideas": {
+            "1": "Tu logo en nuestros directos",
+            "2": "Publicaciones y vídeos en redes",
+            "3": "Sorteos y descuentos para la comunidad"
+          },
+          "organization": "Marca"
+        },
+        "league": {
+          "name": "Liga o torneo",
+          "ideas": {
+            "1": "Nuestro equipo en tu competición",
+            "2": "Difusión en la web y en redes",
+            "3": "Un torneo organizado a medias"
+          },
+          "organization": "Liga o torneo"
+        },
+        "creator": {
+          "name": "Creador",
+          "ideas": {
+            "1": "Directos juntos",
+            "2": "Retos y partidos de exhibición",
+            "3": "Vídeos a medias"
+          },
+          "organization": "Canal"
+        },
+        "other": {
+          "name": "Otra idea",
+          "ideas": {
+            "1": "Cuéntanosla y la vemos"
+          },
+          "organization": "Proyecto"
+        }
+      },
+      "contact_name": "Tu nombre",
+      "email": "Correo",
+      "link": "Web o redes",
+      "message": "¿Qué tienes en mente?",
+      "optional": "opcional",
+      "privacy_before": "Usamos tus datos solo para responderte. Más en la",
+      "privacy_link": "política de privacidad",
+      "submit": "Enviar propuesta",
+      "submitting": "Enviando...",
+      "validation": {
+        "organization_required": "Dinos cómo se llama",
+        "contact_name_required": "Dinos tu nombre",
+        "email_invalid": "Escribe un correo válido",
+        "message_required": "Cuéntanos un poco más: mínimo 10 caracteres",
+        "too_long": "El texto es demasiado largo"
+      },
+      "error": {
+        "submit_failed": "No se ha podido enviar. Inténtalo en unos minutos o escríbenos al correo del pie de página.",
+        "blocked": "No hemos podido comprobar que eres una persona. Recarga la página o escríbenos al correo del pie de página.",
+        "rate_limited": "Has enviado varias propuestas seguidas. Espera unos minutos."
+      },
+      "success": {
+        "title": "Propuesta enviada",
+        "desc": "Te respondemos por correo."
+      }
     }
   }
 }

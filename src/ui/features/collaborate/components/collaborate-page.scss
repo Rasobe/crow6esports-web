@@ -1,0 +1,12 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .collaborate-page__content {
+    @include container;
+    padding-block: var(--space-12) var(--section-py);
+
+    @include below(sm) {
+      padding-top: var(--space-8);
+    }
+  }
+}

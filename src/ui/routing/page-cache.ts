@@ -24,6 +24,7 @@ const CONTENT_PATHS = new Set<string>([
   ROUTES.news,
   ROUTES.coaching,
   ROUTES.store,
+  ROUTES.collaborate,
   ROUTES.privacy,
   `${ROUTES.pickem}/bases`,
 ]);

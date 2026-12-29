@@ -1,9 +1,10 @@
 import { initBotId } from "botid/client/core";
 
-/** Los formularios para entrar en el club. El servidor comprueba las mismas rutas. */
+/** Los formularios públicos: entrar en el club y colaborar. El servidor comprueba las mismas rutas. */
 const PROTECTED_ROUTES = [
   { path: "/api/contact", method: "POST", advancedOptions: { checkLevel: "basic" as const } },
   { path: "/api/join", method: "POST", advancedOptions: { checkLevel: "basic" as const } },
+  { path: "/api/collaborate", method: "POST", advancedOptions: { checkLevel: "basic" as const } },
 ];
 
 let started = false;
