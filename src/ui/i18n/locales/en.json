@@ -987,27 +987,60 @@
     },
     "timeline": {
       "title": "Our journey",
-      "comeback_title": "Back in competition",
-      "comeback_event": "New roster",
-      "comeback_link": "Read the news"
-    },
-    "achievements": {
-      "winner": "Champions",
-      "placement": "Place {place}",
-      "ranking": "Top {place} in {scope}",
-      "scopes": {
-        "europe": "Europe"
-      },
-      "events": {
-        "european-ranking": "European ranking"
-      },
-      "onsite": "On-site",
-      "lineup": "Line-up",
+      "also": "Also in {year}",
       "links": {
         "video": "Watch the video",
-        "liquipedia": "View on Liquipedia"
+        "liquipedia": "View on Liquipedia",
+        "news": "Read the news"
       },
-      "substitute": "{player} (substitute)"
+      "items": {
+        "founded": {
+          "result": "Crow 6 is born",
+          "event": "The club is founded",
+          "detail": "Out of Eagle Wolves."
+        },
+        "crow-6-cup": {
+          "result": "First tournament",
+          "event": "Crow 6 Cup",
+          "detail": "30 teams in our own cup."
+        },
+        "sfl-master-series": {
+          "result": "Champions",
+          "event": "SFL Master Series",
+          "detail": "On-site"
+        },
+        "gamergy-amazon": {
+          "result": "5th place",
+          "event": "Gamergy Amazon",
+          "detail": "Road to Gamergy league"
+        },
+        "european-ranking": {
+          "result": "Top 172",
+          "event": "European ranking",
+          "detail": "Back among the best in Europe."
+        },
+        "comeback": {
+          "result": "A new era",
+          "event": "Competitive circuit",
+          "detail": "New roster."
+        },
+        "rlcs-kick-off-open": {
+          "result": "193rd place",
+          "event": "RLCS Club Kick-Off Open",
+          "detail": "Of 922 teams in Europe."
+        },
+        "esm-open": {
+          "result": "Top 16",
+          "event": "ESM Open",
+          "detail": "Of 119 registered teams."
+        },
+        "esports-series-madrid": {
+          "result": "In Madrid",
+          "event": "Esports Series Madrid",
+          "detail": "On-site event."
+        }
+      },
+      "pause": "Break"
     },
     "values": {
       "title": "Our values",

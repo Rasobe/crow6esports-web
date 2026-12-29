@@ -2,10 +2,10 @@
 import "./about-page.scss";
 import { ABOUT_VALUES } from "@config/about";
 import { CLUB } from "@config/club";
-import { ACHIEVEMENTS, COMEBACK, type Achievement, type ClubDate } from "@config/history";
 import { ROUTES } from "@config/routes";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { Icon, PageHeader } from "@/ui/shared/components";
+import Timeline from "./_components/timeline/Timeline.astro";
 
 const PATHS = [
   { key: "team", route: ROUTES.team },
@@ -16,65 +16,6 @@ const PATHS = [
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "about");
-
-const toIsoDate = ({ year, month, day }: ClubDate) =>
-  month && day
-    ? `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`
-    : String(year);
-
-const formatDay = ({ year, month, day }: ClubDate) =>
-  month && day
-    ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
-        new Date(year, month - 1, day),
-      )
-    : null;
-
-const resultLabel = ({ result }: Achievement) => {
-  if (result.kind === "winner") return t("achievements.winner");
-  if (result.kind === "ranking") {
-    return t("achievements.ranking", {
-      place: result.place,
-      scope: t(`achievements.scopes.${result.scope}`),
-    });
-  }
-  return t("achievements.placement", { place: result.place });
-};
-
-const eventName = ({ id, event }: Achievement) => event ?? t(`achievements.events.${id}`);
-
-const lineupText = ({ lineup, substitutes = [] }: Achievement) =>
-  [...lineup, ...substitutes.map((player) => t("achievements.substitute", { player }))].join(" · ");
-
-const milestones = [
-  ...[...ACHIEVEMENTS]
-    .sort((a, b) => a.date.year - b.date.year || (a.date.month ?? 13) - (b.date.month ?? 13))
-    .map((achievement) => ({
-      date: achievement.date as ClubDate,
-      won: achievement.result.kind === "winner",
-      title: resultLabel(achievement),
-      event: achievement.onsite
-        ? `${eventName(achievement)} · ${t("achievements.onsite")}`
-        : eventName(achievement),
-      lineup: lineupText(achievement),
-      link: achievement.link && {
-        href: achievement.link.href,
-        label: t(`achievements.links.${achievement.link.kind}`),
-        external: true,
-      },
-    })),
-  {
-    date: COMEBACK.date as ClubDate,
-    won: false,
-    title: t("timeline.comeback_title"),
-    event: t("timeline.comeback_event"),
-    lineup: null,
-    link: {
-      href: localizePath(locale, `${ROUTES.news}/${COMEBACK.articleSlug[locale]}`),
-      label: t("timeline.comeback_link"),
-      external: false,
-    },
-  },
-];
 ---
 
 <PageHeader title={t("title")} photo />
@@ -115,41 +56,7 @@ const milestones = [
   </div>
 </section>
 
-<section class="about-timeline" aria-labelledby="about-timeline-title">
-  <div class="about-timeline__inner">
-    <h2 id="about-timeline-title" class="about-timeline__title" data-reveal>
-      {t("timeline.title")}
-    </h2>
-
-    <ol class="about-timeline__list">
-      {milestones.map(({ date, won, title, event, lineup, link }) => (
-        <li class:list={["milestone", won && "milestone--won"]} data-reveal>
-          <time class="milestone__date" datetime={toIsoDate(date)}>
-            <span class="milestone__year">{date.year}</span>
-            {formatDay(date) && <span class="milestone__day">{formatDay(date)}</span>}
-          </time>
-          <h3 class="milestone__name">
-            <span class="milestone__result">{title}</span>
-            <span class="milestone__event">{event}</span>
-          </h3>
-          {lineup && <p class="milestone__lineup">{lineup}</p>}
-          {link && (
-            <a
-              class="milestone__link"
-              href={link.href}
-              target={link.external ? "_blank" : undefined}
-              rel={link.external ? "noopener noreferrer" : undefined}
-            >
-              {link.label}
-              <Icon name="arrow-right" size={14} />
-              {link.external && <span class="milestone__sr-only"> ({t("contact.new_tab")})</span>}
-            </a>
-          )}
-        </li>
-      ))}
-    </ol>
-  </div>
-</section>
+<Timeline />
 
 <section class="about-values" aria-labelledby="about-values-title">
   <div class="about-values__inner">

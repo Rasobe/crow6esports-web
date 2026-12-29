@@ -987,27 +987,60 @@
     },
     "timeline": {
       "title": "Trayectoria",
-      "comeback_title": "Vuelta al competitivo",
-      "comeback_event": "Plantilla nueva",
-      "comeback_link": "Leer la noticia"
-    },
-    "achievements": {
-      "winner": "Campeones",
-      "placement": "Puesto {place}",
-      "ranking": "Top {place} de {scope}",
-      "scopes": {
-        "europe": "Europa"
-      },
-      "events": {
-        "european-ranking": "Ranking europeo"
-      },
-      "onsite": "Presencial",
-      "lineup": "Alineación",
+      "also": "También en {year}",
       "links": {
         "video": "Ver el vídeo",
-        "liquipedia": "Ver en Liquipedia"
+        "liquipedia": "Ver en Liquipedia",
+        "news": "Leer la noticia"
       },
-      "substitute": "{player} (suplente)"
+      "items": {
+        "founded": {
+          "result": "Nace Crow 6",
+          "event": "Fundación del club",
+          "detail": "A partir de Eagle Wolves."
+        },
+        "crow-6-cup": {
+          "result": "Primer torneo",
+          "event": "Crow 6 Cup",
+          "detail": "30 equipos en nuestra copa."
+        },
+        "sfl-master-series": {
+          "result": "Campeones",
+          "event": "SFL Master Series",
+          "detail": "Presencial"
+        },
+        "gamergy-amazon": {
+          "result": "Puesto 5",
+          "event": "Gamergy Amazon",
+          "detail": "Liga Road to Gamergy"
+        },
+        "european-ranking": {
+          "result": "Top 172",
+          "event": "Ranking europeo",
+          "detail": "De vuelta entre los mejores."
+        },
+        "comeback": {
+          "result": "Nueva etapa",
+          "event": "Circuito competitivo",
+          "detail": "Plantilla nueva."
+        },
+        "rlcs-kick-off-open": {
+          "result": "Puesto 193",
+          "event": "RLCS Club Kick-Off Open",
+          "detail": "De 922 equipos en Europa."
+        },
+        "esm-open": {
+          "result": "Top 16",
+          "event": "ESM Open",
+          "detail": "De 119 equipos inscritos."
+        },
+        "esports-series-madrid": {
+          "result": "En Madrid",
+          "event": "Esports Series Madrid",
+          "detail": "Torneo presencial."
+        }
+      },
+      "pause": "Pausa"
     },
     "values": {
       "title": "Nuestros valores",
