@@ -53,6 +53,16 @@ test("keeps what was written when it could not be sent", async ({ page }) => {
   await expect(page.getByLabel(/Qué tienes en mente/)).toHaveValue(MESSAGE);
 });
 
+test("shows the ideas of the chosen kind on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openForm(page);
+  const ideas = page.locator(".collaborate-form__ideas");
+  await expect(ideas).toContainText("Tu logo en nuestros directos");
+  await page.getByRole("radio", { name: "Creador" }).check();
+  await expect(ideas).toContainText("Directos juntos");
+  await expect(ideas).not.toContainText("Tu logo");
+});
+
 test("is linked from the footer and from about us", async ({ page }) => {
   await page.goto("/es/about-us");
   await expect(

@@ -92,6 +92,14 @@ export function CollaborateForm({ locale, messages }: CollaborateFormProps) {
       </fieldset>
 
       <div className="collaborate-form__panel">
+        {/* En móvil las cards solo llevan el nombre: las ideas de la elegida salen aquí */}
+        <ul className="collaborate-form__ideas" aria-live="polite">
+          {KINDS[kind].ideas.map((idea) => (
+            <li key={idea} className="collaborate-form__idea">
+              {t(`kinds.${kind}.ideas.${idea}`)}
+            </li>
+          ))}
+        </ul>
         <div className="collaborate-form__body" inert={isSubmitting}>
           <div className="collaborate-form__fields">
             <TextField
