@@ -1159,7 +1159,8 @@
   },
   "footer": {
     "nav": {
-      "title": "Navegación",
+      "club": "Club",
+      "community": "Comunidad",
       "team": "Plantilla",
       "matches": "Partidos",
       "news": "Noticias",
@@ -1178,9 +1179,9 @@
     "rights": "Todos los derechos reservados",
     "founded": "Fundado en {year}",
     "social_aria": "Crow 6 en {network}",
-    "privacy": "Política de privacidad",
+    "privacy": "Privacidad",
     "legal_aria": "Textos legales",
-    "terms": "Bases de la web"
+    "terms": "Bases"
   },
   "notFound": {
     "eyebrow": "Página no encontrada",

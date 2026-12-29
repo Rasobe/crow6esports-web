@@ -3,19 +3,23 @@ import { navigationConfig } from "@config/navigation";
 import { createTranslator, localizePath } from "@/ui/i18n";
 
 const { locale } = Astro.locals;
-const t = createTranslator(locale, "footer");
+const t = createTranslator(locale, "footer.nav");
 ---
 
-<div class="footer__column">
-  <span class="footer__title">{t("nav.title")}</span>
+{navigationConfig.footer.groups.map(({ labelKey, links }) => (
+  <nav class="footer__column" aria-labelledby={`footer-${labelKey}`}>
+    <span id={`footer-${labelKey}`} class="footer__title">
+      {t(labelKey)}
+    </span>
 
-  <ul class="footer__list">
-    {navigationConfig.links.map(({ href, labelKey }) => (
-      <li>
-        <a href={localizePath(locale, href)} class="footer__nav-link">
-          {t(`nav.${labelKey}`)}
-        </a>
-      </li>
-    ))}
-  </ul>
-</div>
+    <ul class="footer__list">
+      {links.map((link) => (
+        <li>
+          <a href={localizePath(locale, link.href)} class="footer__nav-link">
+            {t(link.labelKey)}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+))}
