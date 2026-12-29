@@ -4,46 +4,18 @@ import { ABOUT_VALUES } from "@config/about";
 import { CLUB } from "@config/club";
 import { ACHIEVEMENTS, COMEBACK, type Achievement, type ClubDate } from "@config/history";
 import { ROUTES } from "@config/routes";
-import {
-  getActivePlayers,
-  getStaffMembers,
-  getSubstitutePlayers,
-} from "@/application/team/get-players";
-import { getRosterStats } from "@/application/team/get-roster-stats";
-import { container } from "@/infrastructure/container";
 import { createTranslator, localizePath } from "@/ui/i18n";
 import { Icon, PageHeader } from "@/ui/shared/components";
-import { ROLE_KEY, getInitial } from "@/ui/shared/components/player-card/player-card.utils";
-import { loadRecruitmentPath } from "@/ui/features/tryouts/lib/recruitment";
-import { getClubYears } from "@/ui/shared/lib/club-info";
 
 const PATHS = [
-  { key: "compete", route: ROUTES.join },
+  { key: "team", route: ROUTES.team },
+  { key: "join", route: ROUTES.join },
   { key: "train", route: ROUTES.coaching },
   { key: "collab", route: ROUTES.collaborate },
 ] as const;
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "about");
-const tryouts = await loadRecruitmentPath("player");
-// Con los tryouts cerrados no se anuncia que buscamos jugadores
-const textKey = (key: (typeof PATHS)[number]["key"]) =>
-  key === "compete" && !tryouts.open ? "compete_closed" : key;
-const tCard = createTranslator(locale, "home.playerCard");
-const { playerRepository } = container;
-const { playerCount, peakMmr } = getRosterStats(playerRepository);
-const people = [
-  ...getActivePlayers(playerRepository),
-  ...getSubstitutePlayers(playerRepository),
-  ...getStaffMembers(playerRepository),
-];
-const teamHref = localizePath(locale, ROUTES.team);
-
-const stats = [
-  { key: "years", value: getClubYears() },
-  { key: "players", value: playerCount },
-  { key: "peak", value: peakMmr },
-];
 
 const toIsoDate = ({ year, month, day }: ClubDate) =>
   month && day
@@ -52,20 +24,10 @@ const toIsoDate = ({ year, month, day }: ClubDate) =>
 
 const formatDay = ({ year, month, day }: ClubDate) =>
   month && day
-    ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" }).format(
+    ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
         new Date(year, month - 1, day),
       )
     : null;
-
-// Un icono por tipo de resultado: dibujan el logro sin recurrir al color
-const RESULT_ICON_PATHS = {
-  winner: [
-    "M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z",
-    "M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3",
-  ],
-  placement: ["M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z", "M8.5 14 7 21l5-3 5 3-1.5-7"],
-  ranking: ["M5 20v-6M12 20V4M19 20v-9M3 20h18"],
-} as const;
 
 const resultLabel = ({ result }: Achievement) => {
   if (result.kind === "winner") return t("achievements.winner");
@@ -80,252 +42,112 @@ const resultLabel = ({ result }: Achievement) => {
 
 const eventName = ({ id, event }: Achievement) => event ?? t(`achievements.events.${id}`);
 
-const achievements = [...ACHIEVEMENTS].sort(
-  (a, b) => a.date.year - b.date.year || (a.date.month ?? 13) - (b.date.month ?? 13),
-);
+const lineupText = ({ lineup, substitutes = [] }: Achievement) =>
+  [...lineup, ...substitutes.map((player) => t("achievements.substitute", { player }))].join(" · ");
+
+const milestones = [
+  ...[...ACHIEVEMENTS]
+    .sort((a, b) => a.date.year - b.date.year || (a.date.month ?? 13) - (b.date.month ?? 13))
+    .map((achievement) => ({
+      date: achievement.date as ClubDate,
+      won: achievement.result.kind === "winner",
+      title: resultLabel(achievement),
+      event: achievement.onsite
+        ? `${eventName(achievement)} · ${t("achievements.onsite")}`
+        : eventName(achievement),
+      lineup: lineupText(achievement),
+      link: achievement.link && {
+        href: achievement.link.href,
+        label: t(`achievements.links.${achievement.link.kind}`),
+        external: true,
+      },
+    })),
+  {
+    date: COMEBACK.date as ClubDate,
+    won: false,
+    title: t("timeline.comeback_title"),
+    event: t("timeline.comeback_event"),
+    lineup: null,
+    link: {
+      href: localizePath(locale, `${ROUTES.news}/${COMEBACK.articleSlug[locale]}`),
+      label: t("timeline.comeback_link"),
+      external: false,
+    },
+  },
+];
 ---
 
-<PageHeader eyebrow={t("eyebrow")} title={t("title")} description={t("meta.description")} />
+<PageHeader title={t("title")} photo />
 
-<section class="about-intro" aria-labelledby="about-intro-title">
-  <div class="about-intro__inner">
-    <header class="about-intro__header" data-reveal>
+<section class="about-story" aria-labelledby="about-story-title">
+  <div class="about-story__inner">
+    <div class="about-story__copy" data-reveal>
       <p class="section-label">{t("story.since_label", { year: CLUB.foundedYear })}</p>
-      <h2 id="about-intro-title" class="about-intro__title">
+      <h2 id="about-story-title" class="about-story__title">
         {t("story.title")}
       </h2>
-      <p class="about-intro__lead">{t("story.founded", { year: CLUB.foundedYear })}</p>
-    </header>
-
-    <div class="about-intro__body">
-      <div class="about-intro__text" data-reveal>
-        <p>{t("story.crow", { game: CLUB.game })}</p>
-        <p>{t("story.rebuild")}</p>
-        <p>{t("story.today", { players: playerCount })}</p>
-      </div>
-
-      <aside class="about-origin" aria-labelledby="about-origin-title" data-reveal>
-        <h3 id="about-origin-title" class="about-origin__label">
-          {t("story.origin_label")}
-        </h3>
-        <div class="about-origin__item">
-          <img
-            class="about-origin__mark about-origin__mark--crow"
-            src="/images/brand/crow6-mascot-full.svg"
-            alt=""
-            aria-hidden="true"
-            width="2163"
-            height="1525"
-            loading="lazy"
-            decoding="async"
-          />
-          <div class="about-origin__copy">
-            <h4 class="about-origin__title">{t("story.origin.crow.title")}</h4>
-            <p class="about-origin__text">{t("story.origin.crow.text")}</p>
-          </div>
-        </div>
-        <div class="about-origin__item">
-          <span class="about-origin__mark about-origin__mark--six" aria-hidden="true">
-            6
-          </span>
-          <div class="about-origin__copy">
-            <h4 class="about-origin__title">{t("story.origin.six.title")}</h4>
-            <p class="about-origin__text">{t("story.origin.six.text")}</p>
-          </div>
-        </div>
-      </aside>
+      <p>{t("story.founded", { year: CLUB.foundedYear })}</p>
+      <p>{t("story.rebuild")}</p>
     </div>
 
-    <dl class="about-intro__stats" aria-label={t("stats.label")} data-reveal>
-      {stats.map(({ key, value }) => (
-        <div class="about-intro__stat">
-          <dt class="about-intro__stat-label">{t(`stats.${key}`)}</dt>
-          <dd class="about-intro__stat-value" data-count-to={value}>
-            {value.toLocaleString(locale)}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <ul class="about-origin" data-reveal>
+      <li class="about-origin__item">
+        <img
+          class="about-origin__mark"
+          src="/images/brand/crow6-mascot-full.svg"
+          alt=""
+          width="2163"
+          height="1525"
+          loading="lazy"
+          decoding="async"
+        />
+        <h3 class="about-origin__title">{t("story.origin.crow.title")}</h3>
+        <p class="about-origin__text">{t("story.origin.crow.text")}</p>
+      </li>
+      <li class="about-origin__item">
+        <span class="about-origin__mark about-origin__mark--six" aria-hidden="true">
+          6
+        </span>
+        <h3 class="about-origin__title">{t("story.origin.six.title")}</h3>
+        <p class="about-origin__text">{t("story.origin.six.text")}</p>
+      </li>
+    </ul>
   </div>
 </section>
 
 <section class="about-timeline" aria-labelledby="about-timeline-title">
   <div class="about-timeline__inner">
-    <header class="about-timeline__header" data-reveal>
-      <h2 id="about-timeline-title" class="about-timeline__title">
-        {t("timeline.title")}
-      </h2>
-      <p class="about-timeline__lead">{t("timeline.lead")}</p>
-    </header>
+    <h2 id="about-timeline-title" class="about-timeline__title" data-reveal>
+      {t("timeline.title")}
+    </h2>
 
-    <ol class="timeline">
-      <li class="timeline__item" data-reveal>
-        <p class="timeline__when">
-          <time datetime={String(CLUB.foundedYear)} class="timeline__year">
-            {CLUB.foundedYear}
+    <ol class="about-timeline__list">
+      {milestones.map(({ date, won, title, event, lineup, link }) => (
+        <li class:list={["milestone", won && "milestone--won"]} data-reveal>
+          <time class="milestone__date" datetime={toIsoDate(date)}>
+            <span class="milestone__year">{date.year}</span>
+            {formatDay(date) && <span class="milestone__day">{formatDay(date)}</span>}
           </time>
-        </p>
-        <span class="timeline__node" aria-hidden="true"></span>
-        <article class="timeline__card">
-          <h3 class="timeline__name">{t("timeline.founding_title")}</h3>
-          <p class="timeline__text">{t("timeline.founding_text", { game: CLUB.game })}</p>
-        </article>
-      </li>
-
-      {achievements.map((achievement) => (
-        <li class="timeline__item" data-reveal>
-          <p class="timeline__when">
-            <time datetime={toIsoDate(achievement.date)}>
-              <span class="timeline__year">{achievement.date.year}</span>
-              {formatDay(achievement.date) && (
-                <span class="timeline__day">{formatDay(achievement.date)}</span>
-              )}
-            </time>
-            {achievement.onsite && <span class="timeline__note">{t("achievements.onsite")}</span>}
-          </p>
-          <span class="timeline__node timeline__node--trophy" aria-hidden="true" />
-          <article class="timeline__card timeline__card--achievement">
-            <div class="timeline__headline">
-              <span class="timeline__badge" aria-hidden="true">
-                <svg
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                >
-                  {RESULT_ICON_PATHS[achievement.result.kind].map((path) => (
-                    <path d={path} />
-                  ))}
-                </svg>
-              </span>
-              <div class="timeline__headline-text">
-                <p class="timeline__result">{resultLabel(achievement)}</p>
-                <h3 class="timeline__name">{eventName(achievement)}</h3>
-              </div>
-            </div>
-
-            <dl class="timeline__lineup">
-              <div>
-                <dt>{t("achievements.lineup")}</dt>
-                <dd>
-                  <ul class="timeline__players">
-                    {achievement.lineup.map((player) => (
-                      <li class="timeline__player">{player}</li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-              {achievement.substitutes && (
-                <div>
-                  <dt>{t("achievements.substitutes")}</dt>
-                  <dd>
-                    <ul class="timeline__players timeline__players--sub">
-                      {achievement.substitutes.map((player) => (
-                        <li class="timeline__player">{player}</li>
-                      ))}
-                    </ul>
-                  </dd>
-                </div>
-              )}
-            </dl>
-
-            {achievement.link && (
-              <a
-                class="timeline__link"
-                href={achievement.link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t(`achievements.links.${achievement.link.kind}`)}
-                <Icon name="arrow-right" size={14} />
-                <span class="timeline__sr-only"> ({t("contact.new_tab")})</span>
-              </a>
-            )}
-          </article>
+          <h3 class="milestone__name">
+            <span class="milestone__result">{title}</span>
+            <span class="milestone__event">{event}</span>
+          </h3>
+          {lineup && <p class="milestone__lineup">{lineup}</p>}
+          {link && (
+            <a
+              class="milestone__link"
+              href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
+            >
+              {link.label}
+              <Icon name="arrow-right" size={14} />
+              {link.external && <span class="milestone__sr-only"> ({t("contact.new_tab")})</span>}
+            </a>
+          )}
         </li>
       ))}
-
-      <li class="timeline__item" data-reveal>
-        <p class="timeline__when">
-          <time datetime={toIsoDate(COMEBACK.date)}>
-            <span class="timeline__year">{COMEBACK.date.year}</span>
-            <span class="timeline__day">{formatDay(COMEBACK.date)}</span>
-          </time>
-        </p>
-        <span class="timeline__node" aria-hidden="true"></span>
-        <article class="timeline__card timeline__card--comeback">
-          <h3 class="timeline__name">{t("timeline.comeback_title")}</h3>
-          <p class="timeline__text">{t("timeline.comeback_text")}</p>
-          <a
-            class="timeline__link"
-            href={localizePath(locale, `${ROUTES.news}/${COMEBACK.articleSlug[locale]}`)}
-          >
-            {t("timeline.comeback_link")}
-            <Icon name="arrow-right" size={14} />
-          </a>
-        </article>
-      </li>
-
-      <li class="timeline__item" data-reveal>
-        <p class="timeline__when">
-          <span class="timeline__year">{t("timeline.today_label")}</span>
-        </p>
-        <span class="timeline__node timeline__node--now" aria-hidden="true"></span>
-        <article class="timeline__card">
-          <h3 class="timeline__name">{t("timeline.today_title")}</h3>
-          <p class="timeline__text">{t("timeline.today_text", { players: playerCount })}</p>
-        </article>
-      </li>
     </ol>
-  </div>
-</section>
-
-<section class="about-people" aria-labelledby="about-people-title">
-  <div class="about-people__inner">
-    <header class="about-people__header" data-reveal>
-      <h2 id="about-people-title" class="about-people__title">
-        {t("people.title")}
-      </h2>
-      <a class="about-people__link" href={teamHref}>
-        {t("people.cta")}
-        <Icon name="arrow-right" size={16} />
-      </a>
-    </header>
-    <ul class="about-people__list">
-      {people.map((person) => (
-        <li data-reveal>
-          <a class="person" href={`${teamHref}#${person.id}`}>
-            <span class="person__media">
-              {person.image ? (
-                <img
-                  class="person__image"
-                  src={person.image}
-                  alt=""
-                  width="320"
-                  height="400"
-                  loading="lazy"
-                  decoding="async"
-                />
-              ) : (
-                <span class="person__initial" aria-hidden="true">
-                  {getInitial(person.nickname)}
-                </span>
-              )}
-            </span>
-            <span class="person__name">{person.nickname}</span>
-            <span class="person__role">
-              {person.status === "substitute"
-                ? tCard("status_substitute")
-                : tCard(ROLE_KEY[person.type])}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
   </div>
 </section>
 
@@ -345,27 +167,18 @@ const achievements = [...ACHIEVEMENTS].sort(
   </div>
 </section>
 
-<section class="about-contact" aria-labelledby="about-contact-title">
-  <div class="about-contact__inner">
-    <header class="about-contact__header" data-reveal>
-      <h2 id="about-contact-title" class="about-contact__title">
-        {t("cta.title")}
-      </h2>
-      <p class="about-contact__lead">{t("cta.lead")}</p>
-    </header>
-    <ul class="about-pillars__list">
-      {PATHS.map(({ key, route }, index) => (
+<section class="about-paths" aria-labelledby="about-paths-title">
+  <div class="about-paths__inner">
+    <h2 id="about-paths-title" class="about-paths__title" data-reveal>
+      {t("cta.title")}
+    </h2>
+    <ul class="about-paths__list">
+      {PATHS.map(({ key, route }) => (
         <li data-reveal>
-          <a class="pillar" href={localizePath(locale, route)}>
-            <span class="pillar__index" aria-hidden="true">
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            <h3 class="pillar__name">{t(`cta.items.${key}.title`)}</h3>
-            <p class="pillar__description">{t(`cta.items.${textKey(key)}.description`)}</p>
-            <span class="pillar__cta">
-              {t(`cta.items.${textKey(key)}.cta`)}
-              <Icon name="arrow-right" size={16} />
-            </span>
+          <a class="about-path" href={localizePath(locale, route)}>
+            <span class="about-path__name">{t(`cta.items.${key}.title`)}</span>
+            <span class="about-path__description">{t(`cta.items.${key}.description`)}</span>
+            <Icon name="arrow-right" size={18} />
           </a>
         </li>
       ))}

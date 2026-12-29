@@ -70,7 +70,7 @@ Una tabla del panel lleva `pickem-admin__table--stack` y `data-label` en cada ce
 
 ### Plantilla
 
-`/team` es una cuadrícula de tarjetas (`RosterCard`); cada una abre en un `<dialog>` la ficha completa (`PlayerProfile`) y, desde ella, los ajustes. `/team#<id>` llega con esa ficha abierta: así enlazan la portada y Sobre nosotros.
+`/team` es una cuadrícula de tarjetas (`RosterCard`); cada una abre en un `<dialog>` la ficha completa (`PlayerProfile`) y, desde ella, los ajustes. `/team#<id>` llega con esa ficha abierta: así enlaza la portada.
 
 ### Estado de las páginas
 
@@ -82,7 +82,7 @@ No hay base de datos. `content/players.json` y `content/stock.json` son los dato
 
 ### Datos de negocio y flags
 
-Los datos viven en `config/` (`club.ts`, `coaching.ts`, `site.ts`, `store.ts`, `announcements.ts`, `about.ts`). Los años de trayectoria se calculan (`yearsSince`), y plantilla y peak MMR salen de `players.json` (`getRosterStats`). `STORE_ENABLED` (config/store.ts) es el interruptor único de la tienda; con `false` no hay stock: se mantiene el vídeo, sin precios ni compra, con el aviso "Sin stock por ahora / Próximamente" y enlaces a Discord e Instagram. Las vías para entrar en el club (jugador, staff, creador de contenido y nuevo juego) se abren y cierran desde `/admin/join` (tabla `recruitment_paths`, con último día opcional y un texto de "qué buscamos ahora" por idioma); el texto de tryouts del ticker y las llamadas de Plantilla y Sobre nosotros salen de la vía de jugador (por eso su caché es de un minuto).
+Los datos viven en `config/` (`club.ts`, `coaching.ts`, `site.ts`, `store.ts`, `announcements.ts`, `about.ts`). Los años de trayectoria se calculan (`yearsSince`). `STORE_ENABLED` (config/store.ts) es el interruptor único de la tienda; con `false` no hay stock: se mantiene el vídeo, sin precios ni compra, con el aviso "Sin stock por ahora / Próximamente" y enlaces a Discord e Instagram. Las vías para entrar en el club (jugador, staff, creador de contenido y nuevo juego) se abren y cierran desde `/admin/join` (tabla `recruitment_paths`, con último día opcional y un texto de "qué buscamos ahora" por idioma); el texto de tryouts del ticker y la llamada de Plantilla salen de la vía de jugador (por eso su caché es de un minuto).
 
 ### Página de promoción de la Crow Cup
 
