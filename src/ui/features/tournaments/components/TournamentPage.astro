@@ -30,6 +30,7 @@ import TournamentBracket from "./_components/TournamentBracket.astro";
 import TournamentLogo from "./_components/TournamentLogo.astro";
 import TournamentNotice from "./_components/TournamentNotice.astro";
 import TournamentPodium from "./_components/TournamentPodium.astro";
+import TournamentStats from "./_components/TournamentStats.astro";
 import TournamentTeams from "./_components/TournamentTeams.astro";
 import StreamPlayer from "./_components/StreamPlayer.astro";
 
@@ -72,6 +73,7 @@ const isSolo = tournament.mode === "1v1";
 
 const tabs = [
   matches.length > 0 && "bracket",
+  page.stats && "stats",
   "teams",
   tournament.rules && "rules",
   tournament.streamUrl && "stream",
@@ -271,6 +273,11 @@ const facts = [
     </div>
   )}
   {current === "teams" && <TournamentTeams tournament={tournament} entries={entries} />}
+  {current === "stats" && page.stats && (
+    <div data-live-region="stats">
+      <TournamentStats stats={page.stats} entries={entries} isSolo={isSolo} />
+    </div>
+  )}
   {(current === "bracket" || current === "stream") && matches.length > 0 && (
     <div data-live-region="bracket">
       <TournamentBracket page={page} mine={mine} />

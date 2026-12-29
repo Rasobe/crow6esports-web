@@ -1,0 +1,74 @@
+---
+import { isFeedConnected, type GameFeed } from "@/domain/tournaments/received-game";
+import { formatTime } from "@/ui/i18n";
+import { CopyLink } from "@/ui/shared/components/copy-link";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+
+interface Props {
+  feed: GameFeed | null;
+  action: string;
+}
+
+const { feed, action } = Astro.props;
+const t = adminTranslator("tournaments.broadcast.feed");
+const state = !feed
+  ? "off"
+  : isFeedConnected(feed, new Date())
+    ? "connected"
+    : feed.lastSeenAt
+      ? "lost"
+      : "waiting";
+---
+
+<details class="desk__links game-feed">
+  <summary class="desk__heading">{t("title")}</summary>
+  <p class="desk__help">{t("help")}</p>
+  <div data-desk-region="feed">
+    <p class="game-feed__state" data-state={state}>
+      {t(state)}
+    </p>
+    {/* Conectado se renueva cada minuto: la hora solo ayuda cuando se ha perdido */}
+    {state === "lost" && feed?.lastSeenAt && (
+      <p class="desk__help">
+        {t("last_seen", { time: formatTime(ADMIN_LOCALE, new Date(feed.lastSeenAt)) })}
+      </p>
+    )}
+    <div class="game-feed__actions">
+      <form method="post" action={action} data-desk-action data-desk-key>
+        <input type="hidden" name="intent" value="create_key" />
+        <button
+          class:list={["btn btn--md", feed ? "btn--outline" : "btn--primary"]}
+          type="submit"
+          aria-describedby={feed ? "game-feed-renew" : undefined}
+        >
+          {t(feed ? "renew" : "create")}
+        </button>
+      </form>
+      {feed && (
+        <form
+          method="post"
+          action={action}
+          data-desk-action
+          data-desk-key
+          data-desk-success={t("removed")}
+        >
+          <input type="hidden" name="intent" value="remove_key" />
+          <button class="btn btn--ghost btn--md desk__danger" type="submit">
+            {t("remove")}
+          </button>
+        </form>
+      )}
+    </div>
+    {feed && (
+      <p class="desk__help" id="game-feed-renew">
+        {t("renew_help")}
+      </p>
+    )}
+  </div>
+  {/* Fuera de la zona que se repinta: la clave no vuelve a llegar del servidor */}
+  <div class="game-feed__key" data-new-key hidden>
+    <strong>{t("key_title")}</strong>
+    <CopyLink url="" label={t("copy")} copiedLabel={t("copied")} />
+    <p>{t("key_help")}</p>
+  </div>
+</details>

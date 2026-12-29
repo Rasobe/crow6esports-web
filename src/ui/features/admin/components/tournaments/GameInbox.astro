@@ -1,0 +1,279 @@
+---
+import "./game-inbox.scss";
+import type { GameInbox } from "@/application/tournaments/received-games";
+import { liveScore, type LiveGames } from "@/domain/tournaments/broadcast";
+import type { TournamentEntry } from "@/domain/tournaments/entry";
+import { winnerSlot } from "@/domain/tournaments/game-placement";
+import {
+  GAME_SIDES,
+  otherSlot,
+  slotOf,
+  type ReceivedGame,
+} from "@/domain/tournaments/received-game";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { formatTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import { gameHref } from "../../lib/game-inbox";
+
+interface Props {
+  inbox: GameInbox;
+  entries: readonly TournamentEntry[];
+  /** El número público de cada partido. */
+  numbers: ReadonlyMap<string, number>;
+  liveGames: ReadonlyMap<string, LiveGames>;
+  action: string;
+  deskPath: string;
+  /** La serie que se está viendo en la mesa. */
+  selectedId: string | null;
+}
+
+const { inbox, entries, numbers, liveGames, action, deskPath, selectedId } = Astro.props;
+const { pending, reviewed, review } = inbox;
+const t = adminTranslator("tournaments.broadcast.inbox");
+const STATS = ["goals", "assists", "saves", "shots", "score"] as const;
+
+const entryOf = (id: string | null) => entries.find((entry) => entry.id === id);
+const nameOf = (id: string | null) => entryOf(id)?.name ?? "?";
+const teamId = (match: TournamentMatch, slot: "a" | "b") =>
+  slot === "a" ? match.teamAId : match.teamBId;
+const time = (game: ReceivedGame) => formatTime(ADMIN_LOCALE, new Date(game.receivedAt));
+const score = ({ goals }: ReceivedGame) => `${goals.blue}-${goals.orange}`;
+
+const series = inbox.matches.toSorted(
+  (a, b) =>
+    Number(a.status === "finished") - Number(b.status === "finished") ||
+    numbers.get(a.id)! - numbers.get(b.id)!,
+);
+const match = review?.match;
+const matched = series.find(({ id }) => id === match?.matchId);
+
+const sides =
+  review &&
+  GAME_SIDES.map((side) => {
+    const entry =
+      match && matched ? entryOf(teamId(matched, slotOf(side, match.blueSlot))) : undefined;
+    return {
+      side,
+      name: entry?.name ?? (review.game.teamNames[side] || t(side)),
+      goals: review.game.goals[side],
+      isWinner: review.game.winner === side,
+      roster: entry?.players.filter(({ publicId }) => publicId) ?? [],
+      players: review.game.players
+        .filter((player) => player.side === side)
+        .toSorted((a, b) => b.score - a.score),
+    };
+  });
+
+/** Cómo quedaría la serie al sumarla, con el nombre de cada equipo. */
+function scoreAfter(): string {
+  if (!match || !matched || !review) return "";
+  const { scoreA, scoreB } = liveScore([
+    ...(liveGames.get(matched.id) ?? []),
+    winnerSlot(review.game, match.blueSlot),
+  ]);
+  const short = (id: string | null) => entryOf(id)?.tag ?? nameOf(id);
+  return `${short(matched.teamAId)} ${scoreA}-${scoreB} ${short(matched.teamBId)}`;
+}
+const isEveryoneKnown = review?.game.players.every(({ position }) => match?.players.has(position));
+const state = !match ? "unknown" : match.isSure && isEveryoneKnown ? "sure" : "check";
+const { add = null, attach = null } = review?.options ?? {};
+---
+
+{review && sides && (
+  <section class="game-inbox" aria-labelledby="game-inbox-title">
+    <header class="game-inbox__head">
+      <h2 class="game-inbox__title" id="game-inbox-title">
+        {t("title")}
+      </h2>
+      <p class="game-inbox__meta">
+        {t("received", { time: time(review.game) })}
+        {review.game.isOvertime && ` · ${t("overtime")}`}
+      </p>
+      {pending.length > 1 && (
+        <nav class="game-inbox__queue" aria-label={t("queue", { n: pending.length })}>
+          {pending.map((game) => (
+            <a
+              href={gameHref(deskPath, selectedId, game.id)}
+              aria-current={game.id === review.game.id ? "true" : undefined}
+              data-desk-select
+            >
+              {t("game_link", { time: time(game), score: score(game) })}
+            </a>
+          ))}
+        </nav>
+      )}
+    </header>
+
+    <form
+      method="post"
+      action={action}
+      class="game-inbox__form"
+      data-desk-action
+      data-desk-success={add === null ? t("attached") : t("confirmed")}
+      data-desk-then={match ? `${deskPath}?m=${match.matchId}` : undefined}
+    >
+      <input type="hidden" name="gameId" value={review.game.id} />
+      {match && (
+        <>
+          <input type="hidden" name="matchId" value={match.matchId} />
+          <input type="hidden" name="blueSlot" value={match.blueSlot} />
+        </>
+      )}
+      {add !== null && <input type="hidden" name="add" value={add} />}
+      {attach !== null && <input type="hidden" name="attach" value={attach} />}
+
+      <label class="game-inbox__series">
+        <span>{t("series")}</span>
+        <select data-desk-pick>
+          {!match && (
+            <option value="" selected disabled>
+              {t("series_unknown")}
+            </option>
+          )}
+          {series.flatMap((item) =>
+            (["a", "b"] as const).map((blueSlot) => (
+              <option
+                value={gameHref(deskPath, selectedId, review.game.id, {
+                  matchId: item.id,
+                  blueSlot,
+                })}
+                selected={item.id === match?.matchId && blueSlot === match.blueSlot}
+              >
+                {t("series_option", {
+                  n: numbers.get(item.id)!,
+                  blue: nameOf(teamId(item, blueSlot)),
+                  orange: nameOf(teamId(item, otherSlot(blueSlot))),
+                })}
+              </option>
+            )),
+          )}
+        </select>
+      </label>
+      <p class="game-inbox__state" data-state={state}>
+        {t(state)}
+      </p>
+
+      <div class="game-inbox__sides">
+        {sides.map(({ side, name, goals, isWinner, roster, players }) => (
+          <section class="game-inbox__side" data-side={side}>
+            <h3 class="game-inbox__team">
+              <span>{name}</span>
+              {isWinner && <em>{t("winner")}</em>}
+              <strong>{goals}</strong>
+            </h3>
+            <table class="game-inbox__players">
+              <thead>
+                <tr>
+                  <th scope="col">{t("player")}</th>
+                  {STATS.map((stat) => (
+                    <th scope="col">{t(`stats.${stat}`)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {players.map((player) => {
+                  const known = match?.players.get(player.position);
+                  return (
+                    <tr>
+                      <th scope="row">
+                        <span class="game-inbox__name">{player.name}</span>
+                        {roster.length > 0 && (
+                          <select
+                            name={`player_${player.position}`}
+                            aria-label={t("who", { name: player.name })}
+                            data-unknown={known ? undefined : ""}
+                          >
+                            <option value="" selected={!known}>
+                              {t("nobody")}
+                            </option>
+                            {roster.map((item) => (
+                              <option value={item.publicId} selected={item.publicId === known}>
+                                {item.displayName}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                      </th>
+                      {STATS.map((stat) => (
+                        <td data-label={t(`stats.${stat}`)}>{player[stat]}</td>
+                      ))}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </section>
+        ))}
+      </div>
+
+      {add !== null && attach !== null && (
+        <p class="game-inbox__hint">{t("attach_help", { n: attach })}</p>
+      )}
+      {match && add === null && attach === null && <p class="game-inbox__hint">{t("full")}</p>}
+      <div class="game-inbox__actions">
+        {add !== null && (
+          <button
+            class="btn btn--primary btn--md"
+            type="submit"
+            name="intent"
+            value="add"
+            data-key="c"
+          >
+            {t("add", { n: add, score: scoreAfter() })} <kbd>C</kbd>
+          </button>
+        )}
+        {attach !== null && (
+          <button
+            class:list={["btn btn--md", add === null ? "btn--primary" : "btn--outline"]}
+            type="submit"
+            name="intent"
+            value="attach"
+            data-success={t("attached")}
+          >
+            {add === null ? t("attach", { n: attach }) : t("attach_short")}
+          </button>
+        )}
+        <button
+          class="btn btn--ghost btn--md"
+          type="submit"
+          name="intent"
+          value="discard"
+          data-success={t("discarded")}
+        >
+          {t("discard")}
+        </button>
+      </div>
+    </form>
+  </section>
+)}
+
+{reviewed.length > 0 && (
+  <details class="game-inbox__reviewed" data-keep="reviewed-games">
+    <summary>
+      {t("reviewed")} <span>{reviewed.length}</span>
+    </summary>
+    <p>{t("reviewed_help")}</p>
+    <ul>
+      {reviewed.map((game) => (
+        <li>
+          <span>
+            <strong>{t("game_link", { time: time(game), score: score(game) })}</strong>
+            {game.placement
+              ? t("was_confirmed", {
+                  n: numbers.get(game.placement.matchId) ?? "?",
+                  game: game.placement.number,
+                })
+              : t("was_discarded")}
+          </span>
+          <form method="post" action={action} data-desk-action data-desk-success={t("released")}>
+            <input type="hidden" name="intent" value="release" />
+            <input type="hidden" name="gameId" value={game.id} />
+            <button class="btn btn--ghost btn--sm" type="submit">
+              {t("release")}
+            </button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}

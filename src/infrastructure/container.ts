@@ -58,6 +58,7 @@ import type {
 import type { ChatModeration } from "@/domain/tournaments/chat-moderation";
 import type { AnnouncementRepository } from "@/domain/tournaments/announcement";
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
+import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
 import type { NotificationOutbox } from "@/domain/players/notification";
 import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { TournamentRetention } from "@/domain/tournaments/data-retention";
@@ -114,6 +115,7 @@ import { createSupabaseAdminCallRepository } from "./tournaments/admin-call.supa
 import { createSupabaseChatModeration } from "./tournaments/chat-moderation.supabase-repository";
 import { createSupabaseAnnouncementRepository } from "./tournaments/announcement.supabase-repository";
 import { createSupabaseBroadcastRepository } from "./tournaments/broadcast.supabase-repository";
+import { createSupabaseReceivedGameRepository } from "./tournaments/received-game.supabase-repository";
 import {
   createSupabaseNotificationInbox,
   createSupabaseNotificationOutbox,
@@ -315,6 +317,10 @@ export const container = {
   },
   get broadcasts(): BroadcastRepository {
     return createSupabaseBroadcastRepository(resolveSupabaseClient());
+  },
+  /** Las partidas que manda solo el PC que retransmite. */
+  get receivedGames(): ReceivedGameRepository {
+    return createSupabaseReceivedGameRepository(resolveSupabaseClient());
   },
   get seriesForecasts(): SeriesForecastRepository {
     return createSupabaseSeriesForecastRepository(resolveSupabaseClient());

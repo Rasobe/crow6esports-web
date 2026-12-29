@@ -1,0 +1,83 @@
+---
+import "../tournament-stats.scss";
+import type { PublicEntry } from "@/domain/tournaments/entry";
+import type { PlayerTotals, TournamentStats } from "@/domain/tournaments/tournament-stats";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { playerPath } from "@/ui/shared/lib/player-path";
+
+interface Props {
+  stats: TournamentStats;
+  entries: readonly PublicEntry[];
+  isSolo: boolean;
+}
+
+const { stats, entries, isSolo } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.stats");
+const COLUMNS = ["goals", "assists", "saves", "shots", "mvps"] as const;
+const teams = new Map(entries.map((entry) => [entry.id, entry.name]));
+const teamOf = (player: PlayerTotals) => (isSolo ? null : teams.get(player.entryId));
+const hrefOf = ({ publicId }: PlayerTotals) =>
+  publicId ? localizePath(locale, playerPath(publicId)) : undefined;
+const counted = (key: string, n: number) => t(n === 1 ? `${key}_one` : key, { n });
+---
+
+<section class="tournament-stats" aria-label={t("title")}>
+  <p class="tournament-stats__coverage">{counted("coverage", stats.games)}</p>
+
+  <ul class="tournament-stats__leaders">
+    {stats.leaders.map(({ stat, value, players: [first, ...tied] }) => (
+      <li class="stat-leader" data-stat={stat}>
+        <h2 class="stat-leader__title">{t(`leaders.${stat}`)}</h2>
+        <p class="stat-leader__name">
+          {hrefOf(first!) ? <a href={hrefOf(first!)}>{first!.name}</a> : first!.name}
+        </p>
+        {teamOf(first!) && <p class="stat-leader__team">{teamOf(first!)}</p>}
+        <p class="stat-leader__value">
+          <strong>{value}</strong>
+          <span>
+            {t(`${value === 1 ? "units_one" : "units"}.${stat}`)}{" "}
+            {counted("in_games", first!.games)}
+          </span>
+        </p>
+        {tied.length > 0 && (
+          <p class="stat-leader__tied">
+            {t("tied", { names: tied.map(({ name }) => name).join(", ") })}
+          </p>
+        )}
+      </li>
+    ))}
+  </ul>
+
+  <h2 class="tournament-section-title">{t("table")}</h2>
+  <div class="tournament-stats__table-wrap" tabindex="0" role="region" aria-label={t("table")}>
+    <table class="tournament-stats__table">
+      <thead>
+        <tr>
+          <th scope="col">{t("columns.player")}</th>
+          <th scope="col">{t("columns.games")}</th>
+          {COLUMNS.map((column) => (
+            <th scope="col">{t(`columns.${column}`)}</th>
+          ))}
+          <th scope="col">{t("columns.average")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {stats.players.map((player) => (
+          <tr>
+            <th scope="row">
+              {hrefOf(player) ? <a href={hrefOf(player)}>{player.name}</a> : player.name}
+              {teamOf(player) && <span>{teamOf(player)}</span>}
+            </th>
+            <td>{player.games}</td>
+            {COLUMNS.map((column) => (
+              <td data-column={column}>{player[column]}</td>
+            ))}
+            <td>{Math.round(player.score / player.games)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="tournament-stats__help">{t("table_help")}</p>
+</section>

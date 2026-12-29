@@ -1765,7 +1765,7 @@
       },
       "tournaments": {
         "title": "Equipos y torneos",
-        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido y los archivos que se adjuntan en él, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo. El staff puede apuntar notas internas sobre incidencias en los torneos y vetar a un jugador con un motivo, del que se le avisa. Las notas y los vetos no son públicos, puedes pedirnos los tuyos y se borran con tu cuenta.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana y las capturas y repeticiones subidas. Se conservan los equipos inscritos, el cuadro, los resultados y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
+        "body": "Si creas un equipo o te unes a uno, su nombre y su plantilla (cada jugador y quién es el capitán) son públicos. Al inscribir un equipo en un torneo guardamos la inscripción, sus jugadores, quién la hizo y su check-in. Los equipos inscritos, el cuadro y los resultados se publican en la página del torneo. En las partidas que retransmitimos recogemos además los datos que da Rocket League al acabar: tu nombre y tu cuenta en el juego, tus goles, asistencias, paradas, tiros, demoliciones y puntos. Con ellos publicamos las estadísticas del torneo; tu cuenta del juego solo sirve para saber quién eres y no se publica.\n\nDurante los partidos, los dos equipos y el staff comparten datos que no son públicos: la sala de juego, el chat del partido y los archivos que se adjuntan en él, el resultado que pone cada equipo con su captura o repetición si la adjunta, los enlaces a repeticiones y las llamadas al staff. Puedes reportar mensajes del rival; el staff puede ocultarlos o silenciar a su autor durante el torneo, y cada decisión del staff queda anotada con su motivo en un registro interno del torneo. El staff puede apuntar notas internas sobre incidencias en los torneos y vetar a un jugador con un motivo, del que se le avisa. Las notas y los vetos no son públicos, puedes pedirnos los tuyos y se borran con tu cuenta.\n\nA los 60 días de acabar un torneo borramos su chat, los silencios, las salas, sus avisos de la campana las capturas y repeticiones subidas y las cuentas del juego. Se conservan los equipos inscritos, el cuadro, los resultados, las estadísticas y el registro de decisiones, para que el historial del torneo siga siendo correcto.\n\nLa base legal es tu consentimiento y las bases del torneo en el que te inscribes."
       },
       "notifications": {
         "title": "Avisos de la web",
@@ -2261,7 +2261,8 @@
       "teams": "Equipos",
       "players": "Jugadores",
       "rules": "Normas",
-      "stream": "Directo"
+      "stream": "Directo",
+      "stats": "Estadísticas"
     },
     "champion": "Campeón",
     "forecast": {
@@ -2724,7 +2725,45 @@
       "forecast_missing": "Sin predicción para esta serie.",
       "byes": "Rondas de descanso (cuentan como victoria): {n}"
     },
-    "empty_cta": "Avisarme por Discord"
+    "empty_cta": "Avisarme por Discord",
+    "stats": {
+      "title": "Estadísticas",
+      "coverage_one": "Con los datos de 1 partida seguida en la retransmisión.",
+      "coverage": "Con los datos de las {n} partidas seguidas en la retransmisión. Las demás no cuentan aquí.",
+      "leaders": {
+        "goals": "Máximo goleador",
+        "saves": "Más paradas",
+        "assists": "Más asistencias",
+        "mvps": "MVP del torneo"
+      },
+      "units": {
+        "goals": "goles",
+        "saves": "paradas",
+        "assists": "asistencias",
+        "mvps": "veces MVP"
+      },
+      "units_one": {
+        "goals": "gol",
+        "saves": "parada",
+        "assists": "asistencia",
+        "mvps": "vez MVP"
+      },
+      "in_games": "en {n} partidas",
+      "in_games_one": "en 1 partida",
+      "tied": "Empatado con {names}",
+      "table": "Todos los jugadores",
+      "table_help": "MVP: partidas en las que fue quien más puntos hizo del equipo que ganó.",
+      "columns": {
+        "player": "Jugador",
+        "games": "Partidas",
+        "goals": "Goles",
+        "assists": "Asist.",
+        "saves": "Paradas",
+        "shots": "Tiros",
+        "mvps": "MVP",
+        "average": "Puntos por partida"
+      }
+    }
   },
   "admin": {
     "staff": {
@@ -3616,7 +3655,8 @@
           "undo": "deshacer",
           "take": "poner en antena",
           "swap": "cambiar lados",
-          "hide": "esconder o enseñar"
+          "hide": "esconder o enseñar",
+          "confirm": "confirmar la partida recibida"
         },
         "errors": {
           "series_decided": "La serie ya está decidida: ciérrala o deshaz la última partida.",
@@ -3626,7 +3666,8 @@
           "wrong_status": "El torneo no está en juego.",
           "not_found": "Esa serie ya no existe.",
           "offline": "Sin conexión. Revisa la red y vuelve a intentarlo.",
-          "failed": "No se ha podido guardar. Vuelve a intentarlo."
+          "failed": "No se ha podido guardar. Vuelve a intentarlo.",
+          "invalid_player": "Un jugador está repetido o no es de ese equipo. Revísalo y vuelve a confirmar."
         },
         "casters": {
           "title": "Hoja para casters.",
@@ -3634,6 +3675,66 @@
           "open": "Abrir",
           "copy": "Copiar enlace",
           "copied": "Copiado"
+        },
+        "inbox": {
+          "label": "Partidas recibidas del juego",
+          "title": "Partida recibida",
+          "received": "Llegó a las {time}",
+          "overtime": "Con prórroga",
+          "queue": "Hay {n} partidas por revisar",
+          "game_link": "{time} · {score}",
+          "series": "Serie",
+          "series_option": "Partido {n}: {blue} (azul) contra {orange} (naranja)",
+          "series_unknown": "Elige la serie",
+          "sure": "Equipos y jugadores reconocidos.",
+          "check": "Revisa la serie y los jugadores antes de confirmar.",
+          "unknown": "No se ha reconocido la serie. Elígela para poder confirmar la partida.",
+          "blue": "Azul",
+          "orange": "Naranja",
+          "winner": "Gana",
+          "player": "Jugador",
+          "who": "Quién es {name} en la web",
+          "nobody": "No está en la web",
+          "stats": {
+            "goals": "Goles",
+            "assists": "Asist.",
+            "saves": "Paradas",
+            "shots": "Tiros",
+            "score": "Puntos"
+          },
+          "add": "Confirmar: partida {n}, {score}",
+          "attach": "Guardar los datos de la partida {n}",
+          "attach_help": "La partida {n} ya está apuntada a mano con el mismo ganador. Si es esta, guarda solo sus datos para no contarla dos veces.",
+          "attach_short": "Ya estaba apuntada: solo los datos",
+          "full": "Esa serie no admite más partidas. Elige otra o descarta la partida.",
+          "discard": "Descartar",
+          "confirmed": "Partida confirmada.",
+          "attached": "Datos guardados. El marcador no cambia.",
+          "discarded": "Partida descartada. Puedes recuperarla en «Partidas revisadas».",
+          "released": "La partida vuelve a estar por revisar.",
+          "reviewed": "Partidas revisadas",
+          "reviewed_help": "«Revisar otra vez» no cambia el marcador: para eso está «Deshacer la última».",
+          "was_discarded": "Descartada",
+          "was_confirmed": "Partido {n}, partida {game}",
+          "release": "Revisar otra vez"
+        },
+        "feed": {
+          "title": "Resultados automáticos",
+          "help": "El PC que retransmite manda cada partida al acabar. Aquí se confirma y hasta entonces no cuenta. Si falla, la mesa funciona como siempre.",
+          "off": "Sin configurar",
+          "waiting": "Esperando al PC",
+          "connected": "PC conectado",
+          "lost": "PC sin conexión. Apunta las partidas a mano.",
+          "last_seen": "Última señal: {time}",
+          "create": "Crear la clave",
+          "renew": "Crear otra clave",
+          "renew_help": "Si creas otra, la anterior deja de valer.",
+          "remove": "Desconectar",
+          "removed": "PC desconectado. Su clave ya no vale.",
+          "key_title": "Clave para el PC que retransmite",
+          "key_help": "Pégala en OBS, en el script de Crow 6, en «Clave de la web». Solo se ve ahora: si se pierde, crea otra.",
+          "copy": "Copiar la clave",
+          "copied": "Copiada"
         }
       },
       "logo": {
