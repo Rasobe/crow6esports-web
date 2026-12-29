@@ -29,6 +29,7 @@ const site = {
     "/predictions/free",
     "/predictions/bases",
     "/privacy",
+    "/terms",
   ],
   predictionEvents: [{ route: "/predictions/rlcs-kickoff", name: "RLCS Kick-Off" }],
   tournaments: [],

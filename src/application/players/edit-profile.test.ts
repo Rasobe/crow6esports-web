@@ -23,6 +23,8 @@ const repositoryWith = (existing: EditableProfile | null): PlayerAccountReposito
   getEditableProfile: vi.fn().mockResolvedValue(existing),
   saveDetails: vi.fn().mockResolvedValue(undefined),
   saveAvatar: vi.fn().mockResolvedValue(undefined),
+  needsSiteTerms: vi.fn().mockResolvedValue(false),
+  acceptSiteTerms: vi.fn().mockResolvedValue(undefined),
 });
 
 const update = (repository: PlayerAccountRepository, input: ProfileDetailsInput) =>

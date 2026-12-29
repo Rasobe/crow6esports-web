@@ -58,6 +58,7 @@ const SECTIONS = [
   { route: "/collaborate", label: { es: "Colabora", en: "Partner" } },
   { route: "/predictions", label: { es: "Predicciones", en: "Predictions" } },
   { route: "/tournaments", label: { es: "Torneos", en: "Tournaments" } },
+  { route: "/terms", label: { es: "Bases de la web", en: "Website terms" } },
   { route: "/privacy", label: { es: "Política de privacidad", en: "Privacy policy" } },
 ] as const;
 

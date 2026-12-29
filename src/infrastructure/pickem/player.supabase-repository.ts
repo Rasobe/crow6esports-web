@@ -141,9 +141,13 @@ export function createSupabasePlayerRepository(
       );
       fail("save the player account", account.error);
 
-      const inserted = await client
-        .from(PICKEM_PROFILES)
-        .insert({ user_id: userId, accepted_terms_at: new Date().toISOString() });
+      // El formulario pide las dos: las bases de la web incluyen las de las predicciones
+      const acceptedAt = new Date().toISOString();
+      const inserted = await client.from(PICKEM_PROFILES).insert({
+        user_id: userId,
+        accepted_terms_at: acceptedAt,
+        accepted_site_terms_at: acceptedAt,
+      });
       if (inserted.error?.code !== UNIQUE_VIOLATION)
         fail("accept the Pick'em terms", inserted.error);
     },

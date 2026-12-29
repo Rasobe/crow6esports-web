@@ -44,6 +44,7 @@
     cursor: pointer;
 
     input {
+      flex-shrink: 0;
       width: 1.1rem;
       height: 1.1rem;
       margin-top: 0.2rem;

@@ -12,6 +12,8 @@ const account = (profile: unknown): PlayerAccountRepository => ({
   getEditableProfile: vi.fn().mockResolvedValue(profile),
   saveDetails: vi.fn(),
   saveAvatar: vi.fn().mockResolvedValue(undefined),
+  needsSiteTerms: vi.fn().mockResolvedValue(false),
+  acceptSiteTerms: vi.fn(),
 });
 
 const none = async () => 0;
@@ -35,6 +37,25 @@ describe("getPlayerSession", () => {
       publicId: "abc123def0",
       pendingCheckIns: 2,
       unreadNotifications: 5,
+      needsSiteTerms: false,
+    });
+  });
+
+  it("asks an older account to accept the site terms", async () => {
+    const accounts = account({ publicId: "abc123def0", avatarUrl: player.avatarUrl });
+    vi.mocked(accounts.needsSiteTerms).mockResolvedValue(true);
+    expect(await getPlayerSession(player, accounts, none, none)).toMatchObject({
+      needsSiteTerms: true,
+    });
+  });
+
+  it("keeps the session, without asking, when the acceptance cannot be read", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const accounts = account({ publicId: "abc123def0", avatarUrl: player.avatarUrl });
+    vi.mocked(accounts.needsSiteTerms).mockRejectedValue(new Error("boom"));
+    expect(await getPlayerSession(player, accounts, none, none)).toMatchObject({
+      signedIn: true,
+      needsSiteTerms: false,
     });
   });
 

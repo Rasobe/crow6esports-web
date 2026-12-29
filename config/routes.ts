@@ -13,6 +13,7 @@ export const ROUTES = {
   players: "/community",
   tournaments: "/tournaments",
   privacy: "/privacy",
+  terms: "/terms",
 } as const;
 
 export type Route = (typeof ROUTES)[keyof typeof ROUTES];

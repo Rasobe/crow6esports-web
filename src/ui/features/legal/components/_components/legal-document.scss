@@ -1,11 +1,11 @@
 @use "styles/layers";
 @use "styles/mixins" as *;
 @layer components {
-  .privacy-page {
+  .legal-document {
     padding: var(--space-12) 0 var(--section-py);
   }
 
-  .privacy-page__inner {
+  .legal-document__inner {
     @include container;
     display: grid;
     grid-template-columns: minmax(0, 16rem) minmax(0, 44rem);
@@ -13,7 +13,7 @@
     gap: var(--space-6) var(--space-16);
   }
 
-  .privacy-page__updated {
+  .legal-document__updated {
     grid-column: 1 / -1;
     margin: 0;
     font-family: var(--ff-ui);
@@ -23,7 +23,7 @@
     color: var(--text-muted);
   }
 
-  .privacy-page__toc {
+  .legal-document__toc {
     position: sticky;
     top: calc(var(--navbar-h) + var(--space-6));
 
@@ -57,26 +57,26 @@
     }
   }
 
-  .privacy-page__sections {
+  .legal-document__sections {
     display: flex;
     flex-direction: column;
     gap: var(--space-10);
   }
 
-  .privacy-page__section {
+  .legal-document__section {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
     scroll-margin-top: calc(var(--navbar-h) + var(--space-6));
   }
 
-  .privacy-page__heading {
+  .legal-document__heading {
     font-family: var(--ff-display);
     font-size: var(--fs-2xl);
     text-transform: uppercase;
   }
 
-  .privacy-page__text {
+  .legal-document__text {
     margin: 0;
     line-height: 1.7;
     color: var(--text-secondary);
@@ -89,11 +89,11 @@
   }
 
   @include below(md) {
-    .privacy-page__inner {
+    .legal-document__inner {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .privacy-page__toc {
+    .legal-document__toc {
       position: static;
     }
   }

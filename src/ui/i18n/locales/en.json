@@ -1178,7 +1178,9 @@
     "rights": "All rights reserved",
     "founded": "Founded in {year}",
     "social_aria": "Crow 6 on {network}",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "legal_aria": "Legal",
+    "terms": "Website terms"
   },
   "notFound": {
     "eyebrow": "Page not found",
@@ -1452,13 +1454,15 @@
       },
       "consent": {
         "title": "Before you start",
-        "text": "To play you need to accept the prediction rules, where we explain how it works and which data we use.",
+        "text": "To play you need to accept the website terms and the prediction rules, where we explain how it works and which data we use.",
         "terms_before": "I have read and accept the",
         "terms_link": "prediction rules",
         "age": "I am 14 or older.",
         "submit": "Start playing",
         "name": "Player name",
-        "name_hint": "Everyone will see it in the leaderboard, on your profile and in tournaments. Use your nickname rather than your real name."
+        "name_hint": "Everyone will see it in the leaderboard, on your profile and in tournaments. Use your nickname rather than your real name.",
+        "site_terms_link": "website terms",
+        "terms_and": "and the"
       },
       "player": {
         "playing_as": "Playing as {name}",
@@ -1600,7 +1604,7 @@
           },
           "changes": {
             "title": "Changes",
-            "body": "If we change these rules, we will update the date above. Playing afterwards means accepting the new version."
+            "body": "If we change these rules, we will update the date above. If the change is important, we will announce it on the site before it applies."
           }
         }
       },
@@ -1821,7 +1825,7 @@
     "sections": {
       "controller": {
         "title": "Who is responsible",
-        "body": "The data collected on this website is handled by Crow 6 eSports, a Rocket League club based in Spain. For any question about your data, write to {email}."
+        "body": "The data collected on this website is handled by {owner}, of Crow 6 eSports, a Rocket League club based in Spain. For any question about your data, write to {email}."
       },
       "tryouts": {
         "title": "Applications to join the club",
@@ -1829,11 +1833,11 @@
       },
       "pickem": {
         "title": "RLCS predictions",
-        "body": "If you play the predictions you sign in with Discord or Google, which send us your id, name, picture and email. If you sign in with Google, we publish neither that name nor that picture. We also store the player name you choose, your predictions and the date you accepted its rules. We use them for the game and the leaderboard, which shows your player name and points; the email identifies your account and we never publish it. We only use it to write to you if you turn on tournament reminders (see below).\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account. You must be 14 or older to play."
+        "body": "If you play the predictions you sign in with Discord or Google, which send us your id, name, picture and email. If you sign in with Google, we publish neither that name nor that picture. We also store the player name you choose, your predictions and the date you accepted the terms. We use them for the game and the leaderboard, which shows your player name and points; the email identifies your account and we never publish it. We only use it to write to you if you turn on tournament reminders (see below).\n\nThe legal basis is the consent you give when you accept the rules. We keep them while you have the account. You must be 14 or older to play."
       },
       "profile": {
         "title": "Player profile and rank verification",
-        "body": "When you accept the prediction rules we create your player profile, a single account for everything you do on the site: predictions, teams and tournaments. It is public and shows your player name, your Discord avatar (if you sign in with Google, the initial of your player name), the date you joined, your prediction results (points, correct picks and position, never your individual picks), your teams and the tournaments you played. You also appear in the public player list.\n\nIf you want, you can add a link to your RL Tracker profile and your peak in each playlist with its MMR. They are optional, but you need them to sign up for tournaments. The staff checks them by hand on RL Tracker, and your profile shows the rank, the MMR and whether they are verified, pending or unverified. We never read or copy data from RL Tracker automatically: we only store the link and what you type.\n\nFor each verification we store when you sent it, the outcome, when and which staff member reviewed it and, if it is rejected, the reason, which we show you in your account. An RL Tracker account can only be verified on one profile; to check this, the staff can see which other profiles use the same link. When you send your ranks, the staff gets a notice with your name in its private Discord channel.\n\nThe legal basis is your consent. You can change or remove this data at any time from «Edit profile»; if you remove your peaks, their verification is deleted too."
+        "body": "When you accept the website terms we create your player profile, a single account for everything you do on the site: predictions, teams and tournaments. It is public and shows your player name, your Discord avatar (if you sign in with Google, the initial of your player name), the date you joined, your prediction results (points, correct picks and position, never your individual picks), your teams and the tournaments you played. You also appear in the public player list.\n\nIf you want, you can add a link to your RL Tracker profile and your peak in each playlist with its MMR. They are optional, but you need them to sign up for tournaments. The staff checks them by hand on RL Tracker, and your profile shows the rank, the MMR and whether they are verified, pending or unverified. We never read or copy data from RL Tracker automatically: we only store the link and what you type.\n\nFor each verification we store when you sent it, the outcome, when and which staff member reviewed it and, if it is rejected, the reason, which we show you in your account. An RL Tracker account can only be verified on one profile; to check this, the staff can see which other profiles use the same link. When you send your ranks, the staff gets a notice with your name in its private Discord channel.\n\nThe legal basis is your consent. You can change or remove this data at any time from «Edit profile»; if you remove your peaks, their verification is deleted too."
       },
       "tournaments": {
         "title": "Teams and tournaments",
@@ -1879,6 +1883,85 @@
         "title": "Changes",
         "body": "If we change this policy, we will update the date above. If the change is significant, we will announce it on the website."
       }
+    }
+  },
+  "terms": {
+    "seo": {
+      "title": "Website terms: the rules of the site",
+      "description": "The terms of the Crow 6 eSports website: who can have an account, teams, tournaments, fair play, what happens if you break them and how to leave."
+    },
+    "eyebrow": "Legal",
+    "title": "Website terms",
+    "description": "What you accept when you create your account. Short and clear.",
+    "updated": "Last updated: {date}",
+    "sections": {
+      "scope": {
+        "title": "What they are",
+        "body": "These are the rules of crow6esports.com. You accept them when you create your account.\n\nThe predictions and each tournament also have their own rules, which you accept too when you take part. If those say something different about their game, they come first.",
+        "link": "Prediction rules"
+      },
+      "owner": {
+        "title": "Who runs the site",
+        "body": "The person responsible for this site is {owner}, of Crow 6 eSports, a Rocket League club based in Spain. For any question, write to {email}."
+      },
+      "account": {
+        "title": "Your account",
+        "body": "You must be 14 or older. You sign in with Discord or Google, with one account per person, and you do not lend it to anyone.\n\nYour player name is public. It cannot be offensive or impersonate someone else or the club.\n\nIf you are under 18, a tournament may ask for permission from your parent or guardian. Check its rules before you sign up."
+      },
+      "ranks": {
+        "title": "Your ranks",
+        "body": "Use your own RL Tracker profile and your real peaks. The staff checks them by hand and can reject them, and tells you why."
+      },
+      "teams": {
+        "title": "Teams",
+        "body": "The owner and the managers run the team: roster, entries and results. You decide whether to join a team and can leave whenever you want. Before leaving, the owner has to hand the team over or delete it.\n\nThe name, tag and logo cannot be offensive or copy someone else's."
+      },
+      "tournaments": {
+        "title": "Tournaments",
+        "body": "Signing up is free. Deadlines, check-in, prizes and penalties are in each tournament's rules. Read them before you sign up."
+      },
+      "conduct": {
+        "title": "Fair play",
+        "body": "Insults, threats, harassment, discriminatory comments and spam are not allowed. Neither are cheating, match-fixing, fake results or evidence, or playing on someone else's account.\n\nDo not try to get into other people's accounts or bypass the limits of the site. If you find a bug, tell us."
+      },
+      "content": {
+        "title": "What you upload",
+        "body": "What you upload is still yours. Only upload what you are allowed to use.\n\nYou let us show your player name and your team's name and logo on the site, on streams and in posts about the tournaments. The chat and evidence of a match are only seen by both teams and the staff.",
+        "link": "Privacy policy"
+      },
+      "sanctions": {
+        "title": "If you break them",
+        "body": "Depending on how serious it is, we can hide a message, mute you, remove you from the leaderboard, disqualify your team, ban you from tournaments or close your account.\n\nWe will tell you why. If you think it is a mistake, write to {email} and we will review it. During a tournament, an admin's decision is final."
+      },
+      "services": {
+        "title": "Coaching and applications",
+        "body": "You do not pay for anything on the site. Coaching is agreed with us on Discord, with its price and conditions, before it starts.\n\nSending an application to join the club or a proposal to work with us does not guarantee that we accept it."
+      },
+      "service": {
+        "title": "How the site works",
+        "body": "We try to keep everything running, but the site can fail or be down for a while. We can also change or remove features.\n\nWe do not control the third-party sites we link to, such as RL Tracker, Discord or Twitch. Rocket League belongs to Psyonix and Epic Games, which do not sponsor or run this site."
+      },
+      "leave": {
+        "title": "Leaving",
+        "body": "You can delete your account whenever you want with the «Delete my data» button, on the predictions page. The teams you own are deleted too. The privacy policy explains what is deleted and what is kept."
+      },
+      "changes": {
+        "title": "Changes",
+        "body": "If we change something important, we will announce it on the site before it applies. If you do not agree, you can delete your account."
+      },
+      "law": {
+        "title": "Law",
+        "body": "Spanish law applies. Nothing here takes away the rights the law gives you, including the right to go to the courts where you live."
+      }
+    },
+    "prompt": {
+      "title": "We have new terms",
+      "text": "They are the rules of the site for accounts, teams and tournaments. Your account stays the same: we only ask you to read and accept them.",
+      "read": "Read the website terms",
+      "accept": "I accept the terms",
+      "later": "Not now",
+      "accepted": "Terms accepted. Thank you!",
+      "failed": "It could not be saved. We will ask you again."
     }
   },
   "matches": {
@@ -2051,7 +2134,7 @@
     },
     "create": {
       "terms_before": "I accept the",
-      "terms_link": "rules",
+      "terms_link": "website terms",
       "privacy_before": "and have read the",
       "privacy_link": "privacy policy",
       "age": "I am 14 or older.",

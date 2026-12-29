@@ -17,6 +17,8 @@ export type PlayerSession =
       pendingCheckIns: number;
       /** Avisos sin leer de la campana. */
       unreadNotifications: number;
+      /** Tiene cuenta de antes de las bases de la web: se le pide que las acepte. */
+      needsSiteTerms: boolean;
     };
 
 /** Son solo avisos: si fallan, el jugador sigue teniendo su menú. */
@@ -53,10 +55,14 @@ export async function getPlayerSession(
   readUnreadNotifications: () => Promise<number>,
 ): Promise<PlayerSession> {
   if (!player || !account) return { signedIn: false };
-  const [profile, pendingCheckIns, unreadNotifications] = await Promise.all([
+  const [profile, pendingCheckIns, unreadNotifications, needsSiteTerms] = await Promise.all([
     account.getEditableProfile(),
     readPendingCheckIns().catch(orZero("Pending check-ins")),
     readUnreadNotifications().catch(orZero("Unread notifications")),
+    account.needsSiteTerms().catch((error: unknown) => {
+      console.error("Site terms acceptance could not be read", error);
+      return false;
+    }),
   ]);
   return {
     signedIn: true,
@@ -65,5 +71,6 @@ export async function getPlayerSession(
     publicId: profile?.publicId ?? null,
     pendingCheckIns,
     unreadNotifications,
+    needsSiteTerms,
   };
 }

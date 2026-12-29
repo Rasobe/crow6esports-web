@@ -1,0 +1,101 @@
+---
+import "./terms-prompt.scss";
+import { ROUTES } from "@config/routes";
+import { createTranslator, localizePath, stripLocale } from "@/ui/i18n";
+import { Button } from "@/ui/shared/components";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "terms.prompt");
+// En los textos legales no sale: hay que poder leerlos antes de decidir
+const LEGAL_PATHS: readonly string[] = [ROUTES.terms, ROUTES.privacy, `${ROUTES.pickem}/bases`];
+const isLegalPage = LEGAL_PATHS.includes(stripLocale(Astro.originPathname).replace(/\/$/, ""));
+---
+
+{!isLegalPage && (
+  <terms-prompt data-accepted={t("accepted")} data-failed={t("failed")}>
+    <dialog class="terms-prompt" aria-labelledby="terms-prompt-title">
+      <h2 id="terms-prompt-title" class="terms-prompt__title">
+        {t("title")}
+      </h2>
+      <p class="terms-prompt__text">{t("text")}</p>
+      <p class="terms-prompt__text">
+        <a href={localizePath(locale, ROUTES.terms)} target="_blank" rel="noopener">
+          {t("read")}
+        </a>
+      </p>
+      <div class="terms-prompt__actions">
+        <Button variant="primary" size="md" type="button" data-terms-accept>
+          {t("accept")}
+        </Button>
+        <Button variant="ghost" size="md" type="button" data-terms-later>
+          {t("later")}
+        </Button>
+      </div>
+    </dialog>
+  </terms-prompt>
+)}
+
+<script>
+  import { showToast } from "@/ui/shared/components/toast/toast-region";
+  import { loadPlayerSession } from "@/ui/shared/lib/player-session-client";
+
+  const LATER_KEY = "crow6:terms-later";
+
+  // El almacenamiento puede estar bloqueado: entonces se vuelve a preguntar en la página siguiente
+  const wasPostponed = () => {
+    try {
+      return sessionStorage.getItem(LATER_KEY) !== null;
+    } catch {
+      return false;
+    }
+  };
+  const postpone = () => {
+    try {
+      sessionStorage.setItem(LATER_KEY, "1");
+    } catch {
+      /* se volverá a preguntar */
+    }
+  };
+
+  /** A quien tiene cuenta de antes de las bases de la web, le pide que las acepte. */
+  class TermsPrompt extends HTMLElement {
+    private dialog = this.querySelector("dialog")!;
+    private accept = this.querySelector<HTMLButtonElement>("[data-terms-accept]")!;
+
+    async connectedCallback() {
+      this.accept.addEventListener("click", () => void this.save());
+      this.querySelector("[data-terms-later]")!.addEventListener("click", () => this.later());
+      this.dialog.addEventListener("cancel", postpone);
+
+      if (wasPostponed()) return;
+      const session = await loadPlayerSession();
+      if (session.signedIn && session.needsSiteTerms && this.isConnected) this.dialog.showModal();
+    }
+
+    private later() {
+      postpone();
+      this.dialog.close();
+    }
+
+    private async save() {
+      this.accept.disabled = true;
+      const saved = await fetch("/api/players/terms", {
+        method: "POST",
+        credentials: "same-origin",
+      }).then(
+        (response) => response.ok,
+        () => false,
+      );
+      this.accept.disabled = false;
+      // Si falla se cierra igual: nadie se queda sin poder usar la web, y se vuelve a preguntar
+      this.dialog.close();
+      showToast(
+        saved
+          ? { tone: "success", message: this.dataset.accepted ?? "" }
+          : { tone: "error", message: this.dataset.failed ?? "" },
+      );
+    }
+  }
+
+  if (!customElements.get("terms-prompt")) customElements.define("terms-prompt", TermsPrompt);
+</script>

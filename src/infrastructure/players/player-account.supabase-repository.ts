@@ -7,6 +7,7 @@ import { toDeclaredRanks, type RankRow } from "./player-ranks";
 const ACCOUNTS = "profiles";
 const RANKS = "profile_ranks";
 const REVIEWS = "rank_reviews";
+const CONSENTS = "pickem_profiles";
 
 interface AccountRow {
   public_id: string;
@@ -108,6 +109,27 @@ export function createSupabasePlayerAccountRepository(
         .update({ avatar_url: avatarUrl, updated_at: new Date().toISOString() })
         .eq("user_id", userId);
       fail("save the player avatar", saved.error);
+    },
+
+    async needsSiteTerms() {
+      const consent = await client
+        .from(CONSENTS)
+        .select("accepted_site_terms_at")
+        .eq("user_id", userId)
+        .maybeSingle();
+      fail("read the site terms acceptance", consent.error);
+      const row = consent.data as { accepted_site_terms_at: string | null } | null;
+      return row !== null && row.accepted_site_terms_at === null;
+    },
+
+    async acceptSiteTerms() {
+      const saved = await client
+        .from(CONSENTS)
+        .update({ accepted_site_terms_at: new Date().toISOString() })
+        .eq("user_id", userId)
+        // Se guarda la primera vez que las aceptó
+        .is("accepted_site_terms_at", null);
+      fail("accept the site terms", saved.error);
     },
   };
 }

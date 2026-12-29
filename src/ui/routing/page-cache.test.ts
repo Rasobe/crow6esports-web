@@ -8,6 +8,7 @@ describe("pageCachePolicy", () => {
     "/en/news",
     "/es/news/crow-6-vuelve",
     "/es/predictions/bases",
+    "/es/terms",
   ])("keeps content pages for an hour: %s", (path) => {
     expect(pageCachePolicy(path)).toEqual({ maxAge: 3600, staleWhileRevalidate: 86400 });
   });

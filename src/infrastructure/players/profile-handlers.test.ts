@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { PlayerAccountRepository } from "@/domain/players/player-account.repository";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 import type { ReminderPreferences } from "@/domain/tournaments/tournament-reminder";
-import { createProfileDetailsHandler, createReminderPreferenceHandler } from "./profile-handlers";
+import {
+  createProfileDetailsHandler,
+  createReminderPreferenceHandler,
+  createSiteTermsHandler,
+} from "./profile-handlers";
 
 const ORIGIN = "https://crow6esports.com";
 
@@ -24,6 +28,8 @@ function setup(loggedIn = true) {
     }),
     saveDetails: vi.fn().mockResolvedValue(undefined),
     saveAvatar: vi.fn().mockResolvedValue(undefined),
+    needsSiteTerms: vi.fn().mockResolvedValue(true),
+    acceptSiteTerms: vi.fn().mockResolvedValue(undefined),
   };
   const context = {
     auth: {
@@ -159,5 +165,26 @@ describe("reminder preference handler", () => {
     expect(location(await broken.handle(post({ reminders: "on" }), broken.context))).toBe(
       "/es/account?error=failed",
     );
+  });
+});
+
+describe("site terms handler", () => {
+  const handle = createSiteTermsHandler();
+
+  it("saves the acceptance of the signed-in player", async () => {
+    const { account, context } = setup();
+    expect((await handle(post({}), context)).status).toBe(204);
+    expect(account.acceptSiteTerms).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses guests and other origins, and reports failures", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const guest = setup(false);
+    expect((await handle(post({}), guest.context)).status).toBe(401);
+    const { account, context } = setup();
+    expect((await handle(post({}, "https://evil.example"), context)).status).toBe(403);
+    expect(account.acceptSiteTerms).not.toHaveBeenCalled();
+    vi.mocked(account.acceptSiteTerms).mockRejectedValue(new Error("down"));
+    expect((await handle(post({}), context)).status).toBe(503);
   });
 });

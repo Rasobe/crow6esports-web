@@ -21,4 +21,7 @@ export interface PlayerAccountRepository {
   getEditableProfile(): Promise<EditableProfile | null>;
   saveDetails(details: ProfileDetails): Promise<void>;
   saveAvatar(avatarUrl: string): Promise<void>;
+  /** True si la cuenta es anterior a las bases de la web y aún no las ha aceptado. */
+  needsSiteTerms(): Promise<boolean>;
+  acceptSiteTerms(): Promise<void>;
 }

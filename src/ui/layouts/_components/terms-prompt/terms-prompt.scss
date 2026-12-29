@@ -1,0 +1,41 @@
+@use "styles/layers";
+@layer components {
+  .terms-prompt {
+    width: min(30rem, calc(100vw - 2 * var(--space-4)));
+    margin: auto;
+    padding: var(--space-6);
+    border: var(--line);
+    border-top: 2px solid var(--brand);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+
+    &::backdrop {
+      background: rgb(var(--bg-base-rgb) / 0.8);
+    }
+  }
+
+  .terms-prompt__title {
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    text-transform: uppercase;
+  }
+
+  .terms-prompt__text {
+    margin: var(--space-3) 0 0;
+    line-height: 1.6;
+    color: var(--text-secondary);
+
+    a {
+      color: var(--brand);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  .terms-prompt__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+}
