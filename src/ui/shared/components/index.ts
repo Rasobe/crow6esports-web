@@ -2,6 +2,7 @@ export * from "./account-tabs";
 export * from "./analytics";
 export * from "./button";
 export * from "./chip-group-field";
+export * from "./club-backdrop";
 export * from "./coaching-price";
 export * from "./coaching-proof";
 export * from "./choice-field";

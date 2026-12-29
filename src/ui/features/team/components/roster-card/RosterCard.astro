@@ -1,0 +1,107 @@
+---
+import "./roster-card.scss";
+import type { Player } from "@/domain/team/player";
+import { createTranslator } from "@/ui/i18n";
+import { Icon } from "@/ui/shared/components/icons";
+import {
+  ROLE_KEY,
+  formatStat,
+  getInitial,
+} from "@/ui/shared/components/player-card/player-card.utils";
+import { PlayerProfile } from "../player-profile";
+
+interface Props {
+  player: Player;
+}
+
+const { player } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "team.profile");
+const tCard = createTranslator(locale, "home.playerCard");
+const role =
+  player.status === "substitute" ? tCard("status_substitute") : tCard(ROLE_KEY[player.type]);
+---
+
+{/* La cuadrícula enseña quién es; al pulsar se abre su ficha con todo lo demás */}
+<roster-card class="roster-card" data-player={player.id}>
+  <article class="roster-card__face" id={player.id}>
+    <div class="roster-card__media">
+      {player.image ? (
+        <img
+          class="roster-card__image"
+          src={player.image}
+          alt=""
+          width="480"
+          height="600"
+          decoding="async"
+        />
+      ) : (
+        <span class="roster-card__initial" aria-hidden="true">
+          {getInitial(player.nickname)}
+        </span>
+      )}
+    </div>
+    <div class="roster-card__body">
+      <h3 class="roster-card__name">
+        <button
+          type="button"
+          class="roster-card__open"
+          data-open
+          aria-haspopup="dialog"
+          aria-label={t("open", { nickname: player.nickname })}
+        >
+          <span class="roster-card__label">{player.nickname}</span>
+        </button>
+      </h3>
+      <p class="roster-card__role">{role}</p>
+      <p class="roster-card__peak">
+        <span>{t("stat_peak")}</span>
+        <strong>{formatStat(player.stats.peak, locale)}</strong>
+      </p>
+    </div>
+  </article>
+
+  <dialog class="roster-card__dialog" aria-label={player.nickname}>
+    <button type="button" class="roster-card__close" data-close aria-label={t("close")}>
+      <Icon name="close" size={20} />
+    </button>
+    <PlayerProfile player={player} />
+  </dialog>
+</roster-card>
+
+<script>
+  class RosterCard extends HTMLElement {
+    private onHash = () => this.openFromHash();
+
+    connectedCallback() {
+      const dialog = this.querySelector<HTMLDialogElement>(".roster-card__dialog");
+      if (!dialog) return;
+
+      this.querySelector("[data-open]")?.addEventListener("click", () => dialog.showModal());
+      this.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
+      // El fondo (::backdrop) cuenta como clic sobre el propio <dialog>
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+
+      // Desde la portada se llega con #jugador. Con el router, la dirección y el scroll
+      // se colocan después de montar la página
+      window.addEventListener("hashchange", this.onHash);
+      document.addEventListener("astro:page-load", this.onHash);
+    }
+
+    disconnectedCallback() {
+      window.removeEventListener("hashchange", this.onHash);
+      document.removeEventListener("astro:page-load", this.onHash);
+    }
+
+    private openFromHash() {
+      const dialog = this.querySelector<HTMLDialogElement>(".roster-card__dialog");
+      if (window.location.hash === `#${this.dataset.player}` && !dialog?.open) dialog?.showModal();
+    }
+  }
+
+  if (!customElements.get("roster-card")) {
+    customElements.define("roster-card", RosterCard);
+  }
+</script>

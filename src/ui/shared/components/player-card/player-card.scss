@@ -291,6 +291,50 @@
     }
   }
 
+  // En una cuadrícula de dos por fila solo cabe lo que identifica: el resto está en la ficha
+  @include below(sm) {
+    .player-card__stat--muted,
+    .player-card__socials,
+    .player-card__arrow {
+      display: none;
+    }
+
+    .player-card__identity {
+      padding: 0 var(--space-3) var(--space-3);
+    }
+
+    .player-card__role {
+      letter-spacing: var(--tracking-normal);
+    }
+
+    .player-card__nickname {
+      font-size: 1.625rem;
+    }
+
+    .player-card__stats {
+      border-bottom: 0;
+    }
+
+    .player-card__stat {
+      flex-direction: row-reverse;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: var(--space-2-5) var(--space-3);
+    }
+
+    .player-card__stat--primary .player-card__stat-value {
+      font-size: var(--fs-lg);
+    }
+
+    .player-card__stat-label {
+      letter-spacing: var(--tracking-snug);
+    }
+
+    .player-card__initial {
+      font-size: 5.5rem;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .player-card__img,
     .player-card__initial,

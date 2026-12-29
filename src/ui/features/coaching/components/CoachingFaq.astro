@@ -10,25 +10,37 @@ import { buildCoachingFaq, faqPricingFor } from "../lib/coaching-faq";
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "coaching.faq");
 const { startingPrice } = getCoachingPricing(COACHING.plans, LAUNCH_PRICE_ENDS);
+// Las que resuelven la compra van a la vista; el resto, en un desplegable
+const VISIBLE_QUESTIONS = 5;
 const faq = buildCoachingFaq(t, COACHING, faqPricingFor(locale, startingPrice, COACHING.currency));
 ---
 
 <section class="coaching-faq" aria-labelledby="coaching-faq-title">
   <div class="coaching-faq__inner">
     <header class="coaching-faq__header" data-reveal>
-      <p class="section-label">{t("eyebrow")}</p>
       <h2 id="coaching-faq-title" class="coaching-faq__title">
         {t("title")}
       </h2>
     </header>
 
     <div class="coaching-faq__list">
-      {faq.map(({ key, question, answer }) => (
+      {faq.slice(0, VISIBLE_QUESTIONS).map(({ key, question, answer }) => (
         <details class="coaching-faq__item" id={`faq-${key}`}>
           <summary class="coaching-faq__question">{question}</summary>
           <p class="coaching-faq__answer">{answer}</p>
         </details>
       ))}
+      <details class="coaching-faq__more">
+        <summary class="coaching-faq__more-toggle">
+          {t("more", { count: faq.length - VISIBLE_QUESTIONS })}
+        </summary>
+        {faq.slice(VISIBLE_QUESTIONS).map(({ key, question, answer }) => (
+          <details class="coaching-faq__item" id={`faq-${key}`}>
+            <summary class="coaching-faq__question">{question}</summary>
+            <p class="coaching-faq__answer">{answer}</p>
+          </details>
+        ))}
+      </details>
     </div>
 
     <div class="coaching-faq__help" data-reveal>

@@ -32,6 +32,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+    justify-content: center;
     gap: var(--space-6);
     min-width: 0;
   }
@@ -58,39 +59,6 @@
     color: var(--text-secondary);
   }
 
-  .coaching-banner__pillars {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .coaching-banner__pillar {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-normal);
-    text-transform: uppercase;
-    color: var(--text-primary);
-    background: rgb(var(--white-rgb) / 0.04);
-    border: var(--line-subtle);
-  }
-
-  .coaching-banner__pillar-icon {
-    display: grid;
-    place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--brand-fg);
-    background: var(--brand);
-  }
-
   .coaching-banner__actions {
     display: flex;
     flex-wrap: wrap;
@@ -109,27 +77,6 @@
     }
   }
 
-  .coaching-banner__more {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--text-secondary);
-    border-bottom: 2px solid var(--brand);
-    transition: color var(--duration-base) var(--ease-standard);
-
-    &:hover {
-      color: var(--brand);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--brand);
-      outline-offset: 4px;
-    }
-  }
-
   @include below(lg) {
     .coaching-banner__panel {
       grid-template-columns: minmax(0, 1fr);
@@ -138,6 +85,19 @@
   }
 
   @include below(sm) {
+    .coaching-banner {
+      padding: 0;
+    }
+
+    .coaching-banner .coaching-proof__coach,
+    .coaching-banner .coaching-proof__figures {
+      display: none;
+    }
+
+    .coaching-banner .coaching-proof__chart {
+      height: 6rem;
+    }
+
     .coaching-banner__inner {
       padding-inline: 0;
     }
@@ -146,11 +106,6 @@
       gap: var(--space-8);
       padding: var(--space-8) var(--gutter);
       border-inline: 0;
-    }
-
-    .coaching-banner__pillars {
-      flex-direction: column;
-      align-items: flex-start;
     }
 
     .coaching-banner__actions {

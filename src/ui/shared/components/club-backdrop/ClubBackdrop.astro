@@ -1,0 +1,25 @@
+---
+import "./club-backdrop.scss";
+
+// Las mismas variantes que la portada (ver HeroSection)
+const WIDTHS = [640, 960, 1280, 1731];
+const srcset = (format: "avif" | "webp") =>
+  WIDTHS.map((width) => `/images/hero-bg-${width}.${format} ${width}w`).join(", ");
+---
+
+<div class="club-backdrop" aria-hidden="true">
+  <picture>
+    <source type="image/avif" srcset={srcset("avif")} sizes="100vw" />
+    <img
+      class="club-backdrop__image"
+      src="/images/hero-bg-1280.webp"
+      srcset={srcset("webp")}
+      sizes="100vw"
+      alt=""
+      width="1731"
+      height="909"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+</div>

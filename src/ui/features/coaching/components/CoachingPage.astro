@@ -1,31 +1,17 @@
 ---
-import { DISCORD_URL } from "@config/site";
-import { createTranslator } from "@/ui/i18n";
-import { Button, Testimonials } from "@/ui/shared/components";
+import { Testimonials } from "@/ui/shared/components";
 import CoachingCTA from "./CoachingCTA.astro";
 import CoachingFaq from "./CoachingFaq.astro";
 import CoachingHero from "./CoachingHero.astro";
 import CoachingPlans from "./CoachingPlans.astro";
 import CoachingSteps from "./CoachingSteps.astro";
 import CoachProfile from "./CoachProfile.astro";
-
-const tt = createTranslator(Astro.locals.locale, "testimonials");
 ---
 
 <CoachingHero />
 <CoachingSteps />
 <CoachingPlans />
-<Testimonials>
-  <Fragment slot="actions">
-    <p class="testimonials__cta-text">
-      <strong class="testimonials__cta-title">{tt("cta_title")}</strong>
-      {tt("cta_description")}
-    </p>
-    <Button href={DISCORD_URL} size="lg">
-      {tt("cta")}
-    </Button>
-  </Fragment>
-</Testimonials>
+<Testimonials />
 <CoachProfile />
 <CoachingFaq />
 <CoachingCTA />

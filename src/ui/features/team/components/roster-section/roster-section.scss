@@ -2,45 +2,39 @@
 @use "styles/mixins" as *;
 @layer components {
   .roster-section {
-    position: relative;
-    padding: var(--space-12) 0;
-    background: var(--bg-surface);
-  }
+    padding: var(--space-10) 0;
 
-  .roster-section__inner {
-    position: relative;
-    @include container;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-  }
-
-  .roster-section__title {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-2xs);
-    font-weight: 700;
-    letter-spacing: var(--tracking-ultra);
-    text-transform: uppercase;
-    color: var(--brand);
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-
-    &::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: var(--border-subtle);
+    & + & {
+      padding-top: 0;
     }
   }
 
-  .roster-section__list {
+  .roster-section__inner {
+    @include container;
     display: flex;
     flex-direction: column;
-    gap: var(--space-6);
+    gap: var(--space-5);
+  }
+
+  .roster-section__title {
+    font-size: var(--fs-2xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    color: var(--text-primary);
+  }
+
+  .roster-section__list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
     list-style: none;
     margin: 0;
     padding: 0;
+
+    @include below(md) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
   }
 
   @include below(sm) {

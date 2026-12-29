@@ -10,37 +10,9 @@
   .coach-profile__inner {
     @include container;
     display: grid;
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
     align-items: center;
     gap: var(--space-12);
-  }
-
-  .coach-profile__figure {
-    position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 5;
-    margin: 0;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse 70% 60% at 50% 45%, rgb(var(--brand-rgb) / 0.18), transparent 70%),
-      var(--bg-base);
-    border: var(--line);
-    border-left: 3px solid var(--brand);
-  }
-
-  .coach-profile__image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top center;
-  }
-
-  .coach-profile__placeholder {
-    width: 75%;
-    height: auto;
   }
 
   .coach-profile__content {
@@ -119,32 +91,9 @@
     background: rgb(var(--white-rgb) / 0.06);
   }
 
-  .coach-profile__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-6);
-    margin-top: var(--space-2);
-  }
-
-  .coach-profile__link {
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
-    text-decoration: none;
-    color: var(--text-secondary);
-    border-bottom: 2px solid var(--brand);
-    transition: color var(--duration-base) var(--ease-standard);
-
-    &:hover {
-      color: var(--brand);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--brand);
-      outline-offset: 4px;
-    }
+  // El nombre ya está en el título de la sección
+  .coach-profile .coaching-proof__coach {
+    display: none;
   }
 
   @include below(md) {
@@ -153,12 +102,12 @@
       gap: var(--space-8);
     }
 
-    .coach-profile__figure {
-      aspect-ratio: 16 / 9;
+    .coach-profile__content {
+      order: -1;
     }
 
-    .coach-profile__placeholder {
-      width: 45%;
+    .coach-profile .coaching-proof__chart {
+      height: 6rem;
     }
   }
 }

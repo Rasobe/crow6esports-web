@@ -1,64 +1,28 @@
 ---
 import "./coach-profile.scss";
 import { COACHING } from "@config/coaching";
-import { ROUTES } from "@config/routes";
-import { yearsSince } from "@/domain/site/years";
-import { createTranslator, localizePath } from "@/ui/i18n";
+import { createTranslator } from "@/ui/i18n";
+import { CoachingProof } from "@/ui/shared/components";
 
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "coaching.profile");
-const { coach, results, teamsWorkedWith } = COACHING;
-const format = (value: number) => value.toLocaleString(locale);
-const clubLinks = [
-  { key: "team", route: ROUTES.team },
-  { key: "news", route: ROUTES.news },
-  { key: "tryouts", route: ROUTES.join },
-] as const;
+const { coach, teamsWorkedWith } = COACHING;
 ---
 
 <section class="coach-profile" aria-labelledby="coach-profile-title">
   <div class="coach-profile__inner">
-    <figure class="coach-profile__figure" data-reveal>
-      {coach.photo ? (
-        <img
-          class="coach-profile__image"
-          src={coach.photo}
-          alt={t("photo_alt", { name: coach.name })}
-          width="480"
-          height="600"
-          loading="lazy"
-          decoding="async"
-        />
-      ) : (
-        <img
-          class="coach-profile__placeholder"
-          src="/images/brand/crow6-mascot-full.svg"
-          alt=""
-          aria-hidden="true"
-          width="2163"
-          height="1525"
-          loading="lazy"
-          decoding="async"
-        />
-      )}
-    </figure>
+    <div class="coach-profile__proof" data-reveal>
+      <CoachingProof />
+    </div>
 
     <div class="coach-profile__content" data-reveal>
-      <p class="section-label">{t("eyebrow")}</p>
       <div class="coach-profile__heading">
         <h2 id="coach-profile-title" class="coach-profile__name">
-          {coach.name}
+          {t("title", { name: coach.name })}
         </h2>
         <p class="coach-profile__role">{t("role")}</p>
       </div>
-      <p class="coach-profile__bio">
-        {t("bio", {
-          name: coach.name,
-          years: yearsSince(coach.startYear),
-          hours: format(coach.hoursPlayed),
-          mmr: format(results.maxMmrReached),
-        })}
-      </p>
+      <p class="coach-profile__bio">{t("bio")}</p>
 
       <div class="coach-profile__teams">
         <h3 class="coach-profile__teams-title">{t("teams_title")}</h3>
@@ -68,14 +32,6 @@ const clubLinks = [
           ))}
         </ul>
       </div>
-
-      <nav class="coach-profile__links" aria-label={t("links_label")}>
-        {clubLinks.map(({ key, route }) => (
-          <a class="coach-profile__link" href={localizePath(locale, route)}>
-            {t(`links.${key}`)}
-          </a>
-        ))}
-      </nav>
     </div>
   </div>
 </section>

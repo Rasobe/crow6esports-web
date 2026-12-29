@@ -55,8 +55,8 @@ describe("localizePath / stripLocale", () => {
 
 describe("createTranslator", () => {
   it("resolves nested keys within a namespace", () => {
-    expect(createTranslator("es", "team")("sections.active")).toBe("Jugadores activos");
-    expect(createTranslator("en", "team")("sections.active")).toBe("Active players");
+    expect(createTranslator("es", "team")("sections.players")).toBe("Jugadores");
+    expect(createTranslator("en", "team")("sections.players")).toBe("Players");
   });
 
   it("returns the full path when the key is missing", () => {

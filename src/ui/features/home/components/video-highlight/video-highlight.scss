@@ -2,24 +2,24 @@
 @use "styles/mixins" as *;
 @layer components {
   .video-highlight {
-    padding: var(--section-py) 0;
-    border-top: var(--line-subtle);
   }
 
   .video-highlight__inner {
-    @include container;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
+    position: relative;
+
+    &:has([data-playing]) .video-highlight__title {
+      display: none;
+    }
   }
 
-  .video-highlight__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-  }
-
+  // El título va sobre la imagen; con el vídeo en marcha se quita
   .video-highlight__title {
+    position: absolute;
+    left: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));
+    bottom: var(--space-8);
+    z-index: 1;
+    pointer-events: none;
+    text-shadow: 0 2px 2rem rgb(var(--bg-base-rgb) / 0.8);
     font-size: clamp(3rem, 8vw, 6rem);
     line-height: var(--leading-display);
     letter-spacing: 0;
@@ -32,18 +32,15 @@
     -webkit-text-stroke: clamp(1.5px, 0.02em, 3px) var(--brand);
   }
 
-  .video-highlight__description {
-    max-width: 40rem;
-    color: var(--text-secondary);
-  }
-
   .video-highlight__player {
     position: relative;
     display: block;
     aspect-ratio: 16 / 9;
+    width: 100%;
+    max-height: 80svh;
     overflow: hidden;
     background: var(--bg-base);
-    border: var(--line);
+    border-block: var(--line);
   }
 
   .video-highlight__poster,
@@ -108,8 +105,17 @@
   }
 
   @include below(sm) {
-    .video-highlight__inner {
-      gap: var(--space-8);
+    .video-highlight__player {
+      aspect-ratio: 4 / 3;
+
+      &[data-playing] {
+        aspect-ratio: 16 / 9;
+      }
+    }
+
+    .video-highlight__title {
+      bottom: var(--space-5);
+      font-size: 2.5rem;
     }
 
     .video-highlight__play-icon {

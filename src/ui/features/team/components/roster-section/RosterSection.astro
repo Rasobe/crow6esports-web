@@ -1,16 +1,15 @@
 ---
 import "./roster-section.scss";
 import type { Player } from "@/domain/team/player";
-import { PlayerProfile } from "../player-profile";
+import { RosterCard } from "../roster-card";
 
 interface Props {
   id: string;
   title: string;
   players: Player[];
-  prioritizeFirst?: boolean;
 }
 
-const { id, title, players, prioritizeFirst = false } = Astro.props;
+const { id, title, players } = Astro.props;
 const titleId = `${id}-title`;
 ---
 
@@ -22,13 +21,9 @@ const titleId = `${id}-title`;
       </h2>
 
       <ul class="roster-section__list">
-        {players.map((player, index) => (
-          <li class="roster-section__list-item">
-            <PlayerProfile
-              player={player}
-              reversed={index % 2 === 1}
-              priority={prioritizeFirst && index === 0}
-            />
+        {players.map((player) => (
+          <li>
+            <RosterCard player={player} />
           </li>
         ))}
       </ul>

@@ -68,6 +68,10 @@ El resultado de una acción (guardado, borrado, error al enviar) sale como aviso
 
 Una tabla del panel lleva `pickem-admin__table--stack` y `data-label` en cada celda: en móvil cada fila pasa a ser una tarjeta. Torneos y Predicciones comparten `EventLists` (activos y terminados aparte). La ficha de un torneo y la de un evento de predicciones comparten diseño: cabecera (`tournament-header`), fases, barra de secciones (`TournamentSections`) y desplegables, dentro de `.tournament-panel`. `/community` pagina en el navegador (24 por página) para que el buscador encuentre a todos.
 
+### Plantilla
+
+`/team` es una cuadrícula de tarjetas (`RosterCard`); cada una abre en un `<dialog>` la ficha completa (`PlayerProfile`) y, desde ella, los ajustes. `/team#<id>` llega con esa ficha abierta: así enlazan la portada y Sobre nosotros.
+
 ### Estado de las páginas
 
 `config/pages.ts` define si cada ruta está `live` o `soon`. El middleware reescribe las rutas en `soon` (y sus subrutas) a `src/pages/[locale]/under-construction.astro`, que muestra el aviso "en construcción" con `noindex`; el sitemap solo incluye las `live`. La URL no cambia y la implementación de la página se conserva, así que publicar una página es cambiar su estado a `live`. Hoy todas están `live`. Dentro de componentes usa `Astro.originPathname` (no `Astro.url.pathname`) para conocer la ruta pedida, porque tras un `rewrite` la segunda apunta a la ruta interna.

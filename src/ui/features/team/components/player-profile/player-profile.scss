@@ -4,18 +4,8 @@
   .player-profile {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    scroll-margin-top: calc(var(--navbar-h) + var(--space-6));
     background: var(--bg-base);
-    border: var(--line-subtle);
     container-type: inline-size;
-  }
-
-  .player-profile--reversed {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-
-  .player-profile--reversed .player-profile__media {
-    order: 2;
   }
 
   .player-profile__media {
@@ -255,15 +245,9 @@
       drop-shadow(0 6px 18px rgb(var(--brand-rgb) / 0.35));
   }
 
-  // En el móvil una plantilla entera son muchas fichas seguidas: cada bloque ocupa lo justo
   @include below(md) {
-    .player-profile,
-    .player-profile--reversed {
+    .player-profile {
       grid-template-columns: 1fr;
-    }
-
-    .player-profile--reversed .player-profile__media {
-      order: 0;
     }
 
     .player-profile__media {

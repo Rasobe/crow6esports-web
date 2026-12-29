@@ -88,6 +88,38 @@
     }
   }
 
+  .coaching-faq__more[open] > .coaching-faq__more-toggle {
+    display: none;
+  }
+
+  .coaching-faq__more-toggle {
+    min-height: 2.75rem;
+    margin-top: var(--space-5);
+    padding: var(--space-3) var(--space-5);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    text-align: center;
+    color: var(--text-primary);
+    border: 1px solid var(--border-soft);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--brand);
+      border-color: var(--brand);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
   .coaching-faq__question {
     display: flex;
     align-items: center;
@@ -154,8 +186,9 @@
       gap: var(--space-8);
     }
 
+    // Justo debajo está la llamada final, que ofrece lo mismo
     .coaching-faq__help {
-      position: static;
+      display: none;
     }
 
     .coaching-faq__question {

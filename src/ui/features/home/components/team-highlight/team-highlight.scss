@@ -14,11 +14,6 @@
     gap: var(--space-12);
   }
 
-  .team-highlight__intro {
-    max-width: 46rem;
-    color: var(--text-secondary);
-  }
-
   .team-highlight__grid {
     @include joined-grid(16.25rem);
   }
@@ -33,7 +28,7 @@
     }
 
     .team-highlight__grid {
-      @include snap-scroller;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 }

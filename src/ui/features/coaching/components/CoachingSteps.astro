@@ -9,7 +9,6 @@ const t = createTranslator(Astro.locals.locale, "coaching.steps");
 <section class="coaching-steps" aria-labelledby="coaching-steps-title">
   <div class="coaching-steps__inner">
     <header class="coaching-steps__header" data-reveal>
-      <p class="section-label">{t("eyebrow")}</p>
       <h2 id="coaching-steps-title" class="coaching-steps__title">
         {t("title")}
       </h2>
@@ -19,10 +18,12 @@ const t = createTranslator(Astro.locals.locale, "coaching.steps");
       {STEPS.map((step, index) => (
         <li class="coaching-steps__item" data-reveal>
           <span class="coaching-steps__number" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}
+            {index + 1}
           </span>
-          <h3 class="coaching-steps__item-title">{t(`items.${step}.title`)}</h3>
-          <p class="coaching-steps__text">{t(`items.${step}.text`)}</p>
+          <div class="coaching-steps__copy">
+            <h3 class="coaching-steps__item-title">{t(`items.${step}.title`)}</h3>
+            <p class="coaching-steps__text">{t(`items.${step}.text`)}</p>
+          </div>
         </li>
       ))}
     </ol>

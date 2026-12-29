@@ -208,6 +208,21 @@ test("renders the coaching packs and single sessions from the config", async ({ 
   await expect(page.getByRole("link", { name: "Reservar pack de equipo" })).toHaveCount(1);
 });
 
+test("on mobile the coaching packs show one tier at a time", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/es/coaching");
+  const panel = page.getByRole("tabpanel", { name: "Individual" });
+  const visible = panel.locator(".plan-card:visible .plan-card__tier");
+
+  await expect(visible).toHaveText(["Pro"]);
+  await panel.getByRole("button", { name: /Elite/ }).click();
+  await expect(visible).toHaveText(["Elite"]);
+  await expect(panel.getByRole("button", { name: /Elite/ })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
 test("switches the coaching packs between individual and teams", async ({ page }) => {
   await page.goto("/es/coaching");
   const individual = page.getByRole("tab", { name: "Individual" });

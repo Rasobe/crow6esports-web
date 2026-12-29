@@ -1,0 +1,42 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  // La imagen de la portada como fondo de una cabecera: el padre pone position e isolation
+  .club-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top, var(--bg-base) 0%, transparent 45%),
+        linear-gradient(
+          to right,
+          color-mix(in srgb, var(--bg-base) 92%, transparent) 0%,
+          color-mix(in srgb, var(--bg-base) 70%, transparent) 45%,
+          color-mix(in srgb, var(--bg-base) 15%, transparent) 85%
+        );
+
+      // En vertical el texto va abajo: la imagen se ve arriba y se apaga debajo de él
+      @include below(sm) {
+        background: linear-gradient(
+          to top,
+          var(--bg-base) 0%,
+          color-mix(in srgb, var(--bg-base) 85%, transparent) 50%,
+          color-mix(in srgb, var(--bg-base) 10%, transparent) 90%
+        );
+      }
+    }
+  }
+
+  .club-backdrop__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 45%;
+  }
+}

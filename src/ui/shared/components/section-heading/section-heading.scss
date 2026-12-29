@@ -1,4 +1,5 @@
 @use "styles/layers";
+@use "styles/mixins" as *;
 @layer components {
   .section-heading {
     display: flex;
@@ -46,6 +47,24 @@
     &:focus-visible {
       outline: 2px solid var(--brand);
       outline-offset: 4px;
+    }
+  }
+
+  @include below(sm) {
+    .section-heading {
+      flex-wrap: nowrap;
+      gap: var(--space-4);
+    }
+
+    .section-heading__title {
+      font-size: 2.5rem;
+    }
+
+    .section-heading__link {
+      flex: none;
+      padding-bottom: var(--space-1);
+      font-size: var(--fs-sm);
+      letter-spacing: var(--tracking-normal);
     }
   }
 }

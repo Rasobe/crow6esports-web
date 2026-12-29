@@ -14,13 +14,9 @@ const t = createTranslator(Astro.locals.locale, "home.videoHighlight");
 
 <section class="video-highlight" aria-labelledby="video-highlight-title">
   <div class="video-highlight__inner">
-    <header class="video-highlight__header" data-reveal>
-      <span class="section-label">{t("eyebrow")}</span>
-      <h2 id="video-highlight-title" class="video-highlight__title">
-        {t("title_lead")} <span class="video-highlight__accent">{t("title_accent")}</span>
-      </h2>
-      <p class="video-highlight__description">{t("description")}</p>
-    </header>
+    <h2 id="video-highlight-title" class="video-highlight__title" data-reveal>
+      {t("title_lead")} <span class="video-highlight__accent">{t("title_accent")}</span>
+    </h2>
 
     <video-player
       class="video-highlight__player"

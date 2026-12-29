@@ -16,11 +16,9 @@ import {
 
 interface Props {
   player: Player;
-  reversed?: boolean;
-  priority?: boolean;
 }
 
-const { player, reversed = false, priority = false } = Astro.props;
+const { player } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "team.profile");
 const tCard = createTranslator(locale, "home.playerCard");
@@ -40,18 +38,13 @@ const statItems = [
 ];
 ---
 
-<article
-  class:list={["player-profile", { "player-profile--reversed": reversed }]}
-  id={player.id}
-  data-reveal
->
+<article class="player-profile">
   <div class="player-profile__media">
     {player.image ? (
       <img
         src={player.image}
         alt={tCard("photo_alt", { nickname: player.nickname, role: roleLabel.toLowerCase() })}
-        loading={priority ? "eager" : "lazy"}
-        fetchpriority={priority ? "high" : "auto"}
+        loading="lazy"
         decoding="async"
         class="player-profile__img"
       />

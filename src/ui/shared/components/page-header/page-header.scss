@@ -113,11 +113,23 @@
     }
   }
 
+  .page-header--photo {
+    isolation: isolate;
+    background: var(--bg-base);
+    border-bottom: 0;
+    clip-path: none;
+  }
+
   @include below(sm) {
     .page-header {
       min-height: 12rem;
       padding: var(--space-10) 0 var(--space-8);
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 1.25rem), calc(100% - 4rem) 100%, 0 100%);
+    }
+
+    .page-header--photo {
+      min-height: 14rem;
+      clip-path: none;
     }
 
     .page-header__description {

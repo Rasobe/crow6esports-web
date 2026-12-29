@@ -94,21 +94,14 @@
       "eyebrow": "Official roster",
       "title_lead": "The",
       "title_accent": "roster",
-      "intro": "Founded in {year}, Crow 6 competes in Rocket League with its own roster that keeps growing.",
       "cta_view_more": "Full roster"
     },
     "coachingBanner": {
       "title_lead": "Rank up with the",
       "title_accent": "Head Coach",
       "title_tail": "of Crow 6.",
-      "description": "{years} years training Rocket League players and teams. Sessions with you or your team and a plan built around you.",
-      "cta_reserve": "Book your spot",
-      "cta_more": "See services and prices",
-      "eyebrow": "1-on-1 and team coaching",
-      "pillars_label": "What's included",
-      "pillar_replays": "Review of your replays",
-      "pillar_goals": "Clear goals every session",
-      "pillar_plan": "Weekly plan around your schedule"
+      "description": "Sessions with you or your team and a plan built around you.",
+      "cta_reserve": "See the coaching"
     },
     "storeHighlight": {
       "eyebrow": "Official store",
@@ -138,7 +131,7 @@
       "eyebrow": "Join the club",
       "title_line_1": "Join",
       "title_line_2": "the crows.",
-      "description": "Players, staff, content creators or your own game: there is more than one way into Crow 6.",
+      "description": "As a player, staff, creator or with your own game.",
       "cta": "See how to join",
       "watermark": "Join"
     },
@@ -151,7 +144,6 @@
       "eyebrow": "Club moments",
       "title_lead": "Our",
       "title_accent": "best goals",
-      "description": "A montage of the best plays and the moments that have shaped the club's history.",
       "play": "Play the club highlights video",
       "play_label": "Watch the montage",
       "video_label": "Montage of club goals and moments",
@@ -190,7 +182,6 @@
       "title": "Team",
       "description": "The official roster of Crow 6 eSports."
     },
-    "eyebrow": "Official roster",
     "profile": {
       "stat_rank": "Rank",
       "stat_peak": "Peak MMR",
@@ -293,11 +284,12 @@
         }
       },
       "socials_label": "Social",
-      "rltracker_link": "View RLTracker profile"
+      "rltracker_link": "View RLTracker profile",
+      "open": "Open {nickname}'s profile",
+      "close": "Close"
     },
     "sections": {
-      "active": "Active players",
-      "substitutes": "Substitutes",
+      "players": "Players",
       "staff": "Staff"
     },
     "cta": {
@@ -312,8 +304,7 @@
         "description": "We are not looking for players right now. See the other ways to join the club.",
         "join": "See the paths"
       }
-    },
-    "header_description": "The official Crow 6 roster · Starters: {active} · Substitutes: {substitutes} · Peak: {peak} MMR"
+    }
   },
   "news": {
     "seo": {
@@ -815,7 +806,6 @@
     },
     "plans": {
       "title": "Coaching packs",
-      "lead": "All packs are monthly and each tier includes everything in the one before.",
       "mode": {
         "individual": "Individual",
         "teams": "Group / teams"
@@ -858,36 +848,30 @@
       },
       "single": {
         "title": "Single sessions",
-        "lead": "Start with a free intro session. And if you sign up for a pack within {days} days of a paid session, we deduct what you paid.",
+        "lead": "Sign up for a pack within {days} days of a paid session and we deduct what you paid.",
         "items": {
           "intro": {
             "title": "Intro session",
-            "description": "30 min to get to know each other, look at your level and goals, and recommend the pack that suits you best. No commitment."
+            "description": "30 min to see your level and your goals."
           },
           "live": {
             "title": "1-on-1 session",
             "unit": "/ session",
-            "description": "{hours} h live with the coach to work on something specific: a mechanic, a losing streak or a tournament."
+            "description": "{hours} h live to work on something specific."
           },
           "replay_review": {
             "title": "Replay review",
             "unit": "/ replay",
-            "description": "Send a match and get an analysis with the key points to improve, no scheduling needed."
+            "description": "Send a match and get the analysis."
           },
           "team_live": {
             "title": "Team session",
             "unit": "/ session",
-            "description": "{hours} h with your team to prepare for a tournament or fix a specific gameplay problem."
+            "description": "{hours} h with your team to prepare for a tournament."
           }
         },
         "free": "Free",
-        "cta_free": "Book your free session",
-        "paid_note": "Paid sessions are booked on Discord too:",
-        "paid_link": "message us and we'll set it up."
-      },
-      "cta_hint": {
-        "individual": "Tell us which pack you want and we'll set a schedule on Discord.",
-        "teams": "Tell us how many you are and which pack you want, and we'll set a schedule."
+        "cta_free": "Book your free session"
       },
       "launch_strip": "Launch price until {date}",
       "tabs_label": "Coaching type",
@@ -895,51 +879,42 @@
         "individual": "Individual",
         "teams": "Teams"
       },
-      "regular_label": "Was"
+      "regular_label": "Was",
+      "tier_label": "Choose your pack"
     },
     "hero": {
-      "eyebrow": "1-on-1 and team coaching",
       "title_lead": "Rocket League",
       "title_accent": "coaching",
-      "description": "Train online on Discord with Crow 6's Head Coach: {years} years training players and teams of any rank, on PC or console. Replay reviews, clear goals and a plan that fits your schedule.",
-      "cta_free": "Start with a free session",
+      "description": "Online on Discord. For any rank, on your own or with your team.",
+      "cta_free": "Book your free session",
       "cta_plans": "See packs and prices",
       "title_trail": "online"
     },
     "steps": {
-      "eyebrow": "How it works",
-      "title": "From your first session to your next rank",
+      "title": "How it works",
       "items": {
         "intro": {
-          "title": "Free intro session",
-          "text": "30 minutes on Discord to get to know each other, your level and your goals. No commitment."
+          "title": "Free session",
+          "text": "30 minutes to see your level and your goals."
         },
         "plan": {
-          "title": "A plan built for you",
-          "text": "We pick the pack together, set goals for the month and find a schedule that works for you."
+          "title": "A plan for you",
+          "text": "We pick the pack, the goals and the schedule."
         },
         "train": {
-          "title": "Train and track your progress",
-          "text": "Live sessions, reviews of your replays and follow-up on your goals week by week."
+          "title": "Train and improve",
+          "text": "Live sessions, replays and weekly follow-up."
         }
       }
     },
     "profile": {
-      "eyebrow": "Who trains you",
       "role": "Head Coach",
-      "bio": "{name} has spent {years} years training Rocket League players and teams, with over {hours} hours of play. Students coached by {name} have gone past {mmr} MMR.",
+      "bio": "Trains players and teams of any rank, on PC or console.",
       "teams_title": "Teams worked with",
-      "photo_alt": "{name}, Head Coach of Crow 6 eSports",
-      "links_label": "More from the club",
-      "links": {
-        "team": "Meet the roster",
-        "news": "Club news",
-        "tryouts": "Crow 6 tryouts"
-      }
+      "title": "{name} trains you"
     },
     "faq": {
-      "eyebrow": "FAQ",
-      "title": "Everything you need to know",
+      "title": "Questions and answers",
       "items": {
         "price": {
           "question": "How much does Rocket League coaching cost?",
@@ -984,11 +959,12 @@
       },
       "help_title": "Got another question?",
       "help_text": "Message us on Discord and we'll get back to you soon.",
-      "help_cta": "Ask on Discord"
+      "help_cta": "Ask on Discord",
+      "more": "See {count} more questions"
     },
     "cta": {
       "title": "Start with your free session",
-      "description": "30 minutes to get to know each other, see your level and recommend the pack that suits you best. No commitment.",
+      "description": "30 minutes, no commitment.",
       "discord": "Book on Discord",
       "email": "Write an email"
     }
@@ -1197,7 +1173,6 @@
     "fallback": "Write to us"
   },
   "testimonials": {
-    "eyebrow": "Testimonials",
     "title_lead": "What his players",
     "title_accent": "say",
     "list_label": "Feedback from players who have trained with Rasobe",
@@ -1207,16 +1182,13 @@
       "climb": "{from} → {to} MMR in {months} months",
       "climb_no_period": "From {from} to {to} MMR"
     },
-    "cta_title": "Want results like these?",
-    "cta_description": "Start with a 30-minute intro session, no commitment.",
-    "cta": "Book my session on Discord",
-    "home_link": "See the coaching",
     "carousel_label": "Player testimonials",
     "previous": "Previous testimonial",
     "next": "Next testimonial",
     "go_to": "Go to testimonial {index}",
     "slide_label": "{index} of {total}",
-    "rating_label": "Rating: {rating} out of 5"
+    "rating_label": "Rating: {rating} out of 5",
+    "read_all": "Read it all"
   },
   "coachingPrice": {
     "price_from": "Individual from",

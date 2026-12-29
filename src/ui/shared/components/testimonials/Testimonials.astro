@@ -11,7 +11,6 @@ const { locale } = Astro.locals;
 const t = createTranslator(locale, "testimonials");
 const testimonials = getTestimonials(TESTIMONIALS, locale);
 const total = testimonials.length;
-const hasActions = Astro.slots.has("actions");
 const pad = (value: number) => String(value).padStart(2, "0");
 ---
 
@@ -24,7 +23,6 @@ const pad = (value: number) => String(value).padStart(2, "0");
   <div class="testimonials__inner">
     <header class="testimonials__header" data-reveal>
       <div class="testimonials__heading">
-        <span class="section-label">{t("eyebrow")}</span>
         <h2 id="testimonials-title" class="testimonials__title">
           {t("title_lead")} <span class="testimonials__title-accent">{t("title_accent")}</span>
         </h2>
@@ -110,8 +108,11 @@ const pad = (value: number) => String(value).padStart(2, "0");
               )}
 
               <blockquote class="testimonials__quote" id={`testimonial-${id}`}>
-                <p>{quote}</p>
+                <p data-quote>{quote}</p>
               </blockquote>
+              <button type="button" class="testimonials__more" data-more hidden>
+                {t("read_all")}
+              </button>
 
               <figcaption class="testimonials__author">
                 <span class="testimonials__avatar" aria-hidden="true">
@@ -142,12 +143,6 @@ const pad = (value: number) => String(value).padStart(2, "0");
         ))}
       </div>
     )}
-
-    {hasActions && (
-      <div class="testimonials__footer" data-reveal>
-        <slot name="actions" />
-      </div>
-    )}
   </div>
 </testimonials-carousel>
 
@@ -173,6 +168,16 @@ const pad = (value: number) => String(value).padStart(2, "0");
       );
       this.dots.forEach((dot, index) => dot.addEventListener("click", () => this.goTo(index)));
       this.track.addEventListener("scroll", () => this.scheduleSync(), { passive: true });
+      this.querySelectorAll<HTMLButtonElement>("[data-more]").forEach((button) => {
+        const quote = button.parentElement?.querySelector<HTMLElement>("[data-quote]");
+        if (!quote) return;
+        // En móvil el texto se corta a unas líneas: el botón solo sale si de verdad falta algo
+        button.hidden = quote.scrollHeight <= quote.clientHeight + 1;
+        button.addEventListener("click", () => {
+          quote.setAttribute("data-open", "");
+          button.hidden = true;
+        });
+      });
       this.sync();
     }
 

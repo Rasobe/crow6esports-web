@@ -34,15 +34,12 @@ for (const locale of ["es", "en"] as const) {
     });
   }
 
-  test(`${locale} coaching shows them before the final CTA with a contact link`, async ({
-    page,
-  }) => {
+  test(`${locale} coaching shows them before the final CTA`, async ({ page }) => {
     await page.goto(`/${locale}/coaching`);
     const section = page.locator(".testimonials");
 
     await expect(section.locator("blockquote")).toHaveCount(5);
     await expect(section.locator("figcaption cite").first()).toHaveText("Jerry");
-    await expect(section.locator(".btn")).toHaveAttribute("href", /discord/);
 
     const order = await page.evaluate(() => {
       const nodes = [".testimonials", ".coaching-cta"].map((s) => document.querySelector(s));
@@ -51,12 +48,10 @@ for (const locale of ["es", "en"] as const) {
     expect(order).toBeTruthy();
   });
 
-  test(`${locale} home shows them linking to coaching`, async ({ page }) => {
+  test(`${locale} home shows them after the coaching banner`, async ({ page }) => {
     await page.goto(`/${locale}`);
-    const section = page.locator(".testimonials");
-
-    await expect(section).toHaveCount(1);
-    await expect(section.locator(".testimonials__link")).toHaveAttribute(
+    await expect(page.locator(".testimonials")).toHaveCount(1);
+    await expect(page.locator(".coaching-banner__cta")).toHaveAttribute(
       "href",
       `/${locale}/coaching`,
     );
@@ -76,6 +71,18 @@ test("does not publish Review or AggregateRating structured data", async ({ requ
 
     expect(html).not.toMatch(/"@type"\s*:\s*"(Review|AggregateRating)"/);
   }
+});
+
+test("a long testimonial is cut on mobile and can be read whole", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/es/coaching");
+  const slide = page.locator(".testimonials__item").first();
+  const quote = slide.locator("[data-quote]");
+  const cut = (await quote.boundingBox())!.height;
+
+  await slide.getByRole("button", { name: "Leer entera" }).click();
+  expect((await quote.boundingBox())!.height).toBeGreaterThan(cut);
+  await expect(slide.locator("[data-more]")).toBeHidden();
 });
 
 test.describe("carousel", () => {
