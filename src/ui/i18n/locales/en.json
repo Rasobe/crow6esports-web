@@ -1017,11 +1017,11 @@
         "european-ranking": {
           "result": "Top 172",
           "event": "European ranking",
-          "detail": "Among the best in Europe."
+          "detail": "Back among the best in Europe."
         },
         "comeback": {
-          "result": "We're back",
-          "event": "Return to competition",
+          "result": "A new era",
+          "event": "Competitive circuit",
           "detail": "New roster."
         },
         "rlcs-kick-off-open": {
@@ -1039,7 +1039,8 @@
           "event": "Esports Series Madrid",
           "detail": "On-site event."
         }
-      }
+      },
+      "pause": "Break"
     },
     "values": {
       "title": "Our values",

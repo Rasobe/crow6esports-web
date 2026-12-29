@@ -111,3 +111,6 @@ export const MILESTONES: readonly Milestone[] = [
 export const ALSO_PLAYED: Readonly<Record<number, readonly string[]>> = {
   2026: ["Storm League", "Wall Rush League"],
 };
+
+/** Años sin competir: salen como un tramo discreto entre los demás. */
+export const PAUSE = { from: 2023, to: 2024 } as const;

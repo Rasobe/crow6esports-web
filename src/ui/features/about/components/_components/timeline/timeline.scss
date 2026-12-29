@@ -107,6 +107,51 @@
     }
   }
 
+  // Tramo sin competir: en gris, con el rombo hueco y en una sola línea
+  .timeline__year--pause {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+
+    &::before {
+      background: repeating-linear-gradient(
+        to bottom,
+        var(--border-soft) 0 6px,
+        transparent 6px 12px
+      );
+    }
+
+    &::after {
+      background: var(--bg-surface);
+      border: 2px solid var(--text-muted);
+    }
+
+    .timeline__number {
+      position: static;
+      font-size: var(--fs-xl);
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    @include above(md) {
+      display: grid;
+      gap: var(--space-12);
+
+      &::after {
+        top: 0.6rem;
+      }
+    }
+  }
+
+  .timeline__pause {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+
   .timeline__items {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
