@@ -14,6 +14,7 @@ import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
 import { rankLabel } from "../lib/rank-label";
 import RankBadge from "./rank-badge/RankBadge.astro";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   page: PlayerPage;
@@ -31,7 +32,7 @@ const monthYear = new Intl.DateTimeFormat(locale, { month: "long", year: "numeri
 const mmrFormat = new Intl.NumberFormat(locale);
 
 const avatar = discordAvatarSrc(player.avatarUrl);
-const initial = player.displayName.trim().charAt(0).toUpperCase() || "?";
+const initial = avatarInitial(player.displayName);
 const ranks = PLAYLISTS.flatMap((playlist) => {
   const declared = player.ranks.find((item) => item.playlist === playlist);
   return declared ? [{ ...declared, label: rankLabel(t, declared.rank) }] : [];

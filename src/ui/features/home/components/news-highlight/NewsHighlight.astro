@@ -28,9 +28,9 @@ const articles = (await getArticles(container.articleRepository, locale)).slice(
         linkLabel={t("cta_view_more")}
       />
       <ul class="news-highlight__grid">
-        {articles.map((article) => (
+        {articles.map((article, index) => (
           <li class="news-highlight__item" data-reveal>
-            <ArticleCard article={article} />
+            <ArticleCard article={article} row={index > 0} />
           </li>
         ))}
       </ul>

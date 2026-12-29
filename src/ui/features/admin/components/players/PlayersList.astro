@@ -19,6 +19,7 @@ import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admi
 import { Toast } from "@/ui/shared/components/toast";
 import { playersHref } from "../../lib/players-href";
 import PlayerTeams from "./PlayerTeams.astro";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   players: readonly AdminPlayerSummary[];
@@ -157,7 +158,7 @@ const hasFilters =
       <tbody>
         {players.map((player) => {
           const avatar = discordAvatarSrc(player.avatarUrl);
-          const initial = player.displayName.trim().charAt(0).toUpperCase() || "?";
+          const initial = avatarInitial(player.displayName);
           const reviewStatus = player.reviewStatus ?? "none";
           return (
             <tr>

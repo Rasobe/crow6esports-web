@@ -1,4 +1,5 @@
 import type { PlayerSession } from "@/application/players/player-session";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 /**
  * Lo mínimo para pintar la cabecera de un jugador antes de que llegue su sesión: la inicial y
@@ -16,7 +17,7 @@ export const SESSION_SNAPSHOT_KEY = "crow6:session";
 type SignedIn = Extract<PlayerSession, { signedIn: true }>;
 
 export const snapshotOf = (session: SignedIn): SessionSnapshot => ({
-  initial: session.displayName.trim().charAt(0).toUpperCase() || "?",
+  initial: avatarInitial(session.displayName),
   avatarUrl: session.avatarUrl,
 });
 

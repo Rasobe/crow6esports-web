@@ -15,6 +15,7 @@ import { rankLabel } from "@/ui/features/players/lib/rank-label";
 import { playerPath } from "@/ui/shared/lib/player-path";
 import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admin-i18n";
 import { Toast } from "@/ui/shared/components/toast";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   reviews: readonly PendingReview[];
@@ -46,7 +47,7 @@ const doneMessage =
   <ul class="rank-reviews">
     {reviews.map((review) => {
       const avatar = discordAvatarSrc(review.avatarUrl);
-      const initial = review.displayName.trim().charAt(0).toUpperCase() || "?";
+      const initial = avatarInitial(review.displayName);
       const days = daysWaiting(review.submittedAt, now);
       const holder = verifiedSharer(review);
       const ranks = PLAYLISTS.flatMap((playlist) => {

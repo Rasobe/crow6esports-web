@@ -3,12 +3,9 @@ import "./roster-card.scss";
 import type { Player } from "@/domain/team/player";
 import { createTranslator } from "@/ui/i18n";
 import { Icon } from "@/ui/shared/components/icons";
-import {
-  ROLE_KEY,
-  formatStat,
-  getInitial,
-} from "@/ui/shared/components/player-card/player-card.utils";
+import { ROLE_KEY, formatStat } from "@/ui/shared/components/player-card/player-card.utils";
 import { PlayerProfile } from "../player-profile";
+import { getInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   player: Player;

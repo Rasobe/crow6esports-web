@@ -312,7 +312,6 @@
       "description": "Las últimas noticias de Crow 6 eSports: novedades del club, resultados de torneos y anuncios del equipo de Rocket League."
     },
     "title": "Noticias",
-    "eyebrow": "Últimas noticias",
     "list_label": "Listado de noticias",
     "back": "Volver a noticias",
     "reading_time": "{minutes} min de lectura",
@@ -323,10 +322,7 @@
       "socials_label": "Redes sociales",
       "new_tab": "se abre en una pestaña nueva"
     },
-    "updated": "Actualizado",
-    "meta": {
-      "description": "Novedades, resultados y anuncios del club."
-    }
+    "updated": "Actualizado"
   },
   "guides": {
     "byline": "Por {name}, Head Coach",
@@ -339,12 +335,10 @@
       "description_in_stock": "Merchandising oficial de Crow 6 eSports: la camiseta del equipo de Rocket League y más productos del club, disponibles en la tienda oficial."
     },
     "meta": {
-      "title": "Tienda",
-      "description": "Merchandising oficial de Crow 6 eSports: la camiseta del equipo."
+      "title": "Tienda"
     },
     "catalog_label": "Catálogo de productos",
     "title": "Tienda",
-    "eyebrow": "Merchandise oficial",
     "sold_out": "Agotado",
     "add_to_cart": "Añadir al carrito",
     "size": "Talla",
@@ -2005,14 +1999,12 @@
         "description": "Los jugadores de la comunidad de Crow 6 eSports, con su rango de Rocket League y su historial en las predicciones."
       },
       "title": "Comunidad",
-      "description": "Los jugadores que forman parte de la comunidad de Crow 6. Entra en cualquiera para ver sus rangos y su historial en las predicciones.",
       "search_label": "Buscar jugador",
-      "search_placeholder": "Nombre de jugador",
       "count": "{n} jugadores",
       "no_rank": "Sin rango declarado",
       "no_results": "Ningún jugador coincide con esa búsqueda.",
       "empty": "Todavía no hay jugadores con perfil.",
-      "cta_text": "¿Aún no sales aquí? Entra, añade tus rangos y tu perfil aparecerá en la lista.",
+      "cta_text": "¿No sales aquí? Añade tus rangos y aparecerás en la lista.",
       "cta_link": "Crear mi perfil",
       "count_one": "1 jugador",
       "pages_label": "Páginas de jugadores",
@@ -2186,9 +2178,7 @@
       "title": "Torneos de Rocket League: 1v1, 2v2 y 3v3",
       "description": "Torneos de Rocket League organizados por Crow 6: apunta a tu equipo o juega en solitario, sigue el cuadro en directo y consulta equipos y normas."
     },
-    "eyebrow": "Compite con Crow 6",
     "title": "Torneos",
-    "description": "Apunta a tu equipo, haz el check-in y sigue el cuadro partido a partido.",
     "empty": "Ahora mismo no hay torneos abiertos al público. Si te han invitado a uno, entra con el enlace que te han pasado.",
     "calendar": {
       "feed_name": "Torneos de Crow 6 eSports",

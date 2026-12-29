@@ -9,6 +9,7 @@ import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { rankLabel } from "../lib/rank-label";
 import RankBadge from "./rank-badge/RankBadge.astro";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   players: DirectoryPlayer[];
@@ -27,12 +28,12 @@ const cards = players.map((player) => ({
   ...player,
   href: localizePath(locale, playerPath(player.publicId)),
   avatar: discordAvatarSrc(player.avatarUrl),
-  initial: player.displayName.trim().charAt(0).toUpperCase() || "?",
+  initial: avatarInitial(player.displayName),
   rankText: player.bestRank ? rankLabel(t, player.bestRank.rank) : null,
 }));
 ---
 
-<PageHeader title={t("directory.title")} description={t("directory.description")} />
+<PageHeader title={t("directory.title")} photo />
 
 <players-directory
   class="directory"
@@ -45,17 +46,17 @@ const cards = players.map((player) => ({
     {cards.length > 0 ? (
       <>
         <div class="directory__toolbar">
-          <label class="directory__search">
-            <span class="directory__search-label">{t("directory.search_label")}</span>
+          <div class="directory__search">
             <input
               class="directory__search-input"
               type="search"
               autocomplete="off"
               spellcheck="false"
-              placeholder={t("directory.search_placeholder")}
+              placeholder={t("directory.search_label")}
+              aria-label={t("directory.search_label")}
               data-search
             />
-          </label>
+          </div>
           <p class="directory__count" aria-live="polite" tabindex="-1" data-count>
             {cards.length === 1
               ? t("directory.count_one")

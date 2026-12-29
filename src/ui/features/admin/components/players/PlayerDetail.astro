@@ -23,6 +23,7 @@ import { ADMIN_LOCALE, adminErrorMessage, adminTranslator } from "../../lib/admi
 import { describePlayerLog } from "../../lib/player-log";
 import { Toast } from "@/ui/shared/components/toast";
 import PlayerTeams from "./PlayerTeams.astro";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   player: AdminPlayerDetail;
@@ -52,7 +53,7 @@ const doneKeys = [
 const doneMessage = done && doneKeys.includes(done) ? t(`done.${done}`) : undefined;
 
 const avatar = discordAvatarSrc(player.avatarUrl);
-const initial = player.displayName.trim().charAt(0).toUpperCase() || "?";
+const initial = avatarInitial(player.displayName);
 const reviewStatus = player.review?.status ?? "none";
 const date = (iso: string) => formatDate(ADMIN_LOCALE, new Date(iso));
 const rankName = (rank: string) => rankLabel(tp, rank);

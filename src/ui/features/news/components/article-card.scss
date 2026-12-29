@@ -3,6 +3,7 @@
 @layer components {
   .article-card {
     display: flex;
+    flex: 1;
     min-width: 0;
     background: var(--bg-base);
     border: var(--line-subtle);
@@ -129,6 +130,49 @@
 
       .article-card__excerpt {
         flex: none;
+      }
+    }
+  }
+
+  /* En móvil, solo portada, fecha y título */
+  @include below(md) {
+    .article-card__excerpt,
+    .article-card__more {
+      display: none;
+    }
+
+    .article-card__body {
+      gap: var(--space-2);
+      padding: var(--space-4);
+    }
+
+    .article-card--row {
+      .article-card__link {
+        display: grid;
+        grid-template-columns: 7rem minmax(0, 1fr);
+      }
+
+      .article-card__media {
+        aspect-ratio: auto;
+      }
+
+      .article-card__body {
+        justify-content: center;
+        padding: var(--space-3) var(--space-4);
+      }
+
+      .article-card__title {
+        display: -webkit-box;
+        overflow: hidden;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        font-size: var(--fs-md);
+        line-height: 1.2;
+      }
+
+      .article-card__meta > :not(time) {
+        display: none;
       }
     }
   }

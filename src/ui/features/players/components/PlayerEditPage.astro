@@ -21,6 +21,7 @@ import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { rankLabel } from "../lib/rank-label";
 import { rankIconSrc } from "./rank-badge/rank-icon";
+import { avatarInitial } from "@/ui/shared/lib/initial";
 
 export type PlayerEditState =
   | { kind: "guest" }
@@ -47,8 +48,7 @@ const errorText = error ? te(`errors.${error}`) : null;
 const knownError = errorText && errorText !== `players.edit.errors.${error}`;
 
 const avatar = state.kind === "ready" ? discordAvatarSrc(state.profile.avatarUrl) : null;
-const initial =
-  (state.kind === "ready" && state.profile.displayName.trim().charAt(0).toUpperCase()) || "?";
+const initial = avatarInitial(state.kind === "ready" ? state.profile.displayName : "");
 
 // El navegador calcula el rango al escribir el MMR, con la misma tabla que el servidor
 const rankLabels = RL_RANKS.map((rank) => rankLabel(t, rank));

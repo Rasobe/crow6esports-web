@@ -24,7 +24,7 @@ const [latest, ...rest] = articles;
     )}
     {rest.map((article) => (
       <li class="article-list__item" data-reveal>
-        <ArticleCard article={article} headingLevel={2} />
+        <ArticleCard article={article} headingLevel={2} row />
       </li>
     ))}
   </ul>
