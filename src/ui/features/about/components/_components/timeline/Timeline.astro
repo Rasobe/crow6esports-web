@@ -1,0 +1,119 @@
+---
+import "./timeline.scss";
+import { ALSO_PLAYED, MILESTONES, type ClubDate, type MilestoneLink } from "@config/history";
+import { ROUTES } from "@config/routes";
+import { createTranslator, localizePath } from "@/ui/i18n";
+import { Icon } from "@/ui/shared/components";
+import { newsCoverFallback, newsCoverSrcset } from "@/ui/shared/lib/responsive-image";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "about");
+
+const years = [...new Set(MILESTONES.map(({ date }) => date.year))].map((year) => ({
+  year,
+  items: MILESTONES.filter(({ date }) => date.year === year),
+  also: ALSO_PLAYED[year] ?? [],
+}));
+
+const toIsoDate = ({ year, month, day }: ClubDate) =>
+  [year, month, day]
+    .filter((part) => part !== undefined)
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-");
+
+const formatDay = ({ year, month, day }: ClubDate) =>
+  month && day
+    ? new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(
+        new Date(year, month - 1, day),
+      )
+    : null;
+
+const linkProps = (link: MilestoneLink) =>
+  link.kind === "news"
+    ? { href: localizePath(locale, `${ROUTES.news}/${link.slug[locale]}`) }
+    : { href: link.href, target: "_blank", rel: "noopener noreferrer" };
+---
+
+<section class="timeline" aria-labelledby="about-timeline-title">
+  <div class="timeline__inner">
+    <h2 id="about-timeline-title" class="timeline__title" data-reveal>
+      {t("timeline.title")}
+    </h2>
+
+    <ol class="timeline__years">
+      {years.map(({ year, items, also }) => (
+        <li class="timeline__year">
+          <p class="timeline__number">{year}</p>
+
+          <ul class="timeline__items">
+            {items.map(({ id, date, look, cover, mark, lineup, link }) => (
+              <li class:list={["milestone", look && `milestone--${look}`]} data-reveal>
+                {cover && (
+                  <img
+                    class="milestone__cover"
+                    src={newsCoverFallback(cover)}
+                    srcset={newsCoverSrcset(cover)}
+                    sizes="(min-width: 48rem) 42rem, 90vw"
+                    alt=""
+                    width="1200"
+                    height="630"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                {mark?.kind === "image" && (
+                  <img
+                    class="milestone__mark"
+                    src={mark.src}
+                    alt=""
+                    width={mark.width}
+                    height={mark.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                {mark?.kind === "figure" && (
+                  <span class="milestone__mark milestone__mark--figure" aria-hidden="true">
+                    {mark.text}
+                  </span>
+                )}
+                <h3 class="milestone__name">
+                  <span class="milestone__event">{t(`timeline.items.${id}.event`)}</span>
+                  <span class="milestone__result">{t(`timeline.items.${id}.result`)}</span>
+                </h3>
+                <p class="milestone__detail">
+                  {formatDay(date) && (
+                    <>
+                      <time datetime={toIsoDate(date)}>{formatDay(date)}</time>
+                      {" · "}
+                    </>
+                  )}
+                  {t(`timeline.items.${id}.detail`)}
+                </p>
+                {lineup && <p class="milestone__lineup">{lineup.join(" · ")}</p>}
+                {link && (
+                  <a class="milestone__link" {...linkProps(link)}>
+                    {t(`timeline.links.${link.kind}`)}
+                    <Icon name="arrow-right" size={14} />
+                    {link.kind !== "news" && (
+                      <span class="milestone__sr-only"> ({t("contact.new_tab")})</span>
+                    )}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {also.length > 0 && (
+            <p class="timeline__also" data-reveal>
+              <span class="timeline__also-label">{t("timeline.also", { year })}</span>
+              {also.map((name) => (
+                <span class="timeline__also-name">{name}</span>
+              ))}
+            </p>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

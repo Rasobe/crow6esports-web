@@ -2,7 +2,6 @@
 @use "styles/mixins" as *;
 @layer components {
   .about-story,
-  .about-timeline,
   .about-values,
   .about-paths {
     padding: var(--section-py) 0;
@@ -13,14 +12,12 @@
   }
 
   .about-story__inner,
-  .about-timeline__inner,
   .about-values__inner,
   .about-paths__inner {
     @include container;
   }
 
   .about-story__title,
-  .about-timeline__title,
   .about-values__title,
   .about-paths__title {
     font-size: var(--fs-h3);
@@ -29,7 +26,6 @@
     color: var(--text-primary);
   }
 
-  .about-timeline__inner,
   .about-values__inner,
   .about-paths__inner {
     display: flex;
@@ -116,136 +112,9 @@
     color: var(--text-secondary);
   }
 
-  .about-timeline,
   .about-paths {
     background: var(--bg-surface);
     border-block: var(--line-subtle);
-  }
-
-  .about-timeline__list {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border-bottom: var(--line-subtle);
-  }
-
-  // Una fila por hito: año | resultado | alineación | enlace. En móvil, todo a la derecha del año
-  .milestone {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    gap: var(--space-2) var(--space-4);
-    padding: var(--space-5) 0;
-    border-top: var(--line-subtle);
-
-    > :not(.milestone__date) {
-      grid-column: 2;
-    }
-
-    @include above(md) {
-      grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr) 12rem;
-      gap: var(--space-6);
-      align-items: center;
-
-      > .milestone__lineup {
-        grid-column: 3;
-      }
-
-      > .milestone__link {
-        grid-column: 4;
-        justify-self: end;
-      }
-    }
-  }
-
-  .milestone__date {
-    display: flex;
-    flex-direction: column;
-    grid-row: 1 / span 3;
-    gap: var(--space-1);
-
-    @include above(md) {
-      grid-row: 1;
-    }
-  }
-
-  .milestone__year {
-    font-family: var(--ff-display);
-    font-size: var(--fs-2xl);
-    line-height: 1.1;
-    color: var(--text-muted);
-  }
-
-  .milestone__day {
-    font-family: var(--ff-body);
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
-  }
-
-  .milestone__name {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  .milestone__result {
-    font-size: var(--fs-2xl);
-    line-height: 1.1;
-    text-transform: uppercase;
-    color: var(--text-primary);
-  }
-
-  .milestone--won .milestone__result {
-    color: var(--brand);
-  }
-
-  .milestone__event,
-  .milestone__lineup {
-    margin: 0;
-    font-family: var(--ff-body);
-    font-size: var(--fs-body);
-    font-weight: 400;
-    line-height: 1.5;
-    letter-spacing: normal;
-    text-transform: none;
-    color: var(--text-secondary);
-  }
-
-  .milestone__lineup {
-    color: var(--text-muted);
-  }
-
-  .milestone__link {
-    display: inline-flex;
-    align-items: center;
-    justify-self: start;
-    gap: var(--space-2);
-    padding-block: var(--space-2);
-    font-family: var(--ff-ui);
-    font-size: var(--fs-sm);
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
-    text-decoration: none;
-    text-transform: uppercase;
-    color: var(--brand);
-
-    &:hover {
-      color: var(--text-primary);
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--brand);
-      outline-offset: 2px;
-    }
-  }
-
-  .milestone__sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   .about-values__list {
