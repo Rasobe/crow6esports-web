@@ -405,7 +405,7 @@
       "steps": {
         "review": {
           "title": "Revisamos tu solicitud",
-          "text": "Leemos cada formulario y solemos responder en 24–48 horas, por Discord o por correo."
+          "text": "Leemos cada formulario y solemos responder en 24–48 horas por Discord."
         },
         "talk": {
           "title": "Hablamos contigo",
@@ -608,7 +608,7 @@
         "options": {
           "afternoon": "16:00 a 19:00",
           "evening": "19:00 a 22:00",
-          "both": "16:00 a 22:00",
+          "both": "Toda la tarde",
           "custom": "Otro horario"
         }
       },

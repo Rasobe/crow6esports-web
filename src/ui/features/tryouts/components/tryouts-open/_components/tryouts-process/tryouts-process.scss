@@ -5,6 +5,11 @@
     padding: var(--section-py) 0;
     background: var(--bg-surface);
     border-top: var(--line-subtle);
+
+    // Solo se enseña al enviar la solicitud: antes distrae del formulario
+    :not(:has(.application-success)) + & {
+      display: none;
+    }
   }
 
   .tryouts-process__inner {

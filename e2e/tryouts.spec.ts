@@ -35,6 +35,7 @@ test("validates a step only when advancing and clears an error as it is fixed", 
   page,
 }) => {
   await openTryouts(page);
+  await expect(page.getByRole("heading", { name: "Cómo es el proceso" })).toBeHidden();
   const nick = page.getByLabel("Nick en el juego");
   await nick.focus();
   await page.getByLabel("Peak en 2v2").focus();
@@ -99,6 +100,7 @@ test("completes the steps, reviews the answers and shows the success state", asy
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
 
   await expect(page.getByRole("heading", { name: "Solicitud enviada" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Cómo es el proceso" })).toBeVisible();
   await expect(page.getByText("te escribimos por Discord a player_one")).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("crow6.application.player"))).toBeNull();
   expect(submitted).toMatchObject({
