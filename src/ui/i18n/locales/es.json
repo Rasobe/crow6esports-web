@@ -974,46 +974,27 @@
       "title": "Sobre nosotros: historia y valores del club",
       "description": "Descubre la historia, los valores y el contacto de Crow 6 eSports, organización competitiva de Rocket League nacida en España en {year}."
     },
-    "meta": {
-      "description": "La historia, los valores y la gente de Crow 6 eSports."
-    },
-    "eyebrow": "El club",
     "title": "Sobre nosotros",
     "story": {
+      "since_label": "Desde {year}",
       "title": "Nuestra historia",
-      "founded": "Crow 6 eSports nace en {year} a partir de Eagle Wolves, un club anterior cuyo nombre unía los animales favoritos de sus dos fundadores.",
-      "crow": "Aquel proyecto no acabó bien, y de juntar esos dos animales salió uno nuevo con todo lo que pide {game}: el cuervo.",
-      "rebuild": "A los tres meses, uno de los fundadores dejó el proyecto. Rasobe siguió al frente, redujo el club a tres equipos (Crow 6 Black, Crow 6 B y Crow 6 Academy) y, con el tiempo, lo centró en una única plantilla: la de Crow 6 eSports que compite hoy.",
-      "today": "Hoy el roster oficial de Crow 6 reúne a {players} jugadores entre titulares y suplentes.",
-      "origin_label": "Por qué Crow 6",
+      "founded": "Nacimos en {year} a partir de Eagle Wolves, un club que unía los animales favoritos de sus dos fundadores. De juntarlos salió el cuervo.",
+      "rebuild": "Rasobe siguió al frente y pasó de varios equipos a una única plantilla: la que compite hoy.",
       "origin": {
         "crow": {
           "title": "El cuervo",
-          "text": "Vuelo perfecto, inteligencia, velocidad, cálculo y perfeccionismo: todo lo que pide Rocket League."
+          "text": "Inteligencia, velocidad y cálculo: lo que pide Rocket League."
         },
         "six": {
           "title": "El 6",
-          "text": "Empezamos con 6 plantillas, y cada una debía tener 6 personas: 3 titulares, 2 suplentes y 1 coach."
+          "text": "Empezamos con 6 plantillas de 6 personas."
         }
-      },
-      "since_label": "Desde {year}"
-    },
-    "stats": {
-      "label": "Cifras del club",
-      "years": "Años de trayectoria",
-      "players": "Jugadores en plantilla",
-      "peak": "Peak MMR del roster"
+      }
     },
     "timeline": {
-      "title": "Nuestra trayectoria",
-      "lead": "De los inicios en 2020 a la plantilla actual: los momentos que han marcado al club.",
-      "founding_title": "Nace Crow 6",
-      "founding_text": "Arrancamos como organización competitiva de {game}.",
-      "today_label": "Hoy",
-      "today_title": "Una plantilla en marcha",
-      "today_text": "Un roster de {players} jugadores entre titulares y suplentes, con coaching para jugadores y equipos.",
+      "title": "Trayectoria",
       "comeback_title": "Vuelta al competitivo",
-      "comeback_text": "Crow 6 abre una nueva etapa en el circuito de Rocket League con una plantilla nueva y nuevos objetivos.",
+      "comeback_event": "Plantilla nueva",
       "comeback_link": "Leer la noticia"
     },
     "achievements": {
@@ -1028,26 +1009,26 @@
       },
       "onsite": "Presencial",
       "lineup": "Alineación",
-      "substitutes": "Suplente",
       "links": {
         "video": "Ver el vídeo",
         "liquipedia": "Ver en Liquipedia"
-      }
+      },
+      "substitute": "{player} (suplente)"
     },
     "values": {
       "title": "Nuestros valores",
       "items": {
         "commitment": {
           "title": "Compromiso",
-          "description": "Buscamos jugadores que se impliquen de verdad con el equipo y con el proceso."
+          "description": "Con el equipo y con el proceso."
         },
         "effort": {
           "title": "Esfuerzo",
-          "description": "El rendimiento se construye entrenando con constancia y exigencia."
+          "description": "Entrenar con constancia y exigencia."
         },
         "teamwork": {
           "title": "Equipo",
-          "description": "Competimos juntos: la comunicación y la confianza van antes que el ego."
+          "description": "La comunicación va antes que el ego."
         }
       }
     },
@@ -1056,33 +1037,24 @@
     },
     "cta": {
       "title": "¿Quieres formar parte?",
-      "lead": "Tres formas de unirte a Crow 6.",
       "items": {
-        "compete": {
-          "title": "Compite",
-          "description": "Buscamos jugadores comprometidos con ganas de competir. Envía tu solicitud.",
-          "cta": "Ir a tryouts"
+        "team": {
+          "title": "Plantilla",
+          "description": "Jugadores y staff."
         },
-        "compete_closed": {
-          "title": "Compite",
-          "description": "Los tryouts están cerrados ahora mismo. Mira qué otras vías hay para entrar.",
-          "cta": "Ver las vías"
+        "join": {
+          "title": "Únete",
+          "description": "Elige cómo entrar."
         },
         "train": {
-          "title": "Mejora",
-          "description": "Coaching individual y para equipos con el Head Coach de Crow 6.",
-          "cta": "Ver coaching"
+          "title": "Coaching",
+          "description": "Solo o con tu equipo."
         },
         "collab": {
           "title": "Colabora",
-          "description": "Marcas, ligas y creadores: hagamos algo juntos.",
-          "cta": "Ver cómo"
+          "description": "Marcas, ligas y creadores."
         }
       }
-    },
-    "people": {
-      "title": "Las caras del club",
-      "cta": "Conoce la plantilla"
     }
   },
   "footer": {

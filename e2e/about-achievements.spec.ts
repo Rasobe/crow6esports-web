@@ -18,7 +18,7 @@ test.describe("achievement links on the about page", () => {
     test(`links ${event} to its source in a new tab`, async ({ page }) => {
       await page.goto("/es/about-us", { waitUntil: "networkidle" });
 
-      const card = page.locator(".timeline__card", {
+      const card = page.locator(".milestone", {
         has: page.getByRole("heading", { name: event }),
       });
       const link = card.getByRole("link", { name: label });
@@ -32,9 +32,9 @@ test.describe("achievement links on the about page", () => {
   test("does not add a link to the achievement that has no source", async ({ page }) => {
     await page.goto("/es/about-us", { waitUntil: "networkidle" });
 
-    const card = page.locator(".timeline__card", {
+    const card = page.locator(".milestone", {
       has: page.getByRole("heading", { name: "Ranking europeo" }),
     });
-    await expect(card.locator(".timeline__link")).toHaveCount(0);
+    await expect(card.locator(".milestone__link")).toHaveCount(0);
   });
 });
