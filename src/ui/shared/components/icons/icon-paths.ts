@@ -34,6 +34,11 @@ export type IconName =
   | "headset"
   | "video"
   | "book"
+  | "chart"
+  | "mic"
+  | "pen"
+  | "clapperboard"
+  | "megaphone"
   | "info";
 
 export type StrokedIconName =
@@ -65,6 +70,11 @@ export type StrokedIconName =
   | "headset"
   | "video"
   | "book"
+  | "chart"
+  | "mic"
+  | "pen"
+  | "clapperboard"
+  | "megaphone"
   | "info";
 export type FilledIconName = Exclude<IconName, StrokedIconName>;
 
@@ -96,6 +106,41 @@ export const FILLED_ICON_PATHS: Record<FilledIconName, string[]> = {
 
 /** Outlined 24x24 glyphs rendered with currentColor strokes. */
 export const STROKED_ICONS: Record<StrokedIconName, { strokeWidth: number; paths: string[] }> = {
+  chart: { strokeWidth: 1.75, paths: ["M3 3v16a2 2 0 0 0 2 2h16", "m19 9-5 5-4-4-3 3"] },
+  mic: {
+    strokeWidth: 1.75,
+    paths: [
+      "M12 19v3",
+      "M19 10v2a7 7 0 0 1-14 0v-2",
+      "M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z",
+    ],
+  },
+  pen: {
+    strokeWidth: 1.75,
+    paths: [
+      "m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18",
+      "M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z",
+      "m3 3 6.586 6.586",
+      "M13 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",
+    ],
+  },
+  clapperboard: {
+    strokeWidth: 1.75,
+    paths: [
+      "m12.296 3.464 3.02 3.956",
+      "M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z",
+      "M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+      "m6.18 5.276 3.1 3.899",
+    ],
+  },
+  megaphone: {
+    strokeWidth: 1.75,
+    paths: [
+      "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
+      "M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14",
+      "M8 6v8",
+    ],
+  },
   clock: { strokeWidth: 2, paths: ["M12 6v6l4 2", "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z"] },
   calendar: {
     strokeWidth: 2,

@@ -1,10 +1,14 @@
 import "./choice-field.scss";
 import { type InputHTMLAttributes, useId } from "react";
+import type { StrokedIconName } from "@/ui/shared/components/icons/icon-paths";
+import { StrokedIcon } from "@/ui/shared/components/icons/StrokedIcon";
 import { classNames } from "@/ui/shared/lib/class-names";
 
 export interface ChoiceOption {
   value: string;
   label: string;
+  /** Con icono, la opción es una card en vez de una fila con marca. */
+  icon?: StrokedIconName;
 }
 
 export interface ChoiceFieldProps extends Omit<
@@ -53,8 +57,11 @@ export function ChoiceField({
       </legend>
 
       <div className="choice-field__options">
-        {options.map(({ value, label: optionLabel }) => (
-          <label key={value} className="choice-field__option">
+        {options.map(({ value, label: optionLabel, icon }) => (
+          <label
+            key={value}
+            className={classNames("choice-field__option", icon && "choice-field__option--card")}
+          >
             <input
               type="radio"
               className="choice-field__input"
@@ -63,7 +70,13 @@ export function ChoiceField({
               aria-invalid={hasError}
               {...inputProps}
             />
-            <span className="choice-field__mark" aria-hidden />
+            {icon ? (
+              <span className="choice-field__icon">
+                <StrokedIcon name={icon} size={24} />
+              </span>
+            ) : (
+              <span className="choice-field__mark" aria-hidden />
+            )}
             <span className="choice-field__text">{optionLabel}</span>
           </label>
         ))}

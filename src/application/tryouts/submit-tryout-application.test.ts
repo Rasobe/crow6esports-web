@@ -15,13 +15,10 @@ const application: TryoutApplication = {
   rltracker: "https://rocketleague.tracker.network/profile/1",
   rank: "1800",
   peak: "2000",
-  hoursPlayed: 3000,
   playstyle: "calm",
-  hasCompetitiveExp: "no",
+  teamStatus: "never",
   reactionToMistakes: "I stay calm and talk it through",
-  reactionToLosses: "calm",
   lookingFor: "A serious competitive environment",
-  openToCoaching: "yes",
 };
 
 function setup({

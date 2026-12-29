@@ -33,6 +33,7 @@ const row: TryoutRequestRow = {
   playstyle: "calm",
   highlights: null,
   has_competitive_exp: "no",
+  team_status: null,
   previous_teams: null,
   reaction_to_mistakes: "Calma",
   reaction_to_losses: "calm",

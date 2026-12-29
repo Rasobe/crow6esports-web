@@ -17,6 +17,7 @@ import {
   PLAYSTYLES,
   REQUEST_STATUSES,
   SCHEDULE_TYPES,
+  TEAM_STATUSES,
   WEEKDAYS,
 } from "@/domain/tryouts/tryout-application";
 import { LOCALES } from "@/ui/i18n";
@@ -46,6 +47,7 @@ const cases: [string, Readonly<Record<string, string>>, readonly string[]][] = [
   ["estilo", tryouts.PLAYSTYLE_LABELS, PLAYSTYLES],
   ["derrota", tryouts.LOSS_REACTION_LABELS, LOSS_REACTIONS],
   ["competitivo", tryouts.COMPETITIVE_LABELS, COMPETITIVE_EXPERIENCES],
+  ["equipo", tryouts.TEAM_STATUS_LABELS, TEAM_STATUSES],
   ["coaching", tryouts.COACHING_LABELS, COACHING_OPENNESS],
   ["horario", tryouts.SCHEDULE_TYPE_LABELS, SCHEDULE_TYPES],
   ["día", tryouts.WEEKDAY_LABELS, WEEKDAYS],

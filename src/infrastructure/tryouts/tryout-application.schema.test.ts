@@ -12,14 +12,11 @@ const valid = {
   rltracker: "https://rocketleague.tracker.network/profile/1",
   rank: "1800",
   peak: "2000",
-  hoursPlayed: 3000,
   playstyle: "calm",
   highlights: "",
-  hasCompetitiveExp: "no",
+  teamStatus: "never",
   reactionToMistakes: "I stay calm and talk it through",
-  reactionToLosses: "calm",
   lookingFor: "A serious competitive environment",
-  openToCoaching: "maybe",
 };
 
 describe("tryoutApplicationSchema", () => {
@@ -65,6 +62,11 @@ describe("tryoutApplicationSchema", () => {
       true,
     );
     expect(parse({ availableDays: [] }).success).toBe(false);
+  });
+
+  it("only accepts a whole MMR within the limits", () => {
+    for (const rank of ["GC2", "1900.5", "9000", ""])
+      expect(tryoutApplicationSchema.safeParse({ ...valid, rank }).success, rank).toBe(false);
   });
 
   it("rejects unknown enum values and oversized text", () => {

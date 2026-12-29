@@ -17,6 +17,7 @@ export const isJoinPath = (value: unknown): value is JoinPath =>
 export const JOIN_STAFF_ROLES = [
   "coach",
   "analyst",
+  "caster",
   "tournaments",
   "moderation",
   "design",

@@ -72,7 +72,7 @@ describe("createTranslator", () => {
 
 describe("getMessages", () => {
   it("returns a namespace slice usable by client translators", () => {
-    const t = createMessageTranslator(getMessages("en", "tryouts.open"), "form");
+    const t = createMessageTranslator(getMessages("en", "join"), "form");
     expect(t("back")).toBe("Back");
   });
 });

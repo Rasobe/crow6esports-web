@@ -27,15 +27,12 @@ function toRow(application: TryoutApplication, locale: SubmissionLocale, attribu
     rltracker: application.rltracker,
     rank: application.rank,
     peak: application.peak,
-    hours_played: application.hoursPlayed,
     playstyle: application.playstyle,
     highlights: emptyToNull(application.highlights),
-    has_competitive_exp: application.hasCompetitiveExp,
+    team_status: application.teamStatus,
     previous_teams: emptyToNull(application.previousTeams),
     reaction_to_mistakes: application.reactionToMistakes,
-    reaction_to_losses: application.reactionToLosses,
     looking_for: application.lookingFor,
-    open_to_coaching: application.openToCoaching,
   };
 }
 

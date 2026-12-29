@@ -391,229 +391,6 @@
     }
   },
   "tryouts": {
-    "open": {
-      "eyebrow": "Selection process",
-      "title": "JOIN CROW 6",
-      "desc": "We are looking for committed players who want to compete at the highest level. The process is serious; if you are not willing to put in the effort, this is not your team.",
-      "form": {
-        "back": "Back",
-        "next": "Next",
-        "submit": "Submit application",
-        "submitting": "Submitting...",
-        "steps": {
-          "label": "Application steps",
-          "counter": "Step {current} of {total}",
-          "profile": {
-            "title": "Profile",
-            "desc": "How to reach you and when you can train."
-          },
-          "technical": {
-            "title": "Level",
-            "desc": "Your current level, your playstyle and where to watch your games."
-          },
-          "mindset": {
-            "title": "Mindset",
-            "desc": "How you compete as a team. Be honest."
-          }
-        },
-        "fields": {
-          "discord": {
-            "label": "Discord username",
-            "placeholder": "your_username",
-            "hint": "Your username, not your display name. We will contact you here."
-          },
-          "birth_date": {
-            "label": "Date of birth",
-            "day": "Day",
-            "month": "Month",
-            "year": "Year"
-          },
-          "country": {
-            "label": "Country / Region",
-            "placeholder": "Spain"
-          },
-          "available_days": {
-            "label": "Days you can train",
-            "presets": {
-              "weekdays": "Weekdays",
-              "weekend": "Weekend",
-              "all": "All"
-            }
-          },
-          "schedule_type": {
-            "label": "Schedule",
-            "options": {
-              "fixed": "Fixed hours",
-              "flexible": "Flexible"
-            }
-          },
-          "schedule_from": {
-            "label": "From",
-            "time_zone": "Times in your time zone ({timeZone})."
-          },
-          "schedule_to": {
-            "label": "To",
-            "next_day": "Ends the next day."
-          },
-          "availability_notes": {
-            "label": "Notes about your availability",
-            "placeholder": "E.g.: Tuesdays only until 21:00",
-            "hint": "Optional"
-          },
-          "rltracker": {
-            "label": "RLTracker link",
-            "placeholder": "https://rocketleague.tracker.network/..."
-          },
-          "rank": {
-            "label": "Current 2v2 rank (MMR)",
-            "placeholder": "E.g.: 1830"
-          },
-          "peak": {
-            "label": "Peak 2v2 (MMR)",
-            "placeholder": "E.g.: 2120"
-          },
-          "hours_played": {
-            "label": "Total hours played",
-            "placeholder": "E.g.: 5000"
-          },
-          "playstyle": {
-            "label": "Predominant playstyle",
-            "options": {
-              "calm": "Calm and positioning",
-              "intermediate": "Balanced",
-              "mechanical": "Mechanical",
-              "aggressive": "Aggressive"
-            }
-          },
-          "highlights": {
-            "label": "Clip or highlights",
-            "placeholder": "YouTube, Medal, Twitch...",
-            "hint": "Optional"
-          },
-          "competitive_exp": {
-            "label": "Do you have experience in competitive teams?",
-            "options": {
-              "yes": "Yes",
-              "no": "No"
-            }
-          },
-          "previous_teams": {
-            "label": "Which teams have you been in?",
-            "placeholder": "Team name, league, season..."
-          },
-          "reaction_mistakes": {
-            "label": "How do you react when a teammate makes a repeated mistake?",
-            "placeholder": "Be honest..."
-          },
-          "reaction_losses": {
-            "label": "How do you react to a losing streak?",
-            "options": {
-              "encourage": "I encourage my teammates",
-              "down": "I get down",
-              "calm": "I stay calm and keep going"
-            }
-          },
-          "looking_for": {
-            "label": "What are you looking for in Crow 6 eSports?",
-            "placeholder": "What do you expect from the team?"
-          },
-          "open_to_coaching": {
-            "label": "Are you open to receiving coaching or doing VOD reviews?",
-            "options": {
-              "yes": "Yes",
-              "no": "No",
-              "maybe": "Maybe"
-            }
-          },
-          "long_text_hint": "At least 10 characters."
-        },
-        "validation": {
-          "discord_required": "Discord username is required",
-          "birth_date_required": "Birth date is required",
-          "country_required": "Country is required",
-          "rltracker_required": "RLTracker link is required",
-          "rltracker_invalid": "Enter your RLTracker profile link (tracker.network)",
-          "rank_required": "Rank is required",
-          "peak_required": "Peak MMR is required",
-          "hours_required": "Hours played are required",
-          "playstyle_required": "Select a playstyle",
-          "highlights_invalid": "Enter a valid URL",
-          "competitive_exp_required": "Choose an option",
-          "reaction_mistakes_required": "Answer too short: at least 10 characters",
-          "reaction_losses_required": "Choose an option",
-          "looking_for_required": "Answer too short: at least 10 characters",
-          "coaching_required": "Choose an option",
-          "discord_invalid": "Use your Discord username: 2 to 32 characters, only letters, numbers, _ and .",
-          "birth_date_invalid": "Enter a valid date of birth",
-          "hours_invalid": "Enter a whole number of hours",
-          "too_long": "The text is too long",
-          "available_days_required": "Pick at least one day",
-          "schedule_type_required": "Pick a schedule type",
-          "schedule_from_required": "Pick a start time",
-          "schedule_to_required": "Pick an end time",
-          "schedule_same_time": "The end time must differ from the start time"
-        },
-        "error": {
-          "submit_failed": "We could not send your application. Please try again in a few minutes.",
-          "blocked": "We could not verify that you are a person. Reload the page and try again, or message us on Discord.",
-          "rate_limited": "You have sent too many applications in a row. Wait a few minutes before trying again."
-        },
-        "required_legend": "Required fields",
-        "groups": {
-          "contact": "Contact",
-          "availability": "Availability",
-          "level": "Level",
-          "links": "Profile and clips",
-          "experience": "Experience",
-          "team_play": "Teamplay",
-          "goals": "Goals"
-        },
-        "weekdays": {
-          "short": {
-            "mon": "Mon",
-            "tue": "Tue",
-            "wed": "Wed",
-            "thu": "Thu",
-            "fri": "Fri",
-            "sat": "Sat",
-            "sun": "Sun"
-          },
-          "long": {
-            "mon": "Monday",
-            "tue": "Tuesday",
-            "wed": "Wednesday",
-            "thu": "Thursday",
-            "fri": "Friday",
-            "sat": "Saturday",
-            "sun": "Sunday"
-          }
-        },
-        "saving": "Saving your application. Please do not close this page.",
-        "privacy_before": "By sending your application you agree that we handle your data to assess it, as explained in the",
-        "privacy_link": "privacy policy"
-      },
-      "success": {
-        "title": "APPLICATION SENT",
-        "desc": "We have received your application and we will review it personally.",
-        "note": "If you do not receive a response within 7 days, your application has not been selected for this call.",
-        "home": "Back to home",
-        "next": {
-          "title": "What happens next",
-          "received": {
-            "title": "Application received",
-            "desc": "It is saved and the team has been notified."
-          },
-          "review": {
-            "title": "We review it by hand",
-            "desc": "Every application is read by a staff member, there are no automatic filters."
-          },
-          "contact": {
-            "title": "We message you on Discord",
-            "desc": "If you fit, we will contact you within 7 days."
-          }
-        }
-      }
-    },
     "closed": {
       "eyebrow": "Selection process",
       "title": "TRYOUTS CLOSED",
@@ -744,12 +521,139 @@
       }
     },
     "form": {
-      "title": "Your application",
-      "required_legend": "Required fields",
+      "progress": "Application steps",
+      "counter": "Step {current} of {total}",
+      "back": "Back",
+      "next": "Next",
+      "to_review": "Back to summary",
+      "edit": "Change",
+      "edit_step": "Change: {step}",
+      "submit": "Send application",
+      "submitting": "Sending...",
+      "optional": "optional",
+      "heading": {
+        "player": "Rocket League tryout",
+        "staff": "Join the staff",
+        "creator": "Create with Crow 6",
+        "game": "Bring your game"
+      },
+      "steps": {
+        "level": {
+          "short": "Level",
+          "title": "What is your level?"
+        },
+        "schedule": {
+          "short": "Schedule",
+          "title": "When can you play?"
+        },
+        "team": {
+          "short": "Teams",
+          "title": "Have you played in a team?"
+        },
+        "play": {
+          "short": "Your game",
+          "title": "How do you play as a team?"
+        },
+        "role": {
+          "short": "Area",
+          "title": "How do you want to help?"
+        },
+        "channels": {
+          "short": "Channels",
+          "title": "Where do you post?"
+        },
+        "game": {
+          "short": "Game",
+          "title": "What do you play?"
+        },
+        "about": {
+          "short": "About you",
+          "title": "Tell us about you"
+        },
+        "contact": {
+          "short": "Contact",
+          "title": "Where can we reach you?"
+        },
+        "review": {
+          "short": "Summary",
+          "title": "Check and send"
+        }
+      },
+      "platform": {
+        "label": "Platform",
+        "options": {
+          "epic": "Epic",
+          "steam": "Steam",
+          "psn": "PlayStation",
+          "xbl": "Xbox",
+          "switch": "Switch"
+        }
+      },
+      "nick": {
+        "label": "In-game name",
+        "steam_label": "Steam ID",
+        "steam_hint": "The 17-digit number of your account: in Steam, “Account details”."
+      },
+      "rank": {
+        "label": "Current 2v2 MMR"
+      },
+      "peak": {
+        "label": "2v2 peak"
+      },
+      "available_days": {
+        "label": "Which days?"
+      },
+      "time_slot": {
+        "label": "At what time?",
+        "options": {
+          "afternoon": "16:00 to 19:00",
+          "evening": "19:00 to 22:00",
+          "both": "16:00 to 22:00",
+          "custom": "Other hours"
+        }
+      },
+      "schedule_range": "{from} to {to}",
+      "schedule_from": {
+        "label": "From"
+      },
+      "schedule_to": {
+        "label": "To"
+      },
+      "time_zone": "Times in your time zone ({timeZone}).",
+      "team_status": {
+        "label": "Team",
+        "options": {
+          "never": "No, not yet",
+          "free": "Yes, I am free now",
+          "current": "Yes, I am in one"
+        }
+      },
+      "previous_teams": {
+        "label": "Which ones?"
+      },
+      "highlights": {
+        "label": "A clip of yours",
+        "placeholder": "YouTube, Medal, Twitch... link"
+      },
+      "playstyle": {
+        "label": "Your style",
+        "options": {
+          "calm": "Calm and positioning",
+          "intermediate": "Balanced",
+          "mechanical": "Mechanical",
+          "aggressive": "Aggressive"
+        }
+      },
+      "reaction_mistakes": {
+        "label": "A teammate keeps missing the same play. What do you do?"
+      },
+      "looking_for": {
+        "label": "Why do you want to play for Crow 6?"
+      },
       "discord": {
         "label": "Discord username",
         "placeholder": "your_username",
-        "hint": "Your username, not your display name. We will contact you here."
+        "hint": "Your username, not the name shown in chat."
       },
       "birth_date": {
         "label": "Date of birth",
@@ -757,21 +661,37 @@
         "month": "Month",
         "year": "Year"
       },
+      "residence": {
+        "label": "Where do you live?",
+        "options": {
+          "spain": "Spain",
+          "other": "Another country"
+        }
+      },
       "country": {
-        "label": "Country or region",
-        "placeholder": "Spain"
+        "label": "Which country?"
       },
       "staff_role": {
-        "label": "What would you like to help with?",
+        "label": "Area",
         "options": {
           "coach": "Coach",
           "analyst": "Analyst",
-          "tournaments": "Tournament organisation",
-          "moderation": "Moderation and community",
-          "design": "Graphic design",
-          "video": "Video editing",
+          "caster": "Casting and streams",
+          "tournaments": "Tournaments",
+          "moderation": "Moderation",
+          "design": "Design",
+          "video": "Video",
           "social": "Social media",
           "other": "Something else"
+        }
+      },
+      "hours": {
+        "label": "Hours a week",
+        "options": {
+          "1-3": "1 to 3",
+          "3-5": "3 to 5",
+          "5-10": "5 to 10",
+          "10+": "Over 10"
         }
       },
       "platforms": {
@@ -811,37 +731,65 @@
           "placeholder": "Profiles, results, team socials..."
         }
       },
-      "availability": {
-        "label": "Availability",
-        "placeholder": "For example: 5 hours a week, in the evenings"
-      },
       "experience": {
-        "staff": "What experience do you have in that role?",
+        "staff": "What experience do you have?",
         "creator": "Tell us about your content",
         "game": "What is your level and experience?"
       },
       "motivation": {
         "label": "What would you like to bring to Crow 6?"
       },
-      "long_text_hint": "At least 10 characters.",
-      "optional": "optional",
+      "weekdays": {
+        "short": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun"
+        },
+        "long": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        }
+      },
       "privacy_before": "By sending your application you agree that we handle your data to assess it, as explained in the",
       "privacy_link": "privacy policy",
-      "submit": "Send application",
-      "submitting": "Sending...",
       "validation": {
         "discord_required": "Discord username is required",
         "discord_invalid": "Use your Discord username: 2 to 32 characters, only letters, numbers, _ and .",
         "birth_date_required": "Birth date is required",
         "birth_date_invalid": "Enter a valid date of birth",
-        "country_required": "Country is required",
+        "country_required": "Type the country",
         "staff_role_required": "Pick a role",
         "platforms_required": "Pick at least one platform",
         "links_required": "Add at least one link to your channel",
         "game_required": "Type the game",
         "game_roster_required": "Choose an option",
         "long_text_required": "Answer too short: at least 10 characters",
-        "too_long": "The text is too long"
+        "too_long": "The text is too long",
+        "available_days_required": "Pick at least one day",
+        "schedule_from_required": "Pick a start time",
+        "schedule_to_required": "Pick an end time",
+        "schedule_same_time": "The end time must differ from the start time",
+        "playstyle_required": "Select a playstyle",
+        "highlights_invalid": "Enter a valid URL",
+        "mmr_required": "Type your MMR as a number, for example 1930",
+        "peak_low": "Your peak cannot be lower than your current MMR",
+        "platform_required": "Pick your platform",
+        "nick_required": "Type your in-game name",
+        "nick_invalid": "We cannot find that profile: check the name",
+        "steam_invalid": "Steam needs the 17-digit number, not the name",
+        "time_slot_required": "Pick a time",
+        "team_status_required": "Choose an option",
+        "hours_required": "Pick how many hours",
+        "residence_required": "Choose an option"
       },
       "error": {
         "submit_failed": "We could not send your application. Please try again in a few minutes.",
@@ -851,8 +799,12 @@
       },
       "success": {
         "title": "Application sent",
-        "desc": "We have received it. We will review it and, if you fit, message you on Discord.",
-        "back": "See other paths"
+        "received": "We have it. Someone from the club will read it.",
+        "contact": "If you fit, we message {discord} on Discord.",
+        "player_wait": "If you hear nothing within 7 days, it was not possible this time.",
+        "join_server": "Join our Discord so that we can message you.",
+        "discord": "Join the Discord",
+        "back": "Back to Join"
       }
     }
   },
@@ -1830,7 +1782,7 @@
       },
       "tryouts": {
         "title": "Applications to join the club",
-        "body": "When you apply to the tryouts we store what you fill in on the form: your Discord username, date of birth, country and time zone, availability, RL Tracker profile, rank, hours played, playstyle, competitive experience and your answers about how you play. If you apply as staff, as a content creator or for a new game, we store your Discord username, date of birth and country, the role, platforms or game you pick, the links you give us, your availability and your answers. In both cases we also store the page you applied from and, if you came through a link, where it came from, to know how you found us.\n\nWe use them only to assess your application and contact you on Discord. The legal basis is the consent you give when you send the form. We keep them for up to 12 months after the process closes, in case you fit a later intake, and then delete them.\n\nYou must be 14 or older to apply."
+        "body": "When you apply to the tryouts we store what you fill in on the form: your Discord username, date of birth, country and time zone, availability, RL Tracker profile, MMR, playstyle, whether you have been in other teams and your answers about how you play. If you apply as staff, as a content creator or for a new game, we store your Discord username, date of birth and country, the role, platforms or game you pick, the links you give us, your availability and your answers. In both cases we also store the page you applied from and, if you came through a link, where it came from, to know how you found us.\n\nWe use them only to assess your application and contact you on Discord. The legal basis is the consent you give when you send the form. We keep them for up to 12 months after the process closes, in case you fit a later intake, and then delete them.\n\nYou must be 14 or older to apply."
       },
       "pickem": {
         "title": "RLCS predictions",
@@ -3117,7 +3069,8 @@
           "referrer": "Referrer",
           "utm_source": "utm_source",
           "utm_medium": "utm_medium",
-          "utm_campaign": "utm_campaign"
+          "utm_campaign": "utm_campaign",
+          "team_status": "Team"
         }
       },
       "status": {
@@ -3162,6 +3115,11 @@
       "languages": {
         "es": "Spanish",
         "en": "English"
+      },
+      "team_status": {
+        "never": "Never been in one",
+        "free": "Was in one, now free",
+        "current": "In one now"
       }
     },
     "tournaments": {

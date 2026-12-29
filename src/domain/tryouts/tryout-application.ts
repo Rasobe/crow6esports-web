@@ -1,6 +1,10 @@
 export const PLAYSTYLES = ["calm", "intermediate", "mechanical", "aggressive"] as const;
 export type Playstyle = (typeof PLAYSTYLES)[number];
 
+/** Nunca en un equipo, antes sí y ahora libre, o en uno ahora mismo. */
+export const TEAM_STATUSES = ["never", "free", "current"] as const;
+export type TeamStatus = (typeof TEAM_STATUSES)[number];
+
 export const COMPETITIVE_EXPERIENCES = ["yes", "no"] as const;
 export type CompetitiveExperience = (typeof COMPETITIVE_EXPERIENCES)[number];
 
@@ -37,21 +41,17 @@ export type TryoutApplication = {
   rltracker: string;
   rank: string;
   peak: string;
-  hoursPlayed: number;
   playstyle: Playstyle;
   highlights?: string;
-  hasCompetitiveExp: CompetitiveExperience;
+  teamStatus: TeamStatus;
   previousTeams?: string;
   reactionToMistakes: string;
-  reactionToLosses: LossReaction;
   lookingFor: string;
-  openToCoaching: CoachingOpenness;
 };
 
 export const SHORT_TEXT_MAX = 200;
 export const LONG_TEXT_MIN = 10;
 export const LONG_TEXT_MAX = 2000;
-export const HOURS_PLAYED_MAX = 100_000;
 
 /** Nombre de usuario de Discord sin discriminador: de 2 a 32 de a-z, 0-9, "_" y ".". */
 export const DISCORD_USERNAME_PATTERN = /^[a-z0-9_.]{2,32}$/i;
