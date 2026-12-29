@@ -1,0 +1,51 @@
+---
+import { CLUB } from "@config/club";
+import { ROUTES } from "@config/routes";
+import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
+import LegalDocument from "./_components/LegalDocument.astro";
+
+// Fecha de la versión vigente: se cambia a mano cada vez que cambia el texto
+const TERMS_UPDATED = new Date("2026-12-29T12:00:00Z");
+const SECTIONS = [
+  "scope",
+  "owner",
+  "account",
+  "ranks",
+  "teams",
+  "tournaments",
+  "conduct",
+  "content",
+  "sanctions",
+  "services",
+  "service",
+  "leave",
+  "changes",
+  "law",
+] as const;
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "terms");
+const LINKS: Partial<Record<(typeof SECTIONS)[number], string>> = {
+  scope: `${ROUTES.pickem}/bases`,
+  content: ROUTES.privacy,
+};
+const sections = SECTIONS.map((key) => {
+  const path = LINKS[key];
+  return {
+    id: key,
+    title: t(`sections.${key}.title`),
+    paragraphs: t(`sections.${key}.body`, { owner: CLUB.legalOwner, email: CLUB.email }).split(
+      "\n\n",
+    ),
+    link: path ? { href: localizePath(locale, path), label: t(`sections.${key}.link`) } : undefined,
+  };
+});
+---
+
+<LegalDocument
+  eyebrow={t("eyebrow")}
+  title={t("title")}
+  description={t("description")}
+  updated={t("updated", { date: formatDate(locale, TERMS_UPDATED) })}
+  sections={sections}
+/>

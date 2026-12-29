@@ -12,7 +12,12 @@ const year = new Date().getFullYear();
   <span>
     © {year} {siteConfig.name}. {t("rights")}
   </span>
-  <a class="footer__legal" href={localizePath(locale, ROUTES.privacy)}>
-    {t("privacy")}
-  </a>
+  <nav class="footer__legal-links" aria-label={t("legal_aria")}>
+    <a class="footer__legal" href={localizePath(locale, ROUTES.terms)}>
+      {t("terms")}
+    </a>
+    <a class="footer__legal" href={localizePath(locale, ROUTES.privacy)}>
+      {t("privacy")}
+    </a>
+  </nav>
 </div>

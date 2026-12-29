@@ -1,0 +1,61 @@
+---
+import "./legal-document.scss";
+import { PageHeader } from "@/ui/shared/components";
+
+interface LegalSection {
+  id: string;
+  title: string;
+  paragraphs: readonly string[];
+  link?: { href: string; label: string; external?: boolean };
+}
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  description: string;
+  updated: string;
+  sections: readonly LegalSection[];
+}
+
+const { eyebrow, title, description, updated, sections } = Astro.props;
+---
+
+<PageHeader eyebrow={eyebrow} title={title} description={description} />
+
+<section class="legal-document">
+  <div class="legal-document__inner">
+    <p class="legal-document__updated">{updated}</p>
+    <nav class="legal-document__toc" aria-label={title}>
+      <ol>
+        {sections.map((section) => (
+          <li>
+            <a href={`#${section.id}`}>{section.title}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <div class="legal-document__sections">
+      {sections.map(({ id, title: heading, paragraphs, link }) => (
+        <section class="legal-document__section" id={id} aria-labelledby={`${id}-title`}>
+          <h2 id={`${id}-title`} class="legal-document__heading">
+            {heading}
+          </h2>
+          {paragraphs.map((text) => (
+            <p class="legal-document__text">{text}</p>
+          ))}
+          {link && (
+            <p class="legal-document__text">
+              <a
+                href={link.href}
+                target={link.external ? "_blank" : undefined}
+                rel={link.external ? "noopener noreferrer" : undefined}
+              >
+                {link.label}
+              </a>
+            </p>
+          )}
+        </section>
+      ))}
+    </div>
+  </div>
+</section>

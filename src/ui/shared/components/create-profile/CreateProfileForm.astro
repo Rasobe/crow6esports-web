@@ -36,7 +36,7 @@ const next = Astro.url.pathname.replace(/\/$/, "");
     <input type="checkbox" name="terms" required />
     <span>
       {t("terms_before")}{" "}
-      <a href={localizePath(locale, `${ROUTES.pickem}/bases`)} target="_blank" rel="noopener">
+      <a href={localizePath(locale, ROUTES.terms)} target="_blank" rel="noopener">
         {t("terms_link")}
       </a>{" "}
       {t("privacy_before")}{" "}

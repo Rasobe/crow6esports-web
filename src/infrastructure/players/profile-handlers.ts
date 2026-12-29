@@ -96,6 +96,24 @@ export function createReminderPreferenceHandler() {
   };
 }
 
+/** Guarda que una cuenta anterior a las bases de la web las ha aceptado. */
+export function createSiteTermsHandler() {
+  const answer = (status: number) =>
+    new Response(null, { status, headers: { "Cache-Control": "no-store" } });
+  return async (request: Request, context: PlayerContext | null): Promise<Response> => {
+    if (!isSameOriginStrict(request)) return answer(403);
+    try {
+      const player = await context?.auth.getPlayer();
+      if (!context || !player) return answer(401);
+      await context.accountFor(player.userId).acceptSiteTerms();
+      return answer(204);
+    } catch (error) {
+      console.error("Site terms acceptance could not be saved", error);
+      return answer(503);
+    }
+  };
+}
+
 /** Quién está mirando, para el menú de cuenta. Nunca se guarda en una caché compartida. */
 export function createPlayerSessionHandler() {
   return async (context: PlayerContext | null): Promise<Response> => {

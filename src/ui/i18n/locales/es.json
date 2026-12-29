@@ -1178,7 +1178,9 @@
     "rights": "Todos los derechos reservados",
     "founded": "Fundado en {year}",
     "social_aria": "Crow 6 en {network}",
-    "privacy": "Política de privacidad"
+    "privacy": "Política de privacidad",
+    "legal_aria": "Textos legales",
+    "terms": "Bases de la web"
   },
   "notFound": {
     "eyebrow": "Página no encontrada",
@@ -1452,13 +1454,15 @@
       },
       "consent": {
         "title": "Antes de empezar",
-        "text": "Para jugar tienes que aceptar las bases de las predicciones, donde explicamos cómo se juega y qué datos usamos.",
+        "text": "Para jugar tienes que aceptar las bases de la web y las de las predicciones, donde explicamos cómo se juega y qué datos usamos.",
         "terms_before": "He leído y acepto las",
         "terms_link": "bases de las predicciones",
         "age": "Tengo 14 años o más.",
         "submit": "Empezar a jugar",
         "name": "Nombre de jugador",
-        "name_hint": "Lo verá todo el mundo en el ranking, en tu perfil y en los torneos. Mejor tu nick que tu nombre real."
+        "name_hint": "Lo verá todo el mundo en el ranking, en tu perfil y en los torneos. Mejor tu nick que tu nombre real.",
+        "site_terms_link": "bases de la web",
+        "terms_and": "y las"
       },
       "player": {
         "playing_as": "Juegas como {name}",
@@ -1600,7 +1604,7 @@
           },
           "changes": {
             "title": "Cambios",
-            "body": "Si cambiamos estas bases, actualizaremos la fecha de arriba. Seguir jugando después supone aceptar la nueva versión."
+            "body": "Si cambiamos estas bases, actualizaremos la fecha de arriba. Si el cambio es importante, lo avisaremos en la web antes de que se aplique."
           }
         }
       },
@@ -1821,7 +1825,7 @@
     "sections": {
       "controller": {
         "title": "Quién es el responsable",
-        "body": "El responsable de los datos que se recogen en esta web es Crow 6 eSports, club de Rocket League con sede en España. Para cualquier cuestión sobre tus datos, escríbenos a {email}."
+        "body": "El responsable de los datos que se recogen en esta web es {owner}, de Crow 6 eSports, club de Rocket League con sede en España. Para cualquier cuestión sobre tus datos, escríbenos a {email}."
       },
       "tryouts": {
         "title": "Solicitudes para entrar en el club",
@@ -1829,11 +1833,11 @@
       },
       "pickem": {
         "title": "Predicciones RLCS",
-        "body": "Si juegas a las predicciones entras con Discord o con Google, que nos envían tu identificador, tu nombre, tu foto y tu email. Si entras con Google, no publicamos ni ese nombre ni esa foto. Guardamos además el nombre de jugador que elijas, tus predicciones y la fecha en que aceptaste sus bases. Los usamos para el juego y el ranking, donde aparece tu nombre de jugador con tus puntos; el email identifica tu cuenta y no lo publicamos. Solo lo usamos para escribirte si activas los recordatorios de torneos (más abajo).\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta. Para jugar tienes que tener 14 años o más."
+        "body": "Si juegas a las predicciones entras con Discord o con Google, que nos envían tu identificador, tu nombre, tu foto y tu email. Si entras con Google, no publicamos ni ese nombre ni esa foto. Guardamos además el nombre de jugador que elijas, tus predicciones y la fecha en que aceptaste las bases. Los usamos para el juego y el ranking, donde aparece tu nombre de jugador con tus puntos; el email identifica tu cuenta y no lo publicamos. Solo lo usamos para escribirte si activas los recordatorios de torneos (más abajo).\n\nLa base legal es tu consentimiento al aceptar las bases. Los conservamos mientras tengas la cuenta. Para jugar tienes que tener 14 años o más."
       },
       "profile": {
         "title": "Perfil de jugador y verificación de rangos",
-        "body": "Al aceptar las bases de las predicciones se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web: predicciones, equipos y torneos. Es público y muestra tu nombre de jugador, tu avatar de Discord (si entras con Google, la inicial de tu nombre de jugador), la fecha en que te uniste, tus resultados en las predicciones (puntos, aciertos y puesto, nunca tus predicciones concretas), tus equipos y los torneos en los que has jugado. También sales en el listado público de jugadores.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y tu peak de cada modo con su MMR. Son opcionales, pero hacen falta para inscribirte en torneos. El staff los comprueba a mano en RL Tracker, y tu perfil enseña el rango, el MMR y si están verificados, pendientes o sin verificar. No leemos ni copiamos datos de RL Tracker de forma automática: solo guardamos el enlace y lo que escribes tú.\n\nDe cada verificación guardamos cuándo la enviaste, el resultado, cuándo y qué miembro del staff la revisó y, si se rechaza, el motivo, que te enseñamos en tu cuenta. Una cuenta de RL Tracker solo puede estar verificada en un perfil; para comprobarlo, el staff ve qué otros perfiles usan el mismo enlace. Cuando envías tus rangos, el staff recibe un aviso con tu nombre en su canal privado de Discord.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil»; si quitas tus peaks, se borra también su verificación."
+        "body": "Al aceptar las bases de la web se crea tu perfil de jugador, una cuenta común para todo lo que hagas en la web: predicciones, equipos y torneos. Es público y muestra tu nombre de jugador, tu avatar de Discord (si entras con Google, la inicial de tu nombre de jugador), la fecha en que te uniste, tus resultados en las predicciones (puntos, aciertos y puesto, nunca tus predicciones concretas), tus equipos y los torneos en los que has jugado. También sales en el listado público de jugadores.\n\nSi quieres, puedes añadir el enlace a tu perfil de RL Tracker y tu peak de cada modo con su MMR. Son opcionales, pero hacen falta para inscribirte en torneos. El staff los comprueba a mano en RL Tracker, y tu perfil enseña el rango, el MMR y si están verificados, pendientes o sin verificar. No leemos ni copiamos datos de RL Tracker de forma automática: solo guardamos el enlace y lo que escribes tú.\n\nDe cada verificación guardamos cuándo la enviaste, el resultado, cuándo y qué miembro del staff la revisó y, si se rechaza, el motivo, que te enseñamos en tu cuenta. Una cuenta de RL Tracker solo puede estar verificada en un perfil; para comprobarlo, el staff ve qué otros perfiles usan el mismo enlace. Cuando envías tus rangos, el staff recibe un aviso con tu nombre en su canal privado de Discord.\n\nLa base legal es tu consentimiento. Puedes cambiar o quitar estos datos cuando quieras desde «Editar perfil»; si quitas tus peaks, se borra también su verificación."
       },
       "tournaments": {
         "title": "Equipos y torneos",
@@ -1879,6 +1883,85 @@
         "title": "Cambios",
         "body": "Si cambiamos esta política, actualizaremos la fecha de arriba. Si el cambio es importante, lo avisaremos en la web."
       }
+    }
+  },
+  "terms": {
+    "seo": {
+      "title": "Bases de la web: normas de uso",
+      "description": "Las bases de la web de Crow 6 eSports: quién puede tener cuenta, equipos, torneos, juego limpio, qué pasa si no se cumplen y cómo darte de baja."
+    },
+    "eyebrow": "Legal",
+    "title": "Bases de la web",
+    "description": "Lo que aceptas al crear tu cuenta. Corto y claro.",
+    "updated": "Última actualización: {date}",
+    "sections": {
+      "scope": {
+        "title": "Qué son",
+        "body": "Son las normas de crow6esports.com. Las aceptas al crear tu cuenta.\n\nLas predicciones y cada torneo tienen además sus propias normas, que también aceptas al participar. Si dicen algo distinto sobre su juego, mandan las suyas.",
+        "link": "Bases de las predicciones"
+      },
+      "owner": {
+        "title": "Quién lleva la web",
+        "body": "El responsable de esta web es {owner}, de Crow 6 eSports, un club de Rocket League con sede en España. Para cualquier duda, escríbenos a {email}."
+      },
+      "account": {
+        "title": "Tu cuenta",
+        "body": "Tienes que tener 14 años o más. Entras con Discord o con Google, con una sola cuenta por persona, y no se la dejas a nadie.\n\nTu nombre de jugador es público. No puede ser ofensivo ni hacerse pasar por otra persona o por el club.\n\nSi tienes menos de 18, un torneo puede pedirte el permiso de tu padre, madre o tutor. Mira sus normas antes de apuntarte."
+      },
+      "ranks": {
+        "title": "Tus rangos",
+        "body": "Pon tu propio perfil de RL Tracker y tus peaks reales. El staff los revisa a mano y puede rechazarlos, y te dice por qué."
+      },
+      "teams": {
+        "title": "Equipos",
+        "body": "El dueño y los managers gestionan el equipo: la plantilla, las inscripciones y los resultados. Tú decides si entras en un equipo y puedes salir cuando quieras. El dueño, antes de salir, tiene que pasar el equipo a otro o borrarlo.\n\nEl nombre, el tag y el logo no pueden ser ofensivos ni copiar los de otro."
+      },
+      "tournaments": {
+        "title": "Torneos",
+        "body": "Apuntarse es gratis. Los plazos, el check-in, los premios y las sanciones están en las normas de cada torneo. Léelas antes de inscribirte."
+      },
+      "conduct": {
+        "title": "Juego limpio",
+        "body": "No se permiten insultos, amenazas, acoso, comentarios discriminatorios ni spam. Tampoco trampas, amaños, resultados o pruebas falsas, ni jugar con la cuenta de otro.\n\nNo intentes entrar en cuentas ajenas ni saltarte los límites de la web. Si encuentras un fallo, avísanos."
+      },
+      "content": {
+        "title": "Lo que subes",
+        "body": "Lo que subes sigue siendo tuyo. Sube solo lo que puedas usar.\n\nNos dejas enseñar tu nombre de jugador y el nombre y el logo de tu equipo en la web, en los directos y en las publicaciones sobre los torneos. El chat y las pruebas de un partido solo los ven los dos equipos y el staff.",
+        "link": "Política de privacidad"
+      },
+      "sanctions": {
+        "title": "Si no se cumplen",
+        "body": "Según lo grave que sea, podemos ocultar un mensaje, silenciarte, quitarte del ranking, descalificar a tu equipo, vetarte de los torneos o cerrar tu cuenta.\n\nTe diremos el motivo. Si crees que es un error, escríbenos a {email} y lo revisaremos. Durante un torneo, lo que decide un admin es definitivo."
+      },
+      "services": {
+        "title": "Coaching y solicitudes",
+        "body": "En la web no se paga nada. El coaching se acuerda con nosotros por Discord, con su precio y sus condiciones, antes de empezar.\n\nMandar una solicitud para entrar en el club o una propuesta para colaborar no garantiza que la aceptemos."
+      },
+      "service": {
+        "title": "Cómo funciona la web",
+        "body": "Intentamos que todo vaya bien, pero la web puede fallar o estar parada un rato. También podemos cambiar o quitar funciones.\n\nNo controlamos las webs de otros que enlazamos, como RL Tracker, Discord o Twitch. Rocket League es de Psyonix y Epic Games, que no patrocinan ni gestionan esta web."
+      },
+      "leave": {
+        "title": "Darte de baja",
+        "body": "Puedes borrar tu cuenta cuando quieras con el botón «Borrar mis datos», en la página de las predicciones. Se borran también los equipos de los que eres dueño. En la política de privacidad explicamos qué se borra y qué se conserva."
+      },
+      "changes": {
+        "title": "Cambios",
+        "body": "Si cambiamos algo importante, lo avisaremos en la web antes de que se aplique. Si no estás de acuerdo, puedes borrar tu cuenta."
+      },
+      "law": {
+        "title": "Ley",
+        "body": "Se aplica la ley española. Nada de lo que pone aquí te quita los derechos que te da la ley, tampoco el de reclamar en los tribunales de donde vives."
+      }
+    },
+    "prompt": {
+      "title": "Tenemos bases nuevas",
+      "text": "Son las normas de la web para cuentas, equipos y torneos. Tu cuenta sigue igual: solo te pedimos que las leas y las aceptes.",
+      "read": "Leer las bases de la web",
+      "accept": "Acepto las bases",
+      "later": "Ahora no",
+      "accepted": "Bases aceptadas. ¡Gracias!",
+      "failed": "No se ha podido guardar. Te lo volveremos a preguntar."
     }
   },
   "matches": {
@@ -2051,7 +2134,7 @@
     },
     "create": {
       "terms_before": "Acepto las",
-      "terms_link": "bases",
+      "terms_link": "bases de la web",
       "privacy_before": "y he leído la",
       "privacy_link": "política de privacidad",
       "age": "Tengo 14 años o más.",

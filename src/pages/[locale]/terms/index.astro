@@ -1,0 +1,19 @@
+---
+import { ROUTES } from "@config/routes";
+import { TermsPage } from "@/ui/features/legal/components";
+import { LocaleLayout } from "@/ui/layouts";
+import { createTranslator } from "@/ui/i18n";
+import { JsonLd } from "@/ui/shared/components";
+import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
+
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "terms.seo");
+const breadcrumbs = pageBreadcrumbs(locale, [
+  { name: createTranslator(locale, "terms")("title"), path: ROUTES.terms },
+]);
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path={ROUTES.terms}>
+  <JsonLd slot="head" data={breadcrumbs} />
+  <TermsPage />
+</LocaleLayout>

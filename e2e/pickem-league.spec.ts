@@ -62,9 +62,11 @@ test("an admin runs a league and a player scores by ranking its table", async ({
 
   // El jugador sube a Halcones al primer puesto
   const player = await createPlayer(unique("Predictor"), { verified: false });
-  const { error } = await serviceClient()
-    .from("pickem_profiles")
-    .insert({ user_id: player.userId, accepted_terms_at: new Date().toISOString() });
+  const { error } = await serviceClient().from("pickem_profiles").insert({
+    user_id: player.userId,
+    accepted_terms_at: new Date().toISOString(),
+    accepted_site_terms_at: new Date().toISOString(),
+  });
   expect(error).toBeNull();
   const context = await browser.newContext({ baseURL });
   await signIn(context, player, baseURL!);

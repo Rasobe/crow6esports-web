@@ -1,5 +1,7 @@
 export const CLUB = {
   foundedYear: 2020,
+  /** Quien responde de la web: el club no tiene entidad legal. */
+  legalOwner: "Raúl Solano Berdiel",
   email: "contacto@crow6esports.com",
   game: "Rocket League",
   country: "ES",

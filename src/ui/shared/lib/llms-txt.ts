@@ -42,6 +42,7 @@ const SEO_NAMESPACES: Record<string, string> = {
   [HALL_OF_FAME_PATH]: "tournaments.hall_of_fame.seo",
   [CROW_CUP.route]: "crow_cup.seo",
   [ROUTES.privacy]: "privacy.seo",
+  [ROUTES.terms]: "terms.seo",
 };
 
 const CLUB_PARAMS = { year: CLUB.foundedYear };
@@ -79,6 +80,8 @@ function pageLink(locale: Locale, route: string): LlmsLink | null {
   };
 }
 
+const LEGAL_ROUTES: readonly string[] = [ROUTES.terms, ROUTES.privacy];
+
 const isPredictions = (route: string) =>
   route === ROUTES.pickem || route.startsWith(`${ROUTES.pickem}/`);
 
@@ -93,7 +96,9 @@ export function buildLlmsTxt(site: IndexableSite): string {
   const links = (routes: readonly string[], lang: Locale) =>
     routes.flatMap((route) => pageLink(lang, route) ?? []);
 
-  const main = site.routes.filter((route) => !isPredictions(route) && route !== ROUTES.privacy);
+  const main = site.routes.filter(
+    (route) => !isPredictions(route) && !LEGAL_ROUTES.includes(route),
+  );
   const predictions = site.routes.filter(isPredictions);
   const events = site.predictionEvents.map(({ route, name }) => ({
     title: t("event", { name }),
@@ -114,7 +119,10 @@ export function buildLlmsTxt(site: IndexableSite): string {
         description: article.excerpt,
       }));
   const optional: LlmsLink[] = [
-    ...links(site.routes.includes(ROUTES.privacy) ? [ROUTES.privacy] : [], locale),
+    ...links(
+      LEGAL_ROUTES.filter((route) => site.routes.includes(route)),
+      locale,
+    ),
     ...socialLinks.map(({ label, href }) => ({ title: label, url: href })),
   ];
 
