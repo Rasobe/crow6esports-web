@@ -405,7 +405,7 @@
       "steps": {
         "review": {
           "title": "We review your application",
-          "text": "We read every form and usually reply within 24–48 hours, on Discord or by email."
+          "text": "We read every form and usually reply within 24–48 hours on Discord."
         },
         "talk": {
           "title": "We talk to you",
@@ -608,7 +608,7 @@
         "options": {
           "afternoon": "16:00 to 19:00",
           "evening": "19:00 to 22:00",
-          "both": "16:00 to 22:00",
+          "both": "Afternoon and evening",
           "custom": "Other hours"
         }
       },
