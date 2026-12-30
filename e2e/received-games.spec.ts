@@ -150,4 +150,38 @@ test.describe.serial("games received from the streaming PC", () => {
     await expect(admin.locator("[data-new-key]")).toBeHidden();
     expect((await send(admin, key, playedGame("G4", "a", "b"))).status()).toBe(401);
   });
+
+  test("the OBS scoreboard follows the series on air", async ({ browser, baseURL }) => {
+    const { tournament } = await createLiveSoloTournament([ana, bea]);
+    const admin = await browser.newPage({ baseURL });
+    await signInStaff(admin, await createTournamentStaff());
+    await openDesk(admin, tournament.slug);
+    const key = await createKey(admin);
+    const ask = async (players: object[] = []) => {
+      const response = await admin.request.post("/api/tournaments/on-air", {
+        data: { players },
+        headers: { authorization: `Bearer ${key}` },
+      });
+      expect(response.ok()).toBe(true);
+      return response.json();
+    };
+    expect(await ask()).toMatchObject({ tournament: tournament.name, series: null });
+
+    await admin
+      .getByRole("button", { name: /en antena/i })
+      .first()
+      .click();
+    await expect.poll(async () => (await ask()).series).toMatchObject({ bestOf: 3 });
+    const { series } = await ask();
+    expect([series.a.name, series.b.name].sort()).toEqual([ana.name, bea.name].sort());
+    expect(series.round).not.toBe("");
+
+    const playing = (blue: string, orange: string) => [
+      { side: "blue", name: blue, account: null },
+      { side: "orange", name: orange, account: null },
+    ];
+    expect((await ask(playing(series.a.name, series.b.name))).blueSlot).toBe("a");
+    expect((await ask(playing(series.b.name, series.a.name))).blueSlot).toBe("b");
+    expect((await ask(playing("zzzz", "yyyy"))).blueSlot).toBeNull();
+  });
 });

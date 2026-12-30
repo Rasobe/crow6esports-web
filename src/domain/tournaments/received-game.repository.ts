@@ -60,6 +60,7 @@ export interface ReceivedGameRepository {
 
 export interface FeedTournament {
   id: string;
+  slug: string;
   name: string;
   /** Solo se aceptan partidas con el torneo en juego. */
   isLive: boolean;

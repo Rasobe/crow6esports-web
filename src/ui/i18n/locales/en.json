@@ -3824,7 +3824,7 @@
         },
         "feed": {
           "title": "Automatic results",
-          "help": "The streaming PC sends each game when it ends. It does not count until you confirm it.",
+          "help": "The streaming PC sends each game when it ends. It does not count until you confirm it. With the same key, the OBS scoreboard follows the series on air by itself.",
           "off": "Not set up",
           "waiting": "Waiting for the PC",
           "connected": "PC connected",
