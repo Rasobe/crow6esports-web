@@ -2,7 +2,10 @@ import { goToRound } from "./round-scroll";
 
 const REFRESH_MS = 30_000;
 
-/** Mientras se juega, vuelve a pedir la página y cambia solo las zonas vivas. */
+/**
+ * Mientras se juega, vuelve a pedir la página y cambia solo las zonas vivas. Quien solo mira pide
+ * la copia compartida (`data-live-query`), que no gasta servidor por cada persona.
+ */
 class TournamentPageElement extends HTMLElement {
   private timer = 0;
   private controller = new AbortController();
@@ -25,7 +28,7 @@ class TournamentPageElement extends HTMLElement {
   private async refresh(signal: AbortSignal) {
     if (document.hidden) return;
     try {
-      const response = await fetch(window.location.href, { signal });
+      const response = await fetch(this.dataset.liveQuery ?? window.location.href, { signal });
       if (!response.ok) return;
       const fresh = new DOMParser()
         .parseFromString(await response.text(), "text/html")
