@@ -1,6 +1,7 @@
 ---
 import "../game-replays.scss";
 import { REPLAYS_AT_ONCE, type SeriesCoverage } from "@/application/tournaments/game-replays";
+import { GAME_SIDES } from "@/domain/tournaments/received-game";
 import { createTranslator } from "@/ui/i18n";
 import ReplaySides from "./ReplaySides.astro";
 
@@ -95,6 +96,13 @@ const FOLDER = "Documents\\My Games\\Rocket League\\TAGame\\Demos";
             </header>
             <p class="replay-card__warning" data-strangers hidden>
               {t("strangers")}
+            </p>
+            <p class="replay-card__score">
+              {GAME_SIDES.map((side) => (
+                <span data-side={side}>
+                  {t(side)} <strong data-goals={side} />
+                </span>
+              ))}
             </p>
             <ReplaySides />
           </li>

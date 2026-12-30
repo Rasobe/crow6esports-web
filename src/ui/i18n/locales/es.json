@@ -2454,7 +2454,6 @@
         "unreadable": "No se puede leer: tiene que ser un archivo .replay de una partida acabada. No se enviará.",
         "blue": "Azul",
         "orange": "Naranja",
-        "player": "Jugador",
         "player_stats": {
           "goals": "Goles",
           "assists": "Asist.",
