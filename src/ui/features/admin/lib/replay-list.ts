@@ -26,3 +26,10 @@ export function countReplays(replays: readonly ReceivedGame[]): Record<ReceivedG
   for (const { status } of replays) counts[status] += 1;
   return counts;
 }
+
+/**
+ * Los nombres del juego que no se sabe de quién son en una partida que ya cuenta: o alguien juega con
+ * otro nick, y sus números salen aparte, o ha jugado quien no está inscrito.
+ */
+export const strangersOf = ({ status, players }: ReceivedGame): string[] =>
+  status === "confirmed" ? players.filter(({ publicId }) => !publicId).map(({ name }) => name) : [];

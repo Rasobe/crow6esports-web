@@ -75,13 +75,19 @@ function setup(stored: ReceivedGame[] = []) {
   };
   const add = (
     replays: ReplayGame[],
-    { on = series, as = mine }: { on?: TournamentMatch; as?: MyEntry[] } = {},
+    {
+      on = series,
+      as = mine,
+      finishedAt = null,
+      now = new Date("2027-03-08T00:00:00.000Z"),
+    }: { on?: TournamentMatch; as?: MyEntry[]; finishedAt?: string | null; now?: Date } = {},
   ) =>
     addGameReplays(
       { games, listLiveGames: async () => new Map() },
-      { tournament, match: on, entries: [HALCONES, NEBULA] },
+      { tournament: { ...tournament, finishedAt }, match: on, entries: [HALCONES, NEBULA] },
       as,
       replays,
+      now,
     );
   return { all, submitted, games, add };
 }
@@ -189,6 +195,23 @@ describe("addGameReplays", () => {
     const closed = { ok: false, error: "replay_closed" };
     expect(await add([replay()], { on: match("m1") })).toEqual(closed);
     expect(await add([replay()], { on: { ...series, isForfeit: true } })).toEqual(closed);
+  });
+});
+
+describe("the 24 hours after the final", () => {
+  const finishedAt = "2027-03-07T21:00:00.000Z";
+
+  it("still takes replays until they are over", async () => {
+    const { add } = setup();
+    const now = new Date("2027-03-08T20:59:00.000Z");
+    expect(await add([replay()], { finishedAt, now })).toMatchObject({ ok: true });
+  });
+
+  it("takes no more afterwards, so the MVP cannot change", async () => {
+    const { add, submitted } = setup();
+    const now = new Date("2027-03-08T21:00:00.000Z");
+    expect(await add([replay()], { finishedAt, now })).toEqual({ ok: false, error: "replay_late" });
+    expect(submitted).toEqual([]);
   });
 });
 

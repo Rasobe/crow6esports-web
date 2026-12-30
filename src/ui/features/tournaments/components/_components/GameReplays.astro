@@ -10,13 +10,15 @@ interface Props {
   coverage: SeriesCoverage;
   /** Quien mira ha jugado la serie. */
   canUpload: boolean;
+  /** Han pasado las 24 horas de margen tras el torneo: ya no se admiten más. */
+  isLate: boolean;
   /** Los nombres de quienes juegan la serie: avisan de un fichero que no es de ella. */
   players: readonly string[];
   /** Null si ya ha entrado. */
   signInHref: string | null;
 }
 
-const { target, coverage, canUpload, players, signInHref } = Astro.props;
+const { target, coverage, canUpload, isLate, players, signInHref } = Astro.props;
 const { played, counted, inReview } = coverage;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.match.game_replays");
@@ -45,9 +47,9 @@ const FOLDER = "Documents\\My Games\\Rocket League\\TAGame\\Demos";
       {t(inReview === 1 ? "review_one" : "review", { n: inReview })}
     </p>
   )}
-  <p>{t(isComplete ? "complete" : "pitch")}</p>
+  <p>{t(isComplete ? "complete" : isLate ? "late" : "pitch")}</p>
 
-  {!isComplete && canUpload && (
+  {!isComplete && !isLate && canUpload && (
     <>
       {/* Elegir los ficheros enseña qué hay en cada uno; se envían al confirmarlos */}
       <form

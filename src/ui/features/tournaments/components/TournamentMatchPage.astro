@@ -11,6 +11,7 @@ import type { TournamentMatchPage } from "@/application/tournaments/tournaments"
 import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
 import { reportBlocker, seriesScore } from "@/domain/tournaments/match-report";
 import { ROOM_HOST } from "@/domain/tournaments/match-room";
+import { isReplayWindowOver } from "@/domain/tournaments/tournament-badges";
 import { privateDataNotice } from "@/domain/tournaments/data-retention";
 import {
   createTranslator,
@@ -337,6 +338,7 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
           target={{ slug: tournament.slug, number }}
           coverage={coverage}
           canUpload={replaySeats.length > 0 && !tournament.dataPurgedAt}
+          isLate={isReplayWindowOver(tournament, new Date())}
           players={rosters.flatMap(({ players }) => players.map(({ displayName }) => displayName))}
           signInHref={isSignedIn ? null : signInHref(locale, matchHref)}
         />

@@ -6,6 +6,7 @@ import "@/ui/shared/components/button/button.scss";
 import type { GameInbox as GameInboxData } from "@/application/tournaments/received-games";
 import type { LiveGames } from "@/domain/tournaments/broadcast";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
+import { withKnownPlayers } from "@/domain/tournaments/game-matching";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import type { ReceivedGameStatus } from "@/domain/tournaments/received-game";
 import type { Tournament } from "@/domain/tournaments/tournament";
@@ -14,7 +15,7 @@ import { formatDateTime } from "@/ui/i18n";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import { deskErrorMessages } from "../../lib/desk-errors";
 import { gameHref, replaysPath } from "../../lib/game-inbox";
-import { countReplays, replayMatchId, sortReplays } from "../../lib/replay-list";
+import { countReplays, replayMatchId, sortReplays, strangersOf } from "../../lib/replay-list";
 import GameInbox from "./GameInbox.astro";
 
 interface Props {
@@ -41,9 +42,13 @@ const BADGES: Record<ReceivedGameStatus, string> = {
   confirmed: "accepted",
   discarded: "discarded",
 };
-const rows = sortReplays(all, numbers).map((game) => {
+const rows = sortReplays(withKnownPlayers(all), numbers).map((game) => {
   const matchId = replayMatchId(game);
-  return { game, match: matches.find(({ id }) => id === matchId) ?? null };
+  return {
+    game,
+    strangers: strangersOf(game),
+    match: matches.find(({ id }) => id === matchId) ?? null,
+  };
 });
 ---
 
@@ -85,7 +90,7 @@ const rows = sortReplays(all, numbers).map((game) => {
               </tr>
             </thead>
             <tbody>
-              {rows.map(({ game, match }) => (
+              {rows.map(({ game, strangers, match }) => (
                 <tr data-status={game.status}>
                   <th scope="row">
                     {match ? (
@@ -100,6 +105,11 @@ const rows = sortReplays(all, numbers).map((game) => {
                       </>
                     ) : (
                       t("no_match")
+                    )}
+                    {strangers.length > 0 && (
+                      <span class="tournament-replays__strangers">
+                        {t("strangers", { names: strangers.join(", ") })}
+                      </span>
                     )}
                   </th>
                   <td data-label={t("columns.score")}>
