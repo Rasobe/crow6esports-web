@@ -19,8 +19,9 @@ interface Props {
   numbers: ReadonlyMap<string, number>;
   liveGames: ReadonlyMap<string, LiveGames>;
   action: string;
+  /** La página donde se revisan: la mesa o la de repeticiones. */
   deskPath: string;
-  /** La serie que se está viendo en la mesa. */
+  /** La serie que se está viendo en la mesa; null fuera de ella. */
   selectedId: string | null;
 }
 
@@ -98,7 +99,7 @@ const { add = null, attach = null } = review?.options ?? {};
   <section class="game-inbox" aria-labelledby="game-inbox-title">
     <header class="game-inbox__head">
       <h2 class="game-inbox__title" id="game-inbox-title">
-        {t("title")}
+        {t(review.game.uploadedBy ? "title_replay" : "title")}
       </h2>
       <p class="game-inbox__meta">
         {matched && `${t("match", { n: numbers.get(matched.id)! })} · `}
@@ -196,7 +197,7 @@ const { add = null, attach = null } = review?.options ?? {};
           type="submit"
           name="intent"
           value="discard"
-          data-success={t("discarded")}
+          data-success={t(review.game.uploadedBy ? "discarded_replay" : "discarded")}
         >
           {t("discard")}
         </button>

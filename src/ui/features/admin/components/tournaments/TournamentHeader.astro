@@ -6,6 +6,7 @@ import { formatDateTime } from "@/ui/i18n";
 import CopyLink from "@/ui/shared/components/copy-link/CopyLink.astro";
 import { Icon } from "@/ui/shared/components/icons";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import { replaysPath } from "../../lib/game-inbox";
 import { TOURNAMENT_FORMAT_LABELS } from "../../lib/tournament-labels";
 
 interface Props {
@@ -14,9 +15,11 @@ interface Props {
   publicUrl: string | null;
   /** Enlaces del cuadro para OBS; vacío mientras no hay partidos, igual que la mesa. */
   overlays: readonly { label: string; url: string }[];
+  /** Las repeticiones que tiene que mirar el staff. */
+  pendingReplays: number;
 }
 
-const { tournament, publicUrl, overlays } = Astro.props;
+const { tournament, publicUrl, overlays, pendingReplays } = Astro.props;
 const t = adminTranslator("tournaments");
 const hasMatches = overlays.length > 0;
 const facts = [
@@ -46,6 +49,11 @@ const facts = [
         href={`/admin/tournaments/${tournament.slug}/live`}
       >
         {t("broadcast.open")}
+      </a>
+    )}
+    {hasMatches && (
+      <a class="btn btn--outline btn--sm" href={replaysPath(tournament.slug)}>
+        {pendingReplays > 0 ? t("replays.open_pending", { n: pendingReplays }) : t("replays.open")}
       </a>
     )}
     {publicUrl && (

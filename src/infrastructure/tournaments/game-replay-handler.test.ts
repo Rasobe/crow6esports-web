@@ -114,7 +114,7 @@ describe("createGameReplayHandler", () => {
   it("tells the staff when some need a review", async () => {
     const { send, publish } = setup();
     expect(await (await send([replay("zzz", "qqq")])).json()).toMatchObject({ review: 1 });
-    expect(publish).toHaveBeenCalledWith(expect.stringContaining("1 repetición"));
+    expect(publish).toHaveBeenCalledWith(expect.stringMatching(/1 repetición[^]*\/replays>/));
   });
 
   it("rejects other origins, guests and empty or crowded forms", async () => {

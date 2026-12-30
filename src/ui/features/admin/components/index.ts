@@ -38,6 +38,7 @@ export {
   TournamentMatches,
   TournamentModeration,
   TournamentAnnouncements,
+  TournamentReplays,
   TournamentResultsArticle,
   TournamentSections,
   TournamentSettings,

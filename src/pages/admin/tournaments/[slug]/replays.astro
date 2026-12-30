@@ -1,0 +1,51 @@
+---
+import { getBroadcast } from "@/application/tournaments/broadcast";
+import { getGameInbox } from "@/application/tournaments/received-games";
+import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
+import { container } from "@/infrastructure/container";
+import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
+import { AdminNotice, TournamentReplays } from "@/ui/features/admin/components";
+import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { readInboxRequest } from "@/ui/features/admin/lib/game-inbox";
+import { AdminLayout } from "@/ui/layouts";
+
+const slug = slugSchema.safeParse(Astro.params.slug);
+const detail = slug.success
+  ? await getTournamentAdminDetail(container.tournamentAdminRepository, slug.data)
+  : null;
+if (!detail) return Astro.redirect("/admin/tournaments");
+
+const { tournament, entries, matches } = detail;
+const broadcast = await getBroadcast(container.broadcasts, tournament.id);
+const inbox = await getGameInbox(
+  container.receivedGames,
+  tournament,
+  { entries, matches, broadcast, origin: "replay" },
+  readInboxRequest(Astro.url.searchParams),
+).catch((error: unknown) => {
+  console.error("The replays could not be loaded", error);
+  return null;
+});
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
+const t = adminTranslator("tournaments.replays");
+const title = t("title", { name: tournament.name });
+---
+
+<AdminLayout title={title} current="tournaments">
+  <a class="admin__back" href={`/admin/tournaments/${tournament.slug}`}>
+    {t("back")}
+  </a>
+  <h1 class="admin__title">{title}</h1>
+  {inbox ? (
+    <TournamentReplays
+      tournament={tournament}
+      entries={entries}
+      matches={matches}
+      liveGames={broadcast.liveGames}
+      inbox={inbox}
+    />
+  ) : (
+    <AdminNotice tone="error" message={t("load_failed")} />
+  )}
+</AdminLayout>

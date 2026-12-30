@@ -75,7 +75,7 @@ describe("tournamentCards", () => {
     });
   });
 
-  it("junta las repeticiones de cada partido y lleva a la primera en la mesa", () => {
+  it("junta las repeticiones de cada partido y lleva a la primera en su página", () => {
     const replay = (id: string, onAirMatchId: string | null) =>
       ({ id, onAirMatchId, receivedAt: `2027-01-10T18:0${id}:00.000Z` }) as ReceivedGame;
     const cards = tournamentCards(
@@ -92,7 +92,7 @@ describe("tournamentCards", () => {
       kind: "replays",
       teams: ["C", "D"],
       since: "2027-01-10T18:01:00.000Z",
-      href: "/admin/tournaments/copa/live?game=1",
+      href: "/admin/tournaments/copa/replays?game=1",
     });
   });
 

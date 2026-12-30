@@ -3587,6 +3587,35 @@
         "copy_body": "Copiar cuerpo",
         "copied": "Copiado"
       },
+      "replays": {
+        "title": "Repeticiones · {name}",
+        "back": "Volver al torneo",
+        "open": "Repeticiones",
+        "open_pending": "Repeticiones ({n} por revisar)",
+        "empty": "Aún no hay repeticiones. Cuando un jugador suba una desde la página de su partido, saldrá aquí.",
+        "load_failed": "No se han podido cargar las repeticiones. Recarga la página.",
+        "summary": "Cuentan {confirmed} · Por revisar {pending} · Descartadas {discarded}",
+        "columns": {
+          "match": "Partido",
+          "score": "Marcador",
+          "uploaded_by": "Subida por",
+          "date": "Fecha",
+          "status": "Estado",
+          "actions": "Acciones"
+        },
+        "match": "Partido {n}",
+        "match_game": "Partido {n}, partida {game}",
+        "teams": "{a} contra {b}",
+        "no_match": "Sin partido",
+        "status": {
+          "pending": "Por revisar",
+          "confirmed": "Cuenta",
+          "discarded": "Descartada"
+        },
+        "review": "Revisar",
+        "release": "Revisar otra vez",
+        "released": "La repetición vuelve a estar por revisar."
+      },
       "broadcast": {
         "title": "Realización · {name}",
         "back": "Volver al torneo",
@@ -3718,6 +3747,7 @@
         "inbox": {
           "label": "Partidas recibidas del juego",
           "title": "Partida recibida",
+          "title_replay": "Repetición por revisar",
           "received": "Del directo, {time}",
           "uploaded": "Subida por {team}, {time}",
           "overtime": "Con prórroga",
@@ -3750,6 +3780,7 @@
           "confirmed": "Partida confirmada.",
           "attached": "Datos guardados. El marcador no cambia.",
           "discarded": "Partida descartada. Puedes recuperarla en «Partidas revisadas».",
+          "discarded_replay": "Repetición descartada. Puedes recuperarla en la lista.",
           "released": "La partida vuelve a estar por revisar.",
           "reviewed": "Partidas revisadas",
           "reviewed_help": "«Revisar otra vez» no cambia el marcador: para eso está «Deshacer la última».",

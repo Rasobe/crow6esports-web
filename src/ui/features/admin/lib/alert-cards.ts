@@ -1,7 +1,7 @@
 import type { TournamentAlerts } from "@/application/admin/staff-alerts";
 import type { CallReason } from "@/domain/tournaments/admin-call";
 import { numberMatches } from "@/domain/tournaments/match-number";
-import { gameHref } from "./game-inbox";
+import { gameHref, replaysPath } from "./game-inbox";
 
 export type AlertCardKind =
   "disputed" | "missing" | "both_missing" | "call" | "call_taken" | "chat" | "replays";
@@ -106,7 +106,7 @@ export function tournamentCards({
       teams: matchId ? teamsOf(matchId) : null,
       count: rest.length + 1,
       since: first!.receivedAt,
-      href: gameHref(`${base}/live`, null, first!.id),
+      href: gameHref(replaysPath(tournament.slug), null, first!.id),
     }),
   );
 

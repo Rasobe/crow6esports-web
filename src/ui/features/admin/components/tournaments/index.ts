@@ -11,5 +11,6 @@ export { default as TournamentAnnouncements } from "./TournamentAnnouncements.as
 export { default as TournamentResultsArticle } from "./TournamentResultsArticle.astro";
 export { default as BroadcastDesk } from "./BroadcastDesk.astro";
 export { default as TournamentLogoSettings } from "./TournamentLogoSettings.astro";
+export { default as TournamentReplays } from "./TournamentReplays.astro";
 export { default as TournamentHeader } from "./TournamentHeader.astro";
 export { default as TournamentSections } from "./TournamentSections.astro";

@@ -25,7 +25,7 @@ const broadcast = await getBroadcast(container.broadcasts, tournament.id);
 const inbox = await getGameInbox(
   container.receivedGames,
   tournament,
-  { entries, matches, broadcast },
+  { entries, matches, broadcast, origin: "broadcast" },
   readInboxRequest(Astro.url.searchParams),
 ).catch((error: unknown) => {
   console.error("The received games could not be loaded", error);

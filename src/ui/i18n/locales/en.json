@@ -3587,6 +3587,35 @@
         "copy_body": "Copy body",
         "copied": "Copied"
       },
+      "replays": {
+        "title": "Replays · {name}",
+        "back": "Back to the tournament",
+        "open": "Replays",
+        "open_pending": "Replays ({n} to review)",
+        "empty": "No replays yet. When a player uploads one from their match page, it will show up here.",
+        "load_failed": "The replays couldn't be loaded. Reload the page.",
+        "summary": "Counting {confirmed} · To review {pending} · Discarded {discarded}",
+        "columns": {
+          "match": "Match",
+          "score": "Score",
+          "uploaded_by": "Uploaded by",
+          "date": "Date",
+          "status": "Status",
+          "actions": "Actions"
+        },
+        "match": "Match {n}",
+        "match_game": "Match {n}, game {game}",
+        "teams": "{a} vs {b}",
+        "no_match": "No match",
+        "status": {
+          "pending": "To review",
+          "confirmed": "Counts",
+          "discarded": "Discarded"
+        },
+        "review": "Review",
+        "release": "Review again",
+        "released": "The replay is back to be reviewed."
+      },
       "broadcast": {
         "title": "Broadcast · {name}",
         "back": "Back to the tournament",
@@ -3718,6 +3747,7 @@
         "inbox": {
           "label": "Games received from Rocket League",
           "title": "Game received",
+          "title_replay": "Replay to review",
           "received": "From the stream, {time}",
           "uploaded": "Uploaded by {team}, {time}",
           "overtime": "With overtime",
@@ -3750,6 +3780,7 @@
           "confirmed": "Game confirmed.",
           "attached": "Data saved. The score does not change.",
           "discarded": "Game discarded. You can get it back in “Reviewed games”.",
+          "discarded_replay": "Replay discarded. You can get it back from the list.",
           "released": "The game is waiting for review again.",
           "reviewed": "Reviewed games",
           "reviewed_help": "“Review again” does not change the score: use “Undo the last one” for that.",

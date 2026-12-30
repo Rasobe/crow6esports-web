@@ -104,10 +104,14 @@ export interface InboxRequest {
   as: { matchId: string; blueSlot: SeriesSlot } | null;
 }
 
+/** Las del PC que retransmite se revisan en la mesa; las que suben los jugadores, en su página. */
+export type GameOrigin = "broadcast" | "replay";
+
 interface InboxSource {
   entries: readonly TournamentEntry[];
   matches: readonly TournamentMatch[];
   broadcast: BroadcastSnapshot;
+  origin: GameOrigin;
 }
 
 const NO_OPTIONS: PlacementOptions = { add: null, attach: null };
@@ -115,18 +119,19 @@ const NO_OPTIONS: PlacementOptions = { add: null, attach: null };
 export async function getGameInbox(
   games: ReceivedGameRepository,
   tournament: Pick<Tournament, "id" | "status">,
-  { entries, matches, broadcast }: InboxSource,
+  { entries, matches, broadcast, origin }: InboxSource,
   request: InboxRequest,
 ): Promise<GameInbox> {
   const [feed, all] = await Promise.all([
     games.findFeed(tournament.id),
     games.listGames(tournament.id, ["pending", "confirmed", "discarded"]),
   ]);
-  const pending = all.filter((game) => game.status === "pending");
+  const own = all.filter(({ uploadedBy }) => (uploadedBy !== null) === (origin === "replay"));
+  const pending = own.filter((game) => game.status === "pending");
   const inbox = {
     feed,
     pending,
-    reviewed: all.filter((game) => game.status !== "pending").reverse(),
+    reviewed: own.filter((game) => game.status !== "pending").reverse(),
     matches: matches.filter(canHoldGames),
   };
   const game = pending.find(({ id }) => id === request.gameId) ?? pending[0];

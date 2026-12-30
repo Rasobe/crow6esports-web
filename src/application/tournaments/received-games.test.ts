@@ -88,6 +88,7 @@ describe("getGameInbox", () => {
     entries,
     matches: [match("m1"), match("empty", { teamBId: null })],
     broadcast: { state: OFF_AIR, liveGames: new Map([["m1", ["a"] as SeriesSlot[]]]) },
+    origin: "broadcast" as const,
   };
   const nothing = { gameId: null, as: null };
 
@@ -114,6 +115,21 @@ describe("getGameInbox", () => {
     const { review } = await getGameInbox(repository, live, source, request);
     expect(review).toMatchObject({ game: { id: "g2" }, match: { blueSlot: "b" } });
     expect(review?.options).toEqual({ add: 2, attach: null });
+  });
+
+  it("keeps the replays apart from the games of the broadcast", async () => {
+    const { repository } = setup([
+      game(),
+      game({ id: "r1", uploadedBy: "a" }),
+      game({ id: "r0", uploadedBy: "a", status: "discarded" }),
+    ]);
+    const desk = await getGameInbox(repository, live, source, { ...nothing, gameId: "r1" });
+    expect(desk.pending.map(({ id }) => id)).toEqual(["g1"]);
+    expect(desk.reviewed).toEqual([]);
+    expect(desk.review?.game.id).toBe("g1");
+    const replays = await getGameInbox(repository, live, { ...source, origin: "replay" }, nothing);
+    expect(replays.pending.map(({ id }) => id)).toEqual(["r1"]);
+    expect(replays.reviewed.map(({ id }) => id)).toEqual(["r0"]);
   });
 
   it("is empty without pending games", async () => {
