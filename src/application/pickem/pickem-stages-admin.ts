@@ -1,8 +1,9 @@
 import { buildBracket } from "@/domain/brackets/bracket-builder";
-import type { PickemEvent } from "@/domain/pickem/pickem-event";
+import type { EventStatus, PickemEvent } from "@/domain/pickem/pickem-event";
 import {
   DEFAULT_SWISS_RULES,
   checkGroups,
+  hasFinalStandings,
   groupLetter,
   isLeague,
   isValidStandings,
@@ -167,15 +168,18 @@ export interface GroupStageSchedule {
 }
 
 export type ScheduleGroupsChange =
-  { ok: true } | { ok: false; error: "no_group_stage" | "no_groups" | "invalid_zones" };
+  | { ok: true }
+  | { ok: false; error: "no_group_stage" | "no_groups" | "invalid_zones" | "no_deadline" };
 
 /** Hora de cierre y zonas. Cambiar las zonas con resultados repuntúa los grupos. */
 export async function scheduleGroupStage(
   stages: PickemStageRepository,
-  eventId: string,
+  event: Pick<PickemEvent, "id" | "status">,
   { startsAt, direct, playoffs }: GroupStageSchedule,
 ): Promise<ScheduleGroupsChange> {
-  const { groupStage, groups } = await getStagesDetail(stages, eventId);
+  // Con el evento abierto, sin hora de cierre se podría predecir con la liga ya en juego
+  if (event.status !== "draft" && !startsAt) return { ok: false, error: "no_deadline" };
+  const { groupStage, groups } = await getStagesDetail(stages, event.id);
   if (!groupStage) return { ok: false, error: "no_group_stage" };
   const size = groups[0]?.teamIds.length;
   if (!size) return { ok: false, error: "no_groups" };
@@ -224,7 +228,7 @@ export async function createPlayoffsFromGroups(
 ): Promise<PlayoffsCreation> {
   const { groupStage, bracketStage, groups } = await getStagesDetail(stages, event.id);
   if (!groupStage || !bracketStage?.bracketFormat) return { ok: false, error: "no_group_stage" };
-  if (groups.length === 0 || groups.some((group) => !group.standings)) {
+  if (!hasFinalStandings(groups)) {
     return { ok: false, error: "groups_pending" };
   }
   const seeds = seedsFromStandings(groups, seedMap);
@@ -272,4 +276,33 @@ export async function isTeamInGroup(
 ) {
   const groups = await stages.listGroups(eventId);
   return groups.some((group) => group.teamIds.includes(teamId));
+}
+
+export type StatusCheck =
+  { ok: true } | { ok: false; error: "no_groups" | "no_deadline" | "groups_pending" };
+
+/**
+ * Lo que tiene que estar listo antes de cambiar de estado un evento con grupos o liga. Sin zonas
+ * nadie puntúa y sin hora de cierre las predicciones no se cierran solas. Una liga solo termina con su
+ * tabla final, que es de donde salen los puntos y las insignias.
+ */
+export async function checkStatusChange(
+  stages: PickemStageRepository,
+  event: Pick<PickemEvent, "id" | "status">,
+  next: EventStatus,
+  now: Date = new Date(),
+): Promise<StatusCheck> {
+  const { groupStage, groups, league } = await getStagesDetail(stages, event.id);
+  if (!groupStage || next === "draft") return { ok: true };
+  if (event.status === "draft") {
+    if (groups.length === 0) return { ok: false, error: "no_groups" };
+    const { startsAt, zones } = groupStage;
+    if (zones.length === 0 || !startsAt || new Date(startsAt) <= now) {
+      return { ok: false, error: "no_deadline" };
+    }
+  }
+  if (league && next === "finished" && !hasFinalStandings(groups)) {
+    return { ok: false, error: "groups_pending" };
+  }
+  return { ok: true };
 }

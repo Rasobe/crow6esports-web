@@ -48,7 +48,7 @@ export function ScoreShare({
   });
   // En X el hashtag ayuda a que lo encuentre la comunidad de la RLCS; en el resto, sobra
   const xText = `${text} ${t("hashtags")}`;
-  const imageUrl = `/api/pickem/score-image?${query}&l=${locale}`;
+  const imageUrl = `/api/pickem/score-image?${new URLSearchParams({ p: playerName, e: eventSlug, l: locale })}`;
 
   return (
     <section className="score-share" aria-labelledby="score-share-title">

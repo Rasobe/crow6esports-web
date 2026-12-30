@@ -264,6 +264,8 @@ export function createSupabaseAccountRemover(adminClient: SupabaseClient): Playe
     async deleteAccount(userId) {
       const predictions = await adminClient.from(PREDICTIONS).delete().eq("user_id", userId);
       fail("delete the player predictions", predictions.error);
+      const groupPicks = await adminClient.from(GROUP_PREDICTIONS).delete().eq("user_id", userId);
+      fail("delete the player group predictions", groupPicks.error);
       const profile = await adminClient.from(PICKEM_PROFILES).delete().eq("user_id", userId);
       fail("delete the player Pick'em profile", profile.error);
       // Hoy la cuenta global solo existe por el Pick'em: se va con él

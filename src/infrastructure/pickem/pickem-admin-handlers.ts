@@ -13,7 +13,12 @@ import {
   setPickemEventStatus,
   swapPickemSeriesSides,
 } from "@/application/pickem/pickem-admin";
-import { announceMatchday, postDaySummary, postFinalSummary } from "@/application/pickem/announce";
+import {
+  announceGroupStage,
+  announceMatchday,
+  postDaySummary,
+  postFinalSummary,
+} from "@/application/pickem/announce";
 import { importTeamSheet } from "@/application/pickem/import-team-sheet";
 import {
   createPlayoffsFromSwiss,
@@ -23,6 +28,7 @@ import {
 import {
   assignPickemGroups,
   assignPickemGroupsBySeed,
+  checkStatusChange,
   clearLeagueTable,
   createPickemEventWithStages,
   createPlayoffsFromGroups,
@@ -156,6 +162,10 @@ async function runEventAction(
     case "status": {
       const parsed = eventStatusSchema.safeParse(fields);
       if (!parsed.success) return INVALID;
+      if (stages) {
+        const ready = await checkStatusChange(stages, event, parsed.data.status);
+        if (!ready.ok) return ready;
+      }
       await setPickemEventStatus(repository, event.id, parsed.data.status);
       return { ok: true };
     }
@@ -216,7 +226,7 @@ async function runEventAction(
     case "schedule_groups": {
       const parsed = groupScheduleSchema.safeParse(fields);
       if (!stages || !parsed.success) return INVALID;
-      return scheduleGroupStage(stages, event.id, parsed.data);
+      return scheduleGroupStage(stages, event, parsed.data);
     }
     case "group_standings": {
       const parsed = parseStandings(fields);
@@ -264,15 +274,19 @@ async function runEventAction(
       if (!predictor) return { ok: false, error: "ai_not_configured" };
       return refreshAiPredictions(repository, predictor, event);
     }
+    case "announce_groups":
     case "announce_day":
     case "post_summary":
     case "post_final": {
       const announcer = getAnnouncer?.();
       if (!announcer || !getLeaderboard) return { ok: false, error: "discord_not_configured" };
+      if (intent === "announce_groups") {
+        return stages ? announceGroupStage(stages, announcer, event, playUrl) : INVALID;
+      }
       if (intent === "announce_day") return announceMatchday(repository, announcer, event, playUrl);
       return intent === "post_summary"
         ? postDaySummary(repository, getLeaderboard(), announcer, event, playUrl)
-        : postFinalSummary(repository, getLeaderboard(), announcer, event, rankingUrl);
+        : postFinalSummary(repository, getLeaderboard(), announcer, event, rankingUrl, stages);
     }
     default:
       return INVALID;

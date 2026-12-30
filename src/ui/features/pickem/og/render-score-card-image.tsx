@@ -17,13 +17,13 @@ export async function renderScoreCardImage({
   const t = createTranslator(locale, "pickem.play.share.image");
   const outcome =
     card.points > card.aiPoints ? "win" : card.points === card.aiPoints ? "tie" : "lose";
-  const hits = t("hits", { n: card.hits });
+  const hits = card.hits === null ? null : t("hits", { n: card.hits });
+  const rank = t("rank", { rank: card.rank, total: card.players });
   const labels = {
     eyebrow: t(card.finished ? "eyebrow_final" : "eyebrow", { event: card.eventName }),
     verdict: t(card.finished ? `final_${outcome}` : `verdict_${outcome}`),
     ai: t("ai"),
-    points: card.championHit ? `${hits} · ${t("champion_hit")}` : hits,
-    rank: t("rank", { rank: card.rank, total: card.players }),
+    detail: [hits, card.championHit ? t("champion_hit") : null, rank].filter(Boolean).join(" · "),
     site: "crow6esports.com",
   };
   return new ImageResponse(<ScoreCardImage card={card} labels={labels} />, {

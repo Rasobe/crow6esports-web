@@ -1368,7 +1368,11 @@
         "exact": "2 puntos más si clavas el marcador exacto.",
         "final": "La gran final vale el doble.",
         "lock": "Puedes cambiar cada predicción hasta la hora de inicio de la serie.",
-        "ai": "La IA predice el cuadro entero antes de empezar y actualiza cada serie cuando se conocen sus dos equipos. Su predicción se cierra a la misma hora que la tuya."
+        "ai": "La IA predice el cuadro entero antes de empezar y actualiza cada serie cuando se conocen sus dos equipos. Su predicción se cierra a la misma hora que la tuya.",
+        "league": {
+          "lock": "Puedes cambiar el orden hasta la hora de cierre.",
+          "ai": "La IA ordena la tabla antes de que empiece la liga. Su orden se enseña cuando se cierran las predicciones."
+        }
       },
       "guest": {
         "title": "Entra para jugar",
@@ -1512,7 +1516,7 @@
           },
           "how": {
             "title": "Cómo se juega y se puntúa",
-            "body": "Predices el ganador y el marcador de cada serie con los dos equipos decididos. Ganas 1 punto si aciertas el ganador y 2 más si clavas el marcador; en la gran final los puntos valen el doble. Cada predicción se cierra a la hora de inicio de su serie. Los resultados oficiales los introduce Crow 6 y los puntos se calculan automáticamente. La IA de Crow 6 aparece en el ranking como un participante más, solo como entretenimiento. La IA predice el cuadro entero antes del evento y actualiza su predicción de cada serie cuando se conocen los dos equipos; como la de cualquier jugador, se cierra a la hora de inicio de la serie."
+            "body": "Predices el ganador y el marcador de cada serie con los dos equipos decididos. Ganas 1 punto si aciertas el ganador y 2 más si clavas el marcador; en la gran final los puntos valen el doble. Cada predicción se cierra a la hora de inicio de su serie. Los resultados oficiales los introduce Crow 6 y los puntos se calculan automáticamente. La IA de Crow 6 aparece en el ranking como un participante más, solo como entretenimiento. La IA predice el cuadro entero antes del evento y actualiza su predicción de cada serie cuando se conocen los dos equipos; como la de cualquier jugador, se cierra a la hora de inicio de la serie. En una liga o en una fase de grupos ordenas los equipos: ganas 1 punto por cada equipo que acaba en la zona que dijiste y 1 más si aciertas su posición exacta. Ese orden se puede cambiar hasta la hora de cierre que indica cada evento."
           },
           "ranking": {
             "title": "Ranking público",
@@ -1648,8 +1652,10 @@
           "ai_hidden": "El orden de la IA se publica cuando empiece la liga.",
           "errors": {
             "locked": "La liga ya ha empezado: los pronósticos están cerrados."
-          }
-        }
+          },
+          "intro_finished": "La liga ha terminado: esta es la clasificación final."
+        },
+        "intro_finished": "La fase ha terminado: estas son las clasificaciones finales."
       }
     },
     "ranking": {
@@ -1717,7 +1723,7 @@
       "teams": "{count} equipos",
       "champion": "Campeón: {team}",
       "predict": "Predecir",
-      "bracket": "Ver cuadro",
+      "bracket": "Ver evento",
       "results": "Ver resultados",
       "back": "Todos los eventos",
       "ranking": "Ranking del evento",
@@ -4046,7 +4052,9 @@
         "teams_not_draft": "Los equipos solo se importan con el evento en borrador.",
         "snake_uneven": "Con ese número de grupos no salen grupos iguales: elige uno que divida al número de equipos.",
         "ai_invalid_groups": "La respuesta de la IA no encajaba con los equipos de los grupos y no se ha guardado. Inténtalo otra vez.",
-        "single_table": "En una liga van todos los equipos en una sola tabla."
+        "single_table": "En una liga van todos los equipos en una sola tabla.",
+        "no_deadline": "Pon la hora de cierre, que aún no haya pasado, y cuántos se clasifican: sin eso las predicciones no se cerrarían solas o no darían puntos.",
+        "league_closed": "Las predicciones ya están cerradas: no hay nada que anunciar."
       },
       "row_errors": {
         "missing_club": "Falta el nombre del club.",
@@ -4129,7 +4137,10 @@
           "ai_groups_redo": "Reordenar tabla",
           "ai_groups_do": "Ordenar tabla",
           "ai_help_groups": "Se puede reordenar hasta que empiece la liga. Tarda unos minutos."
-        }
+        },
+        "announce_league": "Anunciar predicciones",
+        "post_final_league": "Publicar cierre",
+        "final_league_confirm": "¿Publicar el cierre de la liga en Discord?"
       },
       "groups": {
         "title": "Fase de grupos",

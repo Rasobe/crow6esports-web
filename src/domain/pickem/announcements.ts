@@ -1,3 +1,4 @@
+import { madridDay, madridTime } from "./madrid-date";
 import type { PickemTeam } from "./pickem-event";
 import type { PickemSeries } from "./pickem-series";
 import type { RankedEntry } from "./player";
@@ -11,14 +12,6 @@ export interface PublishOptions {
 export interface PickemAnnouncer {
   publish(message: string, options?: PublishOptions): Promise<void>;
 }
-
-const MADRID = "Europe/Madrid";
-const madridDay = (date: Date) =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: MADRID }).format(date);
-const madridTime = (iso: string) =>
-  new Intl.DateTimeFormat("es-ES", { timeZone: MADRID, hour: "2-digit", minute: "2-digit" }).format(
-    new Date(iso),
-  );
 
 const isToday = (iso: string | null, now: Date) =>
   iso !== null && madridDay(new Date(iso)) === madridDay(now);

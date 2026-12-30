@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { madridDay, seriesGroupRef, seriesToRemind, staleAiSeries } from "./automation";
+import { madridDay } from "./madrid-date";
+import { seriesGroupRef, seriesToRemind, staleAiSeries } from "./automation";
 import type { PickemSeries } from "./pickem-series";
 
 const now = new Date("2026-12-11T10:00:00Z");

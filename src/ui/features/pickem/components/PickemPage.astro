@@ -64,6 +64,7 @@ const t = createTranslator(locale, "pickem");
     <Leaderboard
       entries={leaderboard}
       you={null}
+      showHits={!groupStage?.league}
       title={t(bracket?.event.status === "finished" ? "hub.final_ranking" : "hub.ranking")}
     />
   )}
