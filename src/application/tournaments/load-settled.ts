@@ -9,12 +9,18 @@ export async function loadSettled<T extends DuePage>(
   load: () => Promise<T | null>,
   getRepository: () => TournamentAdminRepository,
   now: Date,
+  /** Lo que haya que hacer con las series que se acaban de cerrar. No puede frenar la página. */
+  onSettled?: (before: T, after: T) => Promise<unknown>,
 ): Promise<T | null> {
   const page = await load();
   if (!page) return null;
   try {
     if (await settleDueMatches(getRepository(), page, now)) {
-      return (await load()) ?? page;
+      const after = (await load()) ?? page;
+      await onSettled?.(page, after).catch((error: unknown) =>
+        console.error("The settled matches could not be followed up", error),
+      );
+      return after;
     }
   } catch (error) {
     console.error("Due matches could not be settled", error);

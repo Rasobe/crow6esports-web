@@ -24,7 +24,7 @@ async function reportResult(
   page: Page,
   games: readonly { player: TestPlayer; goals: number; rival: TestPlayer; rivalGoals: number }[],
 ) {
-  await page.getByRole("button", { name: "Poner resultado" }).click();
+  await page.getByRole("button", { name: /Poner resultado|Ya hemos jugado/ }).click();
   const dialog = page.getByRole("dialog");
   for (const [index, { player, goals, rival, rivalGoals }] of games.entries()) {
     const n = index + 1;
@@ -96,7 +96,7 @@ test.describe("match day", () => {
     ).toBeVisible();
 
     await beaPage.reload();
-    await expect(beaPage.getByText(/El rival ha puesto/)).toBeVisible();
+    await expect(beaPage.getByText("¿Es correcto? Lo ha puesto el rival")).toBeVisible();
     await beaPage.getByRole("button", { name: "Es correcto", exact: true }).click();
     await expect(beaPage.getByText("Resultado confirmado. ¡Buen partido!")).toBeVisible();
 
@@ -126,7 +126,7 @@ test.describe("match day", () => {
       { player: ana, goals: 2, rival: bea, rivalGoals: 1 },
       { player: ana, goals: 1, rival: bea, rivalGoals: 0 },
     ]);
-    await expect(anaPage.getByText(/Falta que el rival lo confirme/).first()).toBeVisible();
+    await expect(anaPage.getByText(/Falta que el rival/).first()).toBeVisible();
     await beaPage.goto(path);
     await beaPage.getByRole("button", { name: "No es correcto" }).click();
     const dialog = beaPage.getByRole("dialog");

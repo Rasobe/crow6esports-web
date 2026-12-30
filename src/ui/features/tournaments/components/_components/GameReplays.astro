@@ -2,20 +2,24 @@
 import "../game-replays.scss";
 import { REPLAYS_AT_ONCE, type SeriesCoverage } from "@/application/tournaments/game-replays";
 import { createTranslator } from "@/ui/i18n";
+import ReplaySides from "./ReplaySides.astro";
 
 interface Props {
   target: { slug: string; number: number };
   coverage: SeriesCoverage;
   /** Quien mira ha jugado la serie. */
   canUpload: boolean;
+  /** Los nombres de quienes juegan la serie: avisan de un fichero que no es de ella. */
+  players: readonly string[];
   /** Null si ya ha entrado. */
   signInHref: string | null;
 }
 
-const { target, coverage, canUpload, signInHref } = Astro.props;
+const { target, coverage, canUpload, players, signInHref } = Astro.props;
 const { played, counted, inReview } = coverage;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.match.game_replays");
+const tErrors = createTranslator(locale, "tournaments.errors");
 const isComplete = counted >= played;
 const FOLDER = "Documents\\My Games\\Rocket League\\TAGame\\Demos";
 ---
@@ -44,21 +48,68 @@ const FOLDER = "Documents\\My Games\\Rocket League\\TAGame\\Demos";
 
   {!isComplete && canUpload && (
     <>
-      {/* Elegir los ficheros ya los envía: un solo botón */}
+      {/* Elegir los ficheros enseña qué hay en cada uno; se envían al confirmarlos */}
       <form
         method="post"
         action="/api/tournaments/replays"
         enctype="multipart/form-data"
+        class="game-replays__form"
         data-game-replays
         data-astro-reload
         data-max={REPLAYS_AT_ONCE}
+        data-players={JSON.stringify(players)}
+        data-too-many={tErrors("replays_many")}
+        data-failed={tErrors("failed")}
       >
         <input type="hidden" name="slug" value={target.slug} />
         <input type="hidden" name="number" value={target.number} />
-        <label class="game-replays__pick btn btn--primary btn--lg">
-          <span data-busy-label={t("sending")}>{t("send")}</span>
-          <input class="sr-only" type="file" name="replay" accept=".replay" multiple required />
-        </label>
+        <div class="game-replays__preview" role="status" data-preview hidden>
+          <p>{t("check")}</p>
+          <ul class="game-replays__cards" data-preview-list />
+        </div>
+        <div class="game-replays__actions">
+          <button
+            type="submit"
+            class="btn btn--primary btn--lg"
+            data-send
+            data-one={t("confirm_one")}
+            data-many={t("confirm")}
+            data-sending={t("sending")}
+            hidden
+          />
+          <label class="game-replays__pick btn btn--primary btn--lg">
+            <span data-pick-label data-first={t("send")} data-more={t("add_more")}>
+              {t("send")}
+            </span>
+            <input class="sr-only" type="file" name="replay" accept=".replay" multiple />
+          </label>
+        </div>
+        <template>
+          <li class="replay-card">
+            <header class="replay-card__head">
+              <strong data-when />
+              <span class="replay-card__file" data-file />
+              <button type="button" class="replay-card__remove" data-remove>
+                {t("remove")}
+              </button>
+            </header>
+            <p class="replay-card__warning" data-strangers hidden>
+              {t("strangers")}
+            </p>
+            <ReplaySides />
+          </li>
+        </template>
+        <template>
+          <li class="replay-card">
+            <header class="replay-card__head">
+              <strong class="replay-card__file" data-file />
+              <button type="button" class="replay-card__remove" data-remove>
+                {t("remove")}
+              </button>
+            </header>
+            <p class="replay-card__warning">{t("unreadable")}</p>
+          </li>
+        </template>
       </form>
       <details class="game-replays__help">
         <summary>{t("where")}</summary>

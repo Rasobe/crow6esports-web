@@ -60,6 +60,7 @@ import type { AnnouncementRepository } from "@/domain/tournaments/announcement";
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
 import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
 import type { NotificationOutbox } from "@/domain/players/notification";
+import { confirmWaitingReplays, type SettledPage } from "@/application/tournaments/game-replays";
 import type { MatchChat } from "@/domain/tournaments/match-chat";
 import type { TournamentRetention } from "@/domain/tournaments/data-retention";
 import type { EscalationLedger } from "@/domain/tournaments/match-escalation";
@@ -322,6 +323,16 @@ export const container = {
   get receivedGames(): ReceivedGameRepository {
     return createSupabaseReceivedGameRepository(resolveSupabaseClient());
   },
+  /** Al cerrarse una serie: las repeticiones que llegaron con su resultado pasan a contar. */
+  confirmWaitingReplays: (before: Pick<SettledPage, "matches">, after: SettledPage) =>
+    confirmWaitingReplays(
+      {
+        games: container.receivedGames,
+        listLiveGames: (id) => container.broadcasts.listLiveGames(id),
+      },
+      before,
+      after,
+    ),
   get seriesForecasts(): SeriesForecastRepository {
     return createSupabaseSeriesForecastRepository(resolveSupabaseClient());
   },

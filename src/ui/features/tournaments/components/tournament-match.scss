@@ -223,6 +223,7 @@
 
   .match-games {
     display: flex;
+    grid-column: 1 / -1;
     flex-wrap: wrap;
     gap: var(--space-2);
     justify-content: center;
@@ -235,8 +236,7 @@
       font-family: var(--ff-ui);
       font-weight: 700;
       text-align: center;
-      background: var(--bg-surface);
-      border: var(--line-subtle);
+      background: var(--bg-raised);
     }
   }
 
@@ -295,11 +295,20 @@
     color: var(--text-muted);
   }
 
+  // Bajo el marcador: qué falta para que el resultado valga y los dos botones juntos
   .match-result {
     display: grid;
-    flex-basis: 100%;
+    grid-column: 1 / -1;
     gap: var(--space-3);
-    justify-items: start;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .match-result__title {
+    margin: 0;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-lg);
+    font-weight: 700;
   }
 
   .match-result__details {
@@ -321,52 +330,6 @@
     margin-top: var(--space-4);
   }
 
-  .match-result__games {
-    border-collapse: collapse;
-
-    th,
-    td {
-      padding: var(--space-1) var(--space-4) var(--space-1) 0;
-      font-size: var(--fs-sm);
-      text-align: left;
-      overflow-wrap: anywhere;
-    }
-  }
-
-  .match-result__goals {
-    width: 5rem;
-    min-height: 3.25rem;
-    font-family: var(--ff-ui);
-    font-size: var(--fs-xl);
-    color: var(--text-primary);
-    text-align: center;
-    color-scheme: dark;
-    background: var(--bg-base);
-    border: 1px solid var(--border-soft);
-
-    &:focus-visible {
-      outline: 2px solid var(--brand);
-      outline-offset: 2px;
-    }
-  }
-
-  .match-result__evidence {
-    display: grid;
-    gap: var(--space-2);
-    max-width: 100%;
-    font-size: var(--fs-md);
-    color: var(--text-secondary);
-
-    input {
-      max-width: 100%;
-    }
-  }
-
-  .match-result__evidence-help {
-    font-size: var(--fs-sm);
-    color: var(--text-muted);
-  }
-
   // Llamar a un admin: un aviso con su botón, que se vea que es algo que se puede hacer
   .match-help {
     display: flex;
@@ -380,6 +343,30 @@
 
     @include below(sm) {
       padding: var(--space-4);
+    }
+  }
+
+  .match-help--quiet {
+    padding: var(--space-3) var(--space-5);
+    background: none;
+    border: var(--line-subtle);
+
+    .match-help__icon {
+      display: none;
+    }
+
+    .match-help__title {
+      font-size: var(--fs-md);
+    }
+
+    .match-help__body .match-desk__text {
+      display: none;
+    }
+
+    .btn.match-help__call:not([type="submit"]) {
+      color: var(--text-secondary);
+      background: none;
+      border-color: var(--border-soft);
     }
   }
 

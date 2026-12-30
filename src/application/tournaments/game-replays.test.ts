@@ -9,7 +9,12 @@ import type { ReplayGame } from "@/domain/tournaments/replay-header";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { MyEntry } from "@/domain/tournaments/tournament.repository";
-import { addGameReplays, getSeriesCoverage } from "./game-replays";
+import {
+  addGameReplays,
+  addReportReplays,
+  confirmWaitingReplays,
+  getSeriesCoverage,
+} from "./game-replays";
 
 const mine = [{ id: "halcones", name: "Halcones" }] as unknown as MyEntry[];
 const tournament = {
@@ -184,5 +189,64 @@ describe("addGameReplays", () => {
     const closed = { ok: false, error: "replay_closed" };
     expect(await add([replay()], { on: match("m1") })).toEqual(closed);
     expect(await add([replay()], { on: { ...series, isForfeit: true } })).toEqual(closed);
+  });
+});
+
+describe("replays sent with the result", () => {
+  const open = match("m1");
+  const page = (on: TournamentMatch) => ({
+    tournament,
+    match: on,
+    matches: [on],
+    entries: [HALCONES, NEBULA],
+  });
+  const report = async (
+    stored: ReturnType<typeof setup>,
+    on: TournamentMatch,
+    replays: ReplayGame[],
+  ) =>
+    addReportReplays(
+      { games: stored.games, listLiveGames: async () => new Map() },
+      page(on),
+      "halcones",
+      replays,
+    );
+  const settle = async (stored: ReturnType<typeof setup>, before = open, after = series) =>
+    confirmWaitingReplays(
+      { games: stored.games, listLiveGames: async () => new Map() },
+      page(before),
+      page(after),
+    );
+
+  it("wait without counting until the series is closed", async () => {
+    const stored = setup();
+    await report(stored, open, [replay(), second]);
+    // Corregir el resultado las vuelve a mandar
+    await report(stored, open, [replay(), second]);
+    expect(stored.all.map(({ status }) => status)).toEqual(["pending", "pending"]);
+    await settle(stored, open, open);
+    expect(stored.all.map(({ status }) => status)).toEqual(["pending", "pending"]);
+    await settle(stored);
+    expect(stored.all.map(({ status }) => status)).toEqual(["confirmed", "confirmed"]);
+  });
+
+  it("leaves to the staff the ones that do not fit the final result", async () => {
+    const stored = setup();
+    await report(stored, open, [replay({ goals: { blue: 5, orange: 4 } })]);
+    await settle(stored);
+    expect(stored.all.map(({ status }) => status)).toEqual(["pending"]);
+  });
+
+  it("does not touch a series that was already closed", async () => {
+    const stored = setup();
+    await report(stored, open, [replay()]);
+    await settle(stored, series);
+    expect(stored.all[0]?.status).toBe("pending");
+  });
+
+  it("count at once when the result is settled", async () => {
+    const stored = setup();
+    await report(stored, series, [replay(), second]);
+    expect(stored.all.map(({ status }) => status)).toEqual(["confirmed", "confirmed"]);
   });
 });

@@ -1,5 +1,5 @@
 import type { SeriesSlot } from "@/domain/brackets/series";
-import type { TournamentEntry } from "./entry";
+import type { EntryPlayer, TournamentEntry } from "./entry";
 import {
   GAME_SIDES,
   slotOf,
@@ -76,7 +76,7 @@ function likeness(
 /** Quién es cada jugador de un equipo, empezando por los parecidos más claros. */
 export function matchPlayers(
   players: readonly GamePlayer[],
-  roster: Pick<Roster, "players">,
+  roster: { players: readonly Pick<EntryPlayer, "publicId" | "displayName">[] },
   accounts: KnownAccounts,
 ): Map<number, string> {
   const pairs = players

@@ -2,29 +2,29 @@
 import type { MatchSeat } from "@/application/tournaments/match-desk";
 import {
   answerDeadline,
-  reportBlocker,
   reportVerdict,
   seriesScore,
   type MatchReport,
 } from "@/domain/tournaments/match-report";
-import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
 import { reportFormState } from "../../lib/report-view";
 import MatchAction from "./MatchAction.astro";
 
 interface Props {
-  match: TournamentMatch;
   target: { slug: string; number: number };
   seat: MatchSeat;
   reports: MatchReport[];
   names: Record<"a" | "b", string>;
+  /** La ventana para poner o corregir el suyo; null si no puede. */
+  dialogId: string | null;
+  hasTwoTeams: boolean;
 }
 
-const { match, target, seat, reports, names } = Astro.props;
+const { target, seat, reports, names, dialogId, hasTwoTeams } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.match.report");
 const { entry, slot } = seat;
-const { mine, rival, lacksEvidence } = reportFormState(reports, slot);
+const { mine, rival, lacksEvidence, key } = reportFormState(reports, slot);
 
 /** Sin salto de línea dentro de un marcador. */
 const score = (a: number, b: number) => `${a}\u2060-\u2060${b}`;
@@ -36,43 +36,55 @@ const summary = ({ games }: MatchReport) => {
 const verdict = reportVerdict(reports, new Date());
 const deadline = (report: MatchReport) => formatWeekdayTime(locale, answerDeadline(report));
 
-let lines = [t("hint")];
+// Con un solo resultado, el marcador ya se ve arriba en grande
+let title = t("waiting_title");
+let lines: string[] = [];
 if (mine && rival) {
-  lines = [
-    t(verdict.kind === "conflict" ? "conflict" : "disputed"),
-    t("mine", { result: summary(mine) }),
-    t("rival", { result: summary(rival) }),
-  ];
+  title = t(verdict.kind === "conflict" ? "conflict_title" : "disputed_title");
+  lines = [t("mine", { result: summary(mine) }), t("rival", { result: summary(rival) })];
   if (verdict.kind === "conflict") {
     const time = formatWeekdayTime(locale, verdict.until);
-    lines.push(t(lacksEvidence ? "conflict_evidence" : "conflict_waiting", { time }));
-  }
+    lines.push(
+      t("conflict"),
+      t(lacksEvidence ? "conflict_evidence" : "conflict_waiting", { time }),
+    );
+  } else lines.push(t("disputed"));
 } else if (mine) {
-  lines = [t("mine", { result: summary(mine) }), t("waiting", { time: deadline(mine) })];
+  lines = [t("waiting", { time: deadline(mine) })];
 } else if (rival) {
-  lines = [t("rival", { result: summary(rival) }), t("answer", { time: deadline(rival) })];
+  title = t("answer_title");
+  lines = [t("answer", { time: deadline(rival) })];
 }
 if (mine?.evidenceFile) lines.push(t("evidence_sent"));
-const isOpen = reportBlocker(match, new Date()) === null;
+if (!entry.canManage) lines.push(t("managers"));
 ---
 
-{isOpen && (
-  <div class="match-result">
-    {lines.map((line) => (
-      <p class="match-desk__text">{line}</p>
-    ))}
-    {!entry.canManage && <p class="match-desk__text">{t("managers")}</p>}
-
-    {entry.canManage && rival && (
-      <MatchAction
-        intent="confirm_report"
-        {...target}
-        entryId={entry.id}
-        reportedAt={rival.reportedAt}
-        label={t(mine ? "accept_rival" : "confirm")}
-        confirm={mine && t("confirm_rival")}
-        isSecondary={Boolean(mine)}
-      />
-    )}
-  </div>
-)}
+<div class="match-result">
+  <p class="match-result__title">
+    {hasTwoTeams && `${entry.name}: `}
+    {title}
+  </p>
+  {lines.map((line) => (
+    <p class="match-desk__text">{line}</p>
+  ))}
+  {entry.canManage && (
+    <div class="match-versus__actions">
+      {rival && (
+        <MatchAction
+          intent="confirm_report"
+          {...target}
+          entryId={entry.id}
+          reportedAt={rival.reportedAt}
+          label={t(mine ? "accept_rival" : "confirm")}
+          confirm={mine && t("confirm_rival")}
+          isSecondary={Boolean(mine)}
+        />
+      )}
+      {dialogId && (
+        <button type="button" class="btn btn--outline btn--md" data-dialog-open={dialogId}>
+          {t(key)}
+        </button>
+      )}
+    </div>
+  )}
+</div>

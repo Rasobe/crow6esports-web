@@ -68,13 +68,174 @@
       outline-offset: -5px;
     }
 
-    &[data-busy] {
-      pointer-events: none;
-      opacity: 0.6;
+    @include below(sm) {
+      width: 100%;
+    }
+  }
+
+  .game-replays__form {
+    display: grid;
+    gap: var(--space-4);
+
+    &[data-busy] .game-replays__pick,
+    &[data-busy] .replay-card__remove {
+      visibility: hidden;
+    }
+  }
+
+  .game-replays__preview {
+    display: grid;
+    gap: var(--space-3);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .game-replays__cards {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .game-replays__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+
+    [hidden] {
+      display: none;
     }
 
     @include below(sm) {
+      .btn {
+        width: 100%;
+      }
+    }
+  }
+
+  .replay-card {
+    display: grid;
+    gap: var(--space-3);
+    min-width: 0;
+    padding: var(--space-4);
+    background: var(--bg-raised);
+  }
+
+  .replay-card__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+  }
+
+  .replay-card__file {
+    flex: 1 1 8rem;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .replay-card__remove {
+    padding: var(--space-1) var(--space-2);
+    font: inherit;
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+    text-decoration: underline;
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+    }
+  }
+
+  .replay-card__warning {
+    font-size: var(--fs-md);
+    color: var(--warning);
+  }
+
+  .replay-card__sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .replay-card__side {
+    --side: var(--team-blue);
+
+    min-width: 0;
+    padding-top: var(--space-2);
+    border-top: 3px solid var(--side);
+
+    &[data-side="orange"] {
+      --side: var(--team-orange);
+    }
+
+    h3 {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin: 0;
+      font-family: var(--ff-ui);
+      font-size: var(--fs-md);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    &[data-winner] h3 {
+      color: var(--text-primary);
+    }
+
+    h3 strong {
+      font-family: var(--ff-display);
+      font-size: var(--fs-2xl);
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    table {
       width: 100%;
+      font-size: var(--fs-sm);
+      font-variant-numeric: tabular-nums;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: var(--space-1);
+      text-align: center;
+    }
+
+    th:first-child {
+      width: 40%;
+      padding-left: 0;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+
+    thead th {
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    tbody tr {
+      border-top: var(--line-subtle);
     }
   }
 

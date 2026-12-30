@@ -7,12 +7,11 @@ import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import type { StaffNotifier } from "@/domain/tournaments/admin-call";
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
 import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
-import { readReplayHeader, type ReplayGame } from "@/domain/tournaments/replay-header";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import { isSameOriginStrict, jsonError } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
-import { submittedGameSchema } from "./game-feed-handler";
 import { matchTargetSchema } from "./match-schemas";
+import { readReplayFile } from "./replay-file";
 import { replayReviewMessage } from "./staff-messages";
 
 interface Deps {
@@ -26,13 +25,6 @@ interface Deps {
 
 /** El navegador manda solo la cabecera de cada repetición, unos 15 KB. */
 const MAX_BODY = 1024 * 1024;
-
-/** Los datos salen del fichero: se validan igual que los del PC que retransmite. */
-async function readReplay(file: Blob): Promise<ReplayGame | null> {
-  const replay = readReplayHeader(new Uint8Array(await file.arrayBuffer()));
-  const game = submittedGameSchema.safeParse(replay);
-  return replay && game.success ? { ...game.data, startedAt: replay.startedAt } : null;
-}
 
 async function readForm(request: Request) {
   if (Number(request.headers.get("content-length")) > MAX_BODY) return null;
@@ -66,7 +58,7 @@ export function createGameReplayHandler(deps: Deps) {
       );
       if (!page) return jsonError("not_found", 404);
       const mine = await context.tournamentsFor().myEntries(form.slug);
-      const read = await Promise.all(form.files.map(readReplay));
+      const read = await Promise.all(form.files.map(readReplayFile));
       const replays = read.filter((replay) => replay !== null);
       const result = await addGameReplays(
         {
