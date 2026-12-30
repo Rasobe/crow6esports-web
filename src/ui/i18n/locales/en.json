@@ -2043,7 +2043,8 @@
       "pages_label": "Player pages",
       "previous": "Previous",
       "next": "Next",
-      "page": "Page {page} of {pages}"
+      "page": "Page {page} of {pages}",
+      "badges_link": "Badges"
     },
     "teams_title": "Teams",
     "teams_owner": "Owner",
@@ -2063,6 +2064,79 @@
       "submit": "Create my profile",
       "name": "Player name",
       "name_hint": "Everyone will see it on your profile, in the leaderboard and in tournaments. Use your nickname rather than your real name."
+    }
+  },
+  "badges": {
+    "seo": {
+      "title": "Community badges",
+      "description": "The badges you earn at Crow 6 eSports by playing tournaments, uploading replays and getting predictions right."
+    },
+    "title": "Badges",
+    "how_link": "How to earn them",
+    "groups": {
+      "unique": "Only for the best",
+      "community": "For the whole community"
+    },
+    "unique_note": "Tournaments leave 24 hours to upload the replays. Then the badges are awarded.",
+    "items": {
+      "mvp": {
+        "name": "MVP",
+        "how": "The best average score in the tournament, with all your team's replays uploaded.",
+        "earned": "{n} average score per game.",
+        "earned_one": "1 average score per game."
+      },
+      "top_scorer": {
+        "name": "Top scorer",
+        "how": "More goals than anyone else in a Crow 6 tournament.",
+        "earned": "{n} goals in the tournament.",
+        "earned_one": "1 goal in the tournament."
+      },
+      "wall": {
+        "name": "Brick wall",
+        "how": "More saves than anyone else in a Crow 6 tournament.",
+        "earned": "{n} saves in the tournament.",
+        "earned_one": "1 save in the tournament."
+      },
+      "oracle": {
+        "name": "Oracle",
+        "how": "Finish first in a set of predictions.",
+        "earned": "Finished first in a set of predictions."
+      },
+      "hat_trick": {
+        "name": "Hat-trick",
+        "how": "Score 3 goals in a single tournament game.",
+        "earned": "{n} goals in a single game."
+      },
+      "black_box": {
+        "name": "Black box",
+        "how": "Your team uploads the replays of all its games in a tournament.",
+        "earned": "Their team uploaded the replays of all its games."
+      },
+      "bot_breaker": {
+        "name": "Botbreaker",
+        "how": "Finish a set of predictions ahead of the AI.",
+        "earned": "Finished a set of predictions ahead of the AI."
+      },
+      "hatchling": {
+        "name": "Hatchling",
+        "how": "Play your first Crow 6 tournament.",
+        "earned": "Played their first Crow 6 tournament."
+      },
+      "first_footprint": {
+        "name": "First footprint",
+        "how": "Be one of the first 100 accounts on the site.",
+        "earned": "One of the first 100 accounts on the site."
+      }
+    },
+    "share": "Share",
+    "share_title": "{name} has the {badge} badge from Crow 6",
+    "copied": "Link copied",
+    "close": "Close",
+    "picker": {
+      "title": "Your badge",
+      "text": "Choose the one shown next to your name.",
+      "none": "None",
+      "missing": "Still to earn: {badge}"
     }
   },
   "signin": {
@@ -2797,25 +2871,25 @@
         "goals": "Top scorer",
         "saves": "Most saves",
         "assists": "Most assists",
-        "mvps": "Tournament MVP"
+        "mvp": "Tournament MVP"
       },
       "units": {
         "goals": "goals",
         "saves": "saves",
         "assists": "assists",
-        "mvps": "times MVP"
+        "mvp": "average score"
       },
       "units_one": {
         "goals": "goal",
         "saves": "save",
         "assists": "assist",
-        "mvps": "time MVP"
+        "mvp": "average score"
       },
       "in_games": "in {n} games",
       "in_games_one": "in 1 game",
       "tied": "Tied with {names}",
       "table": "All players",
-      "table_help": "MVP: games in which they had the highest score on the winning team.",
+      "table_help": "Tournament MVP: the best average score, with at least {n} games (or as many as whoever played most) and every replay from their team. In the table, MVP counts the games in which they were the best on the winning team.",
       "columns": {
         "player": "Player",
         "games": "Games",
@@ -2939,6 +3013,7 @@
         "retention": "Expired data deletion",
         "announcements": "Discord announcements",
         "indexing": "Search engine notices",
+        "badges": "Badges",
         "pickemMorning": "Daily predictions summary"
       },
       "every": {

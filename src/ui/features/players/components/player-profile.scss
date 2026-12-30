@@ -36,8 +36,20 @@
     gap: var(--space-6) var(--space-8);
   }
 
-  .player-hero__frame {
+  .player-hero__portrait {
+    position: relative;
     grid-area: frame;
+    width: max-content;
+  }
+
+  .player-hero__pin {
+    --pin-size: clamp(3.5rem, 8vw, 4.75rem);
+    position: absolute;
+    right: calc(var(--space-5) * -1);
+    bottom: calc(var(--space-5) * -1);
+  }
+
+  .player-hero__frame {
     display: grid;
     place-items: center;
     width: clamp(6.5rem, 16vw, 10rem);

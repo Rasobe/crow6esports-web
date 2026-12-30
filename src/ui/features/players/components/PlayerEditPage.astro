@@ -1,7 +1,9 @@
 ---
 import "./player-profile.scss";
 import "@/ui/shared/components/button/button.scss";
+import type { PlayerBadges } from "@/domain/players/badge";
 import { rankForMmr, type MmrCutoffs } from "@/domain/players/mmr-ranks";
+import { BadgePicker } from "@/ui/features/badges/components";
 import type { EditableProfile } from "@/domain/players/player-account.repository";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import {
@@ -36,9 +38,11 @@ interface Props {
   cutoffs: MmrCutoffs;
   /** Si tiene activados los recordatorios por correo; null si no se ha podido leer. */
   reminders: boolean | null;
+  /** Null si no se han podido leer: entonces no salen. */
+  badges: PlayerBadges | null;
 }
 
-const { state, saved, error, cutoffs, reminders } = Astro.props;
+const { state, saved, error, cutoffs, reminders, badges } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const te = createTranslator(locale, "players.edit");
@@ -139,6 +143,8 @@ const ranksLocked = state.kind === "ready" && !state.profile.trackerUrl;
       <CreateProfileForm suggestedName={state.suggestedName} />
     </section>
   )}
+
+  {state.kind === "ready" && badges && <BadgePicker badges={badges} />}
 
   {state.kind === "ready" && (
     <form class="player-edit player-panel" method="post" action="/api/players/profile">

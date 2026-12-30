@@ -1,8 +1,15 @@
 ---
 import "../tournament-stats.scss";
 import type { PublicEntry } from "@/domain/tournaments/entry";
-import type { PlayerTotals, TournamentStats } from "@/domain/tournaments/tournament-stats";
+import type { Badge } from "@/domain/players/badge";
+import {
+  MVP_MIN_GAMES,
+  type LeaderStat,
+  type PlayerTotals,
+  type TournamentStats,
+} from "@/domain/tournaments/tournament-stats";
 import { createTranslator, localizePath } from "@/ui/i18n";
+import { BadgePin } from "@/ui/shared/components";
 import { playerPath } from "@/ui/shared/lib/player-path";
 
 interface Props {
@@ -15,6 +22,12 @@ const { stats, entries, isSolo } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.stats");
 const COLUMNS = ["goals", "assists", "saves", "shots", "mvps"] as const;
+/** Las que dan insignia al acabar. */
+const PINS: Partial<Record<LeaderStat, Badge>> = {
+  mvp: "mvp",
+  goals: "top_scorer",
+  saves: "wall",
+};
 const teams = new Map(entries.map((entry) => [entry.id, entry.name]));
 const teamOf = (player: PlayerTotals) => (isSolo ? null : teams.get(player.entryId));
 const hrefOf = ({ publicId }: PlayerTotals) =>
@@ -48,6 +61,7 @@ const counted = (key: string, n: number) =>
             {t("tied", { names: tied.map(({ name }) => name).join(", ") })}
           </p>
         )}
+        {PINS[stat] && <BadgePin badge={PINS[stat]} isDecorative class="stat-leader__pin" />}
       </li>
     ))}
   </ul>
@@ -82,5 +96,5 @@ const counted = (key: string, n: number) =>
       </tbody>
     </table>
   </div>
-  <p class="tournament-stats__help">{t("table_help")}</p>
+  <p class="tournament-stats__help">{t("table_help", { n: MVP_MIN_GAMES })}</p>
 </section>

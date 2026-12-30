@@ -13,6 +13,7 @@ const account = (profile: unknown): PlayerAccountRepository => ({
   saveDetails: vi.fn(),
   saveAvatar: vi.fn().mockResolvedValue(undefined),
   needsSiteTerms: vi.fn().mockResolvedValue(false),
+  saveFeaturedBadge: vi.fn(),
   acceptSiteTerms: vi.fn(),
 });
 

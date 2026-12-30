@@ -99,7 +99,8 @@ test.describe.serial("games received from the streaming PC", () => {
     const stats = viewer.locator(".tournament-stats");
     await expect(stats.locator("[data-stat='goals']")).toContainText(ana.name);
     await expect(stats.locator("[data-stat='saves']")).toContainText(bea.name);
-    await expect(stats.locator("[data-stat='mvps']")).toContainText(ana.name);
+    // El MVP es por puntos: Bea pierde, pero con sus seis paradas hace 400 y Ana, 350
+    await expect(stats.locator("[data-stat='mvp']")).toContainText(bea.name);
 
     await admin.keyboard.press("z");
     await expect(scores.filter({ hasText: "1" })).toHaveCount(0);

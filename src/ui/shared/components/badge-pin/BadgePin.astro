@@ -1,0 +1,31 @@
+---
+import "./badge-pin.scss";
+import type { Badge } from "@/domain/players/badge";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  badge: Badge;
+  /** Con el nombre ya escrito al lado, la imagen no lo repite a un lector de pantalla. */
+  isDecorative?: boolean;
+  /** En gris: todavía no la tiene. */
+  isMissing?: boolean;
+  isLazy?: boolean;
+  class?: string;
+}
+
+const { badge, isDecorative = false, isMissing = false, isLazy = false } = Astro.props;
+const t = createTranslator(Astro.locals.locale, "badges.items");
+const name = t(`${badge}.name`);
+---
+
+<img
+  class:list={["badge-pin", isMissing && "badge-pin--missing", Astro.props.class]}
+  src={`/images/badges/${badge}.svg`}
+  alt={isDecorative ? "" : name}
+  title={isDecorative ? undefined : name}
+  width="120"
+  height="120"
+  loading={isLazy ? "lazy" : undefined}
+  decoding="async"
+  data-badge={badge}
+/>

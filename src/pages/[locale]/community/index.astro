@@ -1,6 +1,7 @@
 ---
 import { ROUTES } from "@config/routes";
 import { listPlayers } from "@/application/players/list-players";
+import type { Badge } from "@/domain/players/badge";
 import type { DirectoryPlayer } from "@/domain/players/player-directory";
 import { container } from "@/infrastructure/container";
 import { PlayersDirectoryPage } from "@/ui/features/players/components";
@@ -16,8 +17,15 @@ try {
 } catch (error) {
   console.error("Player directory could not be loaded", error);
 }
+let badges = new Map<string, Badge>();
+try {
+  badges = await container.badgeDirectory.listShown();
+} catch (error) {
+  // Sin ellas el listado sigue sirviendo
+  console.error("Community badges could not be loaded", error);
+}
 ---
 
 <LocaleLayout title={t("title")} description={t("description")} path={ROUTES.players} noindex>
-  <PlayersDirectoryPage players={players} />
+  <PlayersDirectoryPage players={players} badges={badges} />
 </LocaleLayout>

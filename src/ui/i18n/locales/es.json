@@ -2043,7 +2043,8 @@
       "pages_label": "Páginas de jugadores",
       "previous": "Anterior",
       "next": "Siguiente",
-      "page": "Página {page} de {pages}"
+      "page": "Página {page} de {pages}",
+      "badges_link": "Insignias"
     },
     "teams_title": "Equipos",
     "teams_owner": "Dueño",
@@ -2063,6 +2064,79 @@
       "submit": "Crear mi perfil",
       "name": "Nombre de jugador",
       "name_hint": "Lo verá todo el mundo en tu perfil, en el ranking y en los torneos. Mejor tu nick que tu nombre real."
+    }
+  },
+  "badges": {
+    "seo": {
+      "title": "Insignias de la comunidad",
+      "description": "Las insignias que se ganan en Crow 6 eSports jugando torneos, subiendo las replays y acertando predicciones."
+    },
+    "title": "Insignias",
+    "how_link": "Cómo se consiguen",
+    "groups": {
+      "unique": "Solo para el mejor",
+      "community": "Para toda la comunidad"
+    },
+    "unique_note": "En los torneos hay 24 horas para subir las replays. Después se dan las insignias.",
+    "items": {
+      "mvp": {
+        "name": "MVP",
+        "how": "La mejor media de puntos del torneo, con todas las replays de tu equipo subidas.",
+        "earned": "{n} puntos de media por partida.",
+        "earned_one": "1 punto de media por partida."
+      },
+      "top_scorer": {
+        "name": "Máximo goleador",
+        "how": "Más goles que nadie en un torneo de Crow 6.",
+        "earned": "{n} goles en el torneo.",
+        "earned_one": "1 gol en el torneo."
+      },
+      "wall": {
+        "name": "Muralla",
+        "how": "Más paradas que nadie en un torneo de Crow 6.",
+        "earned": "{n} paradas en el torneo.",
+        "earned_one": "1 parada en el torneo."
+      },
+      "oracle": {
+        "name": "Oráculo",
+        "how": "Queda primero en unas predicciones.",
+        "earned": "Quedó primero en unas predicciones."
+      },
+      "hat_trick": {
+        "name": "Hat-trick",
+        "how": "Marca 3 goles en una partida de un torneo.",
+        "earned": "{n} goles en una sola partida."
+      },
+      "black_box": {
+        "name": "Caja negra",
+        "how": "Tu equipo sube las replays de todas sus partidas de un torneo.",
+        "earned": "Su equipo subió las replays de todas sus partidas."
+      },
+      "bot_breaker": {
+        "name": "Rompebots",
+        "how": "Acaba unas predicciones por delante de la IA.",
+        "earned": "Acabó unas predicciones por delante de la IA."
+      },
+      "hatchling": {
+        "name": "Cascarón",
+        "how": "Juega tu primer torneo de Crow 6.",
+        "earned": "Jugó su primer torneo de Crow 6."
+      },
+      "first_footprint": {
+        "name": "Primera huella",
+        "how": "Sé una de las 100 primeras cuentas de la web.",
+        "earned": "Una de las 100 primeras cuentas de la web."
+      }
+    },
+    "share": "Compartir",
+    "share_title": "{name} tiene la insignia {badge} de Crow 6",
+    "copied": "Enlace copiado",
+    "close": "Cerrar",
+    "picker": {
+      "title": "Tu insignia",
+      "text": "Elige la que sale junto a tu nombre.",
+      "none": "Ninguna",
+      "missing": "Te falta: {badge}"
     }
   },
   "signin": {
@@ -2797,25 +2871,25 @@
         "goals": "Máximo goleador",
         "saves": "Más paradas",
         "assists": "Más asistencias",
-        "mvps": "MVP del torneo"
+        "mvp": "MVP del torneo"
       },
       "units": {
         "goals": "goles",
         "saves": "paradas",
         "assists": "asistencias",
-        "mvps": "veces MVP"
+        "mvp": "puntos de media"
       },
       "units_one": {
         "goals": "gol",
         "saves": "parada",
         "assists": "asistencia",
-        "mvps": "vez MVP"
+        "mvp": "punto de media"
       },
       "in_games": "en {n} partidas",
       "in_games_one": "en 1 partida",
       "tied": "Empatado con {names}",
       "table": "Todos los jugadores",
-      "table_help": "MVP: partidas en las que fue quien más puntos hizo del equipo que ganó.",
+      "table_help": "MVP del torneo: la mejor media de puntos, con al menos {n} partidas (o tantas como quien más jugó) y todas las repeticiones de su equipo. En la tabla, MVP son las partidas en las que fue el mejor del equipo ganador.",
       "columns": {
         "player": "Jugador",
         "games": "Partidas",
@@ -2939,6 +3013,7 @@
         "retention": "Borrado de datos caducados",
         "announcements": "Anuncios en Discord",
         "indexing": "Aviso a buscadores",
+        "badges": "Insignias",
         "pickemMorning": "Resumen diario de predicciones"
       },
       "every": {

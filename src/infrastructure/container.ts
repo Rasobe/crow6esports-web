@@ -58,6 +58,8 @@ import type {
 import type { ChatModeration } from "@/domain/tournaments/chat-moderation";
 import type { AnnouncementRepository } from "@/domain/tournaments/announcement";
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
+import type { BadgeDirectory } from "@/domain/players/badge";
+import type { BadgeLedger } from "@/domain/tournaments/tournament-badges";
 import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
 import type { NotificationOutbox } from "@/domain/players/notification";
 import { confirmWaitingReplays, type SettledPage } from "@/application/tournaments/game-replays";
@@ -101,6 +103,10 @@ import { createSupabasePlayerSession } from "./pickem/supabase-player-auth";
 import { createSupabasePickemRepository } from "./pickem/pickem.supabase-repository";
 import { createSupabaseTeamLogoStore } from "./pickem/team-logo.supabase-store";
 import { createSupabasePlayerAccountRepository } from "./players/player-account.supabase-repository";
+import {
+  createSupabaseBadgeDirectory,
+  createSupabaseBadgeLedger,
+} from "./players/badge.supabase-repository";
 import { createSupabasePublicPlayerDirectory } from "./players/public-player.supabase-directory";
 import { createSupabaseRankReviewRepository } from "./players/rank-review.supabase-repository";
 import { createSupabasePlayerAdminRepository } from "./players/player-admin.supabase-repository";
@@ -372,6 +378,12 @@ export const container = {
   },
   get escalationLedger(): EscalationLedger {
     return createSupabaseEscalationLedger(resolveSupabaseClient());
+  },
+  get badgeDirectory(): BadgeDirectory {
+    return createSupabaseBadgeDirectory(resolveSupabaseClient());
+  },
+  get badgeLedger(): BadgeLedger {
+    return createSupabaseBadgeLedger(resolveSupabaseClient());
   },
   get publicPlayerDirectory(): PublicPlayerDirectory {
     return createSupabasePublicPlayerDirectory(resolveSupabaseClient());

@@ -1,10 +1,12 @@
 ---
 import "./players-directory.scss";
 import "@/ui/shared/components/button/button.scss";
+import type { Badge } from "@/domain/players/badge";
 import type { DirectoryPlayer } from "@/domain/players/player-directory";
 import { discordAvatarAt, discordAvatarSrc } from "@/domain/players/public-player";
 import { createTranslator, localizePath } from "@/ui/i18n";
-import { PageHeader } from "@/ui/shared/components";
+import { BadgePin, PageHeader } from "@/ui/shared/components";
+import { BADGES_PATH } from "@/ui/shared/lib/badge-path";
 import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import { signInHref } from "@/ui/shared/lib/sign-in";
 import { rankLabel } from "../lib/rank-label";
@@ -13,9 +15,11 @@ import { avatarInitial } from "@/ui/shared/lib/initial";
 
 interface Props {
   players: DirectoryPlayer[];
+  /** La insignia que enseña cada uno, por su id público. */
+  badges?: ReadonlyMap<string, Badge>;
 }
 
-const { players } = Astro.props;
+const { players, badges } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const editPath = localizePath(locale, PLAYER_EDIT_PATH);
@@ -29,6 +33,7 @@ const cards = players.map((player) => ({
   href: localizePath(locale, playerPath(player.publicId)),
   avatar: discordAvatarSrc(player.avatarUrl),
   initial: avatarInitial(player.displayName),
+  badge: badges?.get(player.publicId) ?? null,
   rankText: player.bestRank ? rankLabel(t, player.bestRank.rank) : null,
 }));
 ---
@@ -62,6 +67,9 @@ const cards = players.map((player) => ({
               ? t("directory.count_one")
               : t("directory.count", { n: cards.length })}
           </p>
+          <a class="directory__badges" href={localizePath(locale, BADGES_PATH)}>
+            {t("directory.badges_link")} →
+          </a>
         </div>
 
         <ul class="directory__grid">
@@ -108,6 +116,9 @@ const cards = players.map((player) => ({
                     <span class="player-tile__unranked">{t("directory.no_rank")}</span>
                   )}
                 </span>
+                {player.badge && (
+                  <BadgePin badge={player.badge} isLazy class="player-tile__badge" />
+                )}
               </a>
             </li>
           ))}
