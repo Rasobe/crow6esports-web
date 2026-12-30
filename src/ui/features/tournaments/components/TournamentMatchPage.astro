@@ -60,6 +60,8 @@ interface Props {
   /** Cuántas partidas de la serie tienen estadísticas; null si no puede tenerlas. */
   coverage: SeriesCoverage | null;
   isSignedIn: boolean;
+  /** La copia compartida para quien solo mira; null para quien juega el partido. */
+  liveQuery: string | null;
   /** La serie sale ahora en la retransmisión del torneo. */
   isOnAir: boolean;
   /** La predicción de la IA para los equipos que la juegan; null si no la hay. */
@@ -77,6 +79,7 @@ const {
   replaySeats,
   coverage,
   isSignedIn,
+  liveQuery,
   isOnAir,
   forecast,
   done,
@@ -163,7 +166,8 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
 <tournament-page
   class="tournament"
   data-live={String(tournament.status === "live")}
-  data-refresh-ms={liveRefreshMs(context)}
+  data-refresh-ms={liveRefreshMs(context, liveQuery !== null)}
+  data-live-query={liveQuery}
 >
   <a class="tournament-link match-page__back" href={backHref}>
     ← {tournament.name}

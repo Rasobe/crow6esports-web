@@ -37,6 +37,10 @@ import StreamPlayer from "./_components/StreamPlayer.astro";
 interface Props {
   page: TournamentPageData;
   viewer: TournamentViewer;
+  /** Las inscripciones de quien mira, para resaltar sus partidos. */
+  mine: ReadonlySet<string>;
+  /** La dirección de la copia compartida de una pestaña; null si tiene que pedir la suya. */
+  liveQuery: ((tab: string) => string) | null;
   /** Pestaña pedida en la URL; si no existe se abre la primera. */
   tab: string | null;
   /** Equipo elegido para inscribir, si el jugador gestiona varios. */
@@ -52,6 +56,8 @@ interface Props {
 const {
   page,
   viewer,
+  mine,
+  liveQuery,
   tab,
   teamId,
   done,
@@ -83,7 +89,6 @@ const current = tab && tabs.includes(tab) ? tab : tabs[0]!;
 const accepted = entries.filter((entry) => entry.status === "accepted").length;
 const names = new Map(entries.map((entry) => [entry.id, entry.name]));
 const nameOf = (id: string | null) => (id && names.get(id)) || t("tbd");
-const mine = new Set(viewer.kind === "ready" ? viewer.player.entries.map(({ id }) => id) : []);
 const next = tournament.status === "live" ? nextMatchOf(matches, mine) : null;
 const context = createMatchContext(page, mine);
 const nextNumber = next && context.numbers.get(next.id);
@@ -139,7 +144,8 @@ const facts = [
 <tournament-page
   class="tournament"
   data-live={String(tournament.status === "live")}
-  data-refresh-ms={liveRefreshMs(context)}
+  data-refresh-ms={liveRefreshMs(context, liveQuery !== null)}
+  data-live-query={liveQuery?.(current)}
 >
   <div class="tournament__head" data-live-region="head">
     <header class:list={["tournament-hero", tournament.logo && "tournament-hero--with-logo"]}>

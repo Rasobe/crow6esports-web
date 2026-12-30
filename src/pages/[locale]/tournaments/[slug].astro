@@ -15,6 +15,7 @@ import { TournamentPage } from "@/ui/features/tournaments/components";
 import type { TournamentViewer } from "@/ui/features/tournaments/components/_components/RegistrationPanel.astro";
 import { createTranslator, formatDateTime, localizePath } from "@/ui/i18n";
 import { LocaleLayout } from "@/ui/layouts";
+import { liveCopyQuery, readLiveCopy, shareLiveCopy } from "@/ui/routing/live-copy";
 import { asUnavailable } from "@/ui/routing/unavailable";
 import { JsonLd } from "@/ui/shared/components";
 import { pageBreadcrumbs } from "@/ui/shared/lib/page-breadcrumbs";
@@ -66,7 +67,10 @@ const announcements = await container.announcements
     return [];
   });
 
-const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const params = Astro.url.searchParams;
+// La copia que comparten quienes miran no lee la sesión: solo lleva lo que ve cualquiera
+const liveCopy = readLiveCopy(params);
+const context = liveCopy ? null : container.createPlayerContext(Astro.request, Astro.cookies);
 const player = context ? await context.auth.getPlayer() : null;
 let viewer: TournamentViewer = { kind: "guest" };
 if (context && player) {
@@ -100,7 +104,15 @@ if (context && player) {
   }
 }
 
-const params = Astro.url.searchParams;
+const mine = new Set(
+  liveCopy
+    ? page.entries.filter(({ id }) => id === liveCopy.entryId).map(({ id }) => id)
+    : viewer.kind === "ready"
+      ? viewer.player.entries.map(({ id }) => id)
+      : [],
+);
+// Con varios equipos, o si no se han podido leer los suyos, se refresca con su propia página
+const canShareCopy = mine.size <= 1 && viewer.kind !== "unavailable";
 const description = [
   tournament.mode,
   t(`formats.${tournament.format}`),
@@ -132,8 +144,9 @@ const structuredData = tournament.isPrivate
         { name: tournament.name, path: tournamentPath(tournament.slug) },
       ]),
     ];
-// Depende de la sesión: nunca se guarda en caché compartida
-Astro.response.headers.set("Cache-Control", "private, no-store");
+// Lo demás depende de la sesión: nunca se guarda en caché compartida
+if (liveCopy) shareLiveCopy(Astro.response.headers);
+else Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
 <LocaleLayout
@@ -157,6 +170,12 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
   <TournamentPage
     page={page}
     viewer={viewer}
+    mine={mine}
+    liveQuery={
+      canShareCopy
+        ? (tab) => liveCopyQuery({ isSignedIn: false, entryId: [...mine][0] ?? null }, tab)
+        : null
+    }
     tab={params.get("tab")}
     teamId={params.get("team")}
     done={params.get("done")}
