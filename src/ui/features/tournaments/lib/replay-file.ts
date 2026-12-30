@@ -42,9 +42,17 @@ function playerRow(player: GamePlayer): HTMLTableRowElement {
 /** Rellena `ReplaySides` con una partida. */
 export function fillSides(card: HTMLElement, game: ReplayGame) {
   for (const side of GAME_SIDES) {
-    const box = card.querySelector<HTMLElement>(`[data-side="${side}"]`)!;
-    box.toggleAttribute("data-winner", game.winner === side);
-    box.querySelector("[data-goals]")!.textContent = String(game.goals[side]);
-    box.querySelector("tbody")!.replaceChildren(...sidePlayers(game, side).map(playerRow));
+    card
+      .querySelector(`[data-side="${side}"] tbody`)!
+      .replaceChildren(...sidePlayers(game, side).map(playerRow));
+  }
+}
+
+/** El marcador de una partida, con quien gana destacado. */
+export function fillScore(card: HTMLElement, game: ReplayGame) {
+  for (const side of GAME_SIDES) {
+    const goals = card.querySelector<HTMLElement>(`[data-goals="${side}"]`)!;
+    goals.textContent = String(game.goals[side]);
+    goals.toggleAttribute("data-winner", game.winner === side);
   }
 }

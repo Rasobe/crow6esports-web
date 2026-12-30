@@ -71,8 +71,8 @@ test("a player uploads the replays and they count in the stats and for the caste
   // Se ve qué hay en cada una antes de mandar nada, y se puede quitar la que no es
   const cards = section.locator(".replay-card");
   await expect(cards).toHaveCount(4);
-  await expect(cards.first().locator("[data-side='blue']")).toContainText(ana.name);
-  await expect(cards.first().locator("[data-side='blue'] h3")).toContainText("3");
+  await expect(cards.first().locator("table").first()).toContainText(ana.name);
+  await expect(cards.first().locator(".replay-card__score")).toHaveText(/Azul\s*3\s*Naranja\s*1/);
   await expect(cards.first().getByText("No reconocemos a nadie")).toBeHidden();
   await expect(cards.filter({ hasText: "rota.replay" })).toContainText("No se puede leer");
   const other = cards.filter({ hasText: "otra-partida.replay" });

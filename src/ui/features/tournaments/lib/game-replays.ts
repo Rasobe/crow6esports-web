@@ -1,6 +1,6 @@
 import type { ReplayGame } from "@/domain/tournaments/replay-header";
 import { showToast } from "@/ui/shared/components/toast/toast-region";
-import { fillSides, readPicked } from "./replay-file";
+import { fillScore, fillSides, readPicked } from "./replay-file";
 import { replayOutcome, type ReplayReply } from "./replay-outcome";
 import { addPicked, hasSeriesPlayer, type PickedReplay } from "./replay-preview";
 
@@ -19,6 +19,7 @@ const playedAt = (iso: string) =>
 
 function fillGame(card: HTMLElement, game: ReplayGame, names: readonly string[]) {
   if (game.startedAt) card.querySelector("[data-when]")!.textContent = playedAt(game.startedAt);
+  fillScore(card, game);
   fillSides(card, game);
   card.querySelector<HTMLElement>("[data-strangers]")!.hidden = hasSeriesPlayer(game, names);
 }

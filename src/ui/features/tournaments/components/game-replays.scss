@@ -132,7 +132,7 @@
   }
 
   .replay-card__file {
-    flex: 1 1 8rem;
+    flex: 1 1 4rem;
     min-width: 0;
     overflow: hidden;
     font-size: var(--fs-sm);
@@ -175,38 +175,59 @@
     }
   }
 
+  .replay-card__score [data-side],
   .replay-card__side {
     --side: var(--team-blue);
-
-    min-width: 0;
-    padding-top: var(--space-2);
-    border-top: 3px solid var(--side);
 
     &[data-side="orange"] {
       --side: var(--team-orange);
     }
+  }
 
-    h3 {
+  // Un solo marcador en el centro: «Azul 3 1 Naranja»
+  .replay-card__score {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-1);
+
+    [data-side] {
       display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin: 0;
+      gap: var(--space-4);
+      align-items: center;
+      justify-content: flex-end;
       font-family: var(--ff-ui);
-      font-size: var(--fs-md);
+      font-size: var(--fs-lg);
       font-weight: 700;
-      color: var(--text-muted);
+
+      @include below(sm) {
+        gap: var(--space-2);
+      }
     }
 
-    &[data-winner] h3 {
-      color: var(--text-primary);
+    [data-side="orange"] {
+      flex-direction: row-reverse;
     }
 
-    h3 strong {
+    strong {
+      min-width: 3.5rem;
+      padding: var(--space-2);
       font-family: var(--ff-display);
       font-size: var(--fs-2xl);
       font-weight: 400;
       line-height: 1;
+      text-align: center;
+      background: var(--bg-base);
+      box-shadow: inset 0 -3px var(--side);
+
+      &[data-winner] {
+        color: var(--bg-base);
+        background: var(--side);
+      }
     }
+  }
+
+  .replay-card__side {
+    min-width: 0;
 
     table {
       width: 100%;
@@ -232,6 +253,10 @@
       font-size: var(--fs-xs);
       font-weight: 600;
       color: var(--text-muted);
+
+      &:first-child {
+        color: var(--side);
+      }
     }
 
     tbody tr {
