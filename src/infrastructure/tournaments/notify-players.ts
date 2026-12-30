@@ -14,7 +14,6 @@ interface NotifyDeps {
 export const NOTIFICATION_LINKS: NotificationLinks = {
   tournament: (slug) => `${ROUTES.tournaments}/${slug}`,
   match: (slug, number) => `${ROUTES.tournaments}/${slug}/m/${number}`,
-  myTournaments: "/account/tournaments",
   account: "/account",
 };
 

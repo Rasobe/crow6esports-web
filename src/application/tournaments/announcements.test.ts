@@ -7,7 +7,6 @@ const tournament = { id: "t", slug: "copa", name: "Copa", isPrivate: true } as T
 const links = {
   tournament: (slug: string) => `/tournaments/${slug}`,
   match: (slug: string, number: number) => `/tournaments/${slug}/m/${number}`,
-  myTournaments: "/account/tournaments",
   account: "/account",
 };
 const ANNOUNCEMENT = { id: 3, body: "a".repeat(120), createdBy: "x", createdAt: "" };
@@ -38,7 +37,7 @@ describe("anuncios del staff", () => {
     expect(deps.announcements.add).not.toHaveBeenCalled();
   });
 
-  it("en un torneo privado enlaza a Mis torneos y sigue aunque falle la campana", async () => {
+  it("en un torneo privado lleva a su página y sigue aunque falle la campana", async () => {
     const deps = setup();
     deps.outbox.deliver.mockRejectedValueOnce(new Error("caída"));
     vi.spyOn(console, "error").mockImplementation(() => {});
@@ -49,7 +48,7 @@ describe("anuncios del staff", () => {
     );
     expect(result.ok).toBe(true);
     expect(deps.outbox.deliver).toHaveBeenCalledWith("t", [
-      expect.objectContaining({ linkPath: "/account/tournaments" }),
+      expect.objectContaining({ linkPath: "/tournaments/copa" }),
     ]);
   });
 
