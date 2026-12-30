@@ -85,7 +85,14 @@ test("a player uploads the replays and they count in the stats and for the caste
 
   const admin = await browser.newPage({ baseURL });
   await signInStaff(admin, await createTournamentStaff());
-  await admin.goto(`/admin/tournaments/${tournament.slug}/live`);
+  await admin.goto("/admin/alerts");
+  const alert = admin
+    .locator(".staff-alerts__tournament", { has: admin.locator(`a[href$="${tournament.slug}"]`) })
+    .locator(".alert-card");
+  await expect(alert).toContainText("1 repetición por revisar.");
+  await expect(admin.locator("[data-alerts-count]")).toBeVisible();
+  await alert.getByRole("link", { name: "Revisar" }).click();
+  await expect(admin).toHaveURL(new RegExp(`/${tournament.slug}/live\\?game=`));
   const inbox = admin.locator("[data-desk-region='inbox']");
   await expect(inbox).toContainText("Subida por");
   await inbox.getByLabel("Quién es zzzz en la web").selectOption({ label: ana.name });

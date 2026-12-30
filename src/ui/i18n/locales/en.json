@@ -2877,6 +2877,7 @@
       "failed": "Could not load: {sections}. The other alerts are up to date.",
       "sections": {
         "tournaments": "Tournaments",
+        "replays": "Replays",
         "reviews": "Rank verifications",
         "tryouts": "New tryouts",
         "jobs": "Scheduled jobs"
@@ -2941,6 +2942,7 @@
         "matches": "Matches",
         "calls": "Calls",
         "chat": "Chat",
+        "replays": "Replays",
         "reviews": "Verifications",
         "tryouts": "Tryouts",
         "jobs": "Jobs"
@@ -2955,7 +2957,8 @@
         "both_missing": "No-show",
         "call": "Call",
         "call_taken": "Handled",
-        "chat": "Chat"
+        "chat": "Chat",
+        "replays": "Replays"
       },
       "match": "Match {n}",
       "vs": "vs",
@@ -2967,7 +2970,9 @@
         "call": "{name} is asking for an admin: {reason}.",
         "call_taken": "An admin is already helping {name}: {reason}.",
         "chat_one": "1 message reported by players.",
-        "chat_many": "{count} messages reported by players."
+        "chat_many": "{count} messages reported by players.",
+        "replays_one": "1 replay to review.",
+        "replays_many": "{count} replays to review."
       },
       "actions": {
         "disputed": "Set result",
@@ -2975,7 +2980,8 @@
         "both_missing": "Resolve",
         "call": "Respond",
         "call_taken": "See match",
-        "chat": "Review chat"
+        "chat": "Review chat",
+        "replays": "Review"
       },
       "ago": {
         "now": "just now",

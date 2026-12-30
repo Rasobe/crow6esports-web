@@ -2877,6 +2877,7 @@
       "failed": "No se pudo cargar: {sections}. El resto de avisos está al día.",
       "sections": {
         "tournaments": "Torneos",
+        "replays": "Repeticiones",
         "reviews": "Verificaciones de rango",
         "tryouts": "Tryouts nuevos",
         "jobs": "Tareas automáticas"
@@ -2941,6 +2942,7 @@
         "matches": "Partidos",
         "calls": "Llamadas",
         "chat": "Chat",
+        "replays": "Repeticiones",
         "reviews": "Verificaciones",
         "tryouts": "Tryouts",
         "jobs": "Tareas"
@@ -2955,7 +2957,8 @@
         "both_missing": "No se presenta",
         "call": "Llamada",
         "call_taken": "Atendida",
-        "chat": "Chat"
+        "chat": "Chat",
+        "replays": "Repeticiones"
       },
       "match": "Partido {n}",
       "vs": "vs",
@@ -2967,7 +2970,9 @@
         "call": "{name} pide un admin: {reason}.",
         "call_taken": "Un admin ya atiende a {name}: {reason}.",
         "chat_one": "1 mensaje reportado por los jugadores.",
-        "chat_many": "{count} mensajes reportados por los jugadores."
+        "chat_many": "{count} mensajes reportados por los jugadores.",
+        "replays_one": "1 repetición por revisar.",
+        "replays_many": "{count} repeticiones por revisar."
       },
       "actions": {
         "disputed": "Poner resultado",
@@ -2975,7 +2980,8 @@
         "both_missing": "Resolver",
         "call": "Atender",
         "call_taken": "Ver partido",
-        "chat": "Revisar chat"
+        "chat": "Revisar chat",
+        "replays": "Revisar"
       },
       "ago": {
         "now": "ahora mismo",

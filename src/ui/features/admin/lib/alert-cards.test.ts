@@ -3,6 +3,7 @@ import type { TournamentAlerts } from "@/application/admin/staff-alerts";
 import type { AdminCall } from "@/domain/tournaments/admin-call";
 import type { ReportedMessage } from "@/domain/tournaments/chat-moderation";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
+import type { ReceivedGame } from "@/domain/tournaments/received-game";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { timeAgo, tournamentCards } from "./alert-cards";
@@ -40,6 +41,7 @@ const group = (extra: Partial<TournamentAlerts>): TournamentAlerts => ({
   needingAdmin: [],
   calls: [],
   chatReports: [],
+  replays: [],
   ...extra,
 });
 
@@ -70,6 +72,27 @@ describe("tournamentCards", () => {
       count: 2,
       since: "2027-01-10T18:30:00.000Z",
       href: "/admin/tournaments/copa#moderacion",
+    });
+  });
+
+  it("junta las repeticiones de cada partido y lleva a la primera en la mesa", () => {
+    const replay = (id: string, onAirMatchId: string | null) =>
+      ({ id, onAirMatchId, receivedAt: `2027-01-10T18:0${id}:00.000Z` }) as ReceivedGame;
+    const cards = tournamentCards(
+      group({
+        replays: [replay("1", "m2"), replay("2", "m1"), replay("3", "m2"), replay("4", null)],
+      }),
+    );
+    expect(cards.map(({ matchNumber, count }) => [matchNumber, count])).toEqual([
+      [1, 1],
+      [2, 2],
+      [null, 1],
+    ]);
+    expect(cards[1]).toMatchObject({
+      kind: "replays",
+      teams: ["C", "D"],
+      since: "2027-01-10T18:01:00.000Z",
+      href: "/admin/tournaments/copa/live?game=1",
     });
   });
 

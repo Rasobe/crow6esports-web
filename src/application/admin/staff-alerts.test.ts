@@ -4,6 +4,8 @@ import type { PendingReview } from "@/domain/players/rank-review";
 import type { RankReviewRepository } from "@/domain/players/rank-review.repository";
 import type { AdminCall, AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { ChatModeration, ReportedMessage } from "@/domain/tournaments/chat-moderation";
+import type { ReceivedGame } from "@/domain/tournaments/received-game";
+import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
@@ -39,6 +41,7 @@ interface Setup {
   calls?: Record<string, AdminCall[]>;
   chat?: Record<string, ReportedMessage[]>;
   reviews?: PendingReview[];
+  games?: Record<string, ReceivedGame[]>;
 }
 
 const deps = ({
@@ -47,6 +50,7 @@ const deps = ({
   calls = {},
   chat = {},
   reviews = [],
+  games = {},
 }: Setup = {}): StaffAlertsDeps => ({
   tournaments: {
     list: async () => tournaments,
@@ -56,6 +60,10 @@ const deps = ({
   } as unknown as TournamentAdminRepository,
   calls: { listOpen: async (id: string) => calls[id] ?? [] } as unknown as AdminCallRepository,
   moderation: { listReports: async (id: string) => chat[id] ?? [] } as unknown as ChatModeration,
+  games: { listGames: async (id) => games[id] ?? [] } satisfies Pick<
+    ReceivedGameRepository,
+    "listGames"
+  >,
   reviews: { listPending: async () => reviews } as unknown as RankReviewRepository,
   tryouts: null,
   jobs: null,
@@ -95,6 +103,34 @@ describe("getStaffAlerts", () => {
     expect(alerts.tournaments.map(({ tournament }) => tournament.id)).toEqual(["recent"]);
     expect(alerts.tournaments[0]?.needingAdmin).toEqual([]);
     expect(countStaffAlerts(alerts)).toBe(1);
+  });
+
+  it("avisa de las repeticiones por revisar, aunque el torneo acabara hace semanas", async () => {
+    const old = tournament("old", { status: "finished", finishedAt: "2026-12-01T00:00:00.000Z" });
+    const replay = { id: "g1", uploadedBy: "a" } as ReceivedGame;
+    const fromBroadcast = { id: "g2", uploadedBy: null } as ReceivedGame;
+    const alerts = await getStaffAlerts(
+      deps({
+        tournaments: [old, tournament("t1")],
+        games: { old: [replay, fromBroadcast], t1: [fromBroadcast] },
+      }),
+      NOW,
+    );
+    expect(alerts.tournaments.map(({ tournament }) => tournament.id)).toEqual(["old"]);
+    expect(alerts.tournaments[0]?.replays).toEqual([replay]);
+    expect(countStaffAlerts(alerts)).toBe(1);
+  });
+
+  it("sin poder leer las repeticiones, los partidos siguen avisando", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken = deps({ tournaments: [tournament("t1")], calls: { t1: [call] } });
+    broken.games.listGames = async () => {
+      throw new Error("db");
+    };
+    const alerts = await getStaffAlerts(broken, NOW);
+    expect(alerts.failed).toEqual(["replays"]);
+    expect(countStaffAlerts(alerts)).toBe(1);
+    error.mockRestore();
   });
 
   it("al superadmin le cuenta los tryouts nuevos y las tareas que fallan", async () => {
