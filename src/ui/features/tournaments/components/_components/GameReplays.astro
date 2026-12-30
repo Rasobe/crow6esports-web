@@ -1,0 +1,83 @@
+---
+import "../game-replays.scss";
+import { REPLAYS_AT_ONCE, type SeriesCoverage } from "@/application/tournaments/game-replays";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  target: { slug: string; number: number };
+  coverage: SeriesCoverage;
+  /** Quien mira ha jugado la serie. */
+  canUpload: boolean;
+  /** Null si ya ha entrado. */
+  signInHref: string | null;
+}
+
+const { target, coverage, canUpload, signInHref } = Astro.props;
+const { played, counted, inReview } = coverage;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.match.game_replays");
+const isComplete = counted >= played;
+const FOLDER = "Documents\\My Games\\Rocket League\\TAGame\\Demos";
+---
+
+<section class="game-replays" aria-labelledby="game-replays-title">
+  <header class="game-replays__head">
+    <h2 id="game-replays-title" class="match-rosters__title">
+      {t("title")}
+    </h2>
+    <p class="game-replays__count" data-complete={isComplete ? "" : undefined}>
+      <span class="game-replays__pips" aria-hidden="true">
+        {Array.from({ length: played }, (_, index) => (
+          <i data-on={index < counted ? "" : undefined} />
+        ))}
+      </span>
+      {t(played === 1 ? "count_one" : "count", { counted, played })}
+    </p>
+  </header>
+
+  {inReview > 0 && (
+    <p class="game-replays__review">
+      {t(inReview === 1 ? "review_one" : "review", { n: inReview })}
+    </p>
+  )}
+  <p>{t(isComplete ? "complete" : "pitch")}</p>
+
+  {!isComplete && canUpload && (
+    <>
+      {/* Elegir los ficheros ya los envía: un solo botón */}
+      <form
+        method="post"
+        action="/api/tournaments/replays"
+        enctype="multipart/form-data"
+        data-game-replays
+        data-astro-reload
+        data-max={REPLAYS_AT_ONCE}
+      >
+        <input type="hidden" name="slug" value={target.slug} />
+        <input type="hidden" name="number" value={target.number} />
+        <label class="game-replays__pick btn btn--primary btn--lg">
+          <span data-busy-label={t("sending")}>{t("send")}</span>
+          <input class="sr-only" type="file" name="replay" accept=".replay" multiple required />
+        </label>
+      </form>
+      <details class="game-replays__help">
+        <summary>{t("where")}</summary>
+        <ol>
+          <li>{t("step_save")}</li>
+          <li>
+            {t("step_folder")} <code>{FOLDER}</code> {t("step_folder_epic")}
+          </li>
+          <li>{t("step_send")}</li>
+        </ol>
+        <p>{t("console")}</p>
+      </details>
+    </>
+  )}
+  {!isComplete && signInHref && (
+    <p>
+      <a class="tournament-link" href={signInHref} data-astro-reload>
+        {t("sign_in")}
+      </a>
+    </p>
+  )}
+</section>

@@ -1,6 +1,7 @@
 ---
 import type { CasterTeam } from "@/application/tournaments/caster-sheet";
 import { isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
+import type { TournamentStats } from "@/domain/tournaments/tournament-stats";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import RankBadge from "@/ui/features/players/components/rank-badge/RankBadge.astro";
 import { rankLabel } from "@/ui/features/players/lib/rank-label";
@@ -13,14 +14,23 @@ interface Props {
   team: CasterTeam | null;
   match: TournamentMatch | null;
   context: MatchContext;
+  stats: TournamentStats | null;
   hasHistory: boolean;
 }
 
-const { side, team, match, context, hasHistory } = Astro.props;
+const { side, team, match, context, stats, hasHistory } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.casters");
 const tPlayers = createTranslator(locale, "players");
 const nameOf = (id: string) => context.entries.get(id)?.name ?? "?";
+/** Cada jugador con lo que lleva en este torneo, si alguna de sus partidas tiene datos. */
+const rosterOf = ({ players }: CasterTeam) =>
+  players.map((item) => ({
+    ...item,
+    totals: stats?.players.find(
+      ({ publicId }) => publicId !== null && publicId === item.player.publicId,
+    ),
+  }));
 const isReady =
   team !== null &&
   match !== null &&
@@ -88,7 +98,7 @@ const placeLabel = (place: number | null, placeTo: number | null) => {
         <>
           <h3 class="caster__label">{t("roster")}</h3>
           <ul class="caster-players">
-            {team.players.map(({ player, career }) => (
+            {rosterOf(team).map(({ player, career, totals }) => (
               <li>
                 {player.rank && <RankBadge rank={player.rank} size="lg" />}
                 <p class="caster-players__name">
@@ -98,6 +108,16 @@ const placeLabel = (place: number | null, placeTo: number | null) => {
                 <p class="caster-players__detail">
                   {player.rank ? rankLabel(tPlayers, player.rank) : t("no_rank")}
                 </p>
+                {totals && (
+                  <p class="caster-players__detail">
+                    {t("player_stats", {
+                      n: totals.games,
+                      goals: totals.goals,
+                      assists: totals.assists,
+                      saves: totals.saves,
+                    })}
+                  </p>
+                )}
                 {career && !context.isSolo && (
                   <p class="caster-players__detail">
                     {career.tournaments === 0 ? t("player_new") : t("player_career", { ...career })}

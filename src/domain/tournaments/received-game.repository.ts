@@ -8,6 +8,23 @@ import type {
   SubmittedGame,
 } from "./received-game";
 
+/** Una partida que sube un jugador con su repetición. */
+export interface ReplaySubmission {
+  game: SubmittedGame;
+  /** ISO 8601. */
+  playedAt: string | null;
+  /** La serie desde cuya página se sube y el equipo de quien la sube. */
+  matchId: string;
+  entryId: string;
+  /** Null si tiene que revisarla el staff. */
+  confirmation: Omit<GameConfirmation, "matchId" | "scoreboard"> | null;
+  /** Cuántas partidas de la serie se han mirado para decidirlo. */
+  seen: number;
+}
+
+/** `stale` si mientras tanto ha entrado otra partida de la serie: no se guarda nada. */
+export type ReplayOutcome = "confirmed" | "pending" | "duplicate" | "full" | "stale";
+
 /** `full` si el torneo ya ha recibido demasiadas. */
 export type SubmitOutcome = "created" | "duplicate" | "full";
 
@@ -20,6 +37,8 @@ export interface GameConfirmation extends GamePlacement {
 
 export interface ReceivedGameRepository {
   submit(tournamentId: string, game: SubmittedGame): Promise<SubmitOutcome>;
+  /** La guarda y, si trae dónde va, la confirma a la vez. */
+  submitReplay(tournamentId: string, submission: ReplaySubmission): Promise<ReplayOutcome>;
   /** De la más antigua a la más nueva. */
   listGames(tournamentId: string, statuses: readonly ReceivedGameStatus[]): Promise<ReceivedGame[]>;
   /** La cuenta de RL Tracker (`epic/nick`) de cada inscrito que la tiene, por su id público. */

@@ -20,10 +20,14 @@ const urlOf = (slot: SeriesSlot) => replays.find((replay) => replay.slot === slo
 
 {(replays.length > 0 || seats.length > 0) && (
   <section class="match-replays" aria-labelledby="match-replays-title">
-    <h2 id="match-replays-title" class="match-rosters__title">
+    {/* Sin enlaces, solo el botón: el sitio de las repeticiones es la subida de arriba */}
+    <h2
+      id="match-replays-title"
+      class:list={[replays.length > 0 ? "match-rosters__title" : "sr-only"]}
+    >
       {t("title")}
     </h2>
-    {replays.length > 0 ? (
+    {replays.length > 0 && (
       <ul class="match-replays__list">
         {replays.map(({ slot, url }) => (
           <li>
@@ -33,8 +37,6 @@ const urlOf = (slot: SeriesSlot) => replays.find((replay) => replay.slot === slo
           </li>
         ))}
       </ul>
-    ) : (
-      <p class="match-page__guest">{t("none")}</p>
     )}
     {seats.map(({ slot, entry }) => (
       <details class="match-result__details">

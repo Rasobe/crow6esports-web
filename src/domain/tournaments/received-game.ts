@@ -54,7 +54,11 @@ export interface ReceivedGame extends Omit<SubmittedGame, "guid" | "players"> {
   /** ISO 8601. */
   receivedAt: string;
   status: ReceivedGameStatus;
-  /** La serie que estaba en antena al llegar; null si no había ninguna. */
+  /** Cuándo empezó, en ISO 8601; solo lo dice una repetición. */
+  playedAt: string | null;
+  /** El equipo inscrito que subió la repetición; null si la mandó el PC que retransmite. */
+  uploadedBy: string | null;
+  /** La serie en antena al llegar o, en una repetición, la que dice quien la sube. Null si ninguna. */
   onAirMatchId: string | null;
   /** Null mientras no esté confirmada. */
   placement: GamePlacement | null;
@@ -87,6 +91,95 @@ export function gameIdentity({ guid, goals, winner, players }: SubmittedGame): s
     .sort();
   return [guid, winner, goals.blue, goals.orange, ...lines].join("\n");
 }
+
+const MINUTE_MS = 60_000;
+/** Lo que pueden diferir los relojes de dos PC. */
+const CLOCK_SKEW_MS = 2 * MINUTE_MS;
+/** De sobra para una partida con prórroga: la del PC que retransmite llega al acabar. */
+const LONGEST_GAME_MS = 30 * MINUTE_MS;
+
+/** Si una partida que empezó a esa hora puede ser la que llegó en ese momento, ya acabada. */
+function endedBy(receivedAt: string, startedAt: string): boolean {
+  const elapsed = Date.parse(receivedAt) - Date.parse(startedAt);
+  return elapsed >= -CLOCK_SKEW_MS && elapsed <= LONGEST_GAME_MS;
+}
+
+const startedTogether = (one: string, other: string): boolean =>
+  Math.abs(Date.parse(one) - Date.parse(other)) <= CLOCK_SKEW_MS;
+
+const linesOf = (
+  players: readonly GamePlayer[],
+  read: (player: GamePlayer) => readonly (string | number)[],
+): string =>
+  players
+    .map((player) => [player.side, ...read(player)].join(":"))
+    .sort()
+    .join("\n");
+
+const hasSameGoals = (one: Pick<SubmittedGame, "goals">, other: Pick<SubmittedGame, "goals">) =>
+  one.goals.blue === other.goals.blue && one.goals.orange === other.goals.orange;
+
+/** Lo que hizo cada jugador, sin su nombre ni su cuenta: cada camino los escribe a su manera. */
+const hasSameStats = (one: Pick<SubmittedGame, "players">, other: Pick<SubmittedGame, "players">) =>
+  linesOf(one.players, ({ goals, assists, saves, shots }) => [goals, assists, saves, shots]) ===
+  linesOf(other.players, ({ goals, assists, saves, shots }) => [goals, assists, saves, shots]);
+
+/** Los mismos nombres con los mismos puntos: en dos partidas distintas no pasa. */
+const hasSameScores = (
+  one: Pick<SubmittedGame, "players">,
+  other: Pick<SubmittedGame, "players">,
+) =>
+  linesOf(one.players, ({ name, score }) => [score, name]) ===
+  linesOf(other.players, ({ name, score }) => [score, name]);
+
+type KnownGame = Pick<
+  ReceivedGame,
+  "goals" | "players" | "playedAt" | "receivedAt" | "onAirMatchId" | "placement"
+>;
+
+export const isFromMatch = (
+  { onAirMatchId, placement }: Pick<ReceivedGame, "onAirMatchId" | "placement">,
+  matchId: string,
+): boolean => (placement?.matchId ?? onAirMatchId) === matchId;
+
+/**
+ * Si una repetición es de una partida que ya está, del directo o de la repetición del otro equipo.
+ * `maybe` es que podría serlo, pero los números no coinciden del todo: lo decide el staff.
+ */
+export function compareWithKnown(
+  known: KnownGame,
+  replay: Pick<SubmittedGame, "goals" | "players"> & { startedAt: string | null },
+  matchId: string,
+): "same" | "maybe" | "different" {
+  if (!hasSameGoals(known, replay)) return "different";
+  const { startedAt } = replay;
+  if (hasSameStats(known, replay)) {
+    // Con los mismos puntos es la misma aunque el reloj de un PC vaya mal
+    if (!startedAt || hasSameScores(known, replay)) return "same";
+    if (
+      known.playedAt
+        ? startedTogether(known.playedAt, startedAt)
+        : endedBy(known.receivedAt, startedAt)
+    ) {
+      return "same";
+    }
+  }
+  if (!startedAt || !isFromMatch(known, matchId)) return "different";
+  // Una serie no tiene dos partidas a la vez
+  if (known.playedAt) return startedTogether(known.playedAt, startedAt) ? "same" : "different";
+  return endedBy(known.receivedAt, startedAt) ? "maybe" : "different";
+}
+
+/** Si la partida que manda el PC que retransmite ya había llegado en una repetición. */
+export const isAlreadyUploaded = (
+  known: Pick<ReceivedGame, "goals" | "players" | "playedAt">,
+  game: Pick<SubmittedGame, "goals" | "players">,
+  now: Date,
+): boolean =>
+  known.playedAt !== null &&
+  hasSameGoals(known, game) &&
+  hasSameStats(known, game) &&
+  (hasSameScores(known, game) || endedBy(now.toISOString(), known.playedAt));
 
 /** El MVP de la partida, como en el juego: quien más puntos hace del equipo que gana. */
 export function gameMvp<T extends Pick<GamePlayer, "side" | "score">>(game: {

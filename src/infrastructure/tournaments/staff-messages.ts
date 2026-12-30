@@ -59,6 +59,14 @@ export const disputeMessage = (page: Page, origin: string): string =>
     panelLink(page, origin),
   ].join("\n");
 
+/** Las que no cuadran solas: se revisan en la mesa de realización. */
+export const replayReviewMessage = (page: Page, count: number, origin: string): string =>
+  [
+    `📼 **Hay ${count} ${count === 1 ? "repetición" : "repeticiones"} por revisar**`,
+    matchLine(page),
+    `<${origin}/admin/tournaments/${page.tournament.slug}/live>`,
+  ].join("\n");
+
 /** Se ha pasado un plazo y la web no puede decidir sola. */
 export const escalationMessage = (page: Page, reason: EscalationReason, origin: string): string =>
   [

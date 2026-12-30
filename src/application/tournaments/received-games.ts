@@ -14,6 +14,7 @@ import {
   type PlacementOptions,
 } from "@/domain/tournaments/game-placement";
 import {
+  isAlreadyUploaded,
   slotOf,
   type GameFeed,
   type ReceivedGame,
@@ -52,13 +53,19 @@ export async function pingGameFeed(
 
 /** Guarda la partida como pendiente. Repetirla no la guarda dos veces. */
 export async function receiveGame(
-  games: Pick<ReceivedGameRepository, "findTournamentByKey" | "submit">,
+  games: Pick<ReceivedGameRepository, "findTournamentByKey" | "submit" | "listGames">,
   key: string,
   game: SubmittedGame,
+  now: Date,
 ): Promise<FeedReply> {
   const reply = await pingGameFeed(games, key);
   if (!reply.ok) return reply;
   if (!reply.tournament.isLive) return { ok: false, error: "not_live" };
+  // Llega tarde, por ejemplo tras un corte, y un jugador ya la había subido
+  const known = await games.listGames(reply.tournament.id, ["pending", "confirmed", "discarded"]);
+  if (known.some((item) => isAlreadyUploaded(item, game, now))) {
+    return { ...reply, outcome: "duplicate" };
+  }
   const outcome = await games.submit(reply.tournament.id, game);
   return outcome === "full" ? { ok: false, error: "full" } : { ...reply, outcome };
 }

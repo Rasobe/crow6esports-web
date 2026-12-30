@@ -74,7 +74,7 @@ const reply = (result: FeedReply): Response =>
 const readKey = (request: Request): string | null =>
   /^Bearer (crow6_[A-Za-z0-9]{32})$/.exec(request.headers.get("authorization") ?? "")?.[1] ?? null;
 
-type GetGames = () => Pick<ReceivedGameRepository, "findTournamentByKey" | "submit">;
+type GetGames = () => Pick<ReceivedGameRepository, "findTournamentByKey" | "submit" | "listGames">;
 
 /** GET comprueba la clave y dice que el PC sigue ahí; POST manda una partida acabada. */
 export function createGameFeedHandler(getGames: GetGames) {
@@ -92,7 +92,7 @@ export function createGameFeedHandler(getGames: GetGames) {
       if (!body.ok) return json({ error: "invalid" }, body.reason === "too_large" ? 413 : 400);
       const game = submittedGameSchema.safeParse(body.value);
       if (!game.success) return json({ error: "invalid" }, 400);
-      return reply(await receiveGame(getGames(), key, game.data));
+      return reply(await receiveGame(getGames(), key, game.data, new Date()));
     } catch (error) {
       console.error("The game feed failed", error);
       return json({ error: "failed" }, 500);

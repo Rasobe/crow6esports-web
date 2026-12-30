@@ -55,7 +55,7 @@ describe("receiveGame", () => {
 
   it("keeps a game sent with a valid key", async () => {
     const { repository } = setup();
-    expect(await receiveGame(repository, KEY, sent)).toMatchObject({
+    expect(await receiveGame(repository, KEY, sent, new Date())).toMatchObject({
       ok: true,
       outcome: "created",
     });
@@ -64,16 +64,22 @@ describe("receiveGame", () => {
 
   it("rejects a wrong key, a tournament that is not live and too many games", async () => {
     const { repository, submit, tournament } = setup();
-    expect(await receiveGame(repository, "otra", sent)).toEqual({
+    expect(await receiveGame(repository, "otra", sent, new Date())).toEqual({
       ok: false,
       error: "unauthorized",
     });
     tournament.isLive = false;
-    expect(await receiveGame(repository, KEY, sent)).toEqual({ ok: false, error: "not_live" });
+    expect(await receiveGame(repository, KEY, sent, new Date())).toEqual({
+      ok: false,
+      error: "not_live",
+    });
     expect(submit).not.toHaveBeenCalled();
     tournament.isLive = true;
     submit.mockResolvedValueOnce("full" as never);
-    expect(await receiveGame(repository, KEY, sent)).toEqual({ ok: false, error: "full" });
+    expect(await receiveGame(repository, KEY, sent, new Date())).toEqual({
+      ok: false,
+      error: "full",
+    });
   });
 });
 

@@ -1,0 +1,54 @@
+---
+import type { PublicEntry } from "@/domain/tournaments/entry";
+import type { TournamentStats } from "@/domain/tournaments/tournament-stats";
+import { createTranslator } from "@/ui/i18n";
+
+interface Props {
+  stats: TournamentStats | null;
+  entries: readonly PublicEntry[];
+  isOver: boolean;
+}
+
+const { stats, entries, isOver } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "tournaments.casters");
+const tStats = createTranslator(locale, "tournaments.stats");
+const teamOf = (id: string) => {
+  const team = entries.find((entry) => entry.id === id);
+  return team && (team.tag ?? team.name);
+};
+---
+
+<h3 class="caster__label">{t("leaders")}</h3>
+{stats ? (
+  <>
+    <ul class="caster-leaders__list">
+      {stats.leaders.map(({ stat, value, players }) => (
+        <li>
+          <span class="caster-leaders__what">{tStats(`leaders.${stat}`)}</span>
+          <strong>{value}</strong>
+          <span>
+            {players
+              .map(({ name, entryId }) =>
+                teamOf(entryId) === name ? name : `${name} (${teamOf(entryId)})`,
+              )
+              .join(", ")}
+          </span>
+        </li>
+      ))}
+    </ul>
+    <p class="caster__muted">
+      {t(stats.games === 1 ? "leaders_from_one" : "leaders_from", {
+        n: stats.games,
+        played: stats.played,
+      })}
+    </p>
+  </>
+) : (
+  <p class="caster__muted">{t("leaders_none")}</p>
+)}
+{!isOver && (
+  <p class="caster-leaders__say">
+    <strong>{t("say")}</strong> {t("say_replays")}
+  </p>
+)}

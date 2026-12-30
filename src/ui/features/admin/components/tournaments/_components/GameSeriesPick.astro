@@ -1,0 +1,51 @@
+---
+import type { SeriesSlot } from "@/domain/brackets/series";
+import { otherSlot } from "@/domain/tournaments/received-game";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { adminTranslator } from "../../../lib/admin-i18n";
+import { gameHref } from "../../../lib/game-inbox";
+
+interface Props {
+  gameId: string;
+  series: readonly TournamentMatch[];
+  selected: { matchId: string; blueSlot: SeriesSlot } | null;
+  numbers: ReadonlyMap<string, number>;
+  nameOf: (entryId: string | null) => string;
+  deskPath: string;
+  /** La serie que se está viendo en la mesa. */
+  selectedId: string | null;
+}
+
+const { gameId, series, selected, numbers, nameOf, deskPath, selectedId } = Astro.props;
+const t = adminTranslator("tournaments.broadcast.inbox");
+const teamOf = (match: TournamentMatch, slot: SeriesSlot) =>
+  slot === "a" ? match.teamAId : match.teamBId;
+---
+
+<label class="game-inbox__series">
+  <span>{t("series")}</span>
+  <select data-desk-pick>
+    {!selected && (
+      <option value="" selected disabled>
+        {t("series_unknown")}
+      </option>
+    )}
+    {series.flatMap((item) =>
+      (["a", "b"] as const).map((blueSlot) => (
+        <option
+          value={gameHref(deskPath, selectedId, gameId, {
+            matchId: item.id,
+            blueSlot,
+          })}
+          selected={item.id === selected?.matchId && blueSlot === selected.blueSlot}
+        >
+          {t("series_option", {
+            n: numbers.get(item.id)!,
+            blue: nameOf(teamOf(item, blueSlot)),
+            orange: nameOf(teamOf(item, otherSlot(blueSlot))),
+          })}
+        </option>
+      )),
+    )}
+  </select>
+</label>

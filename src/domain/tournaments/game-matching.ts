@@ -6,6 +6,7 @@ import {
   type GamePlayer,
   type GameSide,
   type ReceivedGame,
+  type SubmittedGame,
 } from "./received-game";
 import type { TournamentMatch } from "./tournament-bracket";
 
@@ -119,7 +120,7 @@ export interface MatchingContext {
 
 /** Los jugadores reconocidos si la partida fuera de esa serie con ese equipo de azul. */
 export function matchAs(
-  game: Pick<ReceivedGame, "players" | "teamNames">,
+  game: Pick<SubmittedGame, "players" | "teamNames">,
   match: Pick<TournamentMatch, "id" | "teamAId" | "teamBId">,
   blueSlot: SeriesSlot,
   { entries, accounts }: Pick<MatchingContext, "entries" | "accounts">,

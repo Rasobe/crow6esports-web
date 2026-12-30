@@ -1,3 +1,5 @@
+import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
+import { tournamentStats, type TournamentStats } from "@/domain/tournaments/tournament-stats";
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
 import {
   countByes,
@@ -66,6 +68,8 @@ export interface CasterSheet {
   meetings: PastMeeting[];
   /** La predicción de la IA para la serie; null si aún no la hay. */
   forecast: SeriesForecast | null;
+  /** Los mejores del torneo hasta ahora; null si ninguna partida tiene datos. */
+  stats: TournamentStats | null;
 }
 
 /** Cuántos torneos anteriores se enseñan; el resumen los cuenta todos. */
@@ -151,6 +155,7 @@ interface CasterDeps {
   directory: TournamentDirectory;
   broadcasts: BroadcastRepository;
   forecasts: SeriesForecastRepository;
+  games: Pick<ReceivedGameRepository, "listGames">;
 }
 
 interface CasterRequest {
@@ -166,20 +171,25 @@ interface CasterRequest {
  * palmarés y sus cruces anteriores. Null si el torneo no existe.
  */
 export async function getCasterSheet(
-  { directory: source, broadcasts, forecasts }: CasterDeps,
+  { directory: source, broadcasts, forecasts, games }: CasterDeps,
   { slug, matchId, hasHistory }: CasterRequest,
 ): Promise<CasterSheet | null> {
   const directory = withSharedMatches(source);
   const loaded = await getBroadcastPage(directory, broadcasts, slug);
   if (!loaded) return null;
   const { page, broadcast } = loaded;
+  const readStats = async () => {
+    const confirmed = await optional("stats", games.listGames(page.tournament.id, ["confirmed"]));
+    return tournamentStats(confirmed ?? [], page.matches, page.entries);
+  };
   const match =
     page.matches.find((item) => item.id === matchId) ??
     featuredSeries(page.matches, broadcast.state.matchId, broadcast.liveGames);
   const a = page.entries.find((entry) => entry.id === match?.teamAId);
   const b = page.entries.find((entry) => entry.id === match?.teamBId);
   if (!match || !a || !b) {
-    return { page, broadcast, match, teams: null, meetings: [], forecast: null };
+    const stats = await readStats();
+    return { page, broadcast, match, teams: null, meetings: [], forecast: null, stats };
   }
 
   const pastTournaments = async (entry: PublicEntry): Promise<PastItems | null> => {
@@ -193,12 +203,13 @@ export async function getCasterSheet(
       (await optional("players", getPlayerTournamentHistory(directory, player.publicId)));
     return { player, career: history ? summaryOf(pastOf(history, slug)) : null };
   };
-  const [pastA, pastB, playersA, playersB, saved] = await Promise.all([
+  const [pastA, pastB, playersA, playersB, saved, stats] = await Promise.all([
     pastTournaments(a),
     pastTournaments(b),
     Promise.all(a.players.map(playerOf)),
     Promise.all(b.players.map(playerOf)),
     optional("forecast", forecasts.listByTournament(page.tournament.id)),
+    readStats(),
   ]);
   const meetings =
     pastA && pastB ? await optional("meetings", pastMeetings(directory, [pastA, pastB])) : null;
@@ -230,5 +241,6 @@ export async function getCasterSheet(
     teams: [teamOf(a, playersA, pastA), teamOf(b, playersB, pastB)],
     meetings: meetings ?? [],
     forecast: forecastFor(saved ?? [], match),
+    stats,
   };
 }
