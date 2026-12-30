@@ -31,7 +31,7 @@ const MATCH = {
   games: null,
 };
 
-function setup(isSignedIn = true) {
+function setup(isSignedIn = true, entryId = "x") {
   const submitted: ReplaySubmission[] = [];
   const publish = vi.fn(async () => {});
   const handle = createGameReplayHandler({
@@ -63,7 +63,7 @@ function setup(isSignedIn = true) {
   });
   const context = {
     auth: { getPlayer: async () => (isSignedIn ? { userId: "u" } : null) },
-    tournamentsFor: () => ({ myEntries: async () => [{ id: "x", name: "Halcones" }] }),
+    tournamentsFor: () => ({ myEntries: async () => [{ id: entryId, name: "Halcones" }] }),
   } as unknown as PlayerContext;
   const send = (files: Uint8Array<ArrayBuffer>[], origin = ORIGIN) => {
     const body = new FormData();
@@ -115,6 +115,16 @@ describe("createGameReplayHandler", () => {
     const { send, publish } = setup();
     expect(await (await send([replay("zzz", "qqq")])).json()).toMatchObject({ review: 1 });
     expect(publish).toHaveBeenCalledWith(expect.stringMatching(/1 repetición[^]*\/replays>/));
+  });
+
+  it("does not even read the files of someone who is not in the match", async () => {
+    const { send, submitted } = setup(true, "z");
+    const read = vi.spyOn(TextDecoder.prototype, "decode");
+    const response = await send([replay("Ana", "Caro")]);
+    expect([response.status, await response.json()]).toEqual([409, { error: "not_in_match" }]);
+    expect(submitted).toEqual([]);
+    expect(read.mock.calls.length).toBeLessThan(20);
+    read.mockRestore();
   });
 
   it("rejects other origins, guests and empty or crowded forms", async () => {

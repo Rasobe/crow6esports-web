@@ -6,7 +6,7 @@ import {
   confirmWaitingReplays,
 } from "@/application/tournaments/game-replays";
 import { markMatchReady } from "@/application/tournaments/match-desk";
-import { confirmReport, submitReport } from "@/application/tournaments/match-reports";
+import { confirmReport, reportError, submitReport } from "@/application/tournaments/match-reports";
 import { setMatchReplay } from "@/application/tournaments/match-replays";
 import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
@@ -160,6 +160,9 @@ export function createMatchActionHandler(deps: Deps) {
           case "report": {
             const games = parseGames(fields);
             if (!games) return { ok: false, error: "invalid_games" };
+            // Antes de leer los ficheros: solo quien puede poner el resultado
+            const blocked = reportError(seat, now);
+            if (blocked) return { ok: false, error: blocked };
             const bytes = evidence && new Uint8Array(await evidence.arrayBuffer());
             const read = await Promise.all(files.map(readReplayFile));
             const replays = read.filter((replay) => replay !== null);

@@ -103,6 +103,7 @@ function setup(
   } as unknown as TournamentAdminRepository;
   const deps = {
     getRepository: () => repository,
+    getEvidenceFiles: () => ({ removeForMatch: async () => 0 }),
     getCalls: () => calls as AdminCallRepository,
     getRosters: () => rosters,
     getDecisions: () => decisions,
@@ -356,6 +357,7 @@ describe("createTournamentActionHandler", () => {
     } as unknown as TournamentAdminRepository;
     const act = createTournamentActionHandler({
       getRepository: () => repository,
+      getEvidenceFiles: () => ({ removeForMatch: async () => 0 }),
       getCalls: () => ({}) as AdminCallRepository,
       getRosters: () => rosters,
       getDecisions: () => decisions,

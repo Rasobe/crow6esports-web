@@ -3,6 +3,7 @@ import {
   REPLAYS_AT_ONCE,
   type ReplayCounts,
 } from "@/application/tournaments/game-replays";
+import { matchSeats } from "@/application/tournaments/match-desk";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import type { StaffNotifier } from "@/domain/tournaments/admin-call";
 import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
@@ -58,6 +59,8 @@ export function createGameReplayHandler(deps: Deps) {
       );
       if (!page) return jsonError("not_found", 404);
       const mine = await context.tournamentsFor().myEntries(form.slug);
+      // Antes de leer los ficheros: quien no juega la serie no puede hacer trabajar al servidor
+      if (matchSeats(page.match, mine).length === 0) return jsonError("not_in_match", 409);
       const read = await Promise.all(form.files.map(readReplayFile));
       const replays = read.filter((replay) => replay !== null);
       const result = await addGameReplays(

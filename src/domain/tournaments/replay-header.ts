@@ -46,9 +46,12 @@ const MAX_TEXT = 4096;
 class HeaderReader {
   private position = 0;
   private data: DataView;
+  /** Hasta dónde se puede leer: el final de la lista en la que se está, o de la cabecera. */
+  private limit: number;
 
   constructor(private bytes: Uint8Array) {
     this.data = view(bytes);
+    this.limit = bytes.length;
   }
 
   skip(count: number) {
@@ -65,7 +68,7 @@ class HeaderReader {
   text(): string {
     const length = this.int();
     const size = length < 0 ? -length * 2 : length;
-    if (size > MAX_TEXT || this.position + size > this.bytes.length) throw new RangeError("text");
+    if (size > MAX_TEXT || this.position + size > this.limit) throw new RangeError("text");
     const raw = this.bytes.subarray(this.position, this.position + size);
     this.position += size;
     return new TextDecoder(length < 0 ? "utf-16le" : "windows-1252")
@@ -114,14 +117,20 @@ class HeaderReader {
         this.text();
         return this.properties(depth + 1);
       case "ArrayProperty": {
+        const outer = this.limit;
         const end = this.position + size;
+        if (end > outer) throw new RangeError("list");
+        // Sin salirse de la lista: si no, el fichero podría hacer leer lo mismo una y otra vez
+        this.limit = end;
         const count = this.int();
         // Las demás listas (goles, momentos) no hacen falta y no siempre son propiedades
         const isPlayers = count > 0 && count <= 64 && this.isPropertyList();
         const items = isPlayers
           ? Array.from({ length: count }, () => this.properties(depth + 1))
           : null;
+        if (this.position > end) throw new RangeError("list");
         this.position = end;
+        this.limit = outer;
         return items;
       }
       default:

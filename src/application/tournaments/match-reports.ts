@@ -109,6 +109,12 @@ function findSeat({ tournament, match, entries, entryId }: Target, now: Date): S
   return error ? { ok: false, error } : { ok: true, slot: seat.slot };
 }
 
+/** Por qué no puede poner el resultado; null si puede. */
+export function reportError(target: Target, now: Date): ReportError | null {
+  const seat = findSeat(target, now);
+  return seat.ok ? null : seat.error;
+}
+
 /** Un equipo pone su resultado, o corrige el que puso mientras el partido siga abierto. */
 export async function submitReport(
   repository: TournamentAdminRepository,

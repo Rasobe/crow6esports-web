@@ -4,6 +4,7 @@ import type { SwissRoundError } from "@/domain/brackets/swiss";
 import { isParticipant, toBracketTeams, type TournamentEntry } from "@/domain/tournaments/entry";
 import type { RegistrationError } from "@/domain/tournaments/registration";
 import { isPlayable } from "@/domain/tournaments/match-check-in";
+import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import { createMatchRoom } from "@/domain/tournaments/match-room";
 import { scheduleMatches } from "@/domain/tournaments/match-schedule";
@@ -139,13 +140,22 @@ export async function changeTournamentStatus(
   return done;
 }
 
+type MatchFiles = Pick<EvidenceFiles, "removeForMatch">;
+
+/** Las capturas y los archivos del chat: sin sus partidos ya no habría forma de encontrarlos. */
+async function removeMatchFiles(files: MatchFiles, matches: readonly { id: string }[]) {
+  for (const { id } of matches) await files.removeForMatch(id);
+}
+
 /** Borrarlo se lleva inscripciones y partidos: hay que escribir su nombre. */
 export async function deleteTournament(
   repository: Repository,
+  files: MatchFiles,
   tournament: Tournament,
   confirmation: string,
 ): Promise<AdminResult> {
   if (confirmation.trim() !== tournament.name) return fail("confirm_name");
+  await removeMatchFiles(files, await repository.listMatches(tournament.id));
   await repository.remove(tournament.id);
   return done;
 }
@@ -287,12 +297,14 @@ export async function startTournament(
 /** Vuelve al check-in y borra los partidos, solo si no se ha jugado ninguno. */
 export async function undoStart(
   repository: Repository,
+  files: MatchFiles,
   tournament: Tournament,
 ): Promise<AdminResult> {
   if (tournament.status !== "live") return fail("wrong_status");
   const matches = await repository.listMatches(tournament.id);
   if (matches.some((match) => match.scoreA !== null)) return fail("matches_played");
   await repository.updateStatus(tournament.id, "check_in");
+  await removeMatchFiles(files, matches);
   await repository.removeMatches(tournament.id);
   return done;
 }

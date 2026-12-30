@@ -28,5 +28,11 @@ test("the series page plays the stream while the series is on air", async ({ pag
   await expect(
     page.getByRole("region", { name: "Esta serie se está retransmitiendo en directo" }),
   ).toBeVisible();
-  await expect(player).toHaveAttribute("src", "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
+  // El reproductor puede dejar cookies: no se carga hasta pulsar
+  await expect(player).toHaveCount(0);
+  await page.getByRole("button", { name: "Ver el directo" }).click();
+  await expect(player).toHaveAttribute(
+    "src",
+    "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1",
+  );
 });

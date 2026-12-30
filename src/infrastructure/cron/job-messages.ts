@@ -9,7 +9,7 @@ export const JOB_LABELS: Record<ScheduledJob, string> = {
   tournaments: "Torneos (plazos, incomparecencias y avisos)",
   pickem: "Predicciones (cierres y resultados)",
   rankReviews: "Recordatorio de verificaciones de rango",
-  retention: "Borrado de datos de torneos acabados",
+  retention: "Borrado de datos caducados",
   announcements: "Anuncios en el canal público de Discord",
   indexing: "Aviso de páginas nuevas a los buscadores",
   badges: "Insignias",
