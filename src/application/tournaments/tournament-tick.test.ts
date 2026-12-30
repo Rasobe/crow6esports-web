@@ -69,8 +69,8 @@ beforeEach(() => {
 describe("runTournamentTick", () => {
   it("cierra un resultado sin respuesta aunque nadie abra la página", async () => {
     reports = [report("a", 20)];
-    expect(await tick(30)).toEqual({ settled: [], notified: 0, failed: [] });
-    expect(await tick(35)).toEqual({ settled: ["copa"], notified: 0, failed: [] });
+    expect(await tick(24)).toEqual({ settled: [], notified: 0, failed: [] });
+    expect(await tick(25)).toEqual({ settled: ["copa"], notified: 0, failed: [] });
     expect(matches[0]!.winnerId).toBe("e1");
   });
 

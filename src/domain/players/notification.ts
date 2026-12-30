@@ -23,6 +23,8 @@ export interface NotificationData {
   reporter?: string;
   /** Hasta cuándo se puede responder (ISO). */
   until?: string;
+  /** Queda poco para que acabe ese plazo: el aviso lleva otro texto. */
+  isLastCall?: boolean;
   /** Cuándo empieza el partido (ISO). */
   startsAt?: string;
   /** Texto de un anuncio del staff o motivo de un veto. */

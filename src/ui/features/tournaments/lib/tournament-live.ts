@@ -1,6 +1,9 @@
+import { CHECK_NOTIFICATIONS } from "@/ui/shared/lib/check-notifications";
 import { goToRound } from "./round-scroll";
 
 const REFRESH_MS = 30_000;
+/** Con series a medias la página se refresca más a menudo, pero la campana no hace falta. */
+const CHECK_MS = 20_000;
 
 /**
  * Mientras se juega, vuelve a pedir la página y cambia solo las zonas vivas. Quien solo mira pide
@@ -8,6 +11,7 @@ const REFRESH_MS = 30_000;
  */
 class TournamentPageElement extends HTMLElement {
   private timer = 0;
+  private nextCheck = 0;
   private controller = new AbortController();
 
   connectedCallback() {
@@ -27,6 +31,11 @@ class TournamentPageElement extends HTMLElement {
 
   private async refresh(signal: AbortSignal) {
     if (document.hidden) return;
+    // Quien juega se entera sin recargar de lo que llega a su campana, como el resultado del rival
+    if (this.dataset.plays !== undefined && Date.now() >= this.nextCheck) {
+      this.nextCheck = Date.now() + CHECK_MS;
+      document.dispatchEvent(new Event(CHECK_NOTIFICATIONS));
+    }
     try {
       const response = await fetch(this.dataset.liveQuery ?? window.location.href, { signal });
       if (!response.ok) return;

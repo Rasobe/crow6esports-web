@@ -167,14 +167,14 @@ describe("resultados de los equipos", () => {
     expect(await submit("e4", A_WINS, 34)).toEqual({ ok: true, outcome: "settled" });
   });
 
-  it("sin respuesta en 15 minutos se da por bueno, y corregirlo reinicia el plazo", async () => {
+  it("sin respuesta en 5 minutos se da por bueno, y corregirlo reinicia el plazo", async () => {
     await submit("e1", B_WINS, 30);
-    await submit("e1", A_WINS, 40);
+    await submit("e1", A_WINS, 33);
     expect(
-      await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(50)),
+      await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(37)),
     ).toBe(false);
     expect(
-      await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(55)),
+      await settleDueMatches(repository, { tournament, matches, entries: [] }, minute(38)),
     ).toBe(true);
     expect(first().winnerId).toBe("e1");
   });
@@ -265,7 +265,7 @@ describe("check-in fuera de plazo", () => {
 
   it("con un resultado puesto ya no cuenta la cortesía", async () => {
     ready("readyAAt", -5);
-    await submit("e1", A_WINS, 5);
+    await submit("e1", A_WINS, 8);
     expect(await settle(12)).toBe(false);
   });
 });

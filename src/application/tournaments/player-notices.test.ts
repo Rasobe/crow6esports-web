@@ -87,12 +87,37 @@ describe("dueNotices", () => {
     const matches = bracket();
     const match = matches.find((item) => item.teamAId === "e1")!;
     const reports = [report(match.id, "a", 20)];
-    const notices = dueNotices({ tournament: base, entries, matches, reports }, minute(25));
-    const reported = notices.find((notice) => notice.kind === "result_reported");
-    expect(reported).toMatchObject({ entryIds: ["e4"], reporterId: "e1", until: minute(35) });
+    const notices = dueNotices({ tournament: base, entries, matches, reports }, minute(21));
+    const reported = notices.filter((notice) => notice.kind === "result_reported");
+    expect(reported).toEqual([
+      expect.objectContaining({
+        entryIds: ["e4"],
+        reporterId: "e1",
+        until: minute(25),
+        isLastCall: false,
+      }),
+    ]);
     // Pasado el plazo el resultado ya vale: no hay nada que contestar
-    const late = dueNotices({ tournament: base, entries, matches, reports }, minute(36));
+    const late = dueNotices({ tournament: base, entries, matches, reports }, minute(25));
     expect(late.some((notice) => notice.kind === "result_reported")).toBe(false);
+  });
+
+  it("a falta de 2 minutos avisa otra vez, y corregir el resultado empieza de nuevo", () => {
+    const matches = bracket();
+    const match = matches.find((item) => item.teamAId === "e1")!;
+    const reported = (at: number, now: number) =>
+      dueNotices(
+        { tournament: base, entries, matches, reports: [report(match.id, "a", at)] },
+        minute(now),
+      ).filter((notice) => notice.kind === "result_reported");
+    expect(reported(20, 22)).toHaveLength(1);
+    const [first, last] = reported(20, 23);
+    expect(last).toMatchObject({ entryIds: ["e4"], isLastCall: true });
+    expect(last!.key).not.toBe(first!.key);
+    // Con otra hora límite, la base de datos no lo da por avisado
+    const [corrected, ...rest] = reported(23, 24);
+    expect(rest).toEqual([]);
+    expect(corrected!.key).not.toBe(first!.key);
   });
 
   it("no avisa a quien está descalificado ni de partidos con él", () => {

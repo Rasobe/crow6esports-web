@@ -24,10 +24,12 @@ export interface MatchReport {
 }
 
 /** Lo que tiene el rival para contestar antes de que el resultado se dé por bueno. */
-export const ANSWER_MINUTES = 15;
+export const ANSWER_MINUTES = 5;
+/** Lo que queda de ese plazo cuando se le avisa por segunda vez. */
+export const LAST_CALL_MINUTES = 2;
 /**
  * Lo que tienen para arreglar un conflicto, desde el más antiguo de los dos resultados. El rival ha
- * contestado en los primeros 15 minutos, así que siempre quedan al menos otros 15.
+ * contestado en los primeros 5 minutos, así que siempre quedan al menos otros 25.
  */
 export const CONFLICT_MINUTES = 30;
 export const MAX_GOALS = 99;
@@ -63,6 +65,10 @@ export function reportBlocker(
 
 export const answerDeadline = ({ reportedAt }: Pick<MatchReport, "reportedAt">): Date =>
   new Date(Date.parse(reportedAt) + ANSWER_MINUTES * 60_000);
+
+/** Al rival le queda poco para contestar: toca el segundo aviso. */
+export const isLastCall = (report: Pick<MatchReport, "reportedAt">, now: Date): boolean =>
+  answerDeadline(report).getTime() - now.getTime() <= LAST_CALL_MINUTES * 60_000;
 
 /** Cuenta desde el más antiguo: reenviar el propio una y otra vez no retrasa la decisión. */
 export const conflictDeadline = (oldest: Pick<MatchReport, "reportedAt">): Date =>

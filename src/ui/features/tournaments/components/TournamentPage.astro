@@ -146,6 +146,7 @@ const facts = [
   data-live={String(tournament.status === "live")}
   data-refresh-ms={liveRefreshMs(context, liveQuery !== null)}
   data-live-query={liveQuery?.(current)}
+  data-plays={mine.size > 0 ? "" : undefined}
 >
   <div class="tournament__head" data-live-region="head">
     <header class:list={["tournament-hero", tournament.logo && "tournament-hero--with-logo"]}>
