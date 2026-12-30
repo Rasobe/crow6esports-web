@@ -1,5 +1,6 @@
 import type { SeriesSlot } from "@/domain/brackets/series";
 import type { PublicEntry } from "./entry";
+import { withKnownPlayers } from "./game-matching";
 import { gameMvp, slotOf, type GamePlayerStats, type ReceivedGame } from "./received-game";
 import { gamesPlayed } from "./replay-placement";
 import type { TournamentMatch } from "./tournament-bracket";
@@ -164,8 +165,10 @@ export function tournamentStats(
   entries: readonly PublicEntry[],
 ): TournamentStats | null {
   const byId = new Map(matches.map((match) => [match.id, match]));
-  const counted = games.filter(
-    ({ status, placement }) => status === "confirmed" && placement && byId.has(placement.matchId),
+  const counted = withKnownPlayers(
+    games.filter(
+      ({ status, placement }) => status === "confirmed" && placement && byId.has(placement.matchId),
+    ),
   );
   const players = sumPlayers(counted, byId, new Map(entries.map((entry) => [entry.id, entry])));
   if (players.length === 0) return null;

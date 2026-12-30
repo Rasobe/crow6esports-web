@@ -35,6 +35,18 @@ describe("tournamentStats", () => {
     expect(result?.players[0]?.mvps).toBe(2);
   });
 
+  it("joins the games of a player once the staff has said whose account it is", () => {
+    const withAccount = (one: ReceivedGame, publicId: string | null): ReceivedGame => ({
+      ...one,
+      players: one.players.map((item) =>
+        item.name === "Ana" ? { ...item, name: "xX_Otra_Xx", account: "Epic|1|0", publicId } : item,
+      ),
+    });
+    const result = stats(withAccount(confirmed(1), null), withAccount(confirmed(2), "ana"));
+    expect(result?.players.filter(({ entryId }) => entryId === "halcones")).toHaveLength(2);
+    expect(leader(result, "goals")).toMatchObject({ value: 4, players: [{ publicId: "ana" }] });
+  });
+
   it("keeps the team of each player when they change colour", () => {
     const turned = confirmed(2, { placement: { matchId: "m1", number: 2, blueSlot: "b" } });
     const swapped = {
