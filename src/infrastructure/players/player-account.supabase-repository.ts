@@ -103,6 +103,14 @@ export function createSupabasePlayerAccountRepository(
       }
     },
 
+    async saveFeaturedBadge(choice) {
+      const saved = await client
+        .from(ACCOUNTS)
+        .update({ featured_badge: choice, updated_at: new Date().toISOString() })
+        .eq("user_id", userId);
+      fail("save the featured badge", saved.error);
+    },
+
     async saveAvatar(avatarUrl) {
       const saved = await client
         .from(ACCOUNTS)

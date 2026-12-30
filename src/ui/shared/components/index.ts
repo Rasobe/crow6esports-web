@@ -1,4 +1,5 @@
 export * from "./account-tabs";
+export * from "./badge-pin";
 export * from "./analytics";
 export * from "./button";
 export * from "./chip-group-field";

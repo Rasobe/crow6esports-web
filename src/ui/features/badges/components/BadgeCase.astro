@@ -1,0 +1,144 @@
+---
+import "./badge-case.scss";
+import "@/ui/shared/components/button/button.scss";
+import { groupBadges, type EarnedBadge } from "@/domain/players/badge";
+import { createTranslator, formatDate, localizePath } from "@/ui/i18n";
+import { BadgePin } from "@/ui/shared/components";
+import { BADGES_PATH } from "@/ui/shared/lib/badge-path";
+import { playerPath } from "@/ui/shared/lib/player-path";
+import { tournamentPath } from "@/ui/shared/lib/tournament-path";
+import { ROUTES } from "@config/routes";
+
+interface Props {
+  earned: readonly EarnedBadge[];
+  publicId: string;
+  playerName: string;
+}
+
+const { earned, publicId, playerName } = Astro.props;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "badges");
+const groups = groupBadges(earned);
+const profileUrl = new URL(localizePath(locale, playerPath(publicId)), Astro.site ?? Astro.url)
+  .href;
+
+const reasonOf = ({ badge, value }: EarnedBadge) =>
+  value === null
+    ? t(`items.${badge}.earned`)
+    : t(value === 1 ? `items.${badge}.earned_one` : `items.${badge}.earned`, { n: value });
+const hrefOf = (source: NonNullable<EarnedBadge["source"]>) =>
+  localizePath(
+    locale,
+    source.kind === "tournament" ? tournamentPath(source.slug) : `${ROUTES.pickem}/${source.slug}`,
+  );
+---
+
+{groups.length > 0 && (
+  <badge-case>
+    <section class="badge-case" aria-labelledby="player-badges">
+      <div class="badge-case__head">
+        <h2 id="player-badges" class="badge-case__title">
+          {t("title")}
+        </h2>
+        <a class="badge-case__more" href={localizePath(locale, BADGES_PATH)}>
+          {t("how_link")} →
+        </a>
+      </div>
+      <ul class="badge-case__list">
+        {groups.map(({ badge, awards }) => (
+          <li>
+            <button type="button" class="badge-case__open" aria-haspopup="dialog" data-open={badge}>
+              <span class="badge-case__pin">
+                <BadgePin badge={badge} isDecorative />
+                {awards.length > 1 && <span class="badge-case__times">×{awards.length}</span>}
+              </span>
+              <span class="badge-case__name">{t(`items.${badge}.name`)}</span>
+            </button>
+            <dialog
+              class="badge-dialog"
+              aria-labelledby={`badge-${badge}-title`}
+              data-dialog={badge}
+            >
+              <BadgePin badge={badge} isDecorative isLazy class="badge-dialog__pin" />
+              <h3 id={`badge-${badge}-title`} class="badge-dialog__title">
+                {t(`items.${badge}.name`)}
+              </h3>
+              <ul class="badge-dialog__awards">
+                {awards.map((award) => (
+                  <li>
+                    <p>{reasonOf(award)}</p>
+                    <p class="badge-dialog__where">
+                      {award.source && (
+                        <>
+                          <a href={hrefOf(award.source)}>{award.source.name}</a>
+                          {" · "}
+                        </>
+                      )}
+                      {award.teamName && `${award.teamName} · `}
+                      {formatDate(locale, new Date(award.awardedAt))}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <div class="badge-dialog__actions">
+                <button
+                  type="button"
+                  class="btn btn--primary btn--md"
+                  data-share-url={`${profileUrl}#${badge}`}
+                  data-share-title={t("share_title", {
+                    name: playerName,
+                    badge: t(`items.${badge}.name`),
+                  })}
+                  data-copied={t("copied")}
+                >
+                  {t("share")}
+                </button>
+                <button type="button" class="btn btn--ghost btn--md" data-close>
+                  {t("close")}
+                </button>
+              </div>
+            </dialog>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </badge-case>
+)}
+
+<script>
+  import { shareLink } from "@/ui/shared/lib/share-link";
+
+  /** Abre la ficha de cada insignia. El enlace compartido (#mvp) llega con ella abierta. */
+  class BadgeCase extends HTMLElement {
+    connectedCallback() {
+      this.addEventListener("click", this.onClick);
+      this.open(window.location.hash.slice(1));
+    }
+
+    private open(badge: string) {
+      for (const dialog of this.querySelectorAll<HTMLDialogElement>("[data-dialog]")) {
+        if (dialog.dataset.dialog === badge && !dialog.open) dialog.showModal();
+      }
+    }
+
+    private onClick = (event: MouseEvent) => {
+      const target = event.target as Element;
+      const opener = target.closest<HTMLElement>("[data-open]");
+      if (opener) return this.open(opener.dataset.open ?? "");
+      const share = target.closest<HTMLButtonElement>("[data-share-url]");
+      if (share) return void shareLink(share);
+      // Fuera del contenido, el clic cae en el propio diálogo
+      if (target instanceof HTMLDialogElement && !this.isInside(target, event)) target.close();
+      if (target.closest("[data-close]")) target.closest("dialog")?.close();
+    };
+
+    private isInside(dialog: HTMLDialogElement, { clientX, clientY }: MouseEvent) {
+      const box = dialog.getBoundingClientRect();
+      return (
+        clientX >= box.left && clientX <= box.right && clientY >= box.top && clientY <= box.bottom
+      );
+    }
+  }
+
+  if (!customElements.get("badge-case")) customElements.define("badge-case", BadgeCase);
+</script>

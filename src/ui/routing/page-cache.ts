@@ -2,6 +2,7 @@ import { CROW_CUP } from "@config/crow-cup";
 import { ROUTES } from "@config/routes";
 import { isLocale, stripLocale } from "@/ui/i18n";
 import { RECRUITMENT_PATHS } from "@/domain/tryouts/recruitment-path";
+import { BADGES_PATH } from "@/ui/shared/lib/badge-path";
 import { HALL_OF_FAME_PATH } from "@/ui/shared/lib/tournament-path";
 
 export interface CachePolicy {
@@ -27,6 +28,7 @@ const CONTENT_PATHS = new Set<string>([
   ROUTES.collaborate,
   ROUTES.privacy,
   ROUTES.terms,
+  BADGES_PATH,
   `${ROUTES.pickem}/bases`,
 ]);
 

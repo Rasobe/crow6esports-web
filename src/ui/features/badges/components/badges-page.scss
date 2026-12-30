@@ -1,0 +1,107 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .badges-page {
+    @include container;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    width: 100%;
+    padding-block: var(--space-12) var(--section-py);
+
+    @include below(sm) {
+      gap: var(--space-10);
+      padding-top: var(--space-8);
+    }
+  }
+
+  .badges-page__title {
+    margin: 0 0 var(--space-5);
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+  }
+
+  .badges-page__list {
+    display: grid;
+    gap: var(--space-4);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    @include below(sm) {
+      gap: var(--space-3);
+    }
+  }
+
+  .badges-page__list--unique {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include below(md) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .badges-page__list--community {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    @include below(lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .badge-card {
+    --pin-size: 8.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    align-items: center;
+    padding: var(--space-6) var(--space-5);
+    text-align: center;
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+
+    @include below(sm) {
+      --pin-size: 6.5rem;
+      gap: var(--space-3);
+      padding: var(--space-5) var(--space-3);
+    }
+  }
+
+  .badge-card--unique {
+    --pin-size: 10rem;
+    flex-direction: row;
+    text-align: left;
+    background:
+      radial-gradient(circle at 15% 50%, rgb(var(--brand-rgb) / 0.2), transparent 60%),
+      var(--bg-surface);
+    border: var(--line-strong);
+
+    @include below(sm) {
+      --pin-size: clamp(5.5rem, 30vw, 7.5rem);
+      gap: var(--space-4);
+      padding: var(--space-5) var(--space-4);
+    }
+  }
+
+  .badge-card__name {
+    margin: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-lg);
+    font-weight: 400;
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+  }
+
+  .badge-card__how {
+    margin: var(--space-2) 0 0;
+    color: var(--text-secondary);
+  }
+
+  .badges-page__note {
+    margin: var(--space-4) 0 0;
+    color: var(--text-muted);
+  }
+}

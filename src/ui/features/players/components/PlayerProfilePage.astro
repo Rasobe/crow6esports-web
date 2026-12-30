@@ -1,4 +1,6 @@
 ---
+import { shownBadge, type PlayerBadges } from "@/domain/players/badge";
+import { BadgeCase } from "@/ui/features/badges/components";
 import { PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
 import "./player-profile.scss";
 import "@/ui/shared/components/button/button.scss";
@@ -7,7 +9,7 @@ import type { PlayerPage } from "@/application/players/get-player-page";
 import type { PlayedTournament } from "@/domain/tournaments/tournament.repository";
 import type { TournamentHistory as History } from "@/application/tournaments/tournament-history";
 import type { PlayerTeam } from "@/application/teams/teams";
-import { TeamMark, TournamentHistory, TrophyCase } from "@/ui/shared/components";
+import { BadgePin, TeamMark, TournamentHistory, TrophyCase } from "@/ui/shared/components";
 import { teamPath } from "@/ui/shared/lib/team-path";
 import { discordAvatarSrc } from "@/domain/players/public-player";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
@@ -21,13 +23,19 @@ interface Props {
   publicId: string;
   teams?: PlayerTeam[];
   tournaments?: History<PlayedTournament> | null;
+  badges?: PlayerBadges | null;
 }
 
-const { page, publicId, teams = [], tournaments = null } = Astro.props;
+const { page, publicId, teams = [], tournaments = null, badges = null } = Astro.props;
 const { player, pickem } = page;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "players");
 const percent = new Intl.NumberFormat(locale, { style: "percent" });
+const earned = badges?.earned ?? [];
+const shown = shownBadge(
+  badges?.choice ?? null,
+  earned.map(({ badge }) => badge),
+);
 const monthYear = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" });
 const mmrFormat = new Intl.NumberFormat(locale);
 
@@ -75,23 +83,26 @@ const versusAi = (points: number, aiPoints: number) => {
   <header class="player-hero">
     <span class="player-hero__slash" aria-hidden="true"></span>
     <div class="player-hero__inner">
-      <div class="player-hero__frame">
-        {avatar ? (
-          <img
-            class="player-hero__avatar"
-            src={avatar}
-            alt=""
-            width="160"
-            height="160"
-            referrerpolicy="no-referrer"
-            data-initial={initial}
-            data-initial-class="player-hero__initial"
-          />
-        ) : (
-          <span class="player-hero__initial" aria-hidden="true">
-            {initial}
-          </span>
-        )}
+      <div class="player-hero__portrait">
+        <div class="player-hero__frame">
+          {avatar ? (
+            <img
+              class="player-hero__avatar"
+              src={avatar}
+              alt=""
+              width="160"
+              height="160"
+              referrerpolicy="no-referrer"
+              data-initial={initial}
+              data-initial-class="player-hero__initial"
+            />
+          ) : (
+            <span class="player-hero__initial" aria-hidden="true">
+              {initial}
+            </span>
+          )}
+        </div>
+        {shown && <BadgePin badge={shown} class="player-hero__pin" />}
       </div>
 
       <div class="player-hero__identity">
@@ -158,6 +169,7 @@ const versusAi = (points: number, aiPoints: number) => {
   </header>
 
   <div class="player-body">
+    <BadgeCase earned={earned} publicId={publicId} playerName={player.displayName} />
     {tournaments && <TrophyCase history={tournaments} headingId="player-trophies" showEntry />}
     {teams.length > 0 && (
       <section class="player-section" aria-labelledby="player-teams">

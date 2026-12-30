@@ -1,0 +1,68 @@
+---
+import "./badge-picker.scss";
+import {
+  BADGES,
+  groupBadges,
+  nextBadge,
+  shownBadge,
+  type PlayerBadges,
+} from "@/domain/players/badge";
+import { createTranslator } from "@/ui/i18n";
+import { BadgePin } from "@/ui/shared/components";
+
+interface Props {
+  badges: PlayerBadges;
+}
+
+const { earned, choice } = Astro.props.badges;
+const { locale } = Astro.locals;
+const t = createTranslator(locale, "badges");
+const mine = groupBadges(earned).map(({ badge }) => badge);
+const shown = shownBadge(choice, mine);
+const next = nextBadge(mine);
+---
+
+{mine.length > 0 && (
+  <section id="badge" class="player-panel badge-picker" aria-labelledby="badge-picker-title">
+    <h2 id="badge-picker-title" class="player-profile__block-title">
+      {t("picker.title")}
+    </h2>
+    <p class="player-profile__note">{t("picker.text")}</p>
+    <form method="post" action="/api/players/badge">
+      <input type="hidden" name="locale" value={locale} />
+      <div class="badge-picker__options">
+        {BADGES.filter((badge) => mine.includes(badge)).map((badge) => (
+          <button
+            type="submit"
+            name="badge"
+            value={badge}
+            class="badge-picker__option"
+            aria-pressed={badge === shown ? "true" : "false"}
+          >
+            <BadgePin badge={badge} />
+          </button>
+        ))}
+        <button
+          type="submit"
+          name="badge"
+          value="none"
+          class="badge-picker__option"
+          aria-pressed={shown === null ? "true" : "false"}
+        >
+          {t("picker.none")}
+        </button>
+      </div>
+    </form>
+    {next && (
+      <div class="badge-picker__missing">
+        <BadgePin badge={next} isDecorative isMissing />
+        <div>
+          <p class="badge-picker__missing-name">
+            {t("picker.missing", { badge: t(`items.${next}.name`) })}
+          </p>
+          <p>{t(`items.${next}.how`)}</p>
+        </div>
+      </div>
+    )}
+  </section>
+)}

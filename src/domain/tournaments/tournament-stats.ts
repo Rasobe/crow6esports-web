@@ -16,13 +16,14 @@ export interface PlayerTotals extends GamePlayerStats {
   mvps: number;
 }
 
-export const LEADER_STATS = ["goals", "saves", "assists", "mvps"] as const;
+export const LEADER_STATS = ["goals", "saves", "assists", "mvp"] as const;
 export type LeaderStat = (typeof LEADER_STATS)[number];
 
 export interface StatLeader {
   stat: LeaderStat;
+  /** En el MVP, su media de puntos por partida. */
   value: number;
-  /** Más de uno si empatan también en partidas jugadas. */
+  /** Más de uno si empatan del todo. */
   players: PlayerTotals[];
 }
 
@@ -91,12 +92,57 @@ function sumPlayers(
   );
 }
 
+/** Las partidas que hay que jugar para ser MVP; si nadie llega, las de quien más haya jugado. */
+export const MVP_MIN_GAMES = 10;
+
+const isPlayed = ({ status, isForfeit }: TournamentMatch): boolean =>
+  status === "finished" && !isForfeit;
+
 /**
- * El mejor en cada cosa. A igualdad va delante quien lo hizo en menos partidas; los MVP se
- * desempatan por la media de puntos.
+ * Si están los datos de todas las partidas de las series cerradas de un equipo, sin contar las
+ * ganadas sin jugar.
  */
-function leaderOf(stat: LeaderStat, players: readonly PlayerTotals[]): StatLeader | null {
-  const tieBreak = (player: PlayerTotals) => (stat === "mvps" ? average(player) : -player.games);
+export function hasAllGames(
+  entryId: string,
+  games: readonly Pick<ReceivedGame, "placement">[],
+  matches: readonly TournamentMatch[],
+): boolean {
+  return matches
+    .filter((match) => isPlayed(match) && [match.teamAId, match.teamBId].includes(entryId))
+    .every(
+      (match) =>
+        games.filter(({ placement }) => placement?.matchId === match.id).length >=
+        gamesPlayed(match),
+    );
+}
+
+/**
+ * El MVP del torneo: la mejor media de puntos por partida. Como subir las repeticiones es
+ * voluntario, solo opta quien tiene los datos de todas las de su equipo: si no, bastaría con subir
+ * las buenas.
+ */
+function mvpOf(
+  players: readonly PlayerTotals[],
+  isComplete: (entryId: string) => boolean,
+): StatLeader | null {
+  const complete = players.filter(({ entryId }) => isComplete(entryId));
+  const needed = Math.min(MVP_MIN_GAMES, Math.max(0, ...complete.map(({ games }) => games)));
+  const candidates = complete.filter(({ games }) => games >= needed);
+  const best = Math.max(0, ...candidates.map(average));
+  if (best === 0) return null;
+  return {
+    stat: "mvp",
+    value: Math.round(best),
+    players: candidates.filter((player) => average(player) === best),
+  };
+}
+
+/** El que más lleva de algo. A igualdad va delante quien lo hizo en menos partidas. */
+function leaderOf(
+  stat: Exclude<LeaderStat, "mvp">,
+  players: readonly PlayerTotals[],
+): StatLeader | null {
+  const tieBreak = (player: PlayerTotals) => -player.games;
   const [first, ...rest] = players.toSorted(
     (a, b) => b[stat] - a[stat] || tieBreak(b) - tieBreak(a),
   );
@@ -109,9 +155,7 @@ function leaderOf(stat: LeaderStat, players: readonly PlayerTotals[]): StatLeade
 
 /** Las partidas de las series cerradas; un partido ganado sin jugar no tiene ninguna. */
 const playedGames = (matches: readonly TournamentMatch[]): number =>
-  matches
-    .filter(({ status, isForfeit }) => status === "finished" && !isForfeit)
-    .reduce((sum, match) => sum + gamesPlayed(match), 0);
+  matches.filter(isPlayed).reduce((sum, match) => sum + gamesPlayed(match), 0);
 
 /** Las estadísticas del torneo con las partidas confirmadas; null si no hay ninguna. */
 export function tournamentStats(
@@ -125,10 +169,18 @@ export function tournamentStats(
   );
   const players = sumPlayers(counted, byId, new Map(entries.map((entry) => [entry.id, entry])));
   if (players.length === 0) return null;
+  // Un equipo descalificado no puede ganar nada
+  const out = new Set(entries.filter((entry) => entry.disqualifiedAt).map((entry) => entry.id));
+  const eligible = players.filter(({ entryId }) => !out.has(entryId));
   return {
     games: counted.length,
     played: Math.max(counted.length, playedGames(matches)),
     players,
-    leaders: LEADER_STATS.flatMap((stat) => leaderOf(stat, players) ?? []),
+    leaders: LEADER_STATS.flatMap(
+      (stat) =>
+        (stat === "mvp"
+          ? mvpOf(eligible, (entryId) => hasAllGames(entryId, counted, matches))
+          : leaderOf(stat, eligible)) ?? [],
+    ),
   };
 }

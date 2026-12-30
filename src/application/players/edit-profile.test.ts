@@ -24,6 +24,7 @@ const repositoryWith = (existing: EditableProfile | null): PlayerAccountReposito
   saveDetails: vi.fn().mockResolvedValue(undefined),
   saveAvatar: vi.fn().mockResolvedValue(undefined),
   needsSiteTerms: vi.fn().mockResolvedValue(false),
+  saveFeaturedBadge: vi.fn(),
   acceptSiteTerms: vi.fn().mockResolvedValue(undefined),
 });
 

@@ -1,3 +1,4 @@
+import type { Badge } from "./badge";
 import type { RankReview } from "./rank-review";
 import type { Playlist, RlRank } from "./rl-profile";
 import type { PublicPlayer } from "./public-player";
@@ -20,6 +21,8 @@ export interface PlayerAccountRepository {
   /** Null si aún no tiene cuenta global (no ha aceptado las bases de nada). */
   getEditableProfile(): Promise<EditableProfile | null>;
   saveDetails(details: ProfileDetails): Promise<void>;
+  /** La insignia que enseña junto a su nombre, o ninguna. */
+  saveFeaturedBadge(choice: Badge | "none"): Promise<void>;
   saveAvatar(avatarUrl: string): Promise<void>;
   /** True si la cuenta es anterior a las bases de la web y aún no las ha aceptado. */
   needsSiteTerms(): Promise<boolean>;
