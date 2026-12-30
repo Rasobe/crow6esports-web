@@ -26,8 +26,8 @@ function replayFile(name: string, blue: string, orange: string, minutes: number)
 }
 
 async function upload(page: Page, files: ReturnType<typeof replayFile>[]) {
-  // Elegirlas ya las envía
-  await page.getByLabel("Subir repeticiones").setInputFiles(files);
+  await page.locator(".game-replays input[type=file]").setInputFiles(files);
+  await page.getByRole("button", { name: /Confirmar y enviar/ }).click();
 }
 
 test("a player uploads the replays and they count in the stats and for the casters", async ({
@@ -57,7 +57,24 @@ test("a player uploads the replays and they count in the stats and for the caste
   });
   const won = replayFile("primera", ana.name, bea.name, 0);
   const lost = replayFile("segunda", bea.name, ana.name, 8);
-  await upload(page, [won, lost]);
+  const strange = replayFile("otra-partida", "zzzz", "qqqq", 30);
+  const broken = { ...won, name: "rota.replay", buffer: Buffer.from("esto no es una repetición") };
+  const picker = section.locator("input[type=file]");
+  await picker.setInputFiles([won, strange]);
+  await picker.setInputFiles([lost, won, broken]);
+  // Se ve qué hay en cada una antes de mandar nada, y se puede quitar la que no es
+  const cards = section.locator(".replay-card");
+  await expect(cards).toHaveCount(4);
+  await expect(cards.first().locator("[data-side='blue']")).toContainText(ana.name);
+  await expect(cards.first().locator("[data-side='blue'] h3")).toContainText("3");
+  await expect(cards.first().getByText("No reconocemos a nadie")).toBeHidden();
+  await expect(cards.filter({ hasText: "rota.replay" })).toContainText("No se puede leer");
+  const other = cards.filter({ hasText: "otra-partida.replay" });
+  await expect(other.getByText("No reconocemos a nadie de esta serie")).toBeVisible();
+  await other.getByRole("button", { name: "Quitar" }).click();
+  await expect(cards).toHaveCount(3);
+  expect(sent).toHaveLength(0);
+  await section.getByRole("button", { name: "Confirmar y enviar 2 repeticiones" }).click();
   await expect(page.locator(".toast")).toContainText("ya cuentan en las estadísticas");
   await expect(section).toContainText("2 de 3 partidas");
   // Solo viaja la cabecera, no los megas de cada fichero
@@ -66,8 +83,10 @@ test("a player uploads the replays and they count in the stats and for the caste
 
   await upload(page, [won]);
   await expect(page.locator(".toast")).toContainText("ya estaban en la web");
-  await upload(page, [{ ...won, buffer: Buffer.from("esto no es una repetición") }]);
-  await expect(page.locator(".toast")).toContainText("No se puede leer ninguna");
+  await picker.setInputFiles(broken);
+  await expect(cards).toContainText("No se puede leer");
+  await expect(section.getByRole("button", { name: /Confirmar/ })).toBeHidden();
+  await cards.getByRole("button", { name: "Quitar" }).click();
 
   // Con otros nombres en el juego, la mira el staff
   await upload(page, [replayFile("tercera", "zzzz", "qqqq", 16)]);

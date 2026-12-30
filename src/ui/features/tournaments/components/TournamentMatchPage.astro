@@ -301,6 +301,7 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
           target={{ slug: tournament.slug, number }}
           coverage={coverage}
           canUpload={replaySeats.length > 0 && !tournament.dataPurgedAt}
+          players={rosters.flatMap(({ players }) => players.map(({ displayName }) => displayName))}
           signInHref={isSignedIn ? null : signInHref(locale, matchHref)}
         />
       )}
