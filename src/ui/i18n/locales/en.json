@@ -1791,7 +1791,7 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "We only use technical cookies, needed for specific parts of the website to work: your account session when you sign in with Discord or Google and the session of the club's internal panel. We use no advertising or tracking cookies, which is why we do not ask for consent with a cookie banner.\n\nSo the header shows correctly from the start, your browser keeps the initial of your name and the address of your avatar in its local storage. It is sent to no one and is deleted when you sign out. While the tab is open it also keeps the draft of your application to join the club and the page you arrived from, which we only receive if you send the application.\n\nThe video on the home page does not load until you click it. When you play it, YouTube serves it in its privacy-enhanced mode and may use its own cookies under its policy.\n\nA tournament's live stream does load when you open its page or the match page: Twitch or YouTube serves it, receives your IP address and may use its own cookies under its policy."
+        "body": "We only use technical cookies, needed for specific parts of the website to work: your account session when you sign in with Discord or Google and the session of the club's internal panel. We use no advertising or tracking cookies, which is why we do not ask for consent with a cookie banner.\n\nSo the header shows correctly from the start, your browser keeps the initial of your name and the address of your avatar in its local storage. It is sent to no one and is deleted when you sign out. While the tab is open it also keeps the draft of your application to join the club and the page you arrived from, which we only receive if you send the application.\n\nThe video on the home page does not load until you click it. When you play it, YouTube serves it in its privacy-enhanced mode and may use its own cookies under its policy.\n\nA tournament's live stream does not load until you click it either. Twitch or YouTube then serves it, receives your IP address and may use its own cookies under its policy."
       },
       "processors": {
         "title": "Who we share your data with",
@@ -2561,6 +2561,8 @@
     "no_teams": "No teams have signed up yet.",
     "no_players": "No players have signed up yet.",
     "stream_title": "{name} stream",
+    "stream_play": "Watch the stream",
+    "stream_cookies": "It loads from Twitch or YouTube, which may use their own cookies.",
     "stream_open": "Open the stream in a new tab",
     "bracket": {
       "upper": "Upper bracket",

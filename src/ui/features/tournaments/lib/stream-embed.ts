@@ -12,6 +12,7 @@ function youtubeId({ hostname, pathname, searchParams }: URL): string | null {
 /**
  * La dirección del reproductor de un directo de Twitch o YouTube; null si el enlace es de otro
  * sitio o no apunta a un vídeo (entonces solo se enlaza). Twitch exige el dominio que lo incrusta.
+ * Empieza solo porque el reproductor se carga al pulsarlo.
  */
 export function streamEmbedUrl(streamUrl: string, parentHost: string): string | null {
   if (!URL.canParse(streamUrl)) return null;
@@ -20,7 +21,9 @@ export function streamEmbedUrl(streamUrl: string, parentHost: string): string | 
 
   if (host === "youtube.com" || host === "youtu.be") {
     const id = youtubeId(url);
-    return id && YOUTUBE_ID.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+    return id && YOUTUBE_ID.test(id)
+      ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`
+      : null;
   }
   if (host === "twitch.tv") {
     const [first = "", second = ""] = url.pathname.split("/").filter(Boolean);
@@ -28,7 +31,7 @@ export function streamEmbedUrl(streamUrl: string, parentHost: string): string | 
     if (!isVideo && (first === "videos" || !TWITCH_NAME.test(first))) return null;
     const params = new URLSearchParams(isVideo ? { video: second } : { channel: first });
     params.set("parent", parentHost);
-    params.set("autoplay", "false");
+    params.set("autoplay", "true");
     return `https://player.twitch.tv/?${params}`;
   }
   return null;

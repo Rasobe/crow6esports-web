@@ -1791,7 +1791,7 @@
       },
       "cookies": {
         "title": "Cookies",
-        "body": "Solo usamos cookies técnicas, necesarias para que funcionen partes concretas de la web: la sesión de tu cuenta cuando entras con Discord o con Google y la del panel interno del club. No usamos cookies publicitarias ni de seguimiento, por eso no te pedimos consentimiento con un aviso de cookies.\n\nPara que la cabecera salga bien desde el principio, tu navegador guarda en su almacenamiento local la inicial de tu nombre y la dirección de tu avatar. No se envía a nadie y se borra al cerrar sesión. Mientras la pestaña está abierta guarda también el borrador de tu solicitud para entrar en el club y la página por la que llegaste, que solo recibimos si envías la solicitud.\n\nEl vídeo de la portada no se carga hasta que pulsas en él. Al reproducirlo, YouTube lo sirve en su modo de privacidad mejorada y puede usar sus propias cookies según su política.\n\nEl directo de un torneo sí se carga al abrir su página o la del partido: lo sirve Twitch o YouTube, que recibe tu dirección IP y puede usar sus propias cookies según su política."
+        "body": "Solo usamos cookies técnicas, necesarias para que funcionen partes concretas de la web: la sesión de tu cuenta cuando entras con Discord o con Google y la del panel interno del club. No usamos cookies publicitarias ni de seguimiento, por eso no te pedimos consentimiento con un aviso de cookies.\n\nPara que la cabecera salga bien desde el principio, tu navegador guarda en su almacenamiento local la inicial de tu nombre y la dirección de tu avatar. No se envía a nadie y se borra al cerrar sesión. Mientras la pestaña está abierta guarda también el borrador de tu solicitud para entrar en el club y la página por la que llegaste, que solo recibimos si envías la solicitud.\n\nEl vídeo de la portada no se carga hasta que pulsas en él. Al reproducirlo, YouTube lo sirve en su modo de privacidad mejorada y puede usar sus propias cookies según su política.\n\nEl directo de un torneo tampoco se carga hasta que pulsas en él. Entonces lo sirve Twitch o YouTube, que recibe tu dirección IP y puede usar sus propias cookies según su política."
       },
       "processors": {
         "title": "Con quién compartimos tus datos",
@@ -2561,6 +2561,8 @@
     "no_teams": "Todavía no hay equipos apuntados.",
     "no_players": "Todavía no hay jugadores apuntados.",
     "stream_title": "Retransmisión de {name}",
+    "stream_play": "Ver el directo",
+    "stream_cookies": "Se carga desde Twitch o YouTube, que pueden usar sus cookies.",
     "stream_open": "Abrir el directo en otra pestaña",
     "bracket": {
       "upper": "Cuadro superior",
