@@ -114,12 +114,14 @@ function setup(
     createRoomCode: (length: number) => "K".repeat(length),
     now: () => new Date(0),
     getPredictor: (): BracketPredictor | null => null,
+    confirmWaitingReplays: vi.fn(async () => {}),
     notifyPlayers: vi.fn(async () => {}),
     runInBackground: vi.fn(),
   };
   const act = createTournamentActionHandler(deps);
   return {
     repository,
+    confirmWaitingReplays: deps.confirmWaitingReplays,
     create: createTournamentHandler(deps),
     act: (request: Request, slug: string, admin: string | undefined = ADMIN) =>
       act(request, slug, admin),
@@ -365,6 +367,7 @@ describe("createTournamentActionHandler", () => {
       createRoomCode: (length: number) => "K".repeat(length),
       now: () => new Date(0),
       getPredictor: () => ({ predict: () => new Promise(() => {}) }),
+      confirmWaitingReplays: vi.fn(async () => {}),
       notifyPlayers: vi.fn(async () => {}),
       runInBackground,
     });
@@ -467,6 +470,20 @@ describe("createTournamentActionHandler", () => {
     }
     const result = (extra: Record<string, string> = {}) =>
       post({ intent: "result", matchId, scoreA: "1", scoreB: "3", ...extra });
+
+    it("al cerrar la serie cuentan las repeticiones que esperaban, y si falla no se nota", async () => {
+      const { act, confirmWaitingReplays } = match();
+      confirmWaitingReplays.mockRejectedValueOnce(new Error("sin base de datos"));
+      vi.spyOn(console, "error").mockImplementationOnce(() => {});
+      expect(location(await act(result(), "copa"))).toContain("saved=1");
+      const status = (value: string) => ({
+        matches: [expect.objectContaining({ id: matchId, status: value })],
+      });
+      expect(confirmWaitingReplays).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining(status("pending")),
+        expect.objectContaining(status("finished")),
+      );
+    });
 
     it("apunta quién pone un resultado, con los nombres", async () => {
       const { act } = match();

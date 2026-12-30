@@ -90,6 +90,8 @@ export interface TournamentAdminDeps {
   now: () => Date;
   /** Null si la IA no está configurada. */
   getPredictor: () => BracketPredictor | null;
+  /** Las repeticiones que esperaban a que se cerrara su serie pasan a contar. */
+  confirmWaitingReplays: (before: TournamentSnapshot, after: TournamentSnapshot) => Promise<void>;
   /** Avisa en Discord a los jugadores de lo que haya cambiado. */
   notifyPlayers: (tournament: Tournament) => Promise<unknown>;
   /** Deja un trabajo en marcha después de responder. */
@@ -501,6 +503,22 @@ function notifyCallTaken(fields: Fields, before: TournamentSnapshot, deps: Tourn
   );
 }
 
+/** Las acciones que cierran una serie. */
+const CLOSING_INTENTS = new Set(["result", "accept_report"]);
+
+/** El resultado ya está guardado: si esto falla, las repeticiones se quedan para el staff. */
+async function countReplays(
+  before: TournamentSnapshot,
+  tournament: Tournament,
+  deps: TournamentAdminDeps,
+): Promise<void> {
+  try {
+    await deps.confirmWaitingReplays(before, await takeSnapshot(tournament, deps, undefined));
+  } catch (error) {
+    console.error("The replays of a match closed by the staff could not be saved", error);
+  }
+}
+
 /** `adminEmail` sale de la sesión que ha comprobado el middleware, nunca del formulario. */
 export function createTournamentActionHandler(deps: TournamentAdminDeps) {
   return async (
@@ -542,6 +560,9 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
         return back(page, outcome, anchor);
       }
       if (outcome.ok) notifyCallTaken(fields, before, deps);
+      if (outcome.ok && CLOSING_INTENTS.has(fields.intent ?? "")) {
+        await countReplays(before, tournament, deps);
+      }
       const isLogged = await logDecision(fields, before, adminEmail, deps);
       // Con el estado de ahora: abrir el check-in o generar el cuadro también avisa
       deps.runInBackground(

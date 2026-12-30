@@ -1,5 +1,6 @@
 import type { Badge } from "@/domain/players/badge";
 import type { PublicEntry } from "./entry";
+import { withKnownPlayers } from "./game-matching";
 import type { ReceivedGame } from "./received-game";
 import { hasAllGames, tournamentStats, type LeaderStat } from "./tournament-stats";
 import type { TournamentMatch } from "./tournament-bracket";
@@ -63,11 +64,12 @@ function hatTricks(entry: PublicEntry, games: readonly ReceivedGame[]) {
  */
 export function tournamentBadges(
   { mode }: Pick<Tournament, "mode">,
-  games: readonly ReceivedGame[],
+  received: readonly ReceivedGame[],
   matches: readonly TournamentMatch[],
   entries: readonly PublicEntry[],
   isFinal: boolean,
 ): BadgeAward[] {
+  const games = withKnownPlayers(received);
   const teamName = (entry: PublicEntry | undefined) =>
     mode === "1v1" ? null : (entry?.name ?? null);
   const community = entries

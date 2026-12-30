@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReceivedGame } from "@/domain/tournaments/received-game";
-import { countReplays, sortReplays } from "./replay-list";
+import { countReplays, sortReplays, strangersOf } from "./replay-list";
 
 const replay = (id: string, matchId: string | null, extra: Partial<ReceivedGame> = {}) =>
   ({
@@ -46,5 +46,19 @@ describe("countReplays", () => {
   it("cuenta cada estado", () => {
     expect(countReplays(replays)).toEqual({ pending: 2, confirmed: 3, discarded: 1 });
     expect(countReplays([])).toEqual({ pending: 0, confirmed: 0, discarded: 0 });
+  });
+});
+
+describe("strangersOf", () => {
+  const players = [
+    { name: "Ana", publicId: "ana" },
+    { name: "xX_Otro_Xx", publicId: null },
+  ] as ReceivedGame["players"];
+
+  it("dice quién falta por reconocer, solo en las que ya cuentan", () => {
+    expect(strangersOf(replay("a", "m1", { ...confirmed("m1", 1), players }))).toEqual([
+      "xX_Otro_Xx",
+    ]);
+    expect(strangersOf(replay("b", "m1", { players }))).toEqual([]);
   });
 });

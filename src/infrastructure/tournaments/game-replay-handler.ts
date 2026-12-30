@@ -68,6 +68,7 @@ export function createGameReplayHandler(deps: Deps) {
         page,
         mine,
         replays,
+        new Date(),
       );
       if (!result.ok) return jsonError(result.error, 409);
       if (result.counts.review > 0) {

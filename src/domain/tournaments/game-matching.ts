@@ -209,3 +209,23 @@ export const confirmedAccounts = (games: readonly ReceivedGame[]): Map<string, s
       ),
     ),
   );
+
+/**
+ * Las partidas con todos los que ya se conocen: cuando el staff dice una vez de quién es una cuenta,
+ * también suman a esa persona las que se guardaron antes sin reconocerla.
+ */
+export function withKnownPlayers(games: readonly ReceivedGame[]): ReceivedGame[] {
+  const accounts = confirmedAccounts(games);
+  return games.map((game) => {
+    const present = new Set(game.players.map(({ publicId }) => publicId));
+    return {
+      ...game,
+      players: game.players.map((player) => {
+        const known = player.account ? accounts.get(player.account) : undefined;
+        return player.publicId || !known || present.has(known)
+          ? player
+          : { ...player, publicId: known };
+      }),
+    };
+  });
+}

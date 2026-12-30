@@ -20,6 +20,7 @@ import type { ReplayGame } from "@/domain/tournaments/replay-header";
 import { gamesPlayed, replayNumber } from "@/domain/tournaments/replay-placement";
 import { provesResult } from "@/domain/tournaments/replay-proof";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { isReplayWindowOver } from "@/domain/tournaments/tournament-badges";
 import type { MyEntry } from "@/domain/tournaments/tournament.repository";
 import { matchSeats } from "./match-desk";
 import type { TournamentMatchPage } from "./tournaments";
@@ -77,7 +78,8 @@ export interface ReplayCounts {
 }
 
 export type AddReplaysResult =
-  { ok: true; counts: ReplayCounts } | { ok: false; error: "not_in_match" | "replay_closed" };
+  | { ok: true; counts: ReplayCounts }
+  | { ok: false; error: "not_in_match" | "replay_closed" | "replay_late" };
 
 interface AddReplaysDeps {
   games: Games;
@@ -299,11 +301,14 @@ export async function addGameReplays(
   page: SeriesPage,
   mine: readonly MyEntry[],
   replays: readonly ReplayGame[],
+  now: Date,
 ): Promise<AddReplaysResult> {
   const [seat] = matchSeats(page.match, mine);
   if (!seat) return { ok: false, error: "not_in_match" };
   if (!canAddReplay(page.match) || page.tournament.dataPurgedAt) {
     return { ok: false, error: "replay_closed" };
   }
+  // El MVP y los demás premios ya están dados: una más los cambiaría
+  if (isReplayWindowOver(page.tournament, now)) return { ok: false, error: "replay_late" };
   return { ok: true, counts: await saveReplays(deps, page, seat.entry.id, replays) };
 }
