@@ -1,0 +1,12 @@
+---
+import { BadgesPage } from "@/ui/features/badges/components";
+import { createTranslator } from "@/ui/i18n";
+import { LocaleLayout } from "@/ui/layouts";
+import { BADGES_PATH } from "@/ui/shared/lib/badge-path";
+
+const t = createTranslator(Astro.locals.locale, "badges.seo");
+---
+
+<LocaleLayout title={t("title")} description={t("description")} path={BADGES_PATH} noindex>
+  <BadgesPage />
+</LocaleLayout>

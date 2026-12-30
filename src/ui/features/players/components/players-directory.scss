@@ -54,6 +54,22 @@
     }
   }
 
+  .directory__badges {
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: var(--tracking-wide);
+    color: var(--brand);
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
   .directory__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
@@ -93,6 +109,7 @@
   }
 
   .player-tile {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-4);
@@ -143,6 +160,11 @@
     flex-direction: column;
     gap: var(--space-2);
     min-width: 0;
+  }
+
+  .player-tile__badge {
+    --pin-size: 3.75rem;
+    margin-left: auto;
   }
 
   .player-tile__name {
@@ -202,6 +224,18 @@
 
     .player-tile__body {
       width: 100%;
+    }
+
+    .player-tile__badge {
+      --pin-size: 3.5rem;
+      position: absolute;
+      top: var(--space-3);
+      right: var(--space-3);
+
+      // En los móviles más estrechos, sin tapar la foto
+      @include below(xs) {
+        --pin-size: clamp(2rem, 14vw, 3.5rem);
+      }
     }
   }
 

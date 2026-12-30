@@ -1,0 +1,36 @@
+---
+import "./badges-page.scss";
+import { COMMUNITY_BADGES, UNIQUE_BADGES } from "@/domain/players/badge";
+import { createTranslator } from "@/ui/i18n";
+import { BadgePin, PageHeader } from "@/ui/shared/components";
+
+const t = createTranslator(Astro.locals.locale, "badges");
+const groups = [
+  { id: "unique", badges: UNIQUE_BADGES },
+  { id: "community", badges: COMMUNITY_BADGES },
+];
+---
+
+<PageHeader title={t("title")} photo />
+
+<div class="badges-page">
+  {groups.map(({ id, badges }) => (
+    <section aria-labelledby={`badges-${id}`}>
+      <h2 id={`badges-${id}`} class="badges-page__title">
+        {t(`groups.${id}`)}
+      </h2>
+      <ul class:list={["badges-page__list", `badges-page__list--${id}`]}>
+        {badges.map((badge) => (
+          <li class:list={["badge-card", `badge-card--${id}`]}>
+            <BadgePin badge={badge} isDecorative />
+            <div>
+              <h3 class="badge-card__name">{t(`items.${badge}.name`)}</h3>
+              <p class="badge-card__how">{t(`items.${badge}.how`)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {id === "unique" && <p class="badges-page__note">{t("unique_note")}</p>}
+    </section>
+  ))}
+</div>

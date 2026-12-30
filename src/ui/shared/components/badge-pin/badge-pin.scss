@@ -1,0 +1,16 @@
+@use "styles/layers";
+@layer components {
+  /* El tamaño lo pone quien lo usa, con --pin-size */
+  .badge-pin {
+    display: block;
+    flex: none;
+    width: var(--pin-size, 5rem);
+    height: var(--pin-size, 5rem);
+    object-fit: contain;
+  }
+
+  .badge-pin--missing {
+    opacity: 0.6;
+    filter: grayscale(1) brightness(0.55);
+  }
+}

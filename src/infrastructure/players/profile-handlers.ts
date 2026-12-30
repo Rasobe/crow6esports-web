@@ -4,6 +4,7 @@ import { getPlayerSession } from "@/application/players/player-session";
 import { setReminderPreference } from "@/application/tournaments/tournament-reminders";
 import { countPendingCheckIns } from "@/application/tournaments/tournaments";
 import type { MmrCutoffs } from "@/domain/players/mmr-ranks";
+import { isFeaturedChoice } from "@/domain/players/badge";
 import { PLAYLISTS } from "@/domain/players/rl-profile";
 import { isReminderLocale } from "@/domain/tournaments/tournament-reminder";
 import { isSameOriginStrict, readFormFields } from "@/infrastructure/admin/admin-request";
@@ -91,6 +92,28 @@ export function createReminderPreferenceHandler() {
       return redirect(`${back}?${slug.success ? "done=reminders_on" : "saved=1"}`);
     } catch (error) {
       console.error("Reminder preference could not be saved", error);
+      return redirect(`${back}?error=failed`);
+    }
+  };
+}
+
+/** Guarda qué insignia sale junto a su nombre. Si no la ha ganado, no se enseña (`shownBadge`). */
+export function createFeaturedBadgeHandler() {
+  return async (request: Request, context: PlayerContext | null): Promise<Response> => {
+    if (!isSameOriginStrict(request)) {
+      return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
+    }
+    const fields = (await readFormFields(request)) ?? {};
+    const back = editPage(fields.locale ?? "es");
+    const player = await context?.auth.getPlayer();
+    if (!context || !player) return redirect(`${back}?error=login_required`);
+    if (!isFeaturedChoice(fields.badge)) return redirect(`${back}?error=failed`);
+
+    try {
+      await context.accountFor(player.userId).saveFeaturedBadge(fields.badge);
+      return redirect(`${back}?saved=1#badge`);
+    } catch (error) {
+      console.error("Featured badge could not be saved", error);
       return redirect(`${back}?error=failed`);
     }
   };

@@ -3,6 +3,7 @@ import { siteConfig } from "@config/site";
 import { runScheduledJobs } from "@/application/admin/scheduled-jobs";
 import { announcePublicNews } from "@/application/announcements/announce-public";
 import { runMorningAutomation, runTickAutomation } from "@/application/pickem/automation";
+import { awardBadges } from "@/application/players/award-badges";
 import { remindOverdueReviews } from "@/application/players/rank-reviews";
 import { notifySearchEngines } from "@/application/site/notify-search-engines";
 import { purgeExpiredTournamentData } from "@/application/tournaments/data-retention";
@@ -140,6 +141,15 @@ const JOBS: Record<ScheduledJob, () => Promise<unknown>> = {
     ),
   pickemMorning: () => runMorningAutomation(pickemDeps()),
   indexing: runIndexing,
+  badges: () =>
+    awardBadges(
+      {
+        tournaments: container.tournamentDirectory,
+        games: container.receivedGames,
+        ledger: container.badgeLedger,
+      },
+      new Date(),
+    ),
   announcements: () => {
     const announcer = container.publicAnnouncer;
     return announcer

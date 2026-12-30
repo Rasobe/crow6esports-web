@@ -5,6 +5,7 @@ import {
   getPlayerTournamentHistory,
   type TournamentHistory,
 } from "@/application/tournaments/tournament-history";
+import type { PlayerBadges } from "@/domain/players/badge";
 import type { PlayedTournament } from "@/domain/tournaments/tournament.repository";
 import { container } from "@/infrastructure/container";
 import { PlayerProfilePage } from "@/ui/features/players/components";
@@ -32,6 +33,12 @@ try {
   // Sin ellos el perfil sigue sirviendo
   console.error("Player tournaments could not be loaded", error);
 }
+let badges: PlayerBadges | null = null;
+try {
+  badges = await container.badgeDirectory.findForPlayer(id);
+} catch (error) {
+  console.error("Player badges could not be loaded", error);
+}
 if (!page) return Astro.rewrite("/404");
 
 const t = createTranslator(locale, "players.seo");
@@ -44,5 +51,11 @@ const name = page.player.displayName;
   path={playerPath(id)}
   noindex
 >
-  <PlayerProfilePage page={page} publicId={id} teams={teams} tournaments={tournaments} />
+  <PlayerProfilePage
+    page={page}
+    publicId={id}
+    teams={teams}
+    tournaments={tournaments}
+    badges={badges}
+  />
 </LocaleLayout>

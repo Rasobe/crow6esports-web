@@ -4,6 +4,7 @@ import type { PlayerAccountRepository } from "@/domain/players/player-account.re
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 import type { ReminderPreferences } from "@/domain/tournaments/tournament-reminder";
 import {
+  createFeaturedBadgeHandler,
   createProfileDetailsHandler,
   createReminderPreferenceHandler,
   createSiteTermsHandler,
@@ -29,6 +30,7 @@ function setup(loggedIn = true) {
     saveDetails: vi.fn().mockResolvedValue(undefined),
     saveAvatar: vi.fn().mockResolvedValue(undefined),
     needsSiteTerms: vi.fn().mockResolvedValue(true),
+    saveFeaturedBadge: vi.fn(),
     acceptSiteTerms: vi.fn().mockResolvedValue(undefined),
   };
   const context = {
@@ -163,6 +165,37 @@ describe("reminder preference handler", () => {
     expect((await guest.handle(post({}, "https://evil.example"), guest.context)).status).toBe(403);
     const broken = reminders(true, true);
     expect(location(await broken.handle(post({ reminders: "on" }), broken.context))).toBe(
+      "/es/account?error=failed",
+    );
+  });
+});
+
+describe("featured badge handler", () => {
+  const handle = createFeaturedBadgeHandler();
+
+  it("saves the choice and comes back to the badge", async () => {
+    const { account, context } = setup();
+    const response = await handle(post({ locale: "en", badge: "hatchling" }), context);
+    expect(location(response)).toBe("/en/account?saved=1#badge");
+    expect(account.saveFeaturedBadge).toHaveBeenCalledWith("hatchling");
+  });
+
+  it("refuses guests, other origins and unknown badges, and reports failures", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const guest = setup(false);
+    expect(location(await handle(post({ badge: "mvp" }), guest.context))).toBe(
+      "/es/account?error=login_required",
+    );
+    const { account, context } = setup();
+    expect((await handle(post({ badge: "mvp" }, "https://evil.example"), context)).status).toBe(
+      403,
+    );
+    expect(location(await handle(post({ badge: "admin" }), context))).toBe(
+      "/es/account?error=failed",
+    );
+    expect(account.saveFeaturedBadge).not.toHaveBeenCalled();
+    vi.mocked(account.saveFeaturedBadge).mockRejectedValue(new Error("down"));
+    expect(location(await handle(post({ badge: "none" }), context))).toBe(
       "/es/account?error=failed",
     );
   });

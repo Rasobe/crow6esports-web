@@ -48,6 +48,7 @@
   }
 
   .stat-leader {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
@@ -63,6 +64,21 @@
 
     p {
       margin: 0;
+    }
+  }
+
+  /* Junto al dato, donde no pisa el nombre; en móvil, encima de todo */
+  .stat-leader__pin {
+    --pin-size: 5.5rem;
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+
+    @include below(sm) {
+      --pin-size: 4.5rem;
+      position: static;
+      order: -1;
+      margin-bottom: var(--space-1);
     }
   }
 

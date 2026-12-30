@@ -30,7 +30,9 @@ describe("tournamentStats", () => {
     ]);
     expect(leader(result, "goals")).toMatchObject({ value: 4, players: [{ name: "Ana" }] });
     expect(leader(result, "saves")).toMatchObject({ value: 10, players: [{ name: "Caro" }] });
-    expect(leader(result, "mvps")).toMatchObject({ value: 2, players: [{ name: "Ana" }] });
+    // La mejor media, aunque perdiera; las veces que fue el mejor siguen en la tabla
+    expect(leader(result, "mvp")).toMatchObject({ value: 600, players: [{ name: "Caro" }] });
+    expect(result?.players[0]?.mvps).toBe(2);
   });
 
   it("keeps the team of each player when they change colour", () => {
@@ -70,6 +72,20 @@ describe("tournamentStats", () => {
     );
     expect(leader(tie, "saves")?.players).toHaveLength(2);
     expect(leader(tie, "goals")).toBeUndefined();
+  });
+
+  it("needs every game of the team and enough of them to be MVP", () => {
+    const closed = [match("m1", { status: "finished", scoreA: 2, scoreB: 0 })];
+    const mvp = (...games: ReceivedGame[]) =>
+      tournamentStats(games, closed, [HALCONES, NEBULA])?.leaders.find(
+        ({ stat }) => stat === "mvp",
+      );
+    expect(mvp(confirmed(1))).toBeUndefined();
+    expect(mvp(confirmed(1), confirmed(2))?.players[0]?.name).toBe("Caro");
+    // Caro solo juega una de las dos: no basta con una buena
+    const without = confirmed(2);
+    without.players = without.players.filter(({ name }) => name !== "Caro");
+    expect(mvp(confirmed(1), without)).toMatchObject({ value: 500, players: [{ name: "Ana" }] });
   });
 
   it("says nothing without confirmed games of a known series", () => {
