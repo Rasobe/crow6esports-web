@@ -1368,7 +1368,11 @@
         "exact": "2 more points if you nail the exact score.",
         "final": "The grand final counts double.",
         "lock": "You can change each prediction until its series starts.",
-        "ai": "The AI predicts the whole bracket before the start and updates each series once both teams are known. Its pick locks at the same time as yours."
+        "ai": "The AI predicts the whole bracket before the start and updates each series once both teams are known. Its pick locks at the same time as yours.",
+        "league": {
+          "lock": "You can change the order until picks close.",
+          "ai": "The AI ranks the table before the league starts. Its order is shown once picks close."
+        }
       },
       "guest": {
         "title": "Sign in to play",
@@ -1512,7 +1516,7 @@
           },
           "how": {
             "title": "How to play and score",
-            "body": "You predict the winner and score of every series whose two teams are decided. You get 1 point for the right winner and 2 more for the exact score; points in the grand final count double. Each prediction closes when its series starts. Crow 6 enters the official results and points are calculated automatically. The Crow 6 AI appears in the leaderboard as one more player, just for fun. The AI predicts the whole bracket before the event and updates its pick for each series once both teams are known; like any player's, it locks at the series start time."
+            "body": "You predict the winner and score of every series whose two teams are decided. You get 1 point for the right winner and 2 more for the exact score; points in the grand final count double. Each prediction closes when its series starts. Crow 6 enters the official results and points are calculated automatically. The Crow 6 AI appears in the leaderboard as one more player, just for fun. The AI predicts the whole bracket before the event and updates its pick for each series once both teams are known; like any player's, it locks at the series start time. In a league or a group stage you rank the teams: you get 1 point for each team that ends in the zone you picked and 1 more for its exact position. You can change that order until the closing time shown in each event."
           },
           "ranking": {
             "title": "Public leaderboard",
@@ -1648,8 +1652,10 @@
           "ai_hidden": "The AI's order goes public when the league starts.",
           "errors": {
             "locked": "The league has started: picks are locked."
-          }
-        }
+          },
+          "intro_finished": "The league is over: these are the final standings."
+        },
+        "intro_finished": "The stage is over: these are the final standings."
       }
     },
     "ranking": {
@@ -1717,7 +1723,7 @@
       "teams": "{count} teams",
       "champion": "Champion: {team}",
       "predict": "Predict",
-      "bracket": "See bracket",
+      "bracket": "See event",
       "results": "See results",
       "back": "All events",
       "ranking": "Event leaderboard",
@@ -4046,7 +4052,9 @@
         "teams_not_draft": "Teams can only be imported while the event is a draft.",
         "snake_uneven": "That number of groups does not give equal groups: choose one that divides the number of teams.",
         "ai_invalid_groups": "The AI answer did not fit the group teams and was not saved. Try again.",
-        "single_table": "In a league every team goes in a single table."
+        "single_table": "In a league every team goes in a single table.",
+        "no_deadline": "Set a closing time that is still ahead and how many teams qualify: without them predictions would never lock or would give no points.",
+        "league_closed": "Predictions are already closed: there is nothing to announce."
       },
       "row_errors": {
         "missing_club": "The club name is missing.",
@@ -4129,7 +4137,10 @@
           "ai_groups_redo": "Reorder table",
           "ai_groups_do": "Order table",
           "ai_help_groups": "It can be reordered until the league starts. It takes a few minutes."
-        }
+        },
+        "announce_league": "Announce predictions",
+        "post_final_league": "Post the wrap-up",
+        "final_league_confirm": "Post the league wrap-up on Discord?"
       },
       "groups": {
         "title": "Group stage",

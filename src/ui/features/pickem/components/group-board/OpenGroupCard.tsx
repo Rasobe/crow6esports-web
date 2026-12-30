@@ -5,10 +5,8 @@ import type { GroupZone } from "@/domain/pickem/pickem-stage";
 import type { Translate } from "@/ui/i18n";
 import { classNames } from "@/ui/shared/lib/class-names";
 import { TeamLogo } from "../live-bracket/TeamLogo";
+import { createGroupSaver, type SaveResult, type SaveState } from "./group-saver";
 import { moveTeam, zoneRows } from "./group-board-view";
-
-type SaveStatus =
-  { kind: "saved" } | { kind: "unsaved" } | { kind: "saving" } | { kind: "error"; code: string };
 
 interface OpenGroupCardProps {
   group: PlayGroup;
@@ -18,6 +16,23 @@ interface OpenGroupCardProps {
 }
 
 const SAVE_DELAY_MS = 700;
+
+async function sendOrder(groupId: string, order: readonly string[]): Promise<SaveResult> {
+  try {
+    const response = await fetch("/api/pickem/group-predictions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ groupId, order }),
+      // Llega aunque la persona cambie de página mientras se envía
+      keepalive: true,
+    });
+    if (response.ok) return { ok: true };
+    const body = (await response.json().catch(() => ({}))) as { error?: string };
+    return { ok: false, code: body.error ?? "failed" };
+  } catch {
+    return { ok: false, code: "failed" };
+  }
+}
 
 function Chevron({ up }: { up: boolean }) {
   return (
@@ -35,17 +50,14 @@ function Chevron({ up }: { up: boolean }) {
 /** Un grupo que aún se puede ordenar: flechas o arrastrar, y se guarda solo al soltar. */
 export function OpenGroupCard({ group, teams, zones, t }: OpenGroupCardProps) {
   const [order, setOrder] = useState<string[]>(group.pick ?? group.teamIds);
-  const [status, setStatus] = useState<SaveStatus>(
-    group.pick ? { kind: "saved" } : { kind: "unsaved" },
+  const [status, setStatus] = useState<SaveState>(
+    group.pick ? { kind: "saved" } : { kind: "unsaved", scheduled: false },
   );
   const [everSaved, setEverSaved] = useState(group.pick !== null);
-  const [scheduled, setScheduled] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const [dragOver, setDragOver] = useState<number | null>(null);
   const [focus, setFocus] = useState<{ teamId: string; up: boolean } | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
-  const timer = useRef<number | undefined>(undefined);
-  const request = useRef(0);
   const dragFrom = useRef<number | null>(null);
   const rows = zoneRows(order.length, zones);
 
@@ -58,41 +70,38 @@ export function OpenGroupCard({ group, teams, zones, t }: OpenGroupCardProps) {
     setFocus(null);
   }, [focus]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const [saver] = useState(() =>
+    createGroupSaver({
+      send: (next) => sendOrder(group.id, next),
+      delayMs: SAVE_DELAY_MS,
+      onState: (state) => {
+        setStatus(state);
+        if (state.kind === "saved") setEverSaved(true);
+      },
+    }),
+  );
 
-  const save = async (next: string[]) => {
-    const id = ++request.current;
-    setScheduled(false);
-    setStatus({ kind: "saving" });
-    try {
-      const response = await fetch("/api/pickem/group-predictions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ groupId: group.id, order: next }),
-      });
-      if (id !== request.current) return;
-      if (response.ok) {
-        setEverSaved(true);
-        setStatus({ kind: "saved" });
-        return;
-      }
-      const body = (await response.json().catch(() => ({}))) as { error?: string };
-      setStatus({ kind: "error", code: body.error ?? "failed" });
-    } catch {
-      if (id === request.current) setStatus({ kind: "error", code: "failed" });
-    }
-  };
+  // Quien mueve un equipo y se va enseguida no pierde el cambio
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") saver.flush();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", saver.flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", saver.flush);
+      saver.flush();
+    };
+  }, [saver]);
 
   const reorder = (from: number, to: number) => {
     const next = moveTeam(order, from, to);
     if (next.every((teamId, index) => teamId === order[index])) return;
     setOrder(next);
-    setStatus({ kind: "unsaved" });
     const moved = teams[order[from]]?.name ?? "";
     setAnnouncement(t("moved", { team: moved, n: to + 1 }));
-    window.clearTimeout(timer.current);
-    setScheduled(true);
-    timer.current = window.setTimeout(() => void save(next), SAVE_DELAY_MS);
+    saver.change(next);
   };
 
   const onDrop = (event: DragEvent, to: number) => {
@@ -208,20 +217,20 @@ export function OpenGroupCard({ group, teams, zones, t }: OpenGroupCardProps) {
         {announcement}
       </p>
 
-      {status.kind === "unsaved" && !everSaved && !scheduled && (
+      {status.kind === "unsaved" && !everSaved && !status.scheduled && (
         <button
           type="button"
           className="btn btn--primary btn--sm group-pick__confirm"
-          onClick={() => void save(order)}
+          onClick={() => saver.saveNow(order)}
         >
           {t("save_order")}
         </button>
       )}
-      {status.kind === "error" && (
+      {status.kind === "error" && status.code !== "locked" && (
         <button
           type="button"
           className="btn btn--ghost btn--sm group-pick__confirm"
-          onClick={() => void save(order)}
+          onClick={() => saver.saveNow(order)}
         >
           {t("retry")}
         </button>

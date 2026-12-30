@@ -19,6 +19,7 @@ export const GET: APIRoute = async ({ url }) => {
       container.leaderboardReader,
       name,
       event.success ? event.data : undefined,
+      container.pickemStageRepository,
     );
     if (!card) return notFound();
     const lang = url.searchParams.get("l") ?? undefined;

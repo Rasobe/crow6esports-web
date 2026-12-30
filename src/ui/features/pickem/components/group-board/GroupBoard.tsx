@@ -2,7 +2,7 @@ import "@/ui/shared/components/button/button.scss";
 import "./group-board.scss";
 import type { PlayTeam } from "@/application/pickem/play";
 import type { PlayGroupStage } from "@/application/pickem/play-groups";
-import { ZONE_KEYS } from "@/domain/pickem/pickem-stage";
+import { hasFinalStandings, ZONE_KEYS } from "@/domain/pickem/pickem-stage";
 import { createMessageTranslator, type Locale, type Messages, type Translate } from "@/ui/i18n";
 import { classNames } from "@/ui/shared/lib/class-names";
 import { formatTime } from "../prediction-board/format";
@@ -23,6 +23,7 @@ const LEAGUE_KEYS = new Set([
   "intro_open",
   "intro_open_no_time",
   "intro_locked",
+  "intro_finished",
   "live_intro_open",
   "live_intro_open_no_time",
   "live_intro_locked",
@@ -41,11 +42,14 @@ export function GroupBoard({ stage, mode = "play", teams, locale, messages }: Gr
     : stage.groups;
   const usedZones = ZONE_KEYS.filter((key) => stage.zones.some((zone) => zone.key === key));
   const live = mode === "live";
-  const intro = stage.locked
-    ? t(live ? "live_intro_locked" : "intro_locked")
-    : stage.startsAt
-      ? t(live ? "live_intro_open" : "intro_open", { time: formatTime(locale, stage.startsAt) })
-      : t(live ? "live_intro_open_no_time" : "intro_open_no_time");
+  const finished = hasFinalStandings(stage.groups);
+  const intro = finished
+    ? t("intro_finished")
+    : stage.locked
+      ? t(live ? "live_intro_locked" : "intro_locked")
+      : stage.startsAt
+        ? t(live ? "live_intro_open" : "intro_open", { time: formatTime(locale, stage.startsAt) })
+        : t(live ? "live_intro_open_no_time" : "intro_open_no_time");
 
   return (
     <section className="group-board" aria-labelledby="group-board-title">

@@ -195,6 +195,11 @@ export const isLeague = (stages: readonly Pick<PickemStage, "kind">[]) =>
   stages.some((stage) => stage.kind === "groups") &&
   !stages.some((stage) => stage.kind === "bracket");
 
+/** Todas las tablas tienen ya su clasificación final. */
+export const hasFinalStandings = (
+  groups: readonly { readonly standings: readonly string[] | null }[],
+) => groups.length > 0 && groups.every((group) => group.standings);
+
 /** Letra de un grupo por su posición: 0 → A. */
 export const groupLetter = (position: number) => String.fromCharCode(65 + position);
 

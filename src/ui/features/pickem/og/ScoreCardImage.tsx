@@ -14,8 +14,8 @@ export interface ScoreCardLabels {
   eyebrow: string;
   verdict: string;
   ai: string;
-  points: string;
-  rank: string;
+  /** Aciertos, campeón y puesto, lo que toque. */
+  detail: string;
   site: string;
 }
 
@@ -100,7 +100,16 @@ export function ScoreCardImage({ card, labels }: { card: ScoreCard; labels: Scor
         >
           {labels.eyebrow}
         </div>
-        <div style={{ display: "flex", fontFamily: "Anton SC", fontSize: 64, lineHeight: 1.05 }}>
+        <div
+          style={{
+            display: "flex",
+            // Sin este hueco la tilde de «Le gané» pisa la línea de arriba
+            marginTop: 16,
+            fontFamily: "Anton SC",
+            fontSize: 64,
+            lineHeight: 1.05,
+          }}
+        >
           {labels.verdict.toUpperCase()}
         </div>
       </div>
@@ -119,7 +128,7 @@ export function ScoreCardImage({ card, labels }: { card: ScoreCard; labels: Scor
           color: COLORS.muted,
         }}
       >
-        <div style={{ display: "flex" }}>{`${labels.points} · ${labels.rank}`}</div>
+        <div style={{ display: "flex" }}>{labels.detail}</div>
         <div style={{ display: "flex" }}>{labels.site}</div>
       </div>
     </div>

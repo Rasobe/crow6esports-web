@@ -1,6 +1,7 @@
 ---
 import { ROUTES } from "@config/routes";
 import { getPlayerState, getPlayView } from "@/application/pickem/play";
+import { getPlayGroupStage } from "@/application/pickem/play-groups";
 import { getSeasonRanking, type SeasonRanking } from "@/application/pickem/season-ranking";
 import { getPickemStats } from "@/application/pickem/stats";
 import { container } from "@/infrastructure/container";
@@ -24,6 +25,7 @@ const eventSlug = requested.success ? requested.data : undefined;
 let state: Awaited<ReturnType<typeof getPlayerState>> = { kind: "guest" };
 let view: Awaited<ReturnType<typeof getPlayView>> = null;
 let stats: Awaited<ReturnType<typeof getPickemStats>> = null;
+let groupStage: Awaited<ReturnType<typeof getPlayGroupStage>> = null;
 let season: SeasonRanking | null = null;
 try {
   state = await getPlayerState(player, repository);
@@ -33,7 +35,8 @@ try {
     state.kind === "ready" ? repository : null,
     eventSlug,
   );
-  [stats, season] = await Promise.all([
+  [groupStage, stats, season] = await Promise.all([
+    view ? getPlayGroupStage(container.pickemStageRepository, null, view.event.id) : null,
     getPickemStats(container.pickemRepository, eventSlug),
     // Sin la temporada la página sigue sirviendo el ranking del evento
     getSeasonRanking(container.pickemRepository, container.leaderboardReader).catch((error) => {
@@ -81,5 +84,12 @@ const breadcrumbs = pageBreadcrumbs(locale, [
   imageAlt={social?.imageAlt ?? createTranslator(locale, "pickem.live_image")("alt")}
 >
   <JsonLd slot="head" data={breadcrumbs} />
-  <PickemRankingPage view={view} state={state} stats={stats} season={season} scope={scope} />
+  <PickemRankingPage
+    view={view}
+    groupStage={groupStage}
+    state={state}
+    stats={stats}
+    season={season}
+    scope={scope}
+  />
 </LocaleLayout>

@@ -32,7 +32,12 @@ describe("account remover", () => {
 
     await createSupabaseAccountRemover(client).deleteAccount("user");
 
-    expect(deletedFrom).toEqual(["pickem_predictions", "pickem_profiles", "profiles"]);
+    expect(deletedFrom).toEqual([
+      "pickem_predictions",
+      "pickem_group_predictions",
+      "pickem_profiles",
+      "profiles",
+    ]);
     expect(deleteUser).toHaveBeenCalledWith("user");
   });
 
@@ -41,7 +46,12 @@ describe("account remover", () => {
 
     await createSupabaseAccountRemover(client).deleteAccount("user");
 
-    expect(deletedFrom).toEqual(["pickem_predictions", "pickem_profiles", "profiles"]);
+    expect(deletedFrom).toEqual([
+      "pickem_predictions",
+      "pickem_group_predictions",
+      "pickem_profiles",
+      "profiles",
+    ]);
     expect(deleteUser).not.toHaveBeenCalled();
   });
 });

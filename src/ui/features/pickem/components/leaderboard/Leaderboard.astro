@@ -13,9 +13,11 @@ interface Props {
   /** Por defecto, los del ranking del evento. */
   title?: string;
   subtitle?: string;
+  /** Falso en una liga: no hay series que acertar. */
+  showHits?: boolean;
 }
 
-const { entries, you, title, subtitle } = Astro.props;
+const { entries, you, title, subtitle, showHits = true } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "pickem.play.leaderboard");
 const initial = (name: string) => avatarInitial(name);
 const best = Math.max(1, ...entries.map((entry) => entry.points));
@@ -88,9 +90,11 @@ const duel = gap === null ? null : t(duelKey(), { n: Math.abs(gap) });
                 )}
                 {isYou && <span class="leaderboard__you">{t("you")}</span>}
               </span>
-              <span class="leaderboard__detail">
-                {t("detail", { hits: entry.hits, picks: entry.picks })}
-              </span>
+              {showHits && (
+                <span class="leaderboard__detail">
+                  {t("detail", { hits: entry.hits, picks: entry.picks })}
+                </span>
+              )}
             </span>
             <span class="leaderboard__score">
               <span class="leaderboard__points">{entry.points}</span>

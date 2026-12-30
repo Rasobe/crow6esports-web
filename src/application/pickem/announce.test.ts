@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import type { PickemSeries } from "@/domain/pickem/pickem-series";
+import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import type { LeaderboardReader } from "@/domain/pickem/player.repository";
 import { postFinalSummary } from "./announce";
@@ -51,5 +52,20 @@ describe("postFinalSummary", () => {
     const message = announcer.publish.mock.calls[0]![0] as string;
     expect(message).toContain("Campeón: **Team Falcons**");
     expect(message).toContain("Zen le ganó a la IA");
+  });
+
+  it("takes the winner of a league from its standings", async () => {
+    const { repository, leaderboard, announcer } = setup([]);
+    const stages = (standings: string[] | null) =>
+      ({
+        listStages: vi.fn().mockResolvedValue([{ id: "st", kind: "groups" }]),
+        listGroups: vi.fn().mockResolvedValue([{ stageId: "st", standings }]),
+      }) as unknown as PickemStageRepository;
+    const post = (standings: string[] | null) =>
+      postFinalSummary(repository, leaderboard, announcer, event, "url", stages(standings));
+
+    expect(await post(null)).toEqual({ ok: false, error: "groups_pending" });
+    expect(await post(["b", "a"])).toEqual({ ok: true });
+    expect(announcer.publish.mock.calls[0]![0]).toContain("Campeón: **NRG**");
   });
 });
