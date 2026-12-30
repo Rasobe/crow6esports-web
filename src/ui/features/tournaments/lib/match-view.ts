@@ -6,6 +6,7 @@ import { numberMatches } from "@/domain/tournaments/match-number";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Translate } from "@/ui/i18n";
+import { LIVE_COPY_REFRESH_MS } from "@/ui/routing/live-copy";
 import { displayScore, type LiveGames } from "@/domain/tournaments/broadcast";
 
 /** Lo que necesita cualquier partido para pintarse, calculado una vez por página. */
@@ -53,10 +54,13 @@ export const isLiveMatch = (
 ) => match.status !== "finished" && (liveGames.get(match.id)?.length ?? 0) > 0;
 
 /** Con series a medias, la página se refresca más a menudo. */
-export const liveRefreshMs = ({
-  liveGames,
-}: Pick<MatchContext, "liveGames">): number | undefined =>
-  liveGames.size > 0 ? 10_000 : undefined;
+export const liveRefreshMs = (
+  { liveGames }: Pick<MatchContext, "liveGames">,
+  isShared: boolean,
+): number | undefined => {
+  if (liveGames.size === 0) return undefined;
+  return isShared ? LIVE_COPY_REFRESH_MS : 10_000;
+};
 
 /** La hora del partido o, si aún no la tiene, la aproximada ("aprox. sáb, 18:45"). */
 export function startText(

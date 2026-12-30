@@ -14,6 +14,7 @@ import { createRoomCode } from "@/infrastructure/tournaments/random-code";
 import { TournamentMatchPage } from "@/ui/features/tournaments/components";
 import { createTranslator } from "@/ui/i18n";
 import { LocaleLayout } from "@/ui/layouts";
+import { liveCopyQuery, readLiveCopy, shareLiveCopy } from "@/ui/routing/live-copy";
 import { tournamentMatchPath } from "@/ui/shared/lib/tournament-path";
 
 const t = createTranslator(Astro.locals.locale, "tournaments");
@@ -43,8 +44,12 @@ page = await withLiveGames(container.broadcasts, settled).catch((error: unknown)
 
 const { tournament, match, entries, number } = page;
 
-const context = container.createPlayerContext(Astro.request, Astro.cookies);
+const params = Astro.url.searchParams;
+// La copia que comparten quienes miran no lee la sesión: sin sala, sin chat y sin acciones
+const liveCopy = readLiveCopy(params);
+const context = liveCopy ? null : container.createPlayerContext(Astro.request, Astro.cookies);
 const player = context ? await context.auth.getPlayer() : null;
+let isSpectator = true;
 let canChat = false;
 let help: Awaited<ReturnType<typeof getMatchHelp>> = null;
 let desk: Awaited<ReturnType<typeof getMatchDesk>> = null;
@@ -62,13 +67,16 @@ const coverage = await getSeriesCoverage(container.receivedGames, page).catch((e
   return null;
 });
 if (context && player) {
-  const mine = await context
+  const own = await context
     .tournamentsFor()
     .myEntries(tournament.slug)
     .catch((error: unknown) => {
       console.error("Own entries could not be loaded", error);
-      return [];
+      return null;
     });
+  const mine = own ?? [];
+  // Quien juega el torneo puede acabar en esta serie: se refresca con su propia página
+  isSpectator = own?.length === 0;
   canChat = canCallAdmin(tournament, match) && matchSeats(match, mine).length > 0;
   replaySeats = canAddReplay(match) ? matchSeats(match, mine) : [];
   // Cada parte por separado: si falla una, el resto del partido se puede ver igual
@@ -107,11 +115,12 @@ const forecast =
           return null;
         })
     : null;
-const params = Astro.url.searchParams;
+const isSignedIn = liveCopy?.isSignedIn ?? player !== null;
 const names = [match.teamAId, match.teamBId].map(
   (id) => entries.find((entry) => entry.id === id)?.name ?? t("tbd"),
 );
-Astro.response.headers.set("Cache-Control", "private, no-store");
+if (liveCopy) shareLiveCopy(Astro.response.headers);
+else Astro.response.headers.set("Cache-Control", "private, no-store");
 ---
 
 <LocaleLayout
@@ -128,7 +137,8 @@ Astro.response.headers.set("Cache-Control", "private, no-store");
     replays={replays}
     replaySeats={replaySeats}
     coverage={coverage}
-    isSignedIn={player !== null}
+    isSignedIn={isSignedIn}
+    liveQuery={isSpectator ? liveCopyQuery({ isSignedIn, entryId: null }) : null}
     isOnAir={onAirId === match.id && match.status !== "finished"}
     forecast={forecast}
     done={params.get("done")}
