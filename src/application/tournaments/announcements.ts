@@ -55,7 +55,7 @@ export async function publishAnnouncement(
         kind: "announcement",
         entryIds,
         data: { tournament: tournament.name, message: body },
-        linkPath: tournament.isPrivate ? links.myTournaments : links.tournament(tournament.slug),
+        linkPath: links.tournament(tournament.slug),
       },
     ])
     .catch((error: unknown) => console.error("The announcement could not reach the bell", error));

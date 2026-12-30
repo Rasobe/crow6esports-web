@@ -6,12 +6,13 @@ import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { NotificationData, TournamentNotification } from "@/domain/players/notification";
 
-/** Rutas sin idioma; las pone quien conoce el enrutado. */
+/**
+ * Rutas sin idioma; las pone quien conoce el enrutado. También en un torneo privado: el aviso solo
+ * lo ve quien lo juega, que ya tiene su enlace.
+ */
 export interface NotificationLinks {
   tournament: (slug: string) => string;
   match: (slug: string, number: number) => string;
-  /** "Mis torneos": el enlace de un torneo privado lleva su código y no se guarda. */
-  myTournaments: string;
   /** Donde el jugador edita su perfil y sus rangos. */
   account: string;
 }
@@ -31,10 +32,15 @@ const matchData = (context: Context, match: TournamentMatch): NotificationData =
   teams: `${nameOf(context, match.teamAId)} vs ${nameOf(context, match.teamBId)}`,
 });
 
-function matchLink(context: Context, match: TournamentMatch, links: NotificationLinks) {
-  const number = context.numbers.get(match.id);
-  if (context.tournament.isPrivate || number === undefined) return links.myTournaments;
-  return links.match(context.tournament.slug, number);
+function matchLink(
+  { tournament, numbers }: Context,
+  match: TournamentMatch,
+  links: NotificationLinks,
+) {
+  const number = numbers.get(match.id);
+  return number === undefined
+    ? links.tournament(tournament.slug)
+    : links.match(tournament.slug, number);
 }
 
 /** La clave lleva el torneo: la de los avisos de Discord solo es única dentro de él. */
@@ -54,7 +60,7 @@ export function toTournamentNotification(
         ...base,
         kind: notice.kind,
         data: { tournament: tournament.name },
-        linkPath: tournament.isPrivate ? links.myTournaments : links.tournament(tournament.slug),
+        linkPath: links.tournament(tournament.slug),
       };
     case "match_ready":
       return {

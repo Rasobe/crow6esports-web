@@ -132,7 +132,6 @@ describe("sendPlayerNotices", () => {
   const links: NotificationLinks = {
     tournament: (slug) => `/tournaments/${slug}`,
     match: (slug, number) => `/tournaments/${slug}/m/${number}`,
-    myTournaments: "/account/tournaments",
     account: "/account",
   };
 
@@ -147,10 +146,10 @@ describe("sendPlayerNotices", () => {
     } as Partial<TournamentAdminRepository> as TournamentAdminRepository;
   });
 
-  const send = () =>
+  const send = (tournament: Tournament = base) =>
     sendPlayerNotices(
       { repository, outbox: { deliver, notifyUser: vi.fn(), withdraw: vi.fn() }, links },
-      base,
+      tournament,
       minute(0),
     );
 
@@ -169,6 +168,12 @@ describe("sendPlayerNotices", () => {
       data: { tournament: base.name, match: 1 },
       linkPath: "/tournaments/copa/m/1",
     });
+  });
+
+  it("en un torneo privado también lleva directo al partido", async () => {
+    await send({ ...base, slug: "copa-x7k2", isPrivate: true });
+    const [[, notifications]] = deliver.mock.calls;
+    expect(notifications[0]?.linkPath).toBe("/tournaments/copa-x7k2/m/1");
   });
 
   it("no avisa de nada en un torneo cerrado", async () => {
