@@ -38,6 +38,7 @@ const runTournaments = async () => ({
         await container.staffNotifier?.publish(escalationMessage(page, reason, siteConfig.url));
       },
       forecasts: forecastDeps(),
+      onSettled: container.confirmWaitingReplays,
     },
     new Date(),
   )),

@@ -304,3 +304,27 @@ describe("incomparecencia en antena", () => {
     expect(first()).toMatchObject({ isForfeit: true, winnerId: "e1" });
   });
 });
+
+describe("resultados demostrados con repeticiones", () => {
+  const prove = (entryId: string, games: GameScore[], at: number) => {
+    clock = minute(at);
+    return submitReport(
+      repository,
+      files,
+      target(entryId),
+      { games, evidence: null, isProven: true },
+      clock,
+    );
+  };
+
+  it("cierran el partido sin esperar al rival", async () => {
+    expect(await prove("e4", B_WINS, 30)).toEqual({ ok: true, outcome: "settled" });
+    expect(first()).toMatchObject({ status: "finished", winnerId: "e4", games: B_WINS });
+  });
+
+  it("no pisan un resultado distinto del rival: sigue siendo un conflicto", async () => {
+    await submit("e1", A_WINS, 30);
+    expect(await prove("e4", B_WINS, 32)).toMatchObject({ ok: true, outcome: "conflict" });
+    expect(first().status).toBe("pending");
+  });
+});

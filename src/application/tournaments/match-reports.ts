@@ -51,12 +51,16 @@ interface Target {
   entryId: string;
 }
 
-/** Cierra el partido si los dos resultados coinciden o ha vencido el plazo del rival. */
+/**
+ * Cierra el partido si los dos resultados coinciden o ha vencido el plazo del rival. Con el único
+ * resultado demostrado por sus repeticiones (`isProven`), sin esperar a nadie.
+ */
 export async function settleReported(
   repository: TournamentAdminRepository,
   tournament: Tournament,
   matchId: string,
   now: Date,
+  isProven = false,
 ): Promise<ReportResult> {
   const result = await changeMatches<ReportError | OpenOutcome>(
     repository,
@@ -68,13 +72,18 @@ export async function settleReported(
       if (match.status === "finished" && match.games) return { ok: true, changed: [] };
       if (!isPlayable(match)) return { ok: false, error: "match_closed" };
       // Dentro de la revisión: un resultado que llegue a la vez obliga a volver a mirar
-      const verdict = reportVerdict(
-        reportsOf(await repository.listReports(tournament.id), matchId),
-        now,
-      );
+      const reports = reportsOf(await repository.listReports(tournament.id), matchId);
+      const verdict = reportVerdict(reports, now);
       if (verdict.kind === "none") return { ok: false, error: "waiting" };
-      if (verdict.kind !== "settled") return { ok: false, error: verdict.kind };
-      const { games } = verdict.report;
+      // Mientras se espera al rival solo hay un resultado
+      const report =
+        verdict.kind === "settled"
+          ? verdict.report
+          : isProven && verdict.kind === "waiting"
+            ? reports[0]
+            : undefined;
+      if (!report) return { ok: false, error: verdict.kind as OpenOutcome };
+      const { games } = report;
       return settleMatch(matches, matchId, seriesScore(games), {
         games,
         startsAt: tournament.startsAt,
@@ -105,7 +114,16 @@ export async function submitReport(
   repository: TournamentAdminRepository,
   files: EvidenceFiles,
   target: Target,
-  { games, evidence }: { games: readonly GameScore[]; evidence: Uint8Array | null },
+  {
+    games,
+    evidence,
+    isProven = false,
+  }: {
+    games: readonly GameScore[];
+    evidence: Uint8Array | null;
+    /** Las repeticiones demuestran ese resultado: `provesResult`. */
+    isProven?: boolean;
+  },
   now: Date,
 ): Promise<SubmitResult> {
   const { tournament, match } = target;
@@ -136,7 +154,7 @@ export async function submitReport(
     });
   }
   if (!isSaved) return { ok: false, error: "match_closed" };
-  const result = await settleReported(repository, tournament, match.id, now);
+  const result = await settleReported(repository, tournament, match.id, now, isProven);
   if (!result.ok || !rival || result.outcome === reportVerdict(before, now).kind) return result;
   if (result.outcome === "disputed") return { ...result, news: { kind: "disputed" } };
   // El del rival es ahora el más antiguo de los dos

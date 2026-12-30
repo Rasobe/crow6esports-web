@@ -121,6 +121,19 @@ describe("getStaffAlerts", () => {
     expect(countStaffAlerts(alerts)).toBe(1);
   });
 
+  it("no avisa de las que llegan con un resultado que aún espera al rival", async () => {
+    const replay = { id: "g1", uploadedBy: "a", onAirMatchId: missingBoth.id } as ReceivedGame;
+    const alerts = await getStaffAlerts(
+      deps({
+        tournaments: [tournament("t1")],
+        matches: { t1: [missingBoth] },
+        games: { t1: [replay] },
+      }),
+      NOW,
+    );
+    expect(alerts.tournaments[0]?.replays ?? []).toEqual([]);
+  });
+
   it("sin poder leer las repeticiones, los partidos siguen avisando", async () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const broken = deps({ tournaments: [tournament("t1")], calls: { t1: [call] } });

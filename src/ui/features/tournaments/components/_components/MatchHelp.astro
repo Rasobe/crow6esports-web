@@ -8,16 +8,18 @@ import MatchDialog from "./MatchDialog.astro";
 interface Props {
   target: { slug: string; number: number };
   help: MatchHelp;
+  /** Con el partido acabado casi nunca hace falta: sin el aviso en rojo. */
+  isQuiet?: boolean;
 }
 
-const { target, help } = Astro.props;
+const { target, help, isQuiet = false } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.match.help");
 const hasTwoTeams = help.seats.length > 1;
 const dialogId = (slot: string) => `help-dialog-${slot}`;
 ---
 
-<section class="match-help" aria-label={t("open")}>
+<section class:list={["match-help", isQuiet && "match-help--quiet"]} aria-label={t("open")}>
   <Icon name="alert" size={28} class="match-help__icon" />
   <div class="match-help__body">
     <p class="match-help__title">{t("prompt_title")}</p>

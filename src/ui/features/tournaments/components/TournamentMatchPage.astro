@@ -9,7 +9,7 @@ import type { MatchReplay } from "@/domain/tournaments/match-replay";
 import type { SeriesForecast } from "@/domain/tournaments/series-forecast";
 import type { TournamentMatchPage } from "@/application/tournaments/tournaments";
 import { courtesyEnd, isPlayable, readyAt } from "@/domain/tournaments/match-check-in";
-import { reportBlocker } from "@/domain/tournaments/match-report";
+import { reportBlocker, seriesScore } from "@/domain/tournaments/match-report";
 import { ROOM_HOST } from "@/domain/tournaments/match-room";
 import { privateDataNotice } from "@/domain/tournaments/data-retention";
 import {
@@ -38,6 +38,7 @@ import MatchDesk from "./_components/MatchDesk.astro";
 import MatchHelp from "./_components/MatchHelp.astro";
 import MatchDialog from "./_components/MatchDialog.astro";
 import GameReplays from "./_components/GameReplays.astro";
+import MatchResult from "./_components/MatchResult.astro";
 import MatchReplays from "./_components/MatchReplays.astro";
 import ReportForm from "./_components/ReportForm.astro";
 import MatchForecast from "./_components/MatchForecast.astro";
@@ -89,7 +90,7 @@ const isFinished = match.status === "finished";
 const canPlay = isPlayable(match);
 const status = isFinished
   ? "finished"
-  : isLiveMatch(match, context)
+  : isLiveMatch(match, context) || (canPlay && match.readyAAt && match.readyBAt)
     ? "live"
     : canPlay
       ? "ready"
@@ -139,6 +140,15 @@ const reporters =
         .filter(({ entry }) => entry.canManage)
         .map((seat) => ({ seat, key: reportFormState(desk.reports, seat.slot).key }))
     : [];
+/** Con un resultado puesto, solo queda decidir si vale: la sala ya no hace falta. */
+const hasReports = desk !== null && canPlay && desk.reports.length > 0;
+/** El único resultado que hay, para enseñarlo ya en grande. */
+const proposed = hasReports && desk.reports.length === 1 ? desk.reports[0]! : null;
+const proposedScore = proposed && seriesScore(proposed.games);
+const games = isFinished ? match.games : proposed?.games;
+/** Antes de decir que está listo, lo primero es la sala. */
+const isReported = ({ seat }: (typeof reporters)[number]) =>
+  !hasReports && readyAt(match, seat.slot) !== null;
 const names = { a: slots[0]!.name, b: slots[1]!.name };
 const reportDialogId = (slot: string) => `report-dialog-${slot}`;
 const matchHref = localizePath(locale, tournamentMatchPath(tournament.slug, number));
@@ -213,13 +223,13 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
             {entry && entry.seed !== null && (
               <p class="match-versus__detail">{t("seed", { n: entry.seed })}</p>
             )}
-            {canPlay && (
+            {canPlay && !hasReports && (
               <p class="match-versus__role" data-host={String(isHost)}>
                 {t(isHost ? "match.creates_room" : "match.joins_room")}
               </p>
             )}
             {result === "won" && <p class="match-versus__winner">{winnerText}</p>}
-            {checkedInAt && (
+            {checkedInAt && canPlay && !hasReports && (
               <p class="match-versus__ready">
                 {t("match.checked_in", { time: formatTime(locale, new Date(checkedInAt)) })}
               </p>
@@ -233,13 +243,29 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
               <span aria-hidden="true">-</span>
               <span data-result={slots[1]!.result}>{match.scoreB}</span>
             </>
+          ) : proposedScore ? (
+            <>
+              <span>{proposedScore.scoreA}</span>
+              <span aria-hidden="true">-</span>
+              <span>{proposedScore.scoreB}</span>
+            </>
           ) : (
             "vs"
           )}
         </p>
-        {reporters.length > 0 && (
+        {games && (
+          <ol class="match-games" aria-label={t("match.games")}>
+            {games.map(({ a, b }, index) => (
+              <li>
+                <span class="match-games__label">{t("match.game", { n: index + 1 })}</span>
+                {a}-{b}
+              </li>
+            ))}
+          </ol>
+        )}
+        {reporters.some(isReported) && (
           <div class="match-versus__actions">
-            {reporters.map(({ seat, key }) => (
+            {reporters.filter(isReported).map(({ seat, key }) => (
               <button
                 type="button"
                 class:list={["btn btn--lg", key === "open" ? "btn--primary" : "btn--outline"]}
@@ -251,6 +277,21 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
             ))}
           </div>
         )}
+        {hasReports &&
+          desk.seats.map((seat) => (
+            <MatchResult
+              target={{ slug: tournament.slug, number }}
+              seat={seat}
+              reports={desk.reports}
+              names={names}
+              dialogId={
+                reporters.some((reporter) => reporter.seat === seat)
+                  ? reportDialogId(seat.slot)
+                  : null
+              }
+              hasTwoTeams={desk.seats.length > 1}
+            />
+          ))}
       </div>
 
       {desk &&
@@ -262,6 +303,8 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
               seat={seat}
               reports={desk.reports}
               names={names}
+              teams={{ a: slots[0]!.entry, b: slots[1]!.entry }}
+              isSolo={context.isSolo}
             />
           </MatchDialog>
         ))}
@@ -274,43 +317,41 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
         />
       )}
 
-      {isFinished && match.games && (
-        <ol class="match-games" aria-label={t("match.games")}>
-          {match.games.map(({ a, b }, index) => (
-            <li>
-              <span class="match-games__label">{t("match.game", { n: index + 1 })}</span>
-              {a}-{b}
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {desk && (
+      {desk && !hasReports && (
         <MatchDesk
           tournament={tournament}
           match={match}
           number={number}
           desk={desk}
-          names={{ a: slots[0]!.name, b: slots[1]!.name }}
+          names={names}
+          reportDialogId={(slot) =>
+            reporters.some(({ seat }) => seat.slot === slot) ? reportDialogId(slot) : null
+          }
         />
       )}
-      {desk && canPlay && <p class="game-replays__tip">{t("match.game_replays.tip")}</p>}
-      {help && <MatchHelp target={{ slug: tournament.slug, number }} help={help} />}
+      {desk && canPlay && !hasReports && (
+        <p class="game-replays__tip">{t("match.game_replays.tip")}</p>
+      )}
       {coverage && (
         <GameReplays
           target={{ slug: tournament.slug, number }}
           coverage={coverage}
           canUpload={replaySeats.length > 0 && !tournament.dataPurgedAt}
+          players={rosters.flatMap(({ players }) => players.map(({ displayName }) => displayName))}
           signInHref={isSignedIn ? null : signInHref(locale, matchHref)}
         />
       )}
-      {isFinished && (
+      {/* Los enlaces a ballchasing ya puestos; las repeticiones se suben arriba */}
+      {isFinished && replays.length > 0 && (
         <MatchReplays
           target={{ slug: tournament.slug, number }}
           replays={replays}
-          names={{ a: slots[0]!.name, b: slots[1]!.name }}
-          seats={replaySeats}
+          names={names}
+          seats={replaySeats.filter(({ slot }) => replays.some((replay) => replay.slot === slot))}
         />
+      )}
+      {help && (
+        <MatchHelp target={{ slug: tournament.slug, number }} help={help} isQuiet={isFinished} />
       )}
       {!isSignedIn && canPlay && tournament.status === "live" && (
         <p class="match-page__guest">
@@ -367,5 +408,6 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
   import "../lib/evidence-upload";
   import "../lib/game-replays";
   import "../lib/match-dialogs";
+  import "../lib/report-form";
   import "../lib/tournament-live";
 </script>

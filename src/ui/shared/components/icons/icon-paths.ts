@@ -21,6 +21,7 @@ export type IconName =
   | "alert"
   | "arrow-up"
   | "arrow-down"
+  | "upload"
   | "chevron-up"
   | "chevron-down"
   | "trash"
@@ -57,6 +58,7 @@ export type StrokedIconName =
   | "alert"
   | "arrow-up"
   | "arrow-down"
+  | "upload"
   | "chevron-up"
   | "chevron-down"
   | "trash"
@@ -194,6 +196,7 @@ export const STROKED_ICONS: Record<StrokedIconName, { strokeWidth: number; paths
   close: { strokeWidth: 2, paths: ["M18 6 6 18M6 6l12 12"] },
   "arrow-up": { strokeWidth: 2, paths: ["M12 19V5", "m5 12 7-7 7 7"] },
   "arrow-down": { strokeWidth: 2, paths: ["M12 5v14", "m19 12-7 7-7-7"] },
+  upload: { strokeWidth: 2, paths: ["M12 16V4", "m6 10 6-6 6 6", "M4 20h16"] },
   "chevron-up": { strokeWidth: 2, paths: ["m18 15-6-6-6 6"] },
   "chevron-down": { strokeWidth: 2, paths: ["m6 9 6 6 6-6"] },
   trash: {

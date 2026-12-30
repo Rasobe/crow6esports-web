@@ -12,7 +12,6 @@ import type { Tournament } from "@/domain/tournaments/tournament";
 import { createTranslator, formatWeekdayTime } from "@/ui/i18n";
 import { CopyLink } from "@/ui/shared/components";
 import MatchAction from "./MatchAction.astro";
-import MatchResult from "./MatchResult.astro";
 
 interface Props {
   tournament: Tournament;
@@ -20,11 +19,14 @@ interface Props {
   number: number;
   desk: MatchDesk;
   names: Record<"a" | "b", string>;
+  /** El equipo aún no ha dicho que está listo, pero ya puede poner el resultado. */
+  reportDialogId: (slot: "a" | "b") => string | null;
 }
 
-const { tournament, match, number, desk, names } = Astro.props;
+const { tournament, match, number, desk, names, reportDialogId } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.match.desk");
+const tr = createTranslator(locale, "tournaments.match.report");
 const now = new Date();
 const target = { slug: tournament.slug, number };
 const time = (date: Date) => formatWeekdayTime(locale, date);
@@ -40,7 +42,6 @@ const room = [
   { label: t("name"), value: desk.room.name },
   { label: t("password"), value: desk.room.password },
 ];
-const hasReports = desk.reports.length > 0;
 const seats = desk.seats.map(({ slot, entry }) => {
   const isReady = readyAt(match, slot) !== null;
   const isRivalReady = readyAt(match, slot === "a" ? "b" : "a") !== null;
@@ -56,6 +57,9 @@ const seats = desk.seats.map(({ slot, entry }) => {
     isReady,
     text,
     canReady: !isReady && readyBlocker(match, now) === null,
+    // Con los dos listos, el botón grande está bajo el VS
+    dialogId: isReady ? null : reportDialogId(slot),
+    isManaged: entry.canManage,
   };
 });
 ---
@@ -78,17 +82,22 @@ const seats = desk.seats.map(({ slot, entry }) => {
   </div>
   <p class="match-desk__text">{t(`role.${role}.how`, { host, guest })}</p>
 
-  {seats.map(({ seat, isReady, text, canReady }) => (
+  {seats.map(({ seat, isReady, text, canReady, dialogId, isManaged }) => (
     <div class="match-desk__seat">
       <p class="match-desk__status">
         <strong>{seat.entry.name}</strong>
         {isReady && <span class="match-desk__ready">{t("ready")}</span>}
-        {!hasReports && <span class="match-desk__text">{text}</span>}
+        <span class="match-desk__text">{text}</span>
+        {!isManaged && <span class="match-desk__text">{tr("managers")}</span>}
       </p>
       {canReady && (
         <MatchAction intent="ready" {...target} entryId={seat.entry.id} label={t("ready_button")} />
       )}
-      <MatchResult match={match} target={target} seat={seat} reports={desk.reports} names={names} />
+      {dialogId && (
+        <button type="button" class="btn btn--ghost btn--md" data-dialog-open={dialogId}>
+          {tr("already_played")}
+        </button>
+      )}
     </div>
   ))}
 </section>

@@ -1,5 +1,10 @@
 import { ROUTES } from "@config/routes";
 import { callAdmin } from "@/application/tournaments/admin-calls";
+import {
+  addReportReplays,
+  areReplaysProof,
+  confirmWaitingReplays,
+} from "@/application/tournaments/game-replays";
 import { markMatchReady } from "@/application/tournaments/match-desk";
 import { confirmReport, submitReport } from "@/application/tournaments/match-reports";
 import { setMatchReplay } from "@/application/tournaments/match-replays";
@@ -7,14 +12,18 @@ import { settleDueMatches } from "@/application/tournaments/settle-due-matches";
 import { getTournamentMatchPage } from "@/application/tournaments/tournaments";
 import { isTeamId } from "@/domain/teams/team";
 import type { AdminCallRepository, StaffNotifier } from "@/domain/tournaments/admin-call";
+import type { BroadcastRepository } from "@/domain/tournaments/broadcast";
 import { EVIDENCE_MAX_BYTES, type EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import type { MatchReplayRepository } from "@/domain/tournaments/match-replay";
+import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
+import type { ReplayGame } from "@/domain/tournaments/replay-header";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { isSameOriginStrict, jsonError, redirectTo } from "@/infrastructure/admin/admin-request";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
 import { adminCallSchema, matchTargetSchema, parseGames } from "./match-schemas";
+import { readReplayFile } from "./replay-file";
 import { callMessage, conflictMessage, disputeMessage } from "./staff-messages";
 
 interface Deps {
@@ -24,6 +33,8 @@ interface Deps {
   getEvidenceFiles: () => EvidenceFiles;
   getCalls: () => AdminCallRepository;
   getReplays: () => MatchReplayRepository;
+  getGames: () => ReceivedGameRepository;
+  getBroadcasts: () => Pick<BroadcastRepository, "listLiveGames">;
   /** Null si no hay canal del staff configurado. */
   getStaffNotifier: () => StaffNotifier | null;
   /** Avisa en Discord a los jugadores de lo que haya cambiado. */
@@ -33,16 +44,20 @@ interface Deps {
   now: () => Date;
 }
 
-/** La captura más los campos del formulario. */
-const MAX_BODY = EVIDENCE_MAX_BYTES + 64 * 1024;
+/** Una serie tiene como mucho siete partidas. */
+const REPLAYS_MAX = 7;
+/** La captura, las cabeceras de las repeticiones (unos 15 KB cada una) y los campos. */
+const MAX_BODY = EVIDENCE_MAX_BYTES + 256 * 1024;
 
 interface MatchForm {
   fields: Record<string, string>;
   evidence: Blob | null;
+  /** La cabecera de cada repetición de la serie. */
+  replays: Blob[];
 }
 
 async function readMatchForm(request: Request): Promise<MatchForm> {
-  const empty: MatchForm = { fields: {}, evidence: null };
+  const empty: MatchForm = { fields: {}, evidence: null, replays: [] };
   if (Number(request.headers.get("content-length")) > MAX_BODY) return empty;
   try {
     const form = await request.formData();
@@ -52,7 +67,13 @@ async function readMatchForm(request: Request): Promise<MatchForm> {
     }
     const file = form.get("evidence");
     // Sin elegir captura, el navegador manda un fichero vacío
-    return { fields, evidence: file instanceof Blob && file.size > 0 ? file : null };
+    const isFile = (value: FormDataEntryValue | null): value is File =>
+      value instanceof Blob && value.size > 0;
+    return {
+      fields,
+      evidence: isFile(file) ? file : null,
+      replays: form.getAll("replay").filter(isFile).slice(0, REPLAYS_MAX),
+    };
   } catch {
     return empty;
   }
@@ -64,7 +85,7 @@ type Outcome = { ok: true; done: string } | { ok: false; error: string };
 export function createMatchActionHandler(deps: Deps) {
   return async (request: Request, context: PlayerContext | null): Promise<Response> => {
     if (!isSameOriginStrict(request)) return jsonError("forbidden", 403);
-    const { fields, evidence } = await readMatchForm(request);
+    const { fields, evidence, replays: files } = await readMatchForm(request);
     const listPath = `/${fields.locale === "en" ? "en" : "es"}${ROUTES.tournaments}`;
     const target = matchTargetSchema.safeParse(fields);
     if (!target.success) return redirectTo(listPath);
@@ -85,11 +106,20 @@ export function createMatchActionHandler(deps: Deps) {
       const entries = await context.tournamentsFor().myEntries(slug);
       const repository = deps.getRepository();
       const now = deps.now();
+      const replayDeps = {
+        games: deps.getGames(),
+        listLiveGames: (id: string) => deps.getBroadcasts().listLiveGames(id),
+      };
       // Quien llega tarde no se salva por tener abierta la página de antes
       if (await settleDueMatches(repository, page, now)) {
+        const before = page;
         page = (await getTournamentMatchPage(directory, slug, number)) ?? page;
+        await confirmWaitingReplays(replayDeps, before, page).catch((error: unknown) =>
+          console.error("The replays of a settled match could not be saved", error),
+        );
       }
-      const { tournament, match } = page;
+      const current = page;
+      const { tournament, match } = current;
       const seat = { tournament, match, entries, entryId };
 
       // El aviso sobra si ya está en el panel: que falle Discord no puede frenar al equipo
@@ -101,7 +131,19 @@ export function createMatchActionHandler(deps: Deps) {
         );
       };
       const { origin } = new URL(request.url);
-      const current = { ...page, tournament, match };
+
+      /** Las repeticiones son un extra: si fallan, el resultado ya está puesto. */
+      const followUp = async (outcome: string, replays: readonly ReplayGame[]) => {
+        if (outcome !== "settled" && replays.length === 0) return;
+        try {
+          const after = await getTournamentMatchPage(directory, slug, number);
+          if (!after) return;
+          if (replays.length > 0) await addReportReplays(replayDeps, after, entryId, replays);
+          if (outcome === "settled") await confirmWaitingReplays(replayDeps, current, after);
+        } catch (error) {
+          console.error("The replays of a result could not be saved", error);
+        }
+      };
 
       const act = async (): Promise<Outcome> => {
         switch (fields.intent) {
@@ -119,7 +161,20 @@ export function createMatchActionHandler(deps: Deps) {
             const games = parseGames(fields);
             if (!games) return { ok: false, error: "invalid_games" };
             const bytes = evidence && new Uint8Array(await evidence.arrayBuffer());
-            const report = { games, evidence: bytes };
+            const read = await Promise.all(files.map(readReplayFile));
+            const replays = read.filter((replay) => replay !== null);
+            // Sin poder comprobarlas, el resultado espera al rival como si no las hubiera
+            const isProven = await areReplaysProof(
+              replayDeps.games,
+              current,
+              games,
+              replays,
+              now,
+            ).catch((error: unknown) => {
+              console.error("The replays of a result could not be checked", error);
+              return false;
+            });
+            const report = { games, evidence: bytes, isProven };
             const result = await submitReport(
               repository,
               deps.getEvidenceFiles(),
@@ -134,11 +189,18 @@ export function createMatchActionHandler(deps: Deps) {
             } else if (result.news) {
               notifyStaff(disputeMessage(current, origin));
             }
-            return { ok: true, done: `report_${result.outcome}` };
+            await followUp(result.outcome, replays);
+
+            if (result.outcome === "settled" && isProven)
+              return { ok: true, done: "report_proven" };
+            const isUnproven = result.outcome === "waiting" && replays.length > 0;
+            return { ok: true, done: `report_${result.outcome}${isUnproven ? "_unproven" : ""}` };
           }
           case "confirm_report": {
             const result = await confirmReport(repository, seat, fields.reportedAt ?? "", now);
-            return result.ok ? { ok: true, done: `report_${result.outcome}` } : result;
+            if (!result.ok) return result;
+            await followUp(result.outcome, []);
+            return { ok: true, done: `report_${result.outcome}` };
           }
           case "call_admin": {
             const call = adminCallSchema.safeParse(fields);

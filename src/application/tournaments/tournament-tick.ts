@@ -11,7 +11,7 @@ import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import { forecastOpenSeries, type ForecastDeps } from "./forecast-series";
-import { settleDueMatches } from "./settle-due-matches";
+import { settleDueMatches, type DuePage } from "./settle-due-matches";
 
 export interface EscalatedMatch {
   tournament: Tournament;
@@ -27,6 +27,13 @@ export interface TournamentTickDeps {
   notify: (escalated: EscalatedMatch) => Promise<void>;
   /** Sin IA configurada, las series se juegan sin predicción. */
   forecasts?: ForecastDeps;
+  /** Lo que haya que hacer con las series que se acaban de cerrar. */
+  onSettled?: (before: DuePage, after: SettledTournament) => Promise<unknown>;
+}
+
+interface SettledTournament extends DuePage {
+  matches: TournamentMatch[];
+  entries: TournamentEntry[];
 }
 
 export interface TournamentTickReport {
@@ -36,14 +43,20 @@ export interface TournamentTickReport {
 }
 
 async function tickTournament(
-  { repository, ledger, notify, forecasts }: TournamentTickDeps,
+  { repository, ledger, notify, forecasts, onSettled }: TournamentTickDeps,
   tournament: Tournament,
   now: Date,
 ) {
   const entries = await repository.listEntries(tournament);
   let matches = await repository.listMatches(tournament.id);
   const hasChanged = await settleDueMatches(repository, { tournament, matches, entries }, now);
-  if (hasChanged) matches = await repository.listMatches(tournament.id);
+  if (hasChanged) {
+    const before = { tournament, matches, entries };
+    matches = await repository.listMatches(tournament.id);
+    await onSettled?.(before, { tournament, matches, entries }).catch((error: unknown) =>
+      console.error(`The settled matches of ${tournament.slug} could not be followed up`, error),
+    );
+  }
 
   const reports = await repository.listReports(tournament.id);
   const numbers = numberMatches(matches);
