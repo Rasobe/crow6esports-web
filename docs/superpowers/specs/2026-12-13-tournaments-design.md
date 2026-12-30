@@ -103,7 +103,7 @@ Las reglas se evalúan sin cron:
 | Caso                                                                  | Resultado                                                                                                                |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | Los dos capitanes reportan lo mismo                                   | **Confirmado**; se aplica con `applySeriesResult` y el ganador avanza                                                    |
-| Solo reporta uno                                                      | El rival tiene **15 min** (configurable) para confirmar o disputar; si no hace nada, se confirma                         |
+| Solo reporta uno                                                      | El rival tiene **5 min** para confirmar o disputar; si no hace nada, se confirma                                         |
 | Los reportes no coinciden                                             | **Disputa**: se piden capturas y se crea un aviso para los admins                                                        |
 | Un equipo hace check-in y el otro no aparece en el tiempo de cortesía | Al acabar la cortesía, el presente gana por incomparecencia sin tener que hacer nada (ver 18); un admin puede corregirlo |
 | Ninguno hace check-in                                                 | Aviso al admin tras el tiempo de cortesía, sin acción automática                                                         |
@@ -296,8 +296,8 @@ Migración `20261224090000_add_tournament_reports.sql`.
 - **Quién y cuándo:** el dueño, un manager o, en 1v1, el jugador. Desde la hora del partido, o antes si los dos equipos están listos.
 - **Qué se pone:** los goles de cada partida y, si se quiere, una captura. La captura se reduce en el navegador y solo la ve el admin.
 - **El rival:** confirma o pone el suyo. Se compara el marcador de la serie, no los goles de cada partida. Si coincide, el ganador avanza.
-- **Sin respuesta:** a los 15 minutos se da por bueno. Se cierra cuando alguien abre el torneo, el partido o el panel y, si no, en la revisión de cada 5 minutos (ver 27).
-- **Conflicto:** si no coinciden, primero lo intentan arreglar los equipos: aceptar el del rival, corregir el propio o mantenerlo con una captura, que entonces es obligatoria. Tienen hasta 30 minutos después del resultado más antiguo de los dos (siempre quedan al menos 15); reenviar el propio no lo alarga.
+- **Sin respuesta:** a los 5 minutos se da por bueno, con un aviso al rival al ponerse el resultado y otro a falta de 2. Se cierra cuando alguien abre el torneo, el partido o el panel y, si no, en la revisión de cada 5 minutos (ver 27).
+- **Conflicto:** si no coinciden, primero lo intentan arreglar los equipos: aceptar el del rival, corregir el propio o mantenerlo con una captura, que entonces es obligatoria. Tienen hasta 30 minutos después del resultado más antiguo de los dos (siempre quedan al menos 25); reenviar el propio no lo alarga.
 - **Disputa:** con las dos capturas, o al acabar ese plazo, pasa a un admin: sale como aviso en el panel, con los dos resultados y sus capturas. Da por bueno uno o pone otro. También se cierra si un equipo corrige el suyo y coincide.
 - **Discord del staff:** un aviso al empezar el conflicto, con la hora límite, y otro si los dos adjuntan captura. Si se acaba el plazo, avisa la revisión (ver 27).
 - **Cambios:** si cambia el rival o la hora, los resultados enviados se borran. El admin puede corregir un partido terminado con las mismas reglas de siempre.

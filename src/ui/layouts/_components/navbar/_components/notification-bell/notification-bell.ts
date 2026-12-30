@@ -1,4 +1,6 @@
 import type { PlayerNotification } from "@/domain/players/notification";
+import { showToast } from "@/ui/shared/components/toast/toast-region";
+import { CHECK_NOTIFICATIONS } from "@/ui/shared/lib/check-notifications";
 import { loadPlayerSession } from "@/ui/shared/lib/player-session-client";
 
 const ENDPOINT = "/api/players/notifications";
@@ -12,6 +14,14 @@ const fill = (template: string, data: Record<string, unknown>) =>
 const matchTime = (locale: string, iso: string) =>
   new Date(iso).toLocaleString(locale, {
     weekday: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Europe/Madrid",
+  });
+
+/** "17:05", también en hora de España. */
+const shortTime = (locale: string, iso: string) =>
+  new Date(iso).toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "Europe/Madrid",
@@ -57,6 +67,7 @@ class NotificationBell extends HTMLElement {
     if (this.hidden) this.dataset.fade = "";
     this.hidden = false;
     this.setUnread(session.unreadNotifications);
+    document.addEventListener(CHECK_NOTIFICATIONS, () => void this.check(), { signal });
   }
 
   disconnectedCallback() {
@@ -77,25 +88,45 @@ class NotificationBell extends HTMLElement {
   private async toggle(open: boolean) {
     this.panel.hidden = !open;
     this.trigger.setAttribute("aria-expanded", String(open));
-    if (open && !this.isLoaded) await this.load();
+    if (!open) return;
+    if (!this.isLoaded) await this.load();
+    else if (this.unread > 0) await this.markRead().catch(() => {});
   }
 
   private async load() {
     const error = this.querySelector<HTMLElement>(".notification-bell__error")!;
     error.hidden = true;
     try {
-      const response = await fetch(ENDPOINT, { signal: this.controller.signal });
-      if (!response.ok) throw new Error(String(response.status));
-      const { notifications } = (await response.json()) as {
-        notifications: PlayerNotification[];
-      };
-      this.isLoaded = true;
-      this.render(notifications);
+      this.render(await this.fetchList());
       if (this.unread > 0) await this.markRead();
     } catch {
       if (this.controller.signal.aborted) return;
       error.textContent = this.dataset.failed ?? "";
       error.hidden = false;
+    }
+  }
+
+  private async fetchList(): Promise<PlayerNotification[]> {
+    const response = await fetch(ENDPOINT, { signal: this.controller.signal });
+    if (!response.ok) throw new Error(String(response.status));
+    const { notifications } = (await response.json()) as { notifications: PlayerNotification[] };
+    return notifications;
+  }
+
+  /** Con la página abierta: pone al día el contador y enseña flotando lo último que ha llegado. */
+  private async check() {
+    try {
+      const notifications = await this.fetchList();
+      const unread = notifications.filter(({ isRead }) => !isRead);
+      const [latest] = unread;
+      const hasNews = unread.length > this.unread;
+      this.render(notifications);
+      this.setUnread(unread.length);
+      if (hasNews && latest) {
+        showToast({ tone: "notice", message: this.textOf(latest), href: this.hrefOf(latest) });
+      }
+    } catch {
+      // Se vuelve a mirar en el siguiente refresco de la página
     }
   }
 
@@ -106,25 +137,38 @@ class NotificationBell extends HTMLElement {
   }
 
   private render(notifications: PlayerNotification[]) {
+    this.isLoaded = true;
     const list = this.querySelector("ol")!;
     this.querySelector<HTMLElement>(".notification-bell__empty")!.hidden = notifications.length > 0;
     list.replaceChildren(...notifications.map((notification) => this.item(notification)));
   }
 
-  private item({ kind, data, linkPath, createdAt, isRead }: PlayerNotification): HTMLLIElement {
+  private hrefOf({ linkPath }: PlayerNotification): string | undefined {
+    return linkPath ? `/${this.dataset.locale ?? "es"}${linkPath}` : undefined;
+  }
+
+  private textOf({ kind, data }: PlayerNotification): string {
     const kinds = JSON.parse(this.dataset.kinds ?? "{}") as Record<string, string>;
+    const locale = this.dataset.locale ?? "es";
+    return fill(kinds[data.isLastCall ? "result_last_call" : kind] ?? "", {
+      ...data,
+      starts: data.startsAt ? matchTime(locale, data.startsAt) : "",
+      until: data.until ? shortTime(locale, data.until) : "",
+    });
+  }
+
+  private item(notification: PlayerNotification): HTMLLIElement {
+    const { createdAt, isRead } = notification;
+    const href = this.hrefOf(notification);
     const locale = this.dataset.locale ?? "es";
     const item = document.createElement("li");
     item.className = "notification-bell__item";
     item.dataset.unread = String(!isRead);
-    const body = document.createElement(linkPath ? "a" : "p");
+    const body = document.createElement(href ? "a" : "p");
     body.className = "notification-bell__link";
-    if (body instanceof HTMLAnchorElement && linkPath) body.href = `/${locale}${linkPath}`;
+    if (body instanceof HTMLAnchorElement && href) body.href = href;
     const text = document.createElement("span");
-    text.textContent = fill(kinds[kind] ?? "", {
-      ...data,
-      starts: data.startsAt ? matchTime(locale, data.startsAt) : "",
-    });
+    text.textContent = this.textOf(notification);
     const time = document.createElement("time");
     time.className = "notification-bell__time";
     time.dateTime = createdAt;

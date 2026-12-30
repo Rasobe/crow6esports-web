@@ -1,7 +1,13 @@
 import type { SeriesSlot } from "@/domain/brackets/series";
 import type { TournamentEntry } from "./entry";
 import { isPlayable } from "./match-check-in";
-import { answerDeadline, reportsOf, reportVerdict, type MatchReport } from "./match-report";
+import {
+  answerDeadline,
+  isLastCall,
+  reportsOf,
+  reportVerdict,
+  type MatchReport,
+} from "./match-report";
 import { secondDayReminders } from "./second-day";
 import type { TournamentMatch } from "./tournament-bracket";
 import type { Tournament } from "./tournament";
@@ -35,6 +41,8 @@ export type PlayerNotice =
       reporterId: string;
       report: MatchReport;
       until: Date;
+      /** El segundo aviso, con el plazo a punto de acabar. */
+      isLastCall: boolean;
       entryIds: string[];
     };
 
@@ -80,15 +88,18 @@ export function dueNotices({ tournament, entries, matches, reports }: State, now
     const [report] = own;
     if (own.length !== 1 || !report || reportVerdict(own, now).kind !== "waiting") continue;
     const rival = teamOf(match, report.slot === "a" ? "b" : "a");
-    notices.push({
-      kind: "result_reported",
-      key: `report:${match.id}:${pair}`,
+    // Con la hora del resultado en la clave: si lo corrigen, cambia el plazo y se avisa otra vez
+    const key = `report:${match.id}:${pair}:${Date.parse(report.reportedAt)}`;
+    const base = {
+      kind: "result_reported" as const,
       match,
       reporterId: teamOf(match, report.slot),
       report,
       until: answerDeadline(report),
       entryIds: [rival],
-    });
+    };
+    notices.push({ ...base, key, isLastCall: false });
+    if (isLastCall(report, now)) notices.push({ ...base, key: `${key}:last`, isLastCall: true });
   }
   for (const { match, entryIds } of secondDayReminders(tournament, entries, matches, now)) {
     notices.push({ kind: "second_day", key: "second_day", match, entryIds });

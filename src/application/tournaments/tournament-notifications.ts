@@ -88,6 +88,7 @@ export function toTournamentNotification(
           ...matchData(context, notice.match),
           reporter: `${nameOf(context, notice.reporterId)} (${scoreA}-${scoreB})`,
           until: notice.until.toISOString(),
+          ...(notice.isLastCall && { isLastCall: true }),
         },
         linkPath: matchLink(context, notice.match, links),
       };

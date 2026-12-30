@@ -1,10 +1,13 @@
 import { toastDuration } from "./toast-duration";
 
-export type ToastTone = "success" | "error";
+/** `notice` cuenta algo que ha pasado sin que quien mira haga nada. */
+export type ToastTone = "success" | "error" | "notice";
 
 export interface ToastContent {
   tone: ToastTone;
   message: string;
+  /** A dónde lleva el texto. */
+  href?: string;
 }
 
 /** Lo que los formularios añaden a la dirección para contar cómo ha ido la acción. */
@@ -21,7 +24,7 @@ function forgetOutcome() {
 
 /**
  * Los avisos flotantes: recoge los que trae la página y enseña los que pide el código. Los de
- * éxito se quitan solos; los errores se quedan hasta que se cierran.
+ * éxito se quitan solos; los demás se quedan hasta que se cierran.
  */
 class ToastRegionElement extends HTMLElement {
   private controller = new AbortController();
@@ -47,15 +50,22 @@ class ToastRegionElement extends HTMLElement {
     this.controller.abort();
   }
 
-  show({ tone, message }: ToastContent) {
+  show({ tone, message, href }: ToastContent) {
     const template = this.querySelector<HTMLTemplateElement>(`[data-toast-template="${tone}"]`);
     const toast = template?.content.firstElementChild?.cloneNode(true);
     if (!(toast instanceof HTMLElement)) return;
     this.dropRepeated(message);
+    // Lo último que ha llegado sustituye a lo anterior, que sigue en la campana
+    if (tone === "notice") this.querySelector(".toast--notice")?.remove();
     this.append(toast);
     // El texto va después de insertarlo: así lo anuncian los lectores de pantalla
     const text = toast.querySelector(".toast__text");
-    if (text) text.textContent = message;
+    if (href) {
+      const link = document.createElement("a");
+      link.href = href;
+      link.textContent = message;
+      text?.append(link);
+    } else if (text) text.textContent = message;
     toast.querySelector(".toast__close")?.addEventListener("click", () => toast.remove());
     if (tone === "success") this.removeWhenRead(toast, message);
   }

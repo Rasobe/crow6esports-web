@@ -28,6 +28,10 @@
     --tone: var(--danger);
   }
 
+  .toast--notice {
+    --tone: var(--brand);
+  }
+
   // Con JS sale flotando: hasta entonces no se enseña en su sitio, que movería la página
   @media (scripting: enabled) {
     [data-toast] {
@@ -59,6 +63,12 @@
     min-width: 0;
     margin: 0;
     overflow-wrap: anywhere;
+
+    a {
+      color: inherit;
+      text-decoration: underline var(--tone);
+      text-underline-offset: 0.2em;
+    }
   }
 
   // Área de pulsación cómoda sin agrandar el aviso
