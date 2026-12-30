@@ -16,6 +16,7 @@ import {
   type JobSchedule,
   type ScheduledJob,
 } from "@/domain/admin/scheduled-jobs";
+import { applicationCutoff } from "@/domain/tryouts/application-retention";
 import { publicAnnouncementMessage } from "@/infrastructure/announcements/public-messages";
 import { container } from "@/infrastructure/container";
 import { loadPublicPages } from "@/infrastructure/site/public-pages";
@@ -131,15 +132,23 @@ const runIndexing = async () => {
   return notifySearchEngines({ log: container.indexingLog, indexer }, pages);
 };
 
+/** Lo que la política de privacidad promete borrar: datos de torneos acabados y solicitudes. */
+const runRetention = async () => {
+  const now = new Date();
+  return {
+    ...(await purgeExpiredTournamentData(
+      { retention: container.tournamentRetention, files: container.evidenceFiles },
+      now,
+    )),
+    applications: await container.applicationRetention.deleteSentBefore(applicationCutoff(now)),
+  };
+};
+
 const JOBS: Record<ScheduledJob, () => Promise<unknown>> = {
   tournaments: runTournaments,
   pickem: () => runTickAutomation(pickemDeps()),
   rankReviews: runRankReminders,
-  retention: () =>
-    purgeExpiredTournamentData(
-      { retention: container.tournamentRetention, files: container.evidenceFiles },
-      new Date(),
-    ),
+  retention: runRetention,
   pickemMorning: () => runMorningAutomation(pickemDeps()),
   indexing: runIndexing,
   badges: () =>
