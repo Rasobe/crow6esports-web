@@ -22,8 +22,12 @@ const { stats, entries, isSolo } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "tournaments.stats");
 const COLUMNS = ["goals", "assists", "saves", "shots", "mvps"] as const;
-/** Las dos que dan insignia al acabar. */
-const PINS: Partial<Record<LeaderStat, Badge>> = { mvp: "mvp", goals: "top_scorer" };
+/** Las que dan insignia al acabar. */
+const PINS: Partial<Record<LeaderStat, Badge>> = {
+  mvp: "mvp",
+  goals: "top_scorer",
+  saves: "wall",
+};
 const teams = new Map(entries.map((entry) => [entry.id, entry.name]));
 const teamOf = (player: PlayerTotals) => (isSolo ? null : teams.get(player.entryId));
 const hrefOf = ({ publicId }: PlayerTotals) =>

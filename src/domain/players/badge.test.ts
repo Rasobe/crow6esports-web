@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  BADGES,
   COMMUNITY_BADGES,
   groupBadges,
   isFeaturedChoice,
   nextBadge,
   shownBadge,
+  UNIQUE_BADGES,
   type Badge,
   type EarnedBadge,
 } from "./badge";
@@ -45,8 +47,8 @@ describe("badges", () => {
   it("suggests the easiest one missing, never the first accounts one", () => {
     expect(nextBadge([])).toBe("hatchling");
     expect(nextBadge(["hatchling"])).toBe("bot_breaker");
-    expect(nextBadge(["mvp", "top_scorer", ...COMMUNITY_BADGES])).toBeNull();
-    expect(nextBadge(["mvp", "top_scorer", "black_box", "bot_breaker", "hatchling"])).toBeNull();
+    expect(nextBadge([...UNIQUE_BADGES, ...COMMUNITY_BADGES])).toBeNull();
+    expect(nextBadge(BADGES.filter((badge) => badge !== "first_footprint"))).toBeNull();
   });
 
   it("accepts only a known badge or none as a choice", () => {

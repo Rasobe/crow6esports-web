@@ -45,10 +45,31 @@
   }
 
   .badges-page__list--community {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
 
+    // Cinco cards sin huecos: tres y dos en tableta; en móvil, dos, dos y una a lo ancho
     @include below(lg) {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+
+      > li {
+        grid-column: span 2;
+      }
+
+      > li:nth-child(n + 4) {
+        grid-column: span 3;
+      }
+    }
+
+    @include below(sm) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+
+      > li:nth-child(n) {
+        grid-column: auto;
+      }
+
+      > li:last-child {
+        grid-column: 1 / -1;
+      }
     }
   }
 

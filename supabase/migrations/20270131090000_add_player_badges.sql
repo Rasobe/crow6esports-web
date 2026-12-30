@@ -5,7 +5,10 @@ create table public.player_badges (
   id bigint generated always as identity primary key,
   user_id uuid not null references auth.users (id) on delete cascade,
   badge text not null check (
-    badge in ('mvp', 'top_scorer', 'black_box', 'bot_breaker', 'hatchling', 'first_footprint')
+    badge in (
+      'mvp', 'top_scorer', 'wall', 'oracle', 'hat_trick', 'black_box', 'bot_breaker', 'hatchling',
+      'first_footprint'
+    )
   ),
   -- Dónde la ganó: un torneo, unas predicciones o ninguno (Primera huella)
   tournament_id uuid references public.tournaments (id) on delete cascade,
@@ -17,11 +20,14 @@ create table public.player_badges (
   awarded_at timestamptz not null default now()
 );
 
--- MVP y Máximo goleador se pueden ganar en varios torneos; las demás, una sola vez
-create unique index player_badges_unique_key on public.player_badges (user_id, badge, tournament_id)
-  where badge in ('mvp', 'top_scorer');
+-- Las del mejor se pueden ganar en varios torneos o predicciones; las demás, una sola vez
+create unique index player_badges_tournament_key
+  on public.player_badges (user_id, badge, tournament_id)
+  where badge in ('mvp', 'top_scorer', 'wall');
+create unique index player_badges_event_key on public.player_badges (user_id, badge, event_id)
+  where badge = 'oracle';
 create unique index player_badges_community_key on public.player_badges (user_id, badge)
-  where badge not in ('mvp', 'top_scorer');
+  where badge not in ('mvp', 'top_scorer', 'wall', 'oracle');
 create index player_badges_tournament_idx on public.player_badges (tournament_id);
 create index player_badges_event_idx on public.player_badges (event_id);
 
@@ -42,7 +48,8 @@ revoke all on public.tournament_badge_closings from anon, authenticated;
 alter table public.profiles
   add column featured_badge text check (
     featured_badge in (
-      'none', 'mvp', 'top_scorer', 'black_box', 'bot_breaker', 'hatchling', 'first_footprint'
+      'none', 'mvp', 'top_scorer', 'wall', 'oracle', 'hat_trick', 'black_box', 'bot_breaker', 'hatchling',
+      'first_footprint'
     )
   );
 
@@ -70,8 +77,9 @@ begin
 end;
 $$;
 
--- Las que no dependen de un torneo: Primera huella (las 100 primeras cuentas) y Rompebots (acabar
--- unas predicciones con más puntos que la IA)
+-- Las que no dependen de un torneo: Primera huella (las 100 primeras cuentas), Rompebots (acabar unas
+-- predicciones con más puntos que la IA) y Oráculo (quedar el primero, IA incluida; un empate a puntos
+-- y aciertos se comparte)
 create function public.award_account_badges()
 returns integer
 language plpgsql
@@ -81,6 +89,7 @@ as $$
 declare
   v_first integer;
   v_bots integer;
+  v_oracles integer;
 begin
   insert into public.player_badges (user_id, badge)
   select p.user_id, 'first_footprint'
@@ -110,7 +119,19 @@ begin
   order by p.user_id, e.starts_on
   on conflict do nothing;
   get diagnostics v_bots = row_count;
-  return v_first + v_bots;
+
+  insert into public.player_badges (user_id, badge, event_id)
+  select p.user_id, 'oracle', e.id
+  from public.pickem_events e
+  cross join lateral (
+    select b.*, rank() over (order by b.points desc, b.hits desc) as place
+    from public.pickem_leaderboard(e.id) b
+  ) l
+  join public.profiles p on p.public_id = l.public_id
+  where e.status = 'finished' and not l.is_ai and l.place = 1 and l.points > 0
+  on conflict do nothing;
+  get diagnostics v_oracles = row_count;
+  return v_first + v_bots + v_oracles;
 end;
 $$;
 

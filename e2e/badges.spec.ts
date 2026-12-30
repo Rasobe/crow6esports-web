@@ -83,6 +83,7 @@ test("the winner earns the badges, shares them and chooses the one to show", asy
   await page.reload();
   await expect(page.locator(".player-hero__pin")).toHaveAttribute("alt", "MVP");
   await expect(badges.getByRole("button", { name: "Máximo goleador" })).toBeVisible();
+  await expect(badges.getByRole("button", { name: "Hat-trick" })).toBeVisible();
   await badges.getByRole("button", { name: "MVP" }).click();
   const dialog = page.getByRole("dialog", { name: "MVP" });
   await expect(dialog).toContainText("501 puntos de media por partida.");
@@ -120,7 +121,7 @@ test("the winner earns the badges, shares them and chooses the one to show", asy
   await expect(page.locator(".player-hero__pin")).toHaveCount(0);
 });
 
-test("beating the AI in a finished set of predictions earns the badge", async () => {
+test("winning a finished set of predictions earns its two badges", async () => {
   const { event, firstRound } = await createOpenEvent();
   const series = firstRound[0]!;
   const player = await createPlayer(unique("Oráculo"));
@@ -146,13 +147,14 @@ test("beating the AI in a finished set of predictions earns the badge", async ()
       .from("player_badges")
       .select("badge")
       .eq("user_id", player.userId)
-      .eq("event_id", event.id);
+      .eq("event_id", event.id)
+      .order("badge");
     return data?.map(({ badge }) => badge);
   };
   expect(await badges()).toEqual([]);
   await client.from("pickem_events").update({ status: "finished" }).eq("id", event.id);
-  expect(await badges()).toEqual(["bot_breaker"]);
-  expect(await badges()).toEqual(["bot_breaker"]);
+  expect(await badges()).toEqual(["bot_breaker", "oracle"]);
+  expect(await badges()).toEqual(["bot_breaker", "oracle"]);
 });
 
 test("badges cannot be given with the public key", async () => {
@@ -166,7 +168,7 @@ test("badges cannot be given with the public key", async () => {
 
 test("the badges page explains each one and has no accessibility violations", async ({ page }) => {
   await page.goto("/es/community/badges");
-  await expect(page.locator(".badge-card")).toHaveCount(6);
+  await expect(page.locator(".badge-card")).toHaveCount(9);
   await page.waitForTimeout(1500);
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

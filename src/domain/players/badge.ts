@@ -2,6 +2,9 @@
 export const BADGES = [
   "mvp",
   "top_scorer",
+  "wall",
+  "oracle",
+  "hat_trick",
   "black_box",
   "bot_breaker",
   "hatchling",
@@ -9,8 +12,13 @@ export const BADGES = [
 ] as const;
 export type Badge = (typeof BADGES)[number];
 
-/** Las que gana una sola persona en cada torneo. */
-export const UNIQUE_BADGES = ["mvp", "top_scorer"] as const satisfies readonly Badge[];
+/** Las que gana solo el mejor de cada torneo o de cada predicción. Se pueden repetir. */
+export const UNIQUE_BADGES = [
+  "mvp",
+  "top_scorer",
+  "wall",
+  "oracle",
+] as const satisfies readonly Badge[];
 export const COMMUNITY_BADGES = BADGES.filter(
   (badge) => !(UNIQUE_BADGES as readonly Badge[]).includes(badge),
 );
@@ -51,7 +59,7 @@ export const nextBadge = (earned: readonly Badge[]): Badge | null =>
 
 export interface BadgeGroup {
   badge: Badge;
-  /** De la más reciente a la más antigua: MVP y Máximo goleador se pueden ganar varias veces. */
+  /** De la más reciente a la más antigua: las del mejor se pueden ganar varias veces. */
   awards: EarnedBadge[];
 }
 

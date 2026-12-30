@@ -2074,10 +2074,10 @@
     "title": "Badges",
     "how_link": "How to earn them",
     "groups": {
-      "unique": "Only one person per tournament",
+      "unique": "Only for the best",
       "community": "For the whole community"
     },
-    "unique_note": "There are 24 hours to upload replays once the tournament ends. Then the badges are awarded.",
+    "unique_note": "Tournaments leave 24 hours to upload the replays. Then the badges are awarded.",
     "items": {
       "mvp": {
         "name": "MVP",
@@ -2090,6 +2090,22 @@
         "how": "More goals than anyone else in a Crow 6 tournament.",
         "earned": "{n} goals in the tournament.",
         "earned_one": "1 goal in the tournament."
+      },
+      "wall": {
+        "name": "Brick wall",
+        "how": "More saves than anyone else in a Crow 6 tournament.",
+        "earned": "{n} saves in the tournament.",
+        "earned_one": "1 save in the tournament."
+      },
+      "oracle": {
+        "name": "Oracle",
+        "how": "Finish first in a set of predictions.",
+        "earned": "Finished first in a set of predictions."
+      },
+      "hat_trick": {
+        "name": "Hat-trick",
+        "how": "Score 3 goals in a single tournament game.",
+        "earned": "{n} goals in a single game."
       },
       "black_box": {
         "name": "Black box",

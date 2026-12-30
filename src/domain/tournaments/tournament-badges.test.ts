@@ -47,9 +47,26 @@ describe("tournamentBadges", () => {
     });
   });
 
+  it("gives the wall to whoever saves most", () => {
+    expect(award(ALL).find(({ badge }) => badge === "wall")).toMatchObject({
+      publicId: "caro",
+      value: 10,
+    });
+  });
+
+  it("gives a hat-trick for three goals in one game, not across several", () => {
+    expect(who(award(ALL), "hat_trick")).toEqual([]);
+    const big = confirmed(2);
+    big.players = big.players.map((item) => (item.name === "Beto" ? { ...item, goals: 4 } : item));
+    const awards = award([confirmed(1), big], { isFinal: false });
+    expect(awards.filter(({ badge }) => badge === "hat_trick")).toEqual([
+      { publicId: "beto", badge: "hat_trick", teamName: "Halcones", value: 4 },
+    ]);
+  });
+
   it("waits for the last replays before the ones only one person gets", () => {
     const awards = award(ALL, { isFinal: false });
-    expect([who(awards, "mvp"), who(awards, "top_scorer")]).toEqual([[], []]);
+    expect(["mvp", "top_scorer", "wall"].flatMap((badge) => who(awards, badge))).toEqual([]);
     expect(who(awards, "hatchling")).toEqual(["ana", "beto", "caro", "dani"]);
   });
 

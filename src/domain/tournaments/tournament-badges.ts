@@ -15,7 +15,7 @@ export interface BadgeAward {
 /** Lo que se espera tras acabar un torneo a que los equipos suban las repeticiones que falten. */
 export const BADGE_REPLAY_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-/** Si ya no se esperan más repeticiones: es cuando se dan el MVP y el máximo goleador. */
+/** Si ya no se esperan más repeticiones: es cuando se dan las de una sola persona. */
 export const isReplayWindowOver = (
   { finishedAt }: Pick<Tournament, "finishedAt">,
   now: Date,
@@ -25,7 +25,11 @@ export const isReplayWindowOver = (
 const LEADER_BADGES: readonly { stat: LeaderStat; badge: Badge }[] = [
   { stat: "mvp", badge: "mvp" },
   { stat: "goals", badge: "top_scorer" },
+  { stat: "saves", badge: "wall" },
 ];
+
+/** Los goles en una sola partida que dan el Hat-trick. */
+export const HAT_TRICK_GOALS = 3;
 
 const hasPlayed = (matches: readonly TournamentMatch[], entryId: string): boolean =>
   matches.some(
@@ -39,6 +43,18 @@ function lineup(entry: PublicEntry, games: readonly ReceivedGame[]): string[] {
   return entry.players.flatMap(({ publicId, isStarter }) =>
     publicId && (isStarter || seen.has(publicId)) ? [publicId] : [],
   );
+}
+
+/** Quien marcó tres o más en una partida, con los de su mejor partida. */
+function hatTricks(entry: PublicEntry, games: readonly ReceivedGame[]) {
+  return entry.players.flatMap(({ publicId }) => {
+    if (!publicId) return [];
+    const goals = games.flatMap(({ players }) =>
+      players.filter((player) => player.publicId === publicId).map((player) => player.goals),
+    );
+    const best = Math.max(0, ...goals);
+    return best >= HAT_TRICK_GOALS ? [{ publicId, value: best }] : [];
+  });
 }
 
 /**
@@ -60,9 +76,16 @@ export function tournamentBadges(
       const badges: Badge[] = hasAllGames(entry.id, games, matches)
         ? ["hatchling", "black_box"]
         : ["hatchling"];
-      return lineup(entry, games).flatMap((publicId) =>
-        badges.map((badge) => ({ publicId, badge, teamName: teamName(entry), value: null })),
-      );
+      return [
+        ...lineup(entry, games).flatMap((publicId) =>
+          badges.map((badge) => ({ publicId, badge, teamName: teamName(entry), value: null })),
+        ),
+        ...hatTricks(entry, games).map((item) => ({
+          ...item,
+          badge: "hat_trick" as const,
+          teamName: teamName(entry),
+        })),
+      ];
     });
   if (!isFinal) return community;
 

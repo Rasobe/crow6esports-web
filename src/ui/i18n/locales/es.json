@@ -2074,10 +2074,10 @@
     "title": "Insignias",
     "how_link": "Cómo se consiguen",
     "groups": {
-      "unique": "Solo una persona por torneo",
+      "unique": "Solo para el mejor",
       "community": "Para toda la comunidad"
     },
-    "unique_note": "Hay 24 horas para subir las replays tras acabar el torneo. Después se dan las insignias.",
+    "unique_note": "En los torneos hay 24 horas para subir las replays. Después se dan las insignias.",
     "items": {
       "mvp": {
         "name": "MVP",
@@ -2090,6 +2090,22 @@
         "how": "Más goles que nadie en un torneo de Crow 6.",
         "earned": "{n} goles en el torneo.",
         "earned_one": "1 gol en el torneo."
+      },
+      "wall": {
+        "name": "Muralla",
+        "how": "Más paradas que nadie en un torneo de Crow 6.",
+        "earned": "{n} paradas en el torneo.",
+        "earned_one": "1 parada en el torneo."
+      },
+      "oracle": {
+        "name": "Oráculo",
+        "how": "Queda primero en unas predicciones.",
+        "earned": "Quedó primero en unas predicciones."
+      },
+      "hat_trick": {
+        "name": "Hat-trick",
+        "how": "Marca 3 goles en una partida de un torneo.",
+        "earned": "{n} goles en una sola partida."
       },
       "black_box": {
         "name": "Caja negra",
