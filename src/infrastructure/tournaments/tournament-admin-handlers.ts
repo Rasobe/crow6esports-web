@@ -39,6 +39,7 @@ import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { BracketPredictor } from "@/domain/tournaments/bracket-prediction";
 import type { ChatModeration } from "@/domain/tournaments/chat-moderation";
 import { ANNOUNCEMENT_MAX, type AnnouncementRepository } from "@/domain/tournaments/announcement";
+import type { EvidenceFiles } from "@/domain/tournaments/match-evidence";
 import { numberMatches } from "@/domain/tournaments/match-number";
 import type { NotificationOutbox } from "@/domain/players/notification";
 import type { DecisionLog } from "@/domain/tournaments/decision";
@@ -75,6 +76,7 @@ import {
 
 export interface TournamentAdminDeps {
   getRepository: () => TournamentAdminRepository;
+  getEvidenceFiles: () => Pick<EvidenceFiles, "removeForMatch">;
   getCalls: () => AdminCallRepository;
   getDecisions: () => DecisionLog;
   getChatModeration: () => ChatModeration;
@@ -231,7 +233,7 @@ async function runAction(
       return result;
     }
     case "undo_start":
-      return undoStart(repository, tournament);
+      return undoStart(repository, deps.getEvidenceFiles(), tournament);
     case "next_round":
       return generateNextRound(repository, tournament, deps.createId, deps.now());
     case "create_playoffs": {
@@ -540,7 +542,12 @@ export function createTournamentActionHandler(deps: TournamentAdminDeps) {
       const tournament = await repository.findBySlug(slug.data);
       if (!tournament) return redirectTo(TOURNAMENTS_ADMIN_PAGE);
       if (fields.intent === "delete") {
-        const result = await deleteTournament(repository, tournament, fields.confirmation ?? "");
+        const result = await deleteTournament(
+          repository,
+          deps.getEvidenceFiles(),
+          tournament,
+          fields.confirmation ?? "",
+        );
         return result.ok
           ? redirectTo(`${TOURNAMENTS_ADMIN_PAGE}?deleted=1`)
           : back(page, result, "#borrar");

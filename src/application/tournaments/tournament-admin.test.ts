@@ -394,23 +394,55 @@ describe("check-in y seeding", () => {
 });
 
 describe("undoStart y deleteTournament", () => {
+  const removedFiles: string[] = [];
+  const files = {
+    removeForMatch: async (matchId: string) => removedFiles.push(matchId),
+  };
+  beforeEach(() => {
+    removedFiles.length = 0;
+  });
+
   it("vuelve al check-in solo si no hay resultados", async () => {
     await prepare({}, 4);
     await startTournament(repository, current(), createId);
-    expect(await undoStart(repository, current())).toMatchObject({ ok: true });
+    expect(await undoStart(repository, files, current())).toMatchObject({ ok: true });
     expect([current().status, matches.length]).toEqual(["check_in", 0]);
+    expect(removedFiles.length).toBeGreaterThan(0);
     await startTournament(repository, current(), createId);
     await playMatch(matches[0]!, "a");
-    expect(await undoStart(repository, current())).toEqual({ ok: false, error: "matches_played" });
+    expect(await undoStart(repository, files, current())).toEqual({
+      ok: false,
+      error: "matches_played",
+    });
   });
 
   it("pide el nombre exacto para borrar", async () => {
     const tournament = await prepare({}, 0);
-    expect(await deleteTournament(repository, tournament, "copa crow")).toMatchObject({
+    expect(await deleteTournament(repository, files, tournament, "copa crow")).toMatchObject({
       ok: false,
     });
-    expect(await deleteTournament(repository, tournament, "Copa Crow")).toMatchObject({ ok: true });
+    expect(await deleteTournament(repository, files, tournament, "Copa Crow")).toMatchObject({
+      ok: true,
+    });
     expect(tournaments).toEqual([]);
+  });
+
+  it("borra las capturas y los archivos del chat antes que sus partidos", async () => {
+    await prepare({}, 4);
+    await startTournament(repository, current(), createId);
+    const ids = matches.map(({ id }) => id);
+    await deleteTournament(repository, files, current(), "Copa Crow");
+    expect(removedFiles).toEqual(ids);
+  });
+
+  it("no borra el torneo si sus archivos no se pueden borrar", async () => {
+    await prepare({}, 4);
+    await startTournament(repository, current(), createId);
+    const broken = { removeForMatch: () => Promise.reject(new Error("storage down")) };
+    await expect(deleteTournament(repository, broken, current(), "Copa Crow")).rejects.toThrow(
+      "storage down",
+    );
+    expect(tournaments).toHaveLength(1);
   });
 });
 

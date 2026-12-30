@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { readReplayHeader, replayHeaderBytes } from "./replay-header";
+import { describe, expect, it, vi } from "vitest";
+import { readReplayHeader, replayChecksum, replayHeaderBytes } from "./replay-header";
 import { fakeReplay } from "./replay-header.fixtures";
 
 const PLAYERS = [
@@ -40,5 +40,32 @@ describe("readReplayHeader", () => {
     expect(readReplayHeader(new Uint8Array())).toBeNull();
     expect(readReplayHeader(fakeReplay({ blue: 1, orange: 1, players: PLAYERS }))).toBeNull();
     expect(readReplayHeader(fakeReplay({ blue: 1, orange: 0, players: [] }))).toBeNull();
+  });
+
+  it("never reads the same bytes twice, however the file nests its lists", () => {
+    const int = (value: number) => new Uint8Array(new Int32Array([value]).buffer);
+    const str = (value: string) => [int(value.length + 1), new TextEncoder().encode(`${value}\0`)];
+    const property = (name: string, type: string, value: number) => [
+      ...str(name),
+      ...str(type),
+      int(4),
+      int(0),
+      int(value),
+    ];
+    // Cada lista dice ocupar 4 bytes, así que lo de detrás se volvería a leer al salir de ella
+    const lists = Array.from({ length: 8 }, (_, index) =>
+      property(`List${index}`, "ArrayProperty", 1),
+    );
+    const filler = Array.from({ length: 6000 }, () => property("x", "IntProperty", 1));
+    const parts = [new Uint8Array(12), ...str("TAGame.Replay_Soccar_TA")];
+    parts.push(...lists.flat(), ...filler.flat(), ...str("None"));
+    const header = new Uint8Array(Buffer.concat(parts));
+    const checksum = new Uint8Array(new Uint32Array([replayChecksum(header)]).buffer);
+    const file = new Uint8Array(Buffer.concat([int(header.length), checksum, header]));
+
+    const decode = vi.spyOn(TextDecoder.prototype, "decode");
+    expect(readReplayHeader(file)).toBeNull();
+    expect(decode.mock.calls.length).toBeLessThan(2 * 2 * (lists.length + filler.length));
+    decode.mockRestore();
   });
 });

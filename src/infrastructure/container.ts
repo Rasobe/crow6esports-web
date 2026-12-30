@@ -27,6 +27,7 @@ import type { TeamDirectory, TeamLogoFiles } from "@/domain/teams/team.repositor
 import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { ReminderLog, ReminderMailer } from "@/domain/tournaments/tournament-reminder";
 import type { CollaborationNotifier } from "@/domain/collaborations/collaboration";
+import type { ApplicationRetention } from "@/domain/tryouts/application-retention";
 import type { JoinNotifier, JoinRequestRepository } from "@/domain/tryouts/join-request";
 import type { RecruitmentRepository } from "@/domain/tryouts/recruitment-path";
 import type { AstroCookies } from "astro";
@@ -148,6 +149,7 @@ import {
   createSupabaseTournamentDirectory,
 } from "./tournaments/tournament.supabase-repository";
 import { createSupabaseClient } from "./supabase/supabase";
+import { createSupabaseApplicationRetention } from "./tryouts/application-retention.supabase-repository";
 import { createSupabaseTryoutRequestRepository } from "./tryouts/tryout-request.supabase-repository";
 import { createSupabaseTryoutRepository } from "./tryouts/tryout.supabase-repository";
 import { createResendTryoutNotifier } from "./tryouts/tryout.resend-notifier";
@@ -375,6 +377,9 @@ export const container = {
   },
   get tournamentRetention(): TournamentRetention {
     return createSupabaseTournamentRetention(resolveSupabaseClient());
+  },
+  get applicationRetention(): ApplicationRetention {
+    return createSupabaseApplicationRetention(resolveSupabaseClient());
   },
   get escalationLedger(): EscalationLedger {
     return createSupabaseEscalationLedger(resolveSupabaseClient());

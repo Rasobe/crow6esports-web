@@ -10,22 +10,55 @@ interface Props {
 
 const { streamUrl, tournamentName, label } = Astro.props;
 const t = createTranslator(Astro.locals.locale, "tournaments");
-// Twitch exige el dominio que lo incrusta; un enlace de otro sitio solo se enlaza
+// Twitch exige el dominio que lo incrusta; un enlace de otro sitio solo se enlaza. El reproductor no
+// se carga hasta pulsar: puede dejar sus propias cookies
 const embed = streamEmbedUrl(streamUrl, Astro.url.hostname);
 ---
 
 <section class="tournament-stream" aria-label={label}>
   {embed && (
-    <iframe
+    <stream-player
       class="tournament-stream__player"
-      src={embed}
-      title={t("stream_title", { name: tournamentName })}
-      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-      referrerpolicy="strict-origin-when-cross-origin"
-      allowfullscreen
-    />
+      data-src={embed}
+      data-label={t("stream_title", { name: tournamentName })}
+    >
+      <button type="button" class="tournament-stream__play">
+        <span class="tournament-stream__play-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 14 14" fill="currentColor">
+            <path d="M3.5 2l8 5-8 5z" />
+          </svg>
+        </span>
+        <span class="tournament-stream__play-label">{t("stream_play")}</span>
+        <span class="tournament-stream__play-note">{t("stream_cookies")}</span>
+      </button>
+    </stream-player>
   )}
   <a class="tournament-link" href={streamUrl} target="_blank" rel="noopener noreferrer">
     {t("stream_open")}
   </a>
 </section>
+
+<script>
+  class StreamPlayer extends HTMLElement {
+    connectedCallback() {
+      this.querySelector("button")?.addEventListener("click", () => this.load(), { once: true });
+    }
+
+    private load() {
+      const { src, label } = this.dataset;
+      if (!src) return;
+      const frame = document.createElement("iframe");
+      frame.title = label ?? "";
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.allowFullscreen = true;
+      frame.src = src;
+      this.replaceChildren(frame);
+      frame.focus();
+    }
+  }
+
+  if (!customElements.get("stream-player")) {
+    customElements.define("stream-player", StreamPlayer);
+  }
+</script>

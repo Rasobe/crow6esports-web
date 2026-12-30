@@ -6,6 +6,7 @@ import { createTournamentActionHandler } from "@/infrastructure/tournaments/tour
 
 const handleAction = createTournamentActionHandler({
   getRepository: () => container.tournamentAdminRepository,
+  getEvidenceFiles: () => container.evidenceFiles,
   getCalls: () => container.adminCalls,
   getDecisions: () => container.decisionLog,
   getChatModeration: () => container.chatModeration,
