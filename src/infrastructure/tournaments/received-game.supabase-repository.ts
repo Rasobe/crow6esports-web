@@ -206,12 +206,14 @@ export function createSupabaseReceivedGameRepository(
         .from(FEEDS)
         .update({ last_seen_at: new Date().toISOString() })
         .eq("key_hash", sha256(key))
-        .select("tournaments(id, name, status)")
-        .maybeSingle<{ tournaments: { id: string; name: string; status: string } }>();
+        .select("tournaments(id, slug, name, status)")
+        .maybeSingle<{
+          tournaments: { id: string; slug: string; name: string; status: string };
+        }>();
       fail("find the tournament of a feed", error);
       if (!data) return null;
-      const { id, name, status } = data.tournaments;
-      return { id, name, isLive: status === "live" };
+      const { id, slug, name, status } = data.tournaments;
+      return { id, slug, name, isLive: status === "live" };
     },
   };
 }

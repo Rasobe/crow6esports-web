@@ -3824,7 +3824,7 @@
         },
         "feed": {
           "title": "Resultados automáticos",
-          "help": "El PC del directo manda cada partida al acabar. No cuenta hasta que la confirmes.",
+          "help": "El PC del directo manda cada partida al acabar. No cuenta hasta que la confirmes. Con la misma clave, el marcador de OBS sigue solo la serie en antena.",
           "off": "Sin configurar",
           "waiting": "Esperando al PC",
           "connected": "PC conectado",
