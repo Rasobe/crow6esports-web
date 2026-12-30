@@ -28,7 +28,8 @@ const body = {
 function setup({ isLive = true } = {}) {
   const saved: SubmittedGame[] = [];
   const handle = createGameFeedHandler(() => ({
-    findTournamentByKey: async (key) => (key === KEY ? { id: "t1", name: "Copa", isLive } : null),
+    findTournamentByKey: async (key) =>
+      key === KEY ? { id: "t1", slug: "copa", name: "Copa", isLive } : null,
     listGames: async () => [],
     submit: async (_id, game) => {
       saved.push(game);

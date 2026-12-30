@@ -20,6 +20,9 @@ export interface KnownAccounts {
   trackers: ReadonlyMap<string, string>;
 }
 
+/** Lo que hace falta de un jugador para saber quién es. */
+export type LineupPlayer = Pick<GamePlayer, "position" | "side" | "name" | "account">;
+
 /** A qué serie, y con qué equipo de azul, se parece más una partida. */
 export interface GameMatch {
   matchId: string;
@@ -48,7 +51,7 @@ function decodeNick(nick: string): string {
   }
 }
 
-function isTrackerAccount(player: GamePlayer, tracker: string | undefined): boolean {
+function isTrackerAccount(player: LineupPlayer, tracker: string | undefined): boolean {
   if (!tracker) return false;
   const separator = tracker.indexOf("/");
   const platform = tracker.slice(0, separator);
@@ -59,7 +62,7 @@ function isTrackerAccount(player: GamePlayer, tracker: string | undefined): bool
 
 /** Cuánto se parecen: 0 si nada. La cuenta manda sobre el nombre, que cualquiera puede copiar. */
 function likeness(
-  player: GamePlayer,
+  player: LineupPlayer,
   candidate: { publicId: string; displayName: string },
   accounts: KnownAccounts,
 ): number {
@@ -75,7 +78,7 @@ function likeness(
 
 /** Quién es cada jugador de un equipo, empezando por los parecidos más claros. */
 export function matchPlayers(
-  players: readonly GamePlayer[],
+  players: readonly LineupPlayer[],
   roster: { players: readonly Pick<EntryPlayer, "publicId" | "displayName">[] },
   accounts: KnownAccounts,
 ): Map<number, string> {
@@ -120,7 +123,7 @@ export interface MatchingContext {
 
 /** Los jugadores reconocidos si la partida fuera de esa serie con ese equipo de azul. */
 export function matchAs(
-  game: Pick<SubmittedGame, "players" | "teamNames">,
+  game: Pick<SubmittedGame, "teamNames"> & { players: readonly LineupPlayer[] },
   match: Pick<TournamentMatch, "id" | "teamAId" | "teamBId">,
   blueSlot: SeriesSlot,
   { entries, accounts }: Pick<MatchingContext, "entries" | "accounts">,
@@ -147,6 +150,18 @@ export function matchAs(
     found: sides.reduce((sum, { found }) => sum + found.size, 0),
     teamNames: sides.filter(({ hasName }) => hasName).length,
   };
+}
+
+/** El equipo de la serie que va de azul según quién está jugando. Null si no está claro. */
+export function blueSlotOf(
+  players: readonly LineupPlayer[],
+  match: Pick<TournamentMatch, "id" | "teamAId" | "teamBId">,
+  context: Pick<MatchingContext, "entries" | "accounts">,
+): SeriesSlot | null {
+  const game = { players, teamNames: { blue: "", orange: "" } };
+  const [a, b] = (["a", "b"] as const).map((slot) => matchAs(game, match, slot, context).found);
+  if (a === b) return null;
+  return a! > b! ? "a" : "b";
 }
 
 /** Con sus dos equipos; una ya cerrada vale para guardar los datos de sus partidas. */

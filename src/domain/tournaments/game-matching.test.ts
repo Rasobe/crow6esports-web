@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { confirmedAccounts, guessMatch, matchAs, normalizeName } from "./game-matching";
+import { blueSlotOf, confirmedAccounts, guessMatch, matchAs, normalizeName } from "./game-matching";
 import { entry, game, HALCONES, match, NEBULA, player } from "./received-game.fixtures";
 
 const none = { confirmed: new Map<string, string>(), trackers: new Map<string, string>() };
@@ -100,5 +100,23 @@ describe("confirmedAccounts", () => {
   it("learns who is behind each account", () => {
     const known = game({ players: [player(0, "blue", "Ana", { publicId: "ana" } as object)] });
     expect([...confirmedAccounts([known, game()])]).toEqual([["Epic|Ana|0", "ana"]]);
+  });
+});
+
+describe("blueSlotOf", () => {
+  it("tells which team is blue from who is playing", () => {
+    const { players } = game();
+    const turned = players.map((item) => ({
+      ...item,
+      side: item.side === "blue" ? ("orange" as const) : ("blue" as const),
+    }));
+    expect(blueSlotOf(players, match("m1"), context)).toBe("a");
+    expect(blueSlotOf(turned, match("m1"), context)).toBe("b");
+  });
+
+  it("does not guess when nobody is recognised or it is a tie", () => {
+    expect(blueSlotOf([player(0, "blue", "???")], match("m1"), context)).toBeNull();
+    const mixed = [player(0, "blue", "Ana"), player(1, "orange", "Beto")];
+    expect(blueSlotOf(mixed, match("m1"), context)).toBeNull();
   });
 });

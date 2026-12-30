@@ -25,7 +25,7 @@ const entries = [HALCONES, NEBULA];
 
 function setup(games: ReceivedGame[] = [game()]) {
   const confirmations: GameConfirmation[] = [];
-  const tournament = { id: "t1", name: "Crow Cup", isLive: true };
+  const tournament = { id: "t1", slug: "crow-cup", name: "Crow Cup", isLive: true };
   const repository = {
     findTournamentByKey: async (key: string) => (key === KEY ? tournament : null),
     submit: vi.fn(async () => "created" as const),
