@@ -4,16 +4,13 @@ import type { GameInbox } from "@/application/tournaments/received-games";
 import { liveScore, type LiveGames } from "@/domain/tournaments/broadcast";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { winnerSlot } from "@/domain/tournaments/game-placement";
-import {
-  GAME_SIDES,
-  otherSlot,
-  slotOf,
-  type ReceivedGame,
-} from "@/domain/tournaments/received-game";
+import { GAME_SIDES, slotOf, type ReceivedGame } from "@/domain/tournaments/received-game";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import { formatTime } from "@/ui/i18n";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
 import { gameHref } from "../../lib/game-inbox";
+import GamePlayerPick from "./_components/GamePlayerPick.astro";
+import GameSeriesPick from "./_components/GameSeriesPick.astro";
 
 interface Props {
   inbox: GameInbox;
@@ -75,7 +72,25 @@ function scoreAfter(): string {
   return `${short(matched.teamAId)} ${scoreA}-${scoreB} ${short(matched.teamBId)}`;
 }
 const isEveryoneKnown = review?.game.players.every(({ position }) => match?.players.has(position));
-const state = !match ? "unknown" : match.isSure && isEveryoneKnown ? "sure" : "check";
+const state = !match ? "unknown" : !match.isSure ? "check" : isEveryoneKnown ? "sure" : "strangers";
+const seriesPick = {
+  gameId: review?.game.id ?? "",
+  series,
+  selected: match ?? null,
+  numbers,
+  nameOf,
+  deskPath,
+  selectedId,
+};
+/** Con la serie clara, cambiarla queda en los detalles. */
+const isSeriesClear = Boolean(match?.isSure);
+/** A quién hay que poner nombre: lo único que se pregunta de los jugadores. */
+const strangers =
+  sides?.flatMap(({ side, roster, players }) =>
+    players
+      .filter(({ position }) => roster.length > 0 && !match?.players.has(position))
+      .map((player) => ({ side, roster, player })),
+  ) ?? [];
 const { add = null, attach = null } = review?.options ?? {};
 ---
 
@@ -86,6 +101,7 @@ const { add = null, attach = null } = review?.options ?? {};
         {t("title")}
       </h2>
       <p class="game-inbox__meta">
+        {matched && `${t("match", { n: numbers.get(matched.id)! })} · `}
         {review.game.uploadedBy
           ? t("uploaded", { team: nameOf(review.game.uploadedBy), time: time(review.game) })
           : t("received", { time: time(review.game) })}
@@ -124,89 +140,29 @@ const { add = null, attach = null } = review?.options ?? {};
       {add !== null && <input type="hidden" name="add" value={add} />}
       {attach !== null && <input type="hidden" name="attach" value={attach} />}
 
-      <label class="game-inbox__series">
-        <span>{t("series")}</span>
-        <select data-desk-pick>
-          {!match && (
-            <option value="" selected disabled>
-              {t("series_unknown")}
-            </option>
-          )}
-          {series.flatMap((item) =>
-            (["a", "b"] as const).map((blueSlot) => (
-              <option
-                value={gameHref(deskPath, selectedId, review.game.id, {
-                  matchId: item.id,
-                  blueSlot,
-                })}
-                selected={item.id === match?.matchId && blueSlot === match.blueSlot}
-              >
-                {t("series_option", {
-                  n: numbers.get(item.id)!,
-                  blue: nameOf(teamId(item, blueSlot)),
-                  orange: nameOf(teamId(item, otherSlot(blueSlot))),
-                })}
-              </option>
-            )),
-          )}
-        </select>
-      </label>
+      <p class="game-inbox__result">
+        {sides.map(({ side, name, goals, isWinner }) => (
+          <span class="game-inbox__team" data-side={side} data-winner={isWinner ? "" : undefined}>
+            <span>{name}</span>
+            <strong>{goals}</strong>
+          </span>
+        ))}
+      </p>
       <p class="game-inbox__state" data-state={state}>
         {t(state)}
       </p>
 
-      <div class="game-inbox__sides">
-        {sides.map(({ side, name, goals, isWinner, roster, players }) => (
-          <section class="game-inbox__side" data-side={side}>
-            <h3 class="game-inbox__team">
-              <span>{name}</span>
-              {isWinner && <em>{t("winner")}</em>}
-              <strong>{goals}</strong>
-            </h3>
-            <table class="game-inbox__players">
-              <thead>
-                <tr>
-                  <th scope="col">{t("player")}</th>
-                  {STATS.map((stat) => (
-                    <th scope="col">{t(`stats.${stat}`)}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {players.map((player) => {
-                  const known = match?.players.get(player.position);
-                  return (
-                    <tr>
-                      <th scope="row">
-                        <span class="game-inbox__name">{player.name}</span>
-                        {roster.length > 0 && (
-                          <select
-                            name={`player_${player.position}`}
-                            aria-label={t("who", { name: player.name })}
-                            data-unknown={known ? undefined : ""}
-                          >
-                            <option value="" selected={!known}>
-                              {t("nobody")}
-                            </option>
-                            {roster.map((item) => (
-                              <option value={item.publicId} selected={item.publicId === known}>
-                                {item.displayName}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                      </th>
-                      {STATS.map((stat) => (
-                        <td data-label={t(`stats.${stat}`)}>{player[stat]}</td>
-                      ))}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </section>
-        ))}
-      </div>
+      {!isSeriesClear && <GameSeriesPick {...seriesPick} />}
+      {strangers.length > 0 && (
+        <ul class="game-inbox__strangers">
+          {strangers.map(({ side, roster, player }) => (
+            <li data-side={side}>
+              <span class="game-inbox__name">{player.name}</span>
+              <GamePlayerPick player={player} roster={roster} />
+            </li>
+          ))}
+        </ul>
+      )}
 
       {add !== null && attach !== null && (
         <p class="game-inbox__hint">{t("attach_help", { n: attach })}</p>
@@ -245,6 +201,46 @@ const { add = null, attach = null } = review?.options ?? {};
           {t("discard")}
         </button>
       </div>
+
+      <details class="game-inbox__details" data-keep="game-details">
+        <summary>{t("details")}</summary>
+        {isSeriesClear && <GameSeriesPick {...seriesPick} />}
+        <div class="game-inbox__sides">
+          {sides.map(({ side, name, roster, players }) => (
+            <section class="game-inbox__side" data-side={side}>
+              <h3 class="game-inbox__side-name">{name}</h3>
+              <table class="game-inbox__players">
+                <thead>
+                  <tr>
+                    <th scope="col">{t("player")}</th>
+                    {STATS.map((stat) => (
+                      <th scope="col">{t(`stats.${stat}`)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {players.map((player) => {
+                    const known = match?.players.get(player.position);
+                    return (
+                      <tr>
+                        <th scope="row">
+                          <span class="game-inbox__name">{player.name}</span>
+                          {known && (
+                            <GamePlayerPick player={player} roster={roster} known={known} />
+                          )}
+                        </th>
+                        {STATS.map((stat) => (
+                          <td data-label={t(`stats.${stat}`)}>{player[stat]}</td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </section>
+          ))}
+        </div>
+      </details>
     </form>
   </section>
 )}

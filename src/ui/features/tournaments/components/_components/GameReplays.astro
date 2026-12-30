@@ -26,73 +26,58 @@ const FOLDER = "Documents\\My Games\\Rocket League\\TAGame\\Demos";
       {t("title")}
     </h2>
     <p class="game-replays__count" data-complete={isComplete ? "" : undefined}>
+      <span class="game-replays__pips" aria-hidden="true">
+        {Array.from({ length: played }, (_, index) => (
+          <i data-on={index < counted ? "" : undefined} />
+        ))}
+      </span>
       {t(played === 1 ? "count_one" : "count", { counted, played })}
     </p>
   </header>
 
   {inReview > 0 && (
-    <p class="match-page__guest">{t(inReview === 1 ? "review_one" : "review", { n: inReview })}</p>
+    <p class="game-replays__review">
+      {t(inReview === 1 ? "review_one" : "review", { n: inReview })}
+    </p>
   )}
+  <p>{t(isComplete ? "complete" : "pitch")}</p>
 
-  {isComplete ? (
-    <p class="match-page__guest">{t("complete")}</p>
-  ) : (
+  {!isComplete && canUpload && (
     <>
-      <p class="game-replays__pitch">{t("pitch")}</p>
-      {canUpload && (
-        <form
-          class="game-replays__form"
-          method="post"
-          action="/api/tournaments/replays"
-          enctype="multipart/form-data"
-          data-game-replays
-          data-astro-reload
-          data-max={REPLAYS_AT_ONCE}
-        >
-          <input type="hidden" name="slug" value={target.slug} />
-          <input type="hidden" name="number" value={target.number} />
-          <label class="match-help__field">
-            <span>{t("field")}</span>
-            <input
-              class="match-help__control"
-              type="file"
-              name="replay"
-              accept=".replay"
-              multiple
-              required
-            />
-          </label>
-          <button
-            type="submit"
-            class="btn btn--primary btn--md"
-            data-busy-label={t("sending")}
-            disabled
-          >
-            {t("send")}
-          </button>
-        </form>
-      )}
-      {canUpload && (
-        <details class="game-replays__help">
-          <summary>{t("where")}</summary>
-          <ol>
-            <li>{t("step_save")}</li>
-            <li>
-              {t("step_folder")} <code>{FOLDER}</code> {t("step_folder_epic")}
-            </li>
-            <li>{t("step_send")}</li>
-          </ol>
-          <p>{t("console")}</p>
-        </details>
-      )}
-      {signInHref && (
-        <p class="match-page__guest">
-          {t("guest")}{" "}
-          <a class="tournament-link" href={signInHref} data-astro-reload>
-            {t("sign_in")}
-          </a>
-        </p>
-      )}
+      {/* Elegir los ficheros ya los envía: un solo botón */}
+      <form
+        method="post"
+        action="/api/tournaments/replays"
+        enctype="multipart/form-data"
+        data-game-replays
+        data-astro-reload
+        data-max={REPLAYS_AT_ONCE}
+      >
+        <input type="hidden" name="slug" value={target.slug} />
+        <input type="hidden" name="number" value={target.number} />
+        <label class="game-replays__pick btn btn--primary btn--lg">
+          <span data-busy-label={t("sending")}>{t("send")}</span>
+          <input class="sr-only" type="file" name="replay" accept=".replay" multiple required />
+        </label>
+      </form>
+      <details class="game-replays__help">
+        <summary>{t("where")}</summary>
+        <ol>
+          <li>{t("step_save")}</li>
+          <li>
+            {t("step_folder")} <code>{FOLDER}</code> {t("step_folder_epic")}
+          </li>
+          <li>{t("step_send")}</li>
+        </ol>
+        <p>{t("console")}</p>
+      </details>
     </>
+  )}
+  {!isComplete && signInHref && (
+    <p>
+      <a class="tournament-link" href={signInHref} data-astro-reload>
+        {t("sign_in")}
+      </a>
+    </p>
   )}
 </section>

@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { game, HALCONES, match, NEBULA, player } from "@/domain/tournaments/received-game.fixtures";
 import type { ReceivedGame } from "@/domain/tournaments/received-game";
-import type { ReplaySubmission } from "@/domain/tournaments/received-game.repository";
+import type {
+  ReplayOutcome,
+  ReplaySubmission,
+} from "@/domain/tournaments/received-game.repository";
 import type { ReplayGame } from "@/domain/tournaments/replay-header";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
@@ -39,7 +42,7 @@ function setup(stored: ReceivedGame[] = []) {
     listGames: async (_: string, statuses: readonly string[]) =>
       all.filter(({ status }) => statuses.includes(status)),
     listTrackerAccounts: async () => new Map<string, string>(),
-    submitReplay: async (_: string, submission: ReplaySubmission) => {
+    submitReplay: async (_: string, submission: ReplaySubmission): Promise<ReplayOutcome> => {
       submitted.push(submission);
       const { confirmation, matchId, entryId, playedAt } = submission;
       all.push({
@@ -58,7 +61,7 @@ function setup(stored: ReceivedGame[] = []) {
         uploadedBy: entryId,
         playedAt,
       });
-      return confirmation ? ("confirmed" as const) : ("pending" as const);
+      return confirmation ? "confirmed" : "pending";
     },
     confirm: async (_: string, id: string) => {
       all.find((item) => item.id === id)!.status = "confirmed";
@@ -94,6 +97,34 @@ const second = replay({
 });
 
 describe("addGameReplays", () => {
+  it("decides again when the other team gets its file in first", async () => {
+    const { add, games, submitted } = setup();
+    const submit = games.submitReplay;
+    games.submitReplay = async (id, submission) => {
+      games.submitReplay = submit;
+      // La del rival entra justo antes: con esta ya no hay sitio para otra igual
+      await submit(id, submission);
+      return "stale";
+    };
+    expect(await add([replay()])).toMatchObject({ counts: { ...none, known: 1 } });
+    expect(submitted.map(({ seen }) => seen)).toEqual([0]);
+  });
+
+  it("asks the staff when the game from the broadcast has other numbers", async () => {
+    const [first, ...others] = game().players;
+    const fromStream = game({
+      status: "confirmed",
+      placement: { matchId: "m1", number: 1, blueSlot: "a" },
+      receivedAt: "2027-03-06T18:06:00.000Z",
+      players: [{ ...first!, shots: 9, score: 777 }, ...others],
+    });
+    const { add } = setup([fromStream]);
+    const unscored = { ...series, games: null };
+    expect(await add([replay()], { on: unscored })).toMatchObject({
+      counts: { ...none, review: 1 },
+    });
+  });
+
   it("counts the replays that fit the result, whatever the color and the order", async () => {
     const { add, submitted } = setup();
     expect(await add([second, replay()])).toEqual({ ok: true, counts: { ...none, saved: 2 } });

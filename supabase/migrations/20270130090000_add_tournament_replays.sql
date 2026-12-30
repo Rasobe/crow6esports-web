@@ -10,7 +10,8 @@ alter table public.tournament_games
 create index tournament_games_uploaded_by_idx on public.tournament_games (uploaded_by_entry_id);
 
 -- Guarda la partida de una repetición y, con p_number, la confirma como esa partida de la serie:
--- 'confirmed', 'pending' (la revisa el staff), 'duplicate' o 'full'
+-- 'confirmed', 'pending' (la revisa el staff), 'duplicate' o 'full'. Los dos equipos pueden subir a la
+-- vez: si la serie ya no tiene las p_seen partidas que se miraron, no guarda nada y da 'stale'
 create function public.submit_tournament_replay(
   p_tournament_id uuid,
   p_fingerprint text,
@@ -21,7 +22,8 @@ create function public.submit_tournament_replay(
   p_played_at timestamptz,
   p_number integer,
   p_blue_slot text,
-  p_known jsonb
+  p_known jsonb,
+  p_seen integer
 ) returns text
 language plpgsql
 security definer
@@ -31,6 +33,13 @@ declare
   v_outcome text;
   v_game_id uuid;
 begin
+  perform pg_advisory_xact_lock(hashtextextended(p_match_id::text, 0));
+  if (
+    select count(*) from public.tournament_games
+    where tournament_id = p_tournament_id and coalesce(match_id, on_air_match_id) = p_match_id
+  ) <> p_seen then
+    return 'stale';
+  end if;
   v_outcome := public.submit_tournament_game(p_tournament_id, p_fingerprint, p_game, p_players);
   if v_outcome <> 'created' then
     return v_outcome;
@@ -95,11 +104,11 @@ as $$
 $$;
 
 revoke all on function public.submit_tournament_replay(
-  uuid, text, jsonb, jsonb, uuid, uuid, timestamptz, integer, text, jsonb
+  uuid, text, jsonb, jsonb, uuid, uuid, timestamptz, integer, text, jsonb, integer
 ) from public, anon, authenticated;
 revoke all on function public.tournament_received_games(uuid, text[])
   from public, anon, authenticated;
 grant execute on function public.submit_tournament_replay(
-  uuid, text, jsonb, jsonb, uuid, uuid, timestamptz, integer, text, jsonb
+  uuid, text, jsonb, jsonb, uuid, uuid, timestamptz, integer, text, jsonb, integer
 ) to service_role;
 grant execute on function public.tournament_received_games(uuid, text[]) to service_role;

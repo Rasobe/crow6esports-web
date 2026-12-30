@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSameGame } from "./received-game";
+import { compareWithKnown, isAlreadyUploaded } from "./received-game";
 import { game, match } from "./received-game.fixtures";
 import { replayNumber } from "./replay-placement";
 
@@ -33,22 +33,55 @@ describe("replayNumber", () => {
   });
 });
 
-describe("isSameGame", () => {
-  const fromStream = game({ receivedAt: "2027-03-06T18:07:00.000Z" });
-  const replay = (startedAt: string | null) => ({ ...game(), startedAt });
+const at = (time: string) => `2027-03-06T${time}.000Z`;
+const [first, ...others] = game().players;
+/** La misma partida con otros números en un jugador. */
+const altered = (stats: Partial<ReturnType<typeof game>["players"][number]>) => [
+  { ...first!, ...stats },
+  ...others,
+];
 
-  it("matches a replay with the game that came from the broadcast", () => {
-    expect(isSameGame(fromStream, replay("2027-03-06T18:00:00.000Z"))).toBe(true);
-    // La siguiente, con los mismos números
-    expect(isSameGame(fromStream, replay("2027-03-06T18:10:00.000Z"))).toBe(false);
+describe("compareWithKnown", () => {
+  const onAir = { onAirMatchId: "m1" };
+  const fromStream = game({ ...onAir, receivedAt: at("18:07:00") });
+  const uploaded = game({ ...onAir, playedAt: at("18:00:00") });
+  const compare = (known: typeof uploaded, time: string | null, players = game().players) =>
+    compareWithKnown(known, { ...game(), players, startedAt: time && at(time) }, "m1");
+
+  it("takes the files of both teams as one game, even with a wrong clock", () => {
+    expect(compare(uploaded, "18:01:00")).toBe("same");
+    expect(compare(uploaded, "19:30:00")).toBe("same");
+    // Un archivo cuenta un tiro o unos puntos de más
+    expect(compare(uploaded, "18:01:00", altered({ shots: 9, score: 510 }))).toBe("same");
   });
 
-  it("tells two replays apart by when they started and by their numbers", () => {
-    const uploaded = game({ playedAt: "2027-03-06T18:00:00.000Z" });
-    expect(isSameGame(uploaded, replay("2027-03-06T18:01:00.000Z"))).toBe(true);
-    expect(isSameGame(uploaded, replay("2027-03-06T18:06:00.000Z"))).toBe(false);
-    const [first, ...rest] = game().players;
-    const other = { ...game(), players: [{ ...first!, shots: 9 }, ...rest], startedAt: null };
-    expect(isSameGame(uploaded, other)).toBe(false);
+  it("tells apart two games of a series with the same result", () => {
+    expect(compare(uploaded, "18:06:00", altered({ score: 510 }))).toBe("different");
+    expect(compare(uploaded, "18:06:00", altered({ shots: 9 }))).toBe("different");
+    expect(compare(fromStream, "18:10:00", altered({ shots: 9 }))).toBe("different");
+    // En la siguiente cambian de color y sale lo mismo
+    const swapped = game().players.map((item) => ({ ...item, name: `${item.name}2` }));
+    expect(compare(uploaded, "18:08:00", swapped)).toBe("different");
+    const otherScore = { ...game(), goals: { blue: 3, orange: 2 }, startedAt: at("18:00:00") };
+    expect(compareWithKnown(uploaded, otherScore, "m1")).toBe("different");
+  });
+
+  it("does not mix series that start together", () => {
+    const elsewhere = game({ onAirMatchId: "m2", playedAt: at("18:00:00") });
+    expect(compare(elsewhere, "18:00:00", altered({ shots: 9 }))).toBe("different");
+  });
+
+  it("matches the game from the broadcast, and doubts if the numbers differ", () => {
+    expect(compare(fromStream, "18:00:00", altered({ score: 510 }))).toBe("same");
+    expect(compare(fromStream, "18:00:00", altered({ shots: 9, score: 510 }))).toBe("maybe");
+  });
+
+  it("knows a broadcast game that arrives after its replay", () => {
+    const late = new Date(at("20:00:00"));
+    expect(isAlreadyUploaded(uploaded, game(), late)).toBe(true);
+    const next = { ...game(), players: altered({ score: 510 }) };
+    expect(isAlreadyUploaded(uploaded, next, new Date(at("18:07:00")))).toBe(true);
+    expect(isAlreadyUploaded(uploaded, next, late)).toBe(false);
+    expect(isAlreadyUploaded(fromStream, game(), late)).toBe(false);
   });
 });

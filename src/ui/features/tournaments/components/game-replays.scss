@@ -26,6 +26,9 @@
   }
 
   .game-replays__count {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
     font-family: var(--ff-ui);
     font-size: var(--fs-md);
     font-weight: 700;
@@ -36,15 +39,43 @@
     }
   }
 
-  .game-replays__pitch {
-    max-width: 60ch;
+  .game-replays__pips {
+    display: flex;
+    gap: var(--space-1);
+
+    i {
+      width: 1.5rem;
+      height: 0.375rem;
+      background: var(--border-soft);
+
+      &[data-on] {
+        background: var(--brand);
+      }
+    }
   }
 
-  .game-replays__form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    align-items: end;
+  .game-replays__review {
+    color: var(--warning);
+  }
+
+  .game-replays__pick {
+    position: relative;
+    cursor: pointer;
+
+    // El campo está oculto: el foco se ve en el botón
+    &:has(:focus-visible) {
+      outline: 2px solid var(--text-primary);
+      outline-offset: -5px;
+    }
+
+    &[data-busy] {
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    @include below(sm) {
+      width: 100%;
+    }
   }
 
   .game-replays__help {

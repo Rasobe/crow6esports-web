@@ -1,0 +1,30 @@
+---
+import type { EntryPlayer } from "@/domain/tournaments/entry";
+import type { GamePlayer } from "@/domain/tournaments/received-game";
+import { adminTranslator } from "../../../lib/admin-i18n";
+
+interface Props {
+  player: GamePlayer;
+  roster: readonly EntryPlayer[];
+  /** Quién es en la web; sin él, hay que decirlo. */
+  known?: string;
+}
+
+const { player, roster, known } = Astro.props;
+const t = adminTranslator("tournaments.broadcast.inbox");
+---
+
+<select
+  name={`player_${player.position}`}
+  aria-label={t("who", { name: player.name })}
+  data-unknown={known ? undefined : ""}
+>
+  <option value="" selected={!known}>
+    {t("nobody")}
+  </option>
+  {roster.map((item) => (
+    <option value={item.publicId} selected={item.publicId === known}>
+      {item.displayName}
+    </option>
+  ))}
+</select>

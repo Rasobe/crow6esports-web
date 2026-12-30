@@ -95,7 +95,7 @@
   }
 
   .game-inbox__state {
-    margin: calc(-1 * var(--space-2)) 0 0;
+    margin: 0;
     color: var(--warning);
 
     &[data-state="sure"] {
@@ -130,35 +130,99 @@
     }
   }
 
+  .game-inbox__side-name {
+    margin: 0 0 var(--space-2);
+    font-family: var(--ff-ui);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  // El marcador, con el color de cada lado y el ganador en grande
+  .game-inbox__result {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
   .game-inbox__team {
+    --side: var(--team-blue);
+
     display: flex;
     gap: var(--space-3);
     align-items: center;
-    margin: 0 0 var(--space-2);
+    justify-content: space-between;
+    min-width: 0;
+    padding: var(--space-3) var(--space-4);
     font-family: var(--ff-display);
     font-size: var(--fs-xl);
     line-height: var(--leading-display);
+    color: var(--text-muted);
     text-transform: uppercase;
+    background: var(--bg-raised);
+    border-left: 4px solid var(--side);
+
+    &[data-side="orange"] {
+      --side: var(--team-orange);
+
+      flex-direction: row-reverse;
+      text-align: right;
+      border-right: 4px solid var(--side);
+      border-left: 0;
+    }
+
+    &[data-winner] {
+      color: var(--text-primary);
+    }
 
     span {
       min-width: 0;
       overflow-wrap: anywhere;
     }
 
-    em {
-      padding: var(--space-1) var(--space-2);
-      font-family: var(--ff-ui);
-      font-size: var(--fs-xs);
-      font-style: normal;
-      font-weight: 700;
-      color: var(--brand-fg);
-      background: var(--brand);
-    }
-
     strong {
-      margin-left: auto;
       font-size: var(--fs-2xl);
       font-weight: 400;
+    }
+
+    @include below(sm) {
+      padding: var(--space-3);
+      font-size: var(--fs-lg);
+    }
+  }
+
+  .game-inbox__strangers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--space-3) var(--space-4);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    li {
+      padding-left: var(--space-3);
+      border-left: 3px solid var(--team-blue);
+
+      &[data-side="orange"] {
+        border-color: var(--team-orange);
+      }
+    }
+  }
+
+  .game-inbox__details {
+    summary {
+      width: fit-content;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    &[open] {
+      display: grid;
+      gap: var(--space-4);
+
+      summary {
+        margin-bottom: var(--space-3);
+      }
     }
   }
 

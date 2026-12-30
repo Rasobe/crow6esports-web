@@ -8,7 +8,8 @@ import {
 } from "@/domain/tournaments/game-matching";
 import { canAddReplay } from "@/domain/tournaments/match-replay";
 import {
-  isSameGame,
+  compareWithKnown,
+  isFromMatch,
   type ReceivedGame,
   type SubmittedGame,
 } from "@/domain/tournaments/received-game";
@@ -105,12 +106,13 @@ function placeReplay(
 const knownPlayers = ({ players }: GameMatch) =>
   [...players].map(([position, publicId]) => ({ position, publicId }));
 
-async function addReplay(
+/** Null si algo ha cambiado mientras se miraba: hay que volver a decidir. */
+async function tryReplay(
   { games, listLiveGames }: AddReplaysDeps,
   page: SeriesPage,
   entryId: string,
   { startedAt, ...game }: ReplayGame,
-): Promise<keyof ReplayCounts> {
+): Promise<keyof ReplayCounts | null> {
   const { tournament, match } = page;
   if (startedAt && Date.parse(startedAt) < Date.parse(tournament.startsAt) - EARLY_MS) {
     return "rejected";
@@ -125,7 +127,12 @@ async function addReplay(
   const place = (item: SubmittedGame) =>
     placeReplay(item, page, live.get(match.id) ?? [], confirmed, accounts);
 
-  const same = all.find((item) => isSameGame(item, { ...game, startedAt }));
+  const compared = all.map((item) => ({
+    item,
+    result: compareWithKnown(item, { ...game, startedAt }, match.id),
+  }));
+  const same = compared.find(({ result }) => result === "same")?.item;
+  const isDoubtful = compared.some(({ result }) => result === "maybe");
   if (same) {
     if (same.status !== "pending") return "known";
     // Ya había llegado, sin confirmar: ahora se sabe de qué serie es
@@ -138,12 +145,12 @@ async function addReplay(
       scoreboard: null,
       players: knownPlayers(as),
     });
-    return isSaved ? "saved" : "review";
+    return isSaved ? "saved" : null;
   }
 
   const { number, as } = place(game);
   if (number === null && as.found === 0) return "rejected";
-  const isClear = number !== null && as.isSure && startedAt !== null;
+  const isClear = number !== null && as.isSure && startedAt !== null && !isDoubtful;
   if (!isClear && pendingOf(all, match.id).length >= PENDING_MAX) return "rejected";
   const outcome = await games.submitReplay(tournament.id, {
     game,
@@ -151,6 +158,7 @@ async function addReplay(
     matchId: match.id,
     entryId,
     confirmation: isClear ? { number, blueSlot: as.blueSlot, players: knownPlayers(as) } : null,
+    seen: all.filter((item) => isFromMatch(item, match.id)).length,
   });
   switch (outcome) {
     case "confirmed":
@@ -161,7 +169,20 @@ async function addReplay(
       return "known";
     case "full":
       return "rejected";
+    case "stale":
+      return null;
   }
+}
+
+/** Cada intento perdido es una partida que ha entrado por otro lado: no puede haber muchos. */
+const ATTEMPTS = 20;
+
+async function addReplay(...args: Parameters<typeof tryReplay>): Promise<keyof ReplayCounts> {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    const outcome = await tryReplay(...args);
+    if (outcome) return outcome;
+  }
+  throw new Error("The games of the series kept changing");
 }
 
 /**

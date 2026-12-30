@@ -135,7 +135,7 @@ test.describe.serial("games received from the streaming PC", () => {
     // Al repintarse la mesa no se pierde lo elegido
     await admin.waitForTimeout(6_000);
     await expect(who).not.toHaveValue("");
-    await inbox.getByRole("button", { name: "Ya estaba apuntada: solo los datos" }).click();
+    await inbox.getByRole("button", { name: "Es esa: solo los datos" }).click();
     await expect(admin.locator(".toast", { hasText: "Datos guardados." })).toBeVisible();
     await expect(winner.locator(".desk__team-score")).toHaveText("1");
 

@@ -30,28 +30,29 @@ async function send(form: HTMLFormElement, files: readonly File[]): Promise<stri
   return replayOutcome({ ...reply, unreadable });
 }
 
-/** El botón espera a que haya ficheros y a este script: sin él se mandarían enteros. */
-function toggleSubmit(form: HTMLFormElement) {
+const uploadForms = "[data-game-replays]";
+
+async function upload(form: HTMLFormElement) {
   const input = form.querySelector<HTMLInputElement>('[type="file"]')!;
-  form.querySelector<HTMLButtonElement>('[type="submit"]')!.disabled = !input.files?.length;
+  const button = input.closest("label")!;
+  if (!input.files?.length || button.hasAttribute("data-busy")) return;
+  button.toggleAttribute("data-busy", true);
+  const text = button.querySelector<HTMLElement>("[data-busy-label]")!;
+  text.textContent = text.dataset.busyLabel!;
+  const outcome = await send(form, [...input.files]).catch(() => "error=failed");
+  window.location.replace(`${window.location.pathname}?${outcome}`);
 }
 
-document.querySelectorAll<HTMLFormElement>("[data-game-replays]").forEach(toggleSubmit);
+// Delegado en el documento: sigue funcionando al navegar y al refrescar la página en vivo
 document.addEventListener("change", ({ target }) => {
   const form = target instanceof HTMLInputElement ? target.form : null;
-  if (form?.matches("[data-game-replays]")) toggleSubmit(form);
+  if (form?.matches(uploadForms)) void upload(form);
 });
-
-// Delegado en el documento: sigue funcionando al navegar y al refrescar la página en vivo
-document.addEventListener("submit", async (event) => {
+document.addEventListener("submit", (event) => {
   const form = event.target;
-  if (!(form instanceof HTMLFormElement) || !form.matches("[data-game-replays]")) return;
+  if (!(form instanceof HTMLFormElement) || !form.matches(uploadForms)) return;
   event.preventDefault();
-  const button = form.querySelector<HTMLButtonElement>('[type="submit"]')!;
-  if (button.disabled) return;
-  button.disabled = true;
-  button.textContent = button.dataset.busyLabel!;
-  const files = [...form.querySelector<HTMLInputElement>('[type="file"]')!.files!];
-  const outcome = await send(form, files).catch(() => "error=failed");
-  window.location.replace(`${window.location.pathname}?${outcome}`);
+  void upload(form);
 });
+// Lo que se haya elegido antes de cargar este script
+document.querySelectorAll<HTMLFormElement>(uploadForms).forEach((form) => void upload(form));

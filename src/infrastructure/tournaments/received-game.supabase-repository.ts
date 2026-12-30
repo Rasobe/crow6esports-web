@@ -10,6 +10,7 @@ import {
 } from "@/domain/tournaments/received-game";
 import type {
   ReceivedGameRepository,
+  ReplayOutcome,
   SubmitOutcome,
 } from "@/domain/tournaments/received-game.repository";
 
@@ -101,12 +102,13 @@ export function createSupabaseReceivedGameRepository(
       fail("save the received game", error);
       return data as SubmitOutcome;
     },
-    async submitReplay(tournamentId, { game, playedAt, matchId, entryId, confirmation }) {
+    async submitReplay(tournamentId, { game, playedAt, matchId, entryId, confirmation, seen }) {
       const { data, error } = await client.rpc("submit_tournament_replay", {
         ...gameParams(tournamentId, game),
         p_match_id: matchId,
         p_entry_id: entryId,
         p_played_at: playedAt,
+        p_seen: seen,
         p_number: confirmation?.number ?? null,
         p_blue_slot: confirmation?.blueSlot ?? null,
         p_known: (confirmation?.players ?? []).map(({ position, publicId }) => ({
@@ -115,7 +117,7 @@ export function createSupabaseReceivedGameRepository(
         })),
       });
       fail("save the replay", error);
-      return data as "confirmed" | "pending" | "duplicate" | "full";
+      return data as ReplayOutcome;
     },
     async listGames(tournamentId, statuses) {
       const { data, error } = await client.rpc("tournament_received_games", {
