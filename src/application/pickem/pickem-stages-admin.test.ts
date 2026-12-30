@@ -13,6 +13,7 @@ import {
   ensureBracketStage,
   isTeamInGroup,
   recordGroupStandings,
+  checkStatusChange,
   scheduleGroupStage,
 } from "./pickem-stages-admin";
 
@@ -233,11 +234,15 @@ describe("assignPickemGroups", () => {
 describe("scheduleGroupStage", () => {
   it("stores the lock time and zones derived from the counts", async () => {
     const { stages, state } = await withGroups();
-    const result = await scheduleGroupStage(stages, "e1", {
-      startsAt: "2027-01-11T09:00:00.000Z",
-      direct: 2,
-      playoffs: 4,
-    });
+    const result = await scheduleGroupStage(
+      stages,
+      { id: "e1", status: "draft" },
+      {
+        startsAt: "2027-01-11T09:00:00.000Z",
+        direct: 2,
+        playoffs: 4,
+      },
+    );
     expect(result).toEqual({ ok: true });
     const groupStage = state.stages.find((stage) => stage.kind === "groups")!;
     expect(groupStage.startsAt).toBe("2027-01-11T09:00:00.000Z");
@@ -247,10 +252,39 @@ describe("scheduleGroupStage", () => {
   it("rejects counts that do not fit the groups", async () => {
     const { stages } = await withGroups();
     expect(
-      await scheduleGroupStage(stages, "e1", { startsAt: null, direct: 6, playoffs: 4 }),
+      await scheduleGroupStage(
+        stages,
+        { id: "e1", status: "draft" },
+        { startsAt: null, direct: 6, playoffs: 4 },
+      ),
     ).toEqual({
       ok: false,
       error: "invalid_zones",
+    });
+  });
+});
+
+describe("checkStatusChange", () => {
+  const draft = { id: "e1", status: "draft" } as const;
+  const now = new Date("2027-01-10T09:00:00Z");
+  const schedule = { startsAt: "2027-01-11T09:00:00.000Z", direct: 2, playoffs: 4 };
+
+  it("keeps the event closed until it has a future deadline and zones", async () => {
+    const { stages } = await withGroups();
+    const missing = { ok: false, error: "no_deadline" };
+    expect(await checkStatusChange(stages, draft, "open", now)).toEqual(missing);
+    await scheduleGroupStage(stages, draft, schedule);
+    expect(await checkStatusChange(stages, draft, "open", now)).toEqual({ ok: true });
+    const late = new Date("2027-01-12T09:00:00Z");
+    expect(await checkStatusChange(stages, draft, "open", late)).toEqual(missing);
+  });
+
+  it("does not let an open event lose its deadline", async () => {
+    const { stages } = await withGroups();
+    const open = { id: "e1", status: "open" } as const;
+    expect(await scheduleGroupStage(stages, open, { ...schedule, startsAt: null })).toEqual({
+      ok: false,
+      error: "no_deadline",
     });
   });
 });

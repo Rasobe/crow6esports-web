@@ -53,6 +53,9 @@ test("an admin runs a league and a player scores by ranking its table", async ({
     .getByRole("button", { name: "Quitar" })
     .click();
   await page.getByRole("button", { name: "Meter a los 4 equipos" }).click();
+  // Sin hora de cierre ni clasificados no se abre
+  await page.getByRole("button", { name: "Abrir predicciones" }).click();
+  await expect(page.getByText(/^Pon la hora de cierre/)).toBeVisible();
   await page.getByLabel("Cierre (hora peninsular)").fill(`${tomorrow}T18:00`);
   await page.getByLabel("Se clasifican").fill("2");
   await page.locator("#grupos").getByRole("button", { name: "Guardar", exact: true }).click();
@@ -74,6 +77,16 @@ test("an admin runs a league and a player scores by ranking its table", async ({
   await play.goto(`/es/predictions/play?event=${slug}`);
   await play.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
   await play.getByRole("button", { name: "Subir Halcones" }).click();
+  await expect(play.getByText("✓ Guardado", { exact: true })).toBeVisible();
+
+  // Un cambio de última hora se guarda aunque se vaya de la página al momento
+  await play.getByRole("button", { name: "Bajar Turbo" }).click();
+  await play.getByRole("link", { name: "Ranking", exact: true }).click();
+  await expect(play).toHaveURL(/ranking/);
+  await play.goto(`/es/predictions/play?event=${slug}`);
+  await expect(play.locator(".group-pick__item").nth(3)).toContainText("Turbo");
+  await play.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
+  await play.getByRole("button", { name: "Subir Turbo" }).click();
   await expect(play.getByText("✓ Guardado", { exact: true })).toBeVisible();
 
   // Acaba tal cual salía: aciertan las cuatro zonas y dos posiciones exactas

@@ -4,6 +4,7 @@ import "@/ui/shared/components/button/button.scss";
 import { ROUTES } from "@config/routes";
 import type { PlayerState, PlayView } from "@/application/pickem/play";
 import { createTranslator, getMessages, localizePath } from "@/ui/i18n";
+import type { PlayGroupStage } from "@/application/pickem/play-groups";
 import type { PickemStats } from "@/application/pickem/stats";
 import type { SeasonRanking } from "@/application/pickem/season-ranking";
 import { PointsRaceChart } from "./charts";
@@ -12,23 +13,35 @@ import PickemShell from "./PickemShell.astro";
 import { predictionPagePath } from "../lib/prediction-paths";
 import { ScoreShare } from "./score-share";
 import { playerPath, PLAYER_EDIT_PATH } from "@/ui/shared/lib/player-path";
+import { hasFinalStandings } from "@/domain/pickem/pickem-stage";
 import { championOf } from "@/domain/pickem/tournament-wrap";
 
 interface Props {
   view: PlayView | null;
+  /** Solo en eventos con grupos o en una liga. */
+  groupStage: PlayGroupStage | null;
   state: PlayerState;
   stats?: PickemStats | null;
   season?: SeasonRanking | null;
   scope?: "event" | "season";
 }
 
-const { view, state, stats, season, scope = "event" } = Astro.props;
+const { view, groupStage, state, stats, season, scope = "event" } = Astro.props;
 const { locale } = Astro.locals;
 const t = createTranslator(locale, "pickem");
 const myName = state.kind === "ready" ? state.profile.displayName : undefined;
 const me = view?.leaderboard.find((entry) => !entry.isAi && entry.displayName === myName);
 const aiPoints = view?.leaderboard.find((entry) => entry.isAi)?.points ?? 0;
-const finished = view ? championOf(view.series) !== null : false;
+const league = groupStage?.league ?? false;
+const finished = league
+  ? hasFinalStandings(groupStage!.groups)
+  : view !== null && championOf(view.series) !== null;
+const SERIES_RULES = ["winner", "exact", "final", "lock", "ai"];
+const rules = [
+  ...(groupStage ? [t("play.groups.scoring")] : []),
+  ...(league ? ["lock", "ai"].map((key) => t(`play.scoring.league.${key}`)) : []),
+  ...(league ? [] : SERIES_RULES.map((key) => t(`play.scoring.${key}`))),
+];
 const myProfile = state.kind === "ready" ? state.profile.publicId : null;
 const showSeason = scope === "season" && season != null;
 const eventSlug = view?.event.slug;
@@ -114,18 +127,16 @@ const seasonSubtitle = season
             subtitle={seasonSubtitle}
           />
         ) : (
-          <Leaderboard entries={view.leaderboard} you={myName ?? null} />
+          <Leaderboard entries={view.leaderboard} you={myName ?? null} showHits={!league} />
         )}
         <aside class="pickem-play__scoring" aria-labelledby="pickem-scoring-title">
           <h2 id="pickem-scoring-title" class="pickem-play__aside-title">
             {t("play.scoring.title")}
           </h2>
           <ul class="pickem-play__rules">
-            <li>{t("play.scoring.winner")}</li>
-            <li>{t("play.scoring.exact")}</li>
-            <li>{t("play.scoring.final")}</li>
-            <li>{t("play.scoring.lock")}</li>
-            <li>{t("play.scoring.ai")}</li>
+            {rules.map((rule) => (
+              <li>{rule}</li>
+            ))}
           </ul>
           <a
             class="pickem-play__terms-link"

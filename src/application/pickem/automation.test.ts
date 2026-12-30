@@ -3,6 +3,8 @@ import type { AiPredictor } from "@/domain/pickem/ai-predictor";
 import type { AutomationLog } from "@/domain/pickem/automation";
 import type { PickemEvent, PickemTeam } from "@/domain/pickem/pickem-event";
 import type { PickemSeries } from "@/domain/pickem/pickem-series";
+import type { PickemStage } from "@/domain/pickem/pickem-stage";
+import type { PickemStageRepository } from "@/domain/pickem/pickem-stage.repository";
 import type { PickemRepository } from "@/domain/pickem/pickem.repository";
 import { runMorningAutomation, runTickAutomation } from "./automation";
 
@@ -23,7 +25,7 @@ const open = {
   status: "pending",
 } as PickemSeries;
 
-function setup(aiPicks: { seriesId: string; winnerId: string }[] = []) {
+function setup(aiPicks: { seriesId: string; winnerId: string }[] = [], league?: PickemStage) {
   const claimed = new Set<string>();
   const log: AutomationLog = {
     claim: vi.fn(async (_event, kind, ref) => {
@@ -55,7 +57,11 @@ function setup(aiPicks: { seriesId: string; winnerId: string }[] = []) {
       },
     ]),
   };
-  const deps = { repository, log, announcer, predictor, playUrl: "url" };
+  const stages = {
+    listStages: vi.fn().mockResolvedValue(league ? [league] : []),
+    listGroups: vi.fn().mockResolvedValue(league ? [{ stageId: league.id, standings: null }] : []),
+  } as unknown as PickemStageRepository;
+  const deps = { repository, stages, log, announcer, predictor, playUrl: "url" };
   return { deps, announcer, predictor, repository };
 }
 
@@ -86,5 +92,41 @@ describe("runTickAutomation", () => {
     const { deps, predictor } = setup([{ seriesId: "s1", winnerId: "a" }]);
     await runTickAutomation(deps, () => now);
     expect(predictor.predict).not.toHaveBeenCalled();
+  });
+});
+
+describe("a league", () => {
+  const closing = (startsAt: string) =>
+    ({ id: "st", kind: "groups", startsAt, zones: [] }) as unknown as PickemStage;
+
+  const leagueSetup = (startsAt: string) => {
+    const context = setup([], closing(startsAt));
+    vi.mocked(context.repository.listSeries).mockResolvedValue([]);
+    return context;
+  };
+
+  it("is announced the morning it closes, once", async () => {
+    const { deps, announcer } = leagueSetup("2026-12-11T17:00:00Z");
+    expect((await runMorningAutomation(deps, now)).done).toEqual(["matchday"]);
+    expect((await runMorningAutomation(deps, now)).done).toEqual([]);
+    const message = announcer.publish.mock.calls[0]![0] as string;
+    expect(message).toContain("Ordena la tabla");
+    expect(message).toContain("viernes, 11 de diciembre a las 18:00");
+  });
+
+  it("stays quiet the days before", async () => {
+    const { deps, announcer } = leagueSetup("2026-12-13T17:00:00Z");
+    await runMorningAutomation(deps, now);
+    await runTickAutomation(deps, () => now);
+    expect(announcer.publish).not.toHaveBeenCalled();
+  });
+
+  it("reminds once just before it closes and never after", async () => {
+    const { deps, announcer } = leagueSetup("2026-12-11T10:40:00Z");
+    expect((await runTickAutomation(deps, () => now)).done).toEqual(["group_reminder"]);
+    expect((await runTickAutomation(deps, () => now)).done).toEqual([]);
+    expect(announcer.publish.mock.calls[0]![0]).toContain("A las **11:40** se cierran");
+    const late = leagueSetup("2026-12-11T09:59:00Z");
+    expect((await runTickAutomation(late.deps, () => now)).done).toEqual([]);
   });
 });

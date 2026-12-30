@@ -96,6 +96,7 @@ const runReminders = async () => {
 
 const pickemDeps = () => ({
   repository: container.pickemRepository,
+  stages: container.pickemStageRepository,
   log: container.automationLog,
   announcer: container.pickemAnnouncer,
   predictor: container.aiPredictor,

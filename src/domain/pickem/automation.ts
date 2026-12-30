@@ -10,15 +10,10 @@ export interface AutomationLog {
   claim(eventId: string, kind: AutomationKind, ref: string): Promise<boolean>;
 }
 
-export type AutomationKind = "matchday" | "reminder" | "ai_refresh";
+export type AutomationKind = "matchday" | "reminder" | "group_reminder" | "ai_refresh";
 
 /** El recordatorio sale cuando falta esto o menos para la primera serie del día. */
 export const REMINDER_LEAD_MINUTES = 45;
-
-const MADRID_DAY = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" });
-
-/** El día en España (YYYY-MM-DD): la referencia de los avisos diarios. */
-export const madridDay = (now: Date): string => MADRID_DAY.format(now);
 
 /**
  * Series abiertas, con sus dos equipos, en las que la IA no tiene predicción o eligió a un equipo
