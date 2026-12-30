@@ -168,6 +168,7 @@ const backHref = `${localizePath(locale, tournamentPath(tournament.slug))}?tab=b
   data-live={String(tournament.status === "live")}
   data-refresh-ms={liveRefreshMs(context, liveQuery !== null)}
   data-live-query={liveQuery}
+  data-plays={liveQuery === null ? "" : undefined}
 >
   <a class="tournament-link match-page__back" href={backHref}>
     ← {tournament.name}

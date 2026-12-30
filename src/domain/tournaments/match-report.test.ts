@@ -37,11 +37,11 @@ describe("areValidGames", () => {
 });
 
 describe("reportVerdict", () => {
-  it("espera 15 minutos al rival y después lo da por bueno", () => {
+  it("espera 5 minutos al rival y después lo da por bueno", () => {
     const only = report("a", "19:00", WIN);
     expect(reportVerdict([], at("19:00")).kind).toBe("none");
-    expect(reportVerdict([only], at("19:14")).kind).toBe("waiting");
-    expect(reportVerdict([only], at("19:15"))).toEqual({ kind: "settled", report: only });
+    expect(reportVerdict([only], at("19:04")).kind).toBe("waiting");
+    expect(reportVerdict([only], at("19:05"))).toEqual({ kind: "settled", report: only });
   });
 
   it("coinciden si el resultado de la serie es el mismo", () => {
