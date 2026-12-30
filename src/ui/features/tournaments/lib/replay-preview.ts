@@ -1,6 +1,9 @@
+import type { SeriesSlot } from "@/domain/brackets/series";
 import { matchPlayers } from "@/domain/tournaments/game-matching";
 import { gameIdentity, type GamePlayer, type GameSide } from "@/domain/tournaments/received-game";
+import type { GameScore } from "@/domain/tournaments/match-report";
 import type { ReplayGame } from "@/domain/tournaments/replay-header";
+import { gameScoreAs } from "@/domain/tournaments/replay-placement";
 
 /** Un fichero elegido y aún sin enviar. */
 export interface PickedReplay {
@@ -27,16 +30,15 @@ export function addPicked(
 
 const NO_ACCOUNTS = { confirmed: new Map<string, string>(), trackers: new Map<string, string>() };
 
+const rosterOf = (names: readonly string[]) => ({
+  players: names.map((name) => ({ publicId: name, displayName: name })),
+});
+
 /** Si alguno de la partida se llama como alguien de la serie: si no, puede ser otro fichero. */
 export const hasSeriesPlayer = (
   { players }: Pick<ReplayGame, "players">,
   names: readonly string[],
-): boolean =>
-  matchPlayers(
-    players,
-    { players: names.map((name) => ({ publicId: name, displayName: name })) },
-    NO_ACCOUNTS,
-  ).size > 0;
+): boolean => matchPlayers(players, rosterOf(names), NO_ACCOUNTS).size > 0;
 
 /** Los de un lado, con quien más puntos hizo primero. */
 export const sidePlayers = (
@@ -44,3 +46,15 @@ export const sidePlayers = (
   side: GameSide,
 ): GamePlayer[] =>
   players.filter((player) => player.side === side).toSorted((a, b) => b.score - a.score);
+
+/** Los goles de una partida en el orden de la serie; null si no se sabe qué color es cada equipo. */
+export function seriesGoals(
+  game: Pick<ReplayGame, "players" | "goals">,
+  names: Record<SeriesSlot, readonly string[]>,
+): GameScore | null {
+  const found = (side: GameSide, slot: SeriesSlot) =>
+    matchPlayers(sidePlayers(game, side), rosterOf(names[slot]), NO_ACCOUNTS).size;
+  const blueIsA = found("blue", "a") + found("orange", "b");
+  const blueIsB = found("blue", "b") + found("orange", "a");
+  return blueIsA === blueIsB ? null : gameScoreAs(game, blueIsA > blueIsB ? "a" : "b");
+}

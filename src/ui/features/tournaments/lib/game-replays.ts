@@ -1,49 +1,12 @@
-import { GAME_SIDES, type GamePlayer } from "@/domain/tournaments/received-game";
-import {
-  readReplayHeader,
-  REPLAY_PREFIX_BYTES,
-  replayHeaderBytes,
-  type ReplayGame,
-} from "@/domain/tournaments/replay-header";
+import type { ReplayGame } from "@/domain/tournaments/replay-header";
 import { showToast } from "@/ui/shared/components/toast/toast-region";
+import { fillSides, readPicked } from "./replay-file";
 import { replayOutcome, type ReplayReply } from "./replay-outcome";
-import { addPicked, hasSeriesPlayer, sidePlayers, type PickedReplay } from "./replay-preview";
+import { addPicked, hasSeriesPlayer, type PickedReplay } from "./replay-preview";
 
 const uploadForms = "[data-game-replays]";
 /** Lo elegido en cada formulario, hasta que se envía. */
 const picks = new WeakMap<HTMLFormElement, PickedReplay[]>();
-
-const bytesOf = async (blob: Blob) => new Uint8Array(await blob.arrayBuffer());
-
-/** Solo la cabecera, unos 15 KB de los 2 MB: ahí están el marcador y los números de cada uno. */
-async function readPicked(file: File): Promise<PickedReplay> {
-  const unreadable = { file: file.name, read: null };
-  try {
-    const size = replayHeaderBytes(await bytesOf(file.slice(0, REPLAY_PREFIX_BYTES)));
-    if (size === null) return unreadable;
-    const header = file.slice(0, size);
-    const game = readReplayHeader(await bytesOf(header));
-    return game ? { file: file.name, read: { header, game } } : unreadable;
-  } catch {
-    return unreadable;
-  }
-}
-
-const PLAYER_STATS = ["goals", "assists", "saves", "score"] as const;
-
-function playerRow(player: GamePlayer): HTMLTableRowElement {
-  const row = document.createElement("tr");
-  const name = document.createElement("th");
-  name.scope = "row";
-  name.textContent = player.name;
-  const cells = PLAYER_STATS.map((stat) => {
-    const cell = document.createElement("td");
-    cell.textContent = String(player[stat]);
-    return cell;
-  });
-  row.append(name, ...cells);
-  return row;
-}
 
 const playedAt = (iso: string) =>
   new Date(iso).toLocaleString(document.documentElement.lang, {
@@ -56,12 +19,7 @@ const playedAt = (iso: string) =>
 
 function fillGame(card: HTMLElement, game: ReplayGame, names: readonly string[]) {
   if (game.startedAt) card.querySelector("[data-when]")!.textContent = playedAt(game.startedAt);
-  for (const side of GAME_SIDES) {
-    const box = card.querySelector<HTMLElement>(`[data-side="${side}"]`)!;
-    box.toggleAttribute("data-winner", game.winner === side);
-    box.querySelector("[data-goals]")!.textContent = String(game.goals[side]);
-    box.querySelector("tbody")!.replaceChildren(...sidePlayers(game, side).map(playerRow));
-  }
+  fillSides(card, game);
   card.querySelector<HTMLElement>("[data-strangers]")!.hidden = hasSeriesPlayer(game, names);
 }
 

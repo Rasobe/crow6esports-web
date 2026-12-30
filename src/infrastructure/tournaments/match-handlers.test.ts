@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { MatchReplayRepository } from "@/domain/tournaments/match-replay";
 import type { AdminCallRepository } from "@/domain/tournaments/admin-call";
+import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentDirectory } from "@/domain/tournaments/tournament.repository";
 import type { PlayerContext } from "@/infrastructure/pickem/play-handlers";
@@ -70,6 +71,12 @@ function setup(isSignedIn = true, match = MATCH) {
     }),
     getCalls: () => ({ add: async () => true }) as unknown as AdminCallRepository,
     getReplays: () => ({}) as unknown as MatchReplayRepository,
+    getGames: () =>
+      ({
+        listGames: async () => [],
+        listTrackerAccounts: async () => new Map(),
+      }) as unknown as ReceivedGameRepository,
+    getBroadcasts: () => ({ listLiveGames: async () => new Map() }),
     getStaffNotifier: () => ({ publish }),
     notifyPlayers: async () => {},
     runInBackground: () => {},

@@ -1,0 +1,247 @@
+@use "styles/mixins" as *;
+
+@layer components {
+  .report-form {
+    display: grid;
+    gap: var(--space-5);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  // Lo más cómodo, arriba: con las repeticiones no hay que escribir nada
+  .report-form__replays {
+    display: flex;
+    gap: var(--space-4);
+    align-items: center;
+    padding: var(--space-4) var(--space-5);
+    color: var(--brand);
+    cursor: pointer;
+    background: var(--brand-wash);
+    border: 1px dashed var(--brand);
+
+    &:hover {
+      background: rgb(var(--brand-rgb) / 0.14);
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    svg {
+      flex: none;
+    }
+
+    strong {
+      display: block;
+      font-family: var(--ff-ui);
+      font-size: var(--fs-lg);
+      color: var(--text-primary);
+    }
+
+    small {
+      font-size: var(--fs-sm);
+      color: var(--text-secondary);
+    }
+  }
+
+  .report-form__added {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--fs-md);
+    color: var(--success);
+
+    &[data-warning] {
+      color: var(--warning);
+    }
+
+    .replay-card__remove {
+      padding-inline: 0;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .report-form__board {
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+  }
+
+  .report-form__teams {
+    display: grid;
+    grid-template-areas: "a score b";
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: center;
+    padding: var(--space-5) var(--space-4);
+    background: var(--bg-raised);
+  }
+
+  .report-form__team {
+    display: grid;
+    gap: var(--space-2);
+    justify-items: center;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-md);
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+
+    &[data-side="a"] {
+      grid-area: a;
+    }
+
+    &[data-side="b"] {
+      grid-area: b;
+    }
+  }
+
+  .report-form__score {
+    display: flex;
+    grid-area: score;
+    gap: var(--space-3);
+    min-width: 7rem;
+    justify-content: center;
+    font-family: var(--ff-display);
+    font-size: var(--fs-h3);
+    line-height: 1;
+    color: var(--text-muted);
+
+    [data-winner] {
+      color: var(--brand);
+    }
+  }
+
+  .report-form__games {
+    display: grid;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    > li {
+      display: grid;
+      grid-template-areas: "a game b" "players players players";
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 0 var(--space-4);
+      align-items: center;
+      justify-items: center;
+      padding: var(--space-3) var(--space-4);
+      border-top: var(--line-subtle);
+
+      &[hidden] {
+        display: none;
+      }
+    }
+  }
+
+  .report-form__game {
+    grid-area: game;
+    min-width: 5rem;
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  .report-form__goals {
+    width: 4.5rem;
+    height: 3.25rem;
+    padding: 0;
+    font-family: var(--ff-display);
+    font-size: var(--fs-2xl);
+    color: var(--text-primary);
+    text-align: center;
+    appearance: textfield;
+    background: var(--bg-base);
+    border: 1px solid var(--border-soft);
+
+    &[data-side="a"] {
+      grid-area: a;
+    }
+
+    &[data-side="b"] {
+      grid-area: b;
+    }
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+
+    &::placeholder {
+      color: var(--text-muted);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    // Quien gana cada partida se ve de un vistazo
+    &[data-winner] {
+      color: var(--brand-fg);
+      background: var(--brand);
+      border-color: var(--brand);
+    }
+  }
+
+  .report-form__players {
+    grid-area: players;
+    width: 100%;
+    margin-top: var(--space-2);
+    font-size: var(--fs-sm);
+    color: var(--text-secondary);
+
+    &[hidden] {
+      display: none;
+    }
+
+    summary {
+      width: fit-content;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    .replay-card__sides {
+      margin-top: var(--space-3);
+    }
+  }
+
+  .report-form__evidence {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    cursor: pointer;
+
+    &:has(:focus-visible) .btn {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+
+    small {
+      flex: 1 1 14rem;
+      min-width: 0;
+      font-size: var(--fs-sm);
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    &[data-required] small {
+      color: var(--warning);
+    }
+  }
+
+  .report-form__send {
+    width: 100%;
+  }
+}

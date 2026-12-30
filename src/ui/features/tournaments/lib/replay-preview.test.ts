@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
+import { game as seriesGame } from "@/domain/tournaments/received-game.fixtures";
 import type { ReplayGame } from "@/domain/tournaments/replay-header";
-import { addPicked, hasSeriesPlayer, sidePlayers, type PickedReplay } from "./replay-preview";
+import {
+  addPicked,
+  hasSeriesPlayer,
+  seriesGoals,
+  sidePlayers,
+  type PickedReplay,
+} from "./replay-preview";
 
 const player = (name: string, side: "blue" | "orange", score = 0) => ({
   name,
@@ -48,5 +55,20 @@ describe("hasSeriesPlayer", () => {
 describe("sidePlayers", () => {
   it("lists one side by score", () => {
     expect(sidePlayers(game(), "blue").map(({ name }) => name)).toEqual(["Eva", "Ana"]);
+  });
+});
+
+describe("seriesGoals", () => {
+  const names = { a: ["Caro", "Dani"], b: ["Ana", "Beto"] };
+
+  it("puts the goals in the order of the series", () => {
+    expect(seriesGoals(seriesGame(), names)).toEqual({ a: 1, b: 3 });
+    expect(seriesGoals(seriesGame(), { a: names.b, b: names.a })).toEqual({ a: 3, b: 1 });
+    // Basta con conocer a uno
+    expect(seriesGoals(seriesGame(), { a: ["Dani"], b: ["zzzz"] })).toEqual({ a: 1, b: 3 });
+  });
+
+  it("does not guess when nobody is known", () => {
+    expect(seriesGoals(seriesGame(), { a: ["xxxx"], b: ["zzzz"] })).toBeNull();
   });
 });

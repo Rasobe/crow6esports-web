@@ -27,6 +27,7 @@ try {
       () => getTournamentMatchPage(container.tournamentDirectory, slug, number),
       () => container.tournamentAdminRepository,
       new Date(),
+      container.confirmWaitingReplays,
     );
   }
 } catch (error) {

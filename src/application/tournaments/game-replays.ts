@@ -6,7 +6,9 @@ import {
   type GameMatch,
   type KnownAccounts,
 } from "@/domain/tournaments/game-matching";
+import { isPlayable } from "@/domain/tournaments/match-check-in";
 import { canAddReplay } from "@/domain/tournaments/match-replay";
+import type { GameScore } from "@/domain/tournaments/match-report";
 import {
   compareWithKnown,
   isFromMatch,
@@ -16,6 +18,8 @@ import {
 import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
 import type { ReplayGame } from "@/domain/tournaments/replay-header";
 import { gamesPlayed, replayNumber } from "@/domain/tournaments/replay-placement";
+import { provesResult } from "@/domain/tournaments/replay-proof";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
 import type { MyEntry } from "@/domain/tournaments/tournament.repository";
 import { matchSeats } from "./match-desk";
 import type { TournamentMatchPage } from "./tournaments";
@@ -185,6 +189,106 @@ async function addReplay(...args: Parameters<typeof tryReplay>): Promise<keyof R
   throw new Error("The games of the series kept changing");
 }
 
+async function saveReplays(
+  deps: AddReplaysDeps,
+  page: SeriesPage,
+  entryId: string,
+  replays: readonly ReplayGame[],
+): Promise<ReplayCounts> {
+  const counts: ReplayCounts = { saved: 0, known: 0, review: 0, rejected: 0 };
+  // De una en una y en orden: cada una depende de las que ya están
+  const inOrder = replays.toSorted((a, b) => (a.startedAt ?? "").localeCompare(b.startedAt ?? ""));
+  for (const replay of inOrder) counts[await addReplay(deps, page, entryId, replay)]++;
+  return counts;
+}
+
+/** Si las repeticiones que manda un equipo con su resultado lo demuestran. */
+export async function areReplaysProof(
+  games: Pick<ReceivedGameRepository, "listGames" | "listTrackerAccounts">,
+  { tournament, match, entries }: SeriesPage,
+  result: readonly GameScore[],
+  replays: readonly ReplayGame[],
+  now: Date,
+): Promise<boolean> {
+  if (replays.length === 0) return false;
+  const [confirmed, trackers] = await Promise.all([
+    games.listGames(tournament.id, ["confirmed"]),
+    games.listTrackerAccounts(tournament.id),
+  ]);
+  const accounts = { confirmed: confirmedAccounts(confirmed), trackers };
+  return provesResult(replays, result, { match, entries, accounts, now });
+}
+
+/**
+ * Las repeticiones que un equipo manda con su resultado. Con la serie cerrada cuentan como las demás;
+ * si aún falta el rival, esperan sin contar hasta que se cierre (`confirmWaitingReplays`).
+ */
+export async function addReportReplays(
+  deps: AddReplaysDeps,
+  page: SeriesPage,
+  entryId: string,
+  replays: readonly ReplayGame[],
+): Promise<void> {
+  const isOpen = isPlayable(page.match);
+  if (!isOpen && !canAddReplay(page.match)) return;
+  await saveReplays(deps, page, entryId, replays);
+}
+
+export interface SettledPage extends Pick<TournamentMatchPage, "tournament" | "entries"> {
+  matches: readonly TournamentMatch[];
+}
+
+/**
+ * Al cerrarse una serie, cuentan las repeticiones que llegaron con el resultado y cuadran con él. Las
+ * demás se quedan para el staff.
+ */
+export async function confirmWaitingReplays(
+  { games, listLiveGames }: AddReplaysDeps,
+  before: Pick<SettledPage, "matches">,
+  { tournament, matches, entries }: SettledPage,
+): Promise<void> {
+  const open = new Set(before.matches.filter(isPlayable).map(({ id }) => id));
+  const settled = matches.filter((match) => open.has(match.id) && canAddReplay(match));
+  if (settled.length === 0) return;
+  const [all, trackers] = await Promise.all([
+    games.listGames(tournament.id, ["pending", "confirmed"]),
+    games.listTrackerAccounts(tournament.id),
+  ]);
+  const waiting = settled.flatMap((match) =>
+    pendingOf(all, match.id).map((game) => ({ match, game })),
+  );
+  if (waiting.length === 0) return;
+  const live = await listLiveGames(tournament.id);
+  for (const { match, game } of waiting) {
+    // Cada una ocupa su sitio: la siguiente se mira con esa ya confirmada
+    const confirmed = (await games.listGames(tournament.id, ["confirmed"])).filter(
+      ({ id }) => id !== game.id,
+    );
+    const replay = { ...game, startedAt: game.playedAt };
+    const isRepeated = confirmed.some(
+      (item) => compareWithKnown(item, replay, match.id) !== "different",
+    );
+    if (isRepeated || !game.playedAt) continue;
+    const accounts = { confirmed: confirmedAccounts(confirmed), trackers };
+    const liveGames = live.get(match.id) ?? [];
+    const { number, as } = placeReplay(
+      { ...game, guid: "" },
+      { match, entries },
+      liveGames,
+      confirmed,
+      accounts,
+    );
+    if (number === null || !as.isSure) continue;
+    await games.confirm(tournament.id, game.id, {
+      matchId: match.id,
+      number,
+      blueSlot: as.blueSlot,
+      scoreboard: null,
+      players: knownPlayers(as),
+    });
+  }
+}
+
 /**
  * Las repeticiones que sube un jugador de la serie. Las que cuadran con el resultado y con los
  * jugadores cuentan ya en las estadísticas; las dudosas las mira el staff. El resultado no cambia
@@ -201,9 +305,5 @@ export async function addGameReplays(
   if (!canAddReplay(page.match) || page.tournament.dataPurgedAt) {
     return { ok: false, error: "replay_closed" };
   }
-  const counts: ReplayCounts = { saved: 0, known: 0, review: 0, rejected: 0 };
-  // De una en una y en orden: cada una depende de las que ya están
-  const inOrder = replays.toSorted((a, b) => (a.startedAt ?? "").localeCompare(b.startedAt ?? ""));
-  for (const replay of inOrder) counts[await addReplay(deps, page, seat.entry.id, replay)]++;
-  return { ok: true, counts };
+  return { ok: true, counts: await saveReplays(deps, page, seat.entry.id, replays) };
 }

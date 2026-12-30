@@ -2,14 +2,20 @@ import { expect, test, type Page } from "@playwright/test";
 import { fakeReplay } from "../src/domain/tournaments/replay-header.fixtures";
 import { requireLocalSupabase } from "./support/db-test";
 import { signInStaff } from "./support/admin-login";
-import { createPlayer, createTournamentStaff, signIn, unique } from "./support/supabase";
-import { createFinishedSoloTournament } from "./support/tournaments";
+import {
+  createPlayer,
+  createTournamentStaff,
+  serviceClient,
+  signIn,
+  unique,
+} from "./support/supabase";
+import { createFinishedSoloTournament, createLiveSoloTournament } from "./support/tournaments";
 
 requireLocalSupabase();
 
 const MINUTE = 60_000;
 
-/** Una partida que gana el azul 3-1, con todo lo que pesa una repetición de verdad detrás. */
+/** Una partida que gana el azul 3-1, con otros puntos en cada una y todo lo que pesa una repetición de verdad detrás. */
 function replayFile(name: string, blue: string, orange: string, minutes: number) {
   const header = fakeReplay({
     guid: `${name}-${blue}`,
@@ -17,7 +23,7 @@ function replayFile(name: string, blue: string, orange: string, minutes: number)
     blue: 3,
     orange: 1,
     players: [
-      { name: blue, team: 0, goals: 3, shots: 5, score: 620 },
+      { name: blue, team: 0, goals: 3, shots: 5, score: 620 + minutes },
       { name: orange, team: 1, goals: 1, saves: 6, score: 480 },
     ],
   });
@@ -187,4 +193,54 @@ test("the same game from both teams counts once, even when they send it at the s
   const page = await browser.newPage({ baseURL });
   await page.goto(`/es/tournaments/${tournament.slug}/m/1`);
   await expect(page.locator(".game-replays")).toContainText("2 de 3 partidas");
+});
+
+test("the replays fill in the result and confirm it without waiting for the rival", async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  const ana = await createPlayer(unique("Ana"));
+  const bea = await createPlayer(unique("Bea"));
+  const { tournament } = await createLiveSoloTournament([ana, bea]);
+  // Los dos entraron en la sala hace media hora
+  const ago = (minutes: number) => new Date(Date.now() - minutes * MINUTE).toISOString();
+  // Aparte: al cambiar la hora, la base de datos les pide otra vez el check-in
+  for (const change of [{ starts_at: ago(30) }, { ready_a_at: ago(31), ready_b_at: ago(31) }]) {
+    const { error } = await serviceClient()
+      .from("tournament_matches")
+      .update(change)
+      .eq("tournament_id", tournament.id);
+    expect(error).toBeNull();
+  }
+  await signIn(context, ana, baseURL!);
+  await page.goto(`/es/tournaments/${tournament.slug}/m/1`);
+  await page.getByRole("button", { name: "Poner resultado" }).click();
+  const dialog = page.getByRole("dialog");
+  const goals = (name: string, n: number) =>
+    dialog.getByLabel(`Goles de ${name} en la partida ${n}`);
+  // Un mejor de 3 empieza con dos partidas; la tercera sale solo si hace falta
+  await expect(goals(ana.name, 3)).toBeHidden();
+  await dialog
+    .locator("input[name='replay']")
+    .setInputFiles([
+      replayFile("segunda", ana.name, bea.name, -16),
+      replayFile("primera", bea.name, ana.name, -25),
+    ]);
+  await expect(dialog.getByText("2 repeticiones listas")).toBeVisible();
+  await expect(goals(ana.name, 1)).toHaveValue("1");
+  await expect(goals(ana.name, 2)).toHaveValue("3");
+  // Con una para cada uno falta la que decide
+  await expect(goals(ana.name, 3)).toBeVisible();
+  await dialog
+    .locator("input[name='replay']")
+    .setInputFiles(replayFile("tercera", ana.name, bea.name, -8));
+  await expect(dialog.locator(".report-form__score")).toHaveText(/2\s*-\s*1|1\s*-\s*2/);
+  await dialog.getByText("Ver jugadores").first().click();
+  await expect(dialog.locator("[data-side='blue'] table").first()).toContainText(bea.name);
+  await dialog.getByRole("button", { name: "Enviar resultado" }).click();
+
+  await expect(page.locator(".toast")).toContainText("Resultado confirmado con las repeticiones");
+  await expect(page.locator(".match-page__status")).toHaveText("Terminado");
+  await expect(page.locator(".game-replays")).toContainText("3 de 3 partidas");
 });

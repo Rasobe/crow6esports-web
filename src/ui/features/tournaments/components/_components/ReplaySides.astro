@@ -1,0 +1,31 @@
+---
+import { GAME_SIDES } from "@/domain/tournaments/received-game";
+import { createTranslator } from "@/ui/i18n";
+
+/** Los dos equipos de una repetición, con sus números. Los rellena `replay-file.ts` al leerla. */
+const t = createTranslator(Astro.locals.locale, "tournaments.match.game_replays");
+const PLAYER_STATS = ["goals", "assists", "saves", "score"] as const;
+---
+
+<div class="replay-card__sides">
+  {GAME_SIDES.map((side) => (
+    <section class="replay-card__side" data-side={side}>
+      <h3>
+        {t(side)} <strong data-goals />
+      </h3>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span class="sr-only">{t("player")}</span>
+            </th>
+            {PLAYER_STATS.map((stat) => (
+              <th scope="col">{t(`player_stats.${stat}`)}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody />
+      </table>
+    </section>
+  ))}
+</div>

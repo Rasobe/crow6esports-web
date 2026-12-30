@@ -14,6 +14,7 @@ import type { ChatModeration, ReportedMessage } from "@/domain/tournaments/chat-
 import { RETENTION_DAYS } from "@/domain/tournaments/data-retention";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { matchesNeedingAdmin, type MatchNeedingAdmin } from "@/domain/tournaments/match-alert";
+import { isPlayable } from "@/domain/tournaments/match-check-in";
 import type { ReceivedGame } from "@/domain/tournaments/received-game";
 import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
@@ -104,7 +105,18 @@ async function tournamentAlerts(
     tournament.status === "live"
       ? matchesNeedingAdmin(matches, reports, tournament.courtesyMinutes, now)
       : [];
-  return { tournament, entries, matches, needingAdmin, calls: open, chatReports, replays };
+  // Las que llegan con un resultado sin confirmar esperan al rival, no al staff
+  const isWaiting = ({ onAirMatchId }: ReceivedGame) =>
+    matches.some((match) => match.id === onAirMatchId && isPlayable(match));
+  return {
+    tournament,
+    entries,
+    matches,
+    needingAdmin,
+    calls: open,
+    chatReports,
+    replays: replays.filter((replay) => !isWaiting(replay)),
+  };
 }
 
 const countTournament = ({ needingAdmin, calls, chatReports, replays }: TournamentAlerts) =>
