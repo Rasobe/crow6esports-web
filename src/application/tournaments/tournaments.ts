@@ -21,6 +21,7 @@ import {
   tournamentTotals,
   type EntryRecord,
 } from "@/domain/tournaments/standings";
+import type { TournamentStats } from "@/domain/tournaments/tournament-stats";
 import { needsTeam, type Tournament } from "@/domain/tournaments/tournament";
 import {
   swissGroups,
@@ -53,6 +54,8 @@ export interface TournamentPage {
   forecast: (BracketForecast & { champion: PublicEntry }) | null;
   /** Quién ganó cada partida de las series que se están jugando; solo si se han cargado. */
   liveGames?: ReadonlyMap<string, LiveGames>;
+  /** De las partidas seguidas en la retransmisión; null si no hay ninguna o no se han cargado. */
+  stats?: TournamentStats | null;
 }
 
 export const listPublicTournaments = (directory: TournamentDirectory): Promise<Tournament[]> =>

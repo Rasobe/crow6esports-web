@@ -1,10 +1,12 @@
 ---
 import { getBroadcast } from "@/application/tournaments/broadcast";
+import { EMPTY_INBOX, getGameInbox } from "@/application/tournaments/received-games";
 import { getTournamentAdminDetail } from "@/application/tournaments/tournament-admin";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
 import { BroadcastDesk } from "@/ui/features/admin/components";
 import { adminTranslator } from "@/ui/features/admin/lib/admin-i18n";
+import { readInboxRequest } from "@/ui/features/admin/lib/game-inbox";
 import { obsSources } from "@/ui/features/admin/lib/obs-sources";
 import { tournamentErrorMessage } from "@/ui/features/admin/lib/tournament-labels";
 import { DEFAULT_LOCALE, localizePath } from "@/ui/i18n";
@@ -20,6 +22,15 @@ if (!detail) return Astro.redirect("/admin/tournaments");
 
 const { tournament, entries, matches } = detail;
 const broadcast = await getBroadcast(container.broadcasts, tournament.id);
+const inbox = await getGameInbox(
+  container.receivedGames,
+  tournament,
+  { entries, matches, broadcast },
+  readInboxRequest(Astro.url.searchParams),
+).catch((error: unknown) => {
+  console.error("The received games could not be loaded", error);
+  return EMPTY_INBOX;
+});
 Astro.response.headers.set("Cache-Control", "private, no-store");
 
 const t = adminTranslator("tournaments.broadcast");
@@ -45,6 +56,7 @@ const obsGroups = obsSources(tournament, absolute);
       entries={entries}
       matches={matches}
       broadcast={broadcast}
+      inbox={inbox}
       requestedId={Astro.url.searchParams.get("m")}
       obsGroups={obsGroups}
       castersUrl={absolute(tournamentCastersPath(tournament.slug))}

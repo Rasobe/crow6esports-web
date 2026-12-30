@@ -1,0 +1,177 @@
+@use "styles/layers";
+@use "styles/mixins" as *;
+@layer components {
+  .tournament-stats {
+    display: grid;
+    gap: var(--space-5);
+    min-width: 0;
+
+    a {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-color: var(--border-soft);
+      text-underline-offset: 0.2em;
+
+      &:hover {
+        text-decoration-color: var(--brand);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  .tournament-stats__coverage,
+  .tournament-stats__help {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .tournament-stats .tournament-section-title {
+    margin: var(--space-4) 0 0;
+  }
+
+  .tournament-stats__leaders {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+
+    @include below(lg) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+    }
+  }
+
+  .stat-leader {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    min-width: 0;
+    padding: var(--space-5);
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+    border-top: 3px solid var(--brand);
+
+    @include below(sm) {
+      padding: var(--space-3);
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .stat-leader__title {
+    margin: 0 0 var(--space-2);
+    font-family: var(--ff-ui);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--brand);
+  }
+
+  .stat-leader__name {
+    font-family: var(--ff-display);
+    font-size: var(--fs-xl);
+    line-height: var(--leading-display);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .stat-leader__team,
+  .stat-leader__tied {
+    font-size: var(--fs-sm);
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .stat-leader__value {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+    align-items: baseline;
+    padding-top: var(--space-3);
+    margin-top: auto;
+
+    strong {
+      font-family: var(--ff-display);
+      font-size: var(--fs-h3);
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    span {
+      color: var(--text-secondary);
+      font-size: var(--fs-sm);
+    }
+  }
+
+  .tournament-stats__table-wrap {
+    overflow-x: auto;
+    background: var(--bg-surface);
+    border: var(--line-subtle);
+
+    &:focus-visible {
+      outline: 2px solid var(--brand);
+      outline-offset: 2px;
+    }
+  }
+
+  .tournament-stats__table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: var(--space-3) var(--space-4);
+      text-align: center;
+      border-bottom: var(--line-subtle);
+
+      @include below(sm) {
+        padding-inline: var(--space-3);
+      }
+    }
+
+    // El nombre se queda a la vista al desplazar la tabla en el móvil
+    th:first-child {
+      position: sticky;
+      left: 0;
+      min-width: 9rem;
+      text-align: left;
+      background: var(--bg-surface);
+      overflow-wrap: anywhere;
+    }
+
+    thead th {
+      font-family: var(--ff-ui);
+      font-size: var(--fs-xs);
+      color: var(--text-muted);
+    }
+
+    tbody th {
+      font-family: var(--ff-ui);
+      font-weight: 700;
+
+      span {
+        display: block;
+        font-size: var(--fs-sm);
+        font-weight: 400;
+        color: var(--text-muted);
+      }
+    }
+
+    [data-column="goals"] {
+      font-weight: 700;
+      color: var(--brand);
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+  }
+}

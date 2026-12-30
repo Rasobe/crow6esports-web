@@ -7,6 +7,7 @@ import { getEditableProfile } from "@/application/players/edit-profile";
 import { ANNOUNCEMENTS_SHOWN } from "@/application/tournaments/announcements";
 import { getReminderPreference } from "@/application/tournaments/tournament-reminders";
 import { loadSettled } from "@/application/tournaments/load-settled";
+import { withStats } from "@/application/tournaments/received-games";
 import { getTournamentPage, getTournamentPlayer } from "@/application/tournaments/tournaments";
 import { container } from "@/infrastructure/container";
 import { slugSchema } from "@/infrastructure/pickem/pickem-admin-schemas";
@@ -49,6 +50,11 @@ const settled = page;
 page = await withLiveGames(container.broadcasts, settled).catch((error: unknown) => {
   console.error("Live games could not be loaded", error);
   return settled;
+});
+const withoutStats = page;
+page = await withStats(container.receivedGames, withoutStats).catch((error: unknown) => {
+  console.error("Tournament stats could not be loaded", error);
+  return withoutStats;
 });
 const { tournament } = page;
 // Si fallan, la página sigue sin ellos
