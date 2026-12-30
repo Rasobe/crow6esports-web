@@ -13,7 +13,10 @@ export function readInboxRequest(params: URLSearchParams): InboxRequest {
   };
 }
 
-/** La mesa con esta partida por revisar, conservando la serie que se está viendo. */
+/** La página con las repeticiones que suben los jugadores. */
+export const replaysPath = (slug: string): string => `/admin/tournaments/${slug}/replays`;
+
+/** La mesa, o la página de repeticiones, con esta partida por revisar, conservando la serie que se está viendo. */
 export function gameHref(
   deskPath: string,
   selectedId: string | null,

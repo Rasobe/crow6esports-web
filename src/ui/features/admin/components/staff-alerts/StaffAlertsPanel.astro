@@ -42,6 +42,7 @@ const KIND_ICONS: Record<AlertCardKind, IconName> = {
   call: "bell",
   call_taken: "check",
   chat: "message",
+  replays: "clapperboard",
 };
 
 const groups = alerts.tournaments.map((group) => ({ ...group, cards: tournamentCards(group) }));
@@ -49,7 +50,8 @@ const allCards = groups.flatMap(({ cards }) => cards);
 const countKinds = (...kinds: AlertCardKind[]) =>
   allCards.filter(({ kind }) => kinds.includes(kind)).length;
 const openCalls = countKinds("call");
-const chatCount = allCards.reduce((sum, { count }) => sum + count, 0);
+const sumOf = (kind: AlertCardKind) =>
+  allCards.reduce((sum, card) => sum + (card.kind === kind ? card.count : 0), 0);
 
 const overdueReviews = alerts.reviews.filter(
   ({ submittedAt }) => daysWaiting(submittedAt, now) >= REVIEW_REMINDER_AFTER_DAYS,
@@ -79,7 +81,8 @@ const stats: Stat[] = [
     tone: openCalls > 0 ? "danger" : "info",
     href: "#torneos",
   },
-  { key: "chat", icon: "message", count: chatCount, tone: "warning", href: "#torneos" },
+  { key: "chat", icon: "message", count: sumOf("chat"), tone: "warning", href: "#torneos" },
+  { key: "replays", icon: "clapperboard", count: sumOf("replays"), tone: "info", href: "#torneos" },
   {
     key: "reviews",
     icon: "shield",
@@ -119,7 +122,9 @@ const ago = (iso: string) => {
 };
 
 const cardText = ({ kind, subject, reason, count }: AlertCard) => {
-  if (kind === "chat") return t(count === 1 ? "texts.chat_one" : "texts.chat_many", { count });
+  if (kind === "chat" || kind === "replays") {
+    return t(count === 1 ? `texts.${kind}_one` : `texts.${kind}_many`, { count });
+  }
   if (kind === "call" || kind === "call_taken") {
     return t(`texts.${kind}`, {
       name: subject ?? "?",
@@ -218,9 +223,9 @@ const lastRun = (iso: string | null) => (iso ? formatDateTime(ADMIN_LOCALE, new 
                     )}
                   </div>
                   <p class="alert-card__title">
-                    {card.matchNumber === null
-                      ? t("chat_title")
-                      : t("match", { n: card.matchNumber })}
+                    {card.matchNumber !== null
+                      ? t("match", { n: card.matchNumber })
+                      : t(card.kind === "replays" ? "stats.replays" : "chat_title")}
                   </p>
                   {card.teams && (
                     <p class="alert-card__teams">

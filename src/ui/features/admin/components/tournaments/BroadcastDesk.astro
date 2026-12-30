@@ -15,6 +15,7 @@ import { seriesQueues, type QueuedSeries } from "@/ui/features/tournaments/lib/s
 import { createTranslator } from "@/ui/i18n";
 import { CopyLink } from "@/ui/shared/components/copy-link";
 import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import { deskErrorMessages } from "../../lib/desk-errors";
 import type { ObsGroup } from "../../lib/obs-sources";
 import { screenSlots, selectedSeriesId } from "../../lib/broadcast-desk";
 import GameFeedStatus from "./GameFeedStatus.astro";
@@ -64,24 +65,15 @@ const queueSections = [
   { id: "next", title: t("queues.next"), items: queues.next },
   { id: "finished", title: t("queues.finished"), items: queues.finished },
 ] as const;
-const errorMessages = Object.fromEntries(
-  [
-    "series_decided",
-    "match_closed",
-    "no_games",
-    "busy",
-    "wrong_status",
-    "not_found",
-    "invalid_player",
-    "offline",
-    "failed",
-  ].map((code) => [code, t(`errors.${code}`)]),
-);
 const obsSteps = ["add", "size", "refresh", "vertical"] as const;
 const seriesHref = ({ match }: QueuedSeries) => `${deskPath}?m=${match.id}`;
 ---
 
-<broadcast-desk class="desk" data-refresh-ms="4000" data-errors={JSON.stringify(errorMessages)}>
+<broadcast-desk
+  class="desk"
+  data-refresh-ms="4000"
+  data-errors={JSON.stringify(deskErrorMessages())}
+>
   {!isLive && <p class="desk__notice">{t("not_live")}</p>}
 
   <section class="desk__casters" aria-label={t("casters.title")}>

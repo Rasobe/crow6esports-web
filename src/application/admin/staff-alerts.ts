@@ -11,8 +11,11 @@ import type { PendingReview } from "@/domain/players/rank-review";
 import type { RankReviewRepository } from "@/domain/players/rank-review.repository";
 import type { AdminCall, AdminCallRepository } from "@/domain/tournaments/admin-call";
 import type { ChatModeration, ReportedMessage } from "@/domain/tournaments/chat-moderation";
+import { RETENTION_DAYS } from "@/domain/tournaments/data-retention";
 import type { TournamentEntry } from "@/domain/tournaments/entry";
 import { matchesNeedingAdmin, type MatchNeedingAdmin } from "@/domain/tournaments/match-alert";
+import type { ReceivedGame } from "@/domain/tournaments/received-game";
+import type { ReceivedGameRepository } from "@/domain/tournaments/received-game.repository";
 import type { Tournament } from "@/domain/tournaments/tournament";
 import type { TournamentAdminRepository } from "@/domain/tournaments/tournament-admin.repository";
 import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
@@ -29,6 +32,8 @@ export interface TournamentAlerts {
   needingAdmin: MatchNeedingAdmin[];
   calls: AdminCall[];
   chatReports: ReportedMessage[];
+  /** Las repeticiones de los jugadores que no han cuadrado solas. */
+  replays: ReceivedGame[];
 }
 
 export interface JobState {
@@ -37,7 +42,7 @@ export interface JobState {
   health: JobHealth;
 }
 
-export type StaffAlertSection = "tournaments" | "reviews" | "tryouts" | "jobs";
+export type StaffAlertSection = "tournaments" | "replays" | "reviews" | "tryouts" | "jobs";
 
 export interface StaffAlerts {
   /** Solo los torneos con algo pendiente. */
@@ -54,22 +59,38 @@ export interface StaffAlertsDeps {
   tournaments: TournamentAdminRepository;
   calls: AdminCallRepository;
   moderation: ChatModeration;
+  games: Pick<ReceivedGameRepository, "listGames">;
   reviews: RankReviewRepository;
   /** Solo para el superadmin. */
   tryouts: TryoutRequestRepository | null;
   jobs: ScheduledJobLog | null;
 }
 
-/** Los torneos en juego, y los acabados hace poco por si hay reportes del chat. */
-const isWatched = (tournament: Tournament, now: Date) =>
+/** Los torneos en juego y los acabados en esos últimos días. */
+const isWatched = (tournament: Tournament, days: number, now: Date) =>
   tournament.status === "live" ||
   (tournament.status === "finished" &&
     tournament.finishedAt !== null &&
-    now.getTime() - new Date(tournament.finishedAt).getTime() <= RECENTLY_FINISHED_DAYS * DAY_MS);
+    now.getTime() - new Date(tournament.finishedAt).getTime() <= days * DAY_MS);
+
+/** Las que manda el PC del directo no avisan: quien lleva la mesa ya las tiene delante. */
+async function pendingReplays(
+  games: StaffAlertsDeps["games"],
+  tournaments: readonly Tournament[],
+): Promise<Map<string, ReceivedGame[]>> {
+  const pending = await Promise.all(
+    tournaments.map(async ({ id }) => {
+      const received = await games.listGames(id, ["pending"]);
+      return [id, received.filter(({ uploadedBy }) => uploadedBy !== null)] as const;
+    }),
+  );
+  return new Map(pending);
+}
 
 async function tournamentAlerts(
   { tournaments, calls, moderation }: StaffAlertsDeps,
   tournament: Tournament,
+  replays: ReceivedGame[],
   now: Date,
 ): Promise<TournamentAlerts> {
   const [entries, matches, reports, open, chatReports] = await Promise.all([
@@ -83,11 +104,11 @@ async function tournamentAlerts(
     tournament.status === "live"
       ? matchesNeedingAdmin(matches, reports, tournament.courtesyMinutes, now)
       : [];
-  return { tournament, entries, matches, needingAdmin, calls: open, chatReports };
+  return { tournament, entries, matches, needingAdmin, calls: open, chatReports, replays };
 }
 
-const hasAlerts = ({ needingAdmin, calls, chatReports }: TournamentAlerts) =>
-  needingAdmin.length + calls.length + chatReports.length > 0;
+const countTournament = ({ needingAdmin, calls, chatReports, replays }: TournamentAlerts) =>
+  needingAdmin.length + calls.length + chatReports.length + replays.length;
 
 /** Todo lo que espera a alguien del staff, de todos los torneos y apartados. */
 export async function getStaffAlerts(deps: StaffAlertsDeps, now: Date): Promise<StaffAlerts> {
@@ -105,9 +126,25 @@ export async function getStaffAlerts(deps: StaffAlertsDeps, now: Date): Promise<
     settle(
       "tournaments",
       async () => {
-        const watched = (await deps.tournaments.list()).filter((item) => isWatched(item, now));
-        const all = await Promise.all(watched.map((item) => tournamentAlerts(deps, item, now)));
-        return all.filter(hasAlerts);
+        const list = await deps.tournaments.list();
+        // Se pueden subir repeticiones mucho después de acabar: se miran mientras se guardan
+        const replays = await settle(
+          "replays",
+          () =>
+            pendingReplays(
+              deps.games,
+              list.filter((item) => isWatched(item, RETENTION_DAYS, now)),
+            ),
+          new Map<string, ReceivedGame[]>(),
+        );
+        const watched = list.filter(
+          (item) =>
+            isWatched(item, RECENTLY_FINISHED_DAYS, now) || (replays.get(item.id)?.length ?? 0) > 0,
+        );
+        const all = await Promise.all(
+          watched.map((item) => tournamentAlerts(deps, item, replays.get(item.id) ?? [], now)),
+        );
+        return all.filter((alerts) => countTournament(alerts) > 0);
       },
       [],
     ),
@@ -138,11 +175,7 @@ export async function getStaffAlerts(deps: StaffAlertsDeps, now: Date): Promise<
 
 /** El número del contador del panel: cada cosa que espera a alguien cuenta una vez. */
 export const countStaffAlerts = ({ tournaments, reviews, newTryouts, jobs }: StaffAlerts) =>
-  tournaments.reduce(
-    (total, { needingAdmin, calls, chatReports }) =>
-      total + needingAdmin.length + calls.length + chatReports.length,
-    0,
-  ) +
+  tournaments.reduce((total, alerts) => total + countTournament(alerts), 0) +
   reviews.length +
   (newTryouts ?? 0) +
   (jobs ?? []).filter(({ health }) => needsAttention(health)).length;

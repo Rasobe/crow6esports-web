@@ -10,6 +10,7 @@ export function loadStaffAlerts(role: AdminRole, now: Date): Promise<StaffAlerts
       tournaments: container.tournamentAdminRepository,
       calls: container.adminCalls,
       moderation: container.chatModeration,
+      games: container.receivedGames,
       reviews: container.rankReviews,
       tryouts: isSuperadmin ? container.tryoutRequestRepository : null,
       jobs: isSuperadmin ? container.scheduledJobLog : null,

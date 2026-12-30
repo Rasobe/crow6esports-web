@@ -1,9 +1,10 @@
 import type { TournamentAlerts } from "@/application/admin/staff-alerts";
 import type { CallReason } from "@/domain/tournaments/admin-call";
 import { numberMatches } from "@/domain/tournaments/match-number";
+import { gameHref, replaysPath } from "./game-inbox";
 
 export type AlertCardKind =
-  "disputed" | "missing" | "both_missing" | "call" | "call_taken" | "chat";
+  "disputed" | "missing" | "both_missing" | "call" | "call_taken" | "chat" | "replays";
 /** "done": ya lo atiende alguien, se ve pero no apremia. */
 export type AlertTone = "danger" | "warning" | "info" | "done";
 
@@ -18,9 +19,9 @@ export interface AlertCard {
   /** El equipo del que va el aviso: el que falta o el que llama. */
   subject: string | null;
   reason: CallReason | null;
-  /** Mensajes reportados (solo en el chat). */
+  /** Mensajes reportados o repeticiones por revisar. */
   count: number;
-  /** Desde cuándo: la llamada, la hora del partido o el último mensaje reportado. */
+  /** Desde cuándo: la llamada, la hora del partido, el último mensaje reportado o la primera repetición. */
   since: string | null;
   message: string | null;
   href: string;
@@ -38,6 +39,7 @@ export function tournamentCards({
   needingAdmin,
   calls,
   chatReports,
+  replays,
 }: TournamentAlerts): AlertCard[] {
   const base = `/admin/tournaments/${tournament.slug}`;
   const numbers = numberMatches(matches);
@@ -95,7 +97,20 @@ export function tournamentCards({
         ]
       : [];
 
-  return [...matchCards, ...callCards, ...chatCards]
+  const replayCards = [...Map.groupBy(replays, ({ onAirMatchId }) => onAirMatchId)].map(
+    ([matchId, [first, ...rest]]): AlertCard => ({
+      ...empty,
+      kind: "replays",
+      tone: "info",
+      matchNumber: matchId ? (numbers.get(matchId) ?? null) : null,
+      teams: matchId ? teamsOf(matchId) : null,
+      count: rest.length + 1,
+      since: first!.receivedAt,
+      href: gameHref(replaysPath(tournament.slug), null, first!.id),
+    }),
+  );
+
+  return [...matchCards, ...callCards, ...chatCards, ...replayCards]
     .map((card, index) => ({ card, index }))
     .toSorted(
       (x, y) =>

@@ -1,0 +1,155 @@
+---
+import "../pickem/pickem-admin.scss";
+import "../status-badge/status-badge.scss";
+import "./tournament-replays.scss";
+import "@/ui/shared/components/button/button.scss";
+import type { GameInbox as GameInboxData } from "@/application/tournaments/received-games";
+import type { LiveGames } from "@/domain/tournaments/broadcast";
+import type { TournamentEntry } from "@/domain/tournaments/entry";
+import { numberMatches } from "@/domain/tournaments/match-number";
+import type { ReceivedGameStatus } from "@/domain/tournaments/received-game";
+import type { Tournament } from "@/domain/tournaments/tournament";
+import type { TournamentMatch } from "@/domain/tournaments/tournament-bracket";
+import { formatDateTime } from "@/ui/i18n";
+import { ADMIN_LOCALE, adminTranslator } from "../../lib/admin-i18n";
+import { deskErrorMessages } from "../../lib/desk-errors";
+import { gameHref, replaysPath } from "../../lib/game-inbox";
+import { countReplays, replayMatchId, sortReplays } from "../../lib/replay-list";
+import GameInbox from "./GameInbox.astro";
+
+interface Props {
+  tournament: Tournament;
+  entries: readonly TournamentEntry[];
+  matches: readonly TournamentMatch[];
+  liveGames: ReadonlyMap<string, LiveGames>;
+  /** Solo las que han subido los jugadores. */
+  inbox: GameInboxData;
+}
+
+const { tournament, entries, matches, liveGames, inbox } = Astro.props;
+const t = adminTranslator("tournaments.replays");
+const path = replaysPath(tournament.slug);
+const action = `/api/admin/tournaments/games/${tournament.slug}`;
+const numbers = numberMatches(matches);
+const names = new Map(entries.map(({ id, name }) => [id, name]));
+const nameOf = (id: string | null) => (id ? (names.get(id) ?? "?") : "?");
+const all = [...inbox.pending, ...inbox.reviewed];
+const counts = countReplays(all);
+
+const BADGES: Record<ReceivedGameStatus, string> = {
+  pending: "new",
+  confirmed: "accepted",
+  discarded: "discarded",
+};
+const rows = sortReplays(all, numbers).map((game) => {
+  const matchId = replayMatchId(game);
+  return { game, match: matches.find(({ id }) => id === matchId) ?? null };
+});
+---
+
+<broadcast-desk
+  class="tournament-replays"
+  data-refresh-ms="20000"
+  data-errors={JSON.stringify(deskErrorMessages())}
+>
+  <div data-desk-region="inbox">
+    <GameInbox
+      inbox={{ ...inbox, reviewed: [] }}
+      entries={entries}
+      numbers={numbers}
+      liveGames={liveGames}
+      action={action}
+      deskPath={path}
+      selectedId={null}
+    />
+  </div>
+
+  <div data-desk-region="list">
+    {rows.length === 0 ? (
+      <p class="pickem-admin__help">{t("empty")}</p>
+    ) : (
+      <>
+        <p class="tournament-replays__summary">{t("summary", { ...counts })}</p>
+        <div class="pickem-admin__table-wrap pickem-admin__table-wrap--cards">
+          <table class="pickem-admin__table pickem-admin__table--stack">
+            <thead>
+              <tr>
+                <th scope="col">{t("columns.match")}</th>
+                <th scope="col">{t("columns.score")}</th>
+                <th scope="col">{t("columns.uploaded_by")}</th>
+                <th scope="col">{t("columns.date")}</th>
+                <th scope="col">{t("columns.status")}</th>
+                <th scope="col">
+                  <span class="pickem-admin__sr">{t("columns.actions")}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map(({ game, match }) => (
+                <tr data-status={game.status}>
+                  <th scope="row">
+                    {match ? (
+                      <>
+                        {t(game.placement ? "match_game" : "match", {
+                          n: numbers.get(match.id) ?? "?",
+                          game: game.placement?.number ?? "?",
+                        })}
+                        <span class="tournament-replays__teams">
+                          {t("teams", { a: nameOf(match.teamAId), b: nameOf(match.teamBId) })}
+                        </span>
+                      </>
+                    ) : (
+                      t("no_match")
+                    )}
+                  </th>
+                  <td data-label={t("columns.score")}>
+                    {game.goals.blue}-{game.goals.orange}
+                  </td>
+                  <td data-label={t("columns.uploaded_by")}>{nameOf(game.uploadedBy)}</td>
+                  <td data-label={t("columns.date")}>
+                    {formatDateTime(ADMIN_LOCALE, new Date(game.receivedAt))}
+                  </td>
+                  <td data-label={t("columns.status")}>
+                    <span class={`status-badge status-badge--${BADGES[game.status]}`}>
+                      {t(`status.${game.status}`)}
+                    </span>
+                  </td>
+                  <td class="pickem-admin__stack-wide">
+                    {game.status === "pending" ? (
+                      <a
+                        class="btn btn--outline btn--sm"
+                        href={gameHref(path, null, game.id)}
+                        aria-current={game.id === inbox.review?.game.id ? "true" : undefined}
+                        data-desk-select
+                      >
+                        {t("review")}
+                      </a>
+                    ) : (
+                      <form
+                        method="post"
+                        action={action}
+                        data-desk-action
+                        data-desk-success={t("released")}
+                        data-desk-then={gameHref(path, null, game.id)}
+                      >
+                        <input type="hidden" name="intent" value="release" />
+                        <input type="hidden" name="gameId" value={game.id} />
+                        <button class="btn btn--ghost btn--sm" type="submit">
+                          {t("release")}
+                        </button>
+                      </form>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    )}
+  </div>
+</broadcast-desk>
+
+<script>
+  import "../../lib/broadcast-desk-element";
+</script>
