@@ -131,9 +131,13 @@
     }
   }
 
+  .player-tile__photo {
+    position: relative;
+    flex-shrink: 0;
+  }
+
   .player-tile__frame {
     display: grid;
-    flex-shrink: 0;
     place-items: center;
     width: 4.5rem;
     aspect-ratio: 1;
@@ -163,8 +167,11 @@
   }
 
   .player-tile__badge {
-    --pin-size: 3.75rem;
-    margin-left: auto;
+    --pin-size: 1.875rem;
+    position: absolute;
+    right: calc(var(--space-1) * -1.5);
+    bottom: calc(var(--space-1) * -1.5);
+    filter: drop-shadow(0 1px 2px rgb(var(--bg-base-rgb) / 0.9));
   }
 
   .player-tile__name {
@@ -184,6 +191,7 @@
 
   .player-tile__rank-text {
     display: flex;
+    min-width: 0;
     flex-direction: column;
     line-height: 1.2;
   }
@@ -226,15 +234,11 @@
       width: 100%;
     }
 
-    .player-tile__badge {
-      --pin-size: 3.5rem;
-      position: absolute;
-      top: var(--space-3);
-      right: var(--space-3);
-
-      // En los móviles más estrechos, sin tapar la foto
-      @include below(xs) {
-        --pin-size: clamp(2rem, 14vw, 3.5rem);
+    // En los móviles más estrechos, para que «Supersonic» no se salga de la tarjeta
+    .player-tile__rank .rank-badge {
+      @media (max-width: 22.4rem) {
+        width: 2rem;
+        height: 2rem;
       }
     }
   }
