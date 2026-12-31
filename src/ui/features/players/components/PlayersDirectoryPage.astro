@@ -79,27 +79,32 @@ const cards = players.map((player) => ({
               data-name={player.displayName.toLocaleLowerCase(locale)}
             >
               <a class="player-tile" href={player.href}>
-                <span class="player-tile__frame">
-                  {player.avatar ? (
-                    <img
-                      class="player-tile__avatar"
-                      src={discordAvatarAt(player.avatar, 128)}
-                      srcset={`${discordAvatarAt(player.avatar, 128)} 1x, ${discordAvatarAt(player.avatar, 256)} 2x`}
-                      alt=""
-                      aria-hidden="true"
-                      width="96"
-                      height="96"
-                      loading="lazy"
-                      decoding="async"
-                      referrerpolicy="no-referrer"
-                      data-fade
-                      data-initial={player.initial}
-                      data-initial-class="player-tile__initial"
-                    />
-                  ) : (
-                    <span class="player-tile__initial" aria-hidden="true">
-                      {player.initial}
-                    </span>
+                <span class="player-tile__photo">
+                  <span class="player-tile__frame">
+                    {player.avatar ? (
+                      <img
+                        class="player-tile__avatar"
+                        src={discordAvatarAt(player.avatar, 128)}
+                        srcset={`${discordAvatarAt(player.avatar, 128)} 1x, ${discordAvatarAt(player.avatar, 256)} 2x`}
+                        alt=""
+                        aria-hidden="true"
+                        width="96"
+                        height="96"
+                        loading="lazy"
+                        decoding="async"
+                        referrerpolicy="no-referrer"
+                        data-fade
+                        data-initial={player.initial}
+                        data-initial-class="player-tile__initial"
+                      />
+                    ) : (
+                      <span class="player-tile__initial" aria-hidden="true">
+                        {player.initial}
+                      </span>
+                    )}
+                  </span>
+                  {player.badge && (
+                    <BadgePin badge={player.badge} isLazy class="player-tile__badge" />
                   )}
                 </span>
                 <span class="player-tile__body">
@@ -116,9 +121,6 @@ const cards = players.map((player) => ({
                     <span class="player-tile__unranked">{t("directory.no_rank")}</span>
                   )}
                 </span>
-                {player.badge && (
-                  <BadgePin badge={player.badge} isLazy class="player-tile__badge" />
-                )}
               </a>
             </li>
           ))}
